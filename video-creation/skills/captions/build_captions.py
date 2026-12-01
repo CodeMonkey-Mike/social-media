@@ -152,6 +152,21 @@ CORRECTIONS = [
 # tokens and keeps the whole span (first .t -> last .end); an N-word replacement rewrites in place.
 # A replacement longer than the match is not supported (there are no timings to invent).
 PHRASE_CORRECTIONS = [
+    # --- evaa-again batch, 2026-11-30 (clip 4 one-in-ten-rugs-who-cares) ---
+    # "There's gonna be a day when there's gonna be an ALT SEASON and Kaspa's gonna pump." The clip's own pass
+    # writes "all season" (5.02-5.60 s) and the clip-plan's stt_caption_fixes lists "all -season" -> "alt season"
+    # for this clip. "all season" is real English, so it is keyed on the whole "be an ... season" run. 4 -> 4, in place.
+    (("be", "an", "all", "season"), ["be", "an", "alt", "season"]),
+    # "if you're doing like freaking 50X'S and all the others". The pass splits the multiplier into "50" + "X's"
+    # (15.70-16.78 s); cleanup()'s number + x merge only knows a bare "x", so the 3-word cap shipped "like freaking 50"
+    # / "x's and all the". Same class as ("thousand","xs") -> 1000x's. 2 -> 1 token, whole span kept.
+    (("50", "xs"), ["50x's"]),
+    # "if one out of 10 of all the PLAYS in my community fail and just rug". The clip's pass and medium.en mostly
+    # hear "players" (10.60 s), but the audio is ambiguous: the stream transcript heard "the plays", one medium.en
+    # window "play in my community", and the clip-plan's stt_caption_fixes lists "of all the plays (confirm by ear)".
+    # The clip's whole subject is his community's PLAYS (title: "Who Cares if 1 in 10 Plays Rugs?"; people do not
+    # "rug"), so the caption follows the meaning; flagged in the build's needs_review for Mike. Keyed on the whole run.
+    (("the", "players", "in", "my", "community"), ["the", "plays", "in", "my", "community"]),
     # --- every-job, 2026-10-08 (Mike, draft v1 review): the CTA domain is ONE token, never spelled out. Whisper hears
     # "crypto rich VIP" / "crypto rich dot vip" (1116.77 s); the captions must read cryptorich.vip (merged, times kept).
     (("crypto", "rich", "dot", "vip"), ["cryptorich.vip"]),

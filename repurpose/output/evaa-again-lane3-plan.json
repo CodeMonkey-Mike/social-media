@@ -1,0 +1,535 @@
+{
+  "batch": "evaa-again",
+  "date": "2026-11-29",
+  "source_transcript": "video-creation/livestream-repurpose/transcripts/evaa-again LOW BPS VERTICAL/evaa-again LOW BPS VERTICAL_plain.txt",
+  "authored_by": "lane3-drafter agent, 2026-11-29",
+  "brief": "No longform video for this batch (Lane 1 skipped on Mike's ask); otherwise default Lane 3 scope.",
+  "brief_reading": "Read as: every format at its default count (4 multi-line X tweets, 2 one-liners, an IG companion for each Kaspa tweet, 2 YT polls with X polls for the eligible ones, 2 long YT posts with carousels, 2 X threads built from them). The only effect of the first clause is that no copy points at a longform video: both YT posts use cta_target subscribe_youtube and no post, thread or poll says to watch a full video or stream.",
+  "fact_check": [
+    {
+      "claim": "Recording date versus batch date",
+      "verdict": "the batch is dated 2026-11-29 and the recording file evaa-again.mkv was written on 2026-11-29 at 18:13 Eastern (23:13 UTC), so the stream is from the late afternoon of Sunday November 29. Drafting time is 2026-11-30 around 03:00 to 04:00 UTC, a few hours after the stream. Mike's on-stream time references resolve against November 29: the EVAA buy back he dates to two days earlier is November 27. Copy uses dates and never a day-relative word.",
+      "source": "video-creation/livestream-repurpose/media/evaa-again/evaa-again.mkv (file time); batches.json; transcript"
+    },
+    {
+      "claim": "'we are pumping again... from the bottom I have it like 39x, right now it's more like a 44x... a hundred and forty million market cap... we had it as low as 2.9 million... eight dollars... it hit $8.03 at the beginning of this, it's at $7.86' (transcript, on EVAA)",
+      "verdict": "price verified, the multiple and the market cap are NOT printed. CoinGecko's hourly series for $EVAA on November 29 2026 (UTC): $1.51 at 06:00, $2.73 at 13:00, $5.38 at 17:00, $7.43 at 22:00, $7.74 at 23:00 and $7.87 at 00:00 on November 30. That series is an aggregate across venues sampled once an hour, so the $8.03 Mike read on his own chart during the stream is his on-screen read of one venue; copy says 'it touched $8 on my stream'. From $1.51 to $7.87 inside one UTC day is 5.2x (my calc), written 'more than 5x in a single day'. The 39x and 44x and the $140M market cap mix two supply figures, exactly as in the evaa-reveal ledger: $140M is the $8 price on CoinMarketCap's self-reported 17.85M circulating supply, while the $2.9M low is a CoinGecko-basis figure on 6.62M; CoinGecko's own market cap at drafting is $67.4M and the fully diluted value is $509M on 50M tokens. On price alone, $8 is around 28x the all-time low of $0.2818 (June 5 2026) and around 13x a $0.60 entry (my calc). No multiple from the low and no current market cap appears in copy; the only market cap printed is Mike's own entry ('My lowest entry was near a $4 million market cap', on record from the November 19 stream; Whisper dropped the number in this transcript). OPERATOR NOTE: ask Mike which multiple he wants on record before a 39x or 44x goes into any copy.",
+      "source": "api.coingecko.com coins/evaa-protocol/market_chart days=12 (hourly) and coins/markets, read 2026-11-30 03:02 UTC; repurpose/output/evaa-reveal-lane3-plan.json fact_check; transcript"
+    },
+    {
+      "claim": "EVAA after the stream (coin-research event window rule: a move of more than 30% in 24 hours)",
+      "verdict": "MATERIAL CHANGE since the stream, and copy carries it as a dated fact. $EVAA kept climbing after Mike went offline: $9.67 at 01:00 UTC and $10.18 at 02:00 UTC on November 30 (CoinGecko hourly), $10.15 on the markets endpoint at 03:02 UTC with a 24 hour range of $1.41 to $10.31, +365.8% on 24 hours, +341.8% on 7 days, +798.5% on 30 days, 25.5% under its all-time high of $13.62 (October 26 2025). The window: $6.44 at 00:00 UTC on November 22, a fall of more than 50% that day, $1.27 at 17:00 UTC on November 27 and $1.28 at 03:00 UTC on November 28 (the lows of the window), then the run. From the $0.5101 daily print of October 27 to $10.18 is 19.96x in 34 days (my calc), written 'close to 20x in under five weeks'. Flow by venue at drafting (CoinGecko tickers, 24 hour volume): Gate $278M, Bitget $90M, PancakeSwap V3 on BNB Chain $81M, Uniswap V3 on BNB Chain $22M, Kraken $4.8M, the two TON pools under $1M each; total 24 hour volume $544M against a $67M CoinGecko market cap. Perp funding and open interest were not pulled (no derivative figure is printed). No dated primary source names a cause for the move; the coverage found ends around November 20 to 21 and one write-up had flagged a token unlock on November 27. Copy prints dated prices only ('touched $8 on my stream', 'a few hours later it traded above $10') and Mike's own line that it is going to dump and nobody knows when. MIKE CORRECTION 2026-11-30: Mike saw EVAA above $12 at about 2 am, so every copy now says traded above $12 and over 20x (12 / 0.51 = 23.5x, my calc). OPERATOR NOTE: EVAA moved several hundred percent inside 24 hours; re-check the EVAA tweet, YT post 1, its five slides, thread 1, the Kaspa tweet, its IG caption and both Kaspa polls against the live price before they post. Every figure in them is dated, so a later drop does not make them false.",
+      "source": "api.coingecko.com coins/evaa-protocol/market_chart days=12 and days=60, coins/markets, coins/evaa-protocol/tickers, read 2026-11-30 03:02 to 03:07 UTC; search results for EVAA coverage (coinmarketcap.com cmc-ai, coindcx.com, bingx.com), 2026-11-30 UTC"
+    },
+    {
+      "claim": "'I've been taking profits on this, catching these swings... I took the profits on the way up and I bought back in... probably with 60 or 70 percent of what I had sold... see the dollar 30... it took that dump two days ago... I was chatting with one of my members, it was like a dollar 90... then it took that dump, I was like okie-dokie, I'm gonna buy back in' (transcript)",
+      "verdict": "Mike's own trades, drafted in first person, and the price path he describes is verified: on November 27 2026 CoinGecko's hourly series shows $2.01 at 12:00 UTC, $1.78 at 13:00, $1.45 at 15:00, $1.31 at 16:00 and $1.27 at 17:00, two days before the stream. The fall from around $1.90 took two to three hours on that series, so copy says 'not long after' where Mike said an hour. The level he told his member he was waiting for is unclear in the audio and is not printed. This moves his own story forward: the tweet posted on November 23 already carries 'I said it on stream before the drop: it can come right back down, and if it does I buy back in' (the November 19 stream). Copy: 'On November 27 it fell to around $1.30. I bought back in with 60 to 70% of what I'd sold on the way up.' NOT drafted: the rotation out of LAB and other tokens into EVAA (persona no_rotation_framing), 'Lambo territory', and the 10x to 20x arithmetic on his own bag.",
+      "source": "api.coingecko.com coins/evaa-protocol/market_chart days=12 (2026-11-30); schedule-tweets/data/x-tweets.json (EVAA tweets posted November 23 and 24); transcript; persona/persona.json"
+    },
+    {
+      "claim": "'This is EVAA. It's a liquidity provider for the TON network, and we traded it for the most part on BNB' and 'called by one of my bots initially when it launched... we've been accumulating this thing since it launched... this is a community favorite' (transcript)",
+      "verdict": "verified as written in the earlier EVAA batches, product re-checked on live data (coin-research row 8). EVAA is the first lending protocol on TON, used through a Telegram mini app or web app; the token trades on TON and on BNB Chain, and the BNB Chain pools carry most of the on-chain volume (see the venue list above), which matches Mike trading it there. CoinGecko categories: Lending/Borrowing Protocols, TON Ecosystem, BNB Chain Ecosystem, Animoca Brands Portfolio, Binance Alpha Spotlight. Live usage: TVL $6.38M with $3.26M borrowed (DefiLlama, read 2026-11-30 01:20 UTC), flat through the whole run ($6.06M to $6.49M between November 23 and 30) and far under the $84.3M peak of January 31 2025. So the token ran while deposits did not move. Copy states what EVAA is and prints NO usage, TVL, user or customer claim; the home page counters were found to be hard-coded project claims in the longform dossier and stay out. 'My bot flagged it around its launch in October 2025' is Mike's own statement about his own tooling (token launch October 3 2025), carried over from the evaa-reveal copy.",
+      "source": "api.llama.fi/protocol/evaa-protocol (2026-11-30); api.coingecko.com coins/evaa-protocol (categories, platforms, tickers); repurpose/output/evaa-reveal-lane3-plan.json fact_check; video-creation/longform-presentation/media/standard/evaa/RESEARCH.md"
+    },
+    {
+      "claim": "'I think this is gonna go into the billions... It is gonna dump, we just don't know when. Like when LAB went on that run, it was in the hundreds of millions and it's like, of course it's gonna dump soon. It just kept on going: one billion, two billion, three billion, four' and 'typically you should keep a moonbag' (transcript)",
+      "verdict": "Mike's own forecast and his own precedent, drafted in first person ('I think EVAA goes into the billions too'). LAB is verified history from the evaa-reveal ledger: its market cap peaked at $7.98B on May 31 2026 (all-time high $27.48 on June 2 2026). Copy stops at 'one billion, two billion, three billion', inside what the data shows. Context not printed: $LAB is $0.034 at drafting, 99.9% under that high with an all-time low on November 25 2026, which is the same point Mike is making (it dumps in the end, nobody knows when). 'Into the billions' for EVAA is a forecast with no fact behind it and is always written as 'I think'; at $10.15 the fully diluted value is $509M.",
+      "source": "repurpose/output/evaa-reveal-lane3-plan.json fact_check (LAB); api.coingecko.com coins/markets (2026-11-30 03:02 UTC); transcript"
+    },
+    {
+      "claim": "'fear and greed is at nine... imagine if you get pumps and fear and greed is at nine' (transcript)",
+      "verdict": "verified on the index Mike reads: CoinMarketCap's Fear and Greed index printed 9 (extreme fear) on November 29 2026, and 9 or 10 on every day from November 23 to 30. The alternative.me index printed 11 on November 29, 10 on November 28 (its low of the last 75 days) and has been under 25 for 18 straight days, since November 13. Copy: 'with the Fear and Greed index at 9' (dated to November 29 wherever it appears) and 'in extreme fear'.",
+      "source": "api.coinmarketcap.com/data-api/v3/fear-greed/chart and api.alternative.me/fng/?limit=75, read 2026-11-30 UTC"
+    },
+    {
+      "claim": "'Pieverse... another one of these bullish charts, called in the very beginning, that doesn't want to go down... my bot called it out at a 20 million market cap... the lowest you might have been able to get it in my community was at a 65 million market cap, and it's still over a billion... it just got HTX, this is the 20th, got Poloniex... actively getting centralized exchanges' (transcript)",
+      "verdict": "verified for what is printed. $PIEVERSE is $3.75 at drafting: $1.03B on CoinGecko's 274.75M circulating supply, rank 67, +0.5% on 7 days, +276.6% on 30 days, 29.6% under the all-time high of $5.33 set on November 22 2026. CoinGecko's daily market cap was $982M, $846M and $976M on November 24 to 26 and above $1.03B on every print from November 27 to 30, so 'held $1 billion all week' would be wrong and copy says 'a week later it's still sitting above a $1 billion market cap'. The HTX and Poloniex listings and the call near a $60 million market cap already shipped (tweets posted November 19 and 24; CoinGecko has $59.8M to $65.2M for November 24 to 29 2025, so Mike's 65 and the 60 already on record are the same call). The $20M bot alert is his own statement about his own tooling and is not printed; no multiple is printed (the market cap ratio overstates the price multiple because supply grew, see the ripping ledger). No product or usage claim is made (pieverse.io/llms.txt was read for the evaa-pieverse batch). OPERATOR NOTE: re-check the $1 billion line against the live market cap before the Pieverse one-liner posts.",
+      "source": "api.coingecko.com coins/markets and coins/pieverse/market_chart days=12, read 2026-11-30 03:02 to 03:07 UTC; schedule-tweets/data/x-tweets.json (November 19 and 24); repurpose/output/evaa-pieverse-lane3-plan.json and ripping-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'it's a nice surprise when you get pumps like this in a bear market. It's gonna be a day when it's gonna be like an everything pump and it's gonna be an alt season and Kaspa is gonna pump, and a lot of these plays that we got in my community' (transcript)",
+      "verdict": "Mike's own forward view, drafted in first person in the Kaspa tweet, its IG caption and both Kaspa polls. This is all the stream says about Kaspa (two sentences), so Kaspa gets one tweet with its IG companion and one poll pair, and no YT post or thread. $KAS at drafting: $0.02615, market cap $728M, rank 79, +1.9% on 7 days, -21.0% on 30 days, 87.4% under its all-time high ($0.2074, July 31 2024). Copy: 'around 2.6 cents', 'around 87% under its all-time high'. The EVAA setup line in the Kaspa items ('On November 29 $EVAA ran more than 5x in a single day with the Fear and Greed index at 9') uses the figures verified above, and the ticker is named per persona always_name_the_ticker. Proof of work, the fair launch with no premine and 10 blocks per second (IG caption) are per persona core_theses and earlier ledgers. The poll question (can Kaspa pump alone in a bear market, or does it need the everything pump) is new ground against the four Kaspa polls posted between November 17 and 25.",
+      "source": "api.coingecko.com coins/markets (2026-11-30 03:02 UTC); transcript; persona/persona.json; schedule-tweets/data/x-polls.json and yt-text-polls.json"
+    },
+    {
+      "claim": "'This is from Cointelegraph: AI inference demand across seven crypto providers surged 7.5x between January and October 2026, reaching 226 billion tokens daily, per Binance Research... providers of compute, like VVV and Render... inference is the act of prompting, asking a question to AI, and then computing and returning a response' (transcript; Mike first read it as 7.5% and July, then corrected himself to 7.5 times from January to October)",
+      "verdict": "verified. Binance Research's November 2026 Monthly Market Insights: 'Daily token flow to seven tracked crypto inference providers rose about 7.5x this year to 226B' (October, from around 30B a day in January). Crypto Briefing (November 29 2026): demand for AI inference routed to seven crypto-native providers grew 7.5 times between January and October 2026; Venice is the leader at around 87 billion tokens a day in October and around 120 billion a day on OpenRouter by mid-November; the group is approximately 1% of OpenRouter's volume (Blockworks: around 211 billion a day in mid-October against around 21.9 trillion; Binance Research: 'their share is close to 1%'). These are AI tokens (units of text), not coins, and copy says so. The seven: the Binance Research text names Chutes, Venice, io.net, AkashML and NEAR AI; a secondary write-up that cites the report lists all seven as Venice, Phala, Darkbloom, io.net, AkashML, NEAR AI and Chutes. Chutes is Bittensor subnet 64 (built by Rayon Labs). Copy therefore says 'One of the providers in that report is a Bittensor subnet' and never names Chutes. Render is NOT one of the seven (Mike named it as an example of a compute coin); copy uses it only as a price example. Caveats in the report that copy does not contradict: at list prices the crypto providers earn only around $20M a year through OpenRouter, and the report says Chutes led in August 2025 and has since struggled to sustain demand. Product check: the usage numbers here are the providers' own routed volume as measured on OpenRouter by Binance Research and Blockworks; no Bittensor, Venice or Render product, revenue or customer claim is made beyond them. OPERATOR NOTE: the full list of seven rests on a secondary write-up; if Mike wants the Bittensor line dropped, it is one sentence in the TAO tweet, YT post 2, thread 2 tweet 4 and both TAO polls.",
+      "source": "cryptobriefing.com/binance-research-ai-inference-demand-surge/ (fetched 2026-11-30 UTC); financefeeds.com/binance-research-november-2026-crypto-market-cap-ai-capex/ (the Binance Research monthly report, fetched); panews.io and econotimes.com coverage (fetched); github.com/Ricosworks1/blockchain-payment-flow-analysis release of November 2026 (the list of seven, secondary); search results for Chutes, Bittensor subnet 64 (altfins.com, thedefiant.io, coingecko.com), 2026-11-30 UTC"
+    },
+    {
+      "claim": "'the amount of compute our civilization is going to need is going to be mind-boggling... a year from now could be 10x on top of this level, so 75x in two years... some of these crypto projects are going to be flying... we are at the bottom... somebody says 7.5x in 10 months and the AI coins chart still looks like a ski slope... one day it's going to look like a rocket ship... 226 billion tokens a day and not one of them pumps... everybody's drained, I'm tired of it too' (transcript)",
+      "verdict": "Mike's own thesis, drafted in first person, with one line CORRECTED. 'Another 10x from here would be 75x in under two years' is his own arithmetic (7.5 times 10) and is always written as a conditional. 'Not one of them pumps' is NOT printed: Venice's token is the exception ($VVV is $25.46, market cap $1.26B, rank 60, 26% under an all-time high set on September 21 2026 and up from an all-time low of $0.92 on December 1 2025). Copy says 'most of the AI coin charts still look like a ski slope' and backs it with two checked examples: $TAO is $186.02, 75.4% under its $757.60 all-time high (March 7 2024), and Render is $1.31, 90.3% under its $13.53 all-time high (March 17 2024). The ski slope line is a reply Mike read out and agreed with; copy carries it as 'Somebody put it this way', with no name. January to October is nine months of growth, so copy says 'between January and October' and 'since January', never 'in ten months'. TAO is not named in this stream; it is tied in through the verified Bittensor subnet in the report and through persona core_theses (TAO as the neutral AI layer), and no TAO price is printed beyond the drawdown.",
+      "source": "api.coingecko.com coins/markets (2026-11-30 03:02 UTC); persona/persona.json core_theses; transcript"
+    },
+    {
+      "claim": "a post Mike read on stream: nine years ago to the day, Bitcoin broke above $10,000 on major exchanges for the first time in history; a reply joked that it reaches $10,000 for the second time in history in 2027; Mike: 'that's so true... maybe not, maybe not 10K, Bitcoin's not going to go to zero, but it's just funny' (transcript)",
+      "verdict": "verified, with the date written loosely on purpose. Bitcoin first traded above $10,000 on November 28 2017 on international exchanges and on the CoinDesk index (TechCrunch, Fortune and Cointelegraph, all dated November 28 2017), and on November 29 2017 by the AFP and Bloomberg count; the difference is time zones and venues. Copy: 'At the end of November 2017, Bitcoin broke $10,000 for the first time in history.' $BTC at drafting: $60,417, +1.8% on 24 hours, -0.6% on 7 days, -21.9% on 30 days, 52.1% under its $126,080 all-time high (October 6 2025). The 2026 low is still $55,100 on November 21 (Kraken daily candles through November 30), which is 5.5x $10,000 (my calc), written 'more than 5x that level'. The joke is carried as 'Somebody joked', with no name, and Mike's answer is his own ('It's funny... Bitcoin isn't going to zero'). OPERATOR NOTE: 'around $60,000' is the drafting value; re-check it before the tweet posts.",
+      "source": "techcrunch.com/2017/11/28/one-bitcoin-is-now-worth-10000/, fortune.com/2017/11/28/bitcoin-price-10000-buy-coinbase/, business.inquirer.net (AFP, November 29 2017) (search results, 2026-11-30 UTC); api.coingecko.com coins/markets; api.kraken.com/0/public/OHLC pair=XBTUSD interval=1440 (read 2026-11-30 UTC)"
+    },
+    {
+      "claim": "'The Caribbean island of Nevis is considering a $1 billion deal with a Bitcoin tycoon to establish a tax-free, semi-autonomous economic zone as its citizenship by investment program winds down... a Bitcoin island' (transcript, reading a headline)",
+      "verdict": "verified against the Associated Press story of November 29 2026 (ABC News, The Boston Globe, Yahoo): leaders in Nevis 'are mulling a $1 billion deal' with Olivier Janssens, a Belgian Bitcoin investor and the founder of Destiny; the zone would cover a maximum of 2,670 acres in southern Nevis, 'would be tax-free and have its own civil code', and would stay under the constitution of St. Kitts and Nevis. 2,670 acres is 10.8 square kilometres of an island of around 93, so around 12% of the island (my calc; the coverage says nearly 12%). It is a proposal, not a done deal: legislators were due to debate it ahead of public consultations, and critics say the enabling bill passed in 2025 without public hearings. Copy says 'is weighing', names nobody, takes no side, and prints no debate date. The citizenship program figures ($2.5 billion over more than a decade, wound down under EU pressure) are verified and not printed. A reply Mike read out (about still paying tax on gas station snacks) is another person's joke and is not used.",
+      "source": "abcnews.com/Business/wireStory/tiny-caribbean-island-turns-bitcoin-tycoon-save-economy-138516882 (AP, fetched 2026-11-30 UTC); cryptobriefing.com/nevis-1-billion-tax-free-crypto-zone/ and bostonglobe.com/2026/11/29 (search results)"
+    },
+    {
+      "claim": "viewer question on Initia ($INIT); Mike, reading its pages: 'a network for interwoven rollups... application-specific blockchains... they obviously got the backing... on all these centralized exchanges... a 20 million market cap... 25 million in funding... this is the type of play my group normally gets into, although we didn't catch this one... I'll keep it in mind' (transcript; Whisper wrote 'a mi-', 'a net' and 'INIT')",
+      "verdict": "NOT drafted. It is a first look at a viewer's coin, not a call, and a post would read as an endorsement of a project Mike has not vetted (persona verified_claims_only and no_rotation_framing). For the record: $INIT is $0.0902, market cap $19.9M (matches the stream), rank 741, -51.3% on 30 days, 93.7% under its all-time high of $1.42 (May 13 2025). The $25M funding figure and the April 2025 launch date were not re-checked.",
+      "source": "api.coingecko.com coins/markets (2026-11-30 03:02 UTC); transcript; persona/persona.json"
+    },
+    {
+      "claim": "'Truflation's daily US CPI is 2.72% year over year, which is high, that's definitely got to go under two percent... PCE 3.8%, it's bad... on Tuesday the ISM PMI, 55 is expected when prior was 55.5' (transcript)",
+      "verdict": "NOT drafted. The 2.72% Truflation print could not be confirmed (the closest dated read found is 2.9% as of November 26 2026, and Truflation's own pages show conflicting figures). The 3.8% PCE figure is consistent with the Cleveland Fed nowcast for November (3.78%) but the release Mike read it from was not identified. The ISM manufacturing report lands on Tuesday December 1 2026, so a line about the forecast would be stale by the time it posts; the 55.5 prior matches the October print in the evaa-reveal ledger.",
+      "source": "search results for Truflation and PCE (theepochtimes.com, clevelandfed.org inflation nowcasting, blog.truflation.com), 2026-11-30 UTC; repurpose/output/evaa-reveal-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'we exited the bear market... for about seven weeks... 51 days on the 200-day moving average... I said we could get a new low but it would take a black swan or a whole bunch of bad news at the same time... the Binance hack, the biggest heist in history, the rate hike, the Nvidia scandal, the Dems winning the midterms, a bad CPI reading... the equivalent of a black swan event' and the viewer line about Bitcoin retesting 100K (transcript)",
+      "verdict": "NOT drafted: this argument shipped from the last two batches (the two bear markets tweet posted November 24, and the thread posted November 24 that lists the stack of bad news), so a new item would repeat it. One item in his list does not check out as stated and stays out of every line: the Federal Reserve held at 3.75% to 4.00% on October 28 2026 in a 10 to 2 vote, and as of November 10 futures put an 80 to 85% chance on a 25 basis point increase on December 9, so no Fed hike was found in the sources read. The Bitcoin tweet in this batch uses the phrase bear market only as Mike's own label for where price is.",
+      "source": "financefeeds.com/binance-research-november-2026-crypto-market-cap-ai-capex/ (Binance Research monthly report, fetched 2026-11-30 UTC); schedule-tweets/data/x-tweets.json and x-threads.json (November 24 entries); repurpose/output/nvidia-lane3-plan.json and evaa-pieverse-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "The Iran war and how it was decided, the argument with another account about the midterms, 'Democrats are targeting tax loopholes', the income tax and payroll tax history (1913, 1942), and 'I hope AI drops the price of everything so much that we don't need to worry about taxes' (transcript)",
+      "verdict": "NOT drafted: political and personal tangents (persona avoid_in_drafts; dark register stays out of YT posts and polls, and no tweet was built on it). Surfaced here as material Mike can post himself; none of the premises were researched.",
+      "source": "transcript; persona/persona.json avoid_in_drafts; repurpose/SKILL.md (dark register rule)"
+    },
+    {
+      "claim": "A headline Mike read as '... Financial plunges 63% in a week', the Robinhood chain name Whisper wrote as 'Orbeo' ('I called it really low and we're still up on that'), a viewer's coin heard as 'C-box' or 'sea box', Pons 'at the 886 on the chart', Cash Cat, and a clip claiming the term artificial intelligence was coined in 1970 (transcript)",
+      "verdict": "NOT drafted. The subject of the 63% headline could not be identified from the audio; 'Orbeo' and the viewer's coin could not be identified with confidence (the same 'Orbeo' question is open in the nvidia ledger); the Pons and Cash Cat remarks are passing chart reads with buy-or-not framing; and the 1970 line is audio from a clip, not Mike, and was not checked. Reference images exist for Pons and Cash Cat if Mike wants either drafted later.",
+      "source": "transcript; repurpose/output/nvidia-lane3-plan.json fact_check; schedule-tweets/images/reference (ls 2026-11-30 UTC)"
+    },
+    {
+      "claim": "The community pitch: the reviews ('I think it's like 26'), the member to subscriber ratio, the bots and the exchange listing tracker in Discord, the degen plays from September (PerpsPad and the 17x, 15x and 13x list), 'one out of ten plays can fail', the membership tiers and the link in the description (transcript)",
+      "verdict": "NOT drafted: membership pitch and trader-portfolio framing, which the lane 3 rules exclude. The only traces are 'My bot flagged it around its launch' and 'my community has been accumulating it ever since' in the EVAA post and thread, both his own on-stream statements.",
+      "source": "transcript; persona/persona.json avoid_in_drafts"
+    },
+    {
+      "claim": "Whisper mishears audited: 'Eva' / 'Ava' / 'a bar' = EVAA; 'Pyverse' / 'pyver's' / 'pie verse' / 'pi versus' = Pieverse; 'B&B' = BNB Chain; 'lab' = LAB; 'Perp's pad' / 'Herbs pad' = PerpsPad; 'DJing plays' / 'DJ and plays' / 'indigent plays' / 'D jump play' = degen plays; 'ATHTX' = HTX; 'Poloniax' = Poloniex; 'cracking' = Kraken; 'rabbit hood chain' = Robinhood chain; 'Pond's' / 'puns' = Pons; 'cash care' = Cash Cat; 'brand market' = bear market; 'all-season' = alt season; 'trueflation' / 'True Fillations' = Truflation; 'ISMP mine' = ISM PMI; 'raid hike' = rate hike; 'invidious scandal' = Nvidia; 'Hurray on' = Iran; 'straight-of-home moves' = Strait of Hormuz; 'eggs of liquidity' = exit liquidity; 'a mi-' / 'a net' = Initia. 'Kaspa' is already corrected in this transcript. No 'Zcash' and no 'tau' appear in it, so there is no zKAS question to raise.",
+      "verdict": "corrected everywhere in copy. Weighting: the stream is mostly EVAA (the TON ecosystem), so Toncoin's ecosystem carries the lead tweet, YT post 1 and thread 1; Kaspa got two sentences on stream and carries one multi-line tweet with its IG companion, one YT poll and one X poll; TAO is not named on stream and is tied in through the verified Bittensor subnet in the Binance Research report (one tweet, YT post 2, thread 2, one YT poll and one X poll); Housecoin and Pengu were not discussed. The rest follows the stream: one Pieverse one-liner, one Bitcoin tweet and one Bitcoin island one-liner. All six X tweets name a coin; four are about a crypto project other than Bitcoin.",
+      "source": "transcript; persona/persona.json terminology_rules and ticker_corrections"
+    },
+    {
+      "claim": "Image references",
+      "verdict": "ls of schedule-tweets/images/reference/ done live at drafting. evaa.png (the white three-bar E mark on an indigo blue square) is cited on the EVAA tweet image, the first EVAA image that renders the token; kaspa-logo.png on the Kaspa X image and its IG 4:5 companion; bittensor-tao.png on the TAO image; pieverse.jpg (the plush white cat mascot) on the Pieverse image. Bitcoin is a well-known brand: both Bitcoin images name it with its real logo and carry no reference. Venice and Render are not rendered anywhere. YT post 1 is Version 2, code-rendered from five specs (no prompt, no ref). YT post 2 is Version 1, every slide pinned to version1/yt-posts-828eee71-01-hook.png with its counter text stated once; the slides carry text and plain shapes only, no coin logos. The two no-reference X images are listed first so they run before the reference-attached items.",
+      "source": "schedule-tweets/images/reference (ls 2026-11-30 UTC); repurpose/SKILL.md; persona/persona.json image_generation"
+    }
+  ],
+  "carousel_versions": {
+    "yt-post-2026-11-29-evaa-bought-back-at-the-low-then-it-ran": "version2 (analytical / editorial: a dated price walk, the buy back, the run and a question. Every slide carries price figures that must be exactly the ledger's because the coin moved several hundred percent in a day, and SKILL.md documents that ChatGPT overrides authored figures on Version 4 data slides, so the code-rendered V2 is the safe carrier. V4 was weighed first per the extra weight rule: evaa.png is now on disk, but it is a flat logo on a solid square, not a photo, a mascot or a scene, so it cannot stand as a full-bleed hook photo; it is used on the EVAA tweet image instead. V1 rejected because its glowing coin icons and news-flash tone would oversell a coin that can give the move back as fast as it made it. Five code-v2 specs, no prompt and no ref.)",
+    "yt-post-2026-11-29-ai-inference-demand-up-7-5x-on-crypto-networks": "version1 (high-energy news-flash: a research headline with one hammer stat per slide, 7.5X, 226 BILLION, 1%, 75% UNDER, which is what the near-black and neon green V1 look is for, and it keeps the two carousels of this batch visually different. V4 was weighed first: there is no topic photo for the subject in images/reference/ (no data center, no AI scene, no Venice or Binance Research image; bittensor-tao.png is a coin logo and TAO is only one beat of the post), so a V4 hook cannot be anchored, and its data slides would carry figures the model is known to change. V2 was the runner-up and is the fallback if a V1 slide comes back with a changed number. Every slide is pinned to version1/yt-posts-828eee71-01-hook.png, the one clean V1 exemplar, with its counter text stated once; the figures sit in the headline text only and the panels behind them are plain shapes with no numbers. QA each slide for figure drift and for the neon green hue before attaching.)"
+  },
+  "missing_references": [],
+  "images": [
+    {
+      "purpose": "x-tweets",
+      "image_id": "8dc26523",
+      "slug": "bitcoin-ten-thousand-nine-years-later",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A colossal stone staircase carved into the side of a mountain at night, with light snow falling. High up on the staircase stands a Bitcoin coin character with arms and legs, an orange coin whose face shows the official Bitcoin logo (the white tilted B with two vertical strokes on an orange circle), wearing a small scarf, a little dusty and scuffed but standing tall with its fists on its hips and a calm, defiant half smile. It looks back down over its shoulder at a tiny glowing campfire burning far, far below on one of the very first steps, where it stood years ago. The steps, the mountain and the sky carry no numbers, no signs, no markers and no lettering of any kind. Deep navy near-black background. Dramatic cinematic lighting. Warm orange rim light on the Bitcoin coin and a cold blue glow on the snow and the stone. Calm and defiant: even on a bad day it is standing far above where it started. No text or words anywhere in the image other than the Bitcoin logo."
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "4ccdc272",
+      "slug": "bitcoin-island-in-the-caribbean",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A small lush tropical island at night, seen from just above the water, with one green volcanic peak wrapped in a ring of cloud, palm trees and a white sand beach. On the beach a Bitcoin coin character with arms and legs, an orange coin whose face shows the official Bitcoin logo (the white tilted B with two vertical strokes on an orange circle), plants a tall wooden pole with a plain blank orange pennant into the sand with one hand and shades its eyes with the other, looking out over the island with a wide, triumphant grin. A small wooden rowboat rests on the shore behind it. The pennant, the boat and the island carry no symbols, no flag of any country, no signs and no lettering. Deep navy near-black night sky full of stars. Dramatic cinematic lighting. Warm orange rim light on the Bitcoin coin and soft silver moonlight on the water and the peak. Triumphant and playful: an island of its own. No text or words anywhere in the image other than the Bitcoin logo."
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "9e848fee",
+      "slug": "evaa-bought-back-then-it-erupted",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A frozen lake at night, ringed by dark pine forest. The ice in the centre has just shattered and a towering geyser of blue-white water blasts straight up out of the hole. Riding the very top of the geyser is an EVAA coin character with arms and legs, a vivid indigo blue coin whose face shows the white EVAA logo exactly as shown in the attached reference image (three stacked white angled bars that form a bold letter E), with both fists raised to the sky and a huge triumphant grin. On the ice at the edge of the hole stands a Pixar-style man with bright green eyes, short dark hair and a black hoodie, leaning back and laughing as he holds a simple fishing rod whose line runs up to the coin. Deep navy near-black background. Dramatic cinematic lighting. A vivid indigo blue rim light on the coin and a cold white glow from the geyser and the ice. Triumphant: he fished at the bottom and it erupted. Use the attached reference only as the source for the logo; do not reproduce the flat blue square of the reference itself. The coin carries no other symbol or lettering, and the rod, the ice and the trees carry no markings. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\evaa.png"
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "e8448503",
+      "slug": "tao-compute-demand-keeps-climbing",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A vast dark hall at night filled with endless rows of glowing server towers that stretch to the horizon. Rivers of bright light pour in from every direction and flow up into one enormous engine at the centre of the hall, where a giant round pressure gauge has its needle pinned all the way to the right; the gauge is a plain dial with a needle and no numbers or letters. On a platform in front of the engine stands a TAO coin character with arms and legs, a clean white coin whose face shows the dark tau-shaped TAO emblem exactly as shown in the attached reference image, gripping a big lever with both hands and looking up at the gauge with a hungry, determined grin. Deep navy near-black background. Dramatic cinematic lighting. Cool white rim light on the TAO coin and a soft violet glow from the rivers of light. Hungry and determined: the demand keeps pouring in. Use the attached reference only as the source for the emblem; do not reproduce the reference image itself. The coin carries no other symbol or lettering, and the towers and the engine carry no signs, no logos and no lettering. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\bittensor-tao.png"
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "67191188",
+      "slug": "pieverse-does-not-want-to-go-down",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. High above a dark stormy sea at night, the plush white cat mascot exactly as shown in the attached reference (a round fluffy white cat with small black button eyes, tiny whiskers and a slim glowing blue headband across its forehead) floats calmly in the air holding a big bunch of glowing blue balloons in one paw, completely relaxed, with a small content smile. Three heavy iron anchors on thick chains hang from its waist and dangle uselessly below it, unable to pull it down, while lightning flickers in the storm clouds far beneath. Keep the cat's likeness faithful to the reference: same proportions, same headband, same fur; use the reference only for the cat, not its desk, its city or its panel text. The balloons, the anchors and the chains are plain, with no symbols, no logos and no lettering. Deep navy near-black background. Dramatic cinematic lighting with a cool blue rim light from the headband and the balloons and pale flashes of lightning from below. Calm: everything is pulling down and it will not go down. No artist signature, no watermark, no initials in any corner. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\pieverse.jpg"
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "5c4d0f4a",
+      "slug": "kaspa-waits-for-the-everything-pump",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A huge launch field at night with dozens of rockets standing in long rows, all of them dark and waiting. Far in the background a single small rocket has already lifted off alone, leaving one thin trail of light in the sky. In the centre foreground, on top of the tallest rocket, sits a Kaspa coin character with arms and legs, its face showing the backwards-K mirrored-K Kaspa logo exactly as shown in the attached reference image, glowing greenish cyan, strapped in with its arms crossed and a calm, confident grin as it watches the lone rocket climb, while the first sparks of ignition begin to glow under every rocket on the field at once. Every rocket is plain, with no symbols, no logos, no numbers and no lettering. Deep navy near-black background. Dramatic cinematic lighting. Greenish cyan rim light on the Kaspa coin and a warm orange glow starting under the rockets. Calm and hungry: one went early, and the day they all go is coming. Use the attached reference only as the source for the Kaspa logo; do not reproduce the reference image itself. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\kaspa-logo.png"
+    },
+    {
+      "purpose": "ig-single",
+      "image_id": "5c4d0f4a",
+      "slug": "kaspa-waits-for-the-everything-pump",
+      "prompt": "Pixar-style 3D animated CGI illustration, 4:5 portrait aspect ratio, film-quality render. A huge launch field at night with dozens of rockets standing in long rows, all of them dark and waiting. Far in the background a single small rocket has already lifted off alone, leaving one thin trail of light in the sky. In the centre foreground, on top of the tallest rocket, sits a Kaspa coin character with arms and legs, its face showing the backwards-K mirrored-K Kaspa logo exactly as shown in the attached reference image, glowing greenish cyan, strapped in with its arms crossed and a calm, confident grin as it watches the lone rocket climb, while the first sparks of ignition begin to glow under every rocket on the field at once. Every rocket is plain, with no symbols, no logos, no numbers and no lettering. Deep navy near-black background. Dramatic cinematic lighting. Greenish cyan rim light on the Kaspa coin and a warm orange glow starting under the rockets. Calm and hungry: one went early, and the day they all go is coming. Use the attached reference only as the source for the Kaspa logo; do not reproduce the reference image itself. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\kaspa-logo.png"
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "19f5ea8e",
+      "slug": "01-hook",
+      "render": "code-v2",
+      "spec": {
+        "label": "1 OF 5",
+        "title": "Bought back\nat $1.30",
+        "accent": "Two days later it touched $8",
+        "box_label": "EVAA ON TON",
+        "box": [
+          "The first lending protocol on TON.",
+          "Built right into Telegram."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "9656e8d0",
+      "slug": "02-the-plan",
+      "render": "code-v2",
+      "spec": {
+        "label": "2 OF 5",
+        "title": "I said I'd\nbuy back in",
+        "accent": "November 19, on stream, before the drop",
+        "box_label": "THE PLAN",
+        "box": [
+          "51 cents on October 27.",
+          "Above $6.60 on November 21.",
+          "I took profits on the way up."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "c61cf7af",
+      "slug": "03-the-buy",
+      "render": "code-v2",
+      "spec": {
+        "label": "3 OF 5",
+        "title": "Then it fell\nto around\n$1.30",
+        "accent": "November 27: I bought back in",
+        "box_label": "THE BUY",
+        "box": [
+          "It dropped more than 50% on November 22.",
+          "Five days later it was near $1.30.",
+          "I put back 60 to 70% of what I had sold."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "d67f9567",
+      "slug": "04-the-run",
+      "render": "code-v2",
+      "spec": {
+        "label": "4 OF 5",
+        "title": "More than 5x\nin one day",
+        "accent": "November 29: $8 on stream, $12 hours later",
+        "box_label": "THE RUN",
+        "box": [
+          "From 51 cents: over 20x in under five weeks.",
+          "In a bear market, with Fear and Greed at 9.",
+          "It is going to dump. We just don't know when."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "f1a5d848",
+      "slug": "05-question",
+      "render": "code-v2",
+      "spec": {
+        "label": "5 OF 5",
+        "title": "5x in a day.\nWhat do\nyou do?",
+        "accent": "Take profits, hold, or wait for the next dump?",
+        "box_label": "TELL ME IN THE COMMENTS",
+        "box": [
+          "Pick one and tell me why."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "1e1fc2b2",
+      "slug": "01-hook",
+      "prompt": "Bold crypto news graphic, near-black background, dramatic lighting, bold all-caps white and neon green typography. No human faces. 1:1 square. The green is NEON GREEN (a pure vivid green, NOT chartreuse, NOT yellow-green). Match the layout, typography, color and overall styling of the attached reference image. Small white all-caps counter label top-left reading '1 OF 5', exactly once and nowhere else. No em dashes anywhere; use colons or commas. Headline text, rendered exactly, the first part in white and the second part in neon green: 'AI INFERENCE DEMAND ON CRYPTO NETWORKS:' then 'UP 7.5X SINCE JANUARY.'. Behind the headline, a dark chart panel with a single bold neon green line that runs low and flat on the left and then climbs steeply to the top right corner, a row of neon green bars under it that grow taller from left to right, and along the bottom a row of dark server towers with small neon green lights. The panel, the bars and the towers carry no numbers, no axis labels, no logos and no letters. No crypto coins in this slide: do not reproduce the Bitcoin coin or the Kaspa coin from the attached reference; use the reference for layout, typography and colour only. Use every figure exactly as written here and do not change, round or add any number. No artist signature, no watermark, no initials in any corner. Render no text other than the text specified here.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\carousels\\version1\\yt-posts-828eee71-01-hook.png"
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "3db243d2",
+      "slug": "02-the-number",
+      "prompt": "Bold crypto news graphic, near-black background, dramatic lighting, bold all-caps white and neon green typography. No human faces. 1:1 square. The green is NEON GREEN (a pure vivid green, NOT chartreuse, NOT yellow-green). Match the layout, typography, color and overall styling of the attached reference image. Small white all-caps counter label top-left reading '2 OF 5', exactly once and nowhere else. No em dashes anywhere; use colons or commas. Headline text, rendered exactly, the first part in white and the second part in neon green: 'BINANCE RESEARCH: 226 BILLION AI TOKENS A DAY' then 'ACROSS SEVEN CRYPTO-NATIVE PROVIDERS.'. Behind the headline, seven dark server towers standing in a row, each with rows of small neon green lights, and streams of glowing neon green data blocks flowing into them from the left. The towers and the data blocks are plain, with no signs, no logos, no numbers and no letters. No crypto coins in this slide: do not reproduce the Bitcoin coin or the Kaspa coin from the attached reference; use the reference for layout, typography and colour only. Use every figure exactly as written here and do not change, round or add any number. No artist signature, no watermark, no initials in any corner. Render no text other than the text specified here.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\carousels\\version1\\yt-posts-828eee71-01-hook.png"
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "001aec67",
+      "slug": "03-one-percent",
+      "prompt": "Bold crypto news graphic, near-black background, dramatic lighting, bold all-caps white and neon green typography. No human faces. 1:1 square. The green is NEON GREEN (a pure vivid green, NOT chartreuse, NOT yellow-green). Match the layout, typography, color and overall styling of the attached reference image. Small white all-caps counter label top-left reading '3 OF 5', exactly once and nowhere else. No em dashes anywhere; use colons or commas. Headline text, rendered exactly, the first part in white and the second part in neon green: 'STILL ONLY AROUND 1% OF WHAT OPENROUTER HANDLES.' then 'THAT IS HOW EARLY THIS IS.'. Behind the headline, one very large dark circle like a pie chart, entirely dark grey except for a single very thin neon green sliver that glows brightly. The circle carries no numbers, no labels and no letters on it or around it. No crypto coins in this slide: do not reproduce the Bitcoin coin or the Kaspa coin from the attached reference; use the reference for layout, typography and colour only. Use every figure exactly as written here and do not change, round or add any number. No artist signature, no watermark, no initials in any corner. Render no text other than the text specified here.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\carousels\\version1\\yt-posts-828eee71-01-hook.png"
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "5756633e",
+      "slug": "04-the-gap",
+      "prompt": "Bold crypto news graphic, near-black background, dramatic lighting, bold all-caps white and neon green typography. No human faces. 1:1 square. The green is NEON GREEN (a pure vivid green, NOT chartreuse, NOT yellow-green). Match the layout, typography, color and overall styling of the attached reference image. Small white all-caps counter label top-left reading '4 OF 5', exactly once and nowhere else. No em dashes anywhere; use colons or commas. Headline text, rendered exactly, the first part in neon green and the second part in white: 'USAGE UP 7.5X.' then 'TAO STILL AROUND 75% UNDER ITS ALL-TIME HIGH.'. Behind the headline, a split dark panel: on the left a row of neon green bars that grow taller from left to right, on the right a single white line that slopes steadily downward from the top left to the bottom right like a ski slope. Neither side carries any numbers, axis labels, logos or letters. No crypto coins in this slide: do not reproduce the Bitcoin coin or the Kaspa coin from the attached reference; use the reference for layout, typography and colour only. Use every figure exactly as written here and do not change, round or add any number. No artist signature, no watermark, no initials in any corner. Render no text other than the text specified here.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\carousels\\version1\\yt-posts-828eee71-01-hook.png"
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "c018595c",
+      "slug": "05-question",
+      "prompt": "Bold crypto news graphic, near-black background, dramatic lighting, bold all-caps white and neon green typography. No human faces. 1:1 square. The green is NEON GREEN (a pure vivid green, NOT chartreuse, NOT yellow-green). Match the layout, typography, color and overall styling of the attached reference image. Small white all-caps counter label top-left reading '5 OF 5', exactly once and nowhere else. No em dashes anywhere; use colons or commas. Headline text, rendered exactly, the first part in white and the second part in neon green: 'USAGE IS UP 7.5X. THE CHARTS ARE DOWN.' then 'OPPORTUNITY OR WARNING?'. Behind the headline, a split dark panel: on the left a neon green line climbing, on the right a white line falling, and one large glowing neon green question mark symbol floating between the two sides; the question mark symbol is the only extra mark allowed. Neither side carries any numbers, axis labels, logos or letters. No crypto coins in this slide: do not reproduce the Bitcoin coin or the Kaspa coin from the attached reference; use the reference for layout, typography and colour only. Use every figure exactly as written here and do not change, round or add any number. No artist signature, no watermark, no initials in any corner. Render no text other than the text specified here.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\carousels\\version1\\yt-posts-828eee71-01-hook.png"
+    }
+  ],
+  "x_tweets": [
+    {
+      "tweet": "On November 19 I said it on stream: if EVAA comes back down, I buy back in. $EVAA\n\nOn November 27 it fell to around $1.30. I bought back in with 60 to 70% of what I'd sold on the way up.\n\nTwo days later it touched $8 on my stream, and a few hours after that it traded above $12. 🚀\n\nIt is going to dump at some point. We just don't know when. So I keep catching the swings: sell some high, buy back lower. Never financial advice.\n\n#evaa #ton #telegram",
+      "hook": "On November 19 I said it on stream: if EVAA comes back down, I buy back in. $EVAA",
+      "image_id": "9e848fee",
+      "notes": "EVAA subject (TON ecosystem), the stream's headline topic. Moves his own story forward: the tweet posted November 23 carried the buy back line, this one reports the buy and what happened next. Dated prices only: no 39x or 44x and no market cap (see fact_check). EVAA is not in persona project_handles, so no Follow line (the project account is @evaaprotocol; add it to the map if Mike wants the tag). No IG (not Kaspa). RE-CHECK before posting: EVAA moved several hundred percent inside 24 hours. Image cites evaa.png."
+    },
+    {
+      "tweet": "There's going to be a day when it's an everything pump. That's the day Kaspa pumps. $KAS\n\nRight now a pump is a surprise. On November 29 $EVAA ran more than 5x in a single day with the Fear and Greed index at 9. In a bear market you don't expect that.\n\nWhen a real alt season comes, it won't be one coin at a time. Kaspa is sitting at around 2.6 cents, around 87% under its all-time high, and it goes with the rest. 😎\n\n#kaspa #kas",
+      "hook": "There's going to be a day when it's an everything pump. That's the day Kaspa pumps. $KAS",
+      "image_id": "5c4d0f4a",
+      "notes": "Kaspa subject; IG companion shares the image. No Follow line (Kaspa). The stream gives Kaspa two sentences (the everything pump, alt season); the EVAA line is the setup and its ticker is named per persona always_name_the_ticker. Price and drawdown are drafting values (CoinGecko, November 30 UTC)."
+    },
+    {
+      "tweet": "Binance Research: AI inference demand on seven crypto-native providers grew 7.5x between January and October, to 226 billion AI tokens a day. One of the providers in that report is a Bittensor subnet. $TAO\n\nAll seven together are still only around 1% of what OpenRouter routes. That's how early this is.\n\nThe amount of compute our civilization is going to need is mind-boggling. Another 10x from here would be 75x in under two years.\n\nUsage is up 7.5x and TAO is still around 75% under its all-time high. One day that chart stops looking like a ski slope and starts looking like a rocket ship.\n\n#bittensor #tao #AI",
+      "hook": "Binance Research: AI inference demand on seven crypto-native providers grew 7.5x between January and October, to 226 billion AI tokens a day.",
+      "image_id": "e8448503",
+      "notes": "TAO subject; project_handles tao = null, so no Follow line; no IG. Engagement note: correction-bait technique #5 (provocative prediction): THE deliberate 1-in-10 bait item for this batch. 'Another 10x from here would be 75x in under two years' is Mike's own arithmetic from the stream, written as a conditional; it cannot be wrong yet and it pulls both believers and skeptics; no manufactured error. TAO is not named on stream: it is tied in through the Bittensor subnet in the report (see fact_check). 'Not one of them pumps' is NOT used ($VVV is the exception). Image cites bittensor-tao.png."
+    },
+    {
+      "tweet": "At the end of November 2017, Bitcoin broke $10,000 for the first time in history. $BTC\n\nNine years later we call it a bear market at around $60,000, 52% under the all-time high.\n\nSomebody joked that it reaches $10,000 for the second time in history in 2027. It's funny. But this year's low is $55,100, more than 5x that level, and Bitcoin isn't going to zero.\n\n#bitcoin #btc",
+      "hook": "At the end of November 2017, Bitcoin broke $10,000 for the first time in history. $BTC",
+      "image_id": "8dc26523",
+      "notes": "Bitcoin item (macro commentary, never a stacking pick). The anniversary is written as 'the end of November 2017' because sources date the first $10,000 print to November 28 or 29 depending on venue. The joke is carried with no name. 'Around $60,000' is the drafting value: re-check before posting. No handle, no IG. Bitcoin is a well-known brand: named in the prompt with its real logo, no reference."
+    },
+    {
+      "tweet": "Pieverse printed its all-time high on November 22, and a week later it's still sitting above a $1 billion market cap in extreme fear... this is one chart that doesn't want to go down. $PIEVERSE 🔥\n\n#pieverse #crypto",
+      "hook": "Pieverse printed its all-time high on November 22, and a week later it's still sitting above a $1 billion market cap in extreme fear...",
+      "image_id": "67191188",
+      "notes": "Single-line image-first. Pieverse subject. Pieverse is not in persona project_handles, so no Follow line (add the handle to the map if Mike wants the tag). No IG (not Kaspa). Dated facts only: no multiple, no bot alert figure. RE-CHECK the $1 billion line against the live market cap before posting ($1.03B on CoinGecko at drafting; it dipped to $846M on November 25). Image cites pieverse.jpg. Trailing ellipsis is the persona signature device."
+    },
+    {
+      "tweet": "The Caribbean island of Nevis is weighing a $1 billion deal with a Bitcoin investor for a tax-free zone with its own civil code, on around 12% of the island... a Bitcoin island. We're really living in the future. $BTC 🏝️\n\n#bitcoin #crypto",
+      "hook": "The Caribbean island of Nevis is weighing a $1 billion deal with a Bitcoin investor for a tax-free zone with its own civil code, on around 12% of the island...",
+      "image_id": "4ccdc272",
+      "notes": "Single-line image-first. News item verified against the Associated Press story of November 29 2026: a proposal still being weighed, so the tweet says 'is weighing', names nobody and takes no side on the local debate. No handle, no IG. Bitcoin is a well-known brand: named in the prompt with its real logo, no reference."
+    }
+  ],
+  "x_threads": [
+    {
+      "id": "thread-2026-11-29-evaa-bought-back-at-the-low-then-it-ran",
+      "topic": "EVAA again: Mike said on November 19 he would buy back in if it came back down, it fell to around $1.30 on November 27, he bought back with 60 to 70% of what he had sold, and two days later it touched $8 on stream and traded above $12 hours later; why he catches the swings and why nobody knows when a run ends (built from YT post 1)",
+      "variation_label": "A (personal narrative: the promise, the recap, the first run and the drop, the buy back, the second run, the LAB precedent, the method)",
+      "tweets": [
+        {
+          "text": "On November 19 I said it on stream: if EVAA comes back down, I buy back in.\n\nOn November 27 it came back down to around $1.30.\n\nTwo days later it touched $8. Here's what I did and what I think happens next: $EVAA",
+          "hook": "On November 19 I said it on stream: if EVAA comes back down, I buy back in."
+        },
+        {
+          "text": "Quick recap.\n\nEVAA is the first lending protocol on TON, built right into Telegram.\n\nMy bot flagged it around its launch in October 2025, and my community has been accumulating it ever since. My lowest entry was near a $4 million market cap."
+        },
+        {
+          "text": "It was 51 cents on October 27.\n\nBy November 21 it was trading above $6.60. I took profits on the way up.\n\nOn November 22 it dropped more than 50% in a single day."
+        },
+        {
+          "text": "On November 27 I was chatting with one of my members while it was around $1.90. I told him I was waiting for lower.\n\nNot long after, it took the dump to around $1.30.\n\nOkie-dokie. I bought back in with 60 to 70% of what I had sold."
+        },
+        {
+          "text": "On November 29 it ran more than 5x in a single day and touched $8 on my stream. A few hours later it traded above $12.\n\nFrom 51 cents, that's over 20x in under five weeks.\n\nIn a bear market, with the Fear and Greed index at 9."
+        },
+        {
+          "text": "Here's the thing: it is going to dump. We just don't know when.\n\nWhen LAB was in the hundreds of millions, everybody said it had to dump soon. It kept going: one billion, two billion, three billion.\n\nI think EVAA goes into the billions too."
+        },
+        {
+          "text": "So I keep doing what I've been doing the whole time.\n\nCatch the swings. Sell some high, buy it back lower, and keep a moonbag.\n\nNever financial advice."
+        },
+        {
+          "text": "If this showed you how I play a run like this...\n\nFollow me for the plays, Kaspa and macro takes that ignore the four-year cycle echo chamber.\n\n🧠 + 😎"
+        }
+      ]
+    },
+    {
+      "id": "thread-2026-11-29-ai-inference-demand-up-7-5x-on-crypto-networks",
+      "topic": "Binance Research: AI inference demand on seven crypto-native providers grew 7.5x between January and October 2026 to 226 billion AI tokens a day, still around 1% of what OpenRouter routes; what inference is, why Mike thinks the compute need keeps compounding, and why most AI coin charts (TAO, Render) still look like a ski slope (built from YT post 2)",
+      "variation_label": "A (stat stack and conclusion: the stat, the report, the translation, how early it is, the compute thesis, the price gap)",
+      "tweets": [
+        {
+          "text": "AI inference demand on crypto networks grew 7.5x between January and October.\n\nMost of the AI coin charts still look like a ski slope.\n\nHere's what the Binance Research numbers actually say:",
+          "hook": "AI inference demand on crypto networks grew 7.5x between January and October."
+        },
+        {
+          "text": "Binance Research tracked seven crypto-native AI providers.\n\nBetween January and October, their inference demand grew 7.5x, to 226 billion tokens a day.\n\nThose are AI tokens: the chunks of text a model reads and writes. Not coins."
+        },
+        {
+          "text": "Quick translation.\n\nInference is the act of prompting an AI, asking it a question, and having it compute and return a response.\n\nEvery prompt is inference. Every agent running in the background is inference. All of it needs compute."
+        },
+        {
+          "text": "The biggest of the seven is Venice ($VVV), at around 87 billion tokens a day in October. One of the providers in that report is a Bittensor subnet.\n\nAll seven together are still only around 1% of what OpenRouter routes in a day.\n\nThat's how early this is."
+        },
+        {
+          "text": "I keep saying it: the amount of compute our civilization is going to need is mind-boggling.\n\nIt's going to keep increasing, increasing, increasing.\n\nIf this does another 10x from where it is right now, that's 75x in under two years."
+        },
+        {
+          "text": "Usage is up 7.5x. $TAO is still around 75% under its all-time high. $RENDER is around 90% under.\n\nEverybody's drained. I'm tired of it too.\n\nBut one day that chart stops looking like a ski slope and starts looking like a rocket ship. We're at the bottom right now."
+        },
+        {
+          "text": "If this showed you where AI and crypto meet...\n\nFollow me for AI, Kaspa and macro takes that ignore the four-year cycle echo chamber.\n\n🧠 + 😎"
+        }
+      ]
+    }
+  ],
+  "x_polls": [
+    {
+      "id": "poll-2026-11-29-can-kaspa-pump-on-its-own",
+      "topic": "Kaspa and the everything pump: can it run alone in a bear market the way EVAA did, or does it need Bitcoin or a full alt season",
+      "eligible_topic": "kaspa",
+      "tweet_text": "On November 29 $EVAA ran more than 5x in a single day with the Fear and Greed index at 9.\n\nKaspa is still sitting around 2.6 cents. I say its day comes with the everything pump.\n\nCan $KAS pump on its own in a bear market?",
+      "hook": "On November 29 $EVAA ran more than 5x in a single day with the Fear and Greed index at 9.",
+      "options": [
+        "Yes, on its own",
+        "Needs Bitcoin first",
+        "Needs a real alt season"
+      ],
+      "duration": "1d"
+    },
+    {
+      "id": "poll-2026-11-29-what-turns-the-ai-coin-charts-around",
+      "topic": "AI inference demand on crypto networks is up 7.5x and TAO is still around 75% under its high: what turns the chart around",
+      "eligible_topic": "tao",
+      "tweet_text": "Binance Research: AI inference demand on seven crypto-native providers grew 7.5x from January to October. One of the providers in that report is a Bittensor subnet.\n\n$TAO is still around 75% under its all-time high.\n\nWhat turns the chart around?",
+      "hook": "Binance Research: AI inference demand on seven crypto-native providers grew 7.5x from January to October.",
+      "options": [
+        "Usage keeps compounding",
+        "Bitcoin turns first",
+        "Rates come down",
+        "Usage isn't price"
+      ],
+      "duration": "1d"
+    }
+  ],
+  "yt_text_polls": [
+    {
+      "id": "yt-text-poll-2026-11-29-can-kaspa-pump-on-its-own",
+      "topic": "Kaspa and the everything pump: can it run alone in a bear market the way EVAA did, or does it need Bitcoin or a full alt season",
+      "source_post": null,
+      "question_text": "On November 29 a play in my community, $EVAA, ran more than 5x in a single day with the Fear and Greed index at 9. In a bear market, a pump like that is a nice surprise.\n\nKaspa is sitting around 2.6 cents, around 87% under its all-time high. I say its day comes with the everything pump, a real alt season.\n\nCan $KAS pump on its own in a bear market, or does it need the everything pump?",
+      "hook": "On November 29 a play in my community, $EVAA, ran more than 5x in a single day with the Fear and Greed index at 9.",
+      "options": [
+        "Yes: Kaspa can run on its own, even in extreme fear",
+        "No: it needs Bitcoin to turn around first",
+        "No: it needs the everything pump, a real alt season"
+      ]
+    },
+    {
+      "id": "yt-text-poll-2026-11-29-what-turns-the-ai-coin-charts-around",
+      "topic": "AI inference demand on crypto networks is up 7.5x and TAO is still around 75% under its high: what turns the chart around",
+      "source_post": "yt-post-2026-11-29-ai-inference-demand-up-7-5x-on-crypto-networks",
+      "question_text": "Binance Research says AI inference demand on seven crypto-native providers grew 7.5x between January and October, to 226 billion AI tokens a day. One of the providers in that report is a Bittensor subnet.\n\nUsage is up 7.5x, and most of the AI coin charts still look like a ski slope. $TAO is around 75% under its all-time high.\n\nWhat finally turns the AI coin charts around?",
+      "hook": "Binance Research says AI inference demand on seven crypto-native providers grew 7.5x between January and October, to 226 billion AI tokens a day.",
+      "options": [
+        "The usage itself: demand compounds until price follows",
+        "Bitcoin: nothing runs until Bitcoin turns around",
+        "Rates: money has to get cheaper first",
+        "Nothing: usage and token price are two different things"
+      ]
+    }
+  ],
+  "yt_posts": [
+    {
+      "id": "yt-post-2026-11-29-evaa-bought-back-at-the-low-then-it-ran",
+      "topic": "EVAA again: Mike said on November 19 he would buy back in if it came back down, it fell to around $1.30 on November 27, he bought back with 60 to 70% of what he had sold, and two days later it touched $8 on stream and traded above $12 hours later; why he catches the swings and why nobody knows when a run ends (LAB as precedent)",
+      "variation_label": "A + CTA1",
+      "body_style": "personal narrative: the promise and the payoff before the fold with the plan withheld, the recap, the first run and the drop, the buy back, the second run, the LAB precedent and the forecast, the method, a forked personal-stake question and a like/subscribe ask",
+      "cta_target": "subscribe_youtube",
+      "body": "On November 19 I told you on stream: if EVAA comes back down, I buy back in. On November 27 it came all the way back down to around $1.30. Two days later it touched $8 on my stream. Here's exactly what I did, and what I think happens next.\n\nQuick recap. EVAA ($EVAA) is the first lending protocol on TON, built right into Telegram. My bot flagged it around its launch in October 2025, and my community has been accumulating it ever since. My lowest entry was near a $4 million market cap.\n\nIt was 51 cents on October 27. By November 21 it was trading above $6.60. I took profits on the way up, and I said it before the drop: it can come right back down, and if it does I buy back in.\n\nOn November 22 it dropped more than 50% in a single day. Then on November 27 I was chatting with one of my members while it was around $1.90, and I told him I was waiting for lower. Not long after, it took the dump to around $1.30. Okie-dokie. I bought back in with 60 to 70% of what I had sold.\n\nOn November 29 it ran more than 5x in a single day and touched $8 while I was live. A few hours later it traded above $12. From 51 cents, that's over 20x in under five weeks. In a bear market. With the Fear and Greed index at 9.\n\nHere's the thing: it is going to dump. We just don't know when. When LAB went on its run it was in the hundreds of millions, and everybody said of course it dumps soon. It just kept going: one billion, two billion, three billion. I think EVAA goes into the billions too.\n\nSo I keep doing what I've been doing the whole time. Catch the swings. Sell some high, buy it back lower, and keep a moonbag. Never financial advice.\n\nSo tell me: when a play you're in runs 5x in a single day, do you take profits, hold for the billions, or wait for the next dump to buy back in? Drop it in the comments.\n\nIf you want to see how I play runs like this one, hit like and subscribe for more.",
+      "engagement_question": "When a play you're in runs 5x in a single day, do you take profits, hold for the billions, or wait for the next dump to buy back in?",
+      "images": [
+        {
+          "image_id": "19f5ea8e",
+          "slide_text": "Bought back at $1.30. Two days later it touched $8"
+        },
+        {
+          "image_id": "9656e8d0",
+          "slide_text": "I said I'd buy back in: November 19, on stream, before the drop"
+        },
+        {
+          "image_id": "c61cf7af",
+          "slide_text": "Then it fell to around $1.30. November 27: I bought back in"
+        },
+        {
+          "image_id": "d67f9567",
+          "slide_text": "More than 5x in one day. November 29: $8 on stream, $12 hours later"
+        },
+        {
+          "image_id": "f1a5d848",
+          "slide_text": "5x in a day. What do you do?"
+        }
+      ]
+    },
+    {
+      "id": "yt-post-2026-11-29-ai-inference-demand-up-7-5x-on-crypto-networks",
+      "topic": "Binance Research: AI inference demand on seven crypto-native providers grew 7.5x between January and October 2026 to 226 billion AI tokens a day, still around 1% of what OpenRouter routes; what inference is, why Mike thinks the compute need keeps compounding, and why most AI coin charts (TAO, Render) still look like a ski slope",
+      "variation_label": "B + CTA2",
+      "body_style": "news-flash arc: the stat and the price gap before the fold with the read withheld, the report numbers, the plain-language translation of inference, the biggest provider and the Bittensor link, the 1% share, the compute thesis and the 75x conditional, the ski slope line with two checked drawdowns, the sentiment beat, a forked question and a like/subscribe ask",
+      "cta_target": "subscribe_youtube",
+      "body": "AI inference demand on crypto networks grew 7.5x between January and October, and most of the AI coin charts still look like a ski slope. Here's the report, what the numbers actually mean, and why I think we're at the bottom of this thing.\n\nThe numbers first. Binance Research tracked seven crypto-native AI providers. Between January and October, their inference demand grew 7.5 times, to 226 billion tokens a day. Those are AI tokens, the chunks of text a model reads and writes, not coins.\n\nQuick translation. Inference is the act of prompting an AI, asking it a question, and having it compute and return a response. Every prompt you type is inference. Every agent running in the background is inference. All of it needs compute.\n\nThe biggest of the seven is Venice ($VVV), at around 87 billion tokens a day in October. One of the providers in that report is a Bittensor subnet.\n\nNow here's the part that tells you how early this is. All seven together are still only around 1% of what OpenRouter, one of the big routing platforms for AI models, handles in a day. 7.5x growth, and it's still a sliver of the market.\n\nI keep saying it: the amount of compute our civilization is going to need is mind-boggling. It's going to keep increasing, increasing, increasing. If this does another 10x on top of where it is right now, that's 75x in under two years.\n\nSomebody put it this way: demand is up 7.5x, and the AI coin charts still look like a ski slope. That's true for most of them. $TAO is around 75% under its all-time high. Render ($RENDER) is around 90% under.\n\nEverybody's drained. I'm tired of it too. We've been dealing with a lot of pain. But one day we're going to see a change, and that chart isn't going to look like a ski slope anymore. It's going to look like a rocket ship. We're at the bottom right now. Never financial advice.\n\nSo tell me: usage is up 7.5x and the charts are down. Is that the opportunity, or is the market telling you usage doesn't matter for these tokens? Drop it in the comments.\n\nIf this helped you see where AI and crypto meet, hit like and subscribe for more.",
+      "engagement_question": "Usage is up 7.5x and the charts are down. Is that the opportunity, or is the market telling you usage doesn't matter for these tokens?",
+      "images": [
+        {
+          "image_id": "1e1fc2b2",
+          "slide_text": "AI INFERENCE DEMAND ON CRYPTO NETWORKS: UP 7.5X SINCE JANUARY."
+        },
+        {
+          "image_id": "3db243d2",
+          "slide_text": "BINANCE RESEARCH: 226 BILLION AI TOKENS A DAY ACROSS SEVEN CRYPTO-NATIVE PROVIDERS."
+        },
+        {
+          "image_id": "001aec67",
+          "slide_text": "STILL ONLY AROUND 1% OF WHAT OPENROUTER HANDLES. THAT IS HOW EARLY THIS IS."
+        },
+        {
+          "image_id": "5756633e",
+          "slide_text": "USAGE UP 7.5X. TAO STILL AROUND 75% UNDER ITS ALL-TIME HIGH."
+        },
+        {
+          "image_id": "c018595c",
+          "slide_text": "USAGE IS UP 7.5X. THE CHARTS ARE DOWN. OPPORTUNITY OR WARNING?"
+        }
+      ]
+    }
+  ],
+  "ig_single": [
+    {
+      "id": "ig-2026-11-29-kaspa-everything-pump",
+      "kaspa_subject": true,
+      "image_id": "5c4d0f4a",
+      "aspect_ratio": "4:5",
+      "hook": "There's going to be a day when it's an everything pump. That's the day Kaspa pumps. $KAS",
+      "caption": "There's going to be a day when it's an everything pump. That's the day Kaspa pumps. $KAS\n\nRight now a pump is a surprise. On November 29 a play in my community, $EVAA, ran more than 5x in a single day with the Fear and Greed index at 9. In a bear market you don't expect that. It's a nice surprise when it happens.\n\nWhen a real alt season comes, it won't be one coin at a time. Everything moves, and Kaspa goes with the rest.\n\nKaspa is sitting at around 2.6 cents, around 87% under its all-time high. Same proof of work, same fair launch with no premine, same 10 blocks per second.\n\nThat's the day I'm holding Kaspa for. Are you still holding for it?",
+      "hashtags": [
+        "#kaspa",
+        "#kas",
+        "#proofofwork",
+        "#fairlaunch",
+        "#blockdag",
+        "#altseason",
+        "#crypto",
+        "#cryptocurrency",
+        "#bitcoin",
+        "#btc",
+        "#blockchain",
+        "#altcoins",
+        "#cryptoinvesting",
+        "#cryptonews"
+      ],
+      "hashtag_placement": "caption_end",
+      "source_post": "There's going to be a day when it's an everything pump. That's the day Kaspa pumps. $KAS"
+    }
+  ]
+}

@@ -122,6 +122,26 @@ kit layout, the stream's `build.py` does the edit. Reuse `2026-11-09-my-100x-pla
 - The source's own feather stays: green pixels in the bowl, closed over its dark slit, a 2 px soft rim.
 - Two short words go on two lines like the source ("Awesome" / "Buys", size 270): on one line they only fit at 190.
 
+### Swapping a coin for a MASCOT, and a donor in a different grade (2026-11-29, `2026-11-29-39x-2nd-time/build.py`)
+
+- Re-edit of 2026-11-21: loads that `build.py` by path (`importlib`) and reuses its plate, violet logo coin and
+  `white_headline` (set `LINE1` / `LINE2` / `L2_SCALE` on the module, then call it).
+- The 11-21 plate had only a low-res smear under the old coin (the Kaspa coin hid it all). A narrower object (Pip, the
+  Pieverse cat) leaves it showing, so the spot is rebuilt from a DONOR: "THE NEXT 10X" (FjEKAfWxhko) is the same bull scene
+  in a GREY grade. Register (SIFT + CLAHE, 701 inliers), then a 2nd-order RGB polynomial fit donor -> source on a clean ring
+  around the hole (mean error ~8/255), plus the low-frequency residual carried in by normalised convolution. Real bull leg,
+  tail and dirt come out in the red grade.
+- A mascot from the project's own site (pieverse.io OG image, a 3D render on navy) is cut by COLOUR, not rembg: rembg left
+  dark fringes and a half-transparent tail. Upscale 4x first, fill the holes (eyes, ear insides), un-premultiply the navy.
+  To set it in the scene: gamma 1.3 for form, a warm tint, a thin red rim from the top left only (a full rim reads as a
+  sticker outline), darker toward the ground, the feet sunk ~18 px behind a ragged dirt line, a contact shadow.
+- A long headline: line 2 at full size would cut the bull's right horn tip, so it is set at 0.86 and starts past it.
+- A re-used plate can still carry the OLDER headline's drop shadow below where its text was. Hidden under a headline of the
+  same height, it shows as a dark band floating under a new line that is shorter or placed differently (Mike: "doesn't
+  belong there"). LIFT it rather than fill it (`lift_old_shadow`). Per column, ramp the haze's brightness between a clean
+  row above and below. Measure the band tight (it is a row of per-letter blotches) and the anchors wide, then brighten by
+  the ratio. Objects inside the band (horn tips) get the same lift; they are only left out of the estimate, read wider there.
+
 ## Steps
 
 1. New folder `thumbnail/<date>-<slug>/`; the photo of Mike to use goes in `assets/` (copy it in:

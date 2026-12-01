@@ -1,0 +1,495 @@
+{
+  "batch": "evaa-ath",
+  "date": "2026-11-30",
+  "source_transcript": "video-creation/livestream-repurpose/transcripts/evaa-ath LOW BPS VERTICAL/evaa-ath LOW BPS VERTICAL_plain.txt",
+  "authored_by": "lane3-drafter agent, 2026-11-30",
+  "brief": "Limit to ONE thread and ONE YouTube post total for this batch.",
+  "brief_reading": "Read as: ONE long YouTube community post (with its carousel) and ONE X thread built from it, in place of the default two of each. Every other format stays at its default count: 4 multi-line X tweets, 2 one-liners, an IG 4:5 companion for each Kaspa tweet, 2 YT polls with an X poll for each eligible one. YT polls are polls, not YouTube posts, so the limit does not touch them.",
+  "fact_check": [
+    {
+      "claim": "Recording date versus batch date",
+      "verdict": "the batch is dated 2026-11-30 and the recording file evaa-ath.mkv was written on 2026-11-30 at 19:20 Eastern (00:20 UTC on December 1), so the stream ran in the early evening of Monday November 30, the day after the evaa-again stream. Drafting time is around 00:40 to 01:30 UTC on December 1, about an hour after the stream. Mike's on-stream time references resolve against November 30: the $8 he saw on stream the day before is November 29, the high he calls 'a few hours ago' is the November 30 print. Copy uses dates and never a day-relative word.",
+      "source": "video-creation/livestream-repurpose/media/evaa-ath/evaa-ath.mkv (file time); batches.json; transcript"
+    },
+    {
+      "claim": "'it just went up to 460 percent... from yesterday doubled in price because I saw it go to eight dollars on stream yesterday... more than double because it went to like 18 dollars... what was the high just a few hours ago? 18 dollars and 59 cents' (transcript, on EVAA; Whisper writes it 'Ava')",
+      "verdict": "verified, with the high UPDATED to the print both trackers carry. $EVAA set a new all-time high of $18.69 on November 30 2026 at 20:42 UTC (CoinGecko ath and ath_date; CoinMarketCap highAllTime $18.689 at 20:43 UTC), around three hours before the stream. Mike's $18.59 is his on-screen read of one venue; copy says $18.69. The previous all-time high was $13.62 on October 26 2025 (evaa-reveal ledger), so this is a new high by any count. CoinGecko hourly series on November 30 (UTC): $7.87 at 00:00, $12.89 at 07:00, $8.60 at 09:00, $12.84 at 15:00, $17.44 at 18:00, $18.15 at 21:00, $15.63 at 23:00. $8 on the November 29 stream is on record (evaa-again ledger), so '$18.69, one day after it touched $8 on my stream' holds. The 460% is the 7 day change: +461.1% on CoinGecko at drafting (+68.9% on 24 hours, +1,088.9% on 30 days). At drafting $EVAA is $15.53, 16.9% under the new high, with a 24 hour range of $7.09 to $18.69. OPERATOR NOTE: EVAA is still moving tens of percent a day. Every EVAA figure in copy is a dated fact (the November 30 high), so a later drop or a later higher high does not make it false, but re-read the EVAA tweet, the YT post, its six slides, the thread and both EVAA polls against the live price before they post; if a higher high has printed, 'a new all-time high on November 30' still stands as dated.",
+      "source": "api.coingecko.com coins/markets (read 2026-12-01 00:39 UTC) and coins/evaa-protocol/market_chart days=4 (hourly) and days=60 (daily); api.coinmarketcap.com data-api/v3/cryptocurrency/detail slug=evaa-protocol (read 2026-12-01 UTC); repurpose/output/evaa-again-lane3-plan.json and evaa-reveal-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'the lowest you could have gotten it in terms of market cap would have been around 2.9 million and so far it ran up to 326 million... there were unlocks and token dilution, so instead of 112x it's more like a 65x... the lowest possible entry point any of us could have had in my community is 28 cents... I think most of us got in at around 45 cents' (transcript)",
+      "verdict": "verified on price, and the market cap multiple is NOT printed. The all-time low is $0.2818 on June 5 2026 (CoinGecko), which is Mike's 28 cents; $18.69 / $0.2818 = 66.3x (my calc) and his own $18.59 gives 66.0x, so 'around 65x' is right. 45 cents to $18.69 is 41.5x (my calc), written 'around 40x'; the 45 cent average is Mike's own statement about his community. The $326M high is the CoinMarketCap basis: CMC uses a self-reported circulating supply of 17,854,337 tokens, so $18.69 is $333.7M there and Mike's $18.59 is $331.9M (my calc); CoinGecko counts 6,617,972 circulating, which makes the same high $123.7M, and the fully diluted value at the high is $934M on 50M tokens. The $2.9M low is a CoinGecko-basis figure, so 2.9M to 326M (112x) mixes two supply counts, which is exactly the dilution Mike corrects for on stream. Copy prints the price multiples only ('around 65x from the 28 cent low', 'around 40x').",
+      "source": "api.coingecko.com coins/markets (2026-12-01 00:39 UTC); api.coinmarketcap.com data-api/v3/cryptocurrency/detail slug=evaa-protocol (circulatingSupply, selfReportedCirculatingSupply, marketCap $281.7M at $15.78); transcript"
+    },
+    {
+      "claim": "EVAA event window (coin-research rule: a new all-time high and a move of more than 30% in 24 hours) and the product check",
+      "verdict": "pulled, nothing printed beyond dated prices. Daily prints (CoinGecko, 00:00 UTC): $0.51 on October 27, $1.09 on November 14, $1.43 on November 15, $2.77 on November 16, $6.44 on November 22, $2.32 on November 23, $1.35 on November 28, $2.72 on November 29, $7.87 on November 30, $16.68 on December 1. Flow by venue at drafting (CoinGecko tickers, 24 hour volume): Gate $169.5M, Bitget $76.0M, PancakeSwap V3 on BNB Chain $45.3M, Uniswap V3 on BNB Chain $12.4M, Aster $11.9M, Kraken $4.0M; total 24 hour volume $347.7M against a $102.8M CoinGecko market cap. Perp funding and open interest were not pulled (no derivative figure is printed). No dated primary source naming a cause for the move was found. Product (coin-research row 8): EVAA is the first lending protocol on TON, used through a Telegram mini app (verified in the evaa-reveal and evaa-again ledgers); DefiLlama TVL is $6.33M with $3.32M borrowed on November 30, flat from $6.06M to $6.49M since November 23, so the token ran while deposits did not move. Copy states what EVAA is and makes NO usage, TVL, user or customer claim.",
+      "source": "api.coingecko.com coins/evaa-protocol/market_chart and coins/evaa-protocol/tickers (read 2026-12-01 UTC); api.llama.fi/protocol/evaa-protocol (read 2026-12-01 UTC); repurpose/output/evaa-again-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'we were DCAing the whole year into this thing... we've been taking profits in my community... I took profits at like an over 300 million market cap. I think I'm just going to wait again to see if it gets to 600 million. Take more profits, tiny chunks along the way... try to keep a moon bag, don't sell too much... you still have to take profits on the way up' (transcript)",
+      "verdict": "Mike's own trades and plan, drafted in first person. It moves his story forward: the items posted November 30 report the buy back at around $1.30; these report the new high, the next round of profits and the level he waits for. The $300M and $600M figures are on CoinMarketCap's supply count ($300M is around $16.80 a token and $600M around $33.60 on 17.85M tokens, my calc), so the YT post says 'above a $300 million market cap on CoinMarketCap' once, and the tweet, the thread and the slide say it without a market cap: 'I took more profits near the high. My next round is if it doubles from there' ($600M is 2x $300M). NOT drafted: 'a lot of my members sold too early... even myself, I sold a lot at an 85x' (self-deprecating framing about his own calls; copy carries only the forward lesson, keep a moon bag), 'should have put a thousand on EVAA', 'I had only put $80 on LAB', and 'Lambo territory, multiple Lambos if it goes to 7 billion'.",
+      "source": "transcript; schedule-tweets/data/x-tweets.json, x-threads.json and yt-posts.json (EVAA entries posted November 23, 24 and 30); persona/persona.json avoid_in_drafts"
+    },
+    {
+      "claim": "'this is precisely what happened with LAB: it went into the hundreds of millions... before we knew it, it was in the billions... April 30th started going on its run... this little peak, two weeks later, on May 15th, the assumption is it's all over... sideways from the 17th of May to the 27th of May, 10 days... then it exploded... went into the billions and came back down... then boom... that was July 5th... July 15th is at the bottom again... the full month of May, the full month of June and then a week in July... we did a 353x on LAB' (transcript; Whisper writes 'lab' and 'LAP')",
+      "verdict": "verified against CoinGecko's daily series for $LAB (00:00 UTC prints), with dates written loosely where Mike's chart and the daily prints differ by a day. April 30 2026: $0.667 (market cap $51M); May 2 $1.21; May 7 $4.53 ($346M); May 14 $6.00 ($460M), which is 9.0x the April 30 print in two weeks (my calc); May 16 to May 29: between $4.24 and $4.75, market cap $325M to $364M, so 'sideways for the rest of May at around a $350 million market cap'; May 30 $6.45; June 2 $15.93 and June 3 $17.28 (market cap $5.0B and $5.4B); all-time high $27.48 on June 2; June 11 $7.81, which is 54.8% under the June 3 print ('came back down by more than half'); June 27 $19.78 ('almost $20 at the end of June'); July 2 $8.97 and July 4 $5.98; July 5 $15.57 (2.6x the print one day earlier, written 'around July 5 it more than doubled in a single day' because the move falls on July 4 UTC and Mike's chart dates it July 5); July 6 $16.77; July 9 $1.25; July 14 and 15 $0.25 ('by the middle of July it was back at the bottom', under the April 30 price). April 30 to July 8 is 69 days, written 'around ten weeks'. 'Looked finished at least three times' counts the sideways stretch in late May, the fall of more than half in early June and the dump in the first days of July. The May 31 market cap print of $7.98B quoted in earlier ledgers sits on a one-day supply figure of 1B tokens in CoinGecko's series; the June and July prints are $3.0B to $6.2B, so copy says 'in the billions' and prints no peak figure. 353x is Mike's community result on record in persona.json. Context not printed: $LAB is $0.035 at drafting, 99.9% under its high.",
+      "source": "api.coingecko.com coins/lab/market_chart days=250 interval=daily (read 2026-12-01 UTC) and coins/markets; persona/persona.json (spoken_voice cta_style); repurpose/output/evaa-reveal-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'this run just started on the 14th of November. So that's two weeks... two full months would put us into January 14th... could pull a LAB or could just go back down right away... I do think this is going to keep going, I don't know if it's going to keep going right now' (transcript)",
+      "verdict": "verified and drafted as a conditional. CoinGecko's daily print for $EVAA is $1.09 on November 14 and $1.43 on November 15, so the run does start on November 14; $1.09 to $18.69 is 17.1x in 16 days (my calc), written 'sixteen days later it printed the high' with 'around $1.10'. Two months from November 14 is January 14, written 'the middle of January'. The forecast is always written as open: 'Could it pull a LAB? It could. Could it go right back down? It could do that too. We don't know.' 'Into the billions' is not printed as a forecast in this batch (it shipped on November 30); it appears only as LAB history.",
+      "source": "api.coingecko.com coins/evaa-protocol/market_chart days=60 interval=daily (read 2026-12-01 UTC); transcript"
+    },
+    {
+      "claim": "viewer: 'go over the new KCC-20 tokens and how Kaspa Rocket has added a developers token lock... allows token developers to lock their bags showing the community is safe'; Mike reads the site: 'The home of KCC20 meme coins on Kaspa. Kaspa Rocket leverages Kaspa's Covenants introduced in the Toccata hard fork to bring on-chain trustless token launches and trading to the fastest blockDAG in the world... every token follows a two-phase pricing model... a linear bonding curve, every buy pushes the price up, every sell pushes it down... 23% of circulating supply is locked for 24 days on average... 100%, 22 days left' and 'if you have some rules cooked into the bags they're holding, they just can't do it even if they want to' (transcript; Whisper writes 'Takata', 'block dragon', 'Leoparders')",
+      "verdict": "verified on the product's own live pages (coin-research row 8). The site is kasparocket.fun (HTTP 200; kasparocket.com does not resolve), and the project writes its name as one word, KaspaRocket. Its how-it-works page carries the text Mike read word for word: 'The Home of KCC20 Memecoins on Kaspa', 'leverages Kaspa's Covenants introduced in the Toccata hard fork', 'two-phase pricing model', a linear bonding curve until the contract holds 125,000 KAS and then an automated market maker, plus 'No presale, no team allocation', a fixed supply of 1,000,000 per token, 100 KAS to create a token and open-source silverscript contracts. The lock feature is in the live product code served to the token page: wallet calls lockTokensAuto and planUnlock, API paths /locks/token/<id> and /plan/unlock, a token page line that renders '<N>% of the circulating supply locked for <time> on average', and a Holders tab badge that renders '<amount> locked (<N>% of this holder's ...), about <time> left on average' next to each holder, the creator included. That is exactly the '23% of circulating supply is locked for 24 days on average' Mike read and the Holders view his viewer described. Copy: 'KaspaRocket, a launchpad for Kaspa tokens built on covenants, shows how much of a token's supply is locked and for how long, right on the token's page'. Limits, and what copy does NOT say: the lock contract itself was not read on-chain or audited here, the per-token figures Mike read (23%, 24 days, 100%, 22 days) belong to tokens that were on his screen and are not printed, no token on the platform is named, and no usage figure is printed (the analytics page loads its counters from an API that answers 401 to a plain fetch; /stats is an admin page). Checked: / (200, tagline only), /how-it-works (200), /analytics (200, counters empty without the API), /stats (200, admin wall), /integration (200, SDK docs), /sitemap.xml and /robots.txt (200), /api/stats and /api/tokens (401), /v1/stats, /status, /status.json, /health, /llms.txt, /docs, /faq, /locks (404). 'The first platform to harness this technology' is the project's own claim and is not printed; other KCC-20 launchpads exist (Kasseal, KRON). 'While the lock is on, the dev can't dump even if they want to' is Mike's own line, scoped to the life of the lock because the locks are timed. OPERATOR NOTE: KaspaRocket is named once in the Kaspa tweet, its IG caption and the YT poll, because Mike opened the site and read it on stream. If he would rather not name a young launchpad (the Igra precedent in persona verified_claims_only), swap the name for 'a launchpad for Kaspa tokens' in those three items; nothing else changes.",
+      "source": "kasparocket.fun, /how-it-works, /analytics, /stats, /integration, /sitemap.xml, /robots.txt and the JavaScript chunks served to /token/<id> (fetched 2026-12-01 UTC); kdollar.space (links to a kasparocket.fun token page); search results for KaspaRocket, Kasseal, KRON and ForgeVault (crypto.news, kasseal.com, github.com/Pump-Forge/forgevault-contracts), 2026-12-01 UTC"
+    },
+    {
+      "claim": "'I made videos about when Covenants was coming out... you can add a rule to a bag of tokens that just can't be unlocked or touched' and 'Kaspa tokens are going to have their day too one day, might be a little bit later than all the others... you gotta pick the right one, you gotta investigate them' (transcript)",
+      "verdict": "verified where it is a fact, and the rest is Mike's own forward view in first person. Covenants activated on Kaspa mainnet with the Toccata hard fork on June 30 2026 (earlier ledgers: kcc20-live, silver, was-i-right; search results again name June 30 2026 at DAA score 474,165,565). KCC-20, the covenant-native token standard, was declared Final on October 21 2026. 'Kaspa tokens' is Mike's own naming, on record since the tweets posted October 23 and 29, so copy says Kaspa tokens and never KRC20 or KCC-20 tokens. Copy: 'They went live on Kaspa with the Toccata hard fork at the end of June' (IG caption only). $KAS at drafting: $0.02606, market cap $725M, rank 79, -1.9% on 7 days, -19.6% on 30 days, 87.4% under its all-time high ($0.2074, July 31 2024); no Kaspa price is printed in this batch.",
+      "source": "search results for the Toccata activation (tapbit.com explainer of 2026-09-02, newreleases.io rusty-kaspa v2.0.0, kaspa.org), 2026-12-01 UTC; repurpose/output/kcc20-live-lane3-plan.json, silver-lane3-plan.json and was-i-right-lane3-plan.json fact_check; crypto.news (KCC standards final); api.coingecko.com coins/markets (2026-12-01 00:39 UTC)"
+    },
+    {
+      "claim": "'somebody today says something like, it doesn't have Binance... it would be strange to me if it did get Binance at a time like this, because a proof of work fair launch wouldn't get listed on exchanges, let alone Binance, in a bear market. They would do it when it's pumping so they can make tons of money... everybody is getting into crypto, it's the hottest thing, I'm going to be rich, let me buy the tops, and then Binance lists Kaspa: oh my god, let me buy Kaspa right away... it's rare to see things listed on a centralized exchange at a time like this... who the hell is launching in a bear market? You got to launch into a rally, so it just blasts off' (transcript)",
+      "verdict": "verified where it is a fact; the rest is Mike's own reasoning in first person. CoinGecko's ticker list for $KAS returns no market on Binance and none on Coinbase; the top venues by volume are HTX, Bybit, Kraken, Gate, KuCoin and MEXC. Copy says 'still isn't on Binance' in the other person's words and 'a Binance spot listing' in Mike's, because only spot is checked here. The listings story shipped from the evaa-reveal batch (tweet, one-liner, thread, YT post and poll posted November 23 and 24: no Binance spot, no Coinbase, the tier ones list when the market is flying). This item is the new angle from this stream: why a listing at this point in the market would be the strange outcome, from the exchange's side. It is kept to ONE tweet with its IG companion and gets no poll, so the earlier 'Who lists Kaspa first?' poll is not repeated. NOT printed: 'my bots call all these [listings] and not really call anything... nothing is getting listed' (his own tooling, and not true as a blanket statement: Pieverse got HTX and Poloniex listings on November 20 per the evaa-again ledger), so copy uses his softer line, 'it's rare to see a big listing at a time like this'. 'No premine, nobody is sitting on a treasury of $KAS to pay for a listing' is persona core_theses (IG caption only).",
+      "source": "api.coingecko.com coins/kaspa/tickers?exchange_ids=binance,gdax (empty) and coins/kaspa/tickers?order=volume_desc (read 2026-12-01 UTC); schedule-tweets/data/x-tweets.json, x-threads.json, yt-posts.json and x-polls.json (Kaspa listing entries of November 23 and 24); persona/persona.json core_theses; repurpose/output/evaa-again-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'[a poster] says Toshi is my number one mainstream meme next to Pepe... I kind of agree with that... definitely Pengu is another one for me... Pengu is a powerhouse... I would realistically say 20 billion, will potentially flip Pepe... so 280 million... I give it a higher chance... I would say Pengu is going to perform better... I'm giving Pengu a hundred X to twenty billion, but realistically maybe Toshi can make it to like three billion, that'll give it a 100X' (transcript; Whisper writes 'Pingu' and 'pangu')",
+      "verdict": "verified, with both multiples UPDATED to the arithmetic. $PENGU at drafting: $0.004468, market cap $280.8M (Mike's 280 million), rank 124, +2.4% on 7 days, -38.3% on 30 days, 93.5% under its all-time high ($0.0684, December 17 2024). $20B / $280.8M = 71x (my calc), so copy says 'around 70x from here', not 100x. $TOSHI: market cap $33.3M, rank 516, 96.5% under its all-time high (January 26 2025); $3B / $33.3M = 90x (my calc), written 'around 90x'. $PEPE: market cap $1.50B, rank 51; its all-time high price times supply is around $11.8B (my calc), so $20B for Pengu would be above Pepe's own peak; the flip is not printed in this batch because the 'Pengu flips Pepe' tweet posted November 16. ON RECORD CONFLICT, for the operator: that November 16 tweet says 'I can see $PENGU at $30 billion. That's 100x from here'; on this stream Mike says 'realistically 20 billion'. Copy uses this stream's figure with his word 'realistically'. If Mike wants the $30 billion target kept, change '$20 billion' and 'around 70x' ($30B / $280.8M = 107x) in the Pengu tweet. The person he quotes is carried as 'Somebody', with no name, and Mike agrees with them. The word Whisper wrote as 'insider token' is unclear in the audio and is not used. The tweet champions Pengu, so it closes with Follow: @pudgypenguins (persona project_handles); Toshi's handle is not added.",
+      "source": "api.coingecko.com coins/markets ids=pudgy-penguins,toshi,pepe (read 2026-12-01 00:39 UTC); schedule-tweets/data/x-tweets.json (Pengu tweet posted 2026-11-16); persona/persona.json project_handles; transcript"
+    },
+    {
+      "claim": "'Kaspa had its top in the summer time of 2024. Same thing with Toncoin... Toshi didn't do anything until January of 2025... something like Neiro had its run in September of 2024... you cash out and take profits and a few months later something else is running, so it was good that you rotated into it. That's the strategy' and the $20 at 350x compounding walk-through (transcript)",
+      "verdict": "the dates check out and the item is NOT drafted. Kaspa's all-time high is July 31 2024, Toncoin's is June 14 2024 and Toshi's is January 26 2025 (CoinGecko). It is not drafted because the point Mike makes with them is rotating from one play into the next (persona no_rotation_framing: no chain-rotation or trader-portfolio content), and the compounding example sits inside the membership pitch. The one line carried forward is the forecast that Kaspa tokens and TAO subnets have not had their day yet.",
+      "source": "api.coingecko.com coins/markets (ath_date for kaspa, the-open-network, toshi), read 2026-12-01 00:39 UTC; persona/persona.json brand_voice_patterns"
+    },
+    {
+      "claim": "'it's also like TAO subnets to think about too, like when are they going to have their day? They are going to have their day. Are they going to see those hundred X's and thousand X's? Everything's going to have its day. We just don't know when... which narrative is going to pop and when? We just had stonk season in the summertime, in September more or less... it was also cat season, cats were pumping like crazy' (transcript; Whisper writes 'tarot subnets')",
+      "verdict": "Mike's own forward view, drafted as one single-line tweet in first person. 'Tarot subnets' is TAO subnets (persona tao_spelling: never 'tau'). Stonk season and cat season in September 2026 are his own read of the Robinhood chain run, on record in earlier batches (ready-for-pumps, perpspad, uptober: PerpsPad 114x, STONK 13x). The 100x and 1,000x figures are a question he asks out loud, not a call, and are not printed. $TAO at drafting: $181.00, market cap $2.12B, rank 39, -3.1% on 7 days, 76.1% under its all-time high ($757.60, March 7 2024); no TAO price is printed. This is all the stream says about TAO (one passage), so TAO gets the one-liner and nothing else; 'every coin gets its day' already shipped as a YT post on November 18 (ripping), so it is not repeated at length.",
+      "source": "api.coingecko.com coins/markets (2026-12-01 00:39 UTC); transcript; persona/persona.json terminology_rules; repurpose/output/ripping-lane3-plan.json"
+    },
+    {
+      "claim": "'Bitcoin holds near 59K amid encryption fears, but the largest wall of bid orders since July is sitting between 50 and 56 per Glassnode... Anthropic officially announces its unreleased Claude AI model discovered a way to break major quantum-resistant encryption... I don't know if that's true, is it stock-related... normally you would expect a huge dump after something like that, but it's not doing anything' (transcript, reading headlines)",
+      "verdict": "verified, and written narrower than the headline Mike read. $BTC at drafting: $59,426, 24 hour range $57,848 to $60,556, -1.0% on 24 hours, -2.7% on 7 days, -23.2% on 30 days, 52.9% under its $126,080 all-time high (October 6 2025). Glassnode flagged the largest stack of resting buy orders since July between $50,000 and $56,000 with Bitcoin holding near $59,000, 'despite cryptography-related concerns that spread over the weekend' (Crypto Briefing, The Crypto Times, Bitcoin Sistemi, November 30 2026); these are open orders, not completed buys, so copy says 'wall of bids'. The Anthropic story: Reuters reported on November 30 that Anthropic planned an announcement about post-quantum encryption security; CoinDesk reported the same day that Anthropic confirmed it in a post on X: a theoretical quantum algorithm against lattice-based cryptography (the math behind ML-KEM and ML-DSA), found with unreleased Claude models, that would need a powerful quantum computer and has 'no practical, real-world consequences for today's security systems'. It does not touch Bitcoin: Bitcoin and Ethereum sign transactions with elliptic curves, not lattice schemes. So 'a way to break major quantum-resistant encryption' overstates it, and copy says only 'Encryption fears hit crypto this week' and 'a headline like that', which is the Glassnode framing, names neither Anthropic nor Claude, and does not say anything was broken. NOT drafted: Mike's aside wondering whether the announcement was made to move a stock (an unverified suggestion about a company's motive). OPERATOR NOTE: 'near $59,000' is the drafting value; re-check before the tweet posts.",
+      "source": "api.coingecko.com coins/markets (2026-12-01 00:39 UTC); cryptobriefing.com/bitcoin-holds-59k-buyers-build-support/, cryptotimes.io (2026-11-30) and en.bitcoinsistemi.com (search results); coindesk.com/tech/2026/11/30/anthropic-s-ai-finds-new-way-to-attack-encryption-but-poses-no-real-world-consequences and coindesk.com/tech/2026/11/30/anthropic-s-claude-discovers-major-cryptography-breakthrough-but-researchers-say-bitcoin-and-ethereum-are-safe (both fetched 2026-12-01 UTC); cointelegraph.com (Reuters report, search result)"
+    },
+    {
+      "claim": "'NASDAQ composite closes up for the day... the NASDAQ is closing up 1.5%, and it's up 9% from its November 20th low... added over $400 billion worth of market cap today' (transcript)",
+      "verdict": "partly verified, NOT drafted. The Nasdaq Composite closed at 24,479.21 on November 30 2026, up 349.71 points or 1.45% (Yahoo Finance historical data and several closing reports), so 1.5% is a fair rounding; it still finished November down 3.8%, its worst November since 2008. The 9% from the November 20 low and the $400 billion of added market cap were not confirmed in the sources read. Stocks are outside the crypto weighting for this batch and the Nvidia day shipped on November 24.",
+      "source": "search results: ca.finance.yahoo.com ^IXIC history, fool.com and stl.news closing reports for November 30 2026 (2026-12-01 UTC)"
+    },
+    {
+      "claim": "'Chicago PMI came out for last month, better than expected and better than prior... the national ISM PMI is coming out tomorrow, the expectation is 55 and the prior reading was 55.5... JOLTS job openings... my guess is that PMI and job openings are going to be slightly better than expected and it's going to be: the economy is doing well, so tack on another rate hike... FOMC is on the 9th... 98% chance of a rate hike... I thought we were already at four to four and a quarter, so we're at 3.75 to 4' (transcript; Whisper writes 'ISMPMI', 'Joel's Job openings', 'ride hike')",
+      "verdict": "verified, NOT drafted. The Chicago PMI printed 57.4 for November against 55.3 in October and a consensus near 55 (MNI release of November 30 2026, via Seeking Alpha and Advisor Perspectives). The target range is 3.75% to 4.00% (held on October 28 in a 10 to 2 vote), the next meeting ends December 9, and a 25 basis point increase was priced at around 97.8% to 99.8% in late November (CME FedWatch as reported by Gate and Bitrue), which matches the 98% Mike read. Not drafted because the ISM report lands on December 1 and JOLTS right after it, so any line about the forecast is stale before it posts, and his guess about them is a prediction that will already be settled.",
+      "source": "search results: seekingalpha.com (Chicago PMI unexpectedly jumps in November), advisorperspectives.com (2026-11-30), gate.com and bitrue.com (CME FedWatch figures), fool.com (2026-11-27), 2026-12-01 UTC; repurpose/output/evaa-again-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'so much FUD over the last month: first the Binance hack, then the Nvidia scandal, then the rate hike, then the Dems winning the midterms, then more bad inflation readings... we broke out of the bear market in September for a few weeks... a bear market that doesn't want to end' (transcript; Whisper writes 'Biden's hack')",
+      "verdict": "NOT drafted: this list shipped in the thread posted November 24 and the tweets around it, so a new item would repeat it. One item still does not check out as stated: no rate increase has happened yet (the Federal Reserve held on October 28; the increase is what the market expects on December 9), and Mike corrects himself on this later in the same stream.",
+      "source": "schedule-tweets/data/x-threads.json (thread posted 2026-11-24); repurpose/output/evaa-again-lane3-plan.json fact_check; search results for the December 9 meeting (above)"
+    },
+    {
+      "claim": "The community pitch and the track record: 'last September until the second week of October, a six-week stretch... the 550x on MYX, 10x on Avantis, 30x on Giggle Fund, a 40-something x on that Matt Furie character, Disco', 'Orbeo... 8,000 percent... like 112x or 105x', Cash Cat, AI16Z 'dropped off the list', PerpsPad, Ethics, STONK, OTC, Polly, 'the greatest crypto community on the planet', the link in the description, the like and subscribe asks (transcript; Whisper writes 'my x', 'Avantish', 'Gigglefront', 'Orbeo' / 'Orville' / 'Orbea', 'perp's pad')",
+      "verdict": "NOT drafted: membership pitch and trader-portfolio framing, which the lane 3 rules exclude; AI16Z is ElizaOS, which persona avoid_in_drafts bans outright; and 'Orbeo' still cannot be identified with confidence (the same open question as in the nvidia and evaa-again ledgers), so its multiple is not researched or printed. The only traces in copy are 'my community' and the 353x on LAB, which is on record in persona.json.",
+      "source": "transcript; persona/persona.json avoid_in_drafts and terminology_rules (myx_not_nyx, perpspad_spelling)"
+    },
+    {
+      "claim": "The microphone problem on the previous stream, the OBS filters, the chair squeak (transcript)",
+      "verdict": "NOT drafted: stream housekeeping, nothing to post.",
+      "source": "transcript"
+    },
+    {
+      "claim": "Whisper mishears audited: 'Ava' = EVAA; 'lab' / 'LAP' = LAB; 'Pingu' / 'pangu' = Pengu; 'Tosh' = Toshi; 'tarot subnets' = TAO subnets; 'Takata' = Toccata; 'block dragon' / 'block die' = blockDAG; 'Leoparders' = leverages; 'Biden's hack' = the Binance hack; 'my x' = MYX; 'Avantish' = Avantis; 'Gigglefront' = Giggle Fund; 'Matt Fury' = Matt Furie; 'perp's pad' = PerpsPad; 'Nero' = Neiro; 'ISMPMI' = ISM PMI; 'Joel's Job openings' = JOLTS; 'ride hike' = rate hike; 'encryption frauds' = encryption fears; 'all season' = alt season; 'land boat' = Lambo; 'KCC 20' is correct as heard (the Kaspa token standard). 'Kaspa' is already corrected in this transcript. No 'Zcash' appears in it, so there is no zKAS question to raise.",
+      "verdict": "corrected everywhere in copy. Weighting: Kaspa leads with two multi-line tweets (the dev lock on Kaspa tokens, the Binance timing), their two IG companions, one YT poll and one X poll. The stream itself is mostly EVAA (the TON ecosystem, Toncoin's slot in the weighting), so EVAA carries the lead tweet and, under the brief's limit of one, the single YT post, its carousel and the single thread, plus one YT poll and one X poll (eligible_topic toncoin, the same call as the evaa-reveal batch). Pengu gets one multi-line tweet. TAO was one passage on stream and gets one single-line tweet. Housecoin was not discussed. Bitcoin gets one single-line tweet. Five of the six X tweets are about a crypto project other than Bitcoin, and no two consecutive tweets are about the same coin.",
+      "source": "transcript; persona/persona.json terminology_rules and ticker_corrections; batches.json briefs.lane3"
+    },
+    {
+      "claim": "Image references",
+      "verdict": "ls of schedule-tweets/images/reference/ done live at drafting. evaa.png (the white three-bar E mark on an indigo blue square) is cited on the EVAA tweet image; pengu.webp (the chubby blue-and-white Pudgy Penguins penguin) on the Pengu image, where Pepe the frog is named and rendered with no reference per the standing rule; bittensor-tao.png on the TAO image; kaspa-logo.png on both Kaspa X images and their IG 4:5 companions. Bitcoin and Binance are well-known brands: the Bitcoin image names Bitcoin with its real logo and the second Kaspa image names the Binance logo mark, and neither carries a reference. Toshi and LAB are named in copy but not rendered in any image, so toshi.png and LAB.png are not cited. KaspaRocket has no reference on disk and is not rendered: the Kaspa lock image shows a glass safe, a padlock and the Kaspa coin only. The one YT post is Version 2, code-rendered from six specs (no prompt, no ref). The no-reference X image (Bitcoin) is listed first so it runs before the reference-attached items.",
+      "source": "schedule-tweets/images/reference (ls 2026-12-01 UTC); repurpose/SKILL.md; persona/persona.json image_generation"
+    }
+  ],
+  "carousel_versions": {
+    "yt-post-2026-11-30-evaa-all-time-high-and-the-lab-playbook": "version2 (analytical / editorial: a dated walk through two runs, EVAA's sixteen days against LAB's ten weeks, then the plan and a question. Every slide carries dates and prices that must be exactly the ledger's, on a coin that is moving tens of percent a day, and the code-rendered V2 prints the spec text as written. V4 was weighed first per the extra weight rule: evaa.png and LAB.png are both on disk, but each is a flat logo on a solid field, not a photo, a mascot or a scene, so neither can stand as a full-bleed hook photo, and SKILL.md documents that ChatGPT overrides authored figures on V4 data slides. V1 was the runner-up for the all-time high headline, and rejected because a V1 headline cannot carry the five dated LAB prints one slide needs and a generated slide can change a number. Six code-v2 specs, no prompt and no ref.)"
+  },
+  "missing_references": [],
+  "images": [
+    {
+      "purpose": "x-tweets",
+      "image_id": "f49e9e38",
+      "slug": "bitcoin-holds-through-the-encryption-scare",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A wild storm at night over a dark sea: the wind is full of cracked and broken glowing padlocks tumbling past like debris. In the centre stands a Bitcoin coin character with arms and legs, an orange coin whose face shows the official Bitcoin logo (the white tilted B with two vertical strokes on an orange circle), planted on top of a massive, thick stone sea wall with its arms crossed and a calm, unbothered half smile, not moving an inch while the broken padlocks bounce off the wall below its feet. The wall is built from huge plain stone blocks stacked many rows deep. The padlocks, the wall, the waves and the sky carry no numbers, no symbols, no logos and no lettering of any kind. Deep navy near-black background. Dramatic cinematic lighting. Warm orange rim light on the Bitcoin coin and cold blue flashes of lightning on the padlocks and the waves. Calm and defiant: the scare blows past and it does not move. No text or words anywhere in the image other than the Bitcoin logo."
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "7630cf96",
+      "slug": "evaa-new-all-time-high-with-a-moon-bag",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. The snowy summit of a towering mountain at night, high above a sea of clouds, with a huge bright full moon filling the sky behind it. On the very top stands an EVAA coin character with arms and legs, a vivid indigo blue coin whose face shows the white EVAA logo exactly as shown in the attached reference image (three stacked white angled bars that form a bold letter E), planting a tall pole with a plain blank indigo blue pennant into the snow with one hand and raising its other fist to the sky with a huge triumphant grin. Slung over its shoulder is a small plain drawstring sack that glows softly from inside with pale moonlight. A long trail of footprints climbs the ridge behind it and disappears into the clouds far below. Deep navy near-black background. Dramatic cinematic lighting. A vivid indigo blue rim light on the coin and cold silver moonlight on the snow and the clouds. Triumphant: a new high, and it kept a bag for the moon. Use the attached reference only as the source for the logo; do not reproduce the flat blue square of the reference itself. The coin carries no other symbol or lettering, and the pennant, the sack and the mountain carry no markings. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\evaa.png"
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "36c9ca48",
+      "slug": "pengu-the-powerhouse",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A dark, moody weightlifting gym at night lit by a single spotlight. In the centre, the Pudgy Penguins penguin exactly as shown in the attached reference image (a chubby blue-and-white penguin with an orange beak and orange feet) holds an enormous barbell straight up over its head with both flippers, the bar bending under giant plain iron plates, with a hungry, determined grin and one eyebrow raised as if it is barely trying. In the shadows behind it, Pepe the frog (the well-known green cartoon frog meme) watches from a bench with wide, impressed eyes and his jaw hanging open. Keep the penguin's likeness faithful to the reference: same proportions, same colours, same beak and feet. The plates, the bar, the bench and the walls are plain, with no numbers, no symbols, no logos and no lettering. Deep navy near-black background. Dramatic cinematic lighting with a cool blue rim light on the penguin and a soft warm spotlight from above. Hungry and defiant: a powerhouse that is only warming up. No artist signature, no watermark, no initials in any corner. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\pengu.webp"
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "b548cdf0",
+      "slug": "tao-subnets-waiting-for-their-day",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A wide dark field at night, just before dawn. Dozens of large smooth egg-shaped pods stand in long neat rows that stretch to the horizon, each one glowing faintly from inside with a soft violet light, and a few of the nearest pods have fine bright cracks just starting to spread across their shells. In the foreground stands a TAO coin character with arms and legs, a clean white coin whose face shows the dark tau-shaped TAO emblem exactly as shown in the attached reference image, with its hands on its hips, looking out over the rows with a calm, patient, confident smile as the first thin line of sunrise appears on the horizon. Deep navy near-black background. Dramatic cinematic lighting. Cool white rim light on the TAO coin, a soft violet glow from the pods and a thin warm line of dawn far away. Calm and hungry: their day has not come yet, and it is coming. Use the attached reference only as the source for the emblem; do not reproduce the reference image itself. The coin carries no other symbol or lettering, and the pods and the field carry no signs, no logos, no numbers and no lettering. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\bittensor-tao.png"
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "6a036075",
+      "slug": "kaspa-dev-bag-locked-where-everybody-can-see",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A dark stone vault room at night. In the centre stands a tall, thick, perfectly transparent glass safe, and inside it sits a big bulging sack overflowing with plain glowing round tokens. The glass door is sealed with one enormous heavy padlock that glows greenish cyan. Leaning on the safe with one elbow is a Kaspa coin character with arms and legs, its face showing the backwards-K mirrored-K Kaspa logo exactly as shown in the attached reference image, glowing greenish cyan, pointing its other thumb at the padlock with a calm, confident grin. Behind the safe, a small Pixar-style cartoon man in a dark hoodie strains with both hands on the glass door handle, eyes squeezed shut, unable to move it at all. The sack, the tokens, the padlock, the safe and the walls are plain, with no symbols, no logos, no numbers, no dials and no lettering. Deep navy near-black background. Dramatic cinematic lighting. Greenish cyan rim light on the Kaspa coin and the padlock, and a soft warm glow from the tokens inside the glass. Calm and confident: the bag is locked where everybody can see it. Use the attached reference only as the source for the Kaspa logo; do not reproduce the reference image itself. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\kaspa-logo.png"
+    },
+    {
+      "purpose": "ig-single",
+      "image_id": "6a036075",
+      "slug": "kaspa-dev-bag-locked-where-everybody-can-see",
+      "prompt": "Pixar-style 3D animated CGI illustration, 4:5 portrait aspect ratio, film-quality render. A dark stone vault room at night. In the centre stands a tall, thick, perfectly transparent glass safe, and inside it sits a big bulging sack overflowing with plain glowing round tokens. The glass door is sealed with one enormous heavy padlock that glows greenish cyan. Leaning on the safe with one elbow is a Kaspa coin character with arms and legs, its face showing the backwards-K mirrored-K Kaspa logo exactly as shown in the attached reference image, glowing greenish cyan, pointing its other thumb at the padlock with a calm, confident grin. Behind the safe, a small Pixar-style cartoon man in a dark hoodie strains with both hands on the glass door handle, eyes squeezed shut, unable to move it at all. The sack, the tokens, the padlock, the safe and the walls are plain, with no symbols, no logos, no numbers, no dials and no lettering. Deep navy near-black background. Dramatic cinematic lighting. Greenish cyan rim light on the Kaspa coin and the padlock, and a soft warm glow from the tokens inside the glass. Calm and confident: the bag is locked where everybody can see it. Use the attached reference only as the source for the Kaspa logo; do not reproduce the reference image itself. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\kaspa-logo.png"
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "be0cf53c",
+      "slug": "kaspa-waits-out-the-bear-at-the-exchange-door",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A deep winter night with heavy snow falling. In the background stands a grand stone exchange building with tall, closed, frosted double doors, and above the doors hangs the official Binance logo (the yellow diamond-shaped Binance logo mark made of small yellow squares, with no lettering), half covered in snow. Curled up fast asleep against the closed doors is a huge shaggy brown bear, snoring, with snow piling up on its back. In the centre foreground, a Kaspa coin character with arms and legs, its face showing the backwards-K mirrored-K Kaspa logo exactly as shown in the attached reference image, glowing greenish cyan, sits comfortably on a log beside its own small crackling campfire with its arms crossed and a calm, unbothered, knowing smile, in no hurry at all. The building, the doors, the log and the snow carry no signs, no numbers and no lettering of any kind. Deep navy near-black background. Dramatic cinematic lighting. Greenish cyan rim light on the Kaspa coin, a warm orange glow from the campfire and cold blue light on the snow and the sleeping bear. Calm and defiant: the doors open when the winter ends, and it is not waiting on them. Use the attached reference only as the source for the Kaspa logo; do not reproduce the reference image itself. No text or words anywhere in the image other than the Binance logo mark.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\kaspa-logo.png"
+    },
+    {
+      "purpose": "ig-single",
+      "image_id": "be0cf53c",
+      "slug": "kaspa-waits-out-the-bear-at-the-exchange-door",
+      "prompt": "Pixar-style 3D animated CGI illustration, 4:5 portrait aspect ratio, film-quality render. A deep winter night with heavy snow falling. In the background stands a grand stone exchange building with tall, closed, frosted double doors, and above the doors hangs the official Binance logo (the yellow diamond-shaped Binance logo mark made of small yellow squares, with no lettering), half covered in snow. Curled up fast asleep against the closed doors is a huge shaggy brown bear, snoring, with snow piling up on its back. In the centre foreground, a Kaspa coin character with arms and legs, its face showing the backwards-K mirrored-K Kaspa logo exactly as shown in the attached reference image, glowing greenish cyan, sits comfortably on a log beside its own small crackling campfire with its arms crossed and a calm, unbothered, knowing smile, in no hurry at all. The building, the doors, the log and the snow carry no signs, no numbers and no lettering of any kind. Deep navy near-black background. Dramatic cinematic lighting. Greenish cyan rim light on the Kaspa coin, a warm orange glow from the campfire and cold blue light on the snow and the sleeping bear. Calm and defiant: the doors open when the winter ends, and it is not waiting on them. Use the attached reference only as the source for the Kaspa logo; do not reproduce the reference image itself. No text or words anywhere in the image other than the Binance logo mark.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\kaspa-logo.png"
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "7a3a0abe",
+      "slug": "01-hook",
+      "render": "code-v2",
+      "spec": {
+        "label": "1 OF 6",
+        "title": "EVAA: new\nall-time high",
+        "accent": "$18.69 on November 30. Is the run over?",
+        "box_label": "THE RUN SO FAR",
+        "box": [
+          "Around $1.10 on November 14.",
+          "$8 on my stream on November 29.",
+          "$18.69 one day later."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "9fc3e413",
+      "slug": "02-the-entry",
+      "render": "code-v2",
+      "spec": {
+        "label": "2 OF 6",
+        "title": "Around 65x\nfrom the low",
+        "accent": "The lowest entry in my community: 28 cents",
+        "box_label": "THE ENTRY",
+        "box": [
+          "We accumulated EVAA all year.",
+          "Most of us got in around 45 cents.",
+          "At the high, that is around 40x."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "a406b5bc",
+      "slug": "03-lab-looked-finished",
+      "render": "code-v2",
+      "spec": {
+        "label": "3 OF 6",
+        "title": "LAB looked\nfinished too",
+        "accent": "9x in two weeks, then sideways for the rest of May",
+        "box_label": "LAB, MAY 2026",
+        "box": [
+          "April 30: the run starts at 67 cents.",
+          "Two weeks later: $6.",
+          "The rest of May: stuck around $4.50."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "41fe8cfe",
+      "slug": "04-lab-kept-going",
+      "render": "code-v2",
+      "spec": {
+        "label": "4 OF 6",
+        "title": "Then it went\ninto the billions",
+        "accent": "The whole run lasted around ten weeks",
+        "box_label": "LAB, JUNE AND JULY",
+        "box": [
+          "Early June: above $15.",
+          "Mid June: down by more than half.",
+          "Late June: almost $20.",
+          "Around July 5: doubled in a day.",
+          "Mid July: back at the bottom."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "57ae22f8",
+      "slug": "05-moon-bag",
+      "render": "code-v2",
+      "spec": {
+        "label": "5 OF 6",
+        "title": "Keep a\nmoon bag",
+        "accent": "Take profits on the way up, never all of it",
+        "box_label": "HOW I PLAY IT",
+        "box": [
+          "I took more profits near the high.",
+          "My next round: if it doubles from there.",
+          "My community did a 353x on LAB."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "4a4fe5bb",
+      "slug": "06-question",
+      "render": "code-v2",
+      "spec": {
+        "label": "6 OF 6",
+        "title": "Over, or\npulling a LAB?",
+        "accent": "EVAA printed its high 16 days into this run",
+        "box_label": "TELL ME IN THE COMMENTS",
+        "box": [
+          "Is the run over, or is it still going in January?"
+        ]
+      }
+    }
+  ],
+  "x_tweets": [
+    {
+      "tweet": "EVAA printed a new all-time high on November 30: $18.69, one day after it touched $8 on my stream. $EVAA 🚀\n\nThe lowest entry anyone in my community could have had is 28 cents. That's around 65x at the high. Most of us got in around 45 cents.\n\nThis is precisely what $LAB did. It looked finished in the middle of May, and it kept running into July.\n\nSo I took more profits near the high, and I keep a moon bag. Never financial advice.\n\n#evaa #ton #telegram",
+      "hook": "EVAA printed a new all-time high on November 30: $18.69, one day after it touched $8 on my stream. $EVAA 🚀",
+      "image_id": "7630cf96",
+      "notes": "EVAA subject (TON ecosystem), the headline topic of the stream. Moves his own story forward from the tweet posted November 30 (the buy back near $1.30, $8, $12): this one reports the new high, the entry multiples and the LAB precedent. $18.69 is the CoinGecko and CoinMarketCap print; Mike read $18.59 off his own chart on stream. Price multiples only, no market cap (see fact_check). EVAA is not in persona project_handles, so no Follow line. No IG (not Kaspa). RE-CHECK before posting: EVAA is moving tens of percent a day; the figures are dated, so they stay true. Image cites evaa.png."
+    },
+    {
+      "tweet": "The biggest fear in meme coins is the dev dumping on you. On Kaspa, a dev can now lock the bag where everybody can see it. $KAS\n\nKaspaRocket, a launchpad for Kaspa tokens built on covenants, shows how much of a token's supply is locked and for how long, right on the token's page.\n\nThat's what covenants are for: rules cooked into the coins themselves. While the lock is on, the dev can't dump even if they want to.\n\nYou still have to pick the right one. But Kaspa tokens are going to have their day.\n\n#kaspa #kas #KCC20",
+      "hook": "The biggest fear in meme coins is the dev dumping on you. On Kaspa, a dev can now lock the bag where everybody can see it. $KAS",
+      "image_id": "6a036075",
+      "notes": "Kaspa subject; IG companion shares the image. No Follow line (Kaspa). The lock display is verified in KaspaRocket's own live product code and its how-it-works page (see fact_check); no token on the platform is named and no usage figure is printed. KaspaRocket is the project's own one-word spelling. If Mike would rather not name a young launchpad, swap 'KaspaRocket, a launchpad for Kaspa tokens built on covenants,' for 'One launchpad for Kaspa tokens, built on covenants,'. 'Kaspa tokens' is his own naming, on record since October."
+    },
+    {
+      "tweet": "Somebody told me this week that $TOSHI is their number one mainstream meme next to $PEPE. I kind of agree. But the one I give the higher chance is $PENGU. 🐧\n\nPengu is a powerhouse sitting at around a $280 million market cap. Realistically, I can see $20 billion when we get a real alt season. That's around 70x from here.\n\nToshi at $3 billion would be around 90x, and I think Toshi is pretty cool. But if I have to pick the one that performs better, it's Pengu. Never financial advice.\n\nFollow: @pudgypenguins\n\n#pengu #memecoins",
+      "hook": "Somebody told me this week that $TOSHI is their number one mainstream meme next to $PEPE. I kind of agree. But the one I give the higher chance is $PENGU. 🐧",
+      "image_id": "36c9ca48",
+      "notes": "Pengu subject; closes with Follow: @pudgypenguins (persona project_handles), placed before the hashtag line. No IG (not Kaspa). Both multiples are updated to the arithmetic at drafting ($20B over $280.8M is 71x; $3B over $33.3M is 90x); Mike said 100x for each on stream. ON RECORD CONFLICT: the Pengu tweet posted November 16 says $30 billion and 100x; this stream says 'realistically 20 billion' (see fact_check). The person he quotes is not named. Image cites pengu.webp; Pepe the frog is named with no reference."
+    },
+    {
+      "tweet": "Somebody told me this week it's strange that Kaspa still isn't on Binance. $KAS\n\nIt would be strange if Binance listed it NOW. It's rare to see a big listing at a time like this. They list when it's pumping, when everybody is piling into crypto and a brand new listing gets bought the second it goes live.\n\nWho launches into a bear market? You launch into a rally, so it just blasts off.\n\nA fair launch proof of work coin with no premine is the last coin that gets a Binance spot listing in a market like this. How am I wrong?\n\n#kaspa #kas",
+      "hook": "Somebody told me this week it's strange that Kaspa still isn't on Binance. $KAS",
+      "image_id": "be0cf53c",
+      "notes": "Kaspa subject; IG companion shares the image. No Follow line (Kaspa). Engagement note: correction-bait technique #3 ('How am I wrong?' closer): THE deliberate 1-in-10 bait item for this batch. It invites the 'Binance lists whatever pays' and 'Kaspa already has futures there' replies without stating anything false: no Binance spot market for $KAS is verified at drafting. New angle against the listing items posted November 23 and 24 (why a listing at this point in the market would be the strange outcome); no poll is drafted on it. Binance is a well-known brand: named in the prompt with its real logo mark, no reference."
+    },
+    {
+      "tweet": "Encryption fears hit crypto this week and Bitcoin just sat near $59,000... normally you'd expect a huge dump on a headline like that, and instead Glassnode sees the biggest wall of bids since July sitting between $50,000 and $56,000. $BTC 💪\n\n#bitcoin #btc",
+      "hook": "Encryption fears hit crypto this week and Bitcoin just sat near $59,000...",
+      "image_id": "f49e9e38",
+      "notes": "Single-line image-first. Bitcoin item (macro commentary, never a stacking pick). Verified against Glassnode's note as reported on November 30 and against the CoinDesk coverage of the Anthropic result: the tweet says 'encryption fears' and 'a headline like that', names no company and does not say anything was broken (the result is theoretical and does not touch Bitcoin's signatures). 'Near $59,000' is the drafting value: re-check before posting. No handle, no IG. Bitcoin is a well-known brand: named in the prompt with its real logo, no reference. Trailing ellipsis is the persona signature device."
+    },
+    {
+      "tweet": "We had stonk season in September, and cats were pumping like crazy right alongside it. TAO subnets haven't had their day yet... they will, we just don't know when. $TAO 🧠\n\n#bittensor #tao",
+      "hook": "We had stonk season in September, and cats were pumping like crazy right alongside it.",
+      "image_id": "b548cdf0",
+      "notes": "Single-line image-first. TAO subject; project_handles tao = null, so no Follow line; no IG. Mike's own forward view from one passage of the stream; the 100x and 1,000x he asks about out loud are not printed. Whisper wrote 'tarot subnets'. Image cites bittensor-tao.png."
+    }
+  ],
+  "x_threads": [
+    {
+      "id": "thread-2026-11-30-evaa-all-time-high-and-the-lab-playbook",
+      "topic": "EVAA printed a new all-time high of $18.69 on November 30, one day after it touched $8 on stream: the entry multiples, what LAB's ten week run looked like date by date (it looked finished at least three times), where EVAA's sixteen day old run sits against it, and how Mike plays it (more profits near the high, the next round if it doubles, a moon bag) (built from the YT post)",
+      "variation_label": "A (historical parallel: the new high, the recap, LAB's first leg, LAB's second leg, LAB's last leg, EVAA against it, the plan)",
+      "tweets": [
+        {
+          "text": "EVAA printed a new all-time high on November 30: $18.69, one day after it touched $8 on my stream.\n\nIs the run over? I don't know.\n\nBut I've watched this exact movie before, and it ran a lot longer than anybody expected: $EVAA",
+          "hook": "EVAA printed a new all-time high on November 30: $18.69, one day after it touched $8 on my stream."
+        },
+        {
+          "text": "Quick recap.\n\nEVAA is the first lending protocol on TON, built right into Telegram.\n\nMy community accumulated it all year. The lowest entry any of us could have had is 28 cents: around 65x at the high. Most of us got in around 45 cents."
+        },
+        {
+          "text": "Now look at what $LAB did.\n\nIts run started on April 30 at 67 cents. Two weeks later it was at $6, and the assumption was: okay, it's all over.\n\nIt went sideways for the rest of May. You're thinking, ah, it's not going anywhere."
+        },
+        {
+          "text": "Then it exploded.\n\nIn the first days of June it was above $15 and in the billions. Then it came back down by more than half.\n\nAh man, it's all over, right? It ran to almost $20 at the end of June."
+        },
+        {
+          "text": "It dumped again in the first days of July. Around July 5 it more than doubled in a single day.\n\nBy the middle of July it was back at the bottom.\n\nAround ten weeks, start to finish. And it looked finished at least three times along the way."
+        },
+        {
+          "text": "EVAA's run started on November 14 at around $1.10. Sixteen days later it printed the high.\n\nTwo full months from that start is the middle of January.\n\nCould it pull a LAB? It could. Could it go right back down? It could do that too."
+        },
+        {
+          "text": "So here's how I'm playing it.\n\nI took more profits near the high. My next round is if it doubles from there, with tiny chunks along the way.\n\nAnd I keep a moon bag. That's the lesson from LAB, where my community did a 353x. Never financial advice."
+        },
+        {
+          "text": "If this showed you how long a real run can last...\n\nFollow me for the plays, Kaspa and macro takes that ignore the four-year cycle echo chamber.\n\n🧠 + 😎"
+        }
+      ]
+    }
+  ],
+  "x_polls": [
+    {
+      "id": "poll-2026-11-30-would-a-locked-dev-bag-get-you-in",
+      "topic": "Kaspa tokens and the dev lock: a launchpad built on covenants now shows how much of a token's supply is locked and for how long; does a locked dev bag get people to buy",
+      "eligible_topic": "kaspa",
+      "tweet_text": "The biggest fear in meme coins is the dev dumping on you.\n\nOn Kaspa, a dev can now lock the bag where everybody can see it, and for how long. That's what covenants are for. $KAS\n\nWould a locked dev bag get you into a Kaspa token?",
+      "hook": "The biggest fear in meme coins is the dev dumping on you.",
+      "options": [
+        "Yes, first thing I check",
+        "No, it only delays it",
+        "I only hold KAS"
+      ],
+      "duration": "1d"
+    },
+    {
+      "id": "poll-2026-11-30-is-the-evaa-run-over",
+      "topic": "EVAA (TON ecosystem) printed a new all-time high sixteen days into its run, and LAB's run lasted around ten weeks: is EVAA's run over",
+      "eligible_topic": "toncoin",
+      "tweet_text": "EVAA, the lending protocol built into Telegram on TON, printed a new all-time high on November 30: $18.69. $EVAA\n\nThat was 16 days into this run. LAB's run lasted around ten weeks, and it looked finished three times.\n\nIs EVAA's run over?",
+      "hook": "EVAA, the lending protocol built into Telegram on TON, printed a new all-time high on November 30: $18.69. $EVAA",
+      "options": [
+        "Yes, that was the top",
+        "Dumps, then runs again",
+        "No, it pulls a LAB"
+      ],
+      "duration": "1d"
+    }
+  ],
+  "yt_text_polls": [
+    {
+      "id": "yt-text-poll-2026-11-30-would-a-locked-dev-bag-get-you-in",
+      "topic": "Kaspa tokens and the dev lock: a launchpad built on covenants now shows how much of a token's supply is locked and for how long; does a locked dev bag get people to buy",
+      "source_post": null,
+      "question_text": "The biggest fear in meme coins is the dev dumping on you. On Kaspa, a dev can now lock the bag where everybody can see it: KaspaRocket, a launchpad for Kaspa tokens built on covenants, shows how much of a token's supply is locked and for how long.\n\nYou still have to pick the right one. But I say Kaspa tokens are going to have their day, maybe a little later than the others. $KAS\n\nWould a locked dev bag get you into a Kaspa token?",
+      "hook": "The biggest fear in meme coins is the dev dumping on you.",
+      "options": [
+        "Yes: a locked dev bag is the first thing I check",
+        "No: a lock only delays the dump until it runs out",
+        "Neither: I only hold $KAS itself, not the tokens on it"
+      ]
+    },
+    {
+      "id": "yt-text-poll-2026-11-30-is-the-evaa-run-over",
+      "topic": "EVAA (TON ecosystem) printed a new all-time high sixteen days into its run, and LAB's run lasted around ten weeks: is EVAA's run over",
+      "source_post": "yt-post-2026-11-30-evaa-all-time-high-and-the-lab-playbook",
+      "question_text": "EVAA, the lending protocol built into Telegram on TON, printed a new all-time high of $18.69 on November 30. This run started on November 14 at around $1.10, so the high came sixteen days in. $EVAA\n\nLAB's run lasted around ten weeks, and it looked finished at least three times along the way.\n\nIs EVAA's run over?",
+      "hook": "EVAA, the lending protocol built into Telegram on TON, printed a new all-time high of $18.69 on November 30.",
+      "options": [
+        "Yes: $18.69 was the top of this run",
+        "It dumps hard first, then it runs again the way LAB did",
+        "No: it pulls a LAB and it is still running in January"
+      ]
+    }
+  ],
+  "yt_posts": [
+    {
+      "id": "yt-post-2026-11-30-evaa-all-time-high-and-the-lab-playbook",
+      "topic": "EVAA printed a new all-time high of $18.69 on November 30, one day after it touched $8 on stream: the entry multiples, what LAB's ten week run looked like date by date (it looked finished at least three times), where EVAA's sixteen day old run sits against it, and how Mike plays it (more profits above a $300 million market cap, the next round at $600 million, a moon bag)",
+      "variation_label": "A + CTA1",
+      "body_style": "historical parallel: the new high and the question before the fold with the precedent withheld, the recap and the entry multiples, LAB's run in three dated legs, the length of that run, EVAA's run set against it as an open question, the plan and the moon bag lesson, a forked question and a like/subscribe ask",
+      "cta_target": "subscribe_youtube",
+      "body": "EVAA just printed a new all-time high: $18.69 on November 30, one day after it touched $8 on my stream. Everybody wants to know if the run is over. I've watched this exact movie before, and it ran a lot longer than anybody expected. Here's the LAB playbook, date by date.\n\nQuick recap. EVAA ($EVAA) is the first lending protocol on TON, built right into Telegram. My community has been accumulating it all year. The lowest entry any of us could have had is 28 cents, so the high is around 65x from there. Most of us got in around 45 cents, and that's around 40x.\n\nNow look at what LAB ($LAB) did. Its run started on April 30 at 67 cents. Two weeks later it was at $6, and the assumption was: okay, it's all over, it's going back down. It went sideways for the rest of May, at around a $350 million market cap. You're thinking, ah, it's not going anywhere.\n\nThen it exploded. In the first days of June it was above $15 and in the billions. Then it came back down by more than half. Ah man, it's all over, right? It ran to almost $20 at the end of June. It dumped again in the first days of July, and around July 5 it more than doubled in a single day.\n\nBy the middle of July it was back at the bottom. That's around ten weeks: the full month of May, the full month of June and a week of July. That's a long time to be on that type of run, and it looked finished at least three times along the way.\n\nEVAA's run started on November 14 at around $1.10. Sixteen days later it printed the high. Two full months from that start is the middle of January. Could it pull a LAB? It could. Could it go right back down? It could do that too. We don't know.\n\nSo here's how I'm playing it. I took more profits with EVAA above a $300 million market cap on CoinMarketCap. My next round is $600 million, if it gets there, with tiny chunks along the way. And I keep a moon bag. That's the lesson from LAB, where my community did a 353x: don't sell too much too early, and still take profits on the way up. Never financial advice.\n\nSo tell me: is EVAA's run over, or is it pulling a LAB and still running in January? Drop it in the comments.\n\nIf you want to see how I play runs like this one, hit like and subscribe for more.",
+      "engagement_question": "Is EVAA's run over, or is it pulling a LAB and still running in January?",
+      "images": [
+        {
+          "image_id": "7a3a0abe",
+          "slide_text": "EVAA: new all-time high. $18.69 on November 30. Is the run over?"
+        },
+        {
+          "image_id": "9fc3e413",
+          "slide_text": "Around 65x from the low. The lowest entry in my community: 28 cents"
+        },
+        {
+          "image_id": "a406b5bc",
+          "slide_text": "LAB looked finished too: 9x in two weeks, then sideways for the rest of May"
+        },
+        {
+          "image_id": "41fe8cfe",
+          "slide_text": "Then it went into the billions. The whole run lasted around ten weeks"
+        },
+        {
+          "image_id": "57ae22f8",
+          "slide_text": "Keep a moon bag. Take profits on the way up, never all of it"
+        },
+        {
+          "image_id": "4a4fe5bb",
+          "slide_text": "Over, or pulling a LAB? EVAA printed its high 16 days into this run"
+        }
+      ]
+    }
+  ],
+  "ig_single": [
+    {
+      "id": "ig-2026-11-30-kaspa-dev-bag-locked",
+      "kaspa_subject": true,
+      "image_id": "6a036075",
+      "aspect_ratio": "4:5",
+      "hook": "The biggest fear in meme coins is the dev dumping on you. On Kaspa, a dev can now lock the bag where everybody can see it. $KAS",
+      "caption": "The biggest fear in meme coins is the dev dumping on you. On Kaspa, a dev can now lock the bag where everybody can see it. $KAS\n\nAs a meme coin trader you always have to investigate the dev. Are they honest? Do they have a reputation for dumping on people? Most of the time you're just hoping.\n\nKaspaRocket, a launchpad for Kaspa tokens built on covenants, shows how much of a token's supply is locked and for how long, right on the token's page. Its own rules say every token starts the same way: a fixed supply, no presale and no team allocation.\n\nThat's what covenants are for. They went live on Kaspa with the Toccata hard fork at the end of June, and they let you cook the rules right into the coins themselves. While the lock is on, the dev can't dump even if they want to.\n\nYou still have to pick the right one, and you still have to investigate. But Kaspa tokens are going to have their day. It might come a little later than the others, and we don't know when.\n\nWould a locked dev bag get you into a Kaspa token?",
+      "hashtags": [
+        "#kaspa",
+        "#kas",
+        "#kcc20",
+        "#krc20",
+        "#proofofwork",
+        "#fairlaunch",
+        "#blockdag",
+        "#memecoins",
+        "#crypto",
+        "#cryptocurrency",
+        "#blockchain",
+        "#altcoins",
+        "#cryptoinvesting",
+        "#cryptonews"
+      ],
+      "hashtag_placement": "caption_end",
+      "source_post": "The biggest fear in meme coins is the dev dumping on you. On Kaspa, a dev can now lock the bag where everybody can see it. $KAS"
+    },
+    {
+      "id": "ig-2026-11-30-kaspa-binance-in-a-bear-market",
+      "kaspa_subject": true,
+      "image_id": "be0cf53c",
+      "aspect_ratio": "4:5",
+      "hook": "Somebody told me this week it's strange that Kaspa still isn't on Binance. $KAS",
+      "caption": "Somebody told me this week it's strange that Kaspa still isn't on Binance. $KAS\n\nIt would be strange if Binance listed it NOW.\n\nIt's rare to see a big listing at a time like this. They list when a coin is pumping, when everybody is piling into crypto thinking it's the hottest thing and they're going to be rich. That's when a brand new listing gets bought the second it goes live, and that's when the exchange makes the most money on it.\n\nWho launches into a bear market? You launch into a rally, so it just blasts off.\n\nAnd Kaspa is a fair launch proof of work coin with no premine. Nobody is sitting on a treasury of $KAS to pay for a listing. It's the last coin that gets a Binance spot listing in a market like this, and it's a top 100 coin anyway.\n\nSo I'm not waiting on Binance. The listing comes when the market is flying.\n\nHow am I wrong?",
+      "hashtags": [
+        "#kaspa",
+        "#kas",
+        "#proofofwork",
+        "#fairlaunch",
+        "#blockdag",
+        "#binance",
+        "#bearmarket",
+        "#crypto",
+        "#cryptocurrency",
+        "#bitcoin",
+        "#blockchain",
+        "#altcoins",
+        "#cryptoinvesting",
+        "#cryptonews"
+      ],
+      "hashtag_placement": "caption_end",
+      "source_post": "Somebody told me this week it's strange that Kaspa still isn't on Binance. $KAS"
+    }
+  ]
+}

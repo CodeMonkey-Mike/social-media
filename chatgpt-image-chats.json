@@ -1,428 +1,48 @@
 {
   "cap": 25,
-  "chats": [],
+  "chats": [
+    {
+      "purpose": "broll-asset",
+      "url": "https://chatgpt.com/c/6b0cd9d1-ad00-83e9-97d6-cd1915d6433b",
+      "count": 1,
+      "created_at": "2026-11-30T02:05:43.198Z",
+      "title": "b-roll: broll-asset"
+    },
+    {
+      "purpose": "x-tweets",
+      "url": "https://chatgpt.com/c/6b0cebd7-23a8-83e9-893e-8305385d3e36",
+      "count": 12,
+      "created_at": "2026-11-30T03:24:25.201Z",
+      "batch": "evaa-again",
+      "title": "social: x-tweets"
+    },
+    {
+      "purpose": "ig-single",
+      "url": "https://chatgpt.com/c/6b0cf12c-8714-83ea-8f8a-9a7a3576da6a",
+      "count": 3,
+      "created_at": "2026-11-30T03:47:18.429Z",
+      "batch": "evaa-again",
+      "title": "social: ig-single"
+    },
+    {
+      "purpose": "yt-posts",
+      "url": "https://chatgpt.com/c/6b0cf226-19c4-83ea-82fd-7802bf9a3062",
+      "count": 8,
+      "created_at": "2026-11-30T03:51:57.526Z",
+      "batch": "evaa-again",
+      "title": "social: yt-posts"
+    },
+    {
+      "purpose": "broll",
+      "url": "https://chatgpt.com/c/6b0e58a2-a654-83ea-9ecf-63f38125b641",
+      "count": 15,
+      "created_at": "2026-12-01T05:22:24.230Z",
+      "batch": "evaa-ath",
+      "title": "b-roll: broll"
+    }
+  ],
   "retired": [],
   "runs": [
-    {
-      "id": "2026-11-19T06:45:28.702Z|broll",
-      "purpose": "broll",
-      "batch": "ripping",
-      "started": "2026-11-19T06:45:28.702Z",
-      "ended": "2026-11-19T06:49:28.079Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-19T06:49:51.425Z|broll",
-      "purpose": "broll",
-      "batch": "ripping",
-      "started": "2026-11-19T06:49:51.425Z",
-      "ended": "2026-11-19T06:55:39.574Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T15:57:07.670Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T15:57:07.670Z",
-      "ended": "2026-11-22T16:00:21.579Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T16:00:24.701Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T16:00:24.701Z",
-      "ended": "2026-11-22T16:03:46.677Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T16:03:49.548Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T16:03:49.548Z",
-      "ended": "2026-11-22T16:06:56.586Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T16:06:59.558Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T16:06:59.558Z",
-      "ended": "2026-11-22T16:11:03.666Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T16:11:06.855Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T16:11:06.855Z",
-      "ended": "2026-11-22T16:14:42.965Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T16:14:45.939Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T16:14:45.939Z",
-      "ended": "2026-11-22T16:18:29.108Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T16:18:32.064Z|ig-single",
-      "purpose": "ig-single",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T16:18:32.064Z",
-      "ended": "2026-11-22T16:22:34.732Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T16:22:37.592Z|ig-single",
-      "purpose": "ig-single",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T16:22:37.592Z",
-      "ended": "2026-11-22T16:26:14.150Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T16:26:17.044Z|yt-posts",
-      "purpose": "yt-posts",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T16:26:17.044Z",
-      "ended": "2026-11-22T16:30:53.832Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T16:30:57.099Z|yt-posts",
-      "purpose": "yt-posts",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T16:30:57.099Z",
-      "ended": "2026-11-22T16:35:03.014Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T16:35:05.917Z|yt-posts",
-      "purpose": "yt-posts",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T16:35:05.917Z",
-      "ended": "2026-11-22T16:39:07.896Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T16:39:10.826Z|yt-posts",
-      "purpose": "yt-posts",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T16:39:10.826Z",
-      "ended": "2026-11-22T16:43:20.083Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T16:43:22.933Z|yt-posts",
-      "purpose": "yt-posts",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T16:43:22.933Z",
-      "ended": "2026-11-22T16:47:21.675Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T16:55:47.279Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T16:55:47.279Z",
-      "ended": "2026-11-22T16:59:47.762Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T17:01:36.783Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T17:01:36.783Z",
-      "ended": "2026-11-22T17:05:53.724Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T17:06:46.384Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T17:06:46.384Z",
-      "ended": "2026-11-22T17:11:14.226Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T18:01:35.500Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T18:01:35.500Z",
-      "ended": null
-    },
-    {
-      "id": "2026-11-22T18:29:09.232Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T18:29:09.232Z",
-      "ended": "2026-11-22T18:35:02.047Z",
-      "ok": 2,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T18:35:56.133Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T18:35:56.133Z",
-      "ended": null
-    },
-    {
-      "id": "2026-11-22T18:56:45.187Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T18:56:45.187Z",
-      "ended": "2026-11-22T19:07:26.883Z",
-      "ok": 2,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T19:07:58.225Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T19:07:58.225Z",
-      "ended": "2026-11-22T19:20:09.527Z",
-      "ok": 2,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T19:21:32.863Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T19:21:32.863Z",
-      "ended": "2026-11-22T19:30:00.113Z",
-      "ok": 2,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T19:31:32.872Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T19:31:32.872Z",
-      "ended": "2026-11-22T19:46:01.770Z",
-      "ok": 2,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T19:46:31.470Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T19:46:31.470Z",
-      "ended": "2026-11-22T19:54:48.428Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T20:13:31.771Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T20:13:31.771Z",
-      "ended": null
-    },
-    {
-      "id": "2026-11-22T20:36:34.637Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T20:36:34.637Z",
-      "ended": "2026-11-22T20:46:50.187Z",
-      "ok": 3,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T20:46:57.357Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T20:46:57.357Z",
-      "ended": "2026-11-22T20:51:47.771Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T20:52:27.789Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T20:52:27.789Z",
-      "ended": null
-    },
-    {
-      "id": "2026-11-22T21:19:25.180Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T21:19:25.180Z",
-      "ended": "2026-11-22T21:30:21.366Z",
-      "ok": 2,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T21:30:56.709Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T21:30:56.709Z",
-      "ended": "2026-11-22T21:37:48.629Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T21:38:58.238Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T21:38:58.238Z",
-      "ended": "2026-11-22T21:43:05.382Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T21:45:27.991Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T21:45:27.991Z",
-      "ended": null
-    },
-    {
-      "id": "2026-11-22T22:10:12.966Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T22:10:12.966Z",
-      "ended": "2026-11-22T22:31:30.005Z",
-      "ok": 3,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T22:32:01.134Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T22:32:01.134Z",
-      "ended": "2026-11-22T22:39:43.552Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T22:40:46.054Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T22:40:46.054Z",
-      "ended": null
-    },
-    {
-      "id": "2026-11-22T23:09:02.699Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T23:09:02.699Z",
-      "ended": "2026-11-22T23:23:48.698Z",
-      "ok": 3,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-22T23:23:58.997Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-reveal",
-      "started": "2026-11-22T23:23:58.997Z",
-      "ended": "2026-11-22T23:27:06.463Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T05:21:52.808Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T05:21:52.808Z",
-      "ended": "2026-11-23T05:25:11.465Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T05:25:15.600Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T05:25:15.600Z",
-      "ended": "2026-11-23T05:28:37.632Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T05:28:40.507Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T05:28:40.507Z",
-      "ended": "2026-11-23T05:32:28.031Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T05:32:30.874Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T05:32:30.874Z",
-      "ended": "2026-11-23T05:36:17.178Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T05:36:20.080Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T05:36:20.080Z",
-      "ended": "2026-11-23T05:40:00.216Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T05:40:02.991Z|x-tweets",
-      "purpose": "x-tweets",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T05:40:02.991Z",
-      "ended": "2026-11-23T05:44:08.817Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T05:44:11.640Z|ig-single",
-      "purpose": "ig-single",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T05:44:11.640Z",
-      "ended": "2026-11-23T05:47:53.600Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T05:47:56.387Z|ig-single",
-      "purpose": "ig-single",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T05:47:56.387Z",
-      "ended": "2026-11-23T05:52:02.520Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T05:52:05.427Z|yt-posts",
-      "purpose": "yt-posts",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T05:52:05.427Z",
-      "ended": "2026-11-23T05:56:49.545Z",
-      "ok": 1,
-      "fail": 0
-    },
     {
       "id": "2026-11-23T05:56:52.504Z|yt-posts",
       "purpose": "yt-posts",
@@ -882,6 +502,444 @@
       "started": "2026-11-24T17:27:47.670Z",
       "ended": "2026-11-24T17:37:43.397Z",
       "ok": 2,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T01:59:04.856Z|broll-asset",
+      "purpose": "broll-asset",
+      "batch": null,
+      "started": "2026-11-30T01:59:04.856Z",
+      "ended": "2026-11-30T02:01:25.400Z",
+      "ok": 0,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T02:02:21.039Z|probe-diag",
+      "purpose": "probe-diag",
+      "batch": "_probe",
+      "started": "2026-11-30T02:02:21.039Z",
+      "ended": "2026-11-30T02:02:38.079Z"
+    },
+    {
+      "id": "2026-11-30T02:03:16.157Z|broll-asset",
+      "purpose": "broll-asset",
+      "batch": null,
+      "started": "2026-11-30T02:03:16.157Z",
+      "ended": "2026-11-30T02:07:06.827Z",
+      "ok": 1,
+      "fail": 0,
+      "born": "https://chatgpt.com/c/6b0cd9d1-ad00-83e9-97d6-cd1915d6433b"
+    },
+    {
+      "id": "2026-11-30T03:21:49.168Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "evaa-again",
+      "started": "2026-11-30T03:21:49.168Z",
+      "ended": "2026-11-30T03:25:48.339Z",
+      "ok": 1,
+      "fail": 0,
+      "born": "https://chatgpt.com/c/6b0cebd7-23a8-83e9-893e-8305385d3e36"
+    },
+    {
+      "id": "2026-11-30T03:25:51.251Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "evaa-again",
+      "started": "2026-11-30T03:25:51.251Z",
+      "ended": "2026-11-30T03:29:13.747Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T03:29:16.621Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "evaa-again",
+      "started": "2026-11-30T03:29:16.621Z",
+      "ended": "2026-11-30T03:33:06.644Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T03:33:09.558Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "evaa-again",
+      "started": "2026-11-30T03:33:09.558Z",
+      "ended": "2026-11-30T03:36:55.765Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T03:36:58.538Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "evaa-again",
+      "started": "2026-11-30T03:36:58.538Z",
+      "ended": "2026-11-30T03:40:45.560Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T03:40:48.411Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "evaa-again",
+      "started": "2026-11-30T03:40:48.411Z",
+      "ended": "2026-11-30T03:44:32.442Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T03:44:35.379Z|ig-single",
+      "purpose": "ig-single",
+      "batch": "evaa-again",
+      "started": "2026-11-30T03:44:35.379Z",
+      "ended": "2026-11-30T03:48:41.540Z",
+      "ok": 1,
+      "fail": 0,
+      "born": "https://chatgpt.com/c/6b0cf12c-8714-83ea-8f8a-9a7a3576da6a"
+    },
+    {
+      "id": "2026-11-30T03:48:44.428Z|yt-posts",
+      "purpose": "yt-posts",
+      "batch": "evaa-again",
+      "started": "2026-11-30T03:48:44.428Z",
+      "ended": "2026-11-30T03:53:20.931Z",
+      "ok": 1,
+      "fail": 0,
+      "born": "https://chatgpt.com/c/6b0cf226-19c4-83ea-82fd-7802bf9a3062"
+    },
+    {
+      "id": "2026-11-30T03:53:23.778Z|yt-posts",
+      "purpose": "yt-posts",
+      "batch": "evaa-again",
+      "started": "2026-11-30T03:53:23.778Z",
+      "ended": "2026-11-30T03:57:14.609Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T03:57:17.553Z|yt-posts",
+      "purpose": "yt-posts",
+      "batch": "evaa-again",
+      "started": "2026-11-30T03:57:17.553Z",
+      "ended": "2026-11-30T04:01:04.978Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T04:01:07.777Z|yt-posts",
+      "purpose": "yt-posts",
+      "batch": "evaa-again",
+      "started": "2026-11-30T04:01:07.777Z",
+      "ended": "2026-11-30T04:04:59.756Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T04:05:02.511Z|yt-posts",
+      "purpose": "yt-posts",
+      "batch": "evaa-again",
+      "started": "2026-11-30T04:05:02.511Z",
+      "ended": "2026-11-30T04:08:59.607Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T12:13:54.793Z|yt-posts",
+      "purpose": "yt-posts",
+      "batch": "evaa-again",
+      "started": "2026-11-30T12:13:54.793Z",
+      "ended": "2026-11-30T12:18:08.183Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T12:18:11.551Z|yt-posts",
+      "purpose": "yt-posts",
+      "batch": "evaa-again",
+      "started": "2026-11-30T12:18:11.551Z",
+      "ended": "2026-11-30T12:22:10.435Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T12:22:13.837Z|yt-posts",
+      "purpose": "yt-posts",
+      "batch": "evaa-again",
+      "started": "2026-11-30T12:22:13.837Z",
+      "ended": "2026-11-30T12:26:23.668Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T12:26:32.926Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-again",
+      "started": "2026-11-30T12:26:32.926Z",
+      "ended": "2026-11-30T12:46:36.087Z",
+      "ok": 6,
+      "fail": 0,
+      "born": "https://chatgpt.com/c/6b0d6b82-2cb0-83ea-901f-10f40bc3620f"
+    },
+    {
+      "id": "2026-11-30T12:46:44.027Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-again",
+      "started": "2026-11-30T12:46:44.027Z",
+      "ended": "2026-11-30T13:02:04.267Z",
+      "ok": 5,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T13:02:14.706Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-again",
+      "started": "2026-11-30T13:02:14.706Z",
+      "ended": "2026-11-30T13:11:02.164Z",
+      "ok": 2,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T13:11:15.521Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-again",
+      "started": "2026-11-30T13:11:15.521Z",
+      "ended": "2026-11-30T13:15:22.265Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T13:15:36.214Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-again",
+      "started": "2026-11-30T13:15:36.214Z",
+      "ended": "2026-11-30T13:36:47.588Z",
+      "ok": 6,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T13:36:58.146Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-again",
+      "started": "2026-11-30T13:36:58.146Z",
+      "ended": "2026-11-30T13:59:54.070Z",
+      "ok": 6,
+      "fail": 0,
+      "born": "https://chatgpt.com/c/6b0d804b-397c-83e9-883b-2d3ad70fed6f"
+    },
+    {
+      "id": "2026-11-30T14:00:08.477Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-again",
+      "started": "2026-11-30T14:00:08.477Z",
+      "ended": "2026-11-30T14:09:26.559Z",
+      "ok": 2,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T14:09:39.878Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-again",
+      "started": "2026-11-30T14:09:39.878Z",
+      "ended": "2026-11-30T14:24:06.598Z",
+      "ok": 3,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T14:24:19.724Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-again",
+      "started": "2026-11-30T14:24:19.724Z",
+      "ended": "2026-11-30T14:43:39.365Z",
+      "ok": 6,
+      "fail": 0
+    },
+    {
+      "id": "2026-11-30T14:49:22.339Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-again",
+      "started": "2026-11-30T14:49:22.339Z",
+      "ended": "2026-11-30T14:58:26.324Z",
+      "ok": 2,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T00:57:21.729Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T00:57:21.729Z",
+      "ended": "2026-12-01T01:00:41.869Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T01:00:44.707Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T01:00:44.707Z",
+      "ended": "2026-12-01T01:04:37.953Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T01:04:40.935Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T01:04:40.935Z",
+      "ended": "2026-12-01T01:08:23.089Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T01:08:25.879Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T01:08:25.879Z",
+      "ended": "2026-12-01T01:12:13.322Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T01:12:17.701Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T01:12:17.701Z",
+      "ended": "2026-12-01T01:16:16.226Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T01:16:19.316Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T01:16:19.316Z",
+      "ended": "2026-12-01T01:20:23.094Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T01:20:26.003Z|ig-single",
+      "purpose": "ig-single",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T01:20:26.003Z",
+      "ended": "2026-12-01T01:24:22.334Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T01:24:26.512Z|ig-single",
+      "purpose": "ig-single",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T01:24:26.512Z",
+      "ended": "2026-12-01T01:28:33.350Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T02:42:10.272Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T02:42:10.272Z",
+      "ended": "2026-12-01T03:07:06.077Z",
+      "ok": 6,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T03:07:11.522Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T03:07:11.522Z",
+      "ended": "2026-12-01T03:38:02.605Z",
+      "ok": 7,
+      "fail": 0,
+      "born": "https://chatgpt.com/c/6b0e3ef8-6c20-83ea-bad1-208daccab1de"
+    },
+    {
+      "id": "2026-12-01T03:38:11.919Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T03:38:11.919Z",
+      "ended": "2026-12-01T04:09:12.967Z",
+      "ok": 8,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T04:09:22.698Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T04:09:22.698Z",
+      "ended": "2026-12-01T04:15:04.251Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T04:15:13.371Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T04:15:13.371Z",
+      "ended": "2026-12-01T04:20:18.049Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T04:20:24.212Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T04:20:24.212Z",
+      "ended": "2026-12-01T04:53:35.003Z",
+      "ok": 8,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T04:53:59.637Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T04:53:59.637Z",
+      "ended": "2026-12-01T05:24:09.816Z",
+      "ok": 6,
+      "fail": 0,
+      "born": "https://chatgpt.com/c/6b0e58a2-a654-83ea-9ecf-63f38125b641"
+    },
+    {
+      "id": "2026-12-01T05:24:27.438Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T05:24:27.438Z",
+      "ended": "2026-12-01T05:30:36.183Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T05:30:46.788Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T05:30:46.788Z",
+      "ended": "2026-12-01T05:43:26.258Z",
+      "ok": 2,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T05:43:37.490Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T05:43:37.490Z",
+      "ended": "2026-12-01T06:05:08.553Z",
+      "ok": 5,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T06:05:19.133Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T06:05:19.133Z",
+      "ended": "2026-12-01T06:26:07.889Z",
+      "ok": 5,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-01T06:29:57.792Z|broll",
+      "purpose": "broll",
+      "batch": "evaa-ath",
+      "started": "2026-12-01T06:29:57.792Z",
+      "ended": "2026-12-01T06:36:42.419Z",
+      "ok": 1,
       "fail": 0
     }
   ],

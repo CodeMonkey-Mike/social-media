@@ -1720,6 +1720,59 @@
         "lane3": "Do not create any YouTube posts (no YT community posts or carousels). Only one X thread.",
         "clips": "Limit the clips to four."
       }
+    },
+    {
+      "batch": "evaa-again",
+      "track": "livestream-repurpose",
+      "status": "active",
+      "date": "2026-11-29",
+      "livestream_title": "evaa-again LOW BPS VERTICAL",
+      "title": null,
+      "shorts_source": null,
+      "source_media": "video-creation/livestream-repurpose/media/evaa-again/evaa-again LOW BPS VERTICAL.mp4",
+      "transcript_plain": "video-creation/livestream-repurpose/transcripts/evaa-again LOW BPS VERTICAL/evaa-again LOW BPS VERTICAL_plain.txt",
+      "transcripts_dir": "video-creation/livestream-repurpose/transcripts/evaa-again LOW BPS VERTICAL",
+      "dashboard": "video-creation/shorts/evaa-again/dashboard.html",
+      "directories": [
+        "video-creation/remotion/out/evaa-again",
+        "video-creation/shorts/evaa-again"
+      ],
+      "pipelines": {
+        "shorts": "active",
+        "repurpose": "done",
+        "longform": "skip"
+      },
+      "note": "cut via canonical cut_topics.py (Wave 2 cut graph), 2026-11-29.",
+      "briefs": {
+        "lane3": "No longform video for this batch (Lane 1 skipped on Mike's ask); otherwise default Lane 3 scope.",
+        "clips": "Limit the batch to at most 5 clips. Each clip must be 40 seconds or shorter."
+      }
+    },
+    {
+      "batch": "evaa-ath",
+      "track": "livestream-repurpose",
+      "status": "active",
+      "date": "2026-11-30",
+      "livestream_title": "evaa-ath LOW BPS VERTICAL",
+      "title": null,
+      "shorts_source": null,
+      "source_media": "video-creation/livestream-repurpose/media/evaa-ath/evaa-ath LOW BPS VERTICAL.mp4",
+      "transcript_plain": "video-creation/livestream-repurpose/transcripts/evaa-ath LOW BPS VERTICAL/evaa-ath LOW BPS VERTICAL_plain.txt",
+      "transcripts_dir": "video-creation/livestream-repurpose/transcripts/evaa-ath LOW BPS VERTICAL",
+      "dashboard": "video-creation/shorts/evaa-ath/dashboard.html",
+      "directories": [
+        "video-creation/remotion/out/evaa-ath",
+        "video-creation/shorts/evaa-ath"
+      ],
+      "pipelines": {
+        "shorts": "active",
+        "repurpose": "done",
+        "longform": "skip"
+      },
+      "note": "cut via canonical cut_topics.py (Wave 2 cut graph), 2026-11-30.",
+      "briefs": {
+        "lane3": "Limit to ONE thread and ONE YouTube post total for this batch."
+      }
     }
   ]
 }

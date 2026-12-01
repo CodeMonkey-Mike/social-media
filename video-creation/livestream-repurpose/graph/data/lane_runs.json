@@ -1,716 +1,5 @@
 [
   {
-    "run_id": "tighten-tendies-20260903@2026-09-03T15:40:12",
-    "lane": 3,
-    "lane_name": "tighten",
-    "thread": "tighten-tendies-20260903",
-    "started_at": "2026-09-03T15:40:12",
-    "ended_at": "2026-09-03T15:44:01",
-    "duration_s": 229.8,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "tendies",
-    "summary": {
-      "batch": "tendies",
-      "sandbox": false,
-      "clips": 6,
-      "total_s": 273.2,
-      "min_sil": 0.25,
-      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\tendies\\dashboard.html",
-      "clip_durations": {
-        "doggy-mode-paired-with-tesla": 50.84,
-        "tendies-crypto-com-ath": 46.0,
-        "my-plays-run-to-a-billion": 77.82,
-        "hayes-flipped-eth-flips-btc": 52.101,
-        "artificial-inu-is-the-king-impact": 20.818,
-        "doggy-mode-paired-with-tesla-impact": 25.597
-      }
-    },
-    "error": null
-  },
-  {
-    "run_id": "finish-tendies-20260903@2026-09-03T16:37:41",
-    "lane": 4,
-    "lane_name": "finish",
-    "thread": "finish-tendies-20260903",
-    "started_at": "2026-09-03T16:37:41",
-    "ended_at": "2026-09-03T16:41:12",
-    "duration_s": 210.5,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "tendies",
-    "summary": {
-      "batch": "tendies",
-      "sandbox": false,
-      "clips": 6,
-      "total_s": 273.2,
-      "filler_cuts": 0,
-      "words": {
-        "doggy-mode-paired-with-tesla": 163,
-        "tendies-crypto-com-ath": 123,
-        "my-plays-run-to-a-billion": 297,
-        "hayes-flipped-eth-flips-btc": 209,
-        "artificial-inu-is-the-king-impact": 65,
-        "doggy-mode-paired-with-tesla-impact": 80
-      },
-      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\tendies\\dashboard.html",
-      "clip_durations": {
-        "doggy-mode-paired-with-tesla": 50.84,
-        "tendies-crypto-com-ath": 46.0,
-        "my-plays-run-to-a-billion": 77.82,
-        "hayes-flipped-eth-flips-btc": 52.1,
-        "artificial-inu-is-the-king-impact": 20.82,
-        "doggy-mode-paired-with-tesla-impact": 25.6
-      }
-    },
-    "error": null
-  },
-  {
-    "run_id": "publish-tendies-20260903@2026-09-03T21:26:23",
-    "lane": 5,
-    "lane_name": "publish",
-    "thread": "publish-tendies-20260903",
-    "started_at": "2026-09-03T21:26:23",
-    "ended_at": "2026-09-03T21:26:26",
-    "duration_s": 3.4,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "tendies",
-    "summary": {
-      "batch": "tendies",
-      "sandbox": false,
-      "date": "2026-09-03",
-      "clips": 6,
-      "added": 6,
-      "skipped": 0,
-      "dest_dir": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\shorts\\tendies-2026-09-03",
-      "queue_total": 206,
-      "lint": "clean"
-    },
-    "error": null
-  },
-  {
-    "run_id": "post-mn1-20260828-kaspa-lambo-color-argument-bitchute@2026-09-03T22:14:04",
-    "lane": 7,
-    "lane_name": "post",
-    "thread": "post-mn1-20260828-kaspa-lambo-color-argument-bitchute",
-    "started_at": "2026-09-03T22:14:04",
-    "ended_at": "2026-09-03T22:17:28",
-    "duration_s": 203.8,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "mn1-20260828-kaspa-lambo-color-argument:bitchute",
-    "summary": {
-      "platform": "bitchute",
-      "status": "posted",
-      "url": "https://www.bitchute.com/video/SwAQQRbtr5bq/",
-      "title": "I Lost An Argument About Kaspa's Color",
-      "posted_at": "2026-09-04T02:17:27.090Z"
-    },
-    "error": null
-  },
-  {
-    "run_id": "post-lf-20260903-tendies-bitchute@2026-09-03T23:21:58",
-    "lane": 7,
-    "lane_name": "post",
-    "thread": "post-lf-20260903-tendies-bitchute",
-    "started_at": "2026-09-03T23:21:58",
-    "ended_at": "2026-09-03T23:37:45",
-    "duration_s": 947.3,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "lf-20260903-tendies:bitchute",
-    "summary": {
-      "platform": "bitchute",
-      "status": "posted",
-      "url": "https://www.bitchute.com/video/wN5gKf5ofL3R/",
-      "title": "$TENDIES Hit A New All Time High On Crypto.com, And I Don't Buy That GOOD Is The Robinhood Dog",
-      "posted_at": "2026-09-04T03:36:44.882Z"
-    },
-    "error": null
-  },
-  {
-    "run_id": "post-lf-20260903-tendies-rumble@2026-09-03T23:42:13",
-    "lane": 7,
-    "lane_name": "post",
-    "thread": "post-lf-20260903-tendies-rumble",
-    "started_at": "2026-09-03T23:42:13",
-    "ended_at": "2026-09-03T23:58:17",
-    "duration_s": 964.8,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "lf-20260903-tendies:rumble",
-    "summary": {
-      "platform": "rumble",
-      "status": "posted",
-      "url": "https://rumble.com/v7f22ya-tendies-hit-a-new-all-time-high-on-crypto.com-and-i-dont-buy-that-good-is-t.html",
-      "title": "$TENDIES Hit A New All Time High On Crypto.com, And I Don't Buy That GOOD Is The Robinhood Dog",
-      "posted_at": "2026-09-04T03:57:17.031Z"
-    },
-    "error": null
-  },
-  {
-    "run_id": "post-lf-20260903-tendies-facebook@2026-09-03T23:59:56",
-    "lane": 7,
-    "lane_name": "post",
-    "thread": "post-lf-20260903-tendies-facebook",
-    "started_at": "2026-09-03T23:59:56",
-    "ended_at": "2026-09-04T00:38:36",
-    "duration_s": 2319.9,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "lf-20260903-tendies:facebook",
-    "summary": {
-      "platform": "facebook",
-      "status": "posted",
-      "url": "https://www.facebook.com/reel/2116486385951920/",
-      "title": "$TENDIES Hit A New All Time High On Crypto.com, And I Don't Buy That GOOD Is The Robinhood Dog",
-      "posted_at": "2026-09-04T04:38:35.280Z"
-    },
-    "error": null
-  },
-  {
-    "run_id": "post-t-20260903-doggy-mode-paired-with-tesla-bitchute@2026-09-04T00:44:00",
-    "lane": 7,
-    "lane_name": "post",
-    "thread": "post-t-20260903-doggy-mode-paired-with-tesla-bitchute",
-    "started_at": "2026-09-04T00:44:00",
-    "ended_at": "2026-09-04T00:50:06",
-    "duration_s": 366.4,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "t-20260903-doggy-mode-paired-with-tesla:bitchute",
-    "summary": {
-      "platform": "bitchute",
-      "status": "posted_unverified",
-      "url": "https://www.bitchute.com/video/0x80tSsM38L8/",
-      "title": "I Was Tired Of Dog Coins. Then This One Did A 4-5x.",
-      "posted_at": "2026-09-04T04:50:05.464Z"
-    },
-    "error": null
-  },
-  {
-    "run_id": "repurpose-biggest-bullrun-20260905@2026-09-05T21:49:44",
-    "lane": 6,
-    "lane_name": "repurpose",
-    "thread": "repurpose-biggest-bullrun-20260905",
-    "started_at": "2026-09-05T21:49:44",
-    "ended_at": "2026-09-05T22:29:26",
-    "duration_s": 2382.7,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "biggest-bullrun",
-    "summary": {
-      "batch": "biggest-bullrun",
-      "sandbox": false,
-      "fake_gen": false,
-      "date": "2026-09-05",
-      "images": {
-        "planned": 18,
-        "generated": 18,
-        "skipped": 0,
-        "verified": 18
-      },
-      "entries_added": 15,
-      "entries_skipped": 0,
-      "queues": {
-        "x-tweets.json": {
-          "planned": 6,
-          "queue_total": 381
-        },
-        "x-threads.json": {
-          "planned": 2,
-          "queue_total": 95
-        },
-        "x-polls.json": {
-          "planned": 1,
-          "queue_total": 75
-        },
-        "yt-posts.json": {
-          "planned": 2,
-          "queue_total": 175
-        },
-        "yt-text-polls.json": {
-          "planned": 2,
-          "queue_total": 117
-        },
-        "ig-single-image.json": {
-          "planned": 2,
-          "queue_total": 137
-        }
-      },
-      "lint": "clean",
-      "registered": "biggest-bullrun"
-    },
-    "error": null
-  },
-  {
-    "run_id": "intake-biggest-bullrun-20260905@2026-09-05T21:40:51",
-    "lane": 1,
-    "lane_name": "intake",
-    "thread": "intake-biggest-bullrun-20260905",
-    "started_at": "2026-09-05T21:40:51",
-    "ended_at": "2026-09-05T22:30:44",
-    "duration_s": 2993.6,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "biggest-bullrun",
-    "summary": {
-      "slug": "biggest-bullrun",
-      "sandbox": false,
-      "master_duration_s": 5889.133333,
-      "master_mbps": 0.63,
-      "longform": {
-        "duration_s": 3662.9,
-        "removed_s": 2226.24,
-        "mbps": 0.81,
-        "thumb_staged": false,
-        "queued_id": "lf-20260905-biggest-bullrun",
-        "already_present": false,
-        "queue_total": 51
-      },
-      "vertical": {
-        "geometry": "1080x1920 SAR 1:1",
-        "duration_s": 5889.2
-      },
-      "words": 12514,
-      "segments": 862,
-      "glossary": "Kaspa:4",
-      "flags": []
-    },
-    "error": null
-  },
-  {
-    "run_id": "cut-biggest-bullrun-20260905@2026-09-05T23:01:12",
-    "lane": 2,
-    "lane_name": "cut",
-    "thread": "cut-biggest-bullrun-20260905",
-    "started_at": "2026-09-05T23:01:12",
-    "ended_at": "2026-09-05T23:02:43",
-    "duration_s": 90.7,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "biggest-bullrun",
-    "summary": {
-      "batch": "biggest-bullrun",
-      "sandbox": false,
-      "clips": 6,
-      "total_s": 407.3,
-      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\biggest-bullrun\\dashboard.html",
-      "registered": true,
-      "clip_durations": {
-        "fiat-debasement-minimum-wage-house": 116.943,
-        "youtube-10x-discord-100x": 124.359,
-        "pippin-dead-then-85x": 68.351,
-        "fiat-debasement-minimum-wage-house-impact": 39.143,
-        "youtube-10x-discord-100x-impact": 36.127,
-        "pippin-dead-then-85x-impact": 22.327
-      }
-    },
-    "error": null
-  },
-  {
-    "run_id": "repurpose-biggest-bullrun-regen1@2026-09-05T22:49:52",
-    "lane": 6,
-    "lane_name": "repurpose",
-    "thread": "repurpose-biggest-bullrun-regen1",
-    "started_at": "2026-09-05T22:49:52",
-    "ended_at": "2026-09-05T23:07:18",
-    "duration_s": 1045.8,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "biggest-bullrun",
-    "summary": {
-      "batch": "biggest-bullrun",
-      "sandbox": false,
-      "fake_gen": false,
-      "date": "2026-09-05",
-      "images": {
-        "planned": 18,
-        "generated": 5,
-        "skipped": 13,
-        "verified": 18
-      },
-      "entries_added": 0,
-      "entries_skipped": 15,
-      "queues": {
-        "x-tweets.json": {
-          "planned": 6,
-          "queue_total": 381
-        },
-        "x-threads.json": {
-          "planned": 2,
-          "queue_total": 95
-        },
-        "x-polls.json": {
-          "planned": 1,
-          "queue_total": 75
-        },
-        "yt-posts.json": {
-          "planned": 2,
-          "queue_total": 175
-        },
-        "yt-text-polls.json": {
-          "planned": 2,
-          "queue_total": 117
-        },
-        "ig-single-image.json": {
-          "planned": 2,
-          "queue_total": 137
-        }
-      },
-      "lint": "clean",
-      "registered": "biggest-bullrun"
-    },
-    "error": null
-  },
-  {
-    "run_id": "cut-biggest-bullrun-20260906@2026-09-06T09:14:26",
-    "lane": 2,
-    "lane_name": "cut",
-    "thread": "cut-biggest-bullrun-20260906",
-    "started_at": "2026-09-06T09:14:26",
-    "ended_at": "2026-09-06T09:16:24",
-    "duration_s": 117.7,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "biggest-bullrun",
-    "summary": {
-      "batch": "biggest-bullrun",
-      "sandbox": false,
-      "clips": 6,
-      "total_s": 492.2,
-      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\biggest-bullrun\\dashboard.html",
-      "registered": true,
-      "clip_durations": {
-        "fiat-debasement-minimum-wage-house": 116.943,
-        "youtube-10x-discord-100x": 124.359,
-        "pippin-dead-then-85x": 68.351,
-        "fiat-debasement-minimum-wage-house-impact": 39.143,
-        "kaspa-fud-high-explosion": 64.815,
-        "coin-about-farts-devs-funding": 78.567
-      }
-    },
-    "error": null
-  },
-  {
-    "run_id": "repurpose-biggest-bullrun-v4@2026-09-06T08:29:16",
-    "lane": 6,
-    "lane_name": "repurpose",
-    "thread": "repurpose-biggest-bullrun-v4",
-    "started_at": "2026-09-06T08:29:16",
-    "ended_at": "2026-09-06T09:16:34",
-    "duration_s": 2838.3,
-    "status": "failed",
-    "stub": "",
-    "dry_run": false,
-    "requested": "biggest-bullrun",
-    "summary": null,
-    "error": "lane3_batch.py --stage generate exit code 1; output tail:\nedia\\schedule-tweets\\images\\yt\\yt-posts-9003d9b7-04-own-things.png\nPROGRESS 100%\n\nDone: 1/1 | yt-posts chat now 10/25\nGEN DONE ok=1 skip=0 fail=0\nPROGRESS 94% (batch item 17/18)\n\n── item 18/18: yt-posts 6bb31677 05-question [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=10\n  reusing pool chat (10/25): https://chatgpt.com/c/6a9ccf03-7f6c-83ea-bf39-4c32e964c5be\n   >80s no new image in live DOM (hung) -> reloading to capture 05-question\nFAIL (dup of yt-posts-9003d9b7-04-own-things.png) 05-question\nFAIL (dup of yt-posts-9003d9b7-04-own-things.png) 05-question\nFAIL (dup of yt-posts-9003d9b7-04-own-things.png) 05-question\nFAIL (dup of yt-posts-9003d9b7-04-own-things.png) 05-question\nFAIL (dup of yt-posts-9003d9b7-04-own-things.png) 05-question\nFAIL (dup of yt-posts-9003d9b7-04-own-things.png) 05-question\nFAIL (dup of yt-posts-9003d9b7-04-own-things.png) 05-question\nFAIL (dup of yt-posts-9003d9b7-04-own-things.png) 05-question\nFAIL (dup of yt-posts-9003d9b7-04-own-things.png) 05-question\nFAIL (dup of yt-posts-9003d9b7-04-own-things.png) 05-question\nFAIL (timeout) 05-question\n   retry once...\n   >80s no new image in live DOM (hung) -> reloading to capture 05-question\nFAIL (timeout) 05-question\nIMG FAIL purpose=yt-posts id=6bb31677 slug=05-question reason=no-capture\nPROGRESS 100%\n\nDone: 0/1 | yt-posts chat now 10/25\nGEN DONE ok=0 skip=0 fail=1\nPROGRESS 100% (batch item 18/18)\nreleased 'chatgpt' slot 0 (lane3-biggest-bullrun)\nSTAGE-DONE generate (fails=2)\n"
-  },
-  {
-    "run_id": "tighten-biggest-bullrun-20260906@2026-09-06T09:29:23",
-    "lane": 3,
-    "lane_name": "tighten",
-    "thread": "tighten-biggest-bullrun-20260906",
-    "started_at": "2026-09-06T09:29:23",
-    "ended_at": "2026-09-06T09:32:49",
-    "duration_s": 206.0,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "biggest-bullrun",
-    "summary": {
-      "batch": "biggest-bullrun",
-      "sandbox": false,
-      "clips": 4,
-      "total_s": 246.1,
-      "min_sil": 0.25,
-      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\biggest-bullrun\\dashboard.html",
-      "clip_durations": {
-        "fiat-debasement-minimum-wage-house": 76.56,
-        "youtube-10x-discord-100x": 96.095,
-        "pippin-dead-then-85x": 45.583,
-        "fiat-debasement-minimum-wage-house-impact": 27.907
-      }
-    },
-    "error": null
-  },
-  {
-    "run_id": "tighten-biggest-bullrun-all6@2026-09-06T10:04:26",
-    "lane": 3,
-    "lane_name": "tighten",
-    "thread": "tighten-biggest-bullrun-all6",
-    "started_at": "2026-09-06T10:04:26",
-    "ended_at": "2026-09-06T10:09:12",
-    "duration_s": 285.5,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "biggest-bullrun",
-    "summary": {
-      "batch": "biggest-bullrun",
-      "sandbox": false,
-      "clips": 6,
-      "total_s": 344.9,
-      "min_sil": 0.25,
-      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\biggest-bullrun\\dashboard.html",
-      "clip_durations": {
-        "fiat-debasement-minimum-wage-house": 76.56,
-        "youtube-10x-discord-100x": 96.095,
-        "pippin-dead-then-85x": 45.583,
-        "fiat-debasement-minimum-wage-house-impact": 27.907,
-        "kaspa-fud-high-explosion": 45.784,
-        "coin-about-farts-devs-funding": 53.018
-      }
-    },
-    "error": null
-  },
-  {
-    "run_id": "finish-biggest-bullrun-20260906@2026-09-06T10:52:14",
-    "lane": 4,
-    "lane_name": "finish",
-    "thread": "finish-biggest-bullrun-20260906",
-    "started_at": "2026-09-06T10:52:14",
-    "ended_at": "2026-09-06T10:55:44",
-    "duration_s": 210.8,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "biggest-bullrun",
-    "summary": {
-      "batch": "biggest-bullrun",
-      "sandbox": false,
-      "clips": 6,
-      "total_s": 344.9,
-      "filler_cuts": 0,
-      "words": {
-        "fiat-debasement-minimum-wage-house": 246,
-        "youtube-10x-discord-100x": 335,
-        "pippin-dead-then-85x": 172,
-        "fiat-debasement-minimum-wage-house-impact": 92,
-        "kaspa-fud-high-explosion": 150,
-        "coin-about-farts-devs-funding": 161
-      },
-      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\biggest-bullrun\\dashboard.html",
-      "clip_durations": {
-        "fiat-debasement-minimum-wage-house": 76.56,
-        "youtube-10x-discord-100x": 96.1,
-        "pippin-dead-then-85x": 45.58,
-        "fiat-debasement-minimum-wage-house-impact": 27.91,
-        "kaspa-fud-high-explosion": 45.78,
-        "coin-about-farts-devs-funding": 53.02
-      }
-    },
-    "error": null
-  },
-  {
-    "run_id": "publish-biggest-bullrun-20260906@2026-09-06T20:41:32",
-    "lane": 5,
-    "lane_name": "publish",
-    "thread": "publish-biggest-bullrun-20260906",
-    "started_at": "2026-09-06T20:41:32",
-    "ended_at": "2026-09-06T20:41:37",
-    "duration_s": 4.3,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "biggest-bullrun",
-    "summary": {
-      "batch": "biggest-bullrun",
-      "sandbox": false,
-      "date": "2026-09-06",
-      "clips": 6,
-      "added": 6,
-      "skipped": 0,
-      "dest_dir": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\shorts\\biggest-bullrun-2026-09-06",
-      "queue_total": 212,
-      "lint": "clean"
-    },
-    "error": null
-  },
-  {
-    "run_id": "intake-kaspa-20260909@2026-09-09T19:41:11",
-    "lane": 1,
-    "lane_name": "intake",
-    "thread": "intake-kaspa-20260909",
-    "started_at": "2026-09-09T19:41:11",
-    "ended_at": "2026-09-09T20:15:06",
-    "duration_s": 2035.6,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "kaspa",
-    "summary": {
-      "slug": "kaspa",
-      "sandbox": false,
-      "master_duration_s": 3263.133008,
-      "master_mbps": 0.65,
-      "longform": {
-        "duration_s": 2384.7,
-        "removed_s": 878.45,
-        "mbps": 0.8,
-        "thumb_staged": false,
-        "queued_id": "lf-20260909-kaspa",
-        "already_present": false,
-        "queue_total": 52
-      },
-      "vertical": {
-        "geometry": "1080x1920 SAR 1:1",
-        "duration_s": 3263.2
-      },
-      "words": 7388,
-      "segments": 468,
-      "glossary": "Kaspa:31 TAO:16",
-      "flags": [
-        "'kasper' x1 at [19:19.46] — real KRC20 token or Kaspa mishear? Human call at the Phase 3 HITL gate; NOT auto-changed."
-      ]
-    },
-    "error": null
-  },
-  {
-    "run_id": "cut-kaspa-20260909@2026-09-09T21:56:08",
-    "lane": 2,
-    "lane_name": "cut",
-    "thread": "cut-kaspa-20260909",
-    "started_at": "2026-09-09T21:56:08",
-    "ended_at": "2026-09-09T21:57:43",
-    "duration_s": 95.1,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "kaspa",
-    "summary": {
-      "batch": "kaspa",
-      "sandbox": false,
-      "clips": 8,
-      "total_s": 400.1,
-      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\kaspa\\dashboard.html",
-      "registered": true,
-      "clip_durations": {
-        "kaspa-10-cents-vs-3-dollars": 64.743,
-        "some-things-dont-die": 74.119,
-        "tao-20000-not-unrealistic": 64.015,
-        "19x-14x-12x-7x-five-days": 65.935,
-        "foxy-linea-swift-bet": 54.671,
-        "kaspa-10-cents-vs-3-dollars-impact": 24.711,
-        "tao-20000-not-unrealistic-impact": 34.567,
-        "19x-14x-12x-7x-five-days-impact": 17.351
-      }
-    },
-    "error": null
-  },
-  {
-    "run_id": "batch-stub-20260910-065039@2026-09-10T06:50:39",
-    "lane": 9,
-    "lane_name": "batch",
-    "thread": "batch-stub-20260910-065039",
-    "started_at": "2026-09-10T06:50:39",
-    "ended_at": "2026-09-10T06:50:39",
-    "duration_s": 0.1,
-    "status": "done",
-    "stub": "ok",
-    "dry_run": false,
-    "requested": {
-      "batch": "stub-batch",
-      "until": "",
-      "approve": [],
-      "resume": false
-    },
-    "summary": {
-      "batch": "stub-batch",
-      "steps": {
-        "intake": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        },
-        "register": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        },
-        "launch_lane3": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        },
-        "lane2_select": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        },
-        "lane2_cut": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        },
-        "gate_4b": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        },
-        "lane2_tighten_plan": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        },
-        "lane2_tighten": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        },
-        "gate_2nd": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        },
-        "lane2_finish": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        },
-        "lane2_build": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        },
-        "lane2_publish": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        },
-        "join_lane3": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        },
-        "verify_batch": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:39"
-        }
-      },
-      "summary": {
-        "stub": true
-      }
-    },
-    "error": null
-  },
-  {
     "run_id": "batch-stub-20260910-065041@2026-09-10T06:50:41",
     "lane": 9,
     "lane_name": "batch",
@@ -20492,6 +19781,1075 @@
           "yt-posts": 0,
           "yt-text-polls": 0,
           "ig-single-image": 0
+        },
+        "until": ""
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "intake-evaa-again-20261129@2026-11-29T21:43:26",
+    "lane": 1,
+    "lane_name": "intake",
+    "thread": "intake-evaa-again-20261129",
+    "started_at": "2026-11-29T21:43:26",
+    "ended_at": "2026-11-29T22:00:36",
+    "duration_s": 1029.5,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "evaa-again",
+    "summary": {
+      "slug": "evaa-again",
+      "sandbox": false,
+      "master_duration_s": 3183.3,
+      "master_mbps": 0.64,
+      "longform": "skipped",
+      "vertical": {
+        "geometry": "1080x1920 SAR 1:1",
+        "duration_s": 3183.3
+      },
+      "words": 6189,
+      "segments": 488,
+      "glossary": "Kaspa:3",
+      "flags": []
+    },
+    "error": null
+  },
+  {
+    "run_id": "cut-evaa-again-20261129@2026-11-29T22:23:40",
+    "lane": 2,
+    "lane_name": "cut",
+    "thread": "cut-evaa-again-20261129",
+    "started_at": "2026-11-29T22:23:40",
+    "ended_at": "2026-11-29T22:24:27",
+    "duration_s": 46.6,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "evaa-again",
+    "summary": {
+      "batch": "evaa-again",
+      "sandbox": false,
+      "clips": 5,
+      "total_s": 182.2,
+      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-again\\dashboard.html",
+      "registered": true,
+      "clip_durations": {
+        "evaa-still-pumping-into-the-billions": 37.319,
+        "ai-compute-ski-slope-to-rocket-ship": 37.455,
+        "evaa-8-dollars-lab-kept-going": 37.111,
+        "one-in-ten-rugs-who-cares": 32.087,
+        "insider-plays-kols-exit-liquidity": 38.231
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "batch-evaa-again@2026-11-29T21:43:24",
+    "lane": 9,
+    "lane_name": "batch",
+    "thread": "batch-evaa-again",
+    "started_at": "2026-11-29T21:43:24",
+    "ended_at": "2026-11-29T22:24:28",
+    "duration_s": 2464.3,
+    "status": "waiting",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "evaa-again",
+      "until": "",
+      "approve": [],
+      "resume": false
+    },
+    "summary": {
+      "batch": "evaa-again",
+      "steps": {
+        "intake": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-11-29T22:00:36"
+        },
+        "register": {
+          "status": "ran",
+          "detail": "batches.json entry created (+briefs)",
+          "at": "2026-11-29T22:00:36"
+        },
+        "launch_lane3": {
+          "status": "ran",
+          "detail": "pid 44500",
+          "at": "2026-11-29T22:00:36"
+        },
+        "lane2_select": {
+          "status": "ran",
+          "detail": "5 clips planned; evals: prompt 6d47dd516fd7",
+          "at": "2026-11-29T22:23:37"
+        },
+        "lane2_cut": {
+          "status": "ran",
+          "detail": "5 clips cut",
+          "at": "2026-11-29T22:24:27"
+        }
+      },
+      "summary": null
+    },
+    "error": null
+  },
+  {
+    "run_id": "repurpose-evaa-again-20261129@2026-11-29T22:21:37",
+    "lane": 6,
+    "lane_name": "repurpose",
+    "thread": "repurpose-evaa-again-20261129",
+    "started_at": "2026-11-29T22:21:37",
+    "ended_at": "2026-11-29T23:09:13",
+    "duration_s": 2856.4,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "evaa-again",
+    "summary": {
+      "batch": "evaa-again",
+      "sandbox": false,
+      "fake_gen": false,
+      "date": "2026-11-29",
+      "images": {
+        "planned": 17,
+        "generated": 17,
+        "skipped": 0,
+        "verified": 17
+      },
+      "entries_added": 15,
+      "entries_skipped": 0,
+      "queues": {
+        "x-tweets.json": {
+          "planned": 6,
+          "queue_total": 561
+        },
+        "x-threads.json": {
+          "planned": 2,
+          "queue_total": 140
+        },
+        "x-polls.json": {
+          "planned": 2,
+          "queue_total": 112
+        },
+        "yt-posts.json": {
+          "planned": 2,
+          "queue_total": 275
+        },
+        "yt-text-polls.json": {
+          "planned": 2,
+          "queue_total": 168
+        },
+        "ig-single-image.json": {
+          "planned": 1,
+          "queue_total": 194
+        }
+      },
+      "lint": "clean",
+      "registered": "evaa-again",
+      "partial": false,
+      "held": null
+    },
+    "error": null
+  },
+  {
+    "run_id": "lane3-evaa-again@2026-11-29T22:00:39",
+    "lane": 8,
+    "lane_name": "lane3",
+    "thread": "lane3-evaa-again",
+    "started_at": "2026-11-29T22:00:39",
+    "ended_at": "2026-11-29T23:19:45",
+    "duration_s": 4746.3,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "evaa-again",
+      "resume": true
+    },
+    "summary": {
+      "batch": "evaa-again",
+      "steps": {
+        "draft": {
+          "status": "ran",
+          "detail": "plan validated",
+          "at": "2026-11-29T22:21:34"
+        },
+        "repurpose": {
+          "status": "ran",
+          "detail": "{\"x-tweets\": 6, \"x-threads\": 2, \"x-polls\": 2, \"yt-posts\": 2, \"yt-text-polls\": 2, \"ig-single-image\": 1}",
+          "at": "2026-11-29T23:09:14"
+        },
+        "visual_qa": {
+          "status": "ran",
+          "detail": "report written",
+          "at": "2026-11-29T23:19:45"
+        }
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "tighten-evaa-again-20261130@2026-11-30T07:09:01",
+    "lane": 3,
+    "lane_name": "tighten",
+    "thread": "tighten-evaa-again-20261130",
+    "started_at": "2026-11-30T07:09:01",
+    "ended_at": "2026-11-30T07:10:47",
+    "duration_s": 106.5,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "evaa-again",
+    "summary": {
+      "batch": "evaa-again",
+      "sandbox": false,
+      "clips": 5,
+      "total_s": 143.0,
+      "min_sil": 0.25,
+      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-again\\dashboard.html",
+      "clip_durations": {
+        "evaa-still-pumping-into-the-billions": 29.444,
+        "ai-compute-ski-slope-to-rocket-ship": 28.196,
+        "evaa-8-dollars-lab-kept-going": 30.76,
+        "one-in-ten-rugs-who-cares": 25.36,
+        "insider-plays-kols-exit-liquidity": 29.24
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "batch-evaa-again@2026-11-30T06:17:56",
+    "lane": 9,
+    "lane_name": "batch",
+    "thread": "batch-evaa-again",
+    "started_at": "2026-11-30T06:17:56",
+    "ended_at": "2026-11-30T07:10:49",
+    "duration_s": 3172.9,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "evaa-again",
+      "until": "2nd",
+      "approve": [
+        "4b"
+      ],
+      "resume": true
+    },
+    "summary": {
+      "batch": "evaa-again",
+      "steps": {
+        "intake": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-11-29T22:00:36"
+        },
+        "register": {
+          "status": "ran",
+          "detail": "batches.json entry created (+briefs)",
+          "at": "2026-11-29T22:00:36"
+        },
+        "launch_lane3": {
+          "status": "ran",
+          "detail": "pid 44500",
+          "at": "2026-11-29T22:00:36"
+        },
+        "lane2_select": {
+          "status": "ran",
+          "detail": "5 clips planned; evals: prompt 6d47dd516fd7",
+          "at": "2026-11-29T22:23:37"
+        },
+        "lane2_cut": {
+          "status": "ran",
+          "detail": "5 clips cut",
+          "at": "2026-11-29T22:24:27"
+        },
+        "gate_4b": {
+          "status": "ran",
+          "detail": "approved via flag; deleted []; evals: 5 kept, 0 killed",
+          "at": "2026-11-30T06:17:56"
+        },
+        "lane2_tighten_plan": {
+          "status": "ran",
+          "detail": "5 clips planned from 2 part(s)",
+          "at": "2026-11-30T07:08:57"
+        },
+        "lane2_tighten": {
+          "status": "ran",
+          "detail": "5B-desilenced",
+          "at": "2026-11-30T07:10:48"
+        },
+        "join_lane3": {
+          "status": "skipped",
+          "detail": "lane 3 done (waited 0 min)",
+          "at": "2026-11-30T07:10:48"
+        },
+        "verify_batch": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-11-30T07:10:48"
+        }
+      },
+      "summary": {
+        "batch": "evaa-again",
+        "lane1_longform": "skipped",
+        "lane2_shorts": "5B-desilenced",
+        "lane2_clips": 5,
+        "lane3_repurpose": "done",
+        "lane3_queued": {
+          "x-tweets": 6,
+          "x-threads": 2,
+          "x-polls": 2,
+          "yt-posts": 2,
+          "yt-text-polls": 2,
+          "ig-single-image": 1
+        },
+        "until": "2nd"
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "batch-evaa-again@2026-11-30T07:12:40",
+    "lane": 9,
+    "lane_name": "batch",
+    "thread": "batch-evaa-again",
+    "started_at": "2026-11-30T07:12:40",
+    "ended_at": "2026-11-30T07:12:40",
+    "duration_s": 1.0,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "evaa-again",
+      "until": "",
+      "approve": [
+        "2nd"
+      ],
+      "resume": true
+    },
+    "summary": {
+      "batch": "evaa-again",
+      "steps": {
+        "intake": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-11-29T22:00:36"
+        },
+        "register": {
+          "status": "ran",
+          "detail": "batches.json entry created (+briefs)",
+          "at": "2026-11-29T22:00:36"
+        },
+        "launch_lane3": {
+          "status": "ran",
+          "detail": "pid 44500",
+          "at": "2026-11-29T22:00:36"
+        },
+        "lane2_select": {
+          "status": "ran",
+          "detail": "5 clips planned; evals: prompt 6d47dd516fd7",
+          "at": "2026-11-29T22:23:37"
+        },
+        "lane2_cut": {
+          "status": "ran",
+          "detail": "5 clips cut",
+          "at": "2026-11-29T22:24:27"
+        },
+        "gate_4b": {
+          "status": "ran",
+          "detail": "approved via flag; deleted []; evals: 5 kept, 0 killed",
+          "at": "2026-11-30T06:17:56"
+        },
+        "lane2_tighten_plan": {
+          "status": "ran",
+          "detail": "5 clips planned from 2 part(s)",
+          "at": "2026-11-30T07:08:57"
+        },
+        "lane2_tighten": {
+          "status": "ran",
+          "detail": "5B-desilenced",
+          "at": "2026-11-30T07:10:48"
+        },
+        "join_lane3": {
+          "status": "skipped",
+          "detail": "lane 3 done (waited 0 min)",
+          "at": "2026-11-30T07:10:48"
+        },
+        "verify_batch": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-11-30T07:10:48"
+        }
+      },
+      "summary": {
+        "batch": "evaa-again",
+        "lane1_longform": "skipped",
+        "lane2_shorts": "5B-desilenced",
+        "lane2_clips": 5,
+        "lane3_repurpose": "done",
+        "lane3_queued": {
+          "x-tweets": 6,
+          "x-threads": 2,
+          "x-polls": 2,
+          "yt-posts": 2,
+          "yt-text-polls": 2,
+          "ig-single-image": 1
+        },
+        "until": "2nd"
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "finish-evaa-again-20261130@2026-11-30T07:13:19",
+    "lane": 4,
+    "lane_name": "finish",
+    "thread": "finish-evaa-again-20261130",
+    "started_at": "2026-11-30T07:13:19",
+    "ended_at": "2026-11-30T07:14:57",
+    "duration_s": 98.4,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "evaa-again",
+    "summary": {
+      "batch": "evaa-again",
+      "sandbox": false,
+      "clips": 5,
+      "total_s": 143.0,
+      "filler_cuts": 0,
+      "words": {
+        "evaa-still-pumping-into-the-billions": 79,
+        "ai-compute-ski-slope-to-rocket-ship": 101,
+        "evaa-8-dollars-lab-kept-going": 88,
+        "one-in-ten-rugs-who-cares": 97,
+        "insider-plays-kols-exit-liquidity": 101
+      },
+      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-again\\dashboard.html",
+      "clip_durations": {
+        "evaa-still-pumping-into-the-billions": 29.44,
+        "ai-compute-ski-slope-to-rocket-ship": 28.2,
+        "evaa-8-dollars-lab-kept-going": 30.76,
+        "one-in-ten-rugs-who-cares": 25.36,
+        "insider-plays-kols-exit-liquidity": 29.24
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "publish-evaa-again-20261130@2026-11-30T10:30:32",
+    "lane": 5,
+    "lane_name": "publish",
+    "thread": "publish-evaa-again-20261130",
+    "started_at": "2026-11-30T10:30:32",
+    "ended_at": "2026-11-30T10:30:35",
+    "duration_s": 2.9,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "evaa-again",
+    "summary": {
+      "batch": "evaa-again",
+      "sandbox": false,
+      "date": "2026-11-30",
+      "clips": 5,
+      "added": 5,
+      "skipped": 0,
+      "dest_dir": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\shorts\\evaa-again-2026-11-30",
+      "queue_total": 334,
+      "lint": "clean"
+    },
+    "error": null
+  },
+  {
+    "run_id": "batch-evaa-again@2026-11-30T07:13:16",
+    "lane": 9,
+    "lane_name": "batch",
+    "thread": "batch-evaa-again",
+    "started_at": "2026-11-30T07:13:16",
+    "ended_at": "2026-11-30T10:30:37",
+    "duration_s": 11841.3,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "evaa-again",
+      "until": "",
+      "approve": [
+        "2nd"
+      ],
+      "resume": false
+    },
+    "summary": {
+      "batch": "evaa-again",
+      "steps": {
+        "intake": {
+          "status": "skipped",
+          "detail": "artifacts on disk",
+          "at": "2026-11-30T07:13:16"
+        },
+        "register": {
+          "status": "skipped",
+          "detail": "already registered",
+          "at": "2026-11-30T07:13:16"
+        },
+        "launch_lane3": {
+          "status": "skipped",
+          "detail": "lane 3 already done",
+          "at": "2026-11-30T07:13:16"
+        },
+        "lane2_select": {
+          "status": "skipped",
+          "detail": "clip-plan.json on disk",
+          "at": "2026-11-30T07:13:16"
+        },
+        "lane2_cut": {
+          "status": "skipped",
+          "detail": "progress.json past cut",
+          "at": "2026-11-30T07:13:16"
+        },
+        "gate_4b": {
+          "status": "skipped",
+          "detail": "approved 2026-11-30T06:17:56",
+          "at": "2026-11-30T07:13:16"
+        },
+        "lane2_tighten_plan": {
+          "status": "skipped",
+          "detail": "tighten-plan.json on disk",
+          "at": "2026-11-30T07:13:16"
+        },
+        "lane2_tighten": {
+          "status": "skipped",
+          "detail": "phase 5B-desilenced",
+          "at": "2026-11-30T07:13:16"
+        },
+        "gate_2nd": {
+          "status": "ran",
+          "detail": "approved via flag; deleted []; evals: 5 kept, 0 killed",
+          "at": "2026-11-30T07:13:16"
+        },
+        "lane2_finish": {
+          "status": "ran",
+          "detail": "6-transcribed, render-assets staged",
+          "at": "2026-11-30T07:14:58"
+        },
+        "lane2_build": {
+          "status": "ran",
+          "detail": "5 built here, 0 awaited; all 5 7-built PASS",
+          "at": "2026-11-30T10:27:45"
+        },
+        "lane2_publish": {
+          "status": "ran",
+          "detail": "staged 5 clip(s) under date 2026-11-30; 5 queued total",
+          "at": "2026-11-30T10:30:36"
+        },
+        "join_lane3": {
+          "status": "skipped",
+          "detail": "lane 3 done (waited 0 min)",
+          "at": "2026-11-30T10:30:36"
+        },
+        "verify_batch": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-11-30T10:30:36"
+        }
+      },
+      "summary": {
+        "batch": "evaa-again",
+        "lane1_longform": "skipped",
+        "lane2_shorts": "published",
+        "lane2_clips": 5,
+        "lane3_repurpose": "done",
+        "lane3_queued": {
+          "x-tweets": 6,
+          "x-threads": 2,
+          "x-polls": 2,
+          "yt-posts": 2,
+          "yt-text-polls": 2,
+          "ig-single-image": 1
+        },
+        "until": ""
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "intake-evaa-ath-20261130@2026-11-30T19:25:47",
+    "lane": 1,
+    "lane_name": "intake",
+    "thread": "intake-evaa-ath-20261130",
+    "started_at": "2026-11-30T19:25:47",
+    "ended_at": "2026-11-30T19:38:24",
+    "duration_s": 756.6,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "evaa-ath",
+    "summary": {
+      "slug": "evaa-ath",
+      "sandbox": false,
+      "master_duration_s": 2290.4,
+      "master_mbps": 0.67,
+      "longform": "skipped",
+      "vertical": {
+        "geometry": "1080x1920 SAR 1:1",
+        "duration_s": 2290.4
+      },
+      "words": 5119,
+      "segments": 358,
+      "glossary": "Kaspa:16",
+      "flags": []
+    },
+    "error": null
+  },
+  {
+    "run_id": "cut-evaa-ath-20261130@2026-11-30T20:08:42",
+    "lane": 2,
+    "lane_name": "cut",
+    "thread": "cut-evaa-ath-20261130",
+    "started_at": "2026-11-30T20:08:42",
+    "ended_at": "2026-11-30T20:10:08",
+    "duration_s": 85.8,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "evaa-ath",
+    "summary": {
+      "batch": "evaa-ath",
+      "sandbox": false,
+      "clips": 7,
+      "total_s": 350.7,
+      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\dashboard.html",
+      "registered": true,
+      "clip_durations": {
+        "evaa-45-cents-to-18-59": 65.239,
+        "evaa-run-two-weeks-old-keep-a-moon-bag": 82.631,
+        "small-bets-compound-into-the-millions": 41.919,
+        "kaspa-no-binance-in-a-bear-market": 59.991,
+        "pengu-powerhouse-20-billion": 41.495,
+        "evaa-45-cents-to-18-59-impact": 32.855,
+        "evaa-run-two-weeks-old-keep-a-moon-bag-impact": 26.583
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "batch-evaa-ath@2026-11-30T19:25:45",
+    "lane": 9,
+    "lane_name": "batch",
+    "thread": "batch-evaa-ath",
+    "started_at": "2026-11-30T19:25:45",
+    "ended_at": "2026-11-30T20:10:10",
+    "duration_s": 2665.1,
+    "status": "waiting",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "evaa-ath",
+      "until": "",
+      "approve": [],
+      "resume": false
+    },
+    "summary": {
+      "batch": "evaa-ath",
+      "steps": {
+        "intake": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-11-30T19:38:24"
+        },
+        "register": {
+          "status": "ran",
+          "detail": "batches.json entry created (+briefs)",
+          "at": "2026-11-30T19:38:24"
+        },
+        "launch_lane3": {
+          "status": "ran",
+          "detail": "pid 26460",
+          "at": "2026-11-30T19:38:24"
+        },
+        "lane2_select": {
+          "status": "ran",
+          "detail": "7 clips planned; evals: prompt 6d47dd516fd7",
+          "at": "2026-11-30T20:08:40"
+        },
+        "lane2_cut": {
+          "status": "ran",
+          "detail": "7 clips cut",
+          "at": "2026-11-30T20:10:09"
+        }
+      },
+      "summary": null
+    },
+    "error": null
+  },
+  {
+    "run_id": "repurpose-evaa-ath-20261130@2026-11-30T19:57:08",
+    "lane": 6,
+    "lane_name": "repurpose",
+    "thread": "repurpose-evaa-ath-20261130",
+    "started_at": "2026-11-30T19:57:08",
+    "ended_at": "2026-11-30T20:28:48",
+    "duration_s": 1899.6,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "evaa-ath",
+    "summary": {
+      "batch": "evaa-ath",
+      "sandbox": false,
+      "fake_gen": false,
+      "date": "2026-11-30",
+      "images": {
+        "planned": 14,
+        "generated": 14,
+        "skipped": 0,
+        "verified": 14
+      },
+      "entries_added": 14,
+      "entries_skipped": 0,
+      "queues": {
+        "x-tweets.json": {
+          "planned": 6,
+          "queue_total": 567
+        },
+        "x-threads.json": {
+          "planned": 1,
+          "queue_total": 141
+        },
+        "x-polls.json": {
+          "planned": 2,
+          "queue_total": 114
+        },
+        "yt-posts.json": {
+          "planned": 1,
+          "queue_total": 276
+        },
+        "yt-text-polls.json": {
+          "planned": 2,
+          "queue_total": 170
+        },
+        "ig-single-image.json": {
+          "planned": 2,
+          "queue_total": 196
+        }
+      },
+      "lint": "clean",
+      "registered": "evaa-ath",
+      "partial": false,
+      "held": null
+    },
+    "error": null
+  },
+  {
+    "run_id": "lane3-evaa-ath@2026-11-30T19:38:27",
+    "lane": 8,
+    "lane_name": "lane3",
+    "thread": "lane3-evaa-ath",
+    "started_at": "2026-11-30T19:38:27",
+    "ended_at": "2026-11-30T20:40:01",
+    "duration_s": 3694.0,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "evaa-ath",
+      "resume": true
+    },
+    "summary": {
+      "batch": "evaa-ath",
+      "steps": {
+        "draft": {
+          "status": "ran",
+          "detail": "plan validated",
+          "at": "2026-11-30T19:57:05"
+        },
+        "repurpose": {
+          "status": "ran",
+          "detail": "{\"x-tweets\": 6, \"x-threads\": 1, \"x-polls\": 2, \"yt-posts\": 1, \"yt-text-polls\": 2, \"ig-single-image\": 2}",
+          "at": "2026-11-30T20:28:48"
+        },
+        "visual_qa": {
+          "status": "ran",
+          "detail": "report written",
+          "at": "2026-11-30T20:40:01"
+        }
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "tighten-evaa-ath-20261130@2026-11-30T21:22:39",
+    "lane": 3,
+    "lane_name": "tighten",
+    "thread": "tighten-evaa-ath-20261130",
+    "started_at": "2026-11-30T21:22:39",
+    "ended_at": "2026-11-30T21:26:10",
+    "duration_s": 211.5,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "evaa-ath",
+    "summary": {
+      "batch": "evaa-ath",
+      "sandbox": false,
+      "clips": 7,
+      "total_s": 264.1,
+      "min_sil": 0.25,
+      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\dashboard.html",
+      "clip_durations": {
+        "evaa-45-cents-to-18-59": 47.32,
+        "evaa-run-two-weeks-old-keep-a-moon-bag": 63.014,
+        "small-bets-compound-into-the-millions": 31.128,
+        "kaspa-no-binance-in-a-bear-market": 45.582,
+        "pengu-powerhouse-20-billion": 28.887,
+        "evaa-45-cents-to-18-59-impact": 28.08,
+        "evaa-run-two-weeks-old-keep-a-moon-bag-impact": 20.122
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "batch-evaa-ath@2026-11-30T20:23:33",
+    "lane": 9,
+    "lane_name": "batch",
+    "thread": "batch-evaa-ath",
+    "started_at": "2026-11-30T20:23:33",
+    "ended_at": "2026-11-30T21:26:12",
+    "duration_s": 3758.7,
+    "status": "waiting",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "evaa-ath",
+      "until": "",
+      "approve": [
+        "4b"
+      ],
+      "resume": true
+    },
+    "summary": {
+      "batch": "evaa-ath",
+      "steps": {
+        "intake": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-11-30T19:38:24"
+        },
+        "register": {
+          "status": "ran",
+          "detail": "batches.json entry created (+briefs)",
+          "at": "2026-11-30T19:38:24"
+        },
+        "launch_lane3": {
+          "status": "ran",
+          "detail": "pid 26460",
+          "at": "2026-11-30T19:38:24"
+        },
+        "lane2_select": {
+          "status": "ran",
+          "detail": "7 clips planned; evals: prompt 6d47dd516fd7",
+          "at": "2026-11-30T20:08:40"
+        },
+        "lane2_cut": {
+          "status": "ran",
+          "detail": "7 clips cut",
+          "at": "2026-11-30T20:10:09"
+        },
+        "gate_4b": {
+          "status": "ran",
+          "detail": "approved via flag; deleted []; evals: 7 kept, 0 killed",
+          "at": "2026-11-30T20:23:33"
+        },
+        "lane2_tighten_plan": {
+          "status": "ran",
+          "detail": "7 clips planned from 2 part(s)",
+          "at": "2026-11-30T21:22:35"
+        },
+        "lane2_tighten": {
+          "status": "ran",
+          "detail": "5B-desilenced",
+          "at": "2026-11-30T21:26:11"
+        }
+      },
+      "summary": null
+    },
+    "error": null
+  },
+  {
+    "run_id": "finish-evaa-ath-20261130@2026-11-30T21:31:16",
+    "lane": 4,
+    "lane_name": "finish",
+    "thread": "finish-evaa-ath-20261130",
+    "started_at": "2026-11-30T21:31:16",
+    "ended_at": "2026-11-30T21:34:35",
+    "duration_s": 198.9,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "evaa-ath",
+    "summary": {
+      "batch": "evaa-ath",
+      "sandbox": false,
+      "clips": 7,
+      "total_s": 264.1,
+      "filler_cuts": 0,
+      "words": {
+        "evaa-45-cents-to-18-59": 167,
+        "evaa-run-two-weeks-old-keep-a-moon-bag": 207,
+        "small-bets-compound-into-the-millions": 88,
+        "kaspa-no-binance-in-a-bear-market": 150,
+        "pengu-powerhouse-20-billion": 103,
+        "evaa-45-cents-to-18-59-impact": 77,
+        "evaa-run-two-weeks-old-keep-a-moon-bag-impact": 80
+      },
+      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\dashboard.html",
+      "clip_durations": {
+        "evaa-45-cents-to-18-59": 47.32,
+        "evaa-run-two-weeks-old-keep-a-moon-bag": 63.01,
+        "small-bets-compound-into-the-millions": 31.13,
+        "kaspa-no-binance-in-a-bear-market": 45.58,
+        "pengu-powerhouse-20-billion": 28.89,
+        "evaa-45-cents-to-18-59-impact": 28.08,
+        "evaa-run-two-weeks-old-keep-a-moon-bag-impact": 20.12
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "publish-evaa-ath-20261201@2026-12-01T02:07:44",
+    "lane": 5,
+    "lane_name": "publish",
+    "thread": "publish-evaa-ath-20261201",
+    "started_at": "2026-12-01T02:07:44",
+    "ended_at": "2026-12-01T02:07:48",
+    "duration_s": 4.1,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "evaa-ath",
+    "summary": {
+      "batch": "evaa-ath",
+      "sandbox": false,
+      "date": "2026-12-01",
+      "clips": 7,
+      "added": 7,
+      "skipped": 0,
+      "dest_dir": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\shorts\\evaa-ath-2026-12-01",
+      "queue_total": 341,
+      "lint": "clean"
+    },
+    "error": null
+  },
+  {
+    "run_id": "batch-evaa-ath@2026-11-30T21:31:13",
+    "lane": 9,
+    "lane_name": "batch",
+    "thread": "batch-evaa-ath",
+    "started_at": "2026-11-30T21:31:13",
+    "ended_at": "2026-12-01T02:07:50",
+    "duration_s": 16597.1,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "evaa-ath",
+      "until": "",
+      "approve": [
+        "2nd"
+      ],
+      "resume": true
+    },
+    "summary": {
+      "batch": "evaa-ath",
+      "steps": {
+        "intake": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-11-30T19:38:24"
+        },
+        "register": {
+          "status": "ran",
+          "detail": "batches.json entry created (+briefs)",
+          "at": "2026-11-30T19:38:24"
+        },
+        "launch_lane3": {
+          "status": "ran",
+          "detail": "pid 26460",
+          "at": "2026-11-30T19:38:24"
+        },
+        "lane2_select": {
+          "status": "ran",
+          "detail": "7 clips planned; evals: prompt 6d47dd516fd7",
+          "at": "2026-11-30T20:08:40"
+        },
+        "lane2_cut": {
+          "status": "ran",
+          "detail": "7 clips cut",
+          "at": "2026-11-30T20:10:09"
+        },
+        "gate_4b": {
+          "status": "ran",
+          "detail": "approved via flag; deleted []; evals: 7 kept, 0 killed",
+          "at": "2026-11-30T20:23:33"
+        },
+        "lane2_tighten_plan": {
+          "status": "ran",
+          "detail": "7 clips planned from 2 part(s)",
+          "at": "2026-11-30T21:22:35"
+        },
+        "lane2_tighten": {
+          "status": "ran",
+          "detail": "5B-desilenced",
+          "at": "2026-11-30T21:26:11"
+        },
+        "gate_2nd": {
+          "status": "ran",
+          "detail": "approved via flag; deleted []; evals: 7 kept, 0 killed",
+          "at": "2026-11-30T21:31:13"
+        },
+        "lane2_finish": {
+          "status": "ran",
+          "detail": "6-transcribed, render-assets staged",
+          "at": "2026-11-30T21:34:35"
+        },
+        "lane2_build": {
+          "status": "ran",
+          "detail": "7 built here, 0 awaited; all 7 7-built PASS",
+          "at": "2026-12-01T02:04:01"
+        },
+        "lane2_publish": {
+          "status": "ran",
+          "detail": "staged 7 clip(s) under date 2026-12-01; 7 queued total",
+          "at": "2026-12-01T02:07:49"
+        },
+        "join_lane3": {
+          "status": "skipped",
+          "detail": "lane 3 done (waited 0 min)",
+          "at": "2026-12-01T02:07:49"
+        },
+        "verify_batch": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-12-01T02:07:49"
+        }
+      },
+      "summary": {
+        "batch": "evaa-ath",
+        "lane1_longform": "skipped",
+        "lane2_shorts": "published",
+        "lane2_clips": 7,
+        "lane3_repurpose": "done",
+        "lane3_queued": {
+          "x-tweets": 6,
+          "x-threads": 1,
+          "x-polls": 2,
+          "yt-posts": 1,
+          "yt-text-polls": 2,
+          "ig-single-image": 2
         },
         "until": ""
       }
