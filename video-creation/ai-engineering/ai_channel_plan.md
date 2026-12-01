@@ -23,6 +23,14 @@ The audience is other engineers on the same path: people who want to actually bu
 > dev explaining Python/AI to other devs), NOT "I'm new at this too." Empathy for what's genuinely confusing
 > is fine ("this is the part that trips everyone up"); confessing my own confusion is not.
 
+> **CODE LEVEL (Mike, 2026-11-28, on the additional-nodes script).** The LangGraph videos are for people trying to
+> become LangGraph developers, so every framework idea is said the way the code says it: what it IS in code (a class,
+> a method, a config key), where it comes from (`Send`, a class from `langgraph.types`), what it takes (`Send(node,
+> arg)`; `add_conditional_edges(source, path, path_map)`), and what it returns or does at run time. A thing named in
+> the video is introduced as what it is ("`clip_build` is a node of the batch graph, and its code is a compiled
+> graph"), never only by its name. The code goes on a card. Check every signature against the installed library's
+> source (`inspect.signature`, `inspect.getsource`), not a summary: the accuracy pass covers it.
+
 ---
 
 ## Channel identity: explainer + tutorial

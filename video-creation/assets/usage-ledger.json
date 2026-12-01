@@ -3120,6 +3120,26 @@
     }
    ],
    "transitions": []
+  },
+  {
+   "project": "additional-nodes",
+   "track": "longform-presentation",
+   "date": "2026-11-30",
+   "source": "backfill",
+   "transitions_from": null,
+   "music": [
+    {
+     "id": "constant-741-hz-meditation",
+     "pools": [
+      "intro_hype",
+      "epic_close"
+     ],
+     "chapters": [
+      "wholevideo(dronebed)"
+     ]
+    }
+   ],
+   "transitions": []
   }
  ]
 }
