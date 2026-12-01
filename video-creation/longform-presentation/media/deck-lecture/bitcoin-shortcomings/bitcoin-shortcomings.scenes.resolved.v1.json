@@ -1,0 +1,1181 @@
+{
+ "project": "bitcoin-shortcomings",
+ "comp": "BitcoinShortcomingsSpotlight",
+ "deck": "lecture5-bitcoin-shortcomings.html",
+ "fps": 30,
+ "chapter_pause": 0.6,
+ "_doc": "Spotlight scene spec (longform-presentation/skills/spotlight). The --edit is spine/bitcoin-shortcomings EDIT.mkv: Mike's enhanced + defumbled SPINE.wav under the as-filmed slides 1-3 deck capture (0-313.73 s) and a still of deck slide 9 after it (parts 2-3 were recorded without the deck on screen). Head = as-filmed slide 1; tail = the slide 9 still from 'That's section two complete'. Cues are lifted from the defumbled transcripts (Whisper hears Kaspa as 'Casper'). Chapters 04-09 are pinned to the chunk-map word onsets: the whole-file Whisper pass dropped 4 of the spoken titles. chapter_pause 0.6 s (0.3 s at the part joins, none at ch02/ch03 which keep the desilencer's 900 ms slide pause) so every chapter change gets ~0.95 s of air.",
+ "head_until": {
+  "cue": "Here's the frame that I want you to keep in mind",
+  "t": 23.633
+ },
+ "tail_from": {
+  "cue": "That's section two complete",
+  "t": 993.1,
+  "_t": "pinned in the 992.95-993.25 gap before the words (the transcript writes Section 2)"
+ },
+ "scenes": [
+  {
+   "id": "ch01",
+   "kind": "chapter",
+   "eyebrow": "Chapter 01 — Context",
+   "title": "Bitcoin Was Never Meant to Be Perfect",
+   "cue": "Here's the frame that I want you to keep in mind",
+   "t": 23.84,
+   "score": 1.05,
+   "match": "Here's the frame that I want you to keep in mind"
+  },
+  {
+   "id": "s1-solved",
+   "kind": "block",
+   "title": "What Satoshi Solved",
+   "cue": "Satoshi was focused on one thing above all others",
+   "items": [
+    {
+     "strong": "Trustless digital money",
+     "rest": "",
+     "cue": "creating a trustless decentralized digital form of money",
+     "t": 35.18,
+     "score": 1.05,
+     "match": "creating a trustless, decentralized digital form of money"
+    },
+    {
+     "strong": "No central authority needed",
+     "rest": "",
+     "cue": "No centralized authority",
+     "t": 47.6,
+     "score": 1.05,
+     "match": "No centralized authority."
+    },
+    {
+     "strong": "Censorship resistance",
+     "rest": "",
+     "cue": "It's censorship resistant",
+     "t": 52.82,
+     "score": 1.05,
+     "match": "It's censorship resistant"
+    },
+    {
+     "strong": "Fixed, verifiable supply",
+     "rest": ""
+    },
+    {
+     "strong": "Permissionless participation",
+     "rest": "",
+     "cue": "open to anyone on Earth",
+     "t": 54.38,
+     "score": 1.05,
+     "match": "open to anyone on Earth."
+    }
+   ],
+   "t": 32.22,
+   "score": 1.05,
+   "match": "Satoshi was focused on one thing above all others,"
+  },
+  {
+   "id": "s1-open",
+   "kind": "block",
+   "title": "What Was Left Open",
+   "cue": "But in focusing on those things, Bitcoin made design choices",
+   "items": [
+    {
+     "strong": "Transaction throughput",
+     "rest": ""
+    },
+    {
+     "strong": "Confirmation speed",
+     "rest": ""
+    },
+    {
+     "strong": "Energy efficiency",
+     "rest": ""
+    },
+    {
+     "strong": "Programmability",
+     "rest": ""
+    },
+    {
+     "strong": "User experience",
+     "rest": ""
+    }
+   ],
+   "t": 60.04,
+   "score": 1.05,
+   "match": "But in focusing on those things, Bitcoin made design choices"
+  },
+  {
+   "id": "s1-closing",
+   "kind": "statement",
+   "text": "Bitcoin solved the [[hardest problem]] first. What it left behind opened the door for everything that came next.",
+   "cue": "And those limitations open the door to an entire generation of projects",
+   "t": 65.86,
+   "score": 1.036,
+   "match": "And those limitations opened the door to an entire generation of projects"
+  },
+  {
+   "id": "ch02",
+   "kind": "chapter",
+   "eyebrow": "Chapter 02 — Scalability",
+   "title": "The Scalability Problem",
+   "pause": false,
+   "cue": "the scalability problem seven transactions per second",
+   "t": 84.84,
+   "score": 1.05,
+   "match": "The scalability problem. Seven transactions per second."
+  },
+  {
+   "id": "s2-tps",
+   "kind": "stat",
+   "num": "~7",
+   "label": "Bitcoin transactions per second",
+   "cue": "Bitcoin can process approximately 7 transactions per second",
+   "t": 89.82,
+   "score": 1.001,
+   "match": "Bitcoin can process approximately seven transactions per second."
+  },
+  {
+   "id": "s2-visa",
+   "kind": "stat",
+   "num": "24,000+",
+   "label": "Visa transactions per second",
+   "cue": "Visa can handle tens of thousands",
+   "t": 93.68,
+   "score": 1.05,
+   "match": "Visa can handle tens of thousands."
+  },
+  {
+   "id": "s2-why",
+   "kind": "block",
+   "title": "Why It Happens",
+   "cue": "Here's why it happens",
+   "items": [
+    {
+     "strong": "Capped block size (~1–2 MB)",
+     "rest": "",
+     "cue": "Bitcoin caps the size of each block",
+     "t": 102.2,
+     "score": 1.05,
+     "match": "Bitcoin caps the size of each block."
+    },
+    {
+     "strong": "New block every ~10 minutes",
+     "rest": "",
+     "cue": "is added to the chain approximately every 10 minutes",
+     "t": 115.04,
+     "score": 1.05,
+     "match": "is added to the chain approximately every 10 minutes."
+    },
+    {
+     "strong": "Limited transactions per block",
+     "rest": "",
+     "cue": "Only so many transactions can fit into each block",
+     "t": 119.1,
+     "score": 1.05,
+     "match": "only so many transactions can fit into each block."
+    },
+    {
+     "strong": "High demand = fee auction",
+     "rest": "",
+     "cue": "processed in order of the fees they offer",
+     "t": 132.74,
+     "score": 1.05,
+     "match": "processed in order of the fees they offer,"
+    }
+   ],
+   "t": 100.7,
+   "score": 1.05,
+   "match": "Here's why it happens."
+  },
+  {
+   "id": "s2-fee",
+   "kind": "stat",
+   "num": "$128",
+   "label": "Record average transaction fee (April 2024)",
+   "cue": "on April 20th 2024 the day of the Bitcoin halving",
+   "t": 136.7,
+   "score": 1.05,
+   "match": "On April 20th, 2024, the day of the Bitcoin halving,"
+  },
+  {
+   "id": "s2-impact",
+   "kind": "block",
+   "title": "The Real-World Impact",
+   "cue": "If you wanted to send $20 worth of bitcoin that day",
+   "items": [
+    {
+     "strong": "Small transfers priced out",
+     "rest": "",
+     "cue": "you might pay more in fees than you were sending",
+     "t": 149.68,
+     "score": 1.05,
+     "match": "you might pay more in fees than you were sending."
+    },
+    {
+     "strong": "Not viable for daily payments",
+     "rest": "",
+     "cue": "That doesn't work for everyday payments",
+     "t": 152.08,
+     "score": 1.05,
+     "match": "That doesn't work for everyday payments."
+    },
+    {
+     "strong": "Congestion during bull markets",
+     "rest": ""
+    },
+    {
+     "strong": "Hours-long confirmation waits",
+     "rest": ""
+    }
+   ],
+   "t": 146.1,
+   "score": 1.05,
+   "match": "If you wanted to send $20 worth of Bitcoin that day,"
+  },
+  {
+   "id": "ch03",
+   "kind": "chapter",
+   "eyebrow": "Chapter 03 — The First Fix",
+   "title": "The Blocksize Wars & Bitcoin Cash",
+   "pause": false,
+   "cue": "The Block Size Wars and Bitcoin Cash the first attempt to fix it",
+   "t": 183.32,
+   "score": 1.042,
+   "match": "The block -sized wars and Bitcoin Cash. The first attempt to fix it."
+  },
+  {
+   "id": "s3-debate",
+   "kind": "titem",
+   "date": "2015–2017",
+   "title": "The Debate",
+   "sub": "Community splits: keep blocks small vs. scale by increasing block size",
+   "cue": "The scalability problem wasn't a secret",
+   "t": 188.78,
+   "score": 1.05,
+   "match": "The scalability problem wasn't a secret."
+  },
+  {
+   "id": "s3-fork",
+   "kind": "titem",
+   "date": "Aug 2017",
+   "title": "Bitcoin Cash Forks",
+   "sub": "Block size raised from 1MB to 8MB. Faster and cheaper transactions",
+   "cue": "The debate never got resolved",
+   "t": 235.48,
+   "score": 1.05,
+   "match": "The debate never got resolved."
+  },
+  {
+   "id": "s3-fixed",
+   "kind": "block",
+   "title": "What BCH Fixed",
+   "cue": "and the Bitcoin Cash advocates were right about one thing",
+   "items": [
+    {
+     "strong": "Faster transactions",
+     "rest": "",
+     "cue": "It was faster and cheaper",
+     "t": 258.44,
+     "score": 1.05,
+     "match": "It was faster and cheaper."
+    },
+    {
+     "strong": "Lower fees",
+     "rest": "",
+     "cue": "and the fees were lower",
+     "t": 262.24,
+     "score": 1.05,
+     "match": "and the fees were lower."
+    },
+    {
+     "strong": "Higher throughput",
+     "rest": ""
+    }
+   ],
+   "t": 255.02,
+   "score": 1.05,
+   "match": "And the Bitcoin Cash advocates were right about one thing."
+  },
+  {
+   "id": "s3-broke",
+   "kind": "block",
+   "title": "What BCH Broke",
+   "cue": "but the market spoke clearly",
+   "items": [
+    {
+     "strong": "Larger blocks need more storage",
+     "rest": ""
+    },
+    {
+     "strong": "Higher bandwidth to run a node",
+     "rest": ""
+    },
+    {
+     "strong": "Fewer nodes = more centralization",
+     "rest": ""
+    },
+    {
+     "strong": "Lost Bitcoin's network effect",
+     "rest": "",
+     "cue": "Bitcoin Cash never captured Bitcoin's network effect",
+     "t": 265.58,
+     "score": 1.05,
+     "match": "Bitcoin Cash never captured Bitcoin's network effect."
+    }
+   ],
+   "t": 263.62,
+   "score": 1.05,
+   "match": "But the market spoke clearly."
+  },
+  {
+   "id": "s3-split",
+   "kind": "titem",
+   "date": "Nov 2018",
+   "title": "BCH Splits Again",
+   "sub": "Bitcoin Cash forks into BCH and Bitcoin SV. The community fractures further",
+   "cue": "And then things got messier",
+   "t": 276.18,
+   "score": 1.05,
+   "match": "And then things got messier."
+  },
+  {
+   "id": "s3-closing",
+   "kind": "statement",
+   "text": "Bigger blocks is a [[blunt instrument]]. You trade decentralization for speed.",
+   "cue": "The lesson from the entire Bitcoin Cash experiment is an important one",
+   "t": 300.46,
+   "score": 1.05,
+   "match": "The lesson from the entire Bitcoin Cash experiment is an important one."
+  },
+  {
+   "id": "ch04",
+   "kind": "chapter",
+   "eyebrow": "Chapter 04 — Energy",
+   "title": "Energy Consumption",
+   "pause": 0.3,
+   "t": 314.049,
+   "cue": "energy consumption the environmental argument",
+   "score": 1.0,
+   "match": "(pinned)"
+  },
+  {
+   "id": "s4-twh",
+   "kind": "stat",
+   "num": "~150 TWh",
+   "label": "Bitcoin's estimated annual energy use",
+   "cue": "Estimates vary but the network uses roughly 150 terawatt hours",
+   "t": 326.26,
+   "score": 1.05,
+   "match": "Estimates vary, but the network uses roughly 150 terawatt hours"
+  },
+  {
+   "id": "s4-argentina",
+   "kind": "stat",
+   "num": "~130 TWh",
+   "label": "Argentina's annual electricity consumption",
+   "cue": "to put that in context That's comparable to the annual electricity consumption",
+   "t": 332.28,
+   "score": 1.05,
+   "match": "To put that in context, that's comparable to the annual electricity consumption"
+  },
+  {
+   "id": "s4-pow",
+   "kind": "stat",
+   "num": "Proof of Work",
+   "label": "The mechanism that requires the energy",
+   "cue": "Proof of work requires miners to perform massive amounts",
+   "t": 342.94,
+   "score": 1.05,
+   "match": "Proof -of -work requires miners to perform massive amounts"
+  },
+  {
+   "id": "s4-for-a",
+   "kind": "block",
+   "title": "The Argument For",
+   "active": 0,
+   "cue": "The energy expenditure isn't a bug",
+   "items": [
+    {
+     "strong": "Energy expenditure IS the security",
+     "rest": ""
+    },
+    {
+     "strong": "Miners increasingly use renewables",
+     "rest": ""
+    },
+    {
+     "strong": "Uses stranded / excess energy",
+     "rest": ""
+    },
+    {
+     "strong": "Gold mining also uses massive energy",
+     "rest": ""
+    }
+   ],
+   "t": 349.0,
+   "score": 1.05,
+   "match": "The energy expenditure isn't a bug."
+  },
+  {
+   "id": "s4-against",
+   "kind": "block",
+   "title": "The Argument Against",
+   "cue": "But here's the tension",
+   "items": [
+    {
+     "strong": "Consumes as much as a small country",
+     "rest": "",
+     "cue": "consumes as much electricity as a small country",
+     "t": 372.68,
+     "score": 1.05,
+     "match": "consumes as much electricity as a small country"
+    },
+    {
+     "strong": "Significant carbon footprint",
+     "rest": ""
+    },
+    {
+     "strong": "Political and regulatory liability",
+     "rest": "",
+     "cue": "is a genuine political liability",
+     "t": 375.3,
+     "score": 1.05,
+     "match": "is a genuine political liability."
+    },
+    {
+     "strong": "Hard to defend publicly",
+     "rest": "",
+     "cue": "It gives critics a talking point that's difficult to dismiss",
+     "t": 380.86,
+     "score": 1.05,
+     "match": "It gives critics a talking point that's difficult to dismiss."
+    }
+   ],
+   "t": 365.8,
+   "score": 1.05,
+   "match": "But here's the tension."
+  },
+  {
+   "id": "s4-for-b",
+   "kind": "block",
+   "title": "The Argument For",
+   "cue": "Bitcoin advocates make several responses to this",
+   "items": [
+    {
+     "strong": "Energy expenditure IS the security",
+     "rest": ""
+    },
+    {
+     "strong": "Miners increasingly use renewables",
+     "rest": "",
+     "cue": "uses renewable energy sources",
+     "t": 390.26,
+     "score": 1.05,
+     "match": "uses renewable energy sources,"
+    },
+    {
+     "strong": "Uses stranded / excess energy",
+     "rest": "",
+     "cue": "Bitcoin mining often uses stranded energy",
+     "t": 398.26,
+     "score": 1.05,
+     "match": "Bitcoin mining often uses stranded energy,"
+    },
+    {
+     "strong": "Gold mining also uses massive energy",
+     "rest": "",
+     "cue": "that gold mining also consumes enormous amounts of energy",
+     "t": 407.6,
+     "score": 1.05,
+     "match": "that gold mining also consumes enormous amounts of energy,"
+    }
+   ],
+   "t": 384.18,
+   "score": 1.05,
+   "match": "Bitcoin advocates make several responses to this."
+  },
+  {
+   "id": "ch05",
+   "kind": "chapter",
+   "eyebrow": "Chapter 05 — Adoption Barrier",
+   "title": "User Experience & Self-Custody",
+   "t": 424.409,
+   "cue": "user experience and self-custody responsibility problem",
+   "score": 1.0,
+   "match": "(pinned)"
+  },
+  {
+   "id": "s5-statement-a",
+   "kind": "statement",
+   "text": "Self-sovereignty is [[powerful]]. But the burden of security falls entirely on [[you]].",
+   "cue": "One of Bitcoin's most powerful features is also one of its biggest barriers",
+   "t": 428.8,
+   "score": 1.05,
+   "match": "One of Bitcoin's most powerful features is also one of its biggest barriers"
+  },
+  {
+   "id": "s5-seed",
+   "kind": "block",
+   "title": "Seed Phrases",
+   "cue": "You're given a seed phrase",
+   "items": [
+    {
+     "strong": "12 or 24 random words",
+     "rest": "",
+     "cue": "This is a sequence of 12 or 24 random words",
+     "t": 460.7,
+     "score": 1.05,
+     "match": "This is a sequence of 12 or 24 random words"
+    },
+    {
+     "strong": "Must be stored offline",
+     "rest": "",
+     "cue": "You must write it down. Store it somewhere physically secure",
+     "t": 468.8,
+     "score": 1.05,
+     "match": "You must write it down, store it somewhere physically secure,"
+    },
+    {
+     "strong": "Lose it, lose everything",
+     "rest": "",
+     "cue": "If you lose your seed phrase and your device breaks",
+     "t": 473.48,
+     "score": 1.021,
+     "match": "If you lose your siege phrase, and your device breaks"
+    }
+   ],
+   "t": 459.42,
+   "score": 0.993,
+   "match": "you're given a siege phrase."
+  },
+  {
+   "id": "s5-recovery",
+   "kind": "block",
+   "title": "No Recovery",
+   "active": 0,
+   "cue": "there's no recovery process",
+   "items": [
+    {
+     "strong": "No password reset",
+     "rest": ""
+    },
+    {
+     "strong": "No customer support",
+     "rest": "",
+     "cue": "There's no customer support line",
+     "t": 480.88,
+     "score": 1.05,
+     "match": "There's no customer support line."
+    },
+    {
+     "strong": "No fraud department",
+     "rest": "",
+     "cue": "There's no company you can call",
+     "t": 482.7,
+     "score": 1.05,
+     "match": "There's no company you can call."
+    }
+   ],
+   "t": 479.14,
+   "score": 1.05,
+   "match": "There's no recovery process."
+  },
+  {
+   "id": "s5-wallet-a",
+   "kind": "block",
+   "title": "Wallet Addresses",
+   "cue": "Then there are wallet addresses",
+   "items": [
+    {
+     "strong": "26 to 62 characters",
+     "rest": "",
+     "cue": "a bitcoin address is a long alphanumeric string",
+     "t": 489.44,
+     "score": 1.05,
+     "match": "A Bitcoin address is a long alphanumeric string,"
+    },
+    {
+     "strong": "Wrong address = lost funds",
+     "rest": ""
+    },
+    {
+     "strong": "No name, no confirmation",
+     "rest": "",
+     "cue": "no name attached to it",
+     "t": 501.52,
+     "score": 1.05,
+     "match": "no name attached to it,"
+    }
+   ],
+   "t": 487.18,
+   "score": 1.05,
+   "match": "Then there are wallet addresses."
+  },
+  {
+   "id": "s5-wallet-b",
+   "kind": "block",
+   "title": "Wallet Addresses",
+   "active": 1,
+   "cue": "What it can catch is a wrong address that's still valid",
+   "items": [
+    {
+     "strong": "26 to 62 characters",
+     "rest": ""
+    },
+    {
+     "strong": "Wrong address = lost funds",
+     "rest": ""
+    },
+    {
+     "strong": "No name, no confirmation",
+     "rest": ""
+    }
+   ],
+   "t": 511.62,
+   "score": 1.05,
+   "match": "What it can catch is a wrong address that's still valid."
+  },
+  {
+   "id": "s5-statement-b",
+   "kind": "statement",
+   "text": "Self-sovereignty is [[powerful]]. But the burden of security falls entirely on [[you]].",
+   "cue": "and until the user experience around soft custody is dramatically simplified",
+   "t": 537.8,
+   "score": 1.05,
+   "match": "And until the user experience around soft custody is dramatically simplified,"
+  },
+  {
+   "id": "ch06",
+   "kind": "chapter",
+   "eyebrow": "Chapter 06 — As Money",
+   "title": "Volatility & Fungibility",
+   "pause": 0.3,
+   "t": 545.836,
+   "cue": "volatility and fungibility Two problems with Bitcoin as money",
+   "score": 1.0,
+   "match": "(pinned)"
+  },
+  {
+   "id": "s6-vol",
+   "kind": "block",
+   "title": "Volatility",
+   "cue": "Let's start with the volatility",
+   "items": [
+    {
+     "strong": "Price can swing 30%+ in a week",
+     "rest": "",
+     "cue": "Bitcoin's price can swing 20 to 30% in a week",
+     "t": 578.9,
+     "score": 1.039,
+     "match": "Bitcoin's price can swing 20 to 30 % in a week."
+    },
+    {
+     "strong": "Cannot price goods in Bitcoin reliably",
+     "rest": ""
+    },
+    {
+     "strong": "Not a stable medium of exchange",
+     "rest": "",
+     "cue": "completely impractical as a medium of exchange",
+     "t": 582.68,
+     "score": 1.05,
+     "match": "completely impractical as a medium of exchange"
+    },
+    {
+     "strong": "Merchants cannot easily accept it",
+     "rest": ""
+    },
+    {
+     "strong": "Makes budgeting impossible",
+     "rest": ""
+    }
+   ],
+   "t": 560.66,
+   "score": 1.05,
+   "match": "Let's start with the volatility."
+  },
+  {
+   "id": "s6-statement",
+   "kind": "statement",
+   "text": "A truly fungible currency treats [[every unit identically]]. Bitcoin's transparency works against this.",
+   "cue": "The second issue is fungibility",
+   "t": 623.56,
+   "score": 1.05,
+   "match": "The second issue is fungibility."
+  },
+  {
+   "id": "s6-fung",
+   "kind": "block",
+   "title": "Fungibility",
+   "cue": "because the entire transaction history of every Bitcoin",
+   "items": [
+    {
+     "strong": "Blockchain is fully public",
+     "rest": "",
+     "cue": "is permanently recorded in the public blockchain",
+     "t": 639.38,
+     "score": 1.05,
+     "match": "is permanently recorded in the public blockchain."
+    },
+    {
+     "strong": "Every coin has a traceable history",
+     "rest": "",
+     "cue": "can be traced back to their origins",
+     "t": 643.3,
+     "score": 1.021,
+     "match": "can be traced back to the origins."
+    },
+    {
+     "strong": "Coins linked to illicit activity flagged",
+     "rest": "",
+     "cue": "Exchanges and analytics firms have built tools that flag",
+     "t": 645.04,
+     "score": 1.05,
+     "match": "Exchanges and analytics firms have built tools that flag"
+    },
+    {
+     "strong": "Exchanges can refuse \"tainted\" BTC",
+     "rest": "",
+     "cue": "that Bitcoin may be refused by an exchange",
+     "t": 657.16,
+     "score": 1.05,
+     "match": "that Bitcoin may be refused by an exchange"
+    },
+    {
+     "strong": "Not all Bitcoin is treated equally",
+     "rest": "",
+     "cue": "not all bitcoin is treated equally in practice",
+     "t": 668.08,
+     "score": 1.05,
+     "match": "not all Bitcoin is treated equally in practice,"
+    }
+   ],
+   "t": 636.44,
+   "score": 1.05,
+   "match": "because the entire transaction history of every Bitcoin"
+  },
+  {
+   "id": "ch07",
+   "kind": "chapter",
+   "eyebrow": "Chapter 07 — By Design",
+   "title": "What Bitcoin Intentionally Left Out",
+   "t": 673.729,
+   "cue": "What bitcoin left out",
+   "score": 1.0,
+   "match": "(pinned)"
+  },
+  {
+   "id": "s7-simple",
+   "kind": "block",
+   "label": "Bitcoin",
+   "title": "Intentionally Simple",
+   "variant": "trad",
+   "cue": "Here's something worth understanding about how Bitcoin was designed",
+   "items": [
+    {
+     "strong": "No general-purpose smart contracts",
+     "rest": "",
+     "cue": "Bitcoin doesn't support general purpose smart contracts",
+     "t": 684.56,
+     "score": 1.05,
+     "match": "Bitcoin doesn't support general purpose smart contracts."
+    },
+    {
+     "strong": "Only limited programmable logic",
+     "rest": ""
+    },
+    {
+     "strong": "Script language is deliberately limited",
+     "rest": "",
+     "cue": "It doesn't have a programmable scripting language",
+     "t": 687.3,
+     "score": 1.05,
+     "match": "It doesn't have a programmable scripting language"
+    },
+    {
+     "strong": "Stability and security over features",
+     "rest": "",
+     "cue": "The Bitcoin philosophy has always prioritized security",
+     "t": 693.96,
+     "score": 1.05,
+     "match": "The Bitcoin philosophy has always prioritized security,"
+    }
+   ],
+   "t": 677.16,
+   "score": 1.05,
+   "match": "Here's something worth understanding about how Bitcoin was designed."
+  },
+  {
+   "id": "s7-door",
+   "kind": "block",
+   "label": "The Door It Opened",
+   "title": "Ethereum & Beyond",
+   "variant": "crypto",
+   "cue": "But that simplicity has created an opening",
+   "items": [
+    {
+     "strong": "Smart contracts on-chain",
+     "rest": "",
+     "cue": "smart contracts are self-executing programs that live on the blockchain",
+     "t": 727.42,
+     "score": 1.05,
+     "match": "smart contracts are self -executing programs that live on the blockchain."
+    },
+    {
+     "strong": "DeFi, NFTs, DAOs",
+     "rest": "",
+     "cue": "lending protocols, NFT markets",
+     "t": 737.62,
+     "score": 1.05,
+     "match": "lending protocols, NFT markets,"
+    },
+    {
+     "strong": "Programmable money",
+     "rest": ""
+    },
+    {
+     "strong": "Entire ecosystem built on top",
+     "rest": "",
+     "cue": "The entire DeFi and Web3 ecosystem grew out of",
+     "t": 744.36,
+     "score": 1.05,
+     "match": "The entire DeFi and Web3 ecosystem grew out of"
+    }
+   ],
+   "t": 708.84,
+   "score": 1.05,
+   "match": "But that simplicity has created an opening."
+  },
+  {
+   "id": "s7-closing",
+   "kind": "statement",
+   "text": "Bitcoin's simplicity is a [[strength and a limitation]]. It is what makes it secure — and what made the rest of crypto necessary.",
+   "cue": "The point here is simply this",
+   "t": 769.8,
+   "score": 1.05,
+   "match": "The point here is simply this."
+  },
+  {
+   "id": "ch08",
+   "kind": "chapter",
+   "eyebrow": "Chapter 08 — The Next Generation",
+   "title": "Enter Kaspa",
+   "t": 776.822,
+   "cue": "Enter Casper Rebuilding a foundation",
+   "score": 1.0,
+   "match": "(pinned)"
+  },
+  {
+   "id": "s8-statement-a",
+   "kind": "statement",
+   "text": "Kaspa doesn't bolt a fix on top. It [[rebuilds the foundation]] using the GHOSTDAG protocol — parallel blocks, without sacrificing decentralization.",
+   "cue": "takes a different approach It doesn't patch Bitcoin",
+   "t": 802.28,
+   "score": 1.05,
+   "match": "takes a different approach. It doesn't patch Bitcoin."
+  },
+  {
+   "id": "s8-btc",
+   "kind": "block",
+   "title": "Bitcoin's Base Layer Limits",
+   "active": 2,
+   "cue": "Bitcoin uses a linear blockchain",
+   "items": [
+    {
+     "strong": "~7 TPS throughput",
+     "rest": ""
+    },
+    {
+     "strong": "10-minute block times",
+     "rest": ""
+    },
+    {
+     "strong": "Linear blockchain — one block at a time",
+     "rest": ""
+    },
+    {
+     "strong": "Scaling requires Layer 2 workarounds",
+     "rest": ""
+    }
+   ],
+   "t": 812.46,
+   "score": 1.05,
+   "match": "Bitcoin uses a linear blockchain."
+  },
+  {
+   "id": "s8-kas",
+   "kind": "block",
+   "title": "Kaspa's BlockDAG Architecture",
+   "cue": "uses something called a DAG",
+   "items": [
+    {
+     "strong": "Blocks processed in parallel, not sequence",
+     "rest": "",
+     "cue": "in parallel rather than in sequence",
+     "t": 842.08,
+     "score": 1.05,
+     "match": "in parallel rather than in sequence."
+    },
+    {
+     "strong": "10 blocks per second today",
+     "rest": "",
+     "cue": "produces 10 blocks per second",
+     "t": 852.1,
+     "score": 1.05,
+     "match": "produces 10 blocks per second."
+    },
+    {
+     "strong": "Roadmap: toward 100 blocks per second",
+     "rest": "",
+     "cue": "The roadmap aims for 100",
+     "t": 853.52,
+     "score": 1.05,
+     "match": "The roadmap aims for 100."
+    },
+    {
+     "strong": "Near-instant confirmations",
+     "rest": "",
+     "cue": "Transaction confirmations are near instant",
+     "t": 855.94,
+     "score": 1.05,
+     "match": "Transaction confirmations are near -instant."
+    },
+    {
+     "strong": "Fees of fractions of a cent",
+     "rest": "",
+     "cue": "fees are fraction over cent",
+     "t": 858.5,
+     "score": 0.907,
+     "match": "Fees are a fraction of a cent."
+    },
+    {
+     "strong": "Still proof-of-work",
+     "rest": "",
+     "cue": "It doesn't abandon the consensus mechanism",
+     "t": 864.4,
+     "score": 1.05,
+     "match": "It doesn't abandon the consensus mechanism"
+    }
+   ],
+   "t": 827.08,
+   "score": 1.05,
+   "match": "uses something called a DAG."
+  },
+  {
+   "id": "s8-statement-b",
+   "kind": "statement",
+   "text": "Kaspa doesn't bolt a fix on top. It [[rebuilds the foundation]] using the GHOSTDAG protocol — parallel blocks, without sacrificing decentralization.",
+   "cue": "That's generally a hard technical achievement",
+   "t": 880.38,
+   "score": 1.05,
+   "match": "That's generally a hard technical achievement."
+  },
+  {
+   "id": "ch09",
+   "kind": "chapter",
+   "eyebrow": "Chapter 09 — The Big Picture",
+   "title": "Progress Requires Tradeoffs",
+   "t": 905.827,
+   "cue": "Progress requires trade-offs Let me bring this lecture together",
+   "score": 1.0,
+   "match": "(pinned)"
+  },
+  {
+   "id": "s9-statement-a",
+   "kind": "statement",
+   "text": "Bitcoin's shortcomings were not bugs. They were [[design choices]] — and they sparked an entire industry trying to do better.",
+   "cue": "Bitcoin wasn't designed to be the last word",
+   "t": 925.7,
+   "score": 1.05,
+   "match": "Bitcoin wasn't designed to be the last word."
+  },
+  {
+   "id": "s9-bch",
+   "kind": "block",
+   "title": "Bitcoin Cash",
+   "cue": "Bitcoin Cash try to solve scalability by making blocks bigger",
+   "items": [
+    {
+     "strong": "Traded decentralization for speed",
+     "rest": "",
+     "cue": "but it traded away",
+     "t": 945.88,
+     "score": 1.05,
+     "match": "but it traded away"
+    },
+    {
+     "strong": "Bigger blocks, fewer nodes",
+     "rest": ""
+    },
+    {
+     "strong": "Lost network effect",
+     "rest": ""
+    },
+    {
+     "strong": "Largely a failed experiment",
+     "rest": "",
+     "cue": "The market rejected it",
+     "t": 948.94,
+     "score": 1.05,
+     "match": "The market rejected it."
+    }
+   ],
+   "t": 940.32,
+   "score": 1.018,
+   "match": "Bitcoin Cash tried to solve scalability by making blocks bigger."
+  },
+  {
+   "id": "s9-eth",
+   "kind": "block",
+   "title": "Ethereum",
+   "cue": "Ethereum tried to solve programmability",
+   "items": [
+    {
+     "strong": "Traded simplicity for programmability",
+     "rest": "",
+     "cue": "by building a new platform from scratch",
+     "t": 952.22,
+     "score": 1.05,
+     "match": "by building a new platform from scratch."
+    },
+    {
+     "strong": "Proof of Stake, not Proof of Work",
+     "rest": ""
+    },
+    {
+     "strong": "Unlocked DeFi and smart contracts",
+     "rest": "",
+     "cue": "and it opened up an entirely new category of financial applications",
+     "t": 956.78,
+     "score": 1.05,
+     "match": "and it opened up an entirely new category of financial applications."
+    },
+    {
+     "strong": "Different trust model",
+     "rest": "",
+     "cue": "but it made different architectural choices",
+     "t": 960.28,
+     "score": 1.05,
+     "match": "But it made different architectural choices"
+    }
+   ],
+   "t": 950.06,
+   "score": 1.05,
+   "match": "Ethereum tried to solve programmability"
+  },
+  {
+   "id": "s9-kas",
+   "kind": "block",
+   "title": "Kaspa",
+   "cue": "attempting something more ambitious",
+   "items": [
+    {
+     "strong": "Keeps proof-of-work security",
+     "rest": ""
+    },
+    {
+     "strong": "Solves speed at the base layer",
+     "rest": "",
+     "cue": "to solve Bitcoin's core throughput limitation at the base layer",
+     "t": 965.68,
+     "score": 1.05,
+     "match": "to solve Bitcoin's core throughput limitation at the base layer,"
+    },
+    {
+     "strong": "blockDAG instead of blockchain",
+     "rest": "",
+     "cue": "fundamentally different block architecture",
+     "t": 974.0,
+     "score": 1.05,
+     "match": "fundamentally different block architecture."
+    },
+    {
+     "strong": "Story still being written",
+     "rest": "",
+     "cue": "the story still being written",
+     "t": 975.82,
+     "score": 1.001,
+     "match": "The story is still being written."
+    }
+   ],
+   "t": 963.98,
+   "score": 1.05,
+   "match": "attempting something more ambitious,"
+  },
+  {
+   "id": "s9-statement-b",
+   "kind": "statement",
+   "text": "Bitcoin's shortcomings were not bugs. They were [[design choices]] — and they sparked an entire industry trying to do better.",
+   "cue": "What I want you to take away from this lecture",
+   "t": 978.1,
+   "score": 1.05,
+   "match": "What I want you to take away from this lecture"
+  }
+ ],
+ "timeline": {
+  "chapter_pause": 0.6,
+  "pauses": [
+   {
+    "scene": "ch01",
+    "planned": 23.84,
+    "at": 23.633,
+    "dur": 0.6,
+    "note": "gap 23.46-23.82 (360 ms)",
+    "t_paused": 23.633
+   },
+   {
+    "scene": "ch04",
+    "planned": 314.049,
+    "at": 313.7,
+    "dur": 0.3,
+    "note": "gap 313.38-314.05 (670 ms)",
+    "t_paused": 314.3
+   },
+   {
+    "scene": "ch05",
+    "planned": 424.409,
+    "at": 424.233,
+    "dur": 0.6,
+    "note": "gap 424.06-424.41 (350 ms)",
+    "t_paused": 425.133
+   },
+   {
+    "scene": "ch06",
+    "planned": 545.836,
+    "at": 545.5,
+    "dur": 0.3,
+    "note": "gap 545.19-545.84 (650 ms)",
+    "t_paused": 547.0
+   },
+   {
+    "scene": "ch07",
+    "planned": 673.729,
+    "at": 673.567,
+    "dur": 0.6,
+    "note": "gap 673.41-673.73 (320 ms)",
+    "t_paused": 675.367
+   },
+   {
+    "scene": "ch08",
+    "planned": 776.822,
+    "at": 776.633,
+    "dur": 0.6,
+    "note": "gap 776.47-776.82 (350 ms)",
+    "t_paused": 779.033
+   },
+   {
+    "scene": "ch09",
+    "planned": 905.827,
+    "at": 905.633,
+    "dur": 0.6,
+    "note": "gap 905.47-905.82 (350 ms)",
+    "t_paused": 908.633
+   }
+  ],
+  "pause_total": 3.6,
+  "head_until": 23.633,
+  "tail_from_edit": 993.1,
+  "tail_from_paused": 996.7,
+  "middle_frames": 29192,
+  "_doc": "paused time = EDIT time + sum(dur of pauses with at <= t); a chapter card starts AT its pause; stitch.py inserts the silences into the audio, the EDIT file is not re-encoded"
+ }
+}

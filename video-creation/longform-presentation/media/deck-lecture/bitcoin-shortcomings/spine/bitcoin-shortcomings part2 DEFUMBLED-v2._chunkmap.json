@@ -1,0 +1,1234 @@
+[
+ {
+  "start": 0.299729,
+  "end": 1.3385,
+  "sil_before": [
+   0.0,
+   0.299729
+  ],
+  "sil_after": [
+   1.3385,
+   1.798979
+  ],
+  "i": 0,
+  "text": "energy consumption."
+ },
+ {
+  "start": 1.798979,
+  "end": 2.949812,
+  "sil_before": [
+   1.3385,
+   1.798979
+  ],
+  "sil_after": [
+   2.949812,
+   3.276021
+  ],
+  "i": 1,
+  "text": "the environmental argument."
+ },
+ {
+  "start": 3.276021,
+  "end": 4.921354,
+  "sil_before": [
+   2.949812,
+   3.276021
+  ],
+  "sil_after": [
+   4.921354,
+   5.31475
+  ],
+  "i": 2,
+  "text": "Let's talk about the energy debate."
+ },
+ {
+  "start": 5.31475,
+  "end": 7.498875,
+  "sil_before": [
+   4.921354,
+   5.31475
+  ],
+  "sil_after": [
+   7.498875,
+   7.834375
+  ],
+  "i": 3,
+  "text": "because it's one you'll encounter constantly."
+ },
+ {
+  "start": 7.834375,
+  "end": 12.023083,
+  "sil_before": [
+   7.498875,
+   7.834375
+  ],
+  "sil_after": [
+   12.023083,
+   12.334521
+  ],
+  "i": 4,
+  "text": "Bitcoin's proof of work mining consumes an enormous amount of electricity."
+ },
+ {
+  "start": 12.334521,
+  "end": 13.286917,
+  "sil_before": [
+   12.023083,
+   12.334521
+  ],
+  "sil_after": [
+   13.286917,
+   13.736833
+  ],
+  "i": 5,
+  "text": "Estimates vary."
+ },
+ {
+  "start": 13.736833,
+  "end": 18.268187,
+  "sil_before": [
+   13.286917,
+   13.736833
+  ],
+  "sil_after": [
+   18.268187,
+   18.568271
+  ],
+  "i": 6,
+  "text": "but the network uses roughly 150 terawatt hours of electricity per year."
+ },
+ {
+  "start": 18.568271,
+  "end": 19.848646,
+  "sil_before": [
+   18.268187,
+   18.568271
+  ],
+  "sil_after": [
+   19.848646,
+   20.435375
+  ],
+  "i": 7,
+  "text": "to put that in context."
+ },
+ {
+  "start": 20.435375,
+  "end": 24.673063,
+  "sil_before": [
+   19.848646,
+   20.435375
+  ],
+  "sil_after": [
+   24.673063,
+   25.035979
+  ],
+  "i": 8,
+  "text": "That's comparable to the annual electricity consumption of a country like Argentina."
+ },
+ {
+  "start": 25.035979,
+  "end": 26.00875,
+  "sil_before": [
+   24.673063,
+   25.035979
+  ],
+  "sil_after": [
+   26.00875,
+   26.435396
+  ],
+  "i": 9,
+  "text": "That's a real number."
+ },
+ {
+  "start": 26.435396,
+  "end": 27.216313,
+  "sil_before": [
+   26.00875,
+   26.435396
+  ],
+  "sil_after": [
+   27.216313,
+   27.866896
+  ],
+  "i": 10,
+  "text": "It's not fud."
+ },
+ {
+  "start": 27.866896,
+  "end": 28.881667,
+  "sil_before": [
+   27.216313,
+   27.866896
+  ],
+  "sil_after": [
+   28.881667,
+   29.182312
+  ],
+  "i": 11,
+  "text": "and it's by design."
+ },
+ {
+  "start": 29.182312,
+  "end": 33.035542,
+  "sil_before": [
+   28.881667,
+   29.182312
+  ],
+  "sil_after": [
+   33.035542,
+   33.590333
+  ],
+  "i": 12,
+  "text": "Proof of work requires miners to perform massive amounts of consumption."
+ },
+ {
+  "start": 33.590333,
+  "end": 35.171563,
+  "sil_before": [
+   33.035542,
+   33.590333
+  ],
+  "sil_after": [
+   35.171563,
+   35.496104
+  ],
+  "i": 13,
+  "text": "to add blocks to the chain."
+ },
+ {
+  "start": 35.496104,
+  "end": 37.302312,
+  "sil_before": [
+   35.171563,
+   35.496104
+  ],
+  "sil_after": [
+   37.302312,
+   38.027062
+  ],
+  "i": 14,
+  "text": "The energy expenditure isn't a bug."
+ },
+ {
+  "start": 38.027062,
+  "end": 39.165125,
+  "sil_before": [
+   37.302312,
+   38.027062
+  ],
+  "sil_after": [
+   39.165125,
+   39.464708
+  ],
+  "i": 15,
+  "text": "It's a security mechanism."
+ },
+ {
+  "start": 39.464708,
+  "end": 41.955667,
+  "sil_before": [
+   39.165125,
+   39.464708
+  ],
+  "sil_after": [
+   41.955667,
+   42.330646
+  ],
+  "i": 16,
+  "text": "The idea is that attacking the Bitcoin network"
+ },
+ {
+  "start": 42.330646,
+  "end": 45.889917,
+  "sil_before": [
+   41.955667,
+   42.330646
+  ],
+  "sil_after": [
+   45.889917,
+   46.410375
+  ],
+  "i": 17,
+  "text": "would require you to outspend the entire Honest Mining Network."
+ },
+ {
+  "start": 46.410375,
+  "end": 48.205687,
+  "sil_before": [
+   45.889917,
+   46.410375
+  ],
+  "sil_after": [
+   48.205687,
+   48.531729
+  ],
+  "i": 18,
+  "text": "which makes it prohibitively expensive."
+ },
+ {
+  "start": 48.531729,
+  "end": 51.650625,
+  "sil_before": [
+   48.205687,
+   48.531729
+  ],
+  "sil_after": [
+   51.650625,
+   52.033
+  ],
+  "i": 19,
+  "text": "The energy cost is what makes the network trustworthy."
+ },
+ {
+  "start": 52.033,
+  "end": 53.148396,
+  "sil_before": [
+   51.650625,
+   52.033
+  ],
+  "sil_after": [
+   53.148396,
+   53.882875
+  ],
+  "i": 20,
+  "text": "But here's the tension."
+ },
+ {
+  "start": 53.882875,
+  "end": 57.433375,
+  "sil_before": [
+   53.148396,
+   53.882875
+  ],
+  "sil_after": [
+   57.433375,
+   57.732854
+  ],
+  "i": 21,
+  "text": "and a world increasingly focused on climate and energy policy."
+ },
+ {
+  "start": 57.732854,
+  "end": 61.482792,
+  "sil_before": [
+   57.433375,
+   57.732854
+  ],
+  "sil_after": [
+   61.482792,
+   62.047021
+  ],
+  "i": 22,
+  "text": "running a network that consumes as much electricity as a small country."
+ },
+ {
+  "start": 62.047021,
+  "end": 63.989167,
+  "sil_before": [
+   61.482792,
+   62.047021
+  ],
+  "sil_after": [
+   63.989167,
+   64.324625
+  ],
+  "i": 23,
+  "text": "is a genuine political liability."
+ },
+ {
+  "start": 64.324625,
+  "end": 66.663771,
+  "sil_before": [
+   63.989167,
+   64.324625
+  ],
+  "sil_after": [
+   66.663771,
+   66.964104
+  ],
+  "i": 24,
+  "text": "It gives regulators a reason to restrict it."
+ },
+ {
+  "start": 66.964104,
+  "end": 70.012229,
+  "sil_before": [
+   66.663771,
+   66.964104
+  ],
+  "sil_after": [
+   70.012229,
+   70.337021
+  ],
+  "i": 25,
+  "text": "It gives critics a talking point that's difficult to dismiss."
+ },
+ {
+  "start": 70.337021,
+  "end": 73.059521,
+  "sil_before": [
+   70.012229,
+   70.337021
+  ],
+  "sil_after": [
+   73.059521,
+   73.36025
+  ],
+  "i": 26,
+  "text": "Bitcoin advocates make several responses to this."
+ },
+ {
+  "start": 73.36025,
+  "end": 73.810917,
+  "sil_before": [
+   73.059521,
+   73.36025
+  ],
+  "sil_after": [
+   73.810917,
+   74.095417
+  ],
+  "i": 27,
+  "text": "first."
+ },
+ {
+  "start": 74.095417,
+  "end": 76.455896,
+  "sil_before": [
+   73.810917,
+   74.095417
+  ],
+  "sil_after": [
+   76.455896,
+   76.895875
+  ],
+  "i": 28,
+  "text": "that an increase in proportion of Bitcoin mining"
+ },
+ {
+  "start": 76.895875,
+  "end": 78.766396,
+  "sil_before": [
+   76.455896,
+   76.895875
+  ],
+  "sil_after": [
+   78.766396,
+   79.066375
+  ],
+  "i": 29,
+  "text": "uses renewable energy sources."
+ },
+ {
+  "start": 79.066375,
+  "end": 82.841125,
+  "sil_before": [
+   78.766396,
+   79.066375
+  ],
+  "sil_after": [
+   82.841125,
+   83.175104
+  ],
+  "i": 30,
+  "text": "particularly hydroelectric power in regions where it's cheap and abundant."
+ },
+ {
+  "start": 83.175104,
+  "end": 83.635625,
+  "sil_before": [
+   82.841125,
+   83.175104
+  ],
+  "sil_after": [
+   83.635625,
+   84.276313
+  ],
+  "i": 31,
+  "text": "Second."
+ },
+ {
+  "start": 84.276313,
+  "end": 86.950854,
+  "sil_before": [
+   83.635625,
+   84.276313
+  ],
+  "sil_after": [
+   86.950854,
+   87.629208
+  ],
+  "i": 32,
+  "text": "that Bitcoin mining often uses stranded energy."
+ },
+ {
+  "start": 87.629208,
+  "end": 90.076542,
+  "sil_before": [
+   86.950854,
+   87.629208
+  ],
+  "sil_after": [
+   90.076542,
+   90.465833
+  ],
+  "i": 33,
+  "text": "power that would be otherwise wasted."
+ },
+ {
+  "start": 90.465833,
+  "end": 92.611771,
+  "sil_before": [
+   90.076542,
+   90.465833
+  ],
+  "sil_after": [
+   92.611771,
+   92.912042
+  ],
+  "i": 34,
+  "text": "because it can't be transported to where it's needed."
+ },
+ {
+  "start": 92.912042,
+  "end": 93.246375,
+  "sil_before": [
+   92.611771,
+   92.912042
+  ],
+  "sil_after": [
+   93.246375,
+   93.742854
+  ],
+  "i": 35,
+  "text": "third."
+ },
+ {
+  "start": 93.742854,
+  "end": 97.015458,
+  "sil_before": [
+   93.246375,
+   93.742854
+  ],
+  "sil_after": [
+   97.015458,
+   97.496292
+  ],
+  "i": 36,
+  "text": "that gold mining also consumes enormous amounts of energy."
+ },
+ {
+  "start": 97.496292,
+  "end": 100.498375,
+  "sil_before": [
+   97.015458,
+   97.496292
+  ],
+  "sil_after": [
+   100.498375,
+   101.252313
+  ],
+  "i": 37,
+  "text": "and nobody questions goals of legitimacy on that basis."
+ },
+ {
+  "start": 101.252313,
+  "end": 104.125833,
+  "sil_before": [
+   100.498375,
+   101.252313
+  ],
+  "sil_after": [
+   104.125833,
+   104.786604
+  ],
+  "i": 38,
+  "text": "I think the honest answer is that all of these points have merit."
+ },
+ {
+  "start": 104.786604,
+  "end": 106.886792,
+  "sil_before": [
+   104.125833,
+   104.786604
+  ],
+  "sil_after": [
+   106.886792,
+   107.230396
+  ],
+  "i": 39,
+  "text": "and none of them fully resolves the criticism."
+ },
+ {
+  "start": 107.230396,
+  "end": 110.309438,
+  "sil_before": [
+   106.886792,
+   107.230396
+  ],
+  "sil_after": [
+   110.309438,
+   110.660104
+  ],
+  "i": 40,
+  "text": "This is a genuine trade-off and you should be comfortable with saying so."
+ },
+ {
+  "start": 110.660104,
+  "end": 112.899208,
+  "sil_before": [
+   110.309438,
+   110.660104
+  ],
+  "sil_after": [
+   112.899208,
+   113.237292
+  ],
+  "i": 41,
+  "text": "user experience and self-custody."
+ },
+ {
+  "start": 113.237292,
+  "end": 114.66275,
+  "sil_before": [
+   112.899208,
+   113.237292
+  ],
+  "sil_after": [
+   114.66275,
+   115.008604
+  ],
+  "i": 42,
+  "text": "responsibility problem."
+ },
+ {
+  "start": 115.008604,
+  "end": 119.346458,
+  "sil_before": [
+   114.66275,
+   115.008604
+  ],
+  "sil_after": [
+   119.346458,
+   119.672083
+  ],
+  "i": 43,
+  "text": "One of Bitcoin's most powerful features is also one of its biggest barriers to adoption."
+ },
+ {
+  "start": 119.672083,
+  "end": 121.545208,
+  "sil_before": [
+   119.346458,
+   119.672083
+  ],
+  "sil_after": [
+   121.545208,
+   122.143375
+  ],
+  "i": 44,
+  "text": "when you hold Bitcoin in self-custody."
+ },
+ {
+  "start": 122.143375,
+  "end": 123.351542,
+  "sil_before": [
+   121.545208,
+   122.143375
+  ],
+  "sil_after": [
+   123.351542,
+   123.821458
+  ],
+  "i": 45,
+  "text": "you're truly in control."
+ },
+ {
+  "start": 123.821458,
+  "end": 124.429292,
+  "sil_before": [
+   123.351542,
+   123.821458
+  ],
+  "sil_after": [
+   124.429292,
+   124.902583
+  ],
+  "i": 46,
+  "text": "No bang."
+ },
+ {
+  "start": 124.902583,
+  "end": 125.768563,
+  "sil_before": [
+   124.429292,
+   124.902583
+  ],
+  "sil_after": [
+   125.768563,
+   126.069458
+  ],
+  "i": 47,
+  "text": "no institution."
+ },
+ {
+  "start": 126.069458,
+  "end": 127.24025,
+  "sil_before": [
+   125.768563,
+   126.069458
+  ],
+  "sil_after": [
+   127.24025,
+   127.591396
+  ],
+  "i": 48,
+  "text": "No government can touch it."
+ },
+ {
+  "start": 127.591396,
+  "end": 128.562167,
+  "sil_before": [
+   127.24025,
+   127.591396
+  ],
+  "sil_after": [
+   128.562167,
+   128.919604
+  ],
+  "i": 49,
+  "text": "That's the promise."
+ },
+ {
+  "start": 128.919604,
+  "end": 131.793146,
+  "sil_before": [
+   128.562167,
+   128.919604
+  ],
+  "sil_after": [
+   131.793146,
+   132.092562
+  ],
+  "i": 50,
+  "text": "But with that control comes full responsibility."
+ },
+ {
+  "start": 132.092562,
+  "end": 136.125333,
+  "sil_before": [
+   131.793146,
+   132.092562
+  ],
+  "sil_after": [
+   136.125333,
+   136.584042
+  ],
+  "i": 51,
+  "text": "and the user experience around that responsibility is, to put it plainly."
+ },
+ {
+  "start": 136.584042,
+  "end": 138.164708,
+  "sil_before": [
+   136.125333,
+   136.584042
+  ],
+  "sil_after": [
+   138.164708,
+   138.46475
+  ],
+  "i": 52,
+  "text": "not ready for the average person."
+ },
+ {
+  "start": 138.46475,
+  "end": 141.355333,
+  "sil_before": [
+   138.164708,
+   138.46475
+  ],
+  "sil_after": [
+   141.355333,
+   141.703646
+  ],
+  "i": 53,
+  "text": "Let me walk you through what self-custody actually involves."
+ },
+ {
+  "start": 141.703646,
+  "end": 145.168354,
+  "sil_before": [
+   141.355333,
+   141.703646
+  ],
+  "sil_after": [
+   145.168354,
+   145.703688
+  ],
+  "i": 54,
+  "text": "when you set up a hardware wallet or non-custodial software wallet."
+ },
+ {
+  "start": 145.703688,
+  "end": 146.985687,
+  "sil_before": [
+   145.168354,
+   145.703688
+  ],
+  "sil_after": [
+   146.985687,
+   147.328062
+  ],
+  "i": 55,
+  "text": "You're given a seed phrase."
+ },
+ {
+  "start": 147.328062,
+  "end": 151.377125,
+  "sil_before": [
+   146.985687,
+   147.328062
+  ],
+  "sil_after": [
+   151.377125,
+   151.676625
+  ],
+  "i": 56,
+  "text": "This is a sequence of 12 or 24 random words generated by your wallet."
+ },
+ {
+  "start": 151.676625,
+  "end": 154.666354,
+  "sil_before": [
+   151.377125,
+   151.676625
+  ],
+  "sil_after": [
+   154.666354,
+   155.032292
+  ],
+  "i": 57,
+  "text": "This seed phrase is a master key to everything in that wallet."
+ },
+ {
+  "start": 155.032292,
+  "end": 158.100042,
+  "sil_before": [
+   154.666354,
+   155.032292
+  ],
+  "sil_after": [
+   158.100042,
+   158.360938
+  ],
+  "i": 58,
+  "text": "You must write it down. Store it somewhere physically secure."
+ },
+ {
+  "start": 158.360938,
+  "end": 159.392396,
+  "sil_before": [
+   158.100042,
+   158.360938
+  ],
+  "sil_after": [
+   159.392396,
+   159.724271
+  ],
+  "i": 59,
+  "text": "and never lose it."
+ },
+ {
+  "start": 159.724271,
+  "end": 165.082875,
+  "sil_before": [
+   159.392396,
+   159.724271
+  ],
+  "sil_after": [
+   165.082875,
+   165.383229
+  ],
+  "i": 60,
+  "text": "If you lose your seed phrase and your device breaks or is lost, your Bitcoin is lost forever."
+ },
+ {
+  "start": 165.383229,
+  "end": 166.862229,
+  "sil_before": [
+   165.082875,
+   165.383229
+  ],
+  "sil_after": [
+   166.862229,
+   167.120021
+  ],
+  "i": 61,
+  "text": "there's no recovery process."
+ },
+ {
+  "start": 167.120021,
+  "end": 168.515979,
+  "sil_before": [
+   166.862229,
+   167.120021
+  ],
+  "sil_after": [
+   168.515979,
+   168.938104
+  ],
+  "i": 62,
+  "text": "There's no customer support line."
+ },
+ {
+  "start": 168.938104,
+  "end": 170.214521,
+  "sil_before": [
+   168.515979,
+   168.938104
+  ],
+  "sil_after": [
+   170.214521,
+   170.797583
+  ],
+  "i": 63,
+  "text": "There's no company you can call."
+ },
+ {
+  "start": 170.797583,
+  "end": 173.381396,
+  "sil_before": [
+   170.214521,
+   170.797583
+  ],
+  "sil_after": [
+   173.381396,
+   173.726937
+  ],
+  "i": 64,
+  "text": "The network doesn't know who you are, and it doesn't care."
+ },
+ {
+  "start": 173.726937,
+  "end": 175.286854,
+  "sil_before": [
+   173.381396,
+   173.726937
+  ],
+  "sil_after": [
+   175.286854,
+   175.58725
+  ],
+  "i": 65,
+  "text": "Then there are wallet addresses."
+ },
+ {
+  "start": 175.58725,
+  "end": 178.296396,
+  "sil_before": [
+   175.286854,
+   175.58725
+  ],
+  "sil_after": [
+   178.296396,
+   178.824167
+  ],
+  "i": 66,
+  "text": "a bitcoin address is a long alphanumeric string."
+ },
+ {
+  "start": 178.824167,
+  "end": 181.354812,
+  "sil_before": [
+   178.296396,
+   178.824167
+  ],
+  "sil_after": [
+   181.354812,
+   181.655479
+  ],
+  "i": 67,
+  "text": "anywhere from 26 to 62 characters."
+ },
+ {
+  "start": 181.655479,
+  "end": 182.724729,
+  "sil_before": [
+   181.354812,
+   181.655479
+  ],
+  "sil_after": [
+   182.724729,
+   183.07
+  ],
+  "i": 68,
+  "text": "when you send Bitcoin."
+ },
+ {
+  "start": 183.07,
+  "end": 184.872792,
+  "sil_before": [
+   182.724729,
+   183.07
+  ],
+  "sil_after": [
+   184.872792,
+   185.432542
+  ],
+  "i": 69,
+  "text": "you must enter that address exactly."
+ },
+ {
+  "start": 185.432542,
+  "end": 186.011667,
+  "sil_before": [
+   184.872792,
+   185.432542
+  ],
+  "sil_after": [
+   186.011667,
+   186.337917
+  ],
+  "i": 70,
+  "text": "correctly."
+ },
+ {
+  "start": 186.337917,
+  "end": 187.338271,
+  "sil_before": [
+   186.011667,
+   186.337917
+  ],
+  "sil_after": [
+   187.338271,
+   187.726917
+  ],
+  "i": 71,
+  "text": "There's no autocomplete."
+ },
+ {
+  "start": 187.726917,
+  "end": 188.887271,
+  "sil_before": [
+   187.338271,
+   187.726917
+  ],
+  "sil_after": [
+   188.887271,
+   189.216375
+  ],
+  "i": 72,
+  "text": "no name attached to it."
+ },
+ {
+  "start": 189.216375,
+  "end": 192.385854,
+  "sil_before": [
+   188.887271,
+   189.216375
+  ],
+  "sil_after": [
+   192.385854,
+   192.729042
+  ],
+  "i": 73,
+  "text": "no confirmation that the address belongs to who you think it does."
+ },
+ {
+  "start": 192.729042,
+  "end": 195.27525,
+  "sil_before": [
+   192.385854,
+   192.729042
+  ],
+  "sil_after": [
+   195.27525,
+   195.575896
+  ],
+  "i": 74,
+  "text": "Your Rollet will usually catch a simple typo."
+ },
+ {
+  "start": 195.575896,
+  "end": 197.778104,
+  "sil_before": [
+   195.27525,
+   195.575896
+  ],
+  "sil_after": [
+   197.778104,
+   198.078146
+  ],
+  "i": 75,
+  "text": "because addresses carry a built-in check stuff."
+ },
+ {
+  "start": 198.078146,
+  "end": 200.882729,
+  "sil_before": [
+   197.778104,
+   198.078146
+  ],
+  "sil_after": [
+   200.882729,
+   201.549813
+  ],
+  "i": 76,
+  "text": "What it can catch is a wrong address that's still valid."
+ },
+ {
+  "start": 201.549813,
+  "end": 202.729958,
+  "sil_before": [
+   200.882729,
+   201.549813
+  ],
+  "sil_after": [
+   202.729958,
+   203.248146
+  ],
+  "i": 77,
+  "text": "You pasted the wrong one."
+ },
+ {
+  "start": 203.248146,
+  "end": 205.387479,
+  "sil_before": [
+   202.729958,
+   203.248146
+  ],
+  "sil_after": [
+   205.387479,
+   205.686562
+  ],
+  "i": 78,
+  "text": "malware swaps the address you copied."
+ },
+ {
+  "start": 205.686562,
+  "end": 208.483417,
+  "sil_before": [
+   205.387479,
+   205.686562
+  ],
+  "sil_after": [
+   208.483417,
+   208.783021
+  ],
+  "i": 79,
+  "text": "or scammer plants a lookalike address in your history."
+ },
+ {
+  "start": 208.783021,
+  "end": 210.661,
+  "sil_before": [
+   208.483417,
+   208.783021
+  ],
+  "sil_after": [
+   210.661,
+   210.961333
+  ],
+  "i": 80,
+  "text": "Send to it and those friends are gone."
+ },
+ {
+  "start": 210.961333,
+  "end": 212.972104,
+  "sil_before": [
+   210.661,
+   210.961333
+  ],
+  "sil_after": [
+   212.972104,
+   213.514458
+  ],
+  "i": 81,
+  "text": "Compare that to sending money with a bank app."
+ },
+ {
+  "start": 213.514458,
+  "end": 216.478958,
+  "sil_before": [
+   212.972104,
+   213.514458
+  ],
+  "sil_after": [
+   216.478958,
+   216.883229
+  ],
+  "i": 82,
+  "text": "When you type a name, it autocompletes from your contacts."
+ },
+ {
+  "start": 216.883229,
+  "end": 217.965208,
+  "sil_before": [
+   216.478958,
+   216.883229
+  ],
+  "sil_after": [
+   217.965208,
+   218.330687
+  ],
+  "i": 83,
+  "text": "If something goes wrong."
+ },
+ {
+  "start": 218.330687,
+  "end": 222.665229,
+  "sil_before": [
+   217.965208,
+   218.330687
+  ],
+  "sil_after": [
+   222.665229,
+   223.034083
+  ],
+  "i": 84,
+  "text": "you call the bank. The experience is designed around the assumption that people make mistakes."
+ },
+ {
+  "start": 223.034083,
+  "end": 223.801979,
+  "sil_before": [
+   222.665229,
+   223.034083
+  ],
+  "sil_after": [
+   223.801979,
+   224.101896
+  ],
+  "i": 85,
+  "text": "Who coin is it?"
+ },
+ {
+  "start": 224.101896,
+  "end": 227.856875,
+  "sil_before": [
+   223.801979,
+   224.101896
+  ],
+  "sil_after": [
+   227.856875,
+   228.442521
+  ],
+  "i": 86,
+  "text": "and until the user experience around soft custody is dramatically simplified."
+ },
+ {
+  "start": 228.442521,
+  "end": 231.434625,
+  "sil_before": [
+   227.856875,
+   228.442521
+  ],
+  "sil_after": [
+   231.434625,
+   231.757
+  ],
+  "i": 87,
+  "text": "This will remain one of the most significant barriers to mass adoption."
+ }
+]

@@ -1,0 +1,3278 @@
+[
+ {
+  "start": 0.329229,
+  "end": 1.166667,
+  "sil_before": [
+   0.0,
+   0.329229
+  ],
+  "sil_after": [
+   1.166667,
+   1.680729
+  ],
+  "i": 0,
+  "text": "volatility."
+ },
+ {
+  "start": 1.680729,
+  "end": 2.548729,
+  "sil_before": [
+   1.166667,
+   1.680729
+  ],
+  "sil_after": [
+   2.548729,
+   3.353292
+  ],
+  "i": 1,
+  "text": "and fungibility."
+ },
+ {
+  "start": 3.353292,
+  "end": 4.91225,
+  "sil_before": [
+   2.548729,
+   3.353292
+  ],
+  "sil_after": [
+   4.91225,
+   5.62825
+  ],
+  "i": 2,
+  "text": "Two problems with Bitcoin as money."
+ },
+ {
+  "start": 5.62825,
+  "end": 6.926833,
+  "sil_before": [
+   4.91225,
+   5.62825
+  ],
+  "sil_after": [
+   6.926833,
+   7.269479
+  ],
+  "i": 3,
+  "text": "if the original version..."
+ },
+ {
+  "start": 7.269479,
+  "end": 10.692125,
+  "sil_before": [
+   6.926833,
+   7.269479
+  ],
+  "sil_after": [
+   10.692125,
+   11.0595
+  ],
+  "i": 4,
+  "text": "If the original vision of Bitcoin was Peter Piere electronic cash,"
+ },
+ {
+  "start": 11.0595,
+  "end": 13.32575,
+  "sil_before": [
+   10.692125,
+   11.0595
+  ],
+  "sil_after": [
+   13.32575,
+   13.774437
+  ],
+  "i": 5,
+  "text": "there are two properties that money needs to have."
+ },
+ {
+  "start": 13.774437,
+  "end": 15.273,
+  "sil_before": [
+   13.32575,
+   13.774437
+  ],
+  "sil_after": [
+   15.273,
+   15.596646
+  ],
+  "i": 6,
+  "text": "that Bitcoin currently struggles with."
+ },
+ {
+  "start": 15.596646,
+  "end": 16.789896,
+  "sil_before": [
+   15.273,
+   15.596646
+  ],
+  "sil_after": [
+   16.789896,
+   17.129229
+  ],
+  "i": 7,
+  "text": "stability and fungibility."
+ },
+ {
+  "start": 17.129229,
+  "end": 18.464896,
+  "sil_before": [
+   16.789896,
+   17.129229
+  ],
+  "sil_after": [
+   18.464896,
+   18.813792
+  ],
+  "i": 8,
+  "text": "Let's start with the volatility."
+ },
+ {
+  "start": 18.813792,
+  "end": 20.795979,
+  "sil_before": [
+   18.464896,
+   18.813792
+  ],
+  "sil_after": [
+   20.795979,
+   21.336021
+  ],
+  "i": 9,
+  "text": "Bitcoin to work as everyday money."
+ },
+ {
+  "start": 21.336021,
+  "end": 24.107583,
+  "sil_before": [
+   20.795979,
+   21.336021
+  ],
+  "sil_after": [
+   24.107583,
+   24.421083
+  ],
+  "i": 10,
+  "text": "person receiving it needs to know what it will be worth."
+ },
+ {
+  "start": 24.421083,
+  "end": 27.139187,
+  "sil_before": [
+   24.107583,
+   24.421083
+  ],
+  "sil_after": [
+   27.139187,
+   27.470083
+  ],
+  "i": 11,
+  "text": "The person receiving it needs to know what it will be worth tomorrow."
+ },
+ {
+  "start": 27.470083,
+  "end": 30.030938,
+  "sil_before": [
+   27.139187,
+   27.470083
+  ],
+  "sil_after": [
+   30.030938,
+   30.631125
+  ],
+  "i": 12,
+  "text": "The merchant who accepts Bitcoin for a $100 product."
+ },
+ {
+  "start": 30.631125,
+  "end": 32.509604,
+  "sil_before": [
+   30.030938,
+   30.631125
+  ],
+  "sil_after": [
+   32.509604,
+   33.197688
+  ],
+  "i": 13,
+  "text": "needs to know that big clones still be worth."
+ },
+ {
+  "start": 33.197688,
+  "end": 34.9185,
+  "sil_before": [
+   32.509604,
+   33.197688
+  ],
+  "sil_after": [
+   34.9185,
+   35.211729
+  ],
+  "i": 14,
+  "text": "approximately $100 tomorrow."
+ },
+ {
+  "start": 35.211729,
+  "end": 36.604854,
+  "sil_before": [
+   34.9185,
+   35.211729
+  ],
+  "sil_after": [
+   36.604854,
+   36.977979
+  ],
+  "i": 15,
+  "text": "not $70 or."
+ },
+ {
+  "start": 36.977979,
+  "end": 37.683042,
+  "sil_before": [
+   36.604854,
+   36.977979
+  ],
+  "sil_after": [
+   37.683042,
+   38.013375
+  ],
+  "i": 16,
+  "text": "130."
+ },
+ {
+  "start": 38.013375,
+  "end": 41.580646,
+  "sil_before": [
+   37.683042,
+   38.013375
+  ],
+  "sil_after": [
+   41.580646,
+   41.917354
+  ],
+  "i": 17,
+  "text": "Right now, Bitcoin's price can swing 20 to 30% in a week."
+ },
+ {
+  "start": 41.917354,
+  "end": 46.482104,
+  "sil_before": [
+   41.580646,
+   41.917354
+  ],
+  "sil_after": [
+   46.482104,
+   46.826833
+  ],
+  "i": 18,
+  "text": "That makes it completely impractical as a medium of exchange for everyday transactions."
+ },
+ {
+  "start": 46.826833,
+  "end": 48.05825,
+  "sil_before": [
+   46.482104,
+   46.826833
+  ],
+  "sil_after": [
+   48.05825,
+   48.395479
+  ],
+  "i": 19,
+  "text": "This is one reason why."
+ },
+ {
+  "start": 48.395479,
+  "end": 49.700667,
+  "sil_before": [
+   48.05825,
+   48.395479
+  ],
+  "sil_after": [
+   49.700667,
+   50.023521
+  ],
+  "i": 20,
+  "text": "This is one reason why."
+ },
+ {
+  "start": 50.023521,
+  "end": 52.595292,
+  "sil_before": [
+   49.700667,
+   50.023521
+  ],
+  "sil_after": [
+   52.595292,
+   52.925125
+  ],
+  "i": 21,
+  "text": "This is one reason why El Salvador's experiment"
+ },
+ {
+  "start": 52.925125,
+  "end": 63.440146,
+  "sil_before": [
+   52.595292,
+   52.925125
+  ],
+  "sil_after": [
+   63.440146,
+   63.784271
+  ],
+  "i": 22,
+  "text": "This is one reason why El Salvador's experiment with Bitcoin as legal tender was complicated in practice. Most businesses and individuals preferred to settle in dollars when Bitcoin was an option."
+ },
+ {
+  "start": 63.784271,
+  "end": 65.096729,
+  "sil_before": [
+   63.440146,
+   63.784271
+  ],
+  "sil_after": [
+   65.096729,
+   65.657542
+  ],
+  "i": 23,
+  "text": "and in 2025."
+ },
+ {
+  "start": 65.657542,
+  "end": 68.480688,
+  "sil_before": [
+   65.096729,
+   65.657542
+  ],
+  "sil_after": [
+   68.480688,
+   68.806292
+  ],
+  "i": 24,
+  "text": "as part of a 1.4 billion IMF loan."
+ },
+ {
+  "start": 68.806292,
+  "end": 70.784312,
+  "sil_before": [
+   68.480688,
+   68.806292
+  ],
+  "sil_after": [
+   70.784312,
+   71.111521
+  ],
+  "i": 25,
+  "text": "else Averthoaf scaled back the law."
+ },
+ {
+  "start": 71.111521,
+  "end": 72.847562,
+  "sil_before": [
+   70.784312,
+   71.111521
+  ],
+  "sil_after": [
+   72.847562,
+   73.533229
+  ],
+  "i": 26,
+  "text": "else I would have scaled the law back."
+ },
+ {
+  "start": 73.533229,
+  "end": 75.883042,
+  "sil_before": [
+   72.847562,
+   73.533229
+  ],
+  "sil_after": [
+   75.883042,
+   77.442083
+  ],
+  "i": 27,
+  "text": "Businesses no longer have to accept Bitcoin."
+ },
+ {
+  "start": 77.442083,
+  "end": 81.658042,
+  "sil_before": [
+   75.883042,
+   77.442083
+  ],
+  "sil_after": [
+   81.658042,
+   82.026146
+  ],
+  "i": 28,
+  "text": "The standard Bitcoin advocate response to that is it's a temporary phase."
+ },
+ {
+  "start": 82.026146,
+  "end": 87.191146,
+  "sil_before": [
+   81.658042,
+   82.026146
+  ],
+  "sil_after": [
+   87.191146,
+   87.531354
+  ],
+  "i": 29,
+  "text": "As Bitcoin's market cap grows and liquidity deepens, volatility will naturally decrease."
+ },
+ {
+  "start": 87.531354,
+  "end": 88.351021,
+  "sil_before": [
+   87.191146,
+   87.531354
+  ],
+  "sil_after": [
+   88.351021,
+   88.718896
+  ],
+  "i": 30,
+  "text": "That may be true."
+ },
+ {
+  "start": 88.718896,
+  "end": 90.426104,
+  "sil_before": [
+   88.351021,
+   88.718896
+  ],
+  "sil_after": [
+   90.426104,
+   90.750896
+  ],
+  "i": 31,
+  "text": "That may be true over long."
+ },
+ {
+  "start": 90.750896,
+  "end": 93.242729,
+  "sil_before": [
+   90.426104,
+   90.750896
+  ],
+  "sil_after": [
+   93.242729,
+   93.779208
+  ],
+  "i": 32,
+  "text": "That may be true over a long enough timeframe."
+ },
+ {
+  "start": 93.779208,
+  "end": 94.750687,
+  "sil_before": [
+   93.242729,
+   93.779208
+  ],
+  "sil_after": [
+   94.750687,
+   95.086042
+  ],
+  "i": 33,
+  "text": "but we're not there yet."
+ },
+ {
+  "start": 95.086042,
+  "end": 96.720667,
+  "sil_before": [
+   94.750687,
+   95.086042
+  ],
+  "sil_after": [
+   96.720667,
+   97.060375
+  ],
+  "i": 34,
+  "text": "The second issue is fungibility."
+ },
+ {
+  "start": 97.060375,
+  "end": 98.793792,
+  "sil_before": [
+   96.720667,
+   97.060375
+  ],
+  "sil_after": [
+   98.793792,
+   99.131125
+  ],
+  "i": 35,
+  "text": "in a truly fungible currency."
+ },
+ {
+  "start": 99.131125,
+  "end": 101.202958,
+  "sil_before": [
+   98.793792,
+   99.131125
+  ],
+  "sil_after": [
+   101.202958,
+   101.536854
+  ],
+  "i": 36,
+  "text": "Every unit is identical and interchangeable."
+ },
+ {
+  "start": 101.536854,
+  "end": 102.773104,
+  "sil_before": [
+   101.202958,
+   101.536854
+  ],
+  "sil_after": [
+   102.773104,
+   103.208896
+  ],
+  "i": 37,
+  "text": "A dollar is a dollar."
+ },
+ {
+  "start": 103.208896,
+  "end": 105.985583,
+  "sil_before": [
+   102.773104,
+   103.208896
+  ],
+  "sil_after": [
+   105.985583,
+   106.783917
+  ],
+  "i": 38,
+  "text": "It doesn't matter which dollar you have or where it came from."
+ },
+ {
+  "start": 106.783917,
+  "end": 108.01875,
+  "sil_before": [
+   105.985583,
+   106.783917
+  ],
+  "sil_after": [
+   108.01875,
+   108.572021
+  ],
+  "i": 39,
+  "text": "Bitcoin doesn't truly work."
+ },
+ {
+  "start": 109.562708,
+  "end": 110.246167,
+  "sil_before": [
+   108.783042,
+   109.562708
+  ],
+  "sil_after": [
+   110.246167,
+   110.580833
+  ],
+  "i": 40,
+  "text": "Bitcoin doesn't."
+ },
+ {
+  "start": 110.580833,
+  "end": 112.141021,
+  "sil_before": [
+   110.246167,
+   110.580833
+  ],
+  "sil_after": [
+   112.141021,
+   112.487292
+  ],
+  "i": 41,
+  "text": "Bitcoin doesn't fully work this way."
+ },
+ {
+  "start": 112.487292,
+  "end": 115.310063,
+  "sil_before": [
+   112.141021,
+   112.487292
+  ],
+  "sil_after": [
+   115.310063,
+   115.794562
+  ],
+  "i": 42,
+  "text": "because the entire transaction history of every Bitcoin..."
+ },
+ {
+  "start": 115.794562,
+  "end": 118.169979,
+  "sil_before": [
+   115.310063,
+   115.794562
+  ],
+  "sil_after": [
+   118.169979,
+   118.993521
+  ],
+  "i": 43,
+  "text": "is permanently recorded in the public blockchain."
+ },
+ {
+  "start": 118.993521,
+  "end": 120.931646,
+  "sil_before": [
+   118.169979,
+   118.993521
+  ],
+  "sil_after": [
+   120.931646,
+   121.283729
+  ],
+  "i": 44,
+  "text": "points can be traced back to their origins."
+ },
+ {
+  "start": 121.283729,
+  "end": 125.461104,
+  "sil_before": [
+   120.931646,
+   121.283729
+  ],
+  "sil_after": [
+   125.461104,
+   125.823583
+  ],
+  "i": 45,
+  "text": "Exchanges and analytics firms have built tools that flag bitcoin wallets."
+ },
+ {
+  "start": 125.823583,
+  "end": 127.460687,
+  "sil_before": [
+   125.461104,
+   125.823583
+  ],
+  "sil_after": [
+   127.460687,
+   128.765
+  ],
+  "i": 46,
+  "text": "associated with illicit activity."
+ },
+ {
+  "start": 128.765,
+  "end": 131.462437,
+  "sil_before": [
+   127.460687,
+   128.765
+  ],
+  "sil_after": [
+   131.462437,
+   132.084688
+  ],
+  "i": 47,
+  "text": "If you receive bitcoin to pass through a known hacker..."
+ },
+ {
+  "start": 132.084688,
+  "end": 133.314312,
+  "sil_before": [
+   131.462437,
+   132.084688
+  ],
+  "sil_after": [
+   133.314312,
+   133.576979
+  ],
+  "i": 48,
+  "text": "or sanctions violate"
+ },
+ {
+  "start": 133.576979,
+  "end": 136.196937,
+  "sil_before": [
+   133.314312,
+   133.576979
+  ],
+  "sil_after": [
+   136.196937,
+   136.550729
+  ],
+  "i": 49,
+  "text": "If you receive bitcoin to pass through a known hacker"
+ },
+ {
+  "start": 136.550729,
+  "end": 137.687583,
+  "sil_before": [
+   136.196937,
+   136.550729
+  ],
+  "sil_after": [
+   137.687583,
+   138.057729
+  ],
+  "i": 50,
+  "text": "If you would like to receive A quick school visit"
+ },
+ {
+  "start": 138.057729,
+  "end": 139.712521,
+  "sil_before": [
+   137.687583,
+   138.057729
+  ],
+  "sil_after": [
+   139.712521,
+   140.320917
+  ],
+  "i": 51,
+  "text": "or sanctions violators' wallet."
+ },
+ {
+  "start": 140.320917,
+  "end": 142.695917,
+  "sil_before": [
+   139.712521,
+   140.320917
+  ],
+  "sil_after": [
+   142.695917,
+   143.273042
+  ],
+  "i": 52,
+  "text": "that Bitcoin may be refused by an exchange."
+ },
+ {
+  "start": 143.273042,
+  "end": 144.682583,
+  "sil_before": [
+   142.695917,
+   143.273042
+  ],
+  "sil_after": [
+   144.682583,
+   145.263396
+  ],
+  "i": 53,
+  "text": "or flagged by regulators."
+ },
+ {
+  "start": 145.263396,
+  "end": 147.580708,
+  "sil_before": [
+   144.682583,
+   145.263396
+  ],
+  "sil_after": [
+   147.580708,
+   147.910188
+  ],
+  "i": 54,
+  "text": "even though you had nothing to do with the original transaction."
+ },
+ {
+  "start": 147.910188,
+  "end": 149.956146,
+  "sil_before": [
+   147.580708,
+   147.910188
+  ],
+  "sil_after": [
+   149.956146,
+   150.745688
+  ],
+  "i": 55,
+  "text": "This is a subtle but real limitation."
+ },
+ {
+  "start": 150.745688,
+  "end": 153.645667,
+  "sil_before": [
+   149.956146,
+   150.745688
+  ],
+  "sil_after": [
+   153.645667,
+   154.199687
+  ],
+  "i": 56,
+  "text": "It means that not all bitcoin is treated equally in practice."
+ },
+ {
+  "start": 154.199687,
+  "end": 156.687854,
+  "sil_before": [
+   153.645667,
+   154.199687
+  ],
+  "sil_after": [
+   156.687854,
+   157.010458
+  ],
+  "i": 57,
+  "text": "which undermines the fundamental properties of sound money."
+ },
+ {
+  "start": 157.010458,
+  "end": 158.250167,
+  "sil_before": [
+   156.687854,
+   157.010458
+  ],
+  "sil_after": [
+   158.250167,
+   158.582229
+  ],
+  "i": 58,
+  "text": "What bitcoin left out?"
+ },
+ {
+  "start": 158.582229,
+  "end": 160.0475,
+  "sil_before": [
+   158.250167,
+   158.582229
+  ],
+  "sil_after": [
+   160.0475,
+   160.366917
+  ],
+  "i": 59,
+  "text": "Rayquans are liberate simplicity."
+ },
+ {
+  "start": 160.366917,
+  "end": 163.388667,
+  "sil_before": [
+   160.0475,
+   160.366917
+  ],
+  "sil_after": [
+   163.388667,
+   163.755188
+  ],
+  "i": 60,
+  "text": "Here's something worth understanding about how Bitcoin was designed."
+ },
+ {
+  "start": 163.755188,
+  "end": 165.665292,
+  "sil_before": [
+   163.388667,
+   163.755188
+  ],
+  "sil_after": [
+   165.665292,
+   166.081583
+  ],
+  "i": 61,
+  "text": "its limitations aren't all oversight."
+ },
+ {
+  "start": 166.081583,
+  "end": 167.427167,
+  "sil_before": [
+   165.665292,
+   166.081583
+  ],
+  "sil_after": [
+   167.427167,
+   167.761729
+  ],
+  "i": 62,
+  "text": "most of them are intentional."
+ },
+ {
+  "start": 167.761729,
+  "end": 170.279583,
+  "sil_before": [
+   167.427167,
+   167.761729
+  ],
+  "sil_after": [
+   170.279583,
+   170.6205
+  ],
+  "i": 63,
+  "text": "Bitcoin doesn't support general purpose smart contracts."
+ },
+ {
+  "start": 170.6205,
+  "end": 172.425979,
+  "sil_before": [
+   170.279583,
+   170.6205
+  ],
+  "sil_after": [
+   172.425979,
+   172.748188
+  ],
+  "i": 64,
+  "text": "It doesn't have a programmable script and-"
+ },
+ {
+  "start": 172.748188,
+  "end": 176.365917,
+  "sil_before": [
+   172.425979,
+   172.748188
+  ],
+  "sil_after": [
+   176.365917,
+   176.751833
+  ],
+  "i": 65,
+  "text": "It doesn't have a programmable strict... It doesn't have a programmable strict..."
+ },
+ {
+  "start": 176.751833,
+  "end": 177.177354,
+  "sil_before": [
+   176.365917,
+   176.751833
+  ],
+  "sil_after": [
+   177.177354,
+   177.88775
+  ],
+  "i": 66,
+  "text": "scripting."
+ },
+ {
+  "start": 178.884292,
+  "end": 179.2085,
+  "sil_before": [
+   178.534021,
+   178.884292
+  ],
+  "sil_after": [
+   179.2085,
+   179.544417
+  ],
+  "i": 67,
+  "text": "scripting."
+ },
+ {
+  "start": 179.544417,
+  "end": 184.080833,
+  "sil_before": [
+   179.2085,
+   179.544417
+  ],
+  "sil_after": [
+   184.080833,
+   184.412208
+  ],
+  "i": 68,
+  "text": "It doesn't have a programmable scripting language capable of running complex logic on chain."
+ },
+ {
+  "start": 184.412208,
+  "end": 185.843979,
+  "sil_before": [
+   184.080833,
+   184.412208
+  ],
+  "sil_after": [
+   185.843979,
+   186.283396
+  ],
+  "i": 69,
+  "text": "This was a deliberate choice."
+ },
+ {
+  "start": 186.283396,
+  "end": 187.691229,
+  "sil_before": [
+   185.843979,
+   186.283396
+  ],
+  "sil_after": [
+   187.691229,
+   188.053458
+  ],
+  "i": 70,
+  "text": "the Bitcoin philosophy."
+ },
+ {
+  "start": 188.053458,
+  "end": 191.883542,
+  "sil_before": [
+   187.691229,
+   188.053458
+  ],
+  "sil_after": [
+   191.883542,
+   192.417729
+  ],
+  "i": 71,
+  "text": "The Bitcoin philosophy has always prioritized security, stability, and security."
+ },
+ {
+  "start": 192.417729,
+  "end": 193.719958,
+  "sil_before": [
+   191.883542,
+   192.417729
+  ],
+  "sil_after": [
+   193.719958,
+   194.122333
+  ],
+  "i": 72,
+  "text": "and decentralization."
+ },
+ {
+  "start": 194.122333,
+  "end": 195.617625,
+  "sil_before": [
+   193.719958,
+   194.122333
+  ],
+  "sil_after": [
+   195.617625,
+   195.941625
+  ],
+  "i": 73,
+  "text": "over features and flexibility."
+ },
+ {
+  "start": 195.941625,
+  "end": 197.031271,
+  "sil_before": [
+   195.617625,
+   195.941625
+  ],
+  "sil_after": [
+   197.031271,
+   197.713354
+  ],
+  "i": 74,
+  "text": "If the code is simple,"
+ },
+ {
+  "start": 197.713354,
+  "end": 198.951521,
+  "sil_before": [
+   197.031271,
+   197.713354
+  ],
+  "sil_after": [
+   198.951521,
+   199.29025
+  ],
+  "i": 75,
+  "text": "there's less that can go wrong."
+ },
+ {
+  "start": 199.29025,
+  "end": 200.867375,
+  "sil_before": [
+   198.951521,
+   199.29025
+  ],
+  "sil_after": [
+   200.867375,
+   201.225854
+  ],
+  "i": 76,
+  "text": "if the rules rarely change."
+ },
+ {
+  "start": 201.225854,
+  "end": 202.631271,
+  "sil_before": [
+   200.867375,
+   201.225854
+  ],
+  "sil_after": [
+   202.631271,
+   202.955312
+  ],
+  "i": 77,
+  "text": "this system is more trustworthy."
+ },
+ {
+  "start": 202.955312,
+  "end": 205.029958,
+  "sil_before": [
+   202.631271,
+   202.955312
+  ],
+  "sil_after": [
+   205.029958,
+   205.352854
+  ],
+  "i": 78,
+  "text": "But that simplicity has created an opening."
+ },
+ {
+  "start": 205.352854,
+  "end": 206.337667,
+  "sil_before": [
+   205.029958,
+   205.352854
+  ],
+  "sil_after": [
+   206.337667,
+   206.878958
+  ],
+  "i": 79,
+  "text": "Vitalik Buterin."
+ },
+ {
+  "start": 206.878958,
+  "end": 208.248375,
+  "sil_before": [
+   206.337667,
+   206.878958
+  ],
+  "sil_after": [
+   208.248375,
+   208.593021
+  ],
+  "i": 80,
+  "text": "you'll remember from the"
+ },
+ {
+  "start": 208.593021,
+  "end": 210.465271,
+  "sil_before": [
+   208.248375,
+   208.593021
+  ],
+  "sil_after": [
+   210.465271,
+   211.121125
+  ],
+  "i": 81,
+  "text": "you'll remember from the history lecture."
+ },
+ {
+  "start": 211.121125,
+  "end": 214.165979,
+  "sil_before": [
+   210.465271,
+   211.121125
+  ],
+  "sil_after": [
+   214.165979,
+   214.493083
+  ],
+  "i": 82,
+  "text": "looked at Bitcoin and saw the potential for something much more expansive."
+ },
+ {
+  "start": 214.493083,
+  "end": 215.600646,
+  "sil_before": [
+   214.165979,
+   214.493083
+  ],
+  "sil_after": [
+   215.600646,
+   215.9415
+  ],
+  "i": 83,
+  "text": "What if you could run a pro-"
+ },
+ {
+  "start": 215.9415,
+  "end": 218.158167,
+  "sil_before": [
+   215.600646,
+   215.9415
+  ],
+  "sil_after": [
+   218.158167,
+   218.652062
+  ],
+  "i": 84,
+  "text": "What if you could run any program on a blockchain?"
+ },
+ {
+  "start": 218.652062,
+  "end": 219.841604,
+  "sil_before": [
+   218.158167,
+   218.652062
+  ],
+  "sil_after": [
+   219.841604,
+   220.1965
+  ],
+  "i": 85,
+  "text": "What if money can be re-"
+ },
+ {
+  "start": 220.1965,
+  "end": 221.6635,
+  "sil_before": [
+   219.841604,
+   220.1965
+  ],
+  "sil_after": [
+   221.6635,
+   221.980979
+  ],
+  "i": 86,
+  "text": "What if money could be programmable?"
+ },
+ {
+  "start": 221.980979,
+  "end": 223.549229,
+  "sil_before": [
+   221.6635,
+   221.980979
+  ],
+  "sil_after": [
+   223.549229,
+   224.266625
+  ],
+  "i": 87,
+  "text": "That idea became Ethereum."
+ },
+ {
+  "start": 224.266625,
+  "end": 226.015917,
+  "sil_before": [
+   223.549229,
+   224.266625
+  ],
+  "sil_after": [
+   226.015917,
+   226.523417
+  ],
+  "i": 88,
+  "text": "Ethereum, make sure to do a smart contract."
+ },
+ {
+  "start": 226.523417,
+  "end": 230.331521,
+  "sil_before": [
+   226.015917,
+   226.523417
+  ],
+  "sil_after": [
+   230.331521,
+   230.685417
+  ],
+  "i": 89,
+  "text": "and smart contracts are self-executing programs that live on the blockchain."
+ },
+ {
+  "start": 230.685417,
+  "end": 234.433937,
+  "sil_before": [
+   230.331521,
+   230.685417
+  ],
+  "sil_after": [
+   234.433937,
+   234.787
+  ],
+  "i": 90,
+  "text": "then from that foundation came an entirely new universe of applications."
+ },
+ {
+  "start": 234.787,
+  "end": 236.291583,
+  "sil_before": [
+   234.433937,
+   234.787
+  ],
+  "sil_after": [
+   236.291583,
+   236.783958
+  ],
+  "i": 91,
+  "text": "Decentralize exchanges."
+ },
+ {
+  "start": 236.783958,
+  "end": 239.188479,
+  "sil_before": [
+   236.291583,
+   236.783958
+  ],
+  "sil_after": [
+   239.188479,
+   239.925979
+  ],
+  "i": 92,
+  "text": "lending protocols, NFT markets."
+ },
+ {
+  "start": 239.925979,
+  "end": 240.529917,
+  "sil_before": [
+   239.188479,
+   239.925979
+  ],
+  "sil_after": [
+   240.529917,
+   240.876104
+  ],
+  "i": 93,
+  "text": "Dows."
+ },
+ {
+  "start": 240.876104,
+  "end": 241.758542,
+  "sil_before": [
+   240.529917,
+   240.876104
+  ],
+  "sil_after": [
+   241.758542,
+   242.154708
+  ],
+  "i": 94,
+  "text": "and stablecoin."
+ },
+ {
+  "start": 242.154708,
+  "end": 244.495312,
+  "sil_before": [
+   241.758542,
+   242.154708
+  ],
+  "sil_after": [
+   244.495312,
+   244.937521
+  ],
+  "i": 95,
+  "text": "Decentralize Autonomous Organizations."
+ },
+ {
+  "start": 244.937521,
+  "end": 245.990958,
+  "sil_before": [
+   244.495312,
+   244.937521
+  ],
+  "sil_after": [
+   245.990958,
+   246.32825
+  ],
+  "i": 96,
+  "text": "and the stablecoin broom."
+ },
+ {
+  "start": 246.32825,
+  "end": 248.934729,
+  "sil_before": [
+   245.990958,
+   246.32825
+  ],
+  "sil_after": [
+   248.934729,
+   249.288625
+  ],
+  "i": 97,
+  "text": "The entire DeFi and Web3 ecosystem grew."
+ },
+ {
+  "start": 249.288625,
+  "end": 255.394437,
+  "sil_before": [
+   248.934729,
+   249.288625
+  ],
+  "sil_after": [
+   255.394437,
+   255.722875
+  ],
+  "i": 98,
+  "text": "The entire DeFi and Web3 ecosystem grew out of Ethereum's willingness to do what Bitcoin deliberately shows not to do."
+ },
+ {
+  "start": 255.722875,
+  "end": 257.212083,
+  "sil_before": [
+   255.394437,
+   255.722875
+  ],
+  "sil_after": [
+   257.212083,
+   257.571312
+  ],
+  "i": 99,
+  "text": "Now that flexibility."
+ },
+ {
+  "start": 257.571312,
+  "end": 257.8935,
+  "sil_before": [
+   257.212083,
+   257.571312
+  ],
+  "sil_after": [
+   257.8935,
+   258.384229
+  ],
+  "i": 100,
+  "text": "Now."
+ },
+ {
+  "start": 258.384229,
+  "end": 262.768229,
+  "sil_before": [
+   257.8935,
+   258.384229
+  ],
+  "sil_after": [
+   262.768229,
+   263.309812
+  ],
+  "i": 101,
+  "text": "that flexibility comes with trade-offs. Ethereum's complexity means more attack surface."
+ },
+ {
+  "start": 263.309812,
+  "end": 265.51825,
+  "sil_before": [
+   262.768229,
+   263.309812
+  ],
+  "sil_after": [
+   265.51825,
+   266.037146
+  ],
+  "i": 102,
+  "text": "More code means more potential for bugs."
+ },
+ {
+  "start": 266.037146,
+  "end": 269.423896,
+  "sil_before": [
+   265.51825,
+   266.037146
+  ],
+  "sil_after": [
+   269.423896,
+   270.039812
+  ],
+  "i": 103,
+  "text": "an Ethereum shift to proof of stake, which happened in 2022."
+ },
+ {
+  "start": 270.039812,
+  "end": 273.090312,
+  "sil_before": [
+   269.423896,
+   270.039812
+  ],
+  "sil_after": [
+   273.090312,
+   273.410333
+  ],
+  "i": 104,
+  "text": "introduce a different set of trust assumptions that Bitcoin's proof of work."
+ },
+ {
+  "start": 273.410333,
+  "end": 279.997854,
+  "sil_before": [
+   273.090312,
+   273.410333
+  ],
+  "sil_after": [
+   279.997854,
+   280.39575
+  ],
+  "i": 105,
+  "text": "introduce a different set of trust assumptions than Bitcoin's proof of work. We'll cover that in a dedicated section on Ethereum later in this course."
+ },
+ {
+  "start": 280.39575,
+  "end": 281.297188,
+  "sil_before": [
+   279.997854,
+   280.39575
+  ],
+  "sil_after": [
+   281.297188,
+   281.634479
+  ],
+  "i": 106,
+  "text": "The point here is so-"
+ },
+ {
+  "start": 281.634479,
+  "end": 283.206917,
+  "sil_before": [
+   281.297188,
+   281.634479
+  ],
+  "sil_after": [
+   283.206917,
+   283.816917
+  ],
+  "i": 107,
+  "text": "The point here is simply this."
+ },
+ {
+  "start": 283.816917,
+  "end": 288.353604,
+  "sil_before": [
+   283.206917,
+   283.816917
+  ],
+  "sil_after": [
+   288.353604,
+   288.708354
+  ],
+  "i": 108,
+  "text": "Bitcoin's simplicity is both its greatest strength and a reason for the rest of the crypto exists."
+ },
+ {
+  "start": 288.708354,
+  "end": 289.690063,
+  "sil_before": [
+   288.353604,
+   288.708354
+  ],
+  "sil_after": [
+   289.690063,
+   290.061917
+  ],
+  "i": 109,
+  "text": "Enter Casper."
+ },
+ {
+  "start": 290.061917,
+  "end": 291.402042,
+  "sil_before": [
+   289.690063,
+   290.061917
+  ],
+  "sil_after": [
+   291.402042,
+   291.753833
+  ],
+  "i": 110,
+  "text": "Rebuilding a foundation."
+ },
+ {
+  "start": 291.753833,
+  "end": 293.042646,
+  "sil_before": [
+   291.402042,
+   291.753833
+  ],
+  "sil_after": [
+   293.042646,
+   293.4545
+  ],
+  "i": 111,
+  "text": "So let's talk about Caspo."
+ },
+ {
+  "start": 293.4545,
+  "end": 297.475667,
+  "sil_before": [
+   293.042646,
+   293.4545
+  ],
+  "sil_after": [
+   297.475667,
+   297.8035
+  ],
+  "i": 112,
+  "text": "because it represents something genuinely different from the other attempts to improve on Bitcoin."
+ },
+ {
+  "start": 297.8035,
+  "end": 299.069708,
+  "sil_before": [
+   297.475667,
+   297.8035
+  ],
+  "sil_after": [
+   299.069708,
+   299.779812
+  ],
+  "i": 113,
+  "text": "So let's talk about Casper."
+ },
+ {
+  "start": 299.779812,
+  "end": 300.594104,
+  "sil_before": [
+   299.069708,
+   299.779812
+  ],
+  "sil_after": [
+   300.594104,
+   300.918563
+  ],
+  "i": 114,
+  "text": "because it represents."
+ },
+ {
+  "start": 301.486562,
+  "end": 303.396125,
+  "sil_before": [
+   301.091521,
+   301.486562
+  ],
+  "sil_after": [
+   303.396125,
+   303.990187
+  ],
+  "i": 115,
+  "text": "OK, so let's talk about Casper."
+ },
+ {
+  "start": 303.990187,
+  "end": 308.203312,
+  "sil_before": [
+   303.396125,
+   303.990187
+  ],
+  "sil_after": [
+   308.203312,
+   308.543354
+  ],
+  "i": 116,
+  "text": "because it represents something genuinely different from the other attempts to improve on Bitcoin."
+ },
+ {
+  "start": 308.543354,
+  "end": 311.251688,
+  "sil_before": [
+   308.203312,
+   308.543354
+  ],
+  "sil_after": [
+   311.251688,
+   311.623667
+  ],
+  "i": 117,
+  "text": "Every solution we've discussed so far involved a trade-off."
+ },
+ {
+  "start": 311.623667,
+  "end": 314.683646,
+  "sil_before": [
+   311.251688,
+   311.623667
+  ],
+  "sil_after": [
+   314.683646,
+   315.040562
+  ],
+  "i": 118,
+  "text": "Bitcoin Cash made blocks bigger and lost decentralization."
+ },
+ {
+  "start": 315.040562,
+  "end": 318.246958,
+  "sil_before": [
+   314.683646,
+   315.040562
+  ],
+  "sil_after": [
+   318.246958,
+   318.582458
+  ],
+  "i": 119,
+  "text": "Ethereum added programmability and changed the consensus mechanism."
+ },
+ {
+  "start": 318.582458,
+  "end": 323.743896,
+  "sil_before": [
+   318.246958,
+   318.582458
+  ],
+  "sil_after": [
+   323.743896,
+   324.096125
+  ],
+  "i": 120,
+  "text": "The Lightning Network adds a layer on top of Bitcoin but introduces its own complexity and trust assumptions."
+ },
+ {
+  "start": 324.096125,
+  "end": 325.535646,
+  "sil_before": [
+   323.743896,
+   324.096125
+  ],
+  "sil_after": [
+   325.535646,
+   325.937271
+  ],
+  "i": 121,
+  "text": "Casper takes a different approach."
+ },
+ {
+  "start": 325.937271,
+  "end": 327.230792,
+  "sil_before": [
+   325.535646,
+   325.937271
+  ],
+  "sil_after": [
+   327.230792,
+   327.531979
+  ],
+  "i": 122,
+  "text": "It doesn't patch Bitcoin."
+ },
+ {
+  "start": 327.531979,
+  "end": 328.567437,
+  "sil_before": [
+   327.230792,
+   327.531979
+  ],
+  "sil_after": [
+   328.567437,
+   328.881646
+  ],
+  "i": 123,
+  "text": "It doesn't bolt on top."
+ },
+ {
+  "start": 328.881646,
+  "end": 330.2065,
+  "sil_before": [
+   328.567437,
+   328.881646
+  ],
+  "sil_after": [
+   330.2065,
+   330.545437
+  ],
+  "i": 124,
+  "text": "It doesn't bolt something on top."
+ },
+ {
+  "start": 330.545437,
+  "end": 332.576583,
+  "sil_before": [
+   330.2065,
+   330.545437
+  ],
+  "sil_after": [
+   332.576583,
+   332.989812
+  ],
+  "i": 125,
+  "text": "It goes back to the first principles on ass."
+ },
+ {
+  "start": 332.989812,
+  "end": 335.838333,
+  "sil_before": [
+   332.576583,
+   332.989812
+  ],
+  "sil_after": [
+   335.838333,
+   336.178583
+  ],
+  "i": 126,
+  "text": "What if the underlying architecture were fundamentally different?"
+ },
+ {
+  "start": 336.178583,
+  "end": 339.019396,
+  "sil_before": [
+   335.838333,
+   336.178583
+  ],
+  "sil_after": [
+   339.019396,
+   339.360854
+  ],
+  "i": 127,
+  "text": "What if the underlying architecture were fundamentally different?"
+ },
+ {
+  "start": 339.360854,
+  "end": 340.321396,
+  "sil_before": [
+   339.019396,
+   339.360854
+  ],
+  "sil_after": [
+   340.321396,
+   340.648521
+  ],
+  "i": 128,
+  "text": "Bitcoin users are"
+ },
+ {
+  "start": 340.648521,
+  "end": 342.503396,
+  "sil_before": [
+   340.321396,
+   340.648521
+  ],
+  "sil_after": [
+   342.503396,
+   342.836813
+  ],
+  "i": 129,
+  "text": "Bitcoin uses a linear blockchain."
+ },
+ {
+  "start": 342.836813,
+  "end": 345.323792,
+  "sil_before": [
+   342.503396,
+   342.836813
+  ],
+  "sil_after": [
+   345.323792,
+   345.705375
+  ],
+  "i": 130,
+  "text": "Blocks are added one at a time, in sequence."
+ },
+ {
+  "start": 345.705375,
+  "end": 347.945792,
+  "sil_before": [
+   345.323792,
+   345.705375
+  ],
+  "sil_after": [
+   347.945792,
+   348.279833
+  ],
+  "i": 131,
+  "text": "Each new block must reference the previous one."
+ },
+ {
+  "start": 348.279833,
+  "end": 350.421396,
+  "sil_before": [
+   347.945792,
+   348.279833
+  ],
+  "sil_after": [
+   350.421396,
+   350.752208
+  ],
+  "i": 132,
+  "text": "Each new block must reference the previous one."
+ },
+ {
+  "start": 350.752208,
+  "end": 351.963958,
+  "sil_before": [
+   350.421396,
+   350.752208
+  ],
+  "sil_after": [
+   351.963958,
+   352.365833
+  ],
+  "i": 133,
+  "text": "This creates security."
+ },
+ {
+  "start": 352.365833,
+  "end": 352.907292,
+  "sil_before": [
+   351.963958,
+   352.365833
+  ],
+  "sil_after": [
+   352.907292,
+   353.619729
+  ],
+  "i": 134,
+  "text": "and order."
+ },
+ {
+  "start": 353.619729,
+  "end": 354.844,
+  "sil_before": [
+   352.907292,
+   353.619729
+  ],
+  "sil_after": [
+   354.844,
+   355.185083
+  ],
+  "i": 135,
+  "text": "it creates an inherent"
+ },
+ {
+  "start": 355.185083,
+  "end": 356.8885,
+  "sil_before": [
+   354.844,
+   355.185083
+  ],
+  "sil_after": [
+   356.8885,
+   357.229979
+  ],
+  "i": 136,
+  "text": "but it creates an inherent bottleneck."
+ },
+ {
+  "start": 357.229979,
+  "end": 359.171896,
+  "sil_before": [
+   356.8885,
+   357.229979
+  ],
+  "sil_after": [
+   359.171896,
+   359.517271
+  ],
+  "i": 137,
+  "text": "You can only add one block at a time."
+ },
+ {
+  "start": 359.517271,
+  "end": 360.362979,
+  "sil_before": [
+   359.171896,
+   359.517271
+  ],
+  "sil_after": [
+   360.362979,
+   360.684083
+  ],
+  "i": 138,
+  "text": "Casper uses a"
+ },
+ {
+  "start": 360.684083,
+  "end": 362.563167,
+  "sil_before": [
+   360.362979,
+   360.684083
+  ],
+  "sil_after": [
+   362.563167,
+   362.887792
+  ],
+  "i": 139,
+  "text": "Casper uses something called a DAG."
+ },
+ {
+  "start": 362.887792,
+  "end": 363.791125,
+  "sil_before": [
+   362.563167,
+   362.887792
+  ],
+  "sil_after": [
+   363.791125,
+   364.393604
+  ],
+  "i": 140,
+  "text": "Dag means..."
+ },
+ {
+  "start": 364.393604,
+  "end": 365.786083,
+  "sil_before": [
+   363.791125,
+   364.393604
+  ],
+  "sil_after": [
+   365.786083,
+   366.190187
+  ],
+  "i": 141,
+  "text": "directed acyclic graft."
+ },
+ {
+  "start": 366.190187,
+  "end": 370.067021,
+  "sil_before": [
+   365.786083,
+   366.190187
+  ],
+  "sil_after": [
+   370.067021,
+   370.393375
+  ],
+  "i": 142,
+  "text": "Instead of a single chain of blocks, Casper allows multiple blocks to be-"
+ },
+ {
+  "start": 370.393375,
+  "end": 371.454896,
+  "sil_before": [
+   370.067021,
+   370.393375
+  ],
+  "sil_after": [
+   371.454896,
+   371.885875
+  ],
+  "i": 143,
+  "text": "Casper allows multiple."
+ },
+ {
+  "start": 372.358187,
+  "end": 375.459292,
+  "sil_before": [
+   372.001208,
+   372.358187
+  ],
+  "sil_after": [
+   375.459292,
+   376.294375
+  ],
+  "i": 144,
+  "text": "Casper allows multiple blocks to be created simultaneously."
+ },
+ {
+  "start": 376.294375,
+  "end": 378.812854,
+  "sil_before": [
+   375.459292,
+   376.294375
+  ],
+  "sil_after": [
+   378.812854,
+   379.158021
+  ],
+  "i": 145,
+  "text": "then orders them using a protocol called the GOSDAG."
+ },
+ {
+  "start": 379.158021,
+  "end": 381.887833,
+  "sil_before": [
+   378.812854,
+   379.158021
+  ],
+  "sil_after": [
+   381.887833,
+   382.288854
+  ],
+  "i": 146,
+  "text": "blocks a process in parallel rather than in sequence."
+ },
+ {
+  "start": 382.288854,
+  "end": 383.477458,
+  "sil_before": [
+   381.887833,
+   382.288854
+  ],
+  "sil_after": [
+   383.477458,
+   383.818354
+  ],
+  "i": 147,
+  "text": "The result is dramatic."
+ },
+ {
+  "start": 383.818354,
+  "end": 385.779042,
+  "sil_before": [
+   383.477458,
+   383.818354
+  ],
+  "sil_after": [
+   385.779042,
+   386.130458
+  ],
+  "i": 148,
+  "text": "Casper Lawrence at 1 block per second."
+ },
+ {
+  "start": 386.130458,
+  "end": 389.176521,
+  "sil_before": [
+   385.779042,
+   386.130458
+  ],
+  "sil_after": [
+   389.176521,
+   389.885938
+  ],
+  "i": 149,
+  "text": "and sets its crescendo upgrade in May 2025."
+ },
+ {
+  "start": 389.885938,
+  "end": 391.424083,
+  "sil_before": [
+   389.176521,
+   389.885938
+  ],
+  "sil_after": [
+   391.424083,
+   391.787062
+  ],
+  "i": 150,
+  "text": "that produces 10 blocks per second."
+ },
+ {
+  "start": 391.787062,
+  "end": 393.479604,
+  "sil_before": [
+   391.424083,
+   391.787062
+  ],
+  "sil_after": [
+   393.479604,
+   393.82575
+  ],
+  "i": 151,
+  "text": "The roadmap aims for 100."
+ },
+ {
+  "start": 393.82575,
+  "end": 395.842083,
+  "sil_before": [
+   393.479604,
+   393.82575
+  ],
+  "sil_after": [
+   395.842083,
+   397.027417
+  ],
+  "i": 152,
+  "text": "Transaction confirmations are near instant."
+ },
+ {
+  "start": 397.027417,
+  "end": 399.193729,
+  "sil_before": [
+   395.842083,
+   397.027417
+  ],
+  "sil_after": [
+   399.193729,
+   399.536542
+  ],
+  "i": 153,
+  "text": "Transaction confirmations are near instant."
+ },
+ {
+  "start": 399.536542,
+  "end": 401.64025,
+  "sil_before": [
+   399.193729,
+   399.536542
+  ],
+  "sil_after": [
+   401.64025,
+   402.286271
+  ],
+  "i": 154,
+  "text": "Transaction confirmations are near instant."
+ },
+ {
+  "start": 402.286271,
+  "end": 403.552229,
+  "sil_before": [
+   401.64025,
+   402.286271
+  ],
+  "sil_after": [
+   403.552229,
+   403.895854
+  ],
+  "i": 155,
+  "text": "fees are fraction over cent."
+ },
+ {
+  "start": 403.895854,
+  "end": 405.678521,
+  "sil_before": [
+   403.552229,
+   403.895854
+  ],
+  "sil_after": [
+   405.678521,
+   406.333167
+  ],
+  "i": 156,
+  "text": "And here's the part that matters most to me."
+ },
+ {
+  "start": 406.333167,
+  "end": 407.765125,
+  "sil_before": [
+   405.678521,
+   406.333167
+  ],
+  "sil_after": [
+   407.765125,
+   408.086875
+  ],
+  "i": 157,
+  "text": "Casper Keef's proof of work."
+ },
+ {
+  "start": 408.086875,
+  "end": 411.934,
+  "sil_before": [
+   407.765125,
+   408.086875
+  ],
+  "sil_after": [
+   411.934,
+   412.278229
+  ],
+  "i": 158,
+  "text": "It doesn't abandon the consensus mechanism that keeps Bitcoin so trustworthy."
+ },
+ {
+  "start": 412.278229,
+  "end": 413.391146,
+  "sil_before": [
+   411.934,
+   412.278229
+  ],
+  "sil_after": [
+   413.391146,
+   413.736917
+  ],
+  "i": 159,
+  "text": "It's not proof of stake."
+ },
+ {
+  "start": 413.736917,
+  "end": 415.798687,
+  "sil_before": [
+   413.391146,
+   413.736917
+  ],
+  "sil_after": [
+   415.798687,
+   416.165854
+  ],
+  "i": 160,
+  "text": "is not a different set of trust assumptions."
+ },
+ {
+  "start": 416.165854,
+  "end": 417.049688,
+  "sil_before": [
+   415.798687,
+   416.165854
+  ],
+  "sil_after": [
+   417.049688,
+   417.426917
+  ],
+  "i": 161,
+  "text": "It's proof of work."
+ },
+ {
+  "start": 417.426917,
+  "end": 418.326646,
+  "sil_before": [
+   417.049688,
+   417.426917
+  ],
+  "sil_after": [
+   418.326646,
+   418.579208
+  ],
+  "i": 162,
+  "text": "running faster."
+ },
+ {
+  "start": 418.579208,
+  "end": 419.311187,
+  "sil_before": [
+   418.326646,
+   418.579208
+  ],
+  "sil_after": [
+   419.311187,
+   419.930646
+  ],
+  "i": 163,
+  "text": "at scale."
+ },
+ {
+  "start": 419.930646,
+  "end": 421.592625,
+  "sil_before": [
+   419.311187,
+   419.930646
+  ],
+  "sil_after": [
+   421.592625,
+   421.962812
+  ],
+  "i": 164,
+  "text": "without increasing block sizes."
+ },
+ {
+  "start": 421.962812,
+  "end": 424.124458,
+  "sil_before": [
+   421.592625,
+   421.962812
+  ],
+  "sil_after": [
+   424.124458,
+   424.450875
+  ],
+  "i": 165,
+  "text": "and without sacrificing decentralization."
+ },
+ {
+  "start": 424.450875,
+  "end": 426.857896,
+  "sil_before": [
+   424.124458,
+   424.450875
+  ],
+  "sil_after": [
+   426.857896,
+   427.188542
+  ],
+  "i": 166,
+  "text": "That's generally a hard technical achievement."
+ },
+ {
+  "start": 427.188542,
+  "end": 430.471896,
+  "sil_before": [
+   426.857896,
+   427.188542
+  ],
+  "sil_after": [
+   430.471896,
+   430.890021
+  ],
+  "i": 167,
+  "text": "The Ghost Tag Protocol was developed by academic researchers."
+ },
+ {
+  "start": 430.890021,
+  "end": 431.355187,
+  "sil_before": [
+   430.471896,
+   430.890021
+  ],
+  "sil_after": [
+   431.355187,
+   431.693646
+  ],
+  "i": 168,
+  "text": "Well, for now that was weil"
+ },
+ {
+  "start": 431.693646,
+  "end": 433.932375,
+  "sil_before": [
+   431.355187,
+   431.693646
+  ],
+  "sil_after": [
+   433.932375,
+   434.292833
+  ],
+  "i": 169,
+  "text": "and represents years of serious research."
+ },
+ {
+  "start": 434.292833,
+  "end": 435.542,
+  "sil_before": [
+   433.932375,
+   434.292833
+  ],
+  "sil_after": [
+   435.542,
+   436.089063
+  ],
+  "i": 170,
+  "text": "This isn't a marketing project."
+ },
+ {
+  "start": 436.089063,
+  "end": 437.181125,
+  "sil_before": [
+   435.542,
+   436.089063
+  ],
+  "sil_after": [
+   437.181125,
+   437.915125
+  ],
+  "i": 171,
+  "text": "as an engineering project."
+ },
+ {
+  "start": 437.915125,
+  "end": 439.887687,
+  "sil_before": [
+   437.181125,
+   437.915125
+  ],
+  "sil_after": [
+   439.887687,
+   440.334687
+  ],
+  "i": 172,
+  "text": "I'm not telling you to invest in Casper."
+ },
+ {
+  "start": 440.334687,
+  "end": 442.993937,
+  "sil_before": [
+   439.887687,
+   440.334687
+  ],
+  "sil_after": [
+   442.993937,
+   443.366104
+  ],
+  "i": 173,
+  "text": "will cover investment in trade and in depth in later sections."
+ },
+ {
+  "start": 443.366104,
+  "end": 444.616125,
+  "sil_before": [
+   442.993937,
+   443.366104
+  ],
+  "sil_after": [
+   444.616125,
+   444.95325
+  ],
+  "i": 174,
+  "text": "What I'm telling you is that..."
+ },
+ {
+  "start": 444.95325,
+  "end": 446.254104,
+  "sil_before": [
+   444.616125,
+   444.95325
+  ],
+  "sil_after": [
+   446.254104,
+   446.550854
+  ],
+  "i": 175,
+  "text": "What I'm telling you is that..."
+ },
+ {
+  "start": 446.550854,
+  "end": 448.535167,
+  "sil_before": [
+   446.254104,
+   446.550854
+  ],
+  "sil_after": [
+   448.535167,
+   449.106729
+  ],
+  "i": 176,
+  "text": "when you understand Bitcoin's limitations."
+ },
+ {
+  "start": 449.106729,
+  "end": 451.819542,
+  "sil_before": [
+   448.535167,
+   449.106729
+  ],
+  "sil_after": [
+   451.819542,
+   452.164583
+  ],
+  "i": 177,
+  "text": "Casper's design philosophy starts to make a lot of sense."
+ },
+ {
+  "start": 452.164583,
+  "end": 453.825521,
+  "sil_before": [
+   451.819542,
+   452.164583
+  ],
+  "sil_after": [
+   453.825521,
+   454.220438
+  ],
+  "i": 178,
+  "text": "Progress requires trade-offs."
+ },
+ {
+  "start": 454.220438,
+  "end": 455.747375,
+  "sil_before": [
+   453.825521,
+   454.220438
+  ],
+  "sil_after": [
+   455.747375,
+   456.091979
+  ],
+  "i": 179,
+  "text": "Let me bring this lecture together."
+ },
+ {
+  "start": 456.091979,
+  "end": 457.141437,
+  "sil_before": [
+   455.747375,
+   456.091979
+  ],
+  "sil_after": [
+   457.141437,
+   457.478167
+  ],
+  "i": 180,
+  "text": "Bitcoin is the most fun."
+ },
+ {
+  "start": 457.478167,
+  "end": 460.940646,
+  "sil_before": [
+   457.141437,
+   457.478167
+  ],
+  "sil_after": [
+   460.940646,
+   461.286583
+  ],
+  "i": 181,
+  "text": "Bitcoin is the most important financial innovation in a generation."
+ },
+ {
+  "start": 461.286583,
+  "end": 463.600292,
+  "sil_before": [
+   460.940646,
+   461.286583
+  ],
+  "sil_after": [
+   463.600292,
+   464.208833
+  ],
+  "i": 182,
+  "text": "its core properties, decentralization."
+ },
+ {
+  "start": 464.208833,
+  "end": 464.988437,
+  "sil_before": [
+   463.600292,
+   464.208833
+  ],
+  "sil_after": [
+   464.988437,
+   465.501812
+  ],
+  "i": 183,
+  "text": ""
+ },
+ {
+  "start": 465.501812,
+  "end": 466.797062,
+  "sil_before": [
+   464.988437,
+   465.501812
+  ],
+  "sil_after": [
+   466.797062,
+   467.110562
+  ],
+  "i": 184,
+  "text": "censorship resistance."
+ },
+ {
+  "start": 467.110562,
+  "end": 467.6575,
+  "sil_before": [
+   466.797062,
+   467.110562
+  ],
+  "sil_after": [
+   467.6575,
+   468.023958
+  ],
+  "i": 185,
+  "text": "Permission to"
+ },
+ {
+  "start": 468.023958,
+  "end": 471.810979,
+  "sil_before": [
+   467.6575,
+   468.023958
+  ],
+  "sil_after": [
+   471.810979,
+   472.162
+  ],
+  "i": 186,
+  "text": "permissionless access have never existed in a monetary instrument before."
+ },
+ {
+  "start": 472.162,
+  "end": 473.910854,
+  "sil_before": [
+   471.810979,
+   472.162
+  ],
+  "sil_after": [
+   473.910854,
+   474.236292
+  ],
+  "i": 187,
+  "text": "Nothing we've covered today changes that."
+ },
+ {
+  "start": 474.236292,
+  "end": 476.459958,
+  "sil_before": [
+   473.910854,
+   474.236292
+  ],
+  "sil_after": [
+   476.459958,
+   476.842938
+  ],
+  "i": 188,
+  "text": "Bitcoin wasn't designed to be the last word."
+ },
+ {
+  "start": 476.842938,
+  "end": 478.259271,
+  "sil_before": [
+   476.459958,
+   476.842938
+  ],
+  "sil_after": [
+   478.259271,
+   478.595479
+  ],
+  "i": 189,
+  "text": "It was designed to be the first."
+ },
+ {
+  "start": 478.595479,
+  "end": 481.758542,
+  "sil_before": [
+   478.259271,
+   478.595479
+  ],
+  "sil_after": [
+   481.758542,
+   482.156333
+  ],
+  "i": 190,
+  "text": "and the limitations it left behind, scalability, speed."
+ },
+ {
+  "start": 482.156333,
+  "end": 482.646042,
+  "sil_before": [
+   481.758542,
+   482.156333
+  ],
+  "sil_after": [
+   482.646042,
+   482.934604
+  ],
+  "i": 191,
+  "text": "Fees."
+ },
+ {
+  "start": 482.934604,
+  "end": 483.846521,
+  "sil_before": [
+   482.646042,
+   482.934604
+  ],
+  "sil_after": [
+   483.846521,
+   484.228042
+  ],
+  "i": 192,
+  "text": "energy consumption."
+ },
+ {
+  "start": 484.228042,
+  "end": 485.115208,
+  "sil_before": [
+   483.846521,
+   484.228042
+  ],
+  "sil_after": [
+   485.115208,
+   485.502729
+  ],
+  "i": 193,
+  "text": "Here's experience."
+ },
+ {
+  "start": 485.502729,
+  "end": 486.281604,
+  "sil_before": [
+   485.115208,
+   485.502729
+  ],
+  "sil_after": [
+   486.281604,
+   486.809438
+  ],
+  "i": 194,
+  "text": "programmability."
+ },
+ {
+  "start": 486.809438,
+  "end": 488.525396,
+  "sil_before": [
+   486.281604,
+   486.809438
+  ],
+  "sil_after": [
+   488.525396,
+   488.880083
+  ],
+  "i": 195,
+  "text": "open the door for an entire industry."
+ },
+ {
+  "start": 488.880083,
+  "end": 492.029208,
+  "sil_before": [
+   488.525396,
+   488.880083
+  ],
+  "sil_after": [
+   492.029208,
+   492.766396
+  ],
+  "i": 196,
+  "text": "Bitcoin Cash try to solve scalability by making blocks bigger."
+ },
+ {
+  "start": 492.766396,
+  "end": 494.169021,
+  "sil_before": [
+   492.029208,
+   492.766396
+  ],
+  "sil_after": [
+   494.169021,
+   494.596396
+  ],
+  "i": 197,
+  "text": "It got cheaper and faster."
+ },
+ {
+  "start": 494.596396,
+  "end": 497.259458,
+  "sil_before": [
+   494.169021,
+   494.596396
+  ],
+  "sil_after": [
+   497.259458,
+   497.578583
+  ],
+  "i": 198,
+  "text": "but it traded away to sensationalization in the process."
+ },
+ {
+  "start": 497.578583,
+  "end": 498.606875,
+  "sil_before": [
+   497.259458,
+   497.578583
+  ],
+  "sil_after": [
+   498.606875,
+   498.955583
+  ],
+  "i": 199,
+  "text": "The market rejected it."
+ },
+ {
+  "start": 498.955583,
+  "end": 502.789521,
+  "sil_before": [
+   498.606875,
+   498.955583
+  ],
+  "sil_after": [
+   502.789521,
+   503.149437
+  ],
+  "i": 200,
+  "text": "Ethereum tried to solve programmability by building a new platform from scratch."
+ },
+ {
+  "start": 503.149437,
+  "end": 508.585896,
+  "sil_before": [
+   502.789521,
+   503.149437
+  ],
+  "sil_after": [
+   508.585896,
+   508.9115
+  ],
+  "i": 201,
+  "text": "It succeeded spectacularly at that goal, and it opened up an entirely new category of financial applications."
+ },
+ {
+  "start": 508.9115,
+  "end": 512.053437,
+  "sil_before": [
+   508.585896,
+   508.9115
+  ],
+  "sil_after": [
+   512.053437,
+   512.385333
+  ],
+  "i": 202,
+  "text": "and it opened up an entirely new category of financial applications."
+ },
+ {
+  "start": 512.385333,
+  "end": 515.272604,
+  "sil_before": [
+   512.053437,
+   512.385333
+  ],
+  "sil_after": [
+   515.272604,
+   515.661854
+  ],
+  "i": 203,
+  "text": "but it made different architectural choices with different trade-offs."
+ },
+ {
+  "start": 515.661854,
+  "end": 516.202917,
+  "sil_before": [
+   515.272604,
+   515.661854
+  ],
+  "sil_after": [
+   516.202917,
+   516.552021
+  ],
+  "i": 204,
+  "text": "Casper's boo-"
+ },
+ {
+  "start": 516.552021,
+  "end": 517.277271,
+  "sil_before": [
+   516.202917,
+   516.552021
+  ],
+  "sil_after": [
+   517.277271,
+   517.54175
+  ],
+  "i": 205,
+  "text": "Casper's made it."
+ },
+ {
+  "start": 517.54175,
+  "end": 518.626896,
+  "sil_before": [
+   517.277271,
+   517.54175
+  ],
+  "sil_after": [
+   518.626896,
+   519.492833
+  ],
+  "i": 206,
+  "text": "Cassera is a tongue twister."
+ },
+ {
+  "start": 519.492833,
+  "end": 521.419542,
+  "sil_before": [
+   518.626896,
+   519.492833
+  ],
+  "sil_after": [
+   521.419542,
+   522.004292
+  ],
+  "i": 207,
+  "text": "Casper's attempting something more ambitious."
+ },
+ {
+  "start": 522.004292,
+  "end": 524.488042,
+  "sil_before": [
+   521.419542,
+   522.004292
+  ],
+  "sil_after": [
+   524.488042,
+   524.79225
+  ],
+  "i": 208,
+  "text": "to solve Bitcoin's core throughput limitations."
+ },
+ {
+  "start": 524.79225,
+  "end": 525.696729,
+  "sil_before": [
+   524.488042,
+   524.79225
+  ],
+  "sil_after": [
+   525.696729,
+   526.044771
+  ],
+  "i": 209,
+  "text": "to solve Bitcoin."
+ },
+ {
+  "start": 526.044771,
+  "end": 529.07875,
+  "sil_before": [
+   525.696729,
+   526.044771
+  ],
+  "sil_after": [
+   529.07875,
+   529.588604
+  ],
+  "i": 210,
+  "text": "to solve Bitcoin's core throughput limitation at the base layer."
+ },
+ {
+  "start": 529.588604,
+  "end": 531.180146,
+  "sil_before": [
+   529.07875,
+   529.588604
+  ],
+  "sil_after": [
+   531.180146,
+   531.492562
+  ],
+  "i": 211,
+  "text": "without changing the consensus model."
+ },
+ {
+  "start": 531.492562,
+  "end": 533.422354,
+  "sil_before": [
+   531.180146,
+   531.492562
+  ],
+  "sil_after": [
+   533.422354,
+   533.939396
+  ],
+  "i": 212,
+  "text": "without sacrifice and decentralization."
+ },
+ {
+  "start": 533.939396,
+  "end": 536.158625,
+  "sil_before": [
+   533.422354,
+   533.939396
+  ],
+  "sil_after": [
+   536.158625,
+   536.516813
+  ],
+  "i": 213,
+  "text": "used in a fundamentally different block architecture."
+ },
+ {
+  "start": 536.516813,
+  "end": 537.983896,
+  "sil_before": [
+   536.158625,
+   536.516813
+  ],
+  "sil_after": [
+   537.983896,
+   538.334417
+  ],
+  "i": 214,
+  "text": "the story still being written."
+ },
+ {
+  "start": 538.334417,
+  "end": 541.440875,
+  "sil_before": [
+   537.983896,
+   538.334417
+  ],
+  "sil_after": [
+   541.440875,
+   541.788458
+  ],
+  "i": 215,
+  "text": "What I want you to take away from this lecture isn't that Bitcoin is broken."
+ },
+ {
+  "start": 541.788458,
+  "end": 542.900958,
+  "sil_before": [
+   541.440875,
+   541.788458
+  ],
+  "sil_after": [
+   542.900958,
+   543.221729
+  ],
+  "i": 216,
+  "text": "Instead of understanding this."
+ },
+ {
+  "start": 543.221729,
+  "end": 545.314792,
+  "sil_before": [
+   542.900958,
+   543.221729
+  ],
+  "sil_after": [
+   545.314792,
+   545.655583
+  ],
+  "i": 217,
+  "text": "is that understanding its limitations make you a"
+ },
+ {
+  "start": 545.655583,
+  "end": 549.830958,
+  "sil_before": [
+   545.314792,
+   545.655583
+  ],
+  "sil_after": [
+   549.830958,
+   550.212708
+  ],
+  "i": 218,
+  "text": "is that understanding its limitations make you a sharper analyst of everything that came afterwards."
+ },
+ {
+  "start": 550.212708,
+  "end": 553.034771,
+  "sil_before": [
+   549.830958,
+   550.212708
+  ],
+  "sil_after": [
+   553.034771,
+   553.405188
+  ],
+  "i": 219,
+  "text": "when you know what problem each project was trying to solve."
+ },
+ {
+  "start": 553.405188,
+  "end": 555.119438,
+  "sil_before": [
+   553.034771,
+   553.405188
+  ],
+  "sil_after": [
+   555.119438,
+   555.478125
+  ],
+  "i": 220,
+  "text": "what trade-offs it made in doing so."
+ },
+ {
+  "start": 555.478125,
+  "end": 557.233062,
+  "sil_before": [
+   555.119438,
+   555.478125
+  ],
+  "sil_after": [
+   557.233062,
+   557.579229
+  ],
+  "i": 221,
+  "text": "you can make a much more informed decision."
+ },
+ {
+  "start": 557.579229,
+  "end": 558.509063,
+  "sil_before": [
+   557.233062,
+   557.579229
+  ],
+  "sil_after": [
+   558.509063,
+   558.83825
+  ],
+  "i": 222,
+  "text": "That section's too-"
+ },
+ {
+  "start": 558.83825,
+  "end": 559.866813,
+  "sil_before": [
+   558.509063,
+   558.83825
+  ],
+  "sil_after": [
+   559.866813,
+   560.132083
+  ],
+  "i": 223,
+  "text": "That's section two."
+ },
+ {
+  "start": 560.132083,
+  "end": 560.461875,
+  "sil_before": [
+   559.866813,
+   560.132083
+  ],
+  "sil_after": [
+   560.461875,
+   561.183583
+  ],
+  "i": 224,
+  "text": "complete."
+ },
+ {
+  "start": 561.183583,
+  "end": 563.304437,
+  "sil_before": [
+   560.461875,
+   561.183583
+  ],
+  "sil_after": [
+   563.304437,
+   563.636458
+  ],
+  "i": 225,
+  "text": "In section three, we'll go deeper into technology."
+ },
+ {
+  "start": 563.636458,
+  "end": 565.337854,
+  "sil_before": [
+   563.304437,
+   563.636458
+  ],
+  "sil_after": [
+   565.337854,
+   565.676875
+  ],
+  "i": 226,
+  "text": "and section three will go deeper into a-"
+ },
+ {
+  "start": 565.676875,
+  "end": 566.587917,
+  "sil_before": [
+   565.337854,
+   565.676875
+  ],
+  "sil_after": [
+   566.587917,
+   566.934167
+  ],
+  "i": 227,
+  "text": "in section three."
+ },
+ {
+  "start": 566.934167,
+  "end": 569.758354,
+  "sil_before": [
+   566.587917,
+   566.934167
+  ],
+  "sil_after": [
+   569.758354,
+   570.142771
+  ],
+  "i": 228,
+  "text": "We'll go deeper into, we'll go, start to go deeper."
+ },
+ {
+  "start": 570.142771,
+  "end": 570.584083,
+  "sil_before": [
+   569.758354,
+   570.142771
+  ],
+  "sil_after": [
+   570.584083,
+   571.063521
+  ],
+  "i": 229,
+  "text": "That's what you."
+ },
+ {
+  "start": 571.063521,
+  "end": 571.945646,
+  "sil_before": [
+   570.584083,
+   571.063521
+  ],
+  "sil_after": [
+   571.945646,
+   572.311687
+  ],
+  "i": 230,
+  "text": "I'll let you be behind all of it."
+ },
+ {
+  "start": 572.311687,
+  "end": 573.187312,
+  "sil_before": [
+   571.945646,
+   572.311687
+  ],
+  "sil_after": [
+   573.187312,
+   573.46975
+  ],
+  "i": 231,
+  "text": "in section three."
+ },
+ {
+  "start": 573.46975,
+  "end": 576.219979,
+  "sil_before": [
+   573.187312,
+   573.46975
+  ],
+  "sil_after": [
+   576.219979,
+   576.536062
+  ],
+  "i": 232,
+  "text": "we'll start to go deeper into the technology behind all of this."
+ },
+ {
+  "start": 576.536062,
+  "end": 577.266229,
+  "sil_before": [
+   576.219979,
+   576.536062
+  ],
+  "sil_after": [
+   577.266229,
+   577.616833
+  ],
+  "i": 233,
+  "text": "I'll see you there."
+ }
+]

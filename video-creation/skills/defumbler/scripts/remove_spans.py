@@ -12,6 +12,10 @@ Usage:
     ... --crf 18        libx264 crf 18 instead of the default NVENC 2 Mbps proxy encode (deliverable
                        quality for on-screen text; longform-presentation uses this because the defumbled
                        file is the master its spotlight render takes the head/tail footage from)
+
+AUDIO-ONLY input (a .wav, e.g. an Adobe Enhance Speech return; added 2026-11-28): the same atrim + declick +
+concat graph without the video branch. A .wav --out is written as PCM 16-bit (no lossy generation); any
+other extension keeps the AAC encode.
 """
 import argparse, os, subprocess, sys
 
@@ -70,35 +74,48 @@ def main():
     with open(args.out + ".spans.json", "w", encoding="utf-8") as f:
         json.dump({"src": args.src, "cuts": cuts, "keeps": keeps}, f, indent=1)
 
+    vid = bool(subprocess.check_output(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=index",
+         "-of", "csv=p=0", args.src]).decode().strip())
     parts, labels = [], []
     for i, (a, b) in enumerate(keeps):
         d = b - a
         fade = f",afade=t=in:st=0:d=0.008,afade=t=out:st={max(0.0, d - 0.008):.3f}:d=0.008" if d > 0.02 else ""
-        parts.append(f"[0:v]trim=start={a:.3f}:end={b:.3f},setpts=PTS-STARTPTS[v{i}];")
+        if vid:
+            parts.append(f"[0:v]trim=start={a:.3f}:end={b:.3f},setpts=PTS-STARTPTS[v{i}];")
         parts.append(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS{fade}[a{i}];")
-        labels.append(f"[v{i}][a{i}]")
-    parts.append("".join(labels) + f"concat=n={len(keeps)}:v=1:a=1[outv][outa]")
+        labels.append(f"[v{i}][a{i}]" if vid else f"[a{i}]")
+    parts.append("".join(labels) + f"concat=n={len(keeps)}:v={1 if vid else 0}:a=1"
+                 + ("[outv][outa]" if vid else "[outa]"))
     fc_path = args.out + ".filter.txt"
     with open(fc_path, "w", encoding="utf-8") as f:
         f.write("\n".join(parts))
 
-    if args.crf is not None:
+    venc = []
+    if vid and args.crf is not None:
         venc = ["-c:v", "libx264", "-crf", str(args.crf), "-preset", "medium", "-pix_fmt", "yuv420p"]
-    else:
+    elif vid:
         venc = ["-c:v", "h264_nvenc", "-rc", "vbr", "-b:v", args.bps,
                 "-maxrate", "2.5M", "-bufsize", "4M", "-preset", "p5"]
-    print("encode:", " ".join(venc))
+    aenc = (["-c:a", "pcm_s16le"] if args.out.lower().endswith(".wav")
+            else ["-c:a", "aac", "-b:a", "128k"])
+    print("encode:", " ".join(venc + aenc))
     r = subprocess.run(["ffmpeg", "-y", "-i", args.src,
-                        "-filter_complex_script", fc_path,
-                        "-map", "[outv]", "-map", "[outa]"] + venc +
-                       ["-c:a", "aac", "-b:a", "128k", args.out], capture_output=True, text=True)
+                        "-filter_complex_script", fc_path]
+                       + (["-map", "[outv]"] if vid else []) + ["-map", "[outa]"]
+                       + venc + aenc + [args.out], capture_output=True, text=True)
     try: os.remove(fc_path)
     except OSError: pass
     if r.returncode != 0:
         print("FFMPEG FAIL:\n", r.stderr[-1800:]); sys.exit(1)
 
-    vd, ad, od = stream_dur(args.out, "v"), stream_dur(args.out, "a"), dur(args.out)
-    print(f"DONE  {total:.2f}s -> {od:.2f}s   (video {vd:.2f}/audio {ad:.2f}, drift {abs(vd-ad)*1000:.0f}ms)")
+    od = dur(args.out)
+    if vid:
+        vd, ad = stream_dur(args.out, "v"), stream_dur(args.out, "a")
+        print(f"DONE  {total:.2f}s -> {od:.2f}s   (video {vd:.2f}/audio {ad:.2f}, drift {abs(vd-ad)*1000:.0f}ms)")
+    else:
+        plan = sum(b - a for a, b in keeps)
+        print(f"DONE  {total:.2f}s -> {od:.2f}s   (audio only; plan {plan:.2f}s, delta {(od-plan)*1000:+.0f}ms)")
     print(f"out={args.out}")
 
 
