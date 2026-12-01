@@ -124,7 +124,10 @@ a mode inside them (the detector is the YT post lane's, now in `common.py`). Wha
   `s_vertical_cards` skip.
 - **Caption band:** over a SCREENSHARE stretch (slide stacked over the webcam) the usual block sits on Mike's mouth, so it goes in
   a 185 px band just above the webcam pane, from the layout in `overlays/cards-v.json` (clip-evals: y 740-925 for a pane at y 934).
-  `s_captions` writes it as `CAPTION_BAND` + `CAPTION_BAND_F` (short frames).
+  `s_captions` writes it as `CAPTION_BAND` + `CAPTION_BAND_F` (short frames). **No caption group starts during the 0.3 s a
+  cover run fades into a screen share** (`_pres_fade_defers`): neither place is clear there (the bottom block sits on his mouth
+  in the webcam showing through, the band on the outgoing card's text), so the group waits for the stack's first settled
+  frame (additional-nodes 2026-11-30, final visual-qa twice: on his mouth, then, with the band widened back, on the card).
 - **Music:** the project's `MUSIC-PLAN.json`; without one, `s_preflight` writes the no-music, no-SFX default.
 - **Hand-run artifacts are reused:** a captions file newer than `spans.json` is kept (`--redo s_captions` regenerates it), and
   the first hand render `<p>-SHORT-video.mp4` counts as the render. Free talk (no `cues.json`) is not supported yet.

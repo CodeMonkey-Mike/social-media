@@ -169,6 +169,21 @@ def _pres_windows(proj: Path, tag: str):
     return [(round(a, 2), round(b, 2)) for a, b in out]
 
 
+PRES_COVER_FADE_OUT_S = 0.3        # card_overlays.py: a cover run fades OUT over its last 0.3 s
+
+
+def _pres_fade_defers(proj: Path):
+    """(start, end) zones, on the vertical's clock, where NO caption group may start: the last 0.3 s of a cover run that
+    fades into a screen-share window. During that fade neither caption place is clear (the bottom block sits on his mouth in
+    the webcam pane showing through, the band sits on the outgoing card's text), so a group said there starts at the
+    screen share's first settled frame instead. additional-nodes 2026-11-30, final visual-qa twice: v1 put 'the obvious' on
+    his mouth for frames 336-344 then jumped it into the band; v2 (the band widened 0.3 s back) put it on the card's text."""
+    lead = _pres_lead(proj)
+    ends = [float(r["tOut"]) + lead for r in _pres_cues(proj).get("runs") or [] if r.get("tOut") is not None]
+    return [(round(a - PRES_COVER_FADE_OUT_S, 3), a) for a, _ in _pres_windows(proj, "SCREENSHARE")
+            if any(abs(e - a) < 0.06 for e in ends)]
+
+
 def _pres_whiteboard_windows(proj: Path):
     """A whiteboard beat in a presentation project (none in a scripted video yet): a cue line whose card is a whiteboard
     (card kind `whiteboard*`, or a card id naming one), or a cards.json / cards-v.json card of that kind."""
@@ -977,7 +992,8 @@ def s_captions(state: ShortState) -> ShortState:
     fps = float(table.get("fps") or 30)
     band = _pres_caption_band(proj) if pres else None
     ss_wins = _pres_windows(proj, "SCREENSHARE") if band else []
-    kept, windows, wins_f, bands = [], [], [], []
+    defers = _pres_fade_defers(proj) if band else []
+    kept, windows, wins_f, bands, quiet = [], [], [], [], []
     for s in table["spans"]:
         if s.get("silent"):
             continue
@@ -1008,6 +1024,10 @@ def s_captions(state: ShortState) -> ShortState:
                 ba, bb = max(fu, to_f(sa)), min(fv, to_f(sb))
                 if bb > ba:
                     bands.append((ba, bb))
+            for qa, qb in defers:    # a cover fading into a screen share: no caption at all (_pres_fade_defers)
+                ba, bb = max(fu, to_f(qa)), min(fv, to_f(qb))
+                if bb > ba:
+                    quiet.append((ba, bb))
             for i, (t, h) in enumerate(rows):
                 t0, t_next = t, (rows[i + 1][0] if i + 1 < len(rows) else float("inf"))
                 # a group whose first word's onset Whisper stamped just BEFORE the span start (its token absorbed the pause:
@@ -1015,6 +1035,9 @@ def s_captions(state: ShortState) -> ShortState:
                 # Only the words the short keeps are in `rows`, so the lead-in cannot steal another span's words.
                 if x - 0.6 <= t < x - 0.05 and not any(float(o2["src_start"]) <= t < float(o2["src_end"]) for o2 in table["spans"]):
                     t = x
+                for za, zb in defers:   # a group said while a cover fades into a screen share waits for the settled stack
+                    if za <= t < zb < y:
+                        t = zb
                 if x - 0.05 <= t < y:
                     e = min(y, max([we for ws_, we in wl if t0 - 0.05 <= ws_ < t_next] or [t]))
                     for w, rr, tcs in fixes:
@@ -1044,7 +1067,10 @@ def s_captions(state: ShortState) -> ShortState:
             *([f"// SCREENSHARE frames (short frames, end exclusive): the caption sits in the band y {band[0]}-{band[1]}, between the "
                "slide and the webcam pane (overlays/cards-v.json), never on his mouth",
                f"export const CAPTION_BAND = {{ top: {band[0]}, bottom: {band[1]} }};",
-               "export const CAPTION_BAND_F: [number, number][] = [" + ", ".join(f"[{x}, {y}]" for x, y in bands) + "];"] if pres and band else []),
+               "export const CAPTION_BAND_F: [number, number][] = [" + ", ".join(f"[{x}, {y}]" for x, y in bands) + "];",
+               "// QUIET frames (short frames, end exclusive): a cover fading into a screen share; NO caption shows here, not even one",
+               "// still held from before (neither place is clear: the band is on the fading card, the block on his mouth)",
+               "export const CAPTION_QUIET_F: [number, number][] = [" + ", ".join(f"[{x}, {y}]" for x, y in quiet) + "];"] if pres and band else []),
             "// e = the group's last word's END (short seconds): the comp holds the group until e (at least 1.3 s, never past the next group",
             "//     and never past the end of the CAPTION_WINDOWS window that holds its t)",
             "export const ZCAPTIONS: { t: number; h: string; e: number }[] = ["]
@@ -1106,12 +1132,13 @@ def s_comp(state: ShortState) -> ShortState:
                   f"Span table + intermediates (the render's public dir is THIS folder): `{work}` -> spans.json (out_start/frames per span; "
                   "one muted OffthreadVideo per span-NN.mp4 laid end to end in Sequences, NEVER seeking into the master). Seams: a plain cut "
                   "between two settled card states, else a fast ~0.3 s hand-rolled hit.\n"
-                  f"Captions: import ZCAPTIONS + CAPTION_WINDOWS (+ CAPTION_WINDOWS_F, CAPTION_BAND, CAPTION_BAND_F when present) from "
+                  f"Captions: import ZCAPTIONS + CAPTION_WINDOWS (+ CAPTION_WINDOWS_F, CAPTION_BAND, CAPTION_BAND_F, CAPTION_QUIET_F when present) from "
                   f"`{G.REMOTION / 'src' / (comp_id + 'Captions.ts')}` (SHORT seconds). Montserrat house style. Over a full-frame card: the "
                   "SAFE ZONE block (bottom pad ~320 px, maxWidth <= 860, never on card text). "
                   + (f"Inside CAPTION_BAND_F (a SCREENSHARE stretch: the slide stacked over Mike's webcam) the caption sits in the band y "
                      f"{band[0]}-{band[1]}, between the slide and the webcam pane, one line, the pop scaled about the band's centre: the usual "
-                     "block would sit on his mouth. " if band else "")
+                     "block would sit on his mouth. Inside CAPTION_QUIET_F (a cover fading into the screen share) show NO caption at all, "
+                     "not even a held one. " if band else "")
                   + "\n" + frames_rule
                   + f"Outro: the last {outro:.3f} s hold the last span's final frame and bring in a full-frame card reading exactly "
                   "\"WATCH THE FULL VIDEO\" in the video's OWN card look (assets/card-sources/ tokens, the portrait reflow), no em dash, with a "
