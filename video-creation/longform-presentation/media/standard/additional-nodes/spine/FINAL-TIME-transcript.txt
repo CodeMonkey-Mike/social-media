@@ -1,0 +1,33 @@
+    0.00 -     6.48  My last LandGraph video ended with a promise that the four steps that build shorts will become
+    6.48 -    13.62  actual nodes. Here's the before. One node, lane2 underscore build, took every short through four
+   13.62 -    20.90  steps, plan, images, image check, and build. When the image check failed, a for loop sent it back.
+   21.04 -    26.66  To LandGraph, all of it was just one step with one checkpoint. The obvious fix was four nodes
+   26.66 -    32.78  in the main graph, but that is actually the gotcha. LandGraph runs in four super steps.
+   33.02 -    37.96  Nodes that run in parallel share one super step, and the next starts when they've all finished.
+   38.20 -    42.72  With four nodes, no short could start its images until every short finished planning.
+   43.04 -    48.94  The slowest short holds up the rest. The fix is a subgraph. Add underscore node,
+   49.38 -    55.66  the state graph method that adds a node, takes a name and what to run, usually a function. Clip
+   55.66 -    61.14  underscore build is a node of the batch graph, and what it runs is a whole compiled graph
+   61.14 -    67.20  whose four nodes are the four steps. Agents plan, check, and build. Since my last video,
+   67.40 -    74.72  the image node is playing code. To run it once per short, I use send, a class from LandGraph.types,
+   74.90 -    80.84  a node name plus the node's input. Here, clip underscore build and one short. Conditional
+   80.84 -    86.60  edge can return a list of them, and LandGraph runs that node once per send. In parallel,
+   87.00 -    93.92  each run only its own input. So four shorts means four runs at once, and a slow short holds up
+   93.92 -   100.16  nobody. That's map reduce. Each run's row goes back through reducer, the function that merges
+  100.16 -   106.70  an update into the state. Then a new node, lane two underscore build underscore join, runs once
+  106.70 -   113.02  and checks every short. The retry is a conditional edge now. Add underscore conditional edges takes
+  113.02 -   119.40  the source node, a routing function, and the nodes it may go to. After image underscore check,
+  120.02 -   126.20  the routing function reads the state and returns the node's name. Build on a pass, images on a fail,
+  126.76 -   133.02  two rounds at most. That's the evaluator optimizer loop. One agent checks, another fixes. Not
+  133.02 -   138.92  everything moved into the graph. That's on purpose. Up to four shorts work through the first three
+  138.92 -   144.72  steps at once, but only two build because rendering is heavy. LandGraph's max concurrency,
+  144.94 -   151.40  a key in the run's config, is one number per run. So my two limits are semaphores, Python's
+  151.40 -   163.00  boundless semaphore, a counter that lets only so many threads through. The browser lock and the
+  163.00 -   169.78  fake agents, 69 checks in around 15 seconds. It passed on the old cold first. That's a
+  169.78 -   174.88  characterization test. It pins down what the code does before you change it. Then it passed on the
+  174.88 -   181.06  new graph. When I broke the new graph on purpose six ways, it caught every one of them. That's the
+  181.06 -   187.00  idea behind mutation testing. One case kills the run mid build. On the resume, the check pointer's
+  187.04 -   192.54  pending writes mean the finished shorts don't run again. And just before recording this,
+  192.80 -   197.50  I just ran it on a real live stream. So hey, if you're interested in looking at my other
+  197.50 -   202.72  LandGraph videos, you can check this playlist right here or check this other playlist. This is
+  202.72 -   208.58  AI Engineering Simplified. All you need to know about how to become a better AI engineer.

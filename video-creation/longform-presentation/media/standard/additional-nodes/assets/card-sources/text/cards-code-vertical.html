@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>additional-nodes: deck cards vertical</title>
+<!-- written by build_cards.py; do not hand-edit. Code: batch_graph.py @ e37c9012, langgraph 1.2.10.
+     Words: SCRIPT.md CARDS; numbers: RESEARCH.md section 2 (69 checks, 15 s, 6 breakages). -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="base.css" rel="stylesheet">
+<style>
+body{display:flex;flex-direction:column;gap:40px;align-items:flex-start}
+.frame>*{flex-shrink:0}
+h1{font-variant-numeric:lining-nums}
+
+/* ---- code cards: the base.css CODE CARD, a tighter gutter so a real 84-character line fits at 30 px ---- */
+.frame.code-frame{padding:0 100px;--cc-fs:30px;--gut:calc(var(--cc-fs) * 2.4 + 28px);--gap:calc(var(--cc-fs) * .8)}
+.code-frame .cc-title{font-size:62px}
+.code-frame .cc-panel{margin-top:30px;padding:14px 0 18px}
+.code-frame .cc-line,.code-frame .cc-gap,.code-frame .cc-ann,.code-frame .grp-head{display:grid;
+  grid-template-columns:var(--gut) 1fr;column-gap:var(--gap);position:relative;padding:0 40px 0 0}
+.code-frame .cc-label{font-size:24px;white-space:pre;padding:8px 40px 8px calc(var(--gut) + var(--gap));color:var(--text-secondary)}
+.code-frame .cc-block+.cc-block{margin-top:14px;padding-top:8px}
+.code-frame .cc-gap .cc-tx{line-height:1.1}
+.code-frame .cc-line:not(.lit) .cc-tx>mark{background:none;box-shadow:none}
+/* labels under a lit line: a bracket under the argument, its name under the bracket */
+.ann-box{position:relative;font-family:'JetBrains Mono',monospace;font-size:var(--cc-fs)}
+.ann{position:absolute;top:0}
+.ann-b{height:14px;margin-top:3px;border:3px solid var(--text-muted);border-top:none;border-radius:0 0 7px 7px}
+.ann-s{width:3px;background:var(--text-muted)}
+.ann-t{font-size:23px;font-weight:700;letter-spacing:.08em;white-space:pre;color:var(--text-secondary);margin-top:6px;line-height:1.3}
+.ann-cm{position:absolute;top:52px;font-size:var(--cc-fs);font-style:italic;color:var(--text-secondary);white-space:pre}
+.cc-ann.lit .ann-b{border-color:var(--accent-cyan)}
+.cc-ann.lit .ann-s{background:var(--accent-cyan)}
+.cc-ann.lit .ann-t{color:var(--accent-cyan)}
+.cc-ann.lit .ann-cm{color:color-mix(in srgb,var(--accent-cyan) 55%,var(--text-primary))}
+/* a group of lines with a bracket on the right and its label */
+.grp{position:relative}
+.grp-br{position:absolute;top:6px;bottom:6px;width:22px;font-family:'JetBrains Mono',monospace;font-size:var(--cc-fs);
+  border:3px solid var(--text-muted);border-left:none;border-radius:0 10px 10px 0}
+.grp-t{position:absolute;top:50%;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:var(--cc-fs);
+  white-space:nowrap}
+.grp-t{font-size:26px;font-weight:700;letter-spacing:.08em;color:var(--text-secondary)}
+.grp.lit .grp-br{border-color:var(--accent-cyan)}
+.grp.lit .grp-t{color:var(--accent-cyan)}
+/* a label at the right end of one code line (vertical routing-code) */
+.cc-tag{position:absolute;right:24px;top:50%;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:23px;
+  font-weight:700;letter-spacing:.06em;color:var(--text-secondary);white-space:nowrap}
+.cc-line.lit .cc-tag{color:var(--accent-cyan)}
+
+/* ---- THE POINTER (Mike, 2026-11-30 fix round): the token he names gets a cyan rounded outline with the lit-line
+   glow, and a solid cyan arrow comes in from clear space. outline + box-shadow never move layout, so a state with the
+   pointer and one without are pixel-identical elsewhere. The arrow is drawn by POINTER_JS below. */
+.ptr{border-radius:6px}
+.ptr.on{outline:3px solid var(--accent-cyan);outline-offset:2px;box-shadow:0 0 26px rgba(0,194,255,.45)}
+/* on a marked token the outline sits on the mark itself, pulled 2 px inside its fill box, so the characters on either
+   side (the "(" before, the "," or ")" after) are never touched; the mark's own cyan underline stays */
+.ptr.on.ptr-mk{outline:none;box-shadow:none}
+.ptr.on.ptr-mk>mark.cc-mark{outline:3px solid var(--accent-cyan);outline-offset:-2px;
+  box-shadow:inset 0 -4px 0 var(--accent-cyan),0 0 26px rgba(0,194,255,.45)}
+
+/* ---- THE CHECK: 4 rows, one lit (cyan), the ones before it done (green tick) ---- */
+.ck{display:flex;flex-direction:column;gap:18px;width:100%;max-width:1640px}
+.ck-row{display:grid;grid-template-columns:64px 1fr;column-gap:34px;align-items:center;padding:26px 38px;border-radius:18px;
+  background:rgba(255,255,255,.02);border:1px solid var(--border);position:relative}
+.ck-row::before{content:"";position:absolute;left:-1px;top:16px;bottom:16px;width:6px;border-radius:3px;background:transparent}
+.ck-m{width:64px;height:64px;border-radius:50%;border:3px solid var(--text-muted);position:relative;display:flex;
+  align-items:center;justify-content:center}
+.ck-n{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:30px;color:var(--text-muted)}
+.ck-tick{position:absolute;inset:10px;width:38px;height:38px;color:var(--bg-deep);opacity:0}
+.ck-t{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:36px;letter-spacing:.04em;color:var(--text-secondary);line-height:1.2}
+.ck-d{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:27px;letter-spacing:.08em;color:var(--text-secondary);margin-top:10px}
+.ck-row.lit{background:rgba(0,194,255,.08);border-color:rgba(0,194,255,.45);box-shadow:0 0 44px rgba(0,194,255,.10)}
+.ck-row.lit::before{background:var(--accent-cyan)}
+.ck-row.lit .ck-m{border-color:var(--accent-cyan)}
+.ck-row.lit .ck-n{color:var(--accent-cyan)}
+.ck-row.lit .ck-t{color:var(--text-primary)}
+.ck-row.lit .ck-d{color:var(--accent-cyan)}
+/* a done row keeps a green tick but rests dim: only the lit row is full bright (visual-qa 2026-11-30) */
+.ck-row.done .ck-m{border-color:rgba(0,230,138,.55);background:transparent}
+.ck-row.done .ck-n{opacity:0}
+.ck-row.done .ck-tick{opacity:1;color:var(--accent-green)}
+.ck-row.done .ck-t{color:var(--text-secondary)}
+</style>
+<style>
+/* ---- VERTICAL 1080x1920: content in the band y 120..1450, the lower part kept light; code re-broken, no numbers ---- */
+.frame{width:1080px;height:1920px;padding:120px 72px 470px}
+.frame.code-frame{padding:120px 72px 470px;--gut:14px;--gap:14px}
+.code-frame .cc-title{font-size:64px;text-wrap:balance}
+.code-frame .cc-line,.code-frame .cc-gap,.code-frame .cc-ann,.code-frame .grp-head{padding-right:24px}
+.code-frame .cc-label{font-size:23px;padding-right:20px;white-space:normal}
+.code-frame .cc-panel{margin-top:28px}
+.ann-t{font-size:24px}
+.grp-v .grp-body{position:relative}
+.grp-head{padding-top:4px;padding-bottom:6px}
+.grp-v .grp-t{position:static;transform:none;font-size:24px}
+.ck-frame h1{font-size:96px}
+.ck{gap:18px}
+.ck-row{grid-template-columns:60px 1fr;column-gap:26px;padding:28px 28px}
+.ck-m{width:60px;height:60px}
+.ck-tick{inset:8px;width:38px;height:38px}
+.ck-t{font-size:34px;line-height:1.25;text-wrap:balance}
+.ck-d{font-size:27px;line-height:1.35}
+.ey{font-size:26px;margin-bottom:22px}
+</style>
+</head>
+<body>
+<div style="position:absolute;left:-9999px;top:0" aria-hidden="true"><span style="font-family:'Playfair Display'">Aa</span><span style="font-family:'DM Sans'">Aa</span><span style="font-family:'JetBrains Mono'">Aa</span></div>
+<section class="frame code-frame " id="subgraph-node-add-node">
+  <div class="orb" style="width:600px;height:600px;background:var(--accent-cyan);top:-220px;right:-160px"></div>
+  <div class="cc-wrap"><div class="ey">THE SUBGRAPH</div><h1 class="cc-title">A node that runs a <span class="c">compiled graph</span></h1>
+  <div class="cc-panel"><div class="cc-block"><div class="cc-label">batch_graph.py  ·  build_batch_graph</div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">for</span> <span class="sx-p">name</span><span class="sx-p">,</span> <span class="sx-p">fn</span> <span class="sx-k">in</span> <span class="sx-p">[</span></span></div><div class="cc-gap"><span class="cc-ln"></span><span class="cc-tx"><span class="cc-dots">· · ·</span></span></div><div class="cc-line lit" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">(</span><span class="ptr ptr-mk"><mark class="cc-mark"><span class="sx-s">&quot;clip_build&quot;</span></mark></span><span class="sx-p">,</span> <span class="ptr ptr-mk"><mark class="cc-mark"><span class="sx-p">build_clip_graph</span><span class="sx-p">(</span><span class="sx-p">)</span></mark></span><span class="sx-p">)</span><span class="sx-p">,</span></span></div><div class="cc-ann lit"><span class="cc-ln"></span><div class="ann-box" style="height:96px"><div class="ann" style="left:5ch;width:12ch"><div class="ann-b"></div><div class="ann-s" style="height:0px"></div><div class="ann-t">NAME</div></div><div class="ann" style="left:19ch;width:18ch"><div class="ann-b"></div><div class="ann-s" style="height:0px"></div><div class="ann-t">WHAT IT RUNS</div></div><div class="ann-cm" style="left:3ch"># what it runs is a compiled graph</div></div></div><div class="cc-gap"><span class="cc-ln"></span><span class="cc-tx"><span class="cc-dots">· · ·</span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">]</span><span class="sx-p">:</span></span></div><div class="cc-line lit" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">g</span><span class="sx-p">.</span><span class="ptr on" data-arrow="t,105,-62"><span class="sx-p">add_node</span></span><span class="sx-p">(</span><span class="sx-p">name</span><span class="sx-p">,</span> <span class="sx-p">fn</span><span class="sx-p">)</span></span></div></div><div class="cc-block"><div class="cc-label">batch_graph.py  ·  build_clip_graph</div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">g</span> <span class="sx-p">=</span> <span class="sx-p">StateGraph</span><span class="sx-p">(</span></span></div><div class="cc-line" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">ClipBuildState</span><span class="sx-p">,</span> <span class="sx-p">output_schema</span><span class="sx-p">=</span><span class="sx-p">ClipBuildOutput</span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">)</span></span></div><div class="grp lit grp-v"><div class="grp-head"><span class="cc-ln"></span><span class="grp-t" style="--col:44">THE 4 STEPS ARE ITS 4 NODES</span></div><div class="grp-body"><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">g</span><span class="sx-p">.</span><span class="sx-p">add_node</span><span class="sx-p">(</span><span class="sx-s">&quot;plan&quot;</span><span class="sx-p">,</span> <span class="sx-p">clip_plan</span><span class="sx-p">)</span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">g</span><span class="sx-p">.</span><span class="sx-p">add_node</span><span class="sx-p">(</span><span class="sx-s">&quot;images&quot;</span><span class="sx-p">,</span> <span class="sx-p">clip_images</span><span class="sx-p">)</span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">g</span><span class="sx-p">.</span><span class="sx-p">add_node</span><span class="sx-p">(</span><span class="sx-s">&quot;image_check&quot;</span><span class="sx-p">,</span> <span class="sx-p">clip_image_check</span><span class="sx-p">)</span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">g</span><span class="sx-p">.</span><span class="sx-p">add_node</span><span class="sx-p">(</span><span class="sx-s">&quot;build&quot;</span><span class="sx-p">,</span> <span class="sx-p">clip_build_short</span><span class="sx-p">)</span></span></div><div class="grp-br" style="left:calc(var(--gut) + var(--gap) + 44 * var(--cc-fs) * .6)"></div></div></div><div class="cc-gap"><span class="cc-ln"></span><span class="cc-tx"><span class="cc-dots">· · ·</span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">return</span> <span class="sx-p">g</span><span class="sx-p">.</span><span class="sx-p">compile</span><span class="sx-p">(</span><span class="sx-p">)</span></span></div></div></div></div>
+</section>
+<section class="frame code-frame " id="subgraph-node-clip-build">
+  <div class="orb" style="width:600px;height:600px;background:var(--accent-cyan);top:-220px;right:-160px"></div>
+  <div class="cc-wrap"><div class="ey">THE SUBGRAPH</div><h1 class="cc-title">A node that runs a <span class="c">compiled graph</span></h1>
+  <div class="cc-panel"><div class="cc-block"><div class="cc-label">batch_graph.py  ·  build_batch_graph</div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">for</span> <span class="sx-p">name</span><span class="sx-p">,</span> <span class="sx-p">fn</span> <span class="sx-k">in</span> <span class="sx-p">[</span></span></div><div class="cc-gap"><span class="cc-ln"></span><span class="cc-tx"><span class="cc-dots">· · ·</span></span></div><div class="cc-line lit" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">(</span><span class="ptr on ptr-mk" data-arrow="t:0.97,88,-66"><mark class="cc-mark"><span class="sx-s">&quot;clip_build&quot;</span></mark></span><span class="sx-p">,</span> <span class="ptr on ptr-mk"><mark class="cc-mark"><span class="sx-p">build_clip_graph</span><span class="sx-p">(</span><span class="sx-p">)</span></mark></span><span class="sx-p">)</span><span class="sx-p">,</span></span></div><div class="cc-ann lit"><span class="cc-ln"></span><div class="ann-box" style="height:96px"><div class="ann" style="left:5ch;width:12ch"><div class="ann-b"></div><div class="ann-s" style="height:0px"></div><div class="ann-t">NAME</div></div><div class="ann" style="left:19ch;width:18ch"><div class="ann-b"></div><div class="ann-s" style="height:0px"></div><div class="ann-t">WHAT IT RUNS</div></div><div class="ann-cm" style="left:3ch"># what it runs is a compiled graph</div></div></div><div class="cc-gap"><span class="cc-ln"></span><span class="cc-tx"><span class="cc-dots">· · ·</span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">]</span><span class="sx-p">:</span></span></div><div class="cc-line lit" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">g</span><span class="sx-p">.</span><span class="ptr"><span class="sx-p">add_node</span></span><span class="sx-p">(</span><span class="sx-p">name</span><span class="sx-p">,</span> <span class="sx-p">fn</span><span class="sx-p">)</span></span></div></div><div class="cc-block"><div class="cc-label">batch_graph.py  ·  build_clip_graph</div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">g</span> <span class="sx-p">=</span> <span class="sx-p">StateGraph</span><span class="sx-p">(</span></span></div><div class="cc-line" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">ClipBuildState</span><span class="sx-p">,</span> <span class="sx-p">output_schema</span><span class="sx-p">=</span><span class="sx-p">ClipBuildOutput</span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">)</span></span></div><div class="grp lit grp-v"><div class="grp-head"><span class="cc-ln"></span><span class="grp-t" style="--col:44">THE 4 STEPS ARE ITS 4 NODES</span></div><div class="grp-body"><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">g</span><span class="sx-p">.</span><span class="sx-p">add_node</span><span class="sx-p">(</span><span class="sx-s">&quot;plan&quot;</span><span class="sx-p">,</span> <span class="sx-p">clip_plan</span><span class="sx-p">)</span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">g</span><span class="sx-p">.</span><span class="sx-p">add_node</span><span class="sx-p">(</span><span class="sx-s">&quot;images&quot;</span><span class="sx-p">,</span> <span class="sx-p">clip_images</span><span class="sx-p">)</span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">g</span><span class="sx-p">.</span><span class="sx-p">add_node</span><span class="sx-p">(</span><span class="sx-s">&quot;image_check&quot;</span><span class="sx-p">,</span> <span class="sx-p">clip_image_check</span><span class="sx-p">)</span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">g</span><span class="sx-p">.</span><span class="sx-p">add_node</span><span class="sx-p">(</span><span class="sx-s">&quot;build&quot;</span><span class="sx-p">,</span> <span class="sx-p">clip_build_short</span><span class="sx-p">)</span></span></div><div class="grp-br" style="left:calc(var(--gut) + var(--gap) + 44 * var(--cc-fs) * .6)"></div></div></div><div class="cc-gap"><span class="cc-ln"></span><span class="cc-tx"><span class="cc-dots">· · ·</span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">return</span> <span class="sx-p">g</span><span class="sx-p">.</span><span class="sx-p">compile</span><span class="sx-p">(</span><span class="sx-p">)</span></span></div></div></div></div>
+</section>
+<section class="frame code-frame " id="send-code-class">
+  <div class="orb" style="width:600px;height:600px;background:var(--accent-cyan);top:-220px;right:-160px"></div>
+  <div class="cc-wrap"><div class="ey">THE FAN-OUT</div><h1 class="cc-title">One <span class="c">Send</span> per short</h1>
+  <div class="cc-panel"><div class="cc-block"><div class="cc-label">langgraph 1.2.10  ·  langgraph.types.Send</div><div class="cc-line lit" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">from</span> <span class="sx-p">langgraph</span><span class="sx-p">.</span><span class="sx-p">types</span> <span class="sx-k">import</span> <span class="ptr on" data-arrow="r,130,0"><span class="sx-p">Send</span></span></span></div><div class="cc-line lit" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">Send</span><span class="sx-p">(</span><span class="sx-p">node</span><span class="sx-p">:</span> <span class="sx-p">str</span><span class="sx-p">,</span> <span class="sx-p">arg</span><span class="sx-p">:</span> <span class="sx-p">Any</span><span class="sx-p">,</span> <span class="sx-p">*</span><span class="sx-p">,</span> <span class="sx-p">timeout</span><span class="sx-p">=</span><span class="sx-d">None</span><span class="sx-p">)</span></span></div><div class="cc-ann lit"><span class="cc-ln"></span><div class="ann-box" style="height:100px"><div class="ann" style="left:5ch;width:9ch"><div class="ann-b"></div><div class="ann-s" style="height:40px"></div><div class="ann-t">NODE: THE NODE TO RUN</div></div><div class="ann" style="left:16ch;width:8ch"><div class="ann-b"></div><div class="ann-s" style="height:0px"></div><div class="ann-t">ARG: ITS INPUT</div></div></div></div></div><div class="cc-block"><div class="cc-label">batch_graph.py  ·  _send_clips</div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">def</span> <span class="sx-p">_send_clips</span><span class="sx-p">(</span><span class="sx-p">state</span><span class="sx-p">:</span> <span class="sx-p">BatchState</span><span class="sx-p">)</span><span class="sx-p">:</span></span></div><div class="cc-gap"><span class="cc-ln"></span><span class="cc-tx"><span class="cc-dots">· · ·</span></span></div><div class="cc-line" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">plan</span> <span class="sx-p">=</span> <span class="sx-p">state</span><span class="sx-p">.</span><span class="sx-p">get</span><span class="sx-p">(</span><span class="sx-s">&quot;build_plan&quot;</span><span class="sx-p">)</span> <span class="sx-k">or</span> <span class="sx-p">{</span><span class="sx-p">}</span></span></div><div class="cc-line" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">if</span> <span class="sx-k">not</span> <span class="sx-p">plan</span><span class="sx-p">.</span><span class="sx-p">get</span><span class="sx-p">(</span><span class="sx-s">&quot;todo&quot;</span><span class="sx-p">)</span><span class="sx-p">:</span></span></div><div class="cc-line" style="--ind:8"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">return</span> <span class="sx-s">&quot;lane2_build_join&quot;</span></span></div><div class="cc-line" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">return</span> <span class="sx-p">[</span></span></div><div class="cc-line" style="--ind:8"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">Send</span><span class="sx-p">(</span><span class="sx-s">&quot;clip_build&quot;</span><span class="sx-p">,</span> <span class="sx-p">{</span><span class="sx-s">&quot;clip&quot;</span><span class="sx-p">:</span> <span class="sx-p">c</span><span class="sx-p">,</span> <span class="sx-p">.</span><span class="sx-p">.</span><span class="sx-p">.</span><span class="sx-p">}</span><span class="sx-p">)</span></span></div><div class="cc-line" style="--ind:8"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">for</span> <span class="sx-p">c</span> <span class="sx-k">in</span> <span class="sx-p">plan</span><span class="sx-p">[</span><span class="sx-s">&quot;todo&quot;</span><span class="sx-p">]</span></span></div><div class="cc-line" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">]</span></span></div></div></div></div>
+</section>
+<section class="frame code-frame " id="send-code-list">
+  <div class="orb" style="width:600px;height:600px;background:var(--accent-cyan);top:-220px;right:-160px"></div>
+  <div class="cc-wrap"><div class="ey">THE FAN-OUT</div><h1 class="cc-title">One <span class="c">Send</span> per short</h1>
+  <div class="cc-panel"><div class="cc-block"><div class="cc-label">langgraph 1.2.10  ·  langgraph.types.Send</div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">from</span> <span class="sx-p">langgraph</span><span class="sx-p">.</span><span class="sx-p">types</span> <span class="sx-k">import</span> <span class="ptr"><span class="sx-p">Send</span></span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">Send</span><span class="sx-p">(</span><span class="sx-p">node</span><span class="sx-p">:</span> <span class="sx-p">str</span><span class="sx-p">,</span> <span class="sx-p">arg</span><span class="sx-p">:</span> <span class="sx-p">Any</span><span class="sx-p">,</span> <span class="sx-p">*</span><span class="sx-p">,</span> <span class="sx-p">timeout</span><span class="sx-p">=</span><span class="sx-d">None</span><span class="sx-p">)</span></span></div><div class="cc-ann"><span class="cc-ln"></span><div class="ann-box" style="height:100px"><div class="ann" style="left:5ch;width:9ch"><div class="ann-b"></div><div class="ann-s" style="height:40px"></div><div class="ann-t">NODE: THE NODE TO RUN</div></div><div class="ann" style="left:16ch;width:8ch"><div class="ann-b"></div><div class="ann-s" style="height:0px"></div><div class="ann-t">ARG: ITS INPUT</div></div></div></div></div><div class="cc-block"><div class="cc-label">batch_graph.py  ·  _send_clips</div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">def</span> <span class="sx-p">_send_clips</span><span class="sx-p">(</span><span class="sx-p">state</span><span class="sx-p">:</span> <span class="sx-p">BatchState</span><span class="sx-p">)</span><span class="sx-p">:</span></span></div><div class="cc-gap"><span class="cc-ln"></span><span class="cc-tx"><span class="cc-dots">· · ·</span></span></div><div class="cc-line" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">plan</span> <span class="sx-p">=</span> <span class="sx-p">state</span><span class="sx-p">.</span><span class="sx-p">get</span><span class="sx-p">(</span><span class="sx-s">&quot;build_plan&quot;</span><span class="sx-p">)</span> <span class="sx-k">or</span> <span class="sx-p">{</span><span class="sx-p">}</span></span></div><div class="cc-line" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">if</span> <span class="sx-k">not</span> <span class="sx-p">plan</span><span class="sx-p">.</span><span class="sx-p">get</span><span class="sx-p">(</span><span class="sx-s">&quot;todo&quot;</span><span class="sx-p">)</span><span class="sx-p">:</span></span></div><div class="cc-line" style="--ind:8"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">return</span> <span class="sx-s">&quot;lane2_build_join&quot;</span></span></div><div class="cc-line lit" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">return</span> <span class="sx-p">[</span></span></div><div class="cc-line lit" style="--ind:8"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">Send</span><span class="sx-p">(</span><span class="sx-s">&quot;clip_build&quot;</span><span class="sx-p">,</span> <span class="sx-p">{</span><span class="sx-s">&quot;clip&quot;</span><span class="sx-p">:</span> <span class="sx-p">c</span><span class="sx-p">,</span> <span class="sx-p">.</span><span class="sx-p">.</span><span class="sx-p">.</span><span class="sx-p">}</span><span class="sx-p">)</span></span></div><div class="cc-line lit" style="--ind:8"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">for</span> <span class="sx-p">c</span> <span class="sx-k">in</span> <span class="sx-p">plan</span><span class="sx-p">[</span><span class="sx-s">&quot;todo&quot;</span><span class="sx-p">]</span></span></div><div class="cc-line lit" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">]</span></span></div></div></div></div>
+</section>
+<section class="frame code-frame " id="routing-code">
+  <div class="orb" style="width:600px;height:600px;background:var(--accent-cyan);top:-220px;right:-160px"></div>
+  <div class="cc-wrap"><div class="ey">THE RETRY</div><h1 class="cc-title">The loop is an <span class="c">edge</span></h1>
+  <div class="cc-panel"><div class="cc-block"><div class="cc-label">batch_graph.py  ·  build_clip_graph</div><div class="cc-line lit" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">g</span><span class="sx-p">.</span><span class="ptr on" data-arrow="b:0.8,100,40"><span class="sx-p">add_conditional_edges</span></span><span class="sx-p">(</span></span></div><div class="cc-line lit" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-s">&quot;image_check&quot;</span><span class="sx-p">,</span></span><span class="cc-tag">SOURCE</span></div><div class="cc-line lit" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">_after_image_check</span><span class="sx-p">,</span></span><span class="cc-tag">PATH (THE ROUTING FUNCTION)</span></div><div class="cc-line lit" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">[</span><span class="sx-s">&quot;images&quot;</span><span class="sx-p">,</span> <span class="sx-s">&quot;build&quot;</span><span class="sx-p">,</span> <span class="sx-d">END</span><span class="sx-p">]</span><span class="sx-p">,</span></span><span class="cc-tag">PATH_MAP</span></div><div class="cc-line lit" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">)</span></span></div></div><div class="cc-block"><div class="cc-label">batch_graph.py  ·  _after_image_check</div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">def</span> <span class="sx-p">_after_image_check</span><span class="sx-p">(</span></span></div><div class="cc-line" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">state</span><span class="sx-p">:</span> <span class="sx-p">ClipBuildState</span><span class="sx-p">,</span></span></div><div class="cc-line" style="--ind:0"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">)</span> <span class="sx-p">-</span><span class="sx-p">&gt;</span> <span class="sx-p">str</span><span class="sx-p">:</span></span></div><div class="cc-gap"><span class="cc-ln"></span><span class="cc-tx"><span class="cc-dots">· · ·</span></span></div><div class="cc-line" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">if</span> <span class="sx-p">state</span><span class="sx-p">.</span><span class="sx-p">get</span><span class="sx-p">(</span><span class="sx-s">&quot;error&quot;</span><span class="sx-p">)</span><span class="sx-p">:</span></span></div><div class="cc-line" style="--ind:8"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">return</span> <span class="sx-d">END</span></span></div><div class="cc-line lit" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">return</span> <span class="sx-p">(</span></span></div><div class="cc-line lit" style="--ind:8"><span class="cc-ln"></span><span class="cc-tx"><mark class="cc-mark"><span class="sx-s">&quot;build&quot;</span></mark></span></div><div class="cc-line lit" style="--ind:8"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">if</span> <span class="sx-p">state</span><span class="sx-p">.</span><span class="sx-p">get</span><span class="sx-p">(</span><span class="sx-s">&quot;images_done&quot;</span><span class="sx-p">)</span></span></div><div class="cc-line lit" style="--ind:8"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-k">else</span> <mark class="cc-mark"><span class="sx-s">&quot;images&quot;</span></mark></span></div><div class="cc-line lit" style="--ind:4"><span class="cc-ln"></span><span class="cc-tx"><span class="sx-p">)</span></span></div></div></div></div>
+</section>
+<section class="frame ck-frame" id="check-setup">
+  <div class="orb" style="width:600px;height:600px;background:var(--accent-cyan);top:-220px;right:-160px"></div>
+  <div class="ey">THE PROOF</div>
+  <h1>The <span class="c">check</span></h1>
+  <div class="divider"></div>
+  <div class="ck"><div class="ck-row lit"><div class="ck-m"><span class="ck-n">1</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">THE REAL BATCH GRAPH WITH FAKE AGENTS</div><div class="ck-d">69 CHECKS, AROUND 15 S</div></div></div><div class="ck-row"><div class="ck-m"><span class="ck-n">2</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">PASSED ON THE OLD CODE</div><div class="ck-d">A CHARACTERIZATION TEST</div></div></div><div class="ck-row"><div class="ck-m"><span class="ck-n">3</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">PASSED ON THE NEW GRAPH</div></div></div><div class="ck-row"><div class="ck-m"><span class="ck-n">4</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">6 BREAKAGES, 6 CAUGHT</div><div class="ck-d">MUTATION TESTING</div></div></div></div>
+</section>
+<section class="frame ck-frame" id="check-old">
+  <div class="orb" style="width:600px;height:600px;background:var(--accent-cyan);top:-220px;right:-160px"></div>
+  <div class="ey">THE PROOF</div>
+  <h1>The <span class="c">check</span></h1>
+  <div class="divider"></div>
+  <div class="ck"><div class="ck-row done"><div class="ck-m"><span class="ck-n">1</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">THE REAL BATCH GRAPH WITH FAKE AGENTS</div><div class="ck-d">69 CHECKS, AROUND 15 S</div></div></div><div class="ck-row lit"><div class="ck-m"><span class="ck-n">2</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">PASSED ON THE OLD CODE</div><div class="ck-d">A CHARACTERIZATION TEST</div></div></div><div class="ck-row"><div class="ck-m"><span class="ck-n">3</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">PASSED ON THE NEW GRAPH</div></div></div><div class="ck-row"><div class="ck-m"><span class="ck-n">4</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">6 BREAKAGES, 6 CAUGHT</div><div class="ck-d">MUTATION TESTING</div></div></div></div>
+</section>
+<section class="frame ck-frame" id="check-new">
+  <div class="orb" style="width:600px;height:600px;background:var(--accent-cyan);top:-220px;right:-160px"></div>
+  <div class="ey">THE PROOF</div>
+  <h1>The <span class="c">check</span></h1>
+  <div class="divider"></div>
+  <div class="ck"><div class="ck-row done"><div class="ck-m"><span class="ck-n">1</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">THE REAL BATCH GRAPH WITH FAKE AGENTS</div><div class="ck-d">69 CHECKS, AROUND 15 S</div></div></div><div class="ck-row done"><div class="ck-m"><span class="ck-n">2</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">PASSED ON THE OLD CODE</div><div class="ck-d">A CHARACTERIZATION TEST</div></div></div><div class="ck-row lit"><div class="ck-m"><span class="ck-n">3</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">PASSED ON THE NEW GRAPH</div></div></div><div class="ck-row"><div class="ck-m"><span class="ck-n">4</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">6 BREAKAGES, 6 CAUGHT</div><div class="ck-d">MUTATION TESTING</div></div></div></div>
+</section>
+<section class="frame ck-frame" id="check-mutants">
+  <div class="orb" style="width:600px;height:600px;background:var(--accent-cyan);top:-220px;right:-160px"></div>
+  <div class="ey">THE PROOF</div>
+  <h1>The <span class="c">check</span></h1>
+  <div class="divider"></div>
+  <div class="ck"><div class="ck-row done"><div class="ck-m"><span class="ck-n">1</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">THE REAL BATCH GRAPH WITH FAKE AGENTS</div><div class="ck-d">69 CHECKS, AROUND 15 S</div></div></div><div class="ck-row done"><div class="ck-m"><span class="ck-n">2</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">PASSED ON THE OLD CODE</div><div class="ck-d">A CHARACTERIZATION TEST</div></div></div><div class="ck-row done"><div class="ck-m"><span class="ck-n">3</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">PASSED ON THE NEW GRAPH</div></div></div><div class="ck-row lit"><div class="ck-m"><span class="ck-n">4</span><svg viewBox="0 0 24 24" class="ck-tick"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ck-b"><div class="ck-t">6 BREAKAGES, 6 CAUGHT</div><div class="ck-d">MUTATION TESTING</div></div></div></div>
+</section>
+
+<script>
+/* Draws every pointer arrow: data-arrow="anchor,dx,dy" on a .ptr span = the arrow's tail sits (dx,dy) px from the
+   anchor point (t b l r tl tr bl br) of the token's outline, the head stops 6 px short of the outline. Then it checks
+   the arrow against every piece of text on the card and the frame bounds (vertical: above y 1450); a hit is thrown
+   as a page error, which shoot.py reports as FAIL. */
+function drawPointers(){
+  const OFF = 5, GAP = 6, HEAD = 30, HW = 15, SW = 6;
+  document.querySelectorAll('.ptr[data-arrow]').forEach(el => {
+    const mk = el.classList.contains('ptr-mk') ? el.querySelector(':scope > mark') : null;
+    const fr = el.closest('.frame'), F = fr.getBoundingClientRect(), R = (mk || el).getBoundingClientRect();
+    const O = mk ? 1 : OFF;   /* the outline's outer edge: 1 px out on a mark (offset -2, width 3), 5 px otherwise */
+    const [anc, dx, dy] = el.dataset.arrow.split(','); const vx = +dx, vy = +dy;
+    const [anchor, fs] = anc.split(':'); const f = fs === undefined ? 0.5 : +fs;   /* 'b:0.85' = 85 % along the edge */
+    const l = R.left - F.left - O, r = R.right - F.left + O, t = R.top - F.top - O, b = R.bottom - F.top + O;
+    const cx = l + (r - l) * f, cy = t + (b - t) * f;
+    const P = {t:[cx,t], b:[cx,b], l:[l,cy], r:[r,cy], tl:[l,t], tr:[r,t], bl:[l,b], br:[r,b]}[anchor];
+    const len = Math.hypot(vx, vy), ux = vx / len, uy = vy / len;
+    const tip = [P[0] + ux * GAP, P[1] + uy * GAP], tail = [P[0] + vx, P[1] + vy];
+    const base = [tip[0] + ux * HEAD, tip[1] + uy * HEAD], nx = -uy, ny = ux;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'ptr-arrow');
+    svg.setAttribute('width', F.width); svg.setAttribute('height', F.height);
+    svg.setAttribute('style', 'position:absolute;left:0;top:0;z-index:6;pointer-events:none;overflow:visible;' +
+      'filter:drop-shadow(0 0 10px rgba(0,194,255,.55))');
+    svg.innerHTML = '<line x1="' + tail[0] + '" y1="' + tail[1] + '" x2="' + (base[0] - ux * 2) + '" y2="' + (base[1] - uy * 2) +
+      '" stroke="#00c2ff" stroke-width="' + SW + '" stroke-linecap="round"/>' +
+      '<polygon points="' + tip.join(',') + ' ' + (base[0] + nx * HW) + ',' + (base[1] + ny * HW) + ' ' +
+      (base[0] - nx * HW) + ',' + (base[1] - ny * HW) + '" fill="#00c2ff" stroke="#00c2ff" stroke-width="2" stroke-linejoin="round"/>';
+    fr.appendChild(svg);
+    /* the check: sample the shaft and the head (with their half-widths) against every text box on the card */
+    const pts = [];
+    for (let k = 0; k <= 1; k += 0.01) {
+      const x = tail[0] + (tip[0] - tail[0]) * k, y = tail[1] + (tip[1] - tail[1]) * k;
+      const d = Math.hypot(x - tip[0], y - tip[1]);
+      const w = d <= HEAD ? Math.max(SW / 2, HW * d / HEAD) : SW / 2;   /* the head is a triangle: 0 at the tip, HW at its base */
+      for (const s of [-1, 0, 1]) pts.push([x + nx * w * s, y + ny * w * s]);
+    }
+    const sel = '.cc-tx span:not(.ptr), .cc-ln, .ann-t, .ann-cm, .cc-label, .cc-tag, .grp-t, .cc-dots, .ey, .cc-title, mark';
+    const boxes = [];
+    /* the pointed token itself: its outline box (the arrow must stop outside the outline) instead of its glyph boxes */
+    boxes.push([l + 1, t + 1, r - 1, b - 1, 'its own outline']);
+    fr.querySelectorAll(sel).forEach(e => { if (!e.textContent.trim() || el.contains(e)) return;
+      const rg = document.createRange(); rg.selectNodeContents(e);   /* the text itself, not a block's full width */
+      for (const q of rg.getClientRects()) if (q.width > 0) boxes.push([q.left - F.left - 2, q.top - F.top - 2, q.right - F.left + 2, q.bottom - F.top + 2, e.textContent.trim().slice(0, 30)]); });
+    /* the focus bar (6 px, left edge of every lit line) */
+    fr.querySelectorAll('.cc-line.lit').forEach(e => { const q = e.getBoundingClientRect();
+      boxes.push([q.left - F.left - 3, q.top - F.top, q.left - F.left + 9, q.bottom - F.top, 'the focus bar']); });
+    /* the card: the arrow stays inside the code panel, 6 px clear of its edge */
+    const C = el.closest('.cc-panel').getBoundingClientRect();
+    const cl = C.left - F.left + 6, ct = C.top - F.top + 6, cr = C.right - F.left - 6, cb = C.bottom - F.top - 6;
+    const maxY = F.height > F.width ? 1450 : F.height;
+    const bad = [];
+    for (const [x, y] of pts) {
+      if (x < 4 || y < 4 || x > F.width - 4 || y > maxY - 4) bad.push('out of bounds at ' + Math.round(x) + ',' + Math.round(y));
+      if (x < cl || y < ct || x > cr || y > cb) bad.push('off the card at ' + Math.round(x) + ',' + Math.round(y));
+      for (const bx of boxes) if (x > bx[0] && x < bx[2] && y > bx[1] && y < bx[3]) bad.push('covers "' + bx[4] + '"');
+    }
+    const rep = fr.id + ': arrow ' + Math.round(len - GAP) + ' px, tail ' + tail.map(Math.round) + ', tip ' + tip.map(Math.round);
+    (window.__ptr = window.__ptr || []).push(rep + (bad.length ? ' FAIL ' + [...new Set(bad)].join('; ') : ' clear'));
+    if (bad.length) setTimeout(() => { throw new Error('pointer ' + rep + ': ' + [...new Set(bad)].join('; ')); });
+  });
+}
+document.fonts.ready.then(drawPointers);
+</script>
+</body>
+</html>

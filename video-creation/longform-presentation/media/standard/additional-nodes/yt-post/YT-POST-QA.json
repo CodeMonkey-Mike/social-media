@@ -1,0 +1,84 @@
+{
+  "verdict": "PASS",
+  "assets": [
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/additional-nodes/yt-post/slides/01.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Hook. The headline 4 steps became / real nodes is Playfair 900 on 2 balanced lines, with no orphan word. real nodes is the accent cyan (sampled #03C2FE, the canonical #00c2ff). The headline sits below his chin over the dark shirt, clear of the eyes, nose and mouth. The face is right of centre and whole: the forehead, both eyes, the ear and the chin are inside the frame (checked on a zoomed crop), and only outer hair runs off the right edge. The LANGGRAPH label, the channel link, Swipe and the progress bar (1 of 10 lit, x 64 to 1015) sit on the 64 px margin. There is no logo because video.json has none. Not a defect: a teal speck about 15 px wide above the hair (x 795, y 85) is a hair tip lit by the monitor in the real frame, and it is in the source still."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/additional-nodes/yt-post/slides/02.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Round 2 rebuild, now on before-loop.png. The round-1 defect is gone: there is no pointer arrow, and nothing is clipped at the top of the image box (THE BATCH GRAPH and the node row sit well inside it, checked on a zoomed crop). The headline Before: one node is on one line, with one node in the accent. The caption matches the spec word for word, and the 4 is JetBrains Mono (open-top 4 at 5x zoom). At a 390 px phone-width downscale, the node row, lane2_build, the four step boxes and ONE CHECKPOINT all read. Header 2/10, 2 bars lit. Cosmetic, not blocking: there is an empty band of about 80 px inside the image box under the lane2_build panel."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/additional-nodes/yt-post/slides/03.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Why not 4 nodes? is on one line, with 4 nodes in the accent and the question mark in white, as the spec markup asks. The body matches the spec word for word and uses a straight apostrophe. Header 3/10, 3 bars lit. The empty lower half is how the text kind is designed."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/additional-nodes/yt-post/slides/04.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "The fix is a subgraph is on one line, with a subgraph in the accent. The body matches the spec, and add_node and clip_build are spelled right. Both 4s are JetBrains Mono (the open-top mono 4 at 2x zoom). Header 4/10, 4 bars lit."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/additional-nodes/yt-post/slides/05.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "The code card reads at a 390 px phone-width downscale, including line 1542 with the boxed Send span. The longest line ends with about 20 px of the card before its right border (checked at 4x zoom). The caption matches the spec. One Send per short is on one line, with Send in the accent. Header 5/10, 5 bars lit. Unchanged since round 1, where it passed: the cosmetic note on the cropped card borders still applies, and it is not blocking."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/additional-nodes/yt-post/slides/06.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "That is map-reduce: the headline is on one line, with map-reduce in the accent. The body matches the spec word for word, both 4s are JetBrains Mono, and lane2_build_join stays whole on one line. Header 6/10, 6 bars lit."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/additional-nodes/yt-post/slides/07.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Round 2 rebuild as a rows slide, which fixes the round-1 failure (a diagram too small to read on a phone). The 4 rows match the spec, and none wraps. The highlight is on On a fail (index 2) with the accent outline. The 2 in 2 rounds is in the mono span (the 10 mono spans in yt-post.html match the 10 {number} marks in the spec). The headline is on one line, with an edge in the accent. Header 7/10, 7 bars lit. Nit, not blocking: the label style uppercases every row label, so the node name image_check shows as IMAGE_CHECK. Every label gets the same treatment, so it reads as a label, not as code."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/additional-nodes/yt-post/slides/08.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "All 4 rows match the spec, and none wraps. The highlight is on In code (index 3). The 4 and the 2 are JetBrains Mono. The longest value (the BoundedSemaphore row) ends about 37 px inside the highlight outline. The card clears the progress bar. What stays in code is on one line, with in code in the accent. Header 8/10, 8 bars lit."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/additional-nodes/yt-post/slides/09.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "A check with fake agents is on one line, with fake agents in the accent. The 69 is JetBrains Mono 700 in the accent with its glow. The unit line and the body match the spec. 15 (the footed mono 1 at 5x zoom) and 6 are mono. The body clears the progress bar by about 45 px. Header 9/10, 9 bars lit."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/additional-nodes/yt-post/slides/10.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CTA. The face is centred and whole, with the hair inside the top edge. Watch the full video is on one line below his chin, clear of the eyes, nose and mouth, with full video in the accent (#03C2FE). The sub-line LangGraph Subgraphs and Send matches the spec. The Link in the post pill is the accent cyan, which the builder takes from var(--accent-text) because this video has no accent sheet. The channel link is centred. The red play badge top-left stays clear of his hair. There is no slide number and no progress bar, as the cta format calls for. Not defects: the same teal hair-tip speck as on slide 01 (x 632, y 115), and a dim shape at the right edge (x 990 to 1060) that is part of the room in the vignette, not him."
+    }
+  ],
+  "checks": "Every slide opened at full size, plus zoom crops of the numbers, both specks, the face edges, the top and bottom of the 02 image box and the right edge of the 05 code line, and 390 px phone downscales of 02 and 05. In pixels, across 02 to 09: the LANGGRAPH label, the Mike / channel block, the footer and the progress bar sit at the same position on every slide. The lit bar count equals the slide number. All content stays inside x 62 to 1016 (62 is a Playfair overhang). No em dash, no dollar sign, no blank or broken image.",
+  "summary": {
+    "checked": 10,
+    "passed": 10,
+    "failed": 0
+  },
+  "must_fix": [],
+  "stamp": "01.png:1123786;02.png:807862;03.png:480088;04.png:458986;05.png:844207;06.png:477044;07.png:454163;08.png:495541;09.png:496989;10.png:1106557",
+  "round": 2
+}

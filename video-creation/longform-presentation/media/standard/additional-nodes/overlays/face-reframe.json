@@ -1,0 +1,55 @@
+{
+ "crop": {
+  "x": 312,
+  "y": 272,
+  "w": 1430,
+  "h": 804
+ },
+ "out": [
+  1920,
+  1080
+ ],
+ "scale": 1.343,
+ "centered": true,
+ "face_cx": 1027.0,
+ "eye_y": 595.2,
+ "active_area": [
+  88,
+  1839,
+  2,
+  1078
+ ],
+ "face_cx_spread": [
+  1027.0,
+  1027.0
+ ],
+ "windows": [
+  [
+   0.0,
+   24.533
+  ]
+ ],
+ "previews": [
+  "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\additional-nodes\\_qa\\face-1-reframed.jpg"
+ ],
+ "scale_needed_by": {
+  "cover_left_right": 1.182,
+  "cover_top": 0.728,
+  "cover_bottom": 1.342,
+  "headroom": 1.062
+ },
+ "key": {
+  "spine": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\additional-nodes\\spine\\additional-nodes EDIT.painted.mp4",
+  "mtime": 1796067012,
+  "windows": [
+   [
+    0.0,
+    24.533
+   ]
+  ],
+  "out": [
+   1920,
+   1080
+  ]
+ }
+}

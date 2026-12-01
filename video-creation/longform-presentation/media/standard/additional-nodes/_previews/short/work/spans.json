@@ -1,0 +1,45 @@
+{
+ "fps": 30.0,
+ "spans_total_seconds": 26.567,
+ "spans": [
+  {
+   "i": 1,
+   "file": "span-01.mp4",
+   "wav": "span-01.wav",
+   "src_start": 0.0,
+   "src_end": 7.55,
+   "out_start": 0.0,
+   "frames": 226,
+   "role": "hook",
+   "sourced": "FACE",
+   "says": "My last LandGraph video ended with a promise that the four steps that build shorts will become actual nodes.",
+   "silent": false
+  },
+  {
+   "i": 2,
+   "file": "span-02.mp4",
+   "wav": "span-02.wav",
+   "src_start": 20.9,
+   "src_end": 30.46,
+   "out_start": 7.5333,
+   "frames": 287,
+   "role": "body",
+   "sourced": "SCREENSHARE",
+   "says": "To LandGraph, all of it was just one step with one checkpoint. The obvious fix was four nodes in the main graph, but that is actually the gotcha.",
+   "silent": false
+  },
+  {
+   "i": 3,
+   "file": "span-03.mp4",
+   "wav": "span-03.wav",
+   "src_start": 38.07,
+   "src_end": 47.55,
+   "out_start": 17.1,
+   "frames": 284,
+   "role": "kicker",
+   "sourced": "COVER",
+   "says": "With four nodes, no short could start its images until every short finished planning. The slowest short holds up the rest. The fix is a subgraph.",
+   "silent": false
+  }
+ ]
+}

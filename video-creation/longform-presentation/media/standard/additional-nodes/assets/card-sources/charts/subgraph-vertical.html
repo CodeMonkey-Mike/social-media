@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>additional-nodes chart, 9:16: subgraph (nodes, loop)</title>
+<!--
+  The 9:16 cut of subgraph.html: the same nodes, words, states and lit parts, re-composed for a 1080x1920 phone frame.
+  The graph runs DOWN a column: START, plan, images, image_check, then the routing function _after_image_check in line
+  (the conditional edge after image_check), PASS straight down into build, build to END; FAIL leaves the routing
+  function to the right and climbs back into images, MAX 2 ROUNDS beside it. Who does each node is one line under its
+  name (the column is wide enough here). Text 28px and up, 72px side margins, nothing below y 1450.
+  Shoot (from this folder): python shoot.py subgraph-vertical.html --out ../../vertical/diagrams --size 1080x1920
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chart.css">
+<link rel="stylesheet" href="parts.css">
+<style>
+.node.gn{gap:12px}
+</style>
+</head>
+<body>
+<template id="chart"></template>
+<script src="chart.js"></script>
+<script src="parts.js"></script>
+<script>
+(function () {
+  var h = [], w = [];
+  h.push('<div class="stage">');
+  h.push('<div class="orb" style="width:620px;height:620px;background:var(--accent-cyan);opacity:.12;left:-300px;top:-300px"></div>');
+  h.push('<div class="orb" style="width:620px;height:620px;background:var(--accent-cyan);opacity:.05;left:640px;top:1380px"></div>');
+  h.push('<div class="head"><h1>The subgraph <span class="code">clip_build</span></h1><div class="divider"></div></div>');
+
+  // ---- the subgraph's box ----
+  var ZY0 = 330, ZY1 = 1404;
+  h.push(BOX("zone", "", { x: 72, y: ZY0, w: 936, h: ZY1 - ZY0 }));
+  h.push(BOX("lab", "", { x: 104, y: 356 }, "A compiled graph"));
+
+  // ---- the column: START, plan, images, image_check, _after_image_check, build, END ----
+  var X0 = 140, NW = 440, cx = X0 + NW / 2, NH = 110;
+  var N = { plan: 524, images: 682, image_check: 840, build: 1134 };
+  var WHO = { plan: ["star", "Builder agent"], images: ["code", "Plain code"], image_check: ["star", "Visual-QA agent"], build: ["star", "Builder agent"] };
+  var ST = { y: 412, h: 64 }, EN = { y: 1292, h: 64 }, RT = { y: 998, h: 64, w: 344 };
+  h.push(BOX("node cn term", "", { x: cx - 80, y: ST.y, w: 160, h: ST.h }, "START"));
+  h.push(BOX("node cn term", "", { x: cx - 70, y: EN.y, w: 140, h: EN.h }, "END"));
+  Object.keys(N).forEach(function (k) {
+    h.push(BOX("node gn", "nodes", { x: X0, y: N[k], w: NW, h: NH },
+      '<div class="nm">' + k + '</div><div class="who">' + ICO(WHO[k][0], 26, "", 2) + '<span>' + WHO[k][1] + '</span></div>'));
+  });
+  w.push(VW("", cx, ST.y + ST.h, N.plan));
+  w.push(VW("", cx, N.plan + NH, N.images));
+  w.push(VW("", cx, N.images + NH, N.image_check));
+  w.push(VW("", cx, N.build + NH, EN.y));
+
+  // ---- the conditional edge after image_check ----
+  var RX0 = cx - RT.w / 2, RX1 = cx + RT.w / 2, RM = RT.y + RT.h / 2, yI = N.images + NH / 2, XR = 668;
+  h.push(BOX("node rt", "loop", { x: RX0, y: RT.y, w: RT.w, h: RT.h }, "_after_image_check"));
+  w.push(VW("loop", cx, N.image_check + NH, RT.y));
+  w.push(VW("loop", cx, RT.y + RT.h, N.build));                                                   // PASS: down into build
+  w.push(WIRE("loop", "M" + (RX1 + 3) + "," + RM + " L" + (XR - 22) + "," + RM + " Q" + XR + "," + RM + " " + XR + "," + (RM - 22) +
+    " L" + XR + "," + (yI + 22) + " Q" + XR + "," + yI + " " + (XR - 22) + "," + yI + " L" + (X0 + NW + 5) + "," + yI));   // FAIL: back up into images
+  h.push(BOX("pill tag ok", "loop", { x: cx + 22, y: RT.y + RT.h + 10 }, "Pass"));
+  h.push(BOX("pill tag no", "loop", { x: XR + 24, y: 846 }, "Fail"));
+  h.push(BOX("cap", "loop", { x: XR + 24, y: 906 }, 'Max <span class="mono">2</span> rounds'));
+
+  h.push('<svg class="wires" width="1080" height="1920" viewBox="0 0 1080 1920">' + w.join("") + '</svg>');
+  h.push('</div>');
+  document.getElementById("chart").innerHTML = h.join("");
+
+  buildChart({
+    "subgraph-nodes": { on: ["nodes"] },
+    "subgraph-loop":  { on: ["loop"] }
+  }, { portrait: true });
+})();
+</script>
+</body>
+</html>

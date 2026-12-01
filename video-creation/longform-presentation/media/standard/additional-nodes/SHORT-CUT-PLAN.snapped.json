@@ -1,0 +1,121 @@
+{
+ "source_video": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/additional-nodes/additional-nodes VERTICAL-v1.mp4",
+ "source_audio": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/additional-nodes/spine/additional-nodes EDIT.enhanced.mp4",
+ "clock": "final-video seconds",
+ "target_seconds": 30.0,
+ "outro_seconds": 3.0,
+ "claim": "The obvious way to turn the 4 build steps into real LangGraph nodes, 4 nodes in the main graph, is the trap: one slow short holds up every other short. The fix is a subgraph.",
+ "why_this_claim": "It is the one counterintuitive turn in the video and it needs no code to follow: the promise, the obvious answer, why the obvious answer stalls, the named fix. The animated chart shows the stall by itself (3 shorts tagged WAITING while short 3 is still planning), so a LangGraph learner leaves with a real rule. The how (add_node with a compiled graph, Send, the reducer, the retry edge) stays open, which is the reason to click through.",
+ "spans": [
+  {
+   "role": "hook",
+   "order": 1,
+   "start": 0.0,
+   "end": 7.55,
+   "seconds": 7.55,
+   "sourced": "FACE",
+   "says": "My last LandGraph video ended with a promise that the four steps that build shorts will become actual nodes.",
+   "on_screen": "FACE: the full-camera open (script line 56), the 9:16 face crop, Mike to the lens with the mic low in frame. Checked on the vertical: frames 0 to 227 are the face alone. The before.steps chart starts fading in at 7.567 (frame 227 on), which is why the span stops at 7.55.",
+   "why": "The cold open of the longform, written as the hook: it names the subject (LangGraph), the object (the 4 steps that build shorts) and a promise that the rest of the short pays off.",
+   "self_contained": "First words of the video, no earlier referent. A viewer who never saw the last video still gets the setup: 4 steps were promised to become real nodes.",
+   "in_gap": 0.14,
+   "in_gap_at": "0.000-0.140 (file head, measured silence before the first word)",
+   "out_gap": 0.25,
+   "out_gap_at": "7.540-7.790 (measured; Whisper gap 7.48-7.86)",
+   "clear_of_transitions": true
+  },
+  {
+   "role": "body",
+   "order": 2,
+   "start": 20.9,
+   "end": 30.46,
+   "seconds": 9.56,
+   "sourced": "SCREENSHARE",
+   "sourced_detail": "mixed, one verbatim slice: COVER before.loop 20.90-24.56, the 0.3 s fade-out of that card 24.56-24.86 plays inside the span, SCREENSHARE 24.86-30.46",
+   "says": "To LandGraph, all of it was just one step with one checkpoint. The obvious fix was four nodes in the main graph, but that is actually the gotcha.",
+   "on_screen": "First 3.7 s: COVER, chart still before.loop (title Before: 4 steps inside 1 node; lane2_build opened up with PLAN, IMAGES, IMAGE CHECK, BUILD; the red FAIL for loop and the ONE CHECKPOINT chip lit), static since 17.66. Then the card fades out by itself (24.56-24.86) into the SCREENSHARE stack for 5.6 s: the deck slide Why Not 4 Nodes? (kicker THE OBVIOUS FIX, the 4 nodes in a row, a gold line The catch: LangGraph runs in super-steps) over the webcam pane with Mike talking. Span ends on a clean screen-share frame (frame 914 checked); the supersteps chart starts fading in at 30.60.",
+   "why": "The turn. Sentence 1 gives the stake in one line, exactly what the chart shows (4 steps, 1 node, 1 checkpoint). Sentence 2 raises the obvious fix and flags it as the gotcha, which is the tension the short runs on.",
+   "self_contained": "all of it points at the four steps named one second earlier in the hook, and the chart title on screen spells the same thing out (4 steps inside 1 node). The second sentence carries its own subject (the obvious fix, four nodes in the main graph).",
+   "in_gap": 0.21,
+   "in_gap_at": "20.845-21.060 (measured, down to -90 dBFS; Whisper gap 20.90-21.04)",
+   "out_gap": 0.29,
+   "out_gap_at": "30.320-30.615 (measured; Whisper puts the word end 0.2 s late at 30.52)",
+   "clear_of_transitions": true
+  },
+  {
+   "role": "kicker",
+   "order": 3,
+   "start": 38.07,
+   "end": 47.55,
+   "seconds": 9.48,
+   "sourced": "COVER",
+   "says": "With four nodes, no short could start its images until every short finished planning. The slowest short holds up the rest. The fix is a subgraph.",
+   "on_screen": "COVER, animated chart supersteps, act 2 (title LangGraph runs in super-steps): the two super-step zones glide into 4 bands, SUPER-STEP 1 PLAN, 2 IMAGES, 3 IMAGE CHECK, 4 BUILD, with SHORT 1 to 4 as lanes. Every plan bar starts together; shorts 1, 2 and 4 finish and get gold WAITING tags at the line before IMAGES while short 3 is still planning; on The slowest the line opens, short 3 is tagged SLOWEST and all 4 start images. The chart reaches its hold at 45.00. Then the code card subgraph-node enters (45.22-45.60, its own 11-frame entrance, inside the span) and holds to the end: THE SUBGRAPH, A node that runs a compiled graph, the lit line (clip_build, build_clip_graph()) labeled NAME and WHAT IT RUNS, and under it THE 4 STEPS ARE ITS 4 NODES with the 4 add_node lines.",
+   "why": "Body and kicker in one verbatim slice. The first two sentences are the proof of the gotcha, shown literally by the chart. The last sentence is the payoff the hook promised, and it lands on the code card that names the fix.",
+   "self_contained": "With four nodes picks up the four nodes of the sentence right before it in the short. No short could start its images until every short finished planning is a complete statement, and the chart shows it. The fix is a subgraph answers the gotcha raised in span 2.",
+   "in_gap": 0.23,
+   "in_gap_at": "37.955-38.190 (measured; Whisper gap 37.96-38.20)",
+   "out_gap": 0.33,
+   "out_gap_at": "47.335-47.665 (measured; Whisper gap 47.52-47.70)",
+   "clear_of_transitions": true
+  }
+ ],
+ "assembled_read": "My last LangGraph video ended with a promise that the four steps that build shorts will become actual nodes. To LangGraph, all of it was just one step with one checkpoint. The obvious fix was four nodes in the main graph, but that is actually the gotcha. With four nodes, no short could start its images until every short finished planning. The slowest short holds up the rest. The fix is a subgraph.",
+ "spans_total_seconds": 26.59,
+ "outro": {
+  "line": "Click below to WATCH the full video.",
+  "card_text": "WATCH THE FULL VIDEO",
+  "note": "The shared take video-creation/assets/vo/cta-watch-full.mp3, never re-voiced. Behind the card: the held last frame of span 3, the subgraph-node code card (static from 45.60), so the named fix stays on screen under the CTA. The lane sizes the card at target minus spans, so it holds 3.41 s."
+ },
+ "rejected": [
+  {
+   "span": "24.45-30.46",
+   "reason": "The gotcha line as its own span. The line starts at 24.615 (measured) while the before.loop card is still fading out (24.56-24.86), so a span that opens there starts on 3 frames of that chart plus a 9-frame dissolve right after the hard cut from the face. Starting one sentence earlier (20.90) turns the same fade into the designed card-to-screen-share transition and adds the stake."
+  },
+  {
+   "span": "30.60-37.96",
+   "reason": "LangGraph runs in super steps, the mechanism behind the gotcha. 7.4 s more would put the spans past 28 s, and act 2 of the same chart already shows the consequence. He also said four super steps where the script has super-steps (CUE-REPORT section 1), a slip better left out of a short."
+  },
+  {
+   "span": "88.58-94.35",
+   "reason": "So four shorts means four runs at once, and a slow short holds up nobody. The mirror payoff line. Passed over because the only silence it can start in (88.580-88.895, measured) lies inside the 11-frame entrance of the fanout chart (88.64-89.00), its out-cut is mid-animation, and at 5.8 s it only fits if the gotcha line or the reason goes. It also closes the loop the CTA wants open: the short names the fix, the full video shows it running."
+  },
+  {
+   "span": "190.78-194.75",
+   "reason": "And just before recording this, I just ran it on a real live stream. Clean cut points on the screen share (3.97 s), but with it the spans total 30.6 s. It only fits if span 2 drops its first sentence, which brings back the dirty open above. It also leans on context a cold viewer lacks (what it is, why a live stream), over a plain end screen. If Mike wants proof over setup, the swap is spans 0.00-7.55, 24.45-30.46, 38.07-47.55, 190.78-194.75 = 27.0 s."
+  },
+  {
+   "span": "7.79-17.46",
+   "reason": "The long version of the before (one node took every short through four steps). 9.7 s, and he says lane2 underscore build out loud, which reads badly in captions. The one sentence at 21.06 does the same job in 3.7 s over the same chart."
+  },
+  {
+   "span": "17.66-20.84",
+   "reason": "When the image check failed, a for loop sent it back. The retry loop is a second idea (chapter 5) and would dilute the one claim."
+  },
+  {
+   "span": "47.67-63.24",
+   "reason": "The add_node explanation right after the kicker. Spoken as Add underscore node and Clip underscore build, 15 s long, and it is the how the short leaves for the full video."
+  },
+  {
+   "span": "107.90-190.72",
+   "reason": "The conditional edge and evaluator-optimizer loop, the semaphores, and the check (characterization test, mutation testing). Each is its own claim. 155.18-166.70 also holds a join in the take (Whisper stamps one word, and, across 156.38-163.00, and the scripted line about writing a check is not in the recording), so nothing should be cut near it."
+  },
+  {
+   "span": "194.92-208.90",
+   "reason": "The playlist sign-off of the longform. It points at end-screen elements a short does not have, and the short has its own CTA."
+  }
+ ],
+ "risks": [
+  "CAPTION MISHEAR, needs a fix before s_captions: Whisper wrote LandGraph for LangGraph twice inside these spans (0.70 and 21.26), and neither SCRIPT.md nor overlays/CUE-REPORT.md has a Whisper mishears section, so the short would caption landgraph in its first second. Add to SCRIPT.md (CUE-REPORT.md is regenerated on every run) a section headed Whisper mishears (a level-2 heading) with one line: LandGraph -> LangGraph, each of the two words in double quotes, no timecode, so it applies to both. I did not write it; I only write the plan. That he said LangGraph is inferred from the script and the slide, not heard. The says fields keep the transcript spelling; assembled_read is corrected.",
+  "HOOK-FACE GATE is borderline, measured on the vertical with the same face_centre_pct function the gate uses: the frame the gate grabs (1.0 s into the hook = source frame 30 when the span starts at exactly 0.00) reads 63.2 percent, inside the 35-65 band, but its neighbours read 67.4 (frames 27-28) and 69.2 (frames 33-34). Mike leans to the right for the first 1.6 s of the take; it settles to 53 percent by 2.0 s and 46-49 by 3-4 s. No hook start can dodge it (the lean covers the opening of the only FACE line), so keep the start at 0.00. If s_verify_final fails on hook face at 6x percent, it is this lean under the static crop of the delivered vertical, not a wrong plan.",
+  "Span 1 out-cut is tight by construction: the measured silence starts at 7.540 and the before.steps card starts fading in at frame 227 (7.567). 7.55 leaves 10 ms of audio room and one frame of picture room. Frames 225 and 227 were checked clean and the level at 7.55 is under the lint floor, so the snapper should not move it. If the edge lands later than 7.566 the last frame carries the first trace of the card.",
+  "Span 2 is a mixed-source span marked SCREENSHARE (5.6 of 9.6 s). The caption band y 686-871 applies only from 24.86 (s_captions derives it from the cue windows, checked in code); the band is empty slide background (slide text ends at y 619, measured). During the card fade-out 24.56-24.86 the caption is still in the bottom block over the incoming webcam pane for the words The obvious, about 9 frames. Worth a look in the final QA sheet.",
+  "Caption against the chart in span 2: the ONE CHECKPOINT chip, the thing the sentence names, ends at y 1424 on before-loop.png (measured) and the usual caption block starts near y 1420. Keep the block top at y 1440 or lower over 20.90-24.56 or its stroke grazes the chip. The other cards are clear (subgraph-node content ends at y 1317, the supersteps bars at y 1241).",
+  "Span 3 in-cut sits at the act boundary of the supersteps animated chart, not at a rest: act 1 starts fading at 37.90, the zones glide into 4 bands 38.10-38.90, the plan bars start at 39.35. The span opens on the finished act 1 picture (NODE A and NODE B done, NODE C running; frame 1142 checked) and its first 0.8 s is the glide. That is the designed entrance for this sentence, the silence 37.955-38.190 is the only place the sentence can start, and the chart reaches its hold (45.00) before the next card enters, so no bar is frozen at a cut. A strict reading of rule 2 (no cut mid-animation) would still object; Mike can overrule.",
+  "The supersteps title on screen through span 3 reads LangGraph runs in super-steps, a phrase the short never says (that sentence was passed over). It works as a label for the bands, but it is on-screen text with no spoken match.",
+  "Two in-gaps are just under the preferred 0.25 s (0.21 at 20.845-21.060 and 0.23 at 37.955-38.190). Both are real, deep silences (to -84 and -90 dBFS on the 5 ms envelope the lint uses), and every requested boundary already sits below the -45 dBFS floor, so no snap is expected.",
+  "Every boundary is placed on the measured audio envelope of the spine, not on Whisper word times, which run up to 0.2 s late here (gotcha ends at 30.32, not 30.52; rest ends at 45.01, not 45.22).",
+  "Not heard and not watched in motion: I read the transcript, the cue table, the chart timing table and single frames at the cut points. The energy of the hook and how The fix is a subgraph lands as a closing line are inferred. The hook runs 7.55 s, longer than the 3 s the shape names; it is one sentence and cannot be trimmed.",
+  "Length: 26.59 s of spans, inside the 26-28 window. No complete sentence fits the spare 1.4 s, so the outro card holds 3.41 s instead of 3.0."
+ ]
+}

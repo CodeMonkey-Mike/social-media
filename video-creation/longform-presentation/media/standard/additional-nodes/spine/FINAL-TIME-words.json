@@ -1,0 +1,3607 @@
+{
+ "text": " My last LandGraph video ended with a promise that the four steps that build shorts will become actual nodes. Here's the before. One node, lane2 underscore build, took every short through four steps, plan, images, image check, and build. When the image check failed, a for loop sent it back. To LandGraph, all of it was just one step with one checkpoint. The obvious fix was four nodes in the main graph, but that is actually the gotcha. LandGraph runs in four super steps. Nodes that run in parallel share one super step, and the next starts when they've all finished. With four nodes, no short could start its images until every short finished planning. The slowest short holds up the rest. The fix is a subgraph. Add underscore node, the state graph method that adds a node, takes a name and what to run, usually a function. Clip underscore build is a node of the batch graph, and what it runs is a whole compiled graph whose four nodes are the four steps. Agents plan, check, and build. Since my last video, the image node is playing code. To run it once per short, I use send, a class from LandGraph.types, a node name plus the node's input. Here, clip underscore build and one short. Conditional edge can return a list of them, and LandGraph runs that node once per send. In parallel, each run only its own input. So four shorts means four runs at once, and a slow short holds up nobody. That's map reduce. Each run's row goes back through reducer, the function that merges an update into the state. Then a new node, lane two underscore build underscore join, runs once and checks every short. The retry is a conditional edge now. Add underscore conditional edges takes the source node, a routing function, and the nodes it may go to. After image underscore check, the routing function reads the state and returns the node's name. Build on a pass, images on a fail, two rounds at most. That's the evaluator optimizer loop. One agent checks, another fixes. Not everything moved into the graph. That's on purpose. Up to four shorts work through the first three steps at once, but only two build because rendering is heavy. LandGraph's max concurrency, a key in the run's config, is one number per run. So my two limits are semaphores, Python's boundless semaphore, a counter that lets only so many threads through. The browser lock and the fake agents, 69 checks in around 15 seconds. It passed on the old cold first. That's a characterization test. It pins down what the code does before you change it. Then it passed on the new graph. When I broke the new graph on purpose six ways, it caught every one of them. That's the idea behind mutation testing. One case kills the run mid build. On the resume, the check pointer's pending writes mean the finished shorts don't run again. And just before recording this, I just ran it on a real live stream. So hey, if you're interested in looking at my other LandGraph videos, you can check this playlist right here or check this other playlist. This is AI Engineering Simplified. All you need to know about how to become a better AI engineer.",
+ "segments": [
+  {
+   "id": 0,
+   "start": 0.0,
+   "end": 6.48,
+   "text": " My last LandGraph video ended with a promise that the four steps that build shorts will become",
+   "words": [
+    {
+     "word": " My",
+     "start": 0.0,
+     "end": 0.38,
+     "probability": 0.8971249461174011
+    },
+    {
+     "word": " last",
+     "start": 0.38,
+     "end": 0.7,
+     "probability": 0.9912063479423523
+    },
+    {
+     "word": " LandGraph",
+     "start": 0.7,
+     "end": 1.12,
+     "probability": 0.6362271904945374
+    },
+    {
+     "word": " video",
+     "start": 1.12,
+     "end": 1.72,
+     "probability": 0.9754164814949036
+    },
+    {
+     "word": " ended",
+     "start": 1.72,
+     "end": 2.08,
+     "probability": 0.9777902364730835
+    },
+    {
+     "word": " with",
+     "start": 2.08,
+     "end": 2.36,
+     "probability": 0.9892314076423645
+    },
+    {
+     "word": " a",
+     "start": 2.36,
+     "end": 2.48,
+     "probability": 0.9060154557228088
+    },
+    {
+     "word": " promise",
+     "start": 2.48,
+     "end": 2.88,
+     "probability": 0.9908578991889954
+    },
+    {
+     "word": " that",
+     "start": 2.88,
+     "end": 3.48,
+     "probability": 0.7864109873771667
+    },
+    {
+     "word": " the",
+     "start": 3.48,
+     "end": 3.7,
+     "probability": 0.9659711122512817
+    },
+    {
+     "word": " four",
+     "start": 3.7,
+     "end": 3.98,
+     "probability": 0.5907248854637146
+    },
+    {
+     "word": " steps",
+     "start": 3.98,
+     "end": 4.3,
+     "probability": 0.8009134531021118
+    },
+    {
+     "word": " that",
+     "start": 4.3,
+     "end": 4.62,
+     "probability": 0.985484778881073
+    },
+    {
+     "word": " build",
+     "start": 4.62,
+     "end": 4.86,
+     "probability": 0.7844918966293335
+    },
+    {
+     "word": " shorts",
+     "start": 4.86,
+     "end": 5.34,
+     "probability": 0.6902878880500793
+    },
+    {
+     "word": " will",
+     "start": 5.34,
+     "end": 5.78,
+     "probability": 0.8938071727752686
+    },
+    {
+     "word": " become",
+     "start": 5.78,
+     "end": 6.48,
+     "probability": 0.9547308683395386
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "start": 6.48,
+   "end": 13.62,
+   "text": " actual nodes. Here's the before. One node, lane2 underscore build, took every short through four",
+   "words": [
+    {
+     "word": " actual",
+     "start": 6.48,
+     "end": 7.1,
+     "probability": 0.5778393149375916
+    },
+    {
+     "word": " nodes.",
+     "start": 7.1,
+     "end": 7.48,
+     "probability": 0.9870144128799438
+    },
+    {
+     "word": " Here's",
+     "start": 7.86,
+     "end": 8.18,
+     "probability": 0.9408400654792786
+    },
+    {
+     "word": " the",
+     "start": 8.18,
+     "end": 8.32,
+     "probability": 0.9439913034439087
+    },
+    {
+     "word": " before.",
+     "start": 8.32,
+     "end": 8.76,
+     "probability": 0.9772193431854248
+    },
+    {
+     "word": " One",
+     "start": 9.14,
+     "end": 9.4,
+     "probability": 0.6328020691871643
+    },
+    {
+     "word": " node,",
+     "start": 9.4,
+     "end": 9.88,
+     "probability": 0.9860407710075378
+    },
+    {
+     "word": " lane2",
+     "start": 10.38,
+     "end": 10.88,
+     "probability": 0.5122519433498383
+    },
+    {
+     "word": " underscore",
+     "start": 10.88,
+     "end": 11.4,
+     "probability": 0.0019409118685871363
+    },
+    {
+     "word": " build,",
+     "start": 11.4,
+     "end": 11.88,
+     "probability": 0.9806665778160095
+    },
+    {
+     "word": " took",
+     "start": 12.26,
+     "end": 12.4,
+     "probability": 0.9919832348823547
+    },
+    {
+     "word": " every",
+     "start": 12.4,
+     "end": 12.76,
+     "probability": 0.9933011531829834
+    },
+    {
+     "word": " short",
+     "start": 12.76,
+     "end": 13.04,
+     "probability": 0.9748479723930359
+    },
+    {
+     "word": " through",
+     "start": 13.04,
+     "end": 13.28,
+     "probability": 0.982550323009491
+    },
+    {
+     "word": " four",
+     "start": 13.28,
+     "end": 13.62,
+     "probability": 0.8775081038475037
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "start": 13.62,
+   "end": 20.9,
+   "text": " steps, plan, images, image check, and build. When the image check failed, a for loop sent it back.",
+   "words": [
+    {
+     "word": " steps,",
+     "start": 13.62,
+     "end": 14.02,
+     "probability": 0.9942071437835693
+    },
+    {
+     "word": " plan,",
+     "start": 14.28,
+     "end": 14.7,
+     "probability": 0.8450959920883179
+    },
+    {
+     "word": " images,",
+     "start": 15.16,
+     "end": 15.6,
+     "probability": 0.9849895238876343
+    },
+    {
+     "word": " image",
+     "start": 15.98,
+     "end": 16.24,
+     "probability": 0.9668186902999878
+    },
+    {
+     "word": " check,",
+     "start": 16.24,
+     "end": 16.62,
+     "probability": 0.5785669684410095
+    },
+    {
+     "word": " and",
+     "start": 17.0,
+     "end": 17.18,
+     "probability": 0.9922558069229126
+    },
+    {
+     "word": " build.",
+     "start": 17.18,
+     "end": 17.46,
+     "probability": 0.9950183629989624
+    },
+    {
+     "word": " When",
+     "start": 17.7,
+     "end": 17.88,
+     "probability": 0.9942978024482727
+    },
+    {
+     "word": " the",
+     "start": 17.88,
+     "end": 18.08,
+     "probability": 0.5950097441673279
+    },
+    {
+     "word": " image",
+     "start": 18.08,
+     "end": 18.3,
+     "probability": 0.9919237494468689
+    },
+    {
+     "word": " check",
+     "start": 18.3,
+     "end": 18.52,
+     "probability": 0.9900586009025574
+    },
+    {
+     "word": " failed,",
+     "start": 18.52,
+     "end": 19.08,
+     "probability": 0.9967255592346191
+    },
+    {
+     "word": " a",
+     "start": 19.7,
+     "end": 19.9,
+     "probability": 0.992326021194458
+    },
+    {
+     "word": " for",
+     "start": 19.9,
+     "end": 20.08,
+     "probability": 0.9564917683601379
+    },
+    {
+     "word": " loop",
+     "start": 20.08,
+     "end": 20.24,
+     "probability": 0.9633179306983948
+    },
+    {
+     "word": " sent",
+     "start": 20.24,
+     "end": 20.44,
+     "probability": 0.9555801153182983
+    },
+    {
+     "word": " it",
+     "start": 20.44,
+     "end": 20.62,
+     "probability": 0.9949671626091003
+    },
+    {
+     "word": " back.",
+     "start": 20.62,
+     "end": 20.9,
+     "probability": 0.9980596899986267
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "start": 21.04,
+   "end": 26.66,
+   "text": " To LandGraph, all of it was just one step with one checkpoint. The obvious fix was four nodes",
+   "words": [
+    {
+     "word": " To",
+     "start": 21.04,
+     "end": 21.26,
+     "probability": 0.9817668795585632
+    },
+    {
+     "word": " LandGraph,",
+     "start": 21.26,
+     "end": 21.84,
+     "probability": 0.986687183380127
+    },
+    {
+     "word": " all",
+     "start": 21.92,
+     "end": 22.14,
+     "probability": 0.9923473596572876
+    },
+    {
+     "word": " of",
+     "start": 22.14,
+     "end": 22.24,
+     "probability": 0.9919160008430481
+    },
+    {
+     "word": " it",
+     "start": 22.24,
+     "end": 22.36,
+     "probability": 0.9930817484855652
+    },
+    {
+     "word": " was",
+     "start": 22.36,
+     "end": 22.46,
+     "probability": 0.9967442750930786
+    },
+    {
+     "word": " just",
+     "start": 22.46,
+     "end": 22.68,
+     "probability": 0.9639785885810852
+    },
+    {
+     "word": " one",
+     "start": 22.68,
+     "end": 23.0,
+     "probability": 0.9809138178825378
+    },
+    {
+     "word": " step",
+     "start": 23.0,
+     "end": 23.32,
+     "probability": 0.9965664148330688
+    },
+    {
+     "word": " with",
+     "start": 23.32,
+     "end": 23.7,
+     "probability": 0.7104607224464417
+    },
+    {
+     "word": " one",
+     "start": 23.7,
+     "end": 23.94,
+     "probability": 0.985501766204834
+    },
+    {
+     "word": " checkpoint.",
+     "start": 23.94,
+     "end": 24.36,
+     "probability": 0.9541800618171692
+    },
+    {
+     "word": " The",
+     "start": 24.56,
+     "end": 24.82,
+     "probability": 0.9862111806869507
+    },
+    {
+     "word": " obvious",
+     "start": 24.82,
+     "end": 25.18,
+     "probability": 0.9979106783866882
+    },
+    {
+     "word": " fix",
+     "start": 25.18,
+     "end": 25.46,
+     "probability": 0.9921878576278687
+    },
+    {
+     "word": " was",
+     "start": 25.46,
+     "end": 25.84,
+     "probability": 0.9893860816955566
+    },
+    {
+     "word": " four",
+     "start": 25.84,
+     "end": 26.2,
+     "probability": 0.8675239682197571
+    },
+    {
+     "word": " nodes",
+     "start": 26.2,
+     "end": 26.66,
+     "probability": 0.9968385696411133
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "start": 26.66,
+   "end": 32.78,
+   "text": " in the main graph, but that is actually the gotcha. LandGraph runs in four super steps.",
+   "words": [
+    {
+     "word": " in",
+     "start": 26.66,
+     "end": 27.14,
+     "probability": 0.6688989996910095
+    },
+    {
+     "word": " the",
+     "start": 27.14,
+     "end": 27.3,
+     "probability": 0.9874113202095032
+    },
+    {
+     "word": " main",
+     "start": 27.3,
+     "end": 27.54,
+     "probability": 0.9565417170524597
+    },
+    {
+     "word": " graph,",
+     "start": 27.54,
+     "end": 28.02,
+     "probability": 0.9043959379196167
+    },
+    {
+     "word": " but",
+     "start": 28.36,
+     "end": 28.58,
+     "probability": 0.9893078207969666
+    },
+    {
+     "word": " that",
+     "start": 28.58,
+     "end": 28.98,
+     "probability": 0.9606655240058899
+    },
+    {
+     "word": " is",
+     "start": 28.98,
+     "end": 29.46,
+     "probability": 0.9343870282173157
+    },
+    {
+     "word": " actually",
+     "start": 29.46,
+     "end": 29.8,
+     "probability": 0.9784309267997742
+    },
+    {
+     "word": " the",
+     "start": 29.8,
+     "end": 30.02,
+     "probability": 0.9930476546287537
+    },
+    {
+     "word": " gotcha.",
+     "start": 30.02,
+     "end": 30.52,
+     "probability": 0.9164875149726868
+    },
+    {
+     "word": " LandGraph",
+     "start": 30.82,
+     "end": 31.24,
+     "probability": 0.6237575908501943
+    },
+    {
+     "word": " runs",
+     "start": 31.24,
+     "end": 31.66,
+     "probability": 0.9067317843437195
+    },
+    {
+     "word": " in",
+     "start": 31.66,
+     "end": 31.88,
+     "probability": 0.9926565289497375
+    },
+    {
+     "word": " four",
+     "start": 31.88,
+     "end": 32.16,
+     "probability": 0.8146944642066956
+    },
+    {
+     "word": " super",
+     "start": 32.16,
+     "end": 32.52,
+     "probability": 0.7306545972824097
+    },
+    {
+     "word": " steps.",
+     "start": 32.52,
+     "end": 32.78,
+     "probability": 0.661346971988678
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "start": 33.02,
+   "end": 37.96,
+   "text": " Nodes that run in parallel share one super step, and the next starts when they've all finished.",
+   "words": [
+    {
+     "word": " Nodes",
+     "start": 33.02,
+     "end": 33.22,
+     "probability": 0.9937930107116699
+    },
+    {
+     "word": " that",
+     "start": 33.22,
+     "end": 33.52,
+     "probability": 0.9954537153244019
+    },
+    {
+     "word": " run",
+     "start": 33.52,
+     "end": 33.7,
+     "probability": 0.9958970546722412
+    },
+    {
+     "word": " in",
+     "start": 33.7,
+     "end": 34.12,
+     "probability": 0.9958223104476929
+    },
+    {
+     "word": " parallel",
+     "start": 34.12,
+     "end": 34.42,
+     "probability": 0.9780057072639465
+    },
+    {
+     "word": " share",
+     "start": 34.42,
+     "end": 34.72,
+     "probability": 0.942227303981781
+    },
+    {
+     "word": " one",
+     "start": 34.72,
+     "end": 35.08,
+     "probability": 0.9952599406242371
+    },
+    {
+     "word": " super",
+     "start": 35.08,
+     "end": 35.42,
+     "probability": 0.9686342477798462
+    },
+    {
+     "word": " step,",
+     "start": 35.42,
+     "end": 35.66,
+     "probability": 0.9736064672470093
+    },
+    {
+     "word": " and",
+     "start": 36.22,
+     "end": 36.34,
+     "probability": 0.9950432777404785
+    },
+    {
+     "word": " the",
+     "start": 36.34,
+     "end": 36.48,
+     "probability": 0.9930757284164429
+    },
+    {
+     "word": " next",
+     "start": 36.48,
+     "end": 36.64,
+     "probability": 0.9915794134140015
+    },
+    {
+     "word": " starts",
+     "start": 36.64,
+     "end": 37.02,
+     "probability": 0.992474377155304
+    },
+    {
+     "word": " when",
+     "start": 37.02,
+     "end": 37.22,
+     "probability": 0.9945312142372131
+    },
+    {
+     "word": " they've",
+     "start": 37.22,
+     "end": 37.44,
+     "probability": 0.9810015559196472
+    },
+    {
+     "word": " all",
+     "start": 37.44,
+     "end": 37.6,
+     "probability": 0.9970344305038452
+    },
+    {
+     "word": " finished.",
+     "start": 37.6,
+     "end": 37.96,
+     "probability": 0.997671902179718
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "start": 38.2,
+   "end": 42.72,
+   "text": " With four nodes, no short could start its images until every short finished planning.",
+   "words": [
+    {
+     "word": " With",
+     "start": 38.2,
+     "end": 38.4,
+     "probability": 0.9886502027511597
+    },
+    {
+     "word": " four",
+     "start": 38.4,
+     "end": 38.72,
+     "probability": 0.9868533611297607
+    },
+    {
+     "word": " nodes,",
+     "start": 38.72,
+     "end": 39.2,
+     "probability": 0.9926868677139282
+    },
+    {
+     "word": " no",
+     "start": 39.54,
+     "end": 39.72,
+     "probability": 0.90278160572052
+    },
+    {
+     "word": " short",
+     "start": 39.72,
+     "end": 39.9,
+     "probability": 0.5227580666542053
+    },
+    {
+     "word": " could",
+     "start": 39.9,
+     "end": 40.16,
+     "probability": 0.9153225421905518
+    },
+    {
+     "word": " start",
+     "start": 40.16,
+     "end": 40.32,
+     "probability": 0.9951964020729065
+    },
+    {
+     "word": " its",
+     "start": 40.32,
+     "end": 40.52,
+     "probability": 0.8691043257713318
+    },
+    {
+     "word": " images",
+     "start": 40.52,
+     "end": 40.9,
+     "probability": 0.9941199421882629
+    },
+    {
+     "word": " until",
+     "start": 40.9,
+     "end": 41.28,
+     "probability": 0.9822883605957031
+    },
+    {
+     "word": " every",
+     "start": 41.28,
+     "end": 41.66,
+     "probability": 0.993843674659729
+    },
+    {
+     "word": " short",
+     "start": 41.66,
+     "end": 41.98,
+     "probability": 0.9833046197891235
+    },
+    {
+     "word": " finished",
+     "start": 41.98,
+     "end": 42.28,
+     "probability": 0.9640320539474487
+    },
+    {
+     "word": " planning.",
+     "start": 42.28,
+     "end": 42.72,
+     "probability": 0.986163318157196
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "start": 43.04,
+   "end": 48.94,
+   "text": " The slowest short holds up the rest. The fix is a subgraph. Add underscore node,",
+   "words": [
+    {
+     "word": " The",
+     "start": 43.04,
+     "end": 43.4,
+     "probability": 0.9952729344367981
+    },
+    {
+     "word": " slowest",
+     "start": 43.4,
+     "end": 43.84,
+     "probability": 0.9880004227161407
+    },
+    {
+     "word": " short",
+     "start": 43.84,
+     "end": 44.2,
+     "probability": 0.9843634963035583
+    },
+    {
+     "word": " holds",
+     "start": 44.2,
+     "end": 44.54,
+     "probability": 0.9845066666603088
+    },
+    {
+     "word": " up",
+     "start": 44.54,
+     "end": 44.78,
+     "probability": 0.9966726303100586
+    },
+    {
+     "word": " the",
+     "start": 44.78,
+     "end": 44.92,
+     "probability": 0.9973775148391724
+    },
+    {
+     "word": " rest.",
+     "start": 44.92,
+     "end": 45.22,
+     "probability": 0.9992128610610962
+    },
+    {
+     "word": " The",
+     "start": 45.38,
+     "end": 45.72,
+     "probability": 0.9874283671379089
+    },
+    {
+     "word": " fix",
+     "start": 45.72,
+     "end": 46.08,
+     "probability": 0.9376718401908875
+    },
+    {
+     "word": " is",
+     "start": 46.08,
+     "end": 46.72,
+     "probability": 0.9206933379173279
+    },
+    {
+     "word": " a",
+     "start": 46.72,
+     "end": 46.98,
+     "probability": 0.9817937612533569
+    },
+    {
+     "word": " subgraph.",
+     "start": 46.98,
+     "end": 47.52,
+     "probability": 0.7833281755447388
+    },
+    {
+     "word": " Add",
+     "start": 47.7,
+     "end": 47.98,
+     "probability": 0.6929173469543457
+    },
+    {
+     "word": " underscore",
+     "start": 47.98,
+     "end": 48.48,
+     "probability": 0.05976077541708946
+    },
+    {
+     "word": " node,",
+     "start": 48.48,
+     "end": 48.94,
+     "probability": 0.972082793712616
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "start": 49.38,
+   "end": 55.66,
+   "text": " the state graph method that adds a node, takes a name and what to run, usually a function. Clip",
+   "words": [
+    {
+     "word": " the",
+     "start": 49.38,
+     "end": 49.58,
+     "probability": 0.9820289611816406
+    },
+    {
+     "word": " state",
+     "start": 49.58,
+     "end": 49.76,
+     "probability": 0.9545696377754211
+    },
+    {
+     "word": " graph",
+     "start": 49.76,
+     "end": 50.04,
+     "probability": 0.7968491315841675
+    },
+    {
+     "word": " method",
+     "start": 50.04,
+     "end": 50.42,
+     "probability": 0.994314968585968
+    },
+    {
+     "word": " that",
+     "start": 50.42,
+     "end": 50.7,
+     "probability": 0.9962259531021118
+    },
+    {
+     "word": " adds",
+     "start": 50.7,
+     "end": 50.98,
+     "probability": 0.9640176892280579
+    },
+    {
+     "word": " a",
+     "start": 50.98,
+     "end": 51.22,
+     "probability": 0.9939002990722656
+    },
+    {
+     "word": " node,",
+     "start": 51.22,
+     "end": 51.54,
+     "probability": 0.9971674084663391
+    },
+    {
+     "word": " takes",
+     "start": 51.92,
+     "end": 52.08,
+     "probability": 0.9951105713844299
+    },
+    {
+     "word": " a",
+     "start": 52.08,
+     "end": 52.32,
+     "probability": 0.9762593507766724
+    },
+    {
+     "word": " name",
+     "start": 52.32,
+     "end": 52.62,
+     "probability": 0.9974216222763062
+    },
+    {
+     "word": " and",
+     "start": 52.62,
+     "end": 52.94,
+     "probability": 0.9351685643196106
+    },
+    {
+     "word": " what",
+     "start": 52.94,
+     "end": 53.14,
+     "probability": 0.959131121635437
+    },
+    {
+     "word": " to",
+     "start": 53.14,
+     "end": 53.36,
+     "probability": 0.8749827742576599
+    },
+    {
+     "word": " run,",
+     "start": 53.36,
+     "end": 53.64,
+     "probability": 0.9985914826393127
+    },
+    {
+     "word": " usually",
+     "start": 54.2,
+     "end": 54.5,
+     "probability": 0.998415470123291
+    },
+    {
+     "word": " a",
+     "start": 54.5,
+     "end": 54.76,
+     "probability": 0.9951399564743042
+    },
+    {
+     "word": " function.",
+     "start": 54.76,
+     "end": 55.1,
+     "probability": 0.998643696308136
+    },
+    {
+     "word": " Clip",
+     "start": 55.46,
+     "end": 55.66,
+     "probability": 0.9842946827411652
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "start": 55.66,
+   "end": 61.14,
+   "text": " underscore build is a node of the batch graph, and what it runs is a whole compiled graph",
+   "words": [
+    {
+     "word": " underscore",
+     "start": 55.66,
+     "end": 56.0,
+     "probability": 0.002836579456925392
+    },
+    {
+     "word": " build",
+     "start": 56.0,
+     "end": 56.56,
+     "probability": 0.9192588329315186
+    },
+    {
+     "word": " is",
+     "start": 56.56,
+     "end": 57.18,
+     "probability": 0.8790428042411804
+    },
+    {
+     "word": " a",
+     "start": 57.18,
+     "end": 57.38,
+     "probability": 0.9786836504936218
+    },
+    {
+     "word": " node",
+     "start": 57.38,
+     "end": 57.48,
+     "probability": 0.9882369637489319
+    },
+    {
+     "word": " of",
+     "start": 57.48,
+     "end": 57.64,
+     "probability": 0.993567168712616
+    },
+    {
+     "word": " the",
+     "start": 57.64,
+     "end": 57.86,
+     "probability": 0.9900979399681091
+    },
+    {
+     "word": " batch",
+     "start": 57.86,
+     "end": 58.04,
+     "probability": 0.7637060880661011
+    },
+    {
+     "word": " graph,",
+     "start": 58.04,
+     "end": 58.44,
+     "probability": 0.9459046721458435
+    },
+    {
+     "word": " and",
+     "start": 58.66,
+     "end": 58.8,
+     "probability": 0.9935303330421448
+    },
+    {
+     "word": " what",
+     "start": 58.8,
+     "end": 58.98,
+     "probability": 0.9945639371871948
+    },
+    {
+     "word": " it",
+     "start": 58.98,
+     "end": 59.16,
+     "probability": 0.9917688369750977
+    },
+    {
+     "word": " runs",
+     "start": 59.16,
+     "end": 59.4,
+     "probability": 0.9921330809593201
+    },
+    {
+     "word": " is",
+     "start": 59.4,
+     "end": 59.6,
+     "probability": 0.9791178703308105
+    },
+    {
+     "word": " a",
+     "start": 59.6,
+     "end": 59.76,
+     "probability": 0.978040337562561
+    },
+    {
+     "word": " whole",
+     "start": 59.76,
+     "end": 59.92,
+     "probability": 0.9953699707984924
+    },
+    {
+     "word": " compiled",
+     "start": 59.92,
+     "end": 60.4,
+     "probability": 0.7212499976158142
+    },
+    {
+     "word": " graph",
+     "start": 60.4,
+     "end": 61.14,
+     "probability": 0.8177391886711121
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "start": 61.14,
+   "end": 67.2,
+   "text": " whose four nodes are the four steps. Agents plan, check, and build. Since my last video,",
+   "words": [
+    {
+     "word": " whose",
+     "start": 61.14,
+     "end": 61.48,
+     "probability": 0.7777541279792786
+    },
+    {
+     "word": " four",
+     "start": 61.48,
+     "end": 61.8,
+     "probability": 0.837957501411438
+    },
+    {
+     "word": " nodes",
+     "start": 61.8,
+     "end": 62.18,
+     "probability": 0.9974939823150635
+    },
+    {
+     "word": " are",
+     "start": 62.18,
+     "end": 62.5,
+     "probability": 0.9947124719619751
+    },
+    {
+     "word": " the",
+     "start": 62.5,
+     "end": 62.66,
+     "probability": 0.9956674575805664
+    },
+    {
+     "word": " four",
+     "start": 62.66,
+     "end": 62.84,
+     "probability": 0.9799929261207581
+    },
+    {
+     "word": " steps.",
+     "start": 62.84,
+     "end": 63.24,
+     "probability": 0.9916149377822876
+    },
+    {
+     "word": " Agents",
+     "start": 63.52,
+     "end": 63.82,
+     "probability": 0.961799681186676
+    },
+    {
+     "word": " plan,",
+     "start": 63.82,
+     "end": 64.3,
+     "probability": 0.7555642127990723
+    },
+    {
+     "word": " check,",
+     "start": 64.78,
+     "end": 65.08,
+     "probability": 0.9950705766677856
+    },
+    {
+     "word": " and",
+     "start": 65.2,
+     "end": 65.46,
+     "probability": 0.9983709454536438
+    },
+    {
+     "word": " build.",
+     "start": 65.46,
+     "end": 65.76,
+     "probability": 0.9986914992332458
+    },
+    {
+     "word": " Since",
+     "start": 66.02,
+     "end": 66.22,
+     "probability": 0.9936785101890564
+    },
+    {
+     "word": " my",
+     "start": 66.22,
+     "end": 66.46,
+     "probability": 0.997858464717865
+    },
+    {
+     "word": " last",
+     "start": 66.46,
+     "end": 66.7,
+     "probability": 0.9971473813056946
+    },
+    {
+     "word": " video,",
+     "start": 66.7,
+     "end": 67.2,
+     "probability": 0.9984478950500488
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "start": 67.4,
+   "end": 74.72,
+   "text": " the image node is playing code. To run it once per short, I use send, a class from LandGraph.types,",
+   "words": [
+    {
+     "word": " the",
+     "start": 67.4,
+     "end": 67.66,
+     "probability": 0.9966536164283752
+    },
+    {
+     "word": " image",
+     "start": 67.66,
+     "end": 67.92,
+     "probability": 0.8424556255340576
+    },
+    {
+     "word": " node",
+     "start": 67.92,
+     "end": 68.22,
+     "probability": 0.9589969515800476
+    },
+    {
+     "word": " is",
+     "start": 68.22,
+     "end": 68.56,
+     "probability": 0.9978637099266052
+    },
+    {
+     "word": " playing",
+     "start": 68.56,
+     "end": 68.78,
+     "probability": 0.9909345507621765
+    },
+    {
+     "word": " code.",
+     "start": 68.78,
+     "end": 69.2,
+     "probability": 0.997648298740387
+    },
+    {
+     "word": " To",
+     "start": 69.48,
+     "end": 69.68,
+     "probability": 0.9969481825828552
+    },
+    {
+     "word": " run",
+     "start": 69.68,
+     "end": 69.84,
+     "probability": 0.9966992735862732
+    },
+    {
+     "word": " it",
+     "start": 69.84,
+     "end": 70.08,
+     "probability": 0.9076858758926392
+    },
+    {
+     "word": " once",
+     "start": 70.08,
+     "end": 70.32,
+     "probability": 0.9936037659645081
+    },
+    {
+     "word": " per",
+     "start": 70.32,
+     "end": 70.62,
+     "probability": 0.985556423664093
+    },
+    {
+     "word": " short,",
+     "start": 70.62,
+     "end": 71.0,
+     "probability": 0.9887639284133911
+    },
+    {
+     "word": " I",
+     "start": 71.32,
+     "end": 71.56,
+     "probability": 0.9981841444969177
+    },
+    {
+     "word": " use",
+     "start": 71.56,
+     "end": 71.76,
+     "probability": 0.9597465395927429
+    },
+    {
+     "word": " send,",
+     "start": 71.76,
+     "end": 72.18,
+     "probability": 0.7521218061447144
+    },
+    {
+     "word": " a",
+     "start": 72.58,
+     "end": 72.92,
+     "probability": 0.9964902997016907
+    },
+    {
+     "word": " class",
+     "start": 72.92,
+     "end": 73.2,
+     "probability": 0.9976886510848999
+    },
+    {
+     "word": " from",
+     "start": 73.2,
+     "end": 73.44,
+     "probability": 0.9917750358581543
+    },
+    {
+     "word": " LandGraph",
+     "start": 73.44,
+     "end": 73.98,
+     "probability": 0.6858025342226028
+    },
+    {
+     "word": ".types,",
+     "start": 73.98,
+     "end": 74.72,
+     "probability": 0.8965823650360107
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "start": 74.9,
+   "end": 80.84,
+   "text": " a node name plus the node's input. Here, clip underscore build and one short. Conditional",
+   "words": [
+    {
+     "word": " a",
+     "start": 74.9,
+     "end": 75.08,
+     "probability": 0.9952946305274963
+    },
+    {
+     "word": " node",
+     "start": 75.08,
+     "end": 75.32,
+     "probability": 0.9868501424789429
+    },
+    {
+     "word": " name",
+     "start": 75.32,
+     "end": 75.56,
+     "probability": 0.9686703681945801
+    },
+    {
+     "word": " plus",
+     "start": 75.56,
+     "end": 75.9,
+     "probability": 0.9540499448776245
+    },
+    {
+     "word": " the",
+     "start": 75.9,
+     "end": 76.14,
+     "probability": 0.9966410398483276
+    },
+    {
+     "word": " node's",
+     "start": 76.14,
+     "end": 76.52,
+     "probability": 0.9598773121833801
+    },
+    {
+     "word": " input.",
+     "start": 76.52,
+     "end": 76.78,
+     "probability": 0.9977564215660095
+    },
+    {
+     "word": " Here,",
+     "start": 77.14,
+     "end": 77.62,
+     "probability": 0.9959281086921692
+    },
+    {
+     "word": " clip",
+     "start": 77.88,
+     "end": 77.96,
+     "probability": 0.2762198746204376
+    },
+    {
+     "word": " underscore",
+     "start": 77.96,
+     "end": 78.34,
+     "probability": 0.8563836812973022
+    },
+    {
+     "word": " build",
+     "start": 78.34,
+     "end": 78.92,
+     "probability": 0.9922441840171814
+    },
+    {
+     "word": " and",
+     "start": 78.92,
+     "end": 79.44,
+     "probability": 0.6128973960876465
+    },
+    {
+     "word": " one",
+     "start": 79.44,
+     "end": 79.7,
+     "probability": 0.9478824734687805
+    },
+    {
+     "word": " short.",
+     "start": 79.7,
+     "end": 80.02,
+     "probability": 0.9652045369148254
+    },
+    {
+     "word": " Conditional",
+     "start": 80.44,
+     "end": 80.84,
+     "probability": 0.9861522018909454
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "start": 80.84,
+   "end": 86.6,
+   "text": " edge can return a list of them, and LandGraph runs that node once per send. In parallel,",
+   "words": [
+    {
+     "word": " edge",
+     "start": 80.84,
+     "end": 81.24,
+     "probability": 0.03312530368566513
+    },
+    {
+     "word": " can",
+     "start": 81.24,
+     "end": 81.42,
+     "probability": 0.8725756406784058
+    },
+    {
+     "word": " return",
+     "start": 81.42,
+     "end": 81.78,
+     "probability": 0.9912741780281067
+    },
+    {
+     "word": " a",
+     "start": 81.78,
+     "end": 81.9,
+     "probability": 0.9928544163703918
+    },
+    {
+     "word": " list",
+     "start": 81.9,
+     "end": 82.12,
+     "probability": 0.9957631826400757
+    },
+    {
+     "word": " of",
+     "start": 82.12,
+     "end": 82.26,
+     "probability": 0.9934095144271851
+    },
+    {
+     "word": " them,",
+     "start": 82.26,
+     "end": 82.5,
+     "probability": 0.9934288859367371
+    },
+    {
+     "word": " and",
+     "start": 82.76,
+     "end": 82.9,
+     "probability": 0.9909524917602539
+    },
+    {
+     "word": " LandGraph",
+     "start": 82.9,
+     "end": 83.4,
+     "probability": 0.452087938785553
+    },
+    {
+     "word": " runs",
+     "start": 83.4,
+     "end": 83.76,
+     "probability": 0.9757497310638428
+    },
+    {
+     "word": " that",
+     "start": 83.76,
+     "end": 84.06,
+     "probability": 0.9916057586669922
+    },
+    {
+     "word": " node",
+     "start": 84.06,
+     "end": 84.4,
+     "probability": 0.9847888946533203
+    },
+    {
+     "word": " once",
+     "start": 84.4,
+     "end": 84.86,
+     "probability": 0.9429344534873962
+    },
+    {
+     "word": " per",
+     "start": 84.86,
+     "end": 85.22,
+     "probability": 0.8853852152824402
+    },
+    {
+     "word": " send.",
+     "start": 85.22,
+     "end": 85.56,
+     "probability": 0.9511781930923462
+    },
+    {
+     "word": " In",
+     "start": 85.88,
+     "end": 86.2,
+     "probability": 0.9918531775474548
+    },
+    {
+     "word": " parallel,",
+     "start": 86.2,
+     "end": 86.6,
+     "probability": 0.9962855577468872
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "start": 87.0,
+   "end": 93.92,
+   "text": " each run only its own input. So four shorts means four runs at once, and a slow short holds up",
+   "words": [
+    {
+     "word": " each",
+     "start": 87.0,
+     "end": 87.24,
+     "probability": 0.9963575005531311
+    },
+    {
+     "word": " run",
+     "start": 87.24,
+     "end": 87.46,
+     "probability": 0.9558695554733276
+    },
+    {
+     "word": " only",
+     "start": 87.46,
+     "end": 87.86,
+     "probability": 0.9457648396492004
+    },
+    {
+     "word": " its",
+     "start": 87.86,
+     "end": 88.12,
+     "probability": 0.9624178409576416
+    },
+    {
+     "word": " own",
+     "start": 88.12,
+     "end": 88.36,
+     "probability": 0.9881046414375305
+    },
+    {
+     "word": " input.",
+     "start": 88.36,
+     "end": 88.64,
+     "probability": 0.9957311749458313
+    },
+    {
+     "word": " So",
+     "start": 88.94,
+     "end": 89.2,
+     "probability": 0.9827961325645447
+    },
+    {
+     "word": " four",
+     "start": 89.2,
+     "end": 89.5,
+     "probability": 0.43577152490615845
+    },
+    {
+     "word": " shorts",
+     "start": 89.5,
+     "end": 89.8,
+     "probability": 0.9193130135536194
+    },
+    {
+     "word": " means",
+     "start": 89.8,
+     "end": 90.22,
+     "probability": 0.9806498289108276
+    },
+    {
+     "word": " four",
+     "start": 90.22,
+     "end": 90.58,
+     "probability": 0.9366708993911743
+    },
+    {
+     "word": " runs",
+     "start": 90.58,
+     "end": 90.86,
+     "probability": 0.9964936375617981
+    },
+    {
+     "word": " at",
+     "start": 90.86,
+     "end": 91.18,
+     "probability": 0.9914964437484741
+    },
+    {
+     "word": " once,",
+     "start": 91.18,
+     "end": 91.58,
+     "probability": 0.9972053170204163
+    },
+    {
+     "word": " and",
+     "start": 91.86,
+     "end": 92.06,
+     "probability": 0.9940029978752136
+    },
+    {
+     "word": " a",
+     "start": 92.06,
+     "end": 92.28,
+     "probability": 0.9902204275131226
+    },
+    {
+     "word": " slow",
+     "start": 92.28,
+     "end": 92.5,
+     "probability": 0.9874662756919861
+    },
+    {
+     "word": " short",
+     "start": 92.5,
+     "end": 92.94,
+     "probability": 0.9367203712463379
+    },
+    {
+     "word": " holds",
+     "start": 92.94,
+     "end": 93.56,
+     "probability": 0.9571933746337891
+    },
+    {
+     "word": " up",
+     "start": 93.56,
+     "end": 93.92,
+     "probability": 0.9936684966087341
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "start": 93.92,
+   "end": 100.16,
+   "text": " nobody. That's map reduce. Each run's row goes back through reducer, the function that merges",
+   "words": [
+    {
+     "word": " nobody.",
+     "start": 93.92,
+     "end": 94.26,
+     "probability": 0.9697893261909485
+    },
+    {
+     "word": " That's",
+     "start": 94.54,
+     "end": 95.06,
+     "probability": 0.9849943816661835
+    },
+    {
+     "word": " map",
+     "start": 95.06,
+     "end": 95.34,
+     "probability": 0.7492090463638306
+    },
+    {
+     "word": " reduce.",
+     "start": 95.34,
+     "end": 95.82,
+     "probability": 0.1534820944070816
+    },
+    {
+     "word": " Each",
+     "start": 95.98,
+     "end": 96.28,
+     "probability": 0.9937728047370911
+    },
+    {
+     "word": " run's",
+     "start": 96.28,
+     "end": 96.74,
+     "probability": 0.8329161405563354
+    },
+    {
+     "word": " row",
+     "start": 96.74,
+     "end": 97.0,
+     "probability": 0.993744432926178
+    },
+    {
+     "word": " goes",
+     "start": 97.0,
+     "end": 97.32,
+     "probability": 0.9912856221199036
+    },
+    {
+     "word": " back",
+     "start": 97.32,
+     "end": 97.68,
+     "probability": 0.993536114692688
+    },
+    {
+     "word": " through",
+     "start": 97.68,
+     "end": 97.92,
+     "probability": 0.9779869914054871
+    },
+    {
+     "word": " reducer,",
+     "start": 97.92,
+     "end": 98.52,
+     "probability": 0.9077418446540833
+    },
+    {
+     "word": " the",
+     "start": 98.96,
+     "end": 99.18,
+     "probability": 0.9918951392173767
+    },
+    {
+     "word": " function",
+     "start": 99.18,
+     "end": 99.5,
+     "probability": 0.9977228045463562
+    },
+    {
+     "word": " that",
+     "start": 99.5,
+     "end": 99.78,
+     "probability": 0.9983217120170593
+    },
+    {
+     "word": " merges",
+     "start": 99.78,
+     "end": 100.16,
+     "probability": 0.9946950078010559
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "start": 100.16,
+   "end": 106.7,
+   "text": " an update into the state. Then a new node, lane two underscore build underscore join, runs once",
+   "words": [
+    {
+     "word": " an",
+     "start": 100.16,
+     "end": 100.4,
+     "probability": 0.9904975295066833
+    },
+    {
+     "word": " update",
+     "start": 100.4,
+     "end": 100.66,
+     "probability": 0.9950107336044312
+    },
+    {
+     "word": " into",
+     "start": 100.66,
+     "end": 100.88,
+     "probability": 0.9884516000747681
+    },
+    {
+     "word": " the",
+     "start": 100.88,
+     "end": 101.14,
+     "probability": 0.9902245402336121
+    },
+    {
+     "word": " state.",
+     "start": 101.14,
+     "end": 101.34,
+     "probability": 0.990679919719696
+    },
+    {
+     "word": " Then",
+     "start": 101.62,
+     "end": 101.88,
+     "probability": 0.9882009029388428
+    },
+    {
+     "word": " a",
+     "start": 101.88,
+     "end": 102.02,
+     "probability": 0.9085373282432556
+    },
+    {
+     "word": " new",
+     "start": 102.02,
+     "end": 102.24,
+     "probability": 0.9984830021858215
+    },
+    {
+     "word": " node,",
+     "start": 102.24,
+     "end": 102.74,
+     "probability": 0.9913569688796997
+    },
+    {
+     "word": " lane",
+     "start": 103.4,
+     "end": 103.56,
+     "probability": 0.8048451542854309
+    },
+    {
+     "word": " two",
+     "start": 103.56,
+     "end": 103.8,
+     "probability": 0.14726871252059937
+    },
+    {
+     "word": " underscore",
+     "start": 103.8,
+     "end": 104.26,
+     "probability": 0.6512221097946167
+    },
+    {
+     "word": " build",
+     "start": 104.26,
+     "end": 104.6,
+     "probability": 0.5068742632865906
+    },
+    {
+     "word": " underscore",
+     "start": 104.6,
+     "end": 105.06,
+     "probability": 0.9637453556060791
+    },
+    {
+     "word": " join,",
+     "start": 105.06,
+     "end": 105.54,
+     "probability": 0.9893656969070435
+    },
+    {
+     "word": " runs",
+     "start": 106.02,
+     "end": 106.28,
+     "probability": 0.996934175491333
+    },
+    {
+     "word": " once",
+     "start": 106.28,
+     "end": 106.7,
+     "probability": 0.9979629516601562
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "start": 106.7,
+   "end": 113.02,
+   "text": " and checks every short. The retry is a conditional edge now. Add underscore conditional edges takes",
+   "words": [
+    {
+     "word": " and",
+     "start": 106.7,
+     "end": 106.92,
+     "probability": 0.6183595061302185
+    },
+    {
+     "word": " checks",
+     "start": 106.92,
+     "end": 107.2,
+     "probability": 0.9885979890823364
+    },
+    {
+     "word": " every",
+     "start": 107.2,
+     "end": 107.58,
+     "probability": 0.9801498055458069
+    },
+    {
+     "word": " short.",
+     "start": 107.58,
+     "end": 107.9,
+     "probability": 0.9661524295806885
+    },
+    {
+     "word": " The",
+     "start": 108.16,
+     "end": 108.42,
+     "probability": 0.9703924655914307
+    },
+    {
+     "word": " retry",
+     "start": 108.42,
+     "end": 108.82,
+     "probability": 0.9666213393211365
+    },
+    {
+     "word": " is",
+     "start": 108.82,
+     "end": 109.0,
+     "probability": 0.9930663108825684
+    },
+    {
+     "word": " a",
+     "start": 109.0,
+     "end": 109.2,
+     "probability": 0.9701115489006042
+    },
+    {
+     "word": " conditional",
+     "start": 109.2,
+     "end": 109.5,
+     "probability": 0.9961968660354614
+    },
+    {
+     "word": " edge",
+     "start": 109.5,
+     "end": 109.82,
+     "probability": 0.9782953858375549
+    },
+    {
+     "word": " now.",
+     "start": 109.82,
+     "end": 110.56,
+     "probability": 0.8568298816680908
+    },
+    {
+     "word": " Add",
+     "start": 110.76,
+     "end": 111.08,
+     "probability": 0.7839672565460205
+    },
+    {
+     "word": " underscore",
+     "start": 111.08,
+     "end": 111.52,
+     "probability": 0.043544117361307144
+    },
+    {
+     "word": " conditional",
+     "start": 111.52,
+     "end": 111.96,
+     "probability": 0.9947823882102966
+    },
+    {
+     "word": " edges",
+     "start": 111.96,
+     "end": 112.48,
+     "probability": 0.8744343519210815
+    },
+    {
+     "word": " takes",
+     "start": 112.48,
+     "end": 113.02,
+     "probability": 0.848599910736084
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "start": 113.02,
+   "end": 119.4,
+   "text": " the source node, a routing function, and the nodes it may go to. After image underscore check,",
+   "words": [
+    {
+     "word": " the",
+     "start": 113.02,
+     "end": 113.3,
+     "probability": 0.9223049283027649
+    },
+    {
+     "word": " source",
+     "start": 113.3,
+     "end": 113.56,
+     "probability": 0.9886200428009033
+    },
+    {
+     "word": " node,",
+     "start": 113.56,
+     "end": 113.96,
+     "probability": 0.9412220120429993
+    },
+    {
+     "word": " a",
+     "start": 114.46,
+     "end": 114.62,
+     "probability": 0.9782291054725647
+    },
+    {
+     "word": " routing",
+     "start": 114.62,
+     "end": 114.86,
+     "probability": 0.9972333312034607
+    },
+    {
+     "word": " function,",
+     "start": 114.86,
+     "end": 115.38,
+     "probability": 0.9963364601135254
+    },
+    {
+     "word": " and",
+     "start": 116.02,
+     "end": 116.3,
+     "probability": 0.9969172477722168
+    },
+    {
+     "word": " the",
+     "start": 116.3,
+     "end": 116.5,
+     "probability": 0.9933246970176697
+    },
+    {
+     "word": " nodes",
+     "start": 116.5,
+     "end": 116.64,
+     "probability": 0.9951608777046204
+    },
+    {
+     "word": " it",
+     "start": 116.64,
+     "end": 116.84,
+     "probability": 0.9019286036491394
+    },
+    {
+     "word": " may",
+     "start": 116.84,
+     "end": 116.96,
+     "probability": 0.9964234232902527
+    },
+    {
+     "word": " go",
+     "start": 116.96,
+     "end": 117.26,
+     "probability": 0.9961475133895874
+    },
+    {
+     "word": " to.",
+     "start": 117.26,
+     "end": 117.5,
+     "probability": 0.9978218078613281
+    },
+    {
+     "word": " After",
+     "start": 117.7,
+     "end": 118.1,
+     "probability": 0.9953108429908752
+    },
+    {
+     "word": " image",
+     "start": 118.1,
+     "end": 118.48,
+     "probability": 0.8533942699432373
+    },
+    {
+     "word": " underscore",
+     "start": 118.48,
+     "end": 118.92,
+     "probability": 0.945845901966095
+    },
+    {
+     "word": " check,",
+     "start": 118.92,
+     "end": 119.4,
+     "probability": 0.9742611646652222
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "start": 120.02,
+   "end": 126.2,
+   "text": " the routing function reads the state and returns the node's name. Build on a pass, images on a fail,",
+   "words": [
+    {
+     "word": " the",
+     "start": 120.02,
+     "end": 120.14,
+     "probability": 0.9974543452262878
+    },
+    {
+     "word": " routing",
+     "start": 120.14,
+     "end": 120.42,
+     "probability": 0.9947846531867981
+    },
+    {
+     "word": " function",
+     "start": 120.42,
+     "end": 120.82,
+     "probability": 0.9947412014007568
+    },
+    {
+     "word": " reads",
+     "start": 120.82,
+     "end": 121.2,
+     "probability": 0.995101809501648
+    },
+    {
+     "word": " the",
+     "start": 121.2,
+     "end": 121.5,
+     "probability": 0.9775726795196533
+    },
+    {
+     "word": " state",
+     "start": 121.5,
+     "end": 121.72,
+     "probability": 0.995327353477478
+    },
+    {
+     "word": " and",
+     "start": 121.72,
+     "end": 122.02,
+     "probability": 0.9612970948219299
+    },
+    {
+     "word": " returns",
+     "start": 122.02,
+     "end": 122.42,
+     "probability": 0.9924566745758057
+    },
+    {
+     "word": " the",
+     "start": 122.42,
+     "end": 122.66,
+     "probability": 0.7205790281295776
+    },
+    {
+     "word": " node's",
+     "start": 122.66,
+     "end": 122.96,
+     "probability": 0.9151977896690369
+    },
+    {
+     "word": " name.",
+     "start": 122.96,
+     "end": 123.24,
+     "probability": 0.9975952506065369
+    },
+    {
+     "word": " Build",
+     "start": 123.58,
+     "end": 123.86,
+     "probability": 0.9820640087127686
+    },
+    {
+     "word": " on",
+     "start": 123.86,
+     "end": 124.04,
+     "probability": 0.995897650718689
+    },
+    {
+     "word": " a",
+     "start": 124.04,
+     "end": 124.26,
+     "probability": 0.9961511492729187
+    },
+    {
+     "word": " pass,",
+     "start": 124.26,
+     "end": 124.72,
+     "probability": 0.9819623827934265
+    },
+    {
+     "word": " images",
+     "start": 125.18,
+     "end": 125.46,
+     "probability": 0.9497303366661072
+    },
+    {
+     "word": " on",
+     "start": 125.46,
+     "end": 125.68,
+     "probability": 0.998665452003479
+    },
+    {
+     "word": " a",
+     "start": 125.68,
+     "end": 125.92,
+     "probability": 0.9974908828735352
+    },
+    {
+     "word": " fail,",
+     "start": 125.92,
+     "end": 126.2,
+     "probability": 0.9872280359268188
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "start": 126.76,
+   "end": 133.02,
+   "text": " two rounds at most. That's the evaluator optimizer loop. One agent checks, another fixes. Not",
+   "words": [
+    {
+     "word": " two",
+     "start": 126.76,
+     "end": 126.94,
+     "probability": 0.9740169644355774
+    },
+    {
+     "word": " rounds",
+     "start": 126.94,
+     "end": 127.2,
+     "probability": 0.9917184114456177
+    },
+    {
+     "word": " at",
+     "start": 127.2,
+     "end": 127.46,
+     "probability": 0.9934338331222534
+    },
+    {
+     "word": " most.",
+     "start": 127.46,
+     "end": 127.82,
+     "probability": 0.9987347722053528
+    },
+    {
+     "word": " That's",
+     "start": 128.08,
+     "end": 128.44,
+     "probability": 0.9961901307106018
+    },
+    {
+     "word": " the",
+     "start": 128.44,
+     "end": 128.66,
+     "probability": 0.9978938698768616
+    },
+    {
+     "word": " evaluator",
+     "start": 128.66,
+     "end": 129.18,
+     "probability": 0.9120549559593201
+    },
+    {
+     "word": " optimizer",
+     "start": 129.18,
+     "end": 129.76,
+     "probability": 0.905716598033905
+    },
+    {
+     "word": " loop.",
+     "start": 129.76,
+     "end": 130.08,
+     "probability": 0.9979261159896851
+    },
+    {
+     "word": " One",
+     "start": 130.28,
+     "end": 130.58,
+     "probability": 0.9941431879997253
+    },
+    {
+     "word": " agent",
+     "start": 130.58,
+     "end": 130.84,
+     "probability": 0.9954180717468262
+    },
+    {
+     "word": " checks,",
+     "start": 130.84,
+     "end": 131.36,
+     "probability": 0.9990422129631042
+    },
+    {
+     "word": " another",
+     "start": 131.6,
+     "end": 131.9,
+     "probability": 0.9941944479942322
+    },
+    {
+     "word": " fixes.",
+     "start": 131.9,
+     "end": 132.34,
+     "probability": 0.9979167580604553
+    },
+    {
+     "word": " Not",
+     "start": 132.7,
+     "end": 133.02,
+     "probability": 0.9847025275230408
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "start": 133.02,
+   "end": 138.92,
+   "text": " everything moved into the graph. That's on purpose. Up to four shorts work through the first three",
+   "words": [
+    {
+     "word": " everything",
+     "start": 133.02,
+     "end": 133.58,
+     "probability": 0.17918427288532257
+    },
+    {
+     "word": " moved",
+     "start": 133.58,
+     "end": 134.06,
+     "probability": 0.9651385545730591
+    },
+    {
+     "word": " into",
+     "start": 134.06,
+     "end": 134.38,
+     "probability": 0.9586632251739502
+    },
+    {
+     "word": " the",
+     "start": 134.38,
+     "end": 134.62,
+     "probability": 0.9882332682609558
+    },
+    {
+     "word": " graph.",
+     "start": 134.62,
+     "end": 134.96,
+     "probability": 0.9038325548171997
+    },
+    {
+     "word": " That's",
+     "start": 135.3,
+     "end": 135.72,
+     "probability": 0.9643341302871704
+    },
+    {
+     "word": " on",
+     "start": 135.72,
+     "end": 135.98,
+     "probability": 0.9964526891708374
+    },
+    {
+     "word": " purpose.",
+     "start": 135.98,
+     "end": 136.26,
+     "probability": 0.9902583360671997
+    },
+    {
+     "word": " Up",
+     "start": 136.46,
+     "end": 136.62,
+     "probability": 0.9723720550537109
+    },
+    {
+     "word": " to",
+     "start": 136.62,
+     "end": 136.86,
+     "probability": 0.9927234053611755
+    },
+    {
+     "word": " four",
+     "start": 136.86,
+     "end": 137.08,
+     "probability": 0.5944189429283142
+    },
+    {
+     "word": " shorts",
+     "start": 137.08,
+     "end": 137.46,
+     "probability": 0.9549819231033325
+    },
+    {
+     "word": " work",
+     "start": 137.46,
+     "end": 137.82,
+     "probability": 0.8757357597351074
+    },
+    {
+     "word": " through",
+     "start": 137.82,
+     "end": 138.1,
+     "probability": 0.9769127368927002
+    },
+    {
+     "word": " the",
+     "start": 138.1,
+     "end": 138.34,
+     "probability": 0.9794343113899231
+    },
+    {
+     "word": " first",
+     "start": 138.34,
+     "end": 138.6,
+     "probability": 0.9961696267127991
+    },
+    {
+     "word": " three",
+     "start": 138.6,
+     "end": 138.92,
+     "probability": 0.9684043526649475
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "start": 138.92,
+   "end": 144.72,
+   "text": " steps at once, but only two build because rendering is heavy. LandGraph's max concurrency,",
+   "words": [
+    {
+     "word": " steps",
+     "start": 138.92,
+     "end": 139.16,
+     "probability": 0.8156076669692993
+    },
+    {
+     "word": " at",
+     "start": 139.16,
+     "end": 139.52,
+     "probability": 0.9909651279449463
+    },
+    {
+     "word": " once,",
+     "start": 139.52,
+     "end": 139.82,
+     "probability": 0.9984741806983948
+    },
+    {
+     "word": " but",
+     "start": 139.98,
+     "end": 140.14,
+     "probability": 0.9961973428726196
+    },
+    {
+     "word": " only",
+     "start": 140.14,
+     "end": 140.44,
+     "probability": 0.9983391761779785
+    },
+    {
+     "word": " two",
+     "start": 140.44,
+     "end": 140.76,
+     "probability": 0.9605172276496887
+    },
+    {
+     "word": " build",
+     "start": 140.76,
+     "end": 141.08,
+     "probability": 0.9901822209358215
+    },
+    {
+     "word": " because",
+     "start": 141.08,
+     "end": 141.56,
+     "probability": 0.7587339282035828
+    },
+    {
+     "word": " rendering",
+     "start": 141.56,
+     "end": 142.02,
+     "probability": 0.9967633485794067
+    },
+    {
+     "word": " is",
+     "start": 142.02,
+     "end": 142.28,
+     "probability": 0.9972545504570007
+    },
+    {
+     "word": " heavy.",
+     "start": 142.28,
+     "end": 142.6,
+     "probability": 0.9966796636581421
+    },
+    {
+     "word": " LandGraph's",
+     "start": 143.0,
+     "end": 143.58,
+     "probability": 0.6984346434473991
+    },
+    {
+     "word": " max",
+     "start": 143.58,
+     "end": 143.92,
+     "probability": 0.8751493096351624
+    },
+    {
+     "word": " concurrency,",
+     "start": 143.92,
+     "end": 144.72,
+     "probability": 0.936700314283371
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "start": 144.94,
+   "end": 151.4,
+   "text": " a key in the run's config, is one number per run. So my two limits are semaphores, Python's",
+   "words": [
+    {
+     "word": " a",
+     "start": 144.94,
+     "end": 145.2,
+     "probability": 0.9699169397354126
+    },
+    {
+     "word": " key",
+     "start": 145.2,
+     "end": 145.3,
+     "probability": 0.9957777261734009
+    },
+    {
+     "word": " in",
+     "start": 145.3,
+     "end": 145.46,
+     "probability": 0.988944411277771
+    },
+    {
+     "word": " the",
+     "start": 145.46,
+     "end": 145.58,
+     "probability": 0.9798972010612488
+    },
+    {
+     "word": " run's",
+     "start": 145.58,
+     "end": 145.86,
+     "probability": 0.7107699364423752
+    },
+    {
+     "word": " config,",
+     "start": 145.86,
+     "end": 146.32,
+     "probability": 0.9931833148002625
+    },
+    {
+     "word": " is",
+     "start": 146.78,
+     "end": 146.98,
+     "probability": 0.9972155094146729
+    },
+    {
+     "word": " one",
+     "start": 146.98,
+     "end": 147.2,
+     "probability": 0.87736976146698
+    },
+    {
+     "word": " number",
+     "start": 147.2,
+     "end": 147.5,
+     "probability": 0.9873586297035217
+    },
+    {
+     "word": " per",
+     "start": 147.5,
+     "end": 147.76,
+     "probability": 0.9882178902626038
+    },
+    {
+     "word": " run.",
+     "start": 147.76,
+     "end": 148.04,
+     "probability": 0.9958248138427734
+    },
+    {
+     "word": " So",
+     "start": 148.34,
+     "end": 148.52,
+     "probability": 0.9833084344863892
+    },
+    {
+     "word": " my",
+     "start": 148.52,
+     "end": 148.78,
+     "probability": 0.87771075963974
+    },
+    {
+     "word": " two",
+     "start": 148.78,
+     "end": 149.02,
+     "probability": 0.979943573474884
+    },
+    {
+     "word": " limits",
+     "start": 149.02,
+     "end": 149.32,
+     "probability": 0.990185022354126
+    },
+    {
+     "word": " are",
+     "start": 149.32,
+     "end": 149.62,
+     "probability": 0.9958953857421875
+    },
+    {
+     "word": " semaphores,",
+     "start": 149.62,
+     "end": 150.54,
+     "probability": 0.9488213260968527
+    },
+    {
+     "word": " Python's",
+     "start": 150.78,
+     "end": 151.4,
+     "probability": 0.9495572149753571
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "start": 151.4,
+   "end": 163.0,
+   "text": " boundless semaphore, a counter that lets only so many threads through. The browser lock and the",
+   "words": [
+    {
+     "word": " boundless",
+     "start": 151.4,
+     "end": 151.78,
+     "probability": 0.5196454077959061
+    },
+    {
+     "word": " semaphore,",
+     "start": 151.78,
+     "end": 152.32,
+     "probability": 0.9780964652697245
+    },
+    {
+     "word": " a",
+     "start": 152.62,
+     "end": 152.86,
+     "probability": 0.9953725934028625
+    },
+    {
+     "word": " counter",
+     "start": 152.86,
+     "end": 153.08,
+     "probability": 0.9887768626213074
+    },
+    {
+     "word": " that",
+     "start": 153.08,
+     "end": 153.32,
+     "probability": 0.9973037242889404
+    },
+    {
+     "word": " lets",
+     "start": 153.32,
+     "end": 153.56,
+     "probability": 0.9471820592880249
+    },
+    {
+     "word": " only",
+     "start": 153.56,
+     "end": 154.02,
+     "probability": 0.9917703866958618
+    },
+    {
+     "word": " so",
+     "start": 154.02,
+     "end": 154.3,
+     "probability": 0.9949790835380554
+    },
+    {
+     "word": " many",
+     "start": 154.3,
+     "end": 154.54,
+     "probability": 0.9987106323242188
+    },
+    {
+     "word": " threads",
+     "start": 154.54,
+     "end": 154.8,
+     "probability": 0.9976592063903809
+    },
+    {
+     "word": " through.",
+     "start": 154.8,
+     "end": 155.18,
+     "probability": 0.991273820400238
+    },
+    {
+     "word": " The",
+     "start": 155.44,
+     "end": 155.64,
+     "probability": 0.9942560791969299
+    },
+    {
+     "word": " browser",
+     "start": 155.64,
+     "end": 156.06,
+     "probability": 0.9440950155258179
+    },
+    {
+     "word": " lock",
+     "start": 156.06,
+     "end": 156.38,
+     "probability": 0.8011732697486877
+    },
+    {
+     "word": " and",
+     "start": 156.38,
+     "end": 163.0,
+     "probability": 0.9657348990440369
+    },
+    {
+     "word": " the",
+     "start": 163.0,
+     "end": 163.0,
+     "probability": 0.815593957901001
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "start": 163.0,
+   "end": 169.78,
+   "text": " fake agents, 69 checks in around 15 seconds. It passed on the old cold first. That's a",
+   "words": [
+    {
+     "word": " fake",
+     "start": 163.0,
+     "end": 163.38,
+     "probability": 0.41970962285995483
+    },
+    {
+     "word": " agents,",
+     "start": 163.38,
+     "end": 163.94,
+     "probability": 0.8736170530319214
+    },
+    {
+     "word": " 69",
+     "start": 164.3,
+     "end": 164.68,
+     "probability": 0.8924033045768738
+    },
+    {
+     "word": " checks",
+     "start": 164.68,
+     "end": 165.16,
+     "probability": 0.9709303379058838
+    },
+    {
+     "word": " in",
+     "start": 165.16,
+     "end": 165.62,
+     "probability": 0.8001543879508972
+    },
+    {
+     "word": " around",
+     "start": 165.62,
+     "end": 165.92,
+     "probability": 0.9151449799537659
+    },
+    {
+     "word": " 15",
+     "start": 165.92,
+     "end": 166.3,
+     "probability": 0.9822971224784851
+    },
+    {
+     "word": " seconds.",
+     "start": 166.3,
+     "end": 166.7,
+     "probability": 0.93513023853302
+    },
+    {
+     "word": " It",
+     "start": 166.82,
+     "end": 167.02,
+     "probability": 0.9496646523475647
+    },
+    {
+     "word": " passed",
+     "start": 167.02,
+     "end": 167.32,
+     "probability": 0.9873873591423035
+    },
+    {
+     "word": " on",
+     "start": 167.32,
+     "end": 167.52,
+     "probability": 0.9914659261703491
+    },
+    {
+     "word": " the",
+     "start": 167.52,
+     "end": 167.68,
+     "probability": 0.9872286319732666
+    },
+    {
+     "word": " old",
+     "start": 167.68,
+     "end": 167.94,
+     "probability": 0.9747081995010376
+    },
+    {
+     "word": " cold",
+     "start": 167.94,
+     "end": 168.16,
+     "probability": 0.4397215247154236
+    },
+    {
+     "word": " first.",
+     "start": 168.16,
+     "end": 168.74,
+     "probability": 0.903240442276001
+    },
+    {
+     "word": " That's",
+     "start": 169.3,
+     "end": 169.62,
+     "probability": 0.9712891578674316
+    },
+    {
+     "word": " a",
+     "start": 169.62,
+     "end": 169.78,
+     "probability": 0.9508193135261536
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "start": 169.78,
+   "end": 174.88,
+   "text": " characterization test. It pins down what the code does before you change it. Then it passed on the",
+   "words": [
+    {
+     "word": " characterization",
+     "start": 169.78,
+     "end": 170.34,
+     "probability": 0.9827017188072205
+    },
+    {
+     "word": " test.",
+     "start": 170.34,
+     "end": 170.86,
+     "probability": 0.9963685274124146
+    },
+    {
+     "word": " It",
+     "start": 171.12,
+     "end": 171.28,
+     "probability": 0.98985356092453
+    },
+    {
+     "word": " pins",
+     "start": 171.28,
+     "end": 171.54,
+     "probability": 0.9865996837615967
+    },
+    {
+     "word": " down",
+     "start": 171.54,
+     "end": 171.82,
+     "probability": 0.9957802295684814
+    },
+    {
+     "word": " what",
+     "start": 171.82,
+     "end": 172.0,
+     "probability": 0.9805018305778503
+    },
+    {
+     "word": " the",
+     "start": 172.0,
+     "end": 172.16,
+     "probability": 0.9826570153236389
+    },
+    {
+     "word": " code",
+     "start": 172.16,
+     "end": 172.32,
+     "probability": 0.9987265467643738
+    },
+    {
+     "word": " does",
+     "start": 172.32,
+     "end": 172.7,
+     "probability": 0.9979358911514282
+    },
+    {
+     "word": " before",
+     "start": 172.7,
+     "end": 173.02,
+     "probability": 0.9877430200576782
+    },
+    {
+     "word": " you",
+     "start": 173.02,
+     "end": 173.28,
+     "probability": 0.992645263671875
+    },
+    {
+     "word": " change",
+     "start": 173.28,
+     "end": 173.56,
+     "probability": 0.9951654672622681
+    },
+    {
+     "word": " it.",
+     "start": 173.56,
+     "end": 173.82,
+     "probability": 0.9953458905220032
+    },
+    {
+     "word": " Then",
+     "start": 173.92,
+     "end": 174.12,
+     "probability": 0.9775745272636414
+    },
+    {
+     "word": " it",
+     "start": 174.12,
+     "end": 174.3,
+     "probability": 0.958210825920105
+    },
+    {
+     "word": " passed",
+     "start": 174.3,
+     "end": 174.58,
+     "probability": 0.9903516173362732
+    },
+    {
+     "word": " on",
+     "start": 174.58,
+     "end": 174.74,
+     "probability": 0.994847297668457
+    },
+    {
+     "word": " the",
+     "start": 174.74,
+     "end": 174.88,
+     "probability": 0.9788424372673035
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "start": 174.88,
+   "end": 181.06,
+   "text": " new graph. When I broke the new graph on purpose six ways, it caught every one of them. That's the",
+   "words": [
+    {
+     "word": " new",
+     "start": 174.88,
+     "end": 175.04,
+     "probability": 0.9946224689483643
+    },
+    {
+     "word": " graph.",
+     "start": 175.04,
+     "end": 175.42,
+     "probability": 0.9868061542510986
+    },
+    {
+     "word": " When",
+     "start": 175.66,
+     "end": 175.8,
+     "probability": 0.9815282821655273
+    },
+    {
+     "word": " I",
+     "start": 175.8,
+     "end": 175.96,
+     "probability": 0.9873799085617065
+    },
+    {
+     "word": " broke",
+     "start": 175.96,
+     "end": 176.2,
+     "probability": 0.993709921836853
+    },
+    {
+     "word": " the",
+     "start": 176.2,
+     "end": 176.38,
+     "probability": 0.9927012920379639
+    },
+    {
+     "word": " new",
+     "start": 176.38,
+     "end": 176.56,
+     "probability": 0.9834713339805603
+    },
+    {
+     "word": " graph",
+     "start": 176.56,
+     "end": 176.82,
+     "probability": 0.997376561164856
+    },
+    {
+     "word": " on",
+     "start": 176.82,
+     "end": 177.08,
+     "probability": 0.9925174713134766
+    },
+    {
+     "word": " purpose",
+     "start": 177.08,
+     "end": 177.56,
+     "probability": 0.9985798597335815
+    },
+    {
+     "word": " six",
+     "start": 177.56,
+     "end": 178.08,
+     "probability": 0.31502875685691833
+    },
+    {
+     "word": " ways,",
+     "start": 178.08,
+     "end": 178.54,
+     "probability": 0.9933329224586487
+    },
+    {
+     "word": " it",
+     "start": 178.66,
+     "end": 178.9,
+     "probability": 0.9895911812782288
+    },
+    {
+     "word": " caught",
+     "start": 178.9,
+     "end": 179.1,
+     "probability": 0.9966977834701538
+    },
+    {
+     "word": " every",
+     "start": 179.1,
+     "end": 179.48,
+     "probability": 0.9687250852584839
+    },
+    {
+     "word": " one",
+     "start": 179.48,
+     "end": 179.64,
+     "probability": 0.9921876192092896
+    },
+    {
+     "word": " of",
+     "start": 179.64,
+     "end": 179.78,
+     "probability": 0.9967227578163147
+    },
+    {
+     "word": " them.",
+     "start": 179.78,
+     "end": 180.0,
+     "probability": 0.9605786204338074
+    },
+    {
+     "word": " That's",
+     "start": 180.56,
+     "end": 180.9,
+     "probability": 0.9905256927013397
+    },
+    {
+     "word": " the",
+     "start": 180.9,
+     "end": 181.06,
+     "probability": 0.9977043271064758
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "start": 181.06,
+   "end": 187.0,
+   "text": " idea behind mutation testing. One case kills the run mid build. On the resume, the check pointer's",
+   "words": [
+    {
+     "word": " idea",
+     "start": 181.06,
+     "end": 181.32,
+     "probability": 0.9983623623847961
+    },
+    {
+     "word": " behind",
+     "start": 181.32,
+     "end": 181.64,
+     "probability": 0.9986053109169006
+    },
+    {
+     "word": " mutation",
+     "start": 181.64,
+     "end": 182.2,
+     "probability": 0.9912324547767639
+    },
+    {
+     "word": " testing.",
+     "start": 182.2,
+     "end": 182.6,
+     "probability": 0.9943833351135254
+    },
+    {
+     "word": " One",
+     "start": 182.96,
+     "end": 183.2,
+     "probability": 0.9112500548362732
+    },
+    {
+     "word": " case",
+     "start": 183.2,
+     "end": 183.48,
+     "probability": 0.9931496977806091
+    },
+    {
+     "word": " kills",
+     "start": 183.48,
+     "end": 183.82,
+     "probability": 0.9978094696998596
+    },
+    {
+     "word": " the",
+     "start": 183.82,
+     "end": 184.1,
+     "probability": 0.9900590777397156
+    },
+    {
+     "word": " run",
+     "start": 184.1,
+     "end": 184.26,
+     "probability": 0.9497243165969849
+    },
+    {
+     "word": " mid",
+     "start": 184.26,
+     "end": 184.6,
+     "probability": 0.9576141238212585
+    },
+    {
+     "word": " build.",
+     "start": 184.6,
+     "end": 184.98,
+     "probability": 0.2965509295463562
+    },
+    {
+     "word": " On",
+     "start": 185.22,
+     "end": 185.42,
+     "probability": 0.9905710220336914
+    },
+    {
+     "word": " the",
+     "start": 185.42,
+     "end": 185.7,
+     "probability": 0.9954230189323425
+    },
+    {
+     "word": " resume,",
+     "start": 185.7,
+     "end": 186.06,
+     "probability": 0.959282398223877
+    },
+    {
+     "word": " the",
+     "start": 186.44,
+     "end": 186.54,
+     "probability": 0.9946410655975342
+    },
+    {
+     "word": " check",
+     "start": 186.54,
+     "end": 186.78,
+     "probability": 0.7437291145324707
+    },
+    {
+     "word": " pointer's",
+     "start": 186.78,
+     "end": 187.04,
+     "probability": 0.8764035105705261
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "start": 187.04,
+   "end": 192.54,
+   "text": " pending writes mean the finished shorts don't run again. And just before recording this,",
+   "words": [
+    {
+     "word": " pending",
+     "start": 187.04,
+     "end": 187.48,
+     "probability": 0.7703412771224976
+    },
+    {
+     "word": " writes",
+     "start": 187.48,
+     "end": 187.94,
+     "probability": 0.9158837795257568
+    },
+    {
+     "word": " mean",
+     "start": 187.94,
+     "end": 188.6,
+     "probability": 0.8679166436195374
+    },
+    {
+     "word": " the",
+     "start": 188.6,
+     "end": 188.84,
+     "probability": 0.974560558795929
+    },
+    {
+     "word": " finished",
+     "start": 188.84,
+     "end": 189.08,
+     "probability": 0.912562370300293
+    },
+    {
+     "word": " shorts",
+     "start": 189.08,
+     "end": 189.56,
+     "probability": 0.9531198740005493
+    },
+    {
+     "word": " don't",
+     "start": 189.56,
+     "end": 190.0,
+     "probability": 0.9656783640384674
+    },
+    {
+     "word": " run",
+     "start": 190.0,
+     "end": 190.2,
+     "probability": 0.9975641965866089
+    },
+    {
+     "word": " again.",
+     "start": 190.2,
+     "end": 190.54,
+     "probability": 0.9922568798065186
+    },
+    {
+     "word": " And",
+     "start": 191.02,
+     "end": 191.16,
+     "probability": 0.9151236414909363
+    },
+    {
+     "word": " just",
+     "start": 191.16,
+     "end": 191.4,
+     "probability": 0.9801820516586304
+    },
+    {
+     "word": " before",
+     "start": 191.4,
+     "end": 191.8,
+     "probability": 0.9985321760177612
+    },
+    {
+     "word": " recording",
+     "start": 191.8,
+     "end": 192.22,
+     "probability": 0.9928923845291138
+    },
+    {
+     "word": " this,",
+     "start": 192.22,
+     "end": 192.54,
+     "probability": 0.9912376403808594
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "start": 192.8,
+   "end": 197.5,
+   "text": " I just ran it on a real live stream. So hey, if you're interested in looking at my other",
+   "words": [
+    {
+     "word": " I",
+     "start": 192.8,
+     "end": 192.92,
+     "probability": 0.9948654770851135
+    },
+    {
+     "word": " just",
+     "start": 192.92,
+     "end": 193.24,
+     "probability": 0.9847930669784546
+    },
+    {
+     "word": " ran",
+     "start": 193.24,
+     "end": 193.4,
+     "probability": 0.9666465520858765
+    },
+    {
+     "word": " it",
+     "start": 193.4,
+     "end": 193.5,
+     "probability": 0.9296342134475708
+    },
+    {
+     "word": " on",
+     "start": 193.5,
+     "end": 193.68,
+     "probability": 0.9559854865074158
+    },
+    {
+     "word": " a",
+     "start": 193.68,
+     "end": 193.84,
+     "probability": 0.9954853653907776
+    },
+    {
+     "word": " real",
+     "start": 193.84,
+     "end": 194.08,
+     "probability": 0.9893118739128113
+    },
+    {
+     "word": " live",
+     "start": 194.08,
+     "end": 194.34,
+     "probability": 0.5787233710289001
+    },
+    {
+     "word": " stream.",
+     "start": 194.34,
+     "end": 194.58,
+     "probability": 0.9878246784210205
+    },
+    {
+     "word": " So",
+     "start": 195.06,
+     "end": 195.2,
+     "probability": 0.9836711883544922
+    },
+    {
+     "word": " hey,",
+     "start": 195.2,
+     "end": 195.52,
+     "probability": 0.5582666397094727
+    },
+    {
+     "word": " if",
+     "start": 195.84,
+     "end": 195.92,
+     "probability": 0.9883621335029602
+    },
+    {
+     "word": " you're",
+     "start": 195.92,
+     "end": 196.14,
+     "probability": 0.9413888156414032
+    },
+    {
+     "word": " interested",
+     "start": 196.14,
+     "end": 196.44,
+     "probability": 0.996077835559845
+    },
+    {
+     "word": " in",
+     "start": 196.44,
+     "end": 196.66,
+     "probability": 0.9943516254425049
+    },
+    {
+     "word": " looking",
+     "start": 196.66,
+     "end": 196.82,
+     "probability": 0.9934433698654175
+    },
+    {
+     "word": " at",
+     "start": 196.82,
+     "end": 197.04,
+     "probability": 0.9973564147949219
+    },
+    {
+     "word": " my",
+     "start": 197.04,
+     "end": 197.3,
+     "probability": 0.9969883561134338
+    },
+    {
+     "word": " other",
+     "start": 197.3,
+     "end": 197.5,
+     "probability": 0.9979897737503052
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "start": 197.5,
+   "end": 202.72,
+   "text": " LandGraph videos, you can check this playlist right here or check this other playlist. This is",
+   "words": [
+    {
+     "word": " LandGraph",
+     "start": 197.5,
+     "end": 197.94,
+     "probability": 0.6955414811770121
+    },
+    {
+     "word": " videos,",
+     "start": 197.94,
+     "end": 198.42,
+     "probability": 0.988063395023346
+    },
+    {
+     "word": " you",
+     "start": 198.66,
+     "end": 198.68,
+     "probability": 0.9951583743095398
+    },
+    {
+     "word": " can",
+     "start": 198.68,
+     "end": 198.84,
+     "probability": 0.9991061091423035
+    },
+    {
+     "word": " check",
+     "start": 198.84,
+     "end": 199.02,
+     "probability": 0.9989016056060791
+    },
+    {
+     "word": " this",
+     "start": 199.02,
+     "end": 199.3,
+     "probability": 0.9952453970909119
+    },
+    {
+     "word": " playlist",
+     "start": 199.3,
+     "end": 199.58,
+     "probability": 0.9943056702613831
+    },
+    {
+     "word": " right",
+     "start": 199.58,
+     "end": 199.88,
+     "probability": 0.9888138175010681
+    },
+    {
+     "word": " here",
+     "start": 199.88,
+     "end": 200.26,
+     "probability": 0.9990712404251099
+    },
+    {
+     "word": " or",
+     "start": 200.26,
+     "end": 200.76,
+     "probability": 0.4137937128543854
+    },
+    {
+     "word": " check",
+     "start": 200.76,
+     "end": 200.96,
+     "probability": 0.9954476952552795
+    },
+    {
+     "word": " this",
+     "start": 200.96,
+     "end": 201.12,
+     "probability": 0.989488422870636
+    },
+    {
+     "word": " other",
+     "start": 201.12,
+     "end": 201.44,
+     "probability": 0.996830403804779
+    },
+    {
+     "word": " playlist.",
+     "start": 201.44,
+     "end": 201.9,
+     "probability": 0.9176247715950012
+    },
+    {
+     "word": " This",
+     "start": 202.12,
+     "end": 202.34,
+     "probability": 0.9942538142204285
+    },
+    {
+     "word": " is",
+     "start": 202.34,
+     "end": 202.72,
+     "probability": 0.9976140260696411
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "start": 202.72,
+   "end": 208.58,
+   "text": " AI Engineering Simplified. All you need to know about how to become a better AI engineer.",
+   "words": [
+    {
+     "word": " AI",
+     "start": 202.72,
+     "end": 203.12,
+     "probability": 0.913497269153595
+    },
+    {
+     "word": " Engineering",
+     "start": 203.12,
+     "end": 203.76,
+     "probability": 0.7105919122695923
+    },
+    {
+     "word": " Simplified.",
+     "start": 203.76,
+     "end": 204.48,
+     "probability": 0.9731365243593851
+    },
+    {
+     "word": " All",
+     "start": 204.9,
+     "end": 205.12,
+     "probability": 0.9955377578735352
+    },
+    {
+     "word": " you",
+     "start": 205.12,
+     "end": 205.26,
+     "probability": 0.9973893761634827
+    },
+    {
+     "word": " need",
+     "start": 205.26,
+     "end": 205.4,
+     "probability": 0.9992309808731079
+    },
+    {
+     "word": " to",
+     "start": 205.4,
+     "end": 205.62,
+     "probability": 0.9993855953216553
+    },
+    {
+     "word": " know",
+     "start": 205.62,
+     "end": 205.92,
+     "probability": 0.9994533658027649
+    },
+    {
+     "word": " about",
+     "start": 205.92,
+     "end": 206.3,
+     "probability": 0.9966661334037781
+    },
+    {
+     "word": " how",
+     "start": 206.3,
+     "end": 206.58,
+     "probability": 0.9983030557632446
+    },
+    {
+     "word": " to",
+     "start": 206.58,
+     "end": 206.78,
+     "probability": 0.9993168115615845
+    },
+    {
+     "word": " become",
+     "start": 206.78,
+     "end": 207.14,
+     "probability": 0.999123752117157
+    },
+    {
+     "word": " a",
+     "start": 207.14,
+     "end": 207.58,
+     "probability": 0.9978033900260925
+    },
+    {
+     "word": " better",
+     "start": 207.58,
+     "end": 207.86,
+     "probability": 0.984616756439209
+    },
+    {
+     "word": " AI",
+     "start": 207.86,
+     "end": 208.26,
+     "probability": 0.9764461517333984
+    },
+    {
+     "word": " engineer.",
+     "start": 208.26,
+     "end": 208.58,
+     "probability": 0.8814496397972107
+    }
+   ]
+  }
+ ],
+ "language": "en",
+ "clock": "final-video seconds (sh applied)"
+}

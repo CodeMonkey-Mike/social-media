@@ -1,0 +1,20 @@
+{
+  "project": "additional-nodes",
+  "authored": "2026-11-30",
+  "no_sfx": true,
+  "ruling": "the long video has a drone bed (SCRIPT.md header `music`, Mike 2026-11-30: \"can we add some drone background music?\"; mixed by drone_bed.py at 17 LU under the voice, measured clip gain -27.7 dB). The short carries the same bed at the same level, no seam whoosh.",
+  "beds": [
+    {
+      "chapter": "whole video (drone bed)",
+      "track_id": "constant-741-hz-meditation",
+      "source_file": "video-creation/assets/music/Constant (741 Hz Meditation)/Outside_The_Sky_Constant_741_Hz_Meditation_instrumental_3_47.mp3",
+      "source_in": 0.0,
+      "span": [
+        0.0,
+        208.9
+      ],
+      "remotion_gain_db": -27.7,
+      "yt_license_code": "ZMVH8GIPHKPYQURJ"
+    }
+  ]
+}

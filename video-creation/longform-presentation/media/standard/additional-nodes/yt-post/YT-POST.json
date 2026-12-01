@@ -1,0 +1,125 @@
+{
+  "label": "LANGGRAPH",
+  "author": "Mike",
+  "slides": [
+    {
+      "kind": "hook",
+      "headline": "4 steps became [real nodes]"
+    },
+    {
+      "kind": "image",
+      "headline": "Before: [one node]",
+      "image": "assets/diagrams/before-loop.png",
+      "crop": [
+        0.05,
+        0.15,
+        0.95,
+        0.98
+      ],
+      "caption": "lane2_build took every short through {4} steps, and to LangGraph it was all one step."
+    },
+    {
+      "kind": "text",
+      "headline": "Why not [4 nodes]?",
+      "body": "In LangGraph, parallel nodes share one super-step, and the next starts when they've all finished. So the slowest short holds up the rest."
+    },
+    {
+      "kind": "text",
+      "headline": "The fix is [a subgraph]",
+      "body": "add_node takes a name and what to run. clip_build runs a whole compiled graph, whose {4} nodes are the {4} steps."
+    },
+    {
+      "kind": "image",
+      "headline": "One [Send] per short",
+      "image": "assets/cards/send-code-list.png",
+      "crop": [
+        0.064,
+        0.28,
+        0.8,
+        0.96
+      ],
+      "caption": "A conditional edge returns a list of Sends, and LangGraph runs clip_build once per Send, in parallel."
+    },
+    {
+      "kind": "text",
+      "headline": "That's [map-reduce]",
+      "body": "{4} shorts means {4} runs at once, and a slow short holds up nobody. A reducer merges each row, then lane2_build_join checks every short."
+    },
+    {
+      "kind": "rows",
+      "headline": "The retry is [an edge]",
+      "rows": [
+        [
+          "image_check",
+          "One agent checks"
+        ],
+        [
+          "On a pass",
+          "On to build"
+        ],
+        [
+          "On a fail",
+          "Back to images"
+        ],
+        [
+          "At most",
+          "{2} rounds"
+        ]
+      ],
+      "highlight": 2
+    },
+    {
+      "kind": "rows",
+      "headline": "What stays [in code]",
+      "rows": [
+        [
+          "Steps 1 to 3",
+          "Up to {4} shorts at once"
+        ],
+        [
+          "Build",
+          "Only {2}, rendering is heavy"
+        ],
+        [
+          "Per run",
+          "One max_concurrency"
+        ],
+        [
+          "In code",
+          "Python's BoundedSemaphore"
+        ]
+      ],
+      "highlight": 3
+    },
+    {
+      "kind": "stat",
+      "headline": "A check with [fake agents]",
+      "stat": "69",
+      "stat_sub": "checks in around {15} seconds",
+      "body": "It passed on the old code, then the new graph, and caught all {6} breakages made on purpose."
+    },
+    {
+      "kind": "cta",
+      "headline": "Watch the [full video]",
+      "sub": "LangGraph Subgraphs and Send",
+      "button": "Link in the post"
+    }
+  ],
+  "post": {
+    "headline": "One LangGraph node's 4 steps became a compiled subgraph, run once per short with Send, and it already ran on a real livestream",
+    "points": [
+      "4 shorts means 4 runs at once, and a slow short holds up nobody",
+      "69 checks in around 15 seconds caught all 6 deliberate breakages"
+    ],
+    "hashtags": [
+      "#LangGraph",
+      "#AIEngineering",
+      "#Python"
+    ]
+  },
+  "video_url": "https://youtu.be/W0tmEWRnqr0",
+  "video_title": "LangGraph Subgraphs and Send, Explained With Real Code",
+  "channel": "@aiEngineeringSimplified",
+  "channel_name": "AI Engineering Simplified",
+  "face": "thumbnail/yt-post-face-full.png"
+}

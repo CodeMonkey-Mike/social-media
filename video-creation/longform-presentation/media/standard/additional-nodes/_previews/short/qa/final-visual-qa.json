@@ -1,0 +1,17 @@
+{
+  "verdict": "PASS",
+  "short": "additional-nodes-SHORT-30s-v6.mp4:14749828",
+  "checked": "all 60 frames on final-sheet-01..03 (0.0-29.5 s at 0.5 s) + 30 full-size frames pulled with ffmpeg at the seams, the screen-share stack, the code card and the outro (qa/vqa-v6/); per-frame YAVG over all 900 frames",
+  "defects": [],
+  "notes": [
+    "Edges: no caption or card text touches the left/right margin on any frame (closest: code card line output_schema=ClipBuildOutput ends x=982, card edge 1007, frame margin 98 px; catch bar ends x=1022). Matches edge_text_bad=0 in verify-final.json.",
+    "Cards: Before: 4 steps inside 1 node (7.6-11.3), LangGraph runs in super-steps (17.1-24.3) and A node that runs a compiled graph (24.3-26.7) are native 1080x1920 rebuilds, shown whole, Playfair title + muted eyebrow + gradient divider, JetBrains Mono code, palette correct (green bars, cyan, gold WAITING/SLOWEST, red FAIL).",
+    "Why Not 4 Nodes? (11.4-17.06) is the SCREENSHARE re-stack per script.md (slide full width on top, webcam pane 668x1000 under it). The slide is shown whole, not cropped, and its text is legible at 1080 wide.",
+    "Captions: Montserrat 900, lowercase, thick black stroke, 2-word / up-to-4-short-word groups, langgraph mishear fixed on screen (raw ZCAPTIONS still say landgraph, rendered says langgraph). They sit below every card (y about 1530-1600) and in the band above the webcam on the stack (y about 745-815); none on card text, none on the mouth, none during the card-to-stack fade (11.2-11.5 clean). The brief groups the 0.5 s sheet skips are present (the main at 13.9, short could at 18.85). No leftover 16:9 captions anywhere.",
+    "No black or blank frames: lowest frame mean luma 18.6 (a dark chart frame), no frame under 12. Seams 7.57 (face to chart), 11.3 (card to stack), 17.07 (stack to chart), 24.3 (chart to code), 26.8 (code to outro) are short crossfades or clean cuts.",
+    "Outro 26.8-30.0: WATCH THE / FULL VIDEO (white + cyan Playfair), divider, glowing down arrow, intact and held to the last frame (29.9), margins 76 px left / 116 px right.",
+    "Non-blocking: in the FACE hook (0-7.55) his eye line sits about 55 percent down with the wall and lamp filling the top third; face is centred (hook_face_pct 60.6) and never clipped. This is the full-height crop of the delivered vertical; tightening it means a bigger zoom on a soft webcam, so it is left as is.",
+    "Non-blocking: on the stack the deck area ends at y about 855 and cuts the deck teal glow with a straight line above the webcam pane; it comes from the documented re-stack layout, not this short.",
+    "QA tooling note: the contact-sheet time stamps run about 0.2-0.3 s ahead of ffmpeg -ss on this file (the sheet 11.000 cell shows the fade that -ss places at 11.3; the sheet 17.000 cell shows the chart that starts at 17.07). The content is the same; only the labels are offset."
+  ]
+}

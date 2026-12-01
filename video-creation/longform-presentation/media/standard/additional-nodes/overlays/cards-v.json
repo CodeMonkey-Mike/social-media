@@ -1,0 +1,106 @@
+{
+ "deck": "../additional-nodes.html",
+ "spine": "../spine/additional-nodes EDIT.painted.mp4",
+ "out": "../additional-nodes VERTICAL-NOMUSIC.mp4",
+ "layout": {
+  "w": 1080,
+  "h": 1920,
+  "bg": "0x0a0c10",
+  "panes": [
+   {
+    "name": "deck",
+    "src": {
+     "x": 0,
+     "y": 0,
+     "w": 1371,
+     "h": 1012
+    },
+    "dst": {
+     "x": 0,
+     "y": 60,
+     "w": 1080,
+     "h": 796
+    }
+   },
+   {
+    "name": "webcam",
+    "src": {
+     "x": 1466,
+     "y": 400,
+     "w": 454,
+     "h": 680
+    },
+    "dst": {
+     "x": 206,
+     "y": 880,
+     "w": 668,
+     "h": 1000
+    }
+   }
+  ]
+ },
+ "face_reframe": {
+  "crop": {
+   "x": 796,
+   "y": 2,
+   "w": 604,
+   "h": 1076
+  },
+  "windows": [
+   [
+    0.0,
+    24.533
+   ]
+  ]
+ },
+ "cards": [
+  {
+   "id": "run-01",
+   "in": 7.56,
+   "out": 24.86,
+   "say": "Here's the before. One node, lane2 underscore build, took every short  ... , all of it was just one step with one checkpoint.",
+   "kind": "clip",
+   "src": "runs-v/run-01.mp4",
+   "cover_cards": [
+    "before.steps",
+    "before.loop"
+   ]
+  },
+  {
+   "id": "run-02",
+   "in": 30.6,
+   "out": 132.4,
+   "say": "runs in four super steps. Nodes that run in parallel share one super s ... r optimizer loop. One agent checks, another fixes.",
+   "kind": "clip",
+   "src": "runs-v/run-02.mp4",
+   "cover_cards": [
+    "supersteps",
+    "subgraph-node.add-node",
+    "subgraph-node.clip-build",
+    "subgraph.nodes",
+    "send-code.class",
+    "send-code.list",
+    "fanout",
+    "routing-code",
+    "subgraph.loop"
+   ]
+  },
+  {
+   "id": "run-03",
+   "in": 136.26,
+   "out": 190.72,
+   "say": "Up to four shorts work through the first three steps at once, but only ... g writes mean the finished shorts don't run again.",
+   "kind": "clip",
+   "src": "runs-v/run-03.mp4",
+   "cover_cards": [
+    "limits.slots",
+    "limits.more",
+    "check.setup",
+    "check.old",
+    "check.new",
+    "check.mutants",
+    "crash"
+   ]
+  }
+ ]
+}

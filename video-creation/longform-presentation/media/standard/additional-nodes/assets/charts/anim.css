@@ -1,0 +1,98 @@
+/* =====================================================================================================
+   additional-nodes, the 3 ANIMATED charts (supersteps, fanout, crash): what a time-driven chart adds ON TOP of
+   the series chart kit (chart.css, copied unchanged from livestream-aws). Loaded after chart.css, by the 16:9
+   pages in this folder and by their 9:16 twins in ../vertical/charts/.
+
+   Nothing here moves by itself: no transition, no animation. anim.js sets every changing property from t.
+   Same accent meanings as the kit and as this video's chart stills (card-sources/charts/parts.css):
+     cyan  = running, the part being talked about     green = done
+     red   = killed                                    gold  = waiting (the caveat the supersteps chart is about)
+   A LangGraph node is written by its code name, in JetBrains Mono; the 4 steps as plain words are upper case.
+   ===================================================================================================== */
+
+.head h1{font-variant-numeric:lining-nums}
+
+/* the kit's film grain (chart.css .frame::after), the SAME tile: grain.png is chart.css's 200x200 SVG feTurbulence tile
+   rendered once, with its alpha (a frame shot both ways differs by 2 levels at most). As an SVG filter Chrome rasterizes
+   it again on every frame a page is shot, and an animated chart is shot frame by frame: measured 740 ms a frame with the
+   SVG, 560 ms with the PNG (most of the rest is html_clip.py's PNG encoder on a grained frame; 175 ms with no grain).
+   Same layer, same 3%, so these clips match the series' stills around them. */
+.frame::after{background-image:url("grain.png")}
+
+/* a placed element inside a box (the stage's direct children are absolute already, chart.css) */
+.ab{position:absolute}
+
+/* ---- words ---- */
+/* an upper-case label (a column, a row, a zone's state) */
+.lab{font-family:'DM Sans';font-weight:700;font-size:24px;line-height:1.2;letter-spacing:.10em;text-transform:uppercase;
+  white-space:nowrap;color:var(--text-secondary)}
+.lab.sm{font-size:22px}
+.lab .mono,.zl .mono,.tt .mono,.cnm .mono,.stag .mono,.chp .mono{letter-spacing:0}
+/* a step name (a column of the supersteps grid) */
+.cnm{font-family:'DM Sans';font-weight:700;font-size:30px;line-height:1.15;letter-spacing:.05em;text-transform:uppercase;
+  white-space:nowrap;color:rgba(232,234,240,.86)}
+/* a code name: a node, a state key, a type */
+.nmc{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:24px;line-height:1.2;white-space:nowrap}
+.nmc.big{font-size:28px}
+.nmc.sm{font-size:22px}
+.nmc.pre{white-space:pre}
+/* a sub line under a node's name */
+.sub{font-family:'DM Sans';font-weight:500;font-size:24px;line-height:1.3;color:var(--rest-sub);white-space:nowrap}
+
+/* ---- a node whose words sit centred (a code-name node) ---- */
+.node.cc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+
+/* ---- a status pill: WAITING, SLOWEST, DONE, KILLED, NOT RUN AGAIN ... colour by kind ---- */
+.stag{position:absolute;display:inline-flex;align-items:center;white-space:nowrap;border-radius:999px;border:1.5px solid;
+  font-family:'DM Sans';font-weight:700;font-size:22px;line-height:1;letter-spacing:.10em;text-transform:uppercase;
+  padding:7px 14px 6px}
+.stag.wait{color:var(--accent-gold);border-color:rgba(255,215,0,.62);background:rgba(255,215,0,.09)}
+.stag.done{color:var(--accent-green);border-color:rgba(0,230,138,.62);background:rgba(0,230,138,.09)}
+.stag.kill{color:var(--accent-red);border-color:rgba(255,64,96,.70);background:rgba(255,64,96,.11)}
+.stag.lit{color:var(--accent-cyan);border-color:rgba(0,194,255,.66);background:rgba(0,194,255,.10)}
+/* a slot that holds a pill: left-aligned at 16:9, centred on its lane in portrait (set per chart) */
+.slot{position:absolute;display:flex;align-items:flex-start;height:0}
+.slot.mid{justify-content:center}
+.slot.end{justify-content:flex-end}
+.slot .stag{position:relative}
+
+/* ---- a row of a list (a clip_build run's row): a small chip ---- */
+.chp{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:12px;
+  border:1.5px solid rgba(0,194,255,.70);background:rgba(10,12,16,.92);color:var(--text-primary);
+  font-family:'DM Sans';font-weight:700;font-size:22px;letter-spacing:.10em;text-transform:uppercase;line-height:1}
+/* the Send on a fan-out wire */
+.sendc{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap;border-radius:10px;
+  border:1.5px solid rgba(136,146,164,.34);background:rgba(10,12,16,.92);color:var(--rest-sub);
+  font-family:'JetBrains Mono',monospace;font-weight:600;font-size:22px;line-height:1}
+
+/* ---- a progress track and its fill (the fill's width and colour come from anim.js) ---- */
+.trk{position:absolute;border-radius:999px;background:rgba(136,146,164,.13);box-shadow:inset 0 0 0 1.5px rgba(136,146,164,.22)}
+.trk .fl{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+/* waiting: the track hatched gold (the series' "over the line" hatch, gate chart) */
+.trk .ht{position:absolute;inset:0;border-radius:999px;
+  background:repeating-linear-gradient(135deg,rgba(255,215,0,.66) 0 7px,rgba(255,215,0,.16) 7px 14px)}
+
+/* ---- a round mark: a check (done) or a cross (killed) ---- */
+.mk{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid}
+.mk.done{border-color:rgba(0,230,138,.85);color:var(--accent-green);background:rgba(0,230,138,.12)}
+.mk.kill{border-color:var(--accent-red);color:#fff;background:var(--accent-red);box-shadow:0 0 22px rgba(255,64,96,.45)}
+.mk svg{display:block}
+
+/* ---- a tick badge (lane2_build_join checks each short): a number, then a check ---- */
+.tkb{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid rgba(136,146,164,.34);
+  background:var(--bg-deep);color:var(--text-secondary);font-family:'JetBrains Mono',monospace;font-weight:600;font-size:22px;line-height:1}
+.tkb .ab{inset:0;display:flex;align-items:center;justify-content:center}
+
+/* ---- a group of rows inside a box (the list a reducer appends to, the pending writes) ---- */
+.well{position:absolute;border-radius:14px;border:1.5px dashed rgba(136,146,164,.30);background:rgba(10,12,16,.50)}
+
+/* ---- PORTRAIT (the 9:16 twins): the kit's phone floor is 28px ---- */
+.portrait .lab,.portrait .lab.sm{font-size:28px}
+.portrait .cnm{font-size:34px}
+.portrait .nmc,.portrait .nmc.sm{font-size:28px}
+.portrait .nmc.big{font-size:32px}
+.portrait .sub{font-size:28px}
+.portrait .stag{font-size:28px;padding:8px 16px 7px}
+.portrait .chp{font-size:28px;letter-spacing:.06em}
+.portrait .sendc{font-size:28px}
+.portrait .tkb{font-size:28px}

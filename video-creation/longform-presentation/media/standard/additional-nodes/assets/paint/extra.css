@@ -1,0 +1,32 @@
+/* additional-nodes: the two slide parts this video adds to the series' slides.css (same tokens, same rem scale). */
+
+/* ---- why-not-4-nodes: the batch graph with the 4 steps dropped straight in ---- */
+.chain{display:flex;flex-wrap:wrap;align-items:center;row-gap:1rem;margin-top:.4rem}
+.node{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:1.25rem;padding:.85rem 1.15rem;border-radius:12px;
+  border:1px solid var(--border);background:var(--card);white-space:nowrap}
+.node.rest{color:var(--muted)}
+.node.new{color:var(--cyan);border-color:rgba(0,194,255,.5);background:rgba(0,194,255,.07)}
+.arr{width:1.7rem;height:2px;background:#505a6e;position:relative;margin:0 .35rem}
+.arr::after{content:"";position:absolute;right:-1px;top:-5px;border-left:9px solid #505a6e;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.chain + .rule{margin-top:1.6rem}
+
+/* ---- end screen: the channel name alone, on the deck background ---- */
+body.end{justify-content:center;align-items:center;text-align:center}
+body.end h1{font-size:4.2rem;margin:0}
+
+/* a code name inside a row keeps its real case */
+.qrow .a p.code{letter-spacing:0;color:var(--text)}
+
+/* this video's slides are sparse: scale them up to fill the deck area */
+body.big h1{font-size:4.6rem}
+body.big .label{font-size:1.4rem}
+body.big .sub{font-size:1.55rem;margin-top:.8rem}
+body.big .divider{margin:1.3rem 0 1.8rem}
+body.big .node{font-size:1.5rem;padding:1rem 1.2rem}
+body.big .arr{width:1.4rem;margin:0 .3rem}
+body.big .rule{font-size:1.75rem;padding:1.1rem 1.6rem}
+body.big .qrows{gap:1rem}
+body.big .qrow{grid-template-columns:16.5rem 1fr;min-height:6.6rem;padding:1.1rem 1.6rem}
+body.big .qrow .k{font-size:1.4rem}
+body.big .qrow .a h3{font-size:1.9rem}
+body.big .qrow .a p{font-size:1.4rem;margin-top:.35rem}

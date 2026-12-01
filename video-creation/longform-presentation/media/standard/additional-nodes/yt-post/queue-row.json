@@ -1,0 +1,80 @@
+{
+  "id": "ai-yt-post-2026-11-30-additional-nodes-video",
+  "topic": "Promo carousel for the live video \"LangGraph Subgraphs and Send, Explained With Real Code\"",
+  "source_transcript": null,
+  "variation_label": "video promo carousel",
+  "body_style": "watch-the-full-video link + headline + two arrow points + hashtags",
+  "cta_target": "watch_video",
+  "created_at": "2026-11-30T21:48:39",
+  "status": "pending",
+  "posted_at": null,
+  "post_url": null,
+  "body": "▶ Watch the full video: https://youtu.be/W0tmEWRnqr0\n\nOne LangGraph node's 4 steps became a compiled subgraph, run once per short with Send, and it already ran on a real livestream\n\n→ 4 shorts means 4 runs at once, and a slow short holds up nobody\n→ 69 checks in around 15 seconds caught all 6 deliberate breakages\n\n#LangGraph #AIEngineering #Python",
+  "engagement_question": null,
+  "char_count": 349,
+  "images": [
+    {
+      "seq": 1,
+      "image_id": "0fb22c3a",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-0fb22c3a-01-4-steps-became-real-nodes.png",
+      "slide_text": "4 steps became real nodes"
+    },
+    {
+      "seq": 2,
+      "image_id": "7ae5d57b",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-7ae5d57b-02-before-one-node.png",
+      "slide_text": "Before: one node / lane2_build took every short through 4 steps, and to LangGraph it was all one step."
+    },
+    {
+      "seq": 3,
+      "image_id": "d6441fec",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-d6441fec-03-why-not-4-nodes.png",
+      "slide_text": "Why not 4 nodes? / In LangGraph, parallel nodes share one super-step, and the next starts when they've all finished. So the slowest short holds up the rest."
+    },
+    {
+      "seq": 4,
+      "image_id": "e22de4bf",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-e22de4bf-04-the-fix-is-a-subgraph.png",
+      "slide_text": "The fix is a subgraph / add_node takes a name and what to run. clip_build runs a whole compiled graph, whose 4 nodes are the 4 steps."
+    },
+    {
+      "seq": 5,
+      "image_id": "5c129ddd",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-5c129ddd-05-one-send-per-short.png",
+      "slide_text": "One Send per short / A conditional edge returns a list of Sends, and LangGraph runs clip_build once per Send, in parallel."
+    },
+    {
+      "seq": 6,
+      "image_id": "836b7d5a",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-836b7d5a-06-that-s-map-reduce.png",
+      "slide_text": "That's map-reduce / 4 shorts means 4 runs at once, and a slow short holds up nobody. A reducer merges each row, then lane2_build_join checks every short."
+    },
+    {
+      "seq": 7,
+      "image_id": "368eb566",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-368eb566-07-the-retry-is-an-edge.png",
+      "slide_text": "The retry is an edge"
+    },
+    {
+      "seq": 8,
+      "image_id": "3ccaae40",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-3ccaae40-08-what-stays-in-code.png",
+      "slide_text": "What stays in code"
+    },
+    {
+      "seq": 9,
+      "image_id": "d150ea6a",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-d150ea6a-09-a-check-with-fake-agents.png",
+      "slide_text": "A check with fake agents / 69 / It passed on the old code, then the new graph, and caught all 6 breakages made on purpose."
+    },
+    {
+      "seq": 10,
+      "image_id": "b9d71c9b",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-b9d71c9b-10-watch-the-full-video.png",
+      "slide_text": "Watch the full video / LangGraph Subgraphs and Send"
+    }
+  ],
+  "carousel_version": "video-promo",
+  "source": "longform-edited ytpost lane (additional-nodes)",
+  "video_url": "https://youtu.be/W0tmEWRnqr0"
+}

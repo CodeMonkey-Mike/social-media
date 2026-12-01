@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link href="slides.css" rel="stylesheet">
+<link href="extra.css" rel="stylesheet">
+<title>Why Not 4 Nodes?</title></head><body class="big">
+<div class="orb"></div>
+<div class="label">The obvious fix</div>
+<h1>Why Not <span class="c">4 Nodes</span>?</h1>
+<div class="sub">Put <b>plan</b>, <b>images</b>, <b>image_check</b> and <b>build</b> straight into the batch graph</div>
+<div class="divider"></div>
+<div class="chain">
+<div class="node rest">lane2_finish</div><div class="arr"></div>
+<div class="node new">plan</div><div class="arr"></div>
+<div class="node new">images</div><div class="arr"></div>
+<div class="node new">image_check</div><div class="arr"></div>
+<div class="node new">build</div><div class="arr"></div>
+<div class="node rest">lane2_publish</div>
+</div>
+<div class="rule">The catch: <span>LangGraph runs in super-steps.</span></div>
+</body></html>

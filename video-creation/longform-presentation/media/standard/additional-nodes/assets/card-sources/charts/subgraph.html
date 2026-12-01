@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>additional-nodes chart: subgraph (nodes, loop)</title>
+<!--
+  SYSTEM-DESIGN CHART STILL, full-frame cover, 1920x1080, 2 states. SCRIPT.md CARDS row `subgraph`:
+    nodes  CH4 "Agents plan, check and build. Since my last video, the images node is plain code."
+                                                     -> the 4 nodes lit, who does each under its name: BUILDER AGENT,
+                                                        PLAIN CODE, VISUAL-QA AGENT, BUILDER AGENT
+    loop   CH5 "After image_check, the routing function reads the state and returns a node's name: build on a pass,
+           images on a fail, 2 rounds at most." / "That's the evaluator-optimizer loop: one agent checks, another
+           fixes."                                   -> the conditional edge after image_check lit: PASS to build, FAIL
+                                                        back to images, MAX 2 ROUNDS
+  The graph is build_clip_graph() in batch_graph.py (e37c9012): START -> plan -> images -> image_check, then
+  g.add_conditional_edges("image_check", _after_image_check, ["images", "build", END]); build -> END. The conditional
+  edge is drawn as what it is: image_check hands the state to the routing function _after_image_check, which returns
+  "build" (PASS) or "images" (FAIL, while rounds are left: BROLL_QA_ROUNDS = 2). The error exits to END that plan, images
+  and image_check also have are left out (RESEARCH.md section 2: the retry and the 4 nodes are the claims). Who does each
+  node: RESEARCH.md section 2, "Who does each step now". Kit: chart.css / chart.js / shoot.py (series) + parts.css / .js.
+  Shoot (from this folder): python shoot.py subgraph.html --out ../../diagrams
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chart.css">
+<link rel="stylesheet" href="parts.css">
+<style>
+.who{line-height:1.18;font-size:24px}
+.gn .nm{font-size:32px}
+.node.rt{font-size:26px}
+</style>
+</head>
+<body>
+<template id="chart"></template>
+<script src="chart.js"></script>
+<script src="parts.js"></script>
+<script>
+(function () {
+  var h = [], w = [];
+  h.push('<div class="stage">');
+  h.push('<div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);opacity:.12;left:-300px;top:-320px"></div>');
+  h.push('<div class="orb" style="width:560px;height:560px;background:var(--accent-cyan);opacity:.05;left:1480px;top:780px"></div>');
+  h.push('<div class="head"><h1>The subgraph <span class="code">clip_build</span></h1><div class="divider"></div></div>');
+
+  // ---- the subgraph's box ----
+  h.push(BOX("zone", "", { x: 120, y: 348, w: 1680, h: 548 }));
+  h.push(BOX("lab", "", { x: 160, y: 380 }, "A compiled graph"));
+
+  // ---- START -> plan -> images -> image_check   build -> END ----
+  var NY = 468, NH = 164, NM = NY + NH / 2, NW = 250;
+  var N = [["plan", 368, "star", "Builder<br>agent"], ["images", 686, "code", "Plain<br>code"],
+           ["image_check", 1004, "star", "Visual-QA<br>agent"], ["build", 1322, "star", "Builder<br>agent"]];
+  var cx = function (i) { return N[i][1] + NW / 2; };
+  h.push(BOX("node cn term", "", { x: 160, y: NM - 36, w: 140, h: 72 }, "START"));
+  h.push(BOX("node cn term", "", { x: 1640, y: NM - 36, w: 120, h: 72 }, "END"));
+  N.forEach(function (n) {
+    h.push(BOX("node gn", "nodes", { x: n[1], y: NY, w: NW, h: NH },
+      '<div class="nm">' + n[0] + '</div><div class="who">' + ICO(n[2], 24, "", 2) + '<span>' + n[3] + '</span></div>'));
+  });
+  w.push(HW("", 300, N[0][1], NM));
+  w.push(HW("", N[0][1] + NW, N[1][1], NM));
+  w.push(HW("", N[1][1] + NW, N[2][1], NM));
+  w.push(HW("", N[3][1] + NW, 1640, NM));
+
+  // ---- the conditional edge after image_check: the routing function, then PASS or FAIL ----
+  var nb = NY + NH, RY = nb + 130, RH = 64, RM = RY + RH / 2, RX0 = cx(2) - 172, RX1 = cx(2) + 172;
+  h.push(BOX("node rt", "loop", { x: RX0, y: RY, w: RX1 - RX0, h: RH }, "_after_image_check"));
+  w.push(VW("loop", cx(2), nb, RY));
+  w.push(WIRE("loop", "M" + (RX1 + 3) + "," + RM + " L" + (cx(3) - 22) + "," + RM + " Q" + cx(3) + "," + RM + " " + cx(3) + "," + (RM - 22) + " L" + cx(3) + "," + (nb + 5)));
+  w.push(WIRE("loop", "M" + (RX0 - 3) + "," + RM + " L" + (cx(1) + 22) + "," + RM + " Q" + cx(1) + "," + RM + " " + cx(1) + "," + (RM - 22) + " L" + cx(1) + "," + (nb + 5)));
+  // the words sit beside the vertical part of each branch: PASS right of the way up into build, FAIL and its cap left of
+  // the way back up into images (right-aligned, 21px clear of the wire)
+  h.push(BOX("pill tag ok", "loop", { x: cx(3) + 21, y: nb + 34 }, "Pass"));
+  h.push(BOX("pill tag no", "loop", { x: cx(1) - 21, y: nb + 34 }, "Fail", "transform:translateX(-100%)"));
+  h.push(BOX("cap", "loop", { x: cx(1) - 21, y: nb + 86 }, 'Max <span class="mono">2</span> rounds', "transform:translateX(-100%)"));
+
+  h.push('<svg class="wires" width="1920" height="1080" viewBox="0 0 1920 1080">' + w.join("") + '</svg>');
+  h.push('</div>');
+  document.getElementById("chart").innerHTML = h.join("");
+
+  buildChart({
+    "subgraph-nodes": { on: ["nodes"] },
+    "subgraph-loop":  { on: ["loop"] }
+  });
+})();
+</script>
+</body>
+</html>

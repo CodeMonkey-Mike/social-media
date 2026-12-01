@@ -1,0 +1,730 @@
+{
+ "script": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\additional-nodes\\SCRIPT.md",
+ "words": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\additional-nodes\\spine\\additional-nodes EDIT.enhanced.medium-words.json",
+ "spine": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\additional-nodes\\spine\\additional-nodes EDIT.enhanced.mp4",
+ "duration": 208.9,
+ "lead_s": 0.3,
+ "allow_missing": false,
+ "pins": {
+  "68": 24.86,
+  "69": 30.6,
+  "109": 159.1
+ },
+ "project": "additional-nodes",
+ "extras": {
+  "vertical": true,
+  "short": 30,
+  "yt_post": false
+ },
+ "cards": {
+  "before": {
+   "kind": "chart-still",
+   "states": [
+    "steps",
+    "loop"
+   ]
+  },
+  "supersteps": {
+   "kind": "animated-chart",
+   "states": []
+  },
+  "subgraph-node": {
+   "kind": "card",
+   "states": [
+    "add-node",
+    "clip-build"
+   ]
+  },
+  "subgraph": {
+   "kind": "chart-still",
+   "states": [
+    "nodes",
+    "loop"
+   ]
+  },
+  "send-code": {
+   "kind": "card",
+   "states": [
+    "class",
+    "list"
+   ]
+  },
+  "fanout": {
+   "kind": "animated-chart",
+   "states": []
+  },
+  "routing-code": {
+   "kind": "card",
+   "states": []
+  },
+  "limits": {
+   "kind": "chart-still",
+   "states": [
+    "slots",
+    "more"
+   ]
+  },
+  "check": {
+   "kind": "card",
+   "states": [
+    "setup",
+    "old",
+    "new",
+    "mutants"
+   ]
+  },
+  "crash": {
+   "kind": "animated-chart",
+   "states": []
+  }
+ },
+ "inserts": [],
+ "lines": [
+  {
+   "n": 56,
+   "tag": "FACE",
+   "card": null,
+   "state": null,
+   "text": "My last LangGraph video ended with a promise: the 4 steps that build each short would become real nodes. Now they are.",
+   "status": "CHANGED",
+   "score": 0.591,
+   "tIn": 0.0,
+   "tOut": 7.56,
+   "said_in": 0.0,
+   "said_out": 7.48,
+   "heard": "My last LandGraph video ended with a promise that the four steps that build shorts will become actual nodes."
+  },
+  {
+   "n": 60,
+   "tag": "COVER",
+   "card": "before",
+   "state": "steps",
+   "text": "Here's the before. One node, lane2_build, took every short through 4 steps: plan, images, image check and build.",
+   "status": "KEPT",
+   "score": 0.947,
+   "tIn": 7.56,
+   "tOut": 17.46,
+   "said_in": 7.86,
+   "said_out": 17.46,
+   "heard": "Here's the before. One node, lane2 underscore build, took every short through four steps, plan, images, image check, and build."
+  },
+  {
+   "n": 62,
+   "tag": "COVER",
+   "card": "before",
+   "state": "loop",
+   "text": "When the image check failed, a for loop sent it back. To LangGraph, all of it was one step, with one checkpoint.",
+   "status": "KEPT",
+   "score": 0.955,
+   "tIn": 17.46,
+   "tOut": 24.86,
+   "said_in": 17.7,
+   "said_out": 24.36,
+   "heard": "When the image check failed, a for loop sent it back. To LandGraph, all of it was just one step with one checkpoint."
+  },
+  {
+   "n": 68,
+   "tag": "SCREENSHARE",
+   "card": null,
+   "state": null,
+   "text": "The obvious fix is 4 nodes in the main graph, and that's the part that trips people up.",
+   "status": "CHANGED (pinned)",
+   "score": 0.5,
+   "tIn": 24.86,
+   "tOut": 30.6,
+   "said_in": 24.56,
+   "said_out": 31.24,
+   "heard": "The obvious fix was four nodes in the main graph, but that is actually the gotcha. LandGraph"
+  },
+  {
+   "n": 69,
+   "tag": "COVER",
+   "card": "supersteps",
+   "state": null,
+   "text": "LangGraph runs in super-steps. Nodes that run in parallel share one super-step, and the next starts when they've all finished.",
+   "status": "KEPT (pinned)",
+   "score": 0.955,
+   "tIn": 30.6,
+   "tOut": 37.96,
+   "said_in": 31.24,
+   "said_out": 37.96,
+   "heard": "runs in four super steps. Nodes that run in parallel share one super step, and the next starts when they've all finished."
+  },
+  {
+   "n": 70,
+   "tag": "COVER",
+   "card": "supersteps",
+   "state": null,
+   "text": "With 4 nodes, no short could start its images until every short finished planning. The slowest short holds up the rest.",
+   "status": "KEPT",
+   "score": 0.952,
+   "tIn": 37.96,
+   "tOut": 45.22,
+   "said_in": 38.2,
+   "said_out": 45.22,
+   "heard": "With four nodes, no short could start its images until every short finished planning. The slowest short holds up the rest."
+  },
+  {
+   "n": 75,
+   "tag": "COVER",
+   "card": "subgraph-node",
+   "state": "add-node",
+   "text": "The fix is a subgraph. add_node, the StateGraph method that adds a node, takes a name and what to run, usually a function.",
+   "status": "KEPT",
+   "score": 0.958,
+   "tIn": 45.22,
+   "tOut": 55.16,
+   "said_in": 45.38,
+   "said_out": 55.1,
+   "heard": "The fix is a subgraph. Add underscore node, the state graph method that adds a node, takes a name and what to run, usually a function."
+  },
+  {
+   "n": 77,
+   "tag": "COVER",
+   "card": "subgraph-node",
+   "state": "clip-build",
+   "text": "clip_build is a node of the batch graph, and what it runs is a whole compiled graph, whose 4 nodes are the 4 steps.",
+   "status": "KEPT",
+   "score": 0.92,
+   "tIn": 55.16,
+   "tOut": 63.24,
+   "said_in": 55.46,
+   "said_out": 63.24,
+   "heard": "Clip underscore build is a node of the batch graph, and what it runs is a whole compiled graph whose four nodes are the four steps."
+  },
+  {
+   "n": 79,
+   "tag": "COVER",
+   "card": "subgraph",
+   "state": "nodes",
+   "text": "Agents plan, check and build. Since my last video, the images node is plain code.",
+   "status": "KEPT",
+   "score": 0.867,
+   "tIn": 63.24,
+   "tOut": 69.2,
+   "said_in": 63.52,
+   "said_out": 69.2,
+   "heard": "Agents plan, check, and build. Since my last video, the image node is playing code."
+  },
+  {
+   "n": 81,
+   "tag": "COVER",
+   "card": "send-code",
+   "state": "class",
+   "text": "To run it once per short, I use Send, a class from langgraph.types: a node name plus that node's input, here clip_build and one short.",
+   "status": "KEPT",
+   "score": 0.926,
+   "tIn": 69.2,
+   "tOut": 80.14,
+   "said_in": 69.48,
+   "said_out": 80.02,
+   "heard": "To run it once per short, I use send, a class from LandGraph.types, a node name plus the node's input. Here, clip underscore build and one short."
+  },
+  {
+   "n": 83,
+   "tag": "COVER",
+   "card": "send-code",
+   "state": "list",
+   "text": "A conditional edge can return a list of them, and LangGraph runs that node once per Send, in parallel, each run with only its own input.",
+   "status": "KEPT",
+   "score": 0.885,
+   "tIn": 80.14,
+   "tOut": 88.64,
+   "said_in": 80.44,
+   "said_out": 88.64,
+   "heard": "Conditional edge can return a list of them, and LandGraph runs that node once per send. In parallel, each run only its own input."
+  },
+  {
+   "n": 85,
+   "tag": "COVER",
+   "card": "fanout",
+   "state": null,
+   "text": "So 4 shorts means 4 runs at once, and a slow short holds up nobody.",
+   "status": "KEPT",
+   "score": 0.867,
+   "tIn": 88.64,
+   "tOut": 94.26,
+   "said_in": 88.94,
+   "said_out": 94.26,
+   "heard": "So four shorts means four runs at once, and a slow short holds up nobody."
+  },
+  {
+   "n": 86,
+   "tag": "COVER",
+   "card": "fanout",
+   "state": null,
+   "text": "That's map-reduce: each run's row goes back through a reducer, the function that merges an update into the state. Then a new node, lane2_build_join, runs once and checks every short.",
+   "status": "KEPT",
+   "score": 0.939,
+   "tIn": 94.26,
+   "tOut": 107.9,
+   "said_in": 94.54,
+   "said_out": 107.9,
+   "heard": "That's map reduce. Each run's row goes back through reducer, the function that merges an update into the state. Then a new node, lane two underscore build underscore join, runs once and checks every short."
+  },
+  {
+   "n": 91,
+   "tag": "COVER",
+   "card": "routing-code",
+   "state": null,
+   "text": "The retry is a conditional edge now. add_conditional_edges takes the source node, a routing function, and the nodes it may go to.",
+   "status": "KEPT",
+   "score": 1.0,
+   "tIn": 107.9,
+   "tOut": 117.5,
+   "said_in": 108.16,
+   "said_out": 117.5,
+   "heard": "The retry is a conditional edge now. Add underscore conditional edges takes the source node, a routing function, and the nodes it may go to."
+  },
+  {
+   "n": 93,
+   "tag": "COVER",
+   "card": "subgraph",
+   "state": "loop",
+   "text": "After image_check, the routing function reads the state and returns a node's name: build on a pass, images on a fail, 2 rounds at most.",
+   "status": "KEPT",
+   "score": 0.923,
+   "tIn": 117.5,
+   "tOut": 127.82,
+   "said_in": 117.7,
+   "said_out": 127.82,
+   "heard": "After image underscore check, the routing function reads the state and returns the node's name. Build on a pass, images on a fail, two rounds at most."
+  },
+  {
+   "n": 94,
+   "tag": "COVER",
+   "card": "subgraph",
+   "state": "loop",
+   "text": "That's the evaluator-optimizer loop: one agent checks, another fixes.",
+   "status": "KEPT",
+   "score": 1.0,
+   "tIn": 127.82,
+   "tOut": 132.4,
+   "said_in": 128.08,
+   "said_out": 132.34,
+   "heard": "That's the evaluator optimizer loop. One agent checks, another fixes."
+  },
+  {
+   "n": 100,
+   "tag": "SCREENSHARE",
+   "card": null,
+   "state": null,
+   "text": "Not everything moved into the graph, and that's on purpose.",
+   "status": "KEPT",
+   "score": 0.9,
+   "tIn": 132.4,
+   "tOut": 136.26,
+   "said_in": 132.7,
+   "said_out": 136.26,
+   "heard": "Not everything moved into the graph. That's on purpose."
+  },
+  {
+   "n": 101,
+   "tag": "COVER",
+   "card": "limits",
+   "state": "slots",
+   "text": "Up to 4 shorts work through the first 3 steps at once, but only 2 build, because rendering is heavy.",
+   "status": "KEPT",
+   "score": 0.85,
+   "tIn": 136.26,
+   "tOut": 142.7,
+   "said_in": 136.46,
+   "said_out": 142.6,
+   "heard": "Up to four shorts work through the first three steps at once, but only two build because rendering is heavy."
+  },
+  {
+   "n": 102,
+   "tag": "COVER",
+   "card": "limits",
+   "state": "slots",
+   "text": "LangGraph's max_concurrency, a key in the run's config, is one number per run. So my 2 limits are semaphores, Python's BoundedSemaphore: a counter that lets only so many threads through.",
+   "status": "KEPT",
+   "score": 0.903,
+   "tIn": 142.7,
+   "tOut": 155.18,
+   "said_in": 143.0,
+   "said_out": 155.18,
+   "heard": "LandGraph's max concurrency, a key in the run's config, is one number per run. So my two limits are semaphores, Python's boundless semaphore, a counter that lets only so many threads through."
+  },
+  {
+   "n": 104,
+   "tag": "COVER",
+   "card": "limits",
+   "state": "more",
+   "text": "The browser lock and the resume from disk stay in code too.",
+   "status": "CHANGED",
+   "score": 0.417,
+   "tIn": 155.18,
+   "tOut": 159.1,
+   "said_in": 155.44,
+   "said_out": 163.0,
+   "heard": "The browser lock and the"
+  },
+  {
+   "n": 109,
+   "tag": "COVER",
+   "card": "check",
+   "state": "setup",
+   "text": "Before touching the code, I wrote a check: the real batch graph with fake agents, 69 checks in around 15 seconds.",
+   "status": "CHANGED (pinned)",
+   "score": 0.381,
+   "tIn": 159.1,
+   "tOut": 166.7,
+   "said_in": 163.0,
+   "said_out": 166.7,
+   "heard": "fake agents, 69 checks in around 15 seconds."
+  },
+  {
+   "n": 111,
+   "tag": "COVER",
+   "card": "check",
+   "state": "old",
+   "text": "It passed on the old code first. That's a characterization test: it pins down what the code does before you change it.",
+   "status": "KEPT",
+   "score": 0.955,
+   "tIn": 166.7,
+   "tOut": 173.82,
+   "said_in": 166.82,
+   "said_out": 173.82,
+   "heard": "It passed on the old cold first. That's a characterization test. It pins down what the code does before you change it."
+  },
+  {
+   "n": 113,
+   "tag": "COVER",
+   "card": "check",
+   "state": "new",
+   "text": "Then it passed on the new graph.",
+   "status": "KEPT",
+   "score": 1.0,
+   "tIn": 173.82,
+   "tOut": 175.42,
+   "said_in": 173.92,
+   "said_out": 175.42,
+   "heard": "Then it passed on the new graph."
+  },
+  {
+   "n": 115,
+   "tag": "COVER",
+   "card": "check",
+   "state": "mutants",
+   "text": "When I broke the new graph on purpose, 6 ways, it caught every one. That's the idea behind mutation testing.",
+   "status": "KEPT",
+   "score": 0.95,
+   "tIn": 175.42,
+   "tOut": 182.66,
+   "said_in": 175.66,
+   "said_out": 182.6,
+   "heard": "When I broke the new graph on purpose six ways, it caught every one of them. That's the idea behind mutation testing."
+  },
+  {
+   "n": 117,
+   "tag": "COVER",
+   "card": "crash",
+   "state": null,
+   "text": "One case kills the run mid-build. On the resume, the checkpointer's pending writes mean the finished shorts don't run again.",
+   "status": "KEPT",
+   "score": 0.952,
+   "tIn": 182.66,
+   "tOut": 190.72,
+   "said_in": 182.96,
+   "said_out": 190.54,
+   "heard": "One case kills the run mid build. On the resume, the check pointer's pending writes mean the finished shorts don't run again."
+  },
+  {
+   "n": 123,
+   "tag": "SCREENSHARE",
+   "card": null,
+   "state": null,
+   "text": "And just before recording this, I ran it on a real livestream.",
+   "status": "KEPT",
+   "score": 0.917,
+   "tIn": 190.72,
+   "tOut": 194.76,
+   "said_in": 191.02,
+   "said_out": 194.34,
+   "heard": "And just before recording this, I just ran it on a real live"
+  },
+  {
+   "n": 124,
+   "tag": "SCREENSHARE",
+   "card": null,
+   "state": null,
+   "text": "So if you're interested in my other LangGraph videos, check this playlist right here, or check this other playlist: AI Engineering Simplified, all you need to know to become a better AI engineer.",
+   "status": "KEPT",
+   "score": 0.97,
+   "tIn": 194.76,
+   "tOut": 208.9,
+   "said_in": 195.06,
+   "said_out": 208.58,
+   "heard": "So hey, if you're interested in looking at my other LandGraph videos, you can check this playlist right here or check this other playlist. This is AI Engineering Simplified. All you need to know about how to become a better AI engineer."
+  }
+ ],
+ "adlibs": [],
+ "number_mismatches": [
+  {
+   "n": 69,
+   "kind": "added",
+   "script_only": [],
+   "heard_only": [
+    "4"
+   ],
+   "text": "LangGraph runs in super-steps. Nodes that run in parallel share one super-step, and the next starts when they've all finished.",
+   "heard": "runs in four super steps. Nodes that run in parallel share one super step, and the next starts when they've all finished.",
+   "tIn": 31.24
+  }
+ ],
+ "runs": [
+  {
+   "id": "run-01",
+   "tIn": 7.56,
+   "tOut": 24.86,
+   "lines": [
+    60,
+    62
+   ],
+   "segments": [
+    {
+     "card": "before",
+     "state": "steps",
+     "kind": "chart-still",
+     "tIn": 7.56,
+     "tOut": 17.46,
+     "lines": [
+      60
+     ]
+    },
+    {
+     "card": "before",
+     "state": "loop",
+     "kind": "chart-still",
+     "tIn": 17.46,
+     "tOut": 24.86,
+     "lines": [
+      62
+     ]
+    }
+   ]
+  },
+  {
+   "id": "run-02",
+   "tIn": 30.6,
+   "tOut": 132.4,
+   "lines": [
+    69,
+    70,
+    75,
+    77,
+    79,
+    81,
+    83,
+    85,
+    86,
+    91,
+    93,
+    94
+   ],
+   "segments": [
+    {
+     "card": "supersteps",
+     "state": null,
+     "kind": "animated-chart",
+     "tIn": 30.6,
+     "tOut": 45.22,
+     "lines": [
+      69,
+      70
+     ]
+    },
+    {
+     "card": "subgraph-node",
+     "state": "add-node",
+     "kind": "card",
+     "tIn": 45.22,
+     "tOut": 55.16,
+     "lines": [
+      75
+     ]
+    },
+    {
+     "card": "subgraph-node",
+     "state": "clip-build",
+     "kind": "card",
+     "tIn": 55.16,
+     "tOut": 63.24,
+     "lines": [
+      77
+     ]
+    },
+    {
+     "card": "subgraph",
+     "state": "nodes",
+     "kind": "chart-still",
+     "tIn": 63.24,
+     "tOut": 69.2,
+     "lines": [
+      79
+     ]
+    },
+    {
+     "card": "send-code",
+     "state": "class",
+     "kind": "card",
+     "tIn": 69.2,
+     "tOut": 80.14,
+     "lines": [
+      81
+     ]
+    },
+    {
+     "card": "send-code",
+     "state": "list",
+     "kind": "card",
+     "tIn": 80.14,
+     "tOut": 88.64,
+     "lines": [
+      83
+     ]
+    },
+    {
+     "card": "fanout",
+     "state": null,
+     "kind": "animated-chart",
+     "tIn": 88.64,
+     "tOut": 107.9,
+     "lines": [
+      85,
+      86
+     ]
+    },
+    {
+     "card": "routing-code",
+     "state": null,
+     "kind": "card",
+     "tIn": 107.9,
+     "tOut": 117.5,
+     "lines": [
+      91
+     ]
+    },
+    {
+     "card": "subgraph",
+     "state": "loop",
+     "kind": "chart-still",
+     "tIn": 117.5,
+     "tOut": 132.4,
+     "lines": [
+      93,
+      94
+     ]
+    }
+   ]
+  },
+  {
+   "id": "run-03",
+   "tIn": 136.26,
+   "tOut": 190.72,
+   "lines": [
+    101,
+    102,
+    104,
+    109,
+    111,
+    113,
+    115,
+    117
+   ],
+   "segments": [
+    {
+     "card": "limits",
+     "state": "slots",
+     "kind": "chart-still",
+     "tIn": 136.26,
+     "tOut": 155.18,
+     "lines": [
+      101,
+      102
+     ]
+    },
+    {
+     "card": "limits",
+     "state": "more",
+     "kind": "chart-still",
+     "tIn": 155.18,
+     "tOut": 159.1,
+     "lines": [
+      104
+     ]
+    },
+    {
+     "card": "check",
+     "state": "setup",
+     "kind": "card",
+     "tIn": 159.1,
+     "tOut": 166.7,
+     "lines": [
+      109
+     ]
+    },
+    {
+     "card": "check",
+     "state": "old",
+     "kind": "card",
+     "tIn": 166.7,
+     "tOut": 173.82,
+     "lines": [
+      111
+     ]
+    },
+    {
+     "card": "check",
+     "state": "new",
+     "kind": "card",
+     "tIn": 173.82,
+     "tOut": 175.42,
+     "lines": [
+      113
+     ]
+    },
+    {
+     "card": "check",
+     "state": "mutants",
+     "kind": "card",
+     "tIn": 175.42,
+     "tOut": 182.66,
+     "lines": [
+      115
+     ]
+    },
+    {
+     "card": "crash",
+     "state": null,
+     "kind": "animated-chart",
+     "tIn": 182.66,
+     "tOut": 190.72,
+     "lines": [
+      117
+     ]
+    }
+   ]
+  }
+ ],
+ "flags": [],
+ "face_windows": [
+  [
+   0.0,
+   24.533
+  ]
+ ],
+ "face_check": [
+  {
+   "n": 56,
+   "said_in": 0.0,
+   "said_out": 7.48,
+   "on_face_s": 7.48,
+   "ok": true
+  }
+ ],
+ "allow_face_mismatch": false,
+ "problems": [],
+ "machine": "SCRIPT-CUE PASS lines=27 kept=23 changed=4 missing=0 adlibs=0 number_mismatches=0 runs=3 faces=1"
+}

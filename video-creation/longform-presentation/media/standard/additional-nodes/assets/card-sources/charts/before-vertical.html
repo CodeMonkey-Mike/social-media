@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>additional-nodes chart, 9:16: before (steps, loop)</title>
+<!--
+  The 9:16 cut of before.html: the same parts, words, states and lit parts, re-composed for a 1080x1920 phone frame.
+  The batch graph's row becomes a rail of its 14 nodes (the one-node graph at ae71460f: 10 before lane2_build, 3 after;
+  the names do not fit a phone's width, so only the opened node is named), lane2_build opens DOWN into a tall box, and the
+  4 steps stack top to bottom: each short comes in from the left, the `for` loop bends out to the right from IMAGE CHECK
+  back to IMAGES, and ONE CHECKPOINT sits on the node's bottom edge. Text 28px and up, 72px side margins, nothing below
+  y 1450 (a phone's interface sits there).
+  steps also lights the lane2_build chip on the rail and points at it with a solid cyan arrow from the clear space
+  above-right (Mike, 2026-11-30: a pointer at the node he names); loop has no pointer.
+  Shoot (from this folder): python shoot.py before-vertical.html --out ../../vertical/diagrams --size 1080x1920
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chart.css">
+<link rel="stylesheet" href="parts.css">
+<style>
+.zoom{left:0;top:0}
+.node.dot{border-radius:9px}
+/* the pointer (steps only, Mike 2026-11-30: an arrow at the node he names): the opened chip takes the kit's lit look
+   (.node.on, chart.css, verbatim; specific enough to beat .node.open), the arrow is solid cyan with no glow filter */
+.node.open.on{border-color:var(--accent-cyan);color:var(--text-primary);
+  background:linear-gradient(180deg,rgba(0,194,255,.15),rgba(0,194,255,.05)),var(--bg-card);
+  box-shadow:0 0 0 1px rgba(0,194,255,.30),0 0 46px rgba(0,194,255,.30)}
+.wr.ptr{stroke:var(--accent-cyan);stroke-width:6;stroke-linecap:round;marker-end:none;filter:none}
+.ptrhead{fill:var(--accent-cyan)}
+</style>
+</head>
+<body>
+<template id="chart"></template>
+<script src="chart.js"></script>
+<script src="parts.js"></script>
+<script>
+(function () {
+  var h = [], w = [];
+
+  // ---- the pointer (steps only): "One node, lane2_build" -> the chip lights and an arrow points at it ----
+  function pointer(T, u, L) {                         // tip, unit direction (tail to tip), length incl. the head
+    var HL = 26, HH = 13, n = [-u[1], u[0]];
+    var S = [T[0] - L * u[0], T[1] - L * u[1]], B = [T[0] - HL * u[0], T[1] - HL * u[1]];
+    var f = function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); };
+    w.push('<path class="wr ptr ap" data-k="ptr" d="M' + f(S) + ' L' + f([B[0] + 2 * u[0], B[1] + 2 * u[1]]) + '"/>');
+    w.push('<polygon class="ptrhead ap" data-k="ptr" points="' + f(T) + ' ' + f([B[0] + HH * n[0], B[1] + HH * n[1]]) + ' ' +
+      f([B[0] - HH * n[0], B[1] - HH * n[1]]) + '"/>');
+  }
+  h.push('<div class="stage">');
+  h.push('<div class="orb" style="width:620px;height:620px;background:var(--accent-cyan);opacity:.12;left:-300px;top:-300px"></div>');
+  h.push('<div class="orb" style="width:620px;height:620px;background:var(--accent-cyan);opacity:.05;left:640px;top:1380px"></div>');
+  h.push('<div class="head"><h1>Before: 4 steps inside 1 node</h1><div class="divider"></div></div>');
+
+  // ---- the batch graph: its 14 nodes on a rail, lane2_build (the 11th) named and opened ----
+  var RC = 436;                                         // the rail's centre line
+  var CH = { x: 592, w: 217 };                          // the lane2_build chip
+  h.push('<svg class="zoom" width="1080" height="1920" viewBox="0 0 1080 1920">' +
+    '<path d="M87,' + RC + ' L950,' + RC + '" stroke="#4a5263" stroke-width="2.5" fill="none"/>' +
+    '<defs><linearGradient id="zf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eaf0" stop-opacity=".075"/>' +
+    '<stop offset="1" stop-color="#e8eaf0" stop-opacity=".02"/></linearGradient></defs>' +
+    '<polygon points="' + CH.x + ',465 ' + (CH.x + CH.w) + ',465 1008,540 72,540" fill="url(#zf)"/>' +
+    '<path d="M' + CH.x + ',465 L72,540 M' + (CH.x + CH.w) + ',465 L1008,540" stroke="#e8eaf0" stroke-opacity=".30" stroke-width="1.5" fill="none"/></svg>');
+  h.push(BOX("lab", "", { x: 72, y: 362 }, "The batch graph"));
+  for (var i = 0; i < 14; i++) {
+    if (i === 10) { h.push(BOX("node cn open", "node", { x: CH.x, y: RC - 28, w: CH.w, h: 56 }, "lane2_build")); continue; }
+    var x = i < 10 ? 72 + i * 52 : 831 + (i - 11) * 52;
+    h.push(BOX("node dot", "", { x: x, y: RC - 15, w: 30, h: 30 }));
+  }
+
+  // ---- lane2_build, opened up ----
+  var ZY0 = 540, ZY1 = 1380;
+  h.push(BOX("zone", "", { x: 72, y: ZY0, w: 936, h: ZY1 - ZY0 }, "", "border-color:rgba(232,234,240,.40)"));
+  h.push(BOX("hd", "", { x: 104, y: 566 }, '<span class="zc">lane2_build</span><span class="lab">plain Python inside</span>'));
+
+  // ---- the 2 thread pools ----
+  h.push(BOX("zone pool", "", { x: 270, y: 620, w: 714, h: 410 }));
+  h.push(BOX("zone pool", "", { x: 200, y: 1062, w: 580, h: 172 }));   // centred on the steps; its label ends left of the arrow in
+  h.push(BOX("lab sm", "", { x: 294, y: 638 }, "Thread pool"));
+  h.push(BOX("lab sm", "", { x: 224, y: 1078 }, "Thread pool"));
+
+  // ---- each short, down through the 4 steps ----
+  var SX = 330, SW = 320, SH = 84, cx = SX + SW / 2;
+  var S = [["Plan", 680], ["Images", 800], ["Image check", 920], ["Build", 1124]];
+  h.push(TILE({ k: "steps", x: 140, y: 666, w: 54, h: 78, play: 22 }));
+  h.push(TILE({ k: "steps", x: 125, y: 678, w: 54, h: 78, play: 22 }));
+  h.push(TILE({ k: "steps", x: 110, y: 690, w: 54, h: 78, play: 22 }));
+  h.push(BOX("lab sm", "steps", { x: 92, y: 784, w: 120 }, "Each<br>short", "text-align:center"));
+  w.push(HW("steps", 196, SX, S[0][1] + SH / 2));
+  S.forEach(function (s, i) {
+    h.push(BOX("node step", "steps", { x: SX, y: s[1], w: SW, h: SH }, '<div class="tt">' + s[0] + '</div>'));
+    if (i) w.push(VW("steps", cx, S[i - 1][1] + SH, s[1]));
+  });
+
+  // ---- the for loop: out to the right from IMAGE CHECK, back into IMAGES ----
+  var yI = S[1][1] + SH / 2, yC = S[2][1] + SH / 2, xr = SX + SW;
+  w.push(WIRE("loop", "M" + (xr + 3) + "," + yC + " C" + (xr + 122) + "," + yC + " " + (xr + 122) + "," + yI + " " + (xr + 6) + "," + yI));
+  h.push(BOX("wl", "loop", { x: 772, y: 856, w: 200 },
+    '<span class="tag no" data-k="loop">Fail</span><div style="margin-top:10px">a <span class="code">for</span> loop</div>'));
+
+  // ---- ONE CHECKPOINT, on the node's bottom edge ----
+  w.push(VW("ckpt", cx, S[3][1] + SH, 1336));
+  h.push(BOX("node ib", "ckpt", { x: cx - 200, y: 1336, w: 400, h: 88 },
+    ICO("db", 34, "", 2) + '<div><div class="bt">One checkpoint</div><div class="bs">at the end of the node</div></div>'));
+
+  pointer([770, 401], [-0.6, 0.8], 128);              // tip 7px above the chip's top edge; tail in the empty space above-right
+  h.push('<svg class="wires" width="1080" height="1920" viewBox="0 0 1080 1920">' + w.join("") + '</svg>');
+  h.push('</div>');
+  document.getElementById("chart").innerHTML = h.join("");
+
+  buildChart({
+    "before-steps": { on: ["steps", "node"], show: ["ptr"] },
+    "before-loop":  { on: ["loop", "ckpt"] }
+  }, { portrait: true });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>additional-nodes chart: limits (slots, more)</title>
+<!--
+  SYSTEM-DESIGN CHART STILL, full-frame cover, 1920x1080, 2 states. SCRIPT.md CARDS row `limits`, CH6:
+    slots  "Up to 4 shorts work through the first 3 steps at once, but only 2 build, because rendering is heavy." /
+           "LangGraph's max_concurrency, a key in the run's config, is one number per run. So my 2 limits are
+           semaphores, Python's BoundedSemaphore: a counter that lets only so many threads through."
+                                                     -> 4 SLOTS around plan, images and image_check, 2 SLOTS around
+                                                        build, each threading.BoundedSemaphore, lit; off to the side
+                                                        config={"max_concurrency": N}: ONE NUMBER PER RUN, lit gold
+                                                        (the caveat)
+    more   "The browser lock and the resume from disk stay in code too."
+                                                     -> THE BROWSER LOCK and READ THE DISK FIRST light; the slot bands,
+                                                        their headings and the funnel rest (visual-qa,
+                                                        2026-11-30), and so does max_concurrency
+  The clip_build runs side by side: each lane of the 4-slot band is one short's run through its first 3 nodes (the
+  short holds the slot from plan until its images are settled); the lanes then funnel into the 2-slot build band (any
+  short takes whichever build slot frees up). Facts: RESEARCH.md section 2 ("The limits", "How the limits are kept",
+  "Also kept in code") and section 3, claims 8 and 13; batch_graph.py _new_slots: threading.BoundedSemaphore(max_prep),
+  threading.BoundedSemaphore(max_builders), PREP_WORKERS_DEFAULT = 4, max_builders default 2. The lock hangs off the
+  images column (the chatgpt lock is taken inside images); READ THE DISK FIRST runs under every node (each node reads its
+  files first and skips finished work). Never "LangGraph cannot limit concurrency" (RESEARCH.md section 5): the knob is
+  shown as one number for the whole run, beside the 2 limits on 2 different steps.
+  Shoot (from this folder): python shoot.py limits.html --out ../../diagrams
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chart.css">
+<link rel="stylesheet" href="parts.css">
+<style>
+/* a slot band's name: the count, then the class that keeps it */
+.sl{font-family:'DM Sans';font-weight:700;font-size:30px;line-height:1.1;letter-spacing:.10em;text-transform:uppercase;color:var(--rest-title);white-space:nowrap}
+.sl .mono{letter-spacing:0}
+.sl.on{color:var(--accent-cyan)}
+.sk{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:24px;line-height:1.1;color:var(--text-secondary);white-space:nowrap}
+.sk.on{color:var(--text-primary)}
+.node.lane{height:52px}
+.jn{border-radius:50%;background:#4a5263}
+.jn.on{background:var(--accent-cyan);box-shadow:0 0 14px rgba(0,194,255,.7)}
+</style>
+</head>
+<body>
+<template id="chart"></template>
+<script src="chart.js"></script>
+<script src="parts.js"></script>
+<script>
+(function () {
+  var h = [], w = [];
+  h.push('<div class="stage">');
+  h.push('<div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);opacity:.12;left:-300px;top:-320px"></div>');
+  h.push('<div class="orb" style="width:600px;height:600px;background:var(--accent-gold);opacity:.05;left:1480px;top:120px"></div>');
+  h.push('<div class="head"><h1>Kept in plain code</h1><div class="divider"></div></div>');
+
+  // ---- band A: 4 SLOTS around plan, images, image_check; one lane = one short's clip_build run ----
+  var A = { x: 120, y: 282, w: 612, h: 390 }, LH = 72, LG = 18, CH = 52;
+  var laneY = function (i) { return A.y + 24 + i * (LH + LG); };
+  var mid = function (i) { return laneY(i) + LH / 2; };
+  var AM = A.y + A.h / 2;
+  h.push(BOX("zone band", "slots", A));
+  h.push(BOX("sl", "slots", { x: A.x, y: 196 }, '<span class="mono">4</span> slots'));
+  h.push(BOX("sk", "slots", { x: A.x, y: 238 }, "threading.BoundedSemaphore"));
+  var C = [["plan", 216, 90], ["images", 346, 118], ["image_check", 504, 190]];
+  for (var i = 0; i < 4; i++) {
+    h.push(BOX("slot", "slots", { x: A.x + 22, y: laneY(i), w: A.w - 44, h: LH }));
+    h.push(TILE({ k: "", x: 162, y: mid(i) - 26, w: 38, h: 52, play: 16 }));          // the short in this slot
+    C.forEach(function (c, j) {
+      h.push(BOX("node cn lane", "", { x: c[1], y: mid(i) - CH / 2, w: c[2] }, c[0]));
+      if (j) w.push(HW("", C[j - 1][1] + C[j - 1][2], c[1], mid(i)));
+    });
+  }
+
+  // ---- the funnel: the 4 lanes into the 2 build slots ----
+  var JX = 822, B = { x: 896, y: AM - 105, w: 280, h: 210 };
+  var bMid = function (k) { return B.y + 24 + k * (LH + LG) + LH / 2; };
+  for (i = 0; i < 4; i++)
+    w.push(WIRE("slots", "M" + (A.x + A.w + 3) + "," + mid(i) + " C" + (JX - 40) + "," + mid(i) + " " + (JX - 52) + "," + AM + " " + JX + "," + AM, "nohead"));
+  for (var k = 0; k < 2; k++)
+    w.push(WIRE("slots", "M" + JX + "," + AM + " C" + (JX + 30) + "," + AM + " " + (JX + 24) + "," + bMid(k) + " " + (B.x - 5) + "," + bMid(k)));
+  h.push(BOX("jn", "slots", { x: JX - 6, y: AM - 6, w: 12, h: 12 }));
+
+  // ---- band B: 2 SLOTS around build ----
+  h.push(BOX("zone band", "slots", B));
+  h.push(BOX("sl", "slots", { x: B.x, y: B.y - 86 }, '<span class="mono">2</span> slots'));
+  h.push(BOX("sk", "slots", { x: B.x, y: B.y - 44 }, "threading.BoundedSemaphore"));
+  for (k = 0; k < 2; k++) {
+    h.push(BOX("slot", "slots", { x: B.x + 22, y: bMid(k) - LH / 2, w: B.w - 44, h: LH }));
+    h.push(BOX("node cn lane", "", { x: B.x + (B.w - 110) / 2, y: bMid(k) - CH / 2, w: 110 }, "build"));
+  }
+
+  // ---- off to the side: LangGraph's own knob, one number for the whole run ----
+  h.push(BOX("node knob ib", "knob", { x: 1300, y: 488, w: 500, h: 144 },                    // centred on the whole diagram
+    '<div style="text-align:center"><div class="kc">config={"max_concurrency": N}</div><div class="cap" data-k="knob" style="margin-top:16px">One number per run</div></div>'));
+
+  // ---- also kept in code: the browser lock (taken inside images), the disk read first (every node) ----
+  var ix = C[1][1] + C[1][2] / 2;
+  w.push(VW("more", ix, A.y + A.h, 744, "dash nohead"));
+  h.push(BOX("node ib", "more", { x: ix - 190, y: 744, w: 380, h: 76 }, ICO("lock", 30, "", 2) + '<div class="bt">The browser lock</div>'));
+  h.push(BOX("node ib", "more", { x: 120, y: 852, w: B.x + B.w - 120, h: 76 }, ICO("folder", 30, "", 2) + '<div class="bt">Read the disk first</div>'));
+
+  h.push('<svg class="wires" width="1920" height="1080" viewBox="0 0 1920 1080">' + w.join("") + '</svg>');
+  h.push('</div>');
+  document.getElementById("chart").innerHTML = h.join("");
+
+  buildChart({
+    "limits-slots": { on: ["slots", "knob"] },
+    "limits-more":  { on: ["more"] }                     // the slot bands rest, as every card rests what it lit before
+  });
+})();
+</script>
+</body>
+</html>

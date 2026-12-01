@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-orient="land">
+<head>
+<meta charset="UTF-8">
+<title>additional-nodes animated chart: crash (16:9)</title>
+<!--
+  ANIMATED CHART, full-frame cover, 1920x1080. SCRIPT.md CARDS row `crash` (kind animated-chart), CH7, script line 116:
+  "One case kills the run mid-build. On the resume, the checkpointer's pending writes mean the finished shorts don't run
+  again."
+  TIME-DRIVEN (card-overlays.md, kind clip): window.setT(t) sets the whole frame as a pure function of t, in seconds from
+  the start of the card's window (cues.json run-03, spine 182.66 to 190.72, 8.06 s, 242 frames). No CSS transition or
+  animation, no requestAnimationFrame, no timer. Holds still from t = 7.50. cover_runs.py renders it through
+  html_clip.py (setT(f / 30), a screenshot per frame). Open with #t=4.5 to see one moment; no hash = the held end state.
+  The design, the moves and their cue words: crash.js (shared with the 9:16 twin ../vertical/charts/crash.html).
+  Kit: chart.css (the series, unchanged) + anim.css + anim.js (the time-driven half).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chart.css">
+<link rel="stylesheet" href="anim.css">
+</head>
+<body>
+<script src="anim.js"></script>
+<script src="crash.js"></script>
+</body>
+</html>

@@ -13,8 +13,10 @@ source, read 2026-11-27._
   session that wrote it; its project folder was deleted after publishing.)
 - **The series:** clip-evals (U26NDilqCDo), langgraph-updates (qYn6c4tOLiw), livestream-aws (joUlFD5Xe3A), this one.
 - **Where the change is:** commit `e37c9012` "Make the shorts build steps real LangGraph nodes", on master since
-  2026-11-27 (built on the branch `feat/lane2-build-subgraph`, rebased and merged the same day). **Not yet run on a
-  real livestream** (Mike had no new livestream to process). Proven only by the check in section 2.
+  2026-11-27 (built on the branch `feat/lane2-build-subgraph`, rebased and merged the same day). **First live run
+  2026-11-30** (batch `evaa-again`, run 07:13 to 10:30 after the 2nd gate, the morning of the recording): 5 of 5 shorts
+  7-built and published; the checkpointer (`graph/data/graph_checkpoints.sqlite`, thread `batch-evaa-again`) holds 5
+  `clip_build:<id>` subgraph namespaces with 5 plan, 10 images, 10 image_check and 5 build writes. Read 2026-11-30.
 - **Channel rules:** present with authority, never as a co-beginner (`video-creation/ai-engineering/ai_channel_plan.md`);
   no em dashes on screen; numbers as digits. Target: 3 minutes at most (Mike, 2026-11-27).
 
@@ -55,14 +57,21 @@ source, read 2026-11-27._
 | 6 | When a node fails, the writes of the nodes that finished in that super-step are kept, so a resume does not re-run them | SUPPORTED | https://docs.langchain.com/oss/python/langgraph/checkpointers#pending-writes "you don't re-run the successful nodes"; the docs' name: "pending writes" |
 | 7 | A reducer merges a node's update into a state key; `Overwrite` replaces the value | SUPPORTED | graph-api#reducers; graph-api-state#bypass-reducers-with-overwrite |
 | 8 | `max_concurrency` is one number for the run: the most calls LangGraph makes in parallel | SUPPORTED (source) | `RunnableConfig.max_concurrency`: "Maximum number of parallel calls to make." LangGraph's sync executor makes ONE thread pool of that size per run (`get_executor_for_config`), the async one ONE semaphore. The docs page graph-api-control-flow ("Set max concurrency") passes it as a top-level config key and does not say more |
+| 9 | `Send` is a class in `langgraph.types`, built from a node name and that node's input; a conditional edge returns a list of them | SUPPORTED (source, read 2026-11-28) | `inspect.getsource(langgraph.types.Send)`: `def __init__(self, /, node: str, arg: Any, *, timeout: float \| timedelta \| TimeoutPolicy \| None = None)`; attributes "node (str): The name of the target node to send the message to." and "arg (Any): The state or message to send to the target node."; docstring: "used within a `StateGraph`'s conditional edges to dynamically invoke a node with a custom state at the next step." The optional `timeout` is a per-task timeout policy (not used in this graph, not said in the video) |
+| 10 | `clip_build`'s code is a compiled graph handed to `add_node` | SUPPORTED (code + docs) | `batch_graph.py`, `build_batch_graph`: `("clip_build", build_clip_graph())` in the `add_node` loop, and `build_clip_graph` ends `return g.compile()`. Docs, use-subgraphs, "Add a subgraph as a node": "You pass the compiled subgraph directly to add_node." Signature: `StateGraph.add_node(node, action=None, ...)`; docstring (read 2026-11-28): "Add a new node to the `StateGraph`." and, with a string `node`, "it will be used as the node name, and action will be used as the function or runnable." So the line "add_node, the StateGraph method that adds a node, takes a name and what to run, usually a function" is the docstring in plain words; a compiled graph is a runnable |
+| 11 | `add_conditional_edges` takes the source node, a routing function and the nodes it may go to; the routing function returns a node's name | SUPPORTED (source) | `inspect.signature(StateGraph.add_conditional_edges)`: `(source: str, path: Callable[..., Hashable \| Sequence[Hashable]] \| ..., path_map: dict \| list[str] \| None = None)`; docstring: "source: The starting node." "path: The callable that determines the next node or nodes." "path_map: Optional mapping of paths to node names." In this graph: `g.add_conditional_edges("image_check", _after_image_check, ["images", "build", END])`, and `_after_image_check` returns `"build"` or `"images"` (or END on an error) |
+| 12 | A reducer is the function that merges an update into the state; each `clip_build` run's row is added to a list through one | SUPPORTED (docs + code) | graph-api#reducers: "Reducers control how node updates merge into state." `batch_graph.py`: `clip_results: Annotated[List[dict], _add_clip_results]`, the reducer `_add_clip_results(old, new)` returns `old + new`; `lane2_build` clears it with `Overwrite([])` before each fan-out |
+| 13 | The 2 limits are semaphores, Python's `BoundedSemaphore` | SUPPORTED (code) | `batch_graph.py`, `_new_slots`: `threading.BoundedSemaphore(max_prep)` and `threading.BoundedSemaphore(max_builders)`. Python docs: a bounded semaphore checks its value never exceeds its initial value |
 
 ## 4. Terminology check (`video-creation/skills/accuracy-pass/accuracy-pass.md`)
 
 **Standard (say it as written):**
-- LangGraph's own: node, edge, conditional edge, routing function, state, graph, subgraph, `Send`, map-reduce,
-  super-step, checkpointer, checkpoint, thread, pending writes, reducer, `max_concurrency` (section 3 for each).
-- Long-standing computing terms: thread, thread pool, lock, semaphore (Dijkstra; Python's `threading.Semaphore`),
-  `for` loop.
+- LangGraph's own: node, edge, conditional edge, routing function, state, graph, subgraph, compiled graph, `Send` (a
+  class in `langgraph.types`), map-reduce, super-step, checkpointer, checkpoint, thread, pending writes, reducer,
+  `max_concurrency`, and the API names `add_node`, `add_conditional_edges` (with its arguments `source`, `path`,
+  `path_map`) (section 3 for each).
+- Long-standing computing terms: thread, thread pool, lock, semaphore (Dijkstra; Python's `threading.Semaphore` and
+  `threading.BoundedSemaphore`), `for` loop.
 - Testing: a fake (one kind of test double: a working stand-in, Meszaros, xUnit Test Patterns, 2007); a
   characterization test (a test that pins down what code does today before you change it, Michael Feathers, Working
   Effectively with Legacy Code, 2004); mutation testing (break the code on purpose, small changes at a time, and check
@@ -80,8 +89,8 @@ makes every image).
 
 ## 5. Careful lines (do not air the wrong version)
 
-- **It has not run on a real livestream.** Never "it ran", "it's live", "it's faster". The scheduling is the same as
-  before, so the video claims no speed change at all.
+- **It ran on a real livestream on 2026-11-30** (section 1; Mike says so on camera). Never "it's faster": the
+  scheduling is the same as before, so the video claims no speed change at all.
 - **Not "4 nodes in the main graph".** The 4 nodes are inside the subgraph; the main graph gained 2 nodes.
 - **The images node is code, not an agent** (the last video said an agent made the images; that changed the evening it
   was recorded).
