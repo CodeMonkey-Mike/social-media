@@ -158,6 +158,13 @@ he has not named it. Thumbnail: **`skills/thumbnail/thumbnail.md`** (edit the pr
 thumbnail with nano_banana_2, three takes, he picks). LinkedIn version (the channel standard, any format on AI
 Engineering Simplified): **`../skills/linkedin-cut/linkedin-cut.md`** when the FINAL is over 10:00.
 
+**Code zoom option (Mike, 2026-12-01, type-conversion): `skills/code-zoom/code-zoom.md`.** A 2.5x pill magnifies the
+line he is typing on (plus the line above) and the terminal output after each run, found from the pixels; the webcam
+and the rest of the frame stay as recorded. Used when he asks for it (offer it on a coding video, never assume it). It
+re-encodes the picture, so the chain is `code_zoom.py analyze` -> `plan` -> `render --out "<p> NOMUSIC.mp4" [--audio
+<his Enhance Speech WAV>]`, then `music_bed.py` on the NOMUSIC file. On that video he also ran Enhance Speech (the
+WAV for Podcast Studio = the master's audio, `aresample=async=1:min_hard_comp=0.010:first_pts=0`).
+
 ## Format 4 (standard) — deck cards, charts and a whiteboard beat INSIDE the deck area
 
 **The layout changed 2026-10-31 (binance):** an overlay covers ONLY the deck area (the left 1466 px of the
