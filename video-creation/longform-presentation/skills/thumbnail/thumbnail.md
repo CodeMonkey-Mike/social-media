@@ -35,7 +35,12 @@ one is an EDIT of that image, never a fresh generation: the face stays a likenes
 5. **QA every take** (open it): every word spelled right, icon reads at 640x360, face unchanged.
 6. **Export** each take: `python skills/thumbnail/export_thumb.py <take.png>...` -> centre-crop to exact 16:9,
    1920x1080, JPG q94 4:4:4 (~430 KB; YouTube's cap is 2 MB, the PNG is over it).
-7. Mike picks; the winner is copied to `media/vscode-coding/<p>/thumbnail/<p>-thumb.jpg`, the only thumb at that level; takes
+7. **"Paste my face back"** (comments 2026-10-29, type-conversion 2026-12-01: he asked both times): nano_banana_2
+   redraws the face (~34 dB PSNR, sharper and more contrasty). `python skills/thumbnail/paste_face.py <take.png>
+   <reference.jpg> <p>/thumbnail/<p>-thumb.jpg [<debug.png>]` puts the reference's whole right side back pixel for
+   pixel (aligned by ECC, seam in the blue gap right of both headlines, method in the script's docstring), and writes
+   the final JPG directly. Open the debug image (red seam) and a 2x crop of the seam before handing it over.
+8. Mike picks; the winner is copied to `media/vscode-coding/<p>/thumbnail/<p>-thumb.jpg`, the only thumb at that level; takes
    stay in `thumbnail/takes/`. He uploads it himself with the video.
 
 Cost note: 3 takes of nano_banana_2 at 2k, credits per the Higgsfield balance; a 502 still bills, recover the job

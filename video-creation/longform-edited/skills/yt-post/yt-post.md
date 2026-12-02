@@ -70,8 +70,8 @@ that video or the carousel was produced), in the channel's authority register.
   and bottom), mask the title's non-blue and edge pixels left of him, PROTECT him with a grown `u2net_human_seg` person
   mask (protection only: he is never cut out or composited), and refill the masked backdrop with
   `thumb_kit.make_plate`'s fill (Telea at 1/8 scale, a wide blur, grain measured on the clean backdrop), asserting his
-  pixels are byte-identical to the source. Worked example while the project exists:
-  `longform-presentation/media/standard/clip-evals/thumbnail/yt_post_face.py`. **Never a narrow crop of just him:** the
+  pixels are byte-identical to the source. The tool: `clear_thumb_face.py` (this folder; clip-evals'
+  script made reusable 2026-12-01, `--text-end-x` / `--keep-x` / `--trim` measured per thumbnail). **Never a narrow crop of just him:** the
   square forces it to scale up, and visual-qa failed slides 1 and 10 for it (a 35% oversize face, forehead off the top).
 - **A LIGHT-theme video (in code, `build_yt_post.py` `LIGHT_LOCAL`; plan-to-make-millions, 2026-11-24):** the middle slides
   are light, but the two PICTURE slides (hook, cta) sit on a photo the ramps darken in every theme, so their words take
@@ -101,6 +101,14 @@ that video or the carousel was produced), in the channel's authority register.
   queued in `ai-yt-posts.json`. visual-qa's first round failed two image slides (a 16:9 diagram and a stat card read
   as specks at phone size; the author turned them into `rows` slides) and the hook / CTA (a narrow face still; see the
   face rule above), then passed all 10.
+
+- **A VS Code CODING video (longform-presentation format 3; first: type-conversion, 2026-12-01):** no research, no
+  script, so the lane would not see it as a presentation project. Give it the two files it reads: a `RESEARCH.md` that
+  lists the code on screen and what each run PRINTED, read off the recording with timestamps (the only facts a slide
+  may state), and the word-time transcript `spine/<p> FINAL.medium-words.json` (Whisper medium.en, word timestamps,
+  on the voice WAV: the timeline is the FINAL's). The face: the series thumbnail's picture cleared with
+  `clear_thumb_face.py`, passed as `--face thumbnail/yt-post-face-full.png`. The title in `yt-delivery.json` must be
+  the title he PUBLISHED (oEmbed compares them), which can differ from the one proposed in the metadata.
 
 ## Files (per project, `media/<project>/yt-post/`)
 `video.json` (the checked link) · `YT-POST.json` (the spec) · `yt-post.html` (the rendered page) · `slides/NN.png` ·

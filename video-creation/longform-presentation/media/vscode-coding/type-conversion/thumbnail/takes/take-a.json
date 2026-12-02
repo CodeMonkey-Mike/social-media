@@ -1,0 +1,29 @@
+[
+  {
+    "created_at": "2026-12-01T21:29:21.153087Z",
+    "display_name": "Nano Banana Pro",
+    "id": "0f718d12-0581-49ee-8974-3b2187225802",
+    "job_type": "nano_banana_pro",
+    "min_result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/hf_20261201_212921_0f718d12-0581-49ee-8974-3b2187225802_min.webp",
+    "params": {
+      "application": null,
+      "aspect_ratio": "16:9",
+      "batch_size": 1,
+      "height": 1536,
+      "input_image": null,
+      "input_images": [
+        {
+          "id": "4e5e5092-ba49-4f84-9bed-dfa25fee1170",
+          "type": "media_input",
+          "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/4e5e5092-ba49-4f84-9bed-dfa25fee1170.jpg"
+        }
+      ],
+      "prompt": "Edit this YouTube thumbnail. Keep EVERYTHING else exactly the same: the same man on the right (identical face, curly hair, glasses, green eyes, navy shirt, pose), the same royal-blue gradient background, the same heavy rounded bold sans-serif font, the same colors (white, golden yellow, sky blue), the same left-side layout and the Python logo -> yellow AI tile glyph row at the bottom left. CHANGE 1: replace the black printer icon inside the white rounded-square tile at top left with a clean, bold, black flat icon of a solid square at upper left and a solid circle at lower right joined by two curved arrows forming a loop between them (one shape converting into the other), same tile size and position. CHANGE 2: replace the headline text with exactly three lines, each word appearing only once: line 1 'Converting' in white; line 2 'Types' in sky blue followed by 'in' in white; line 3 'Python' in golden yellow. Spell every word exactly. No other text.",
+      "resolution": "2k",
+      "surface": null,
+      "width": 2752
+    },
+    "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/hf_20261201_212921_0f718d12-0581-49ee-8974-3b2187225802.png",
+    "status": "completed"
+  }
+]

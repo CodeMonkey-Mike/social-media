@@ -35706,5 +35706,55 @@
       }
     },
     "error": null
+  },
+  {
+    "run_id": "ytpost-type-conversion-20261201-164447@2026-12-01T16:44:47",
+    "lane": 1,
+    "lane_name": "longform",
+    "thread": "ytpost-type-conversion-20261201-164447",
+    "started_at": "2026-12-01T16:44:47",
+    "ended_at": "2026-12-01T16:52:24",
+    "duration_s": 456.2,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "lane": "ytpost",
+      "project": "type-conversion",
+      "url": "https://youtu.be/80QuRIWP9PE",
+      "redo": []
+    },
+    "summary": {
+      "batch": "type-conversion",
+      "last_node": "y_queue",
+      "steps": {
+        "y_preflight": {
+          "status": "ran",
+          "detail": "https://youtu.be/80QuRIWP9PE = \"Type Conversion In Python: type(), str(), int(), float() Explained\" on @aiEngineeringSimplified (queue ai-yt-posts.json); face thumbnail/yt-post-face-full.png; logo none",
+          "at": "2026-12-01T16:44:48"
+        },
+        "y_plan": {
+          "status": "ran",
+          "detail": "8 slides; post headline \"In Python the text '30' and the number 30 are two different types\"",
+          "at": "2026-12-01T16:48:11"
+        },
+        "y_build": {
+          "status": "ran",
+          "detail": "8 slides rendered 1080x1080 -> yt-post/slides/",
+          "at": "2026-12-01T16:48:52"
+        },
+        "y_qa": {
+          "status": "ran",
+          "detail": "8 slides PASS visual-qa (round 1)",
+          "at": "2026-12-01T16:52:22"
+        },
+        "y_queue": {
+          "status": "ran",
+          "detail": "ai-yt-post-2026-12-01-type-conversion-video appended in ai-yt-posts.json (AI Engineering Simplified, dashboard tab \"AI YouTube Posts\"), 8 images, pending position 1/1 (posts when Mike asks: post_yt_community.py --channel ai)",
+          "at": "2026-12-01T16:52:22"
+        }
+      }
+    },
+    "error": null
   }
 ]

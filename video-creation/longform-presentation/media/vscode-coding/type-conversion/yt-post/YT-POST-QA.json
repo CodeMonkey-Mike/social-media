@@ -1,0 +1,69 @@
+{
+  "verdict": "PASS",
+  "assets": [
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/vscode-coding/type-conversion/yt-post/slides/01.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Hook. The headline matches the spec word for word (Is '30' a number in Python?), Playfair 900 on 2 lines (in Python? = 2 words, no orphan), with number in the accent cyan (sampled #03C2FE) and the question mark in white. The headline sits under his chin over the dark shirt, clear of the eyes, nose and mouth. The face is big, right of centre and whole: forehead, both eyes, ears and chin are in frame (zoomed crop); only outer hair runs off the right edge. Backdrop brightened 4x: no ghost of the thumbnail title text (Converting Types in Python, the Aa/123 and Python/AI icons) anywhere left of him, so clear_thumb_face did its job. PYTHON label, channel link, Swipe and the progress bar (1 of 8 lit) sit on the 64 px margin. No logo because video.json has none. Not a defect: the bluish patch on his right cheek is the rim light in the real frame (present in thumbnail/yt-post-face-full.png and the series thumbnail)."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/vscode-coding/type-conversion/yt-post/slides/02.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Check it with type() is on one line, type() in the accent. Body matches the spec word for word; age = '30', type(age) and <class 'str'> are JetBrains Mono (the wide mono spaces are correct code spacing), the rest DM Sans. Header 2/8 with Mike / AI Engineering Simplified and the round avatar (his whole face inside the circle at 4x zoom); 2 bars lit. Ink bbox x 64 to 1017, nothing near an edge. The empty lower half is how the text kind is designed (same as the passed additional-nodes text slides)."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/vscode-coding/type-conversion/yt-post/slides/03.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Parse it with int() on one line, int() in the accent. Rows match the spec: START age = '30', a string / CODE new_age = int(age) / PRINTS <class 'int'>, with the third row (highlight index 2) outlined in the accent. Measured the gap after the comma in the START row: 13 px, a normal space (it only looks tight next to the mono quote). The highlighted row label and value sit about 2 px right of the other rows because of the outline border, invisible at phone size. Card inside the margins; 3/8, 3 bars lit. Facts match RESEARCH.md 1:41."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/vscode-coding/type-conversion/yt-post/slides/04.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Now it is a float headline (spec: Now it's a [float]) on one line, float in the accent. Stat +0.5 in JetBrains Mono 200 px (dotted zero at zoom) with the accent glow; unit line added to int(age) with int(age) in mono. Note matches the spec word for word with type(), <class 'float'>, 30 and 0.5 in mono; its last line ends about 50 px above the progress bar, no collision. 4/8, 4 bars lit. No dollar sign. Facts match RESEARCH.md 2:05."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/vscode-coding/type-conversion/yt-post/slides/05.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Back to a string with str() fits on one line (ends about x 918, inside the 1016 margin), str() in the accent. Body matches the spec word for word, age, 30, str(), type() and <class 'str'> in mono. 5/8, 5 bars lit. Facts match RESEARCH.md 2:45. Empty lower half = the text kind by design."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/vscode-coding/type-conversion/yt-post/slides/06.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "What type is print? on one line, print in the accent, question mark white. Rows match the spec: CODE print(type(print)) in mono / PRINTS Built-in function or method (highlight index 1, outlined) / IN PYTHON Everything is an object. All values on one line, card inside the margins. 6/8, 6 bars lit. The PRINTS row paraphrases the real output <class 'builtin_function_or_method'> (RESEARCH.md 3:08) as the spec asks; not a defect."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/vscode-coding/type-conversion/yt-post/slides/07.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "The type of a type? on one line, the second type in the accent, question mark white. Body matches the spec word for word, type() and type in mono, and keeps the answer for the video (no spoiler of <class 'type'>). 7/8, 7 bars lit."
+    },
+    {
+      "path": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/vscode-coding/type-conversion/yt-post/slides/08.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CTA. Watch the full video on one line below his chin, full video in the accent, clear of eyes, nose and mouth. Sub-line Type Conversion In Python matches the spec; the Link in the post pill is the accent cyan (no accent sheet, same as the passed additional-nodes CTA); the channel link is centred. Face whole, hair inside the top edge (brightened 4x check), red play badge top-left clear of his hair. No slide number and no progress bar, as the cta format calls for. Cosmetic, not blocking: his eye midpoint sits about 60 px right of the frame centre (x 600 vs 540) while the text block is centred at 540; it reads as centred at phone size. Same real-frame rim-light patch on his cheek as slide 01."
+    }
+  ],
+  "summary": {
+    "checked": 8,
+    "passed": 8,
+    "failed": 0
+  },
+  "must_fix": [],
+  "stamp": "01.png:1279871;02.png:437090;03.png:424618;04.png:480372;05.png:429193;06.png:448642;07.png:424315;08.png:1226403",
+  "round": 1
+}

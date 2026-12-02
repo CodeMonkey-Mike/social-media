@@ -1,0 +1,93 @@
+{
+  "label": "PYTHON",
+  "author": "Mike",
+  "slides": [
+    {
+      "kind": "hook",
+      "headline": "Is '30' a [number] in Python?"
+    },
+    {
+      "kind": "text",
+      "headline": "Check it with [type()]",
+      "body": "Set {age = '30'} and print {type(age)}. Python answers {<class 'str'>}: it's a string, not a number."
+    },
+    {
+      "kind": "rows",
+      "headline": "Parse it with [int()]",
+      "rows": [
+        [
+          "Start",
+          "{age = '30'}, a string"
+        ],
+        [
+          "Code",
+          "{new_age = int(age)}"
+        ],
+        [
+          "Prints",
+          "{<class 'int'>}"
+        ]
+      ],
+      "highlight": 2
+    },
+    {
+      "kind": "stat",
+      "headline": "Now it's a [float]",
+      "stat": "+0.5",
+      "stat_sub": "added to {int(age)}",
+      "body": "Now {type()} prints {<class 'float'>}: {30} plus {0.5} is no longer an int."
+    },
+    {
+      "kind": "text",
+      "headline": "Back to a string with [str()]",
+      "body": "Make {age} the int {30}, wrap it in {str()}, and {type()} prints {<class 'str'>} again."
+    },
+    {
+      "kind": "rows",
+      "headline": "What type is [print]?",
+      "rows": [
+        [
+          "Code",
+          "{print(type(print))}"
+        ],
+        [
+          "Prints",
+          "Built-in function or method"
+        ],
+        [
+          "In Python",
+          "Everything is an object"
+        ]
+      ],
+      "highlight": 1
+    },
+    {
+      "kind": "text",
+      "headline": "The type of a [type]?",
+      "body": "Last, run {type()} on {type} itself. The answer sounds like a riddle, and it's in the full video."
+    },
+    {
+      "kind": "cta",
+      "headline": "Watch the [full video]",
+      "sub": "Type Conversion In Python",
+      "button": "Link in the post"
+    }
+  ],
+  "post": {
+    "headline": "In Python the text '30' and the number 30 are two different types",
+    "points": [
+      "int() turns the string '30' into an int",
+      "Add 0.5 to that int and it becomes a float"
+    ],
+    "hashtags": [
+      "#Python",
+      "#PythonForBeginners",
+      "#AIEngineering"
+    ]
+  },
+  "video_url": "https://youtu.be/80QuRIWP9PE",
+  "video_title": "Type Conversion In Python: type(), str(), int(), float() Explained",
+  "channel": "@aiEngineeringSimplified",
+  "channel_name": "AI Engineering Simplified",
+  "face": "thumbnail/yt-post-face-full.png"
+}

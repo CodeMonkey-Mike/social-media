@@ -1,0 +1,5525 @@
+{
+ "text": " So what's going on you guys? Welcome to another exciting episode of learning Python on AI Engineering Simplified. This is gonna be another easy one, for the newbies out there and for anybody who's just getting into Python, right? Cause you got no Python and it's gonna be, I mean, let's dive into it, right? So I'm gonna get into types. So I'm gonna print out a type, right? Say type. So you get a type of something, right? So you say you have age is equal to, and you make it equal to a string. So you're 30 years old and you wanna get the type of age, right? So we go, go ahead, so what type is age, right? And you see over here, it is type string. So, you know, there's different types of course, I'm going over that. So let's say we turn it into an integer, right? So let's say we got, you know, get a new age, a new age variable right here and you're gonna change it over. You're gonna parse it over, right? We have parse ends, right? If you're coming from another programming language, you're gonna turn it from a string. So you turn this string, this age right here and you turn it to an int and you store it in the new age object right here. Everything in Python is an object, right? But let's say new, so we got underscore, right? So we got new age and by golly, I think it's gonna be equal to a string. I'm sorry, it's gonna be an int, right? It is an int, woo hoo. So yeah, if you wanna get, if you wanna go like wild, wild rest over here, let's say plus 0.5, right? And what you're gonna get right now, cause you're gonna get 30 plus 0.5 and your expectation right here is that this is gonna be a float. So let's see if that's right. And you got a float, hell yeah. Right, we did this before, right? In the previous video where we had age, which was a integer and we change it over into a string, right? So right now it's gonna be an integer, right? And the other way around, if you wanna change it to a string, what we're gonna do is right here is the str, right? Str and the other parentheses right there. And now it is a string, right? Now let's say you wanna get the type of something else that isn't like a string of flow or an integer. You wanna get a type of let's say print, right? It's gonna be a function, right? So what type of a type is print? Let's check it out. It is a built-in function or method, yeah, all right. Pretty much everything is an object as they say in Python. So what's the type of a type? I'm pretty sure you're gonna get a type. The type of a type is a type. That's amazing. Anyways, that's just it. I just wanted to get into this real quick. Another quick episode of learning Python. You know, we're gonna go down the line, I guess. 10 episodes down the line. We might get a little bit more complicated, but it's pretty cool. Enjoy the ride along the way. Click the subscribe button. Oh my God, dude. And I'm gonna catch you guys later.",
+ "segments": [
+  {
+   "id": 0,
+   "seek": 0,
+   "start": 0.6800000000000079,
+   "end": 2.64,
+   "text": " So what's going on you guys?",
+   "tokens": [
+    50399,
+    1406,
+    644,
+    338,
+    1016,
+    319,
+    345,
+    3730,
+    30,
+    50497
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18412695798006926,
+   "compression_ratio": 1.654867256637168,
+   "no_speech_prob": 0.02029423415660858,
+   "words": [
+    {
+     "word": " So",
+     "start": 0.6800000000000079,
+     "end": 1.200000000000004,
+     "probability": 0.9002213478088379
+    },
+    {
+     "word": " what's",
+     "start": 1.200000000000004,
+     "end": 1.72,
+     "probability": 0.9086198210716248
+    },
+    {
+     "word": " going",
+     "start": 1.72,
+     "end": 1.94,
+     "probability": 0.959128737449646
+    },
+    {
+     "word": " on",
+     "start": 1.94,
+     "end": 2.16,
+     "probability": 0.9987228512763977
+    },
+    {
+     "word": " you",
+     "start": 2.16,
+     "end": 2.26,
+     "probability": 0.6517253518104553
+    },
+    {
+     "word": " guys?",
+     "start": 2.26,
+     "end": 2.64,
+     "probability": 0.9975493550300598
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "seek": 0,
+   "start": 2.8,
+   "end": 5.06,
+   "text": " Welcome to another exciting episode",
+   "tokens": [
+    50497,
+    19134,
+    284,
+    1194,
+    7895,
+    4471,
+    50627
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18412695798006926,
+   "compression_ratio": 1.654867256637168,
+   "no_speech_prob": 0.02029423415660858,
+   "words": [
+    {
+     "word": " Welcome",
+     "start": 2.8,
+     "end": 2.96,
+     "probability": 0.9915457367897034
+    },
+    {
+     "word": " to",
+     "start": 2.96,
+     "end": 3.22,
+     "probability": 0.9990043044090271
+    },
+    {
+     "word": " another",
+     "start": 3.22,
+     "end": 3.52,
+     "probability": 0.9986091256141663
+    },
+    {
+     "word": " exciting",
+     "start": 3.52,
+     "end": 4.36,
+     "probability": 0.9960979223251343
+    },
+    {
+     "word": " episode",
+     "start": 4.36,
+     "end": 5.06,
+     "probability": 0.9989166259765625
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "seek": 0,
+   "start": 5.06,
+   "end": 8.66,
+   "text": " of learning Python on AI Engineering Simplified.",
+   "tokens": [
+    50627,
+    286,
+    4673,
+    11361,
+    319,
+    9552,
+    14044,
+    45157,
+    1431,
+    13,
+    50806
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18412695798006926,
+   "compression_ratio": 1.654867256637168,
+   "no_speech_prob": 0.02029423415660858,
+   "words": [
+    {
+     "word": " of",
+     "start": 5.06,
+     "end": 5.74,
+     "probability": 0.9895827770233154
+    },
+    {
+     "word": " learning",
+     "start": 5.74,
+     "end": 6.44,
+     "probability": 0.6447796821594238
+    },
+    {
+     "word": " Python",
+     "start": 6.44,
+     "end": 6.92,
+     "probability": 0.989947497844696
+    },
+    {
+     "word": " on",
+     "start": 6.92,
+     "end": 7.24,
+     "probability": 0.9905959367752075
+    },
+    {
+     "word": " AI",
+     "start": 7.24,
+     "end": 7.62,
+     "probability": 0.9638357758522034
+    },
+    {
+     "word": " Engineering",
+     "start": 7.62,
+     "end": 7.98,
+     "probability": 0.4681718051433563
+    },
+    {
+     "word": " Simplified.",
+     "start": 7.98,
+     "end": 8.66,
+     "probability": 0.850877583026886
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "seek": 0,
+   "start": 9.8,
+   "end": 11.56,
+   "text": " This is gonna be another easy one,",
+   "tokens": [
+    50853,
+    770,
+    318,
+    8066,
+    307,
+    1194,
+    2562,
+    530,
+    11,
+    50941
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18412695798006926,
+   "compression_ratio": 1.654867256637168,
+   "no_speech_prob": 0.02029423415660858,
+   "words": [
+    {
+     "word": " This",
+     "start": 9.8,
+     "end": 9.92,
+     "probability": 0.9717883467674255
+    },
+    {
+     "word": " is",
+     "start": 9.92,
+     "end": 10.06,
+     "probability": 0.9743325710296631
+    },
+    {
+     "word": " gonna",
+     "start": 10.06,
+     "end": 10.24,
+     "probability": 0.7121947407722473
+    },
+    {
+     "word": " be",
+     "start": 10.24,
+     "end": 10.42,
+     "probability": 0.9907689690589905
+    },
+    {
+     "word": " another",
+     "start": 10.42,
+     "end": 10.68,
+     "probability": 0.9958617687225342
+    },
+    {
+     "word": " easy",
+     "start": 10.68,
+     "end": 11.0,
+     "probability": 0.9982958436012268
+    },
+    {
+     "word": " one,",
+     "start": 11.0,
+     "end": 11.56,
+     "probability": 0.9989516735076904
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "seek": 0,
+   "start": 12.240000000000004,
+   "end": 13.92,
+   "text": " for the newbies out there",
+   "tokens": [
+    50996,
+    329,
+    262,
+    649,
+    29846,
+    503,
+    612,
+    51075
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18412695798006926,
+   "compression_ratio": 1.654867256637168,
+   "no_speech_prob": 0.02029423415660858,
+   "words": [
+    {
+     "word": " for",
+     "start": 12.240000000000004,
+     "end": 12.76,
+     "probability": 0.22989976406097412
+    },
+    {
+     "word": " the",
+     "start": 12.76,
+     "end": 12.92,
+     "probability": 0.9990572333335876
+    },
+    {
+     "word": " newbies",
+     "start": 12.92,
+     "end": 13.24,
+     "probability": 0.9953985214233398
+    },
+    {
+     "word": " out",
+     "start": 13.24,
+     "end": 13.48,
+     "probability": 0.9982264637947083
+    },
+    {
+     "word": " there",
+     "start": 13.48,
+     "end": 13.92,
+     "probability": 0.9952132701873779
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "seek": 0,
+   "start": 13.92,
+   "end": 16.96,
+   "text": " and for anybody who's just getting into Python, right?",
+   "tokens": [
+    51075,
+    290,
+    329,
+    9599,
+    508,
+    338,
+    655,
+    1972,
+    656,
+    11361,
+    11,
+    826,
+    30,
+    51211
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18412695798006926,
+   "compression_ratio": 1.654867256637168,
+   "no_speech_prob": 0.02029423415660858,
+   "words": [
+    {
+     "word": " and",
+     "start": 13.92,
+     "end": 14.7,
+     "probability": 0.6164277791976929
+    },
+    {
+     "word": " for",
+     "start": 14.7,
+     "end": 15.18,
+     "probability": 0.9978849291801453
+    },
+    {
+     "word": " anybody",
+     "start": 15.18,
+     "end": 15.52,
+     "probability": 0.9987758994102478
+    },
+    {
+     "word": " who's",
+     "start": 15.52,
+     "end": 15.7,
+     "probability": 0.9695572257041931
+    },
+    {
+     "word": " just",
+     "start": 15.7,
+     "end": 15.86,
+     "probability": 0.9959918856620789
+    },
+    {
+     "word": " getting",
+     "start": 15.86,
+     "end": 16.04,
+     "probability": 0.9863144159317017
+    },
+    {
+     "word": " into",
+     "start": 16.04,
+     "end": 16.28,
+     "probability": 0.9971871972084045
+    },
+    {
+     "word": " Python,",
+     "start": 16.28,
+     "end": 16.64,
+     "probability": 0.996910035610199
+    },
+    {
+     "word": " right?",
+     "start": 16.96,
+     "end": 16.96,
+     "probability": 0.7614212036132812
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "seek": 0,
+   "start": 16.98,
+   "end": 17.94,
+   "text": " Cause you got no Python",
+   "tokens": [
+    51211,
+    24228,
+    345,
+    1392,
+    645,
+    11361,
+    51305
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18412695798006926,
+   "compression_ratio": 1.654867256637168,
+   "no_speech_prob": 0.02029423415660858,
+   "words": [
+    {
+     "word": " Cause",
+     "start": 16.98,
+     "end": 17.1,
+     "probability": 0.17992354929447174
+    },
+    {
+     "word": " you",
+     "start": 17.1,
+     "end": 17.18,
+     "probability": 0.9764577746391296
+    },
+    {
+     "word": " got",
+     "start": 17.18,
+     "end": 17.3,
+     "probability": 0.5681328773498535
+    },
+    {
+     "word": " no",
+     "start": 17.3,
+     "end": 17.48,
+     "probability": 0.6999382376670837
+    },
+    {
+     "word": " Python",
+     "start": 17.48,
+     "end": 17.94,
+     "probability": 0.9905518293380737
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "seek": 0,
+   "start": 19.800000000000008,
+   "end": 23.1,
+   "text": " and it's gonna be, I mean, let's dive into it, right?",
+   "tokens": [
+    51305,
+    290,
+    340,
+    338,
+    8066,
+    307,
+    11,
+    314,
+    1612,
+    11,
+    1309,
+    338,
+    15647,
+    656,
+    340,
+    11,
+    826,
+    30,
+    51521
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18412695798006926,
+   "compression_ratio": 1.654867256637168,
+   "no_speech_prob": 0.02029423415660858,
+   "words": [
+    {
+     "word": " and",
+     "start": 19.800000000000008,
+     "end": 20.320000000000004,
+     "probability": 0.6115142107009888
+    },
+    {
+     "word": " it's",
+     "start": 20.320000000000004,
+     "end": 20.84,
+     "probability": 0.9751599133014679
+    },
+    {
+     "word": " gonna",
+     "start": 20.84,
+     "end": 20.98,
+     "probability": 0.9349926114082336
+    },
+    {
+     "word": " be,",
+     "start": 20.98,
+     "end": 21.42,
+     "probability": 0.9981221556663513
+    },
+    {
+     "word": " I",
+     "start": 21.6,
+     "end": 21.6,
+     "probability": 0.5202627182006836
+    },
+    {
+     "word": " mean,",
+     "start": 21.6,
+     "end": 21.72,
+     "probability": 0.9030593037605286
+    },
+    {
+     "word": " let's",
+     "start": 22.0,
+     "end": 22.3,
+     "probability": 0.9521508514881134
+    },
+    {
+     "word": " dive",
+     "start": 22.3,
+     "end": 22.48,
+     "probability": 0.26372605562210083
+    },
+    {
+     "word": " into",
+     "start": 22.48,
+     "end": 22.76,
+     "probability": 0.9980142116546631
+    },
+    {
+     "word": " it,",
+     "start": 22.76,
+     "end": 22.9,
+     "probability": 0.9776502847671509
+    },
+    {
+     "word": " right?",
+     "start": 23.06,
+     "end": 23.1,
+     "probability": 0.9935770630836487
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "seek": 0,
+   "start": 23.14,
+   "end": 24.32,
+   "text": " So I'm gonna get into types.",
+   "tokens": [
+    51521,
+    1406,
+    314,
+    1101,
+    8066,
+    651,
+    656,
+    3858,
+    13,
+    51613
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18412695798006926,
+   "compression_ratio": 1.654867256637168,
+   "no_speech_prob": 0.02029423415660858,
+   "words": [
+    {
+     "word": " So",
+     "start": 23.14,
+     "end": 23.28,
+     "probability": 0.9902241826057434
+    },
+    {
+     "word": " I'm",
+     "start": 23.28,
+     "end": 23.42,
+     "probability": 0.8148435950279236
+    },
+    {
+     "word": " gonna",
+     "start": 23.42,
+     "end": 23.46,
+     "probability": 0.8384363651275635
+    },
+    {
+     "word": " get",
+     "start": 23.46,
+     "end": 23.62,
+     "probability": 0.9892400503158569
+    },
+    {
+     "word": " into",
+     "start": 23.62,
+     "end": 23.82,
+     "probability": 0.9871225357055664
+    },
+    {
+     "word": " types.",
+     "start": 23.82,
+     "end": 24.32,
+     "probability": 0.986566960811615
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "seek": 0,
+   "start": 25.22,
+   "end": 27.28,
+   "text": " So I'm gonna print out a type, right?",
+   "tokens": [
+    51613,
+    1406,
+    314,
+    1101,
+    8066,
+    3601,
+    503,
+    257,
+    2099,
+    11,
+    826,
+    30,
+    51731
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18412695798006926,
+   "compression_ratio": 1.654867256637168,
+   "no_speech_prob": 0.02029423415660858,
+   "words": [
+    {
+     "word": " So",
+     "start": 25.22,
+     "end": 25.42,
+     "probability": 0.9952090382575989
+    },
+    {
+     "word": " I'm",
+     "start": 25.42,
+     "end": 25.74,
+     "probability": 0.8627751767635345
+    },
+    {
+     "word": " gonna",
+     "start": 25.74,
+     "end": 25.8,
+     "probability": 0.9089398980140686
+    },
+    {
+     "word": " print",
+     "start": 25.8,
+     "end": 26.06,
+     "probability": 0.9932912588119507
+    },
+    {
+     "word": " out",
+     "start": 26.06,
+     "end": 26.38,
+     "probability": 0.9941931366920471
+    },
+    {
+     "word": " a",
+     "start": 26.38,
+     "end": 26.6,
+     "probability": 0.8676118850708008
+    },
+    {
+     "word": " type,",
+     "start": 26.6,
+     "end": 26.82,
+     "probability": 0.9836487770080566
+    },
+    {
+     "word": " right?",
+     "start": 27.04,
+     "end": 27.28,
+     "probability": 0.9980327486991882
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "seek": 3000,
+   "start": 30.660000000000004,
+   "end": 31.54,
+   "text": " Say type.",
+   "tokens": [
+    50367,
+    13816,
+    2099,
+    13,
+    50495
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2276424905528193,
+   "compression_ratio": 1.7336683417085428,
+   "no_speech_prob": 0.00021539187582675368,
+   "words": [
+    {
+     "word": " Say",
+     "start": 30.660000000000004,
+     "end": 31.1,
+     "probability": 0.18969790637493134
+    },
+    {
+     "word": " type.",
+     "start": 31.1,
+     "end": 31.54,
+     "probability": 0.662280261516571
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "seek": 3000,
+   "start": 32.42,
+   "end": 34.54,
+   "text": " So you get a type of something, right?",
+   "tokens": [
+    50495,
+    1406,
+    345,
+    651,
+    257,
+    2099,
+    286,
+    1223,
+    11,
+    826,
+    30,
+    50593
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2276424905528193,
+   "compression_ratio": 1.7336683417085428,
+   "no_speech_prob": 0.00021539187582675368,
+   "words": [
+    {
+     "word": " So",
+     "start": 32.42,
+     "end": 32.86,
+     "probability": 0.9860895872116089
+    },
+    {
+     "word": " you",
+     "start": 32.86,
+     "end": 33.0,
+     "probability": 0.9438466429710388
+    },
+    {
+     "word": " get",
+     "start": 33.0,
+     "end": 33.12,
+     "probability": 0.8940576910972595
+    },
+    {
+     "word": " a",
+     "start": 33.12,
+     "end": 33.34,
+     "probability": 0.99483323097229
+    },
+    {
+     "word": " type",
+     "start": 33.34,
+     "end": 33.54,
+     "probability": 0.9950333833694458
+    },
+    {
+     "word": " of",
+     "start": 33.54,
+     "end": 33.76,
+     "probability": 0.9972487092018127
+    },
+    {
+     "word": " something,",
+     "start": 33.76,
+     "end": 34.24,
+     "probability": 0.9917494058609009
+    },
+    {
+     "word": " right?",
+     "start": 34.24,
+     "end": 34.54,
+     "probability": 0.9854444861412048
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "seek": 3000,
+   "start": 34.76,
+   "end": 37.56,
+   "text": " So you say you have age is equal to,",
+   "tokens": [
+    50593,
+    1406,
+    345,
+    910,
+    345,
+    423,
+    2479,
+    318,
+    4961,
+    284,
+    11,
+    50742
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2276424905528193,
+   "compression_ratio": 1.7336683417085428,
+   "no_speech_prob": 0.00021539187582675368,
+   "words": [
+    {
+     "word": " So",
+     "start": 34.76,
+     "end": 34.76,
+     "probability": 0.9720273017883301
+    },
+    {
+     "word": " you",
+     "start": 34.76,
+     "end": 34.9,
+     "probability": 0.7596715092658997
+    },
+    {
+     "word": " say",
+     "start": 34.9,
+     "end": 35.0,
+     "probability": 0.5982112288475037
+    },
+    {
+     "word": " you",
+     "start": 35.0,
+     "end": 35.16,
+     "probability": 0.892925500869751
+    },
+    {
+     "word": " have",
+     "start": 35.16,
+     "end": 35.36,
+     "probability": 0.9814316034317017
+    },
+    {
+     "word": " age",
+     "start": 35.36,
+     "end": 36.16,
+     "probability": 0.895012617111206
+    },
+    {
+     "word": " is",
+     "start": 36.16,
+     "end": 37.04,
+     "probability": 0.9132915139198303
+    },
+    {
+     "word": " equal",
+     "start": 37.04,
+     "end": 37.3,
+     "probability": 0.9985918402671814
+    },
+    {
+     "word": " to,",
+     "start": 37.3,
+     "end": 37.56,
+     "probability": 0.9967420697212219
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "seek": 3000,
+   "start": 37.62,
+   "end": 38.82,
+   "text": " and you make it equal to a string.",
+   "tokens": [
+    50742,
+    290,
+    345,
+    787,
+    340,
+    4961,
+    284,
+    257,
+    4731,
+    13,
+    50842
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2276424905528193,
+   "compression_ratio": 1.7336683417085428,
+   "no_speech_prob": 0.00021539187582675368,
+   "words": [
+    {
+     "word": " and",
+     "start": 37.62,
+     "end": 37.7,
+     "probability": 0.9877344965934753
+    },
+    {
+     "word": " you",
+     "start": 37.7,
+     "end": 37.78,
+     "probability": 0.9934731125831604
+    },
+    {
+     "word": " make",
+     "start": 37.78,
+     "end": 37.92,
+     "probability": 0.9962617754936218
+    },
+    {
+     "word": " it",
+     "start": 37.92,
+     "end": 38.0,
+     "probability": 0.9620301723480225
+    },
+    {
+     "word": " equal",
+     "start": 38.0,
+     "end": 38.16,
+     "probability": 0.9953371286392212
+    },
+    {
+     "word": " to",
+     "start": 38.16,
+     "end": 38.32,
+     "probability": 0.9979369640350342
+    },
+    {
+     "word": " a",
+     "start": 38.32,
+     "end": 38.5,
+     "probability": 0.5346070528030396
+    },
+    {
+     "word": " string.",
+     "start": 38.5,
+     "end": 38.82,
+     "probability": 0.9902244210243225
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "seek": 3000,
+   "start": 39.260000000000005,
+   "end": 40.88,
+   "text": " So you're 30 years old",
+   "tokens": [
+    50842,
+    1406,
+    345,
+    821,
+    1542,
+    812,
+    1468,
+    50911
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2276424905528193,
+   "compression_ratio": 1.7336683417085428,
+   "no_speech_prob": 0.00021539187582675368,
+   "words": [
+    {
+     "word": " So",
+     "start": 39.260000000000005,
+     "end": 39.7,
+     "probability": 0.32630303502082825
+    },
+    {
+     "word": " you're",
+     "start": 39.7,
+     "end": 39.92,
+     "probability": 0.8703005611896515
+    },
+    {
+     "word": " 30",
+     "start": 39.92,
+     "end": 40.12,
+     "probability": 0.9529158473014832
+    },
+    {
+     "word": " years",
+     "start": 40.12,
+     "end": 40.32,
+     "probability": 0.9892781972885132
+    },
+    {
+     "word": " old",
+     "start": 40.32,
+     "end": 40.88,
+     "probability": 0.9990975856781006
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "seek": 3000,
+   "start": 42.14000000000001,
+   "end": 45.56,
+   "text": " and you wanna get the type of age, right?",
+   "tokens": [
+    50961,
+    290,
+    345,
+    18869,
+    651,
+    262,
+    2099,
+    286,
+    2479,
+    11,
+    826,
+    30,
+    51157
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2276424905528193,
+   "compression_ratio": 1.7336683417085428,
+   "no_speech_prob": 0.00021539187582675368,
+   "words": [
+    {
+     "word": " and",
+     "start": 42.14000000000001,
+     "end": 42.580000000000005,
+     "probability": 0.5243686437606812
+    },
+    {
+     "word": " you",
+     "start": 42.580000000000005,
+     "end": 43.02,
+     "probability": 0.846234142780304
+    },
+    {
+     "word": " wanna",
+     "start": 43.02,
+     "end": 43.18,
+     "probability": 0.11896909773349762
+    },
+    {
+     "word": " get",
+     "start": 43.18,
+     "end": 43.36,
+     "probability": 0.9946789741516113
+    },
+    {
+     "word": " the",
+     "start": 43.36,
+     "end": 43.52,
+     "probability": 0.9985792636871338
+    },
+    {
+     "word": " type",
+     "start": 43.52,
+     "end": 43.88,
+     "probability": 0.9989413619041443
+    },
+    {
+     "word": " of",
+     "start": 43.88,
+     "end": 44.28,
+     "probability": 0.9987078905105591
+    },
+    {
+     "word": " age,",
+     "start": 44.28,
+     "end": 44.76,
+     "probability": 0.9969134330749512
+    },
+    {
+     "word": " right?",
+     "start": 44.96,
+     "end": 45.56,
+     "probability": 0.9707399010658264
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "seek": 3000,
+   "start": 45.88,
+   "end": 51.5,
+   "text": " So we go, go ahead, so what type is age, right?",
+   "tokens": [
+    51157,
+    1406,
+    356,
+    467,
+    11,
+    467,
+    4058,
+    11,
+    523,
+    644,
+    2099,
+    318,
+    2479,
+    11,
+    826,
+    30,
+    51387
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2276424905528193,
+   "compression_ratio": 1.7336683417085428,
+   "no_speech_prob": 0.00021539187582675368,
+   "words": [
+    {
+     "word": " So",
+     "start": 45.88,
+     "end": 45.98,
+     "probability": 0.9681736826896667
+    },
+    {
+     "word": " we",
+     "start": 45.98,
+     "end": 46.14,
+     "probability": 0.5937249064445496
+    },
+    {
+     "word": " go,",
+     "start": 46.14,
+     "end": 46.52,
+     "probability": 0.983237624168396
+    },
+    {
+     "word": " go",
+     "start": 47.02,
+     "end": 47.36,
+     "probability": 0.7821521759033203
+    },
+    {
+     "word": " ahead,",
+     "start": 47.36,
+     "end": 47.54,
+     "probability": 0.6558601260185242
+    },
+    {
+     "word": " so",
+     "start": 47.64,
+     "end": 47.74,
+     "probability": 0.6285688281059265
+    },
+    {
+     "word": " what",
+     "start": 47.74,
+     "end": 47.92,
+     "probability": 0.8888500928878784
+    },
+    {
+     "word": " type",
+     "start": 47.92,
+     "end": 48.38,
+     "probability": 0.997129499912262
+    },
+    {
+     "word": " is",
+     "start": 48.38,
+     "end": 49.12,
+     "probability": 0.9828345775604248
+    },
+    {
+     "word": " age,",
+     "start": 49.12,
+     "end": 49.66,
+     "probability": 0.9802069067955017
+    },
+    {
+     "word": " right?",
+     "start": 50.7,
+     "end": 51.5,
+     "probability": 0.9891479015350342
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "seek": 3000,
+   "start": 51.54,
+   "end": 55.36,
+   "text": " And you see over here, it is type string.",
+   "tokens": [
+    51441,
+    843,
+    345,
+    766,
+    625,
+    994,
+    11,
+    340,
+    318,
+    2099,
+    4731,
+    13,
+    51675
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2276424905528193,
+   "compression_ratio": 1.7336683417085428,
+   "no_speech_prob": 0.00021539187582675368,
+   "words": [
+    {
+     "word": " And",
+     "start": 51.54,
+     "end": 51.7,
+     "probability": 0.9941993951797485
+    },
+    {
+     "word": " you",
+     "start": 51.7,
+     "end": 51.82,
+     "probability": 0.9988834261894226
+    },
+    {
+     "word": " see",
+     "start": 51.82,
+     "end": 51.94,
+     "probability": 0.9753100872039795
+    },
+    {
+     "word": " over",
+     "start": 51.94,
+     "end": 52.14,
+     "probability": 0.9754893779754639
+    },
+    {
+     "word": " here,",
+     "start": 52.14,
+     "end": 52.72,
+     "probability": 0.9977864027023315
+    },
+    {
+     "word": " it",
+     "start": 53.16,
+     "end": 53.28,
+     "probability": 0.9965071082115173
+    },
+    {
+     "word": " is",
+     "start": 53.28,
+     "end": 54.1,
+     "probability": 0.9991655349731445
+    },
+    {
+     "word": " type",
+     "start": 54.1,
+     "end": 55.02,
+     "probability": 0.9612044095993042
+    },
+    {
+     "word": " string.",
+     "start": 55.02,
+     "end": 55.36,
+     "probability": 0.9195429682731628
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "seek": 3000,
+   "start": 56.440000000000005,
+   "end": 58.78,
+   "text": " So, you know, there's different types of course,",
+   "tokens": [
+    51675,
+    1406,
+    11,
+    345,
+    760,
+    11,
+    612,
+    338,
+    1180,
+    3858,
+    286,
+    1781,
+    11,
+    51805
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2276424905528193,
+   "compression_ratio": 1.7336683417085428,
+   "no_speech_prob": 0.00021539187582675368,
+   "words": [
+    {
+     "word": " So,",
+     "start": 56.440000000000005,
+     "end": 56.88,
+     "probability": 0.9911245703697205
+    },
+    {
+     "word": " you",
+     "start": 56.88,
+     "end": 57.32,
+     "probability": 0.8375899195671082
+    },
+    {
+     "word": " know,",
+     "start": 57.32,
+     "end": 57.46,
+     "probability": 0.999239444732666
+    },
+    {
+     "word": " there's",
+     "start": 57.48,
+     "end": 57.62,
+     "probability": 0.9921693503856659
+    },
+    {
+     "word": " different",
+     "start": 57.62,
+     "end": 57.88,
+     "probability": 0.9990642666816711
+    },
+    {
+     "word": " types",
+     "start": 57.88,
+     "end": 58.26,
+     "probability": 0.9993021488189697
+    },
+    {
+     "word": " of",
+     "start": 58.26,
+     "end": 58.44,
+     "probability": 0.46844062209129333
+    },
+    {
+     "word": " course,",
+     "start": 58.44,
+     "end": 58.78,
+     "probability": 0.9883161187171936
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "seek": 3000,
+   "start": 58.88,
+   "end": 59.68,
+   "text": " I'm going over that.",
+   "tokens": [
+    51805,
+    314,
+    1101,
+    1016,
+    625,
+    326,
+    13,
+    51851
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.2276424905528193,
+   "compression_ratio": 1.7336683417085428,
+   "no_speech_prob": 0.00021539187582675368,
+   "words": [
+    {
+     "word": " I'm",
+     "start": 58.88,
+     "end": 59.04,
+     "probability": 0.6900506913661957
+    },
+    {
+     "word": " going",
+     "start": 59.04,
+     "end": 59.12,
+     "probability": 0.5466402769088745
+    },
+    {
+     "word": " over",
+     "start": 59.12,
+     "end": 59.42,
+     "probability": 0.9771316647529602
+    },
+    {
+     "word": " that.",
+     "start": 59.42,
+     "end": 59.68,
+     "probability": 0.9936866164207458
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "seek": 5968,
+   "start": 59.68,
+   "end": 61.44,
+   "text": " So let's say we turn it into an integer, right?",
+   "tokens": [
+    50395,
+    1406,
+    1309,
+    338,
+    910,
+    356,
+    1210,
+    340,
+    656,
+    281,
+    18253,
+    11,
+    826,
+    30,
+    50455
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20826522282191684,
+   "compression_ratio": 2.0085470085470085,
+   "no_speech_prob": 0.015648741275072098,
+   "words": [
+    {
+     "word": " So",
+     "start": 59.68,
+     "end": 59.9,
+     "probability": 0.6798038482666016
+    },
+    {
+     "word": " let's",
+     "start": 59.9,
+     "end": 60.08,
+     "probability": 0.9388933181762695
+    },
+    {
+     "word": " say",
+     "start": 60.08,
+     "end": 60.18,
+     "probability": 0.9979566335678101
+    },
+    {
+     "word": " we",
+     "start": 60.18,
+     "end": 60.34,
+     "probability": 0.9752441048622131
+    },
+    {
+     "word": " turn",
+     "start": 60.34,
+     "end": 60.5,
+     "probability": 0.9803194403648376
+    },
+    {
+     "word": " it",
+     "start": 60.5,
+     "end": 60.6,
+     "probability": 0.6963152289390564
+    },
+    {
+     "word": " into",
+     "start": 60.6,
+     "end": 60.7,
+     "probability": 0.3911552131175995
+    },
+    {
+     "word": " an",
+     "start": 60.7,
+     "end": 60.84,
+     "probability": 0.9918543100357056
+    },
+    {
+     "word": " integer,",
+     "start": 60.84,
+     "end": 61.16,
+     "probability": 0.9892016649246216
+    },
+    {
+     "word": " right?",
+     "start": 61.4,
+     "end": 61.44,
+     "probability": 0.9844037294387817
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "seek": 5968,
+   "start": 61.64,
+   "end": 63.5,
+   "text": " So let's say we got, you know, get a new age,",
+   "tokens": [
+    50455,
+    1406,
+    1309,
+    338,
+    910,
+    356,
+    1392,
+    11,
+    345,
+    760,
+    11,
+    651,
+    257,
+    649,
+    2479,
+    11,
+    50571
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20826522282191684,
+   "compression_ratio": 2.0085470085470085,
+   "no_speech_prob": 0.015648741275072098,
+   "words": [
+    {
+     "word": " So",
+     "start": 61.64,
+     "end": 61.72,
+     "probability": 0.9777960181236267
+    },
+    {
+     "word": " let's",
+     "start": 61.72,
+     "end": 61.9,
+     "probability": 0.9097742438316345
+    },
+    {
+     "word": " say",
+     "start": 61.9,
+     "end": 62.02,
+     "probability": 0.9880409240722656
+    },
+    {
+     "word": " we",
+     "start": 62.02,
+     "end": 62.14,
+     "probability": 0.8241411447525024
+    },
+    {
+     "word": " got,",
+     "start": 62.14,
+     "end": 62.3,
+     "probability": 0.41333743929862976
+    },
+    {
+     "word": " you",
+     "start": 62.44,
+     "end": 62.5,
+     "probability": 0.9114229083061218
+    },
+    {
+     "word": " know,",
+     "start": 62.5,
+     "end": 62.62,
+     "probability": 0.9870954751968384
+    },
+    {
+     "word": " get",
+     "start": 62.66,
+     "end": 62.76,
+     "probability": 0.6937031745910645
+    },
+    {
+     "word": " a",
+     "start": 62.76,
+     "end": 62.9,
+     "probability": 0.9970344305038452
+    },
+    {
+     "word": " new",
+     "start": 62.9,
+     "end": 63.08,
+     "probability": 0.9830207824707031
+    },
+    {
+     "word": " age,",
+     "start": 63.08,
+     "end": 63.5,
+     "probability": 0.9287725687026978
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "seek": 5968,
+   "start": 63.68,
+   "end": 65.6,
+   "text": " a new age variable right here",
+   "tokens": [
+    50571,
+    257,
+    649,
+    2479,
+    7885,
+    826,
+    994,
+    50697
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20826522282191684,
+   "compression_ratio": 2.0085470085470085,
+   "no_speech_prob": 0.015648741275072098,
+   "words": [
+    {
+     "word": " a",
+     "start": 63.68,
+     "end": 63.92,
+     "probability": 0.37139737606048584
+    },
+    {
+     "word": " new",
+     "start": 63.92,
+     "end": 64.06,
+     "probability": 0.9964627623558044
+    },
+    {
+     "word": " age",
+     "start": 64.06,
+     "end": 64.36,
+     "probability": 0.9976275563240051
+    },
+    {
+     "word": " variable",
+     "start": 64.36,
+     "end": 65.0,
+     "probability": 0.9738758206367493
+    },
+    {
+     "word": " right",
+     "start": 65.0,
+     "end": 65.28,
+     "probability": 0.9887929558753967
+    },
+    {
+     "word": " here",
+     "start": 65.28,
+     "end": 65.6,
+     "probability": 0.998117208480835
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "seek": 5968,
+   "start": 66.38,
+   "end": 68.34,
+   "text": " and you're gonna change it over.",
+   "tokens": [
+    50697,
+    290,
+    345,
+    821,
+    8066,
+    1487,
+    340,
+    625,
+    13,
+    50819
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20826522282191684,
+   "compression_ratio": 2.0085470085470085,
+   "no_speech_prob": 0.015648741275072098,
+   "words": [
+    {
+     "word": " and",
+     "start": 66.38,
+     "end": 66.82,
+     "probability": 0.14421238005161285
+    },
+    {
+     "word": " you're",
+     "start": 66.82,
+     "end": 67.16,
+     "probability": 0.9547159969806671
+    },
+    {
+     "word": " gonna",
+     "start": 67.16,
+     "end": 67.26,
+     "probability": 0.1476513296365738
+    },
+    {
+     "word": " change",
+     "start": 67.26,
+     "end": 67.68,
+     "probability": 0.9902290105819702
+    },
+    {
+     "word": " it",
+     "start": 67.68,
+     "end": 67.86,
+     "probability": 0.9970178604125977
+    },
+    {
+     "word": " over.",
+     "start": 67.86,
+     "end": 68.34,
+     "probability": 0.9940104484558105
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "seek": 5968,
+   "start": 68.9,
+   "end": 70.44,
+   "text": " You're gonna parse it over, right?",
+   "tokens": [
+    50819,
+    921,
+    821,
+    8066,
+    21136,
+    340,
+    625,
+    11,
+    826,
+    30,
+    50903
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20826522282191684,
+   "compression_ratio": 2.0085470085470085,
+   "no_speech_prob": 0.015648741275072098,
+   "words": [
+    {
+     "word": " You're",
+     "start": 68.9,
+     "end": 69.0,
+     "probability": 0.9212661385536194
+    },
+    {
+     "word": " gonna",
+     "start": 69.0,
+     "end": 69.1,
+     "probability": 0.7090355753898621
+    },
+    {
+     "word": " parse",
+     "start": 69.1,
+     "end": 69.46,
+     "probability": 0.9800971150398254
+    },
+    {
+     "word": " it",
+     "start": 69.46,
+     "end": 69.64,
+     "probability": 0.9945626854896545
+    },
+    {
+     "word": " over,",
+     "start": 69.64,
+     "end": 70.06,
+     "probability": 0.9937345385551453
+    },
+    {
+     "word": " right?",
+     "start": 70.44,
+     "end": 70.44,
+     "probability": 0.5004730820655823
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "seek": 5968,
+   "start": 70.58,
+   "end": 71.44,
+   "text": " We have parse ends, right?",
+   "tokens": [
+    50903,
+    775,
+    423,
+    21136,
+    5645,
+    11,
+    826,
+    30,
+    51007
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20826522282191684,
+   "compression_ratio": 2.0085470085470085,
+   "no_speech_prob": 0.015648741275072098,
+   "words": [
+    {
+     "word": " We",
+     "start": 70.58,
+     "end": 70.58,
+     "probability": 0.2964119017124176
+    },
+    {
+     "word": " have",
+     "start": 70.58,
+     "end": 70.74,
+     "probability": 0.4011875092983246
+    },
+    {
+     "word": " parse",
+     "start": 70.74,
+     "end": 70.98,
+     "probability": 0.8178663849830627
+    },
+    {
+     "word": " ends,",
+     "start": 70.98,
+     "end": 71.18,
+     "probability": 0.04885440319776535
+    },
+    {
+     "word": " right?",
+     "start": 71.34,
+     "end": 71.44,
+     "probability": 0.9942796230316162
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "seek": 5968,
+   "start": 72.22,
+   "end": 74.52,
+   "text": " If you're coming from another programming language,",
+   "tokens": [
+    51007,
+    1002,
+    345,
+    821,
+    2406,
+    422,
+    1194,
+    8300,
+    3303,
+    11,
+    51109
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20826522282191684,
+   "compression_ratio": 2.0085470085470085,
+   "no_speech_prob": 0.015648741275072098,
+   "words": [
+    {
+     "word": " If",
+     "start": 72.22,
+     "end": 72.66,
+     "probability": 0.7629972696304321
+    },
+    {
+     "word": " you're",
+     "start": 72.66,
+     "end": 72.84,
+     "probability": 0.8468896746635437
+    },
+    {
+     "word": " coming",
+     "start": 72.84,
+     "end": 72.96,
+     "probability": 0.9489468932151794
+    },
+    {
+     "word": " from",
+     "start": 72.96,
+     "end": 73.2,
+     "probability": 0.9937193393707275
+    },
+    {
+     "word": " another",
+     "start": 73.2,
+     "end": 73.66,
+     "probability": 0.83536696434021
+    },
+    {
+     "word": " programming",
+     "start": 73.66,
+     "end": 74.1,
+     "probability": 0.983564019203186
+    },
+    {
+     "word": " language,",
+     "start": 74.1,
+     "end": 74.52,
+     "probability": 0.9967329502105713
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "seek": 5968,
+   "start": 74.64,
+   "end": 76.0,
+   "text": " you're gonna turn it from a string.",
+   "tokens": [
+    51109,
+    345,
+    821,
+    8066,
+    1210,
+    340,
+    422,
+    257,
+    4731,
+    13,
+    51197
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20826522282191684,
+   "compression_ratio": 2.0085470085470085,
+   "no_speech_prob": 0.015648741275072098,
+   "words": [
+    {
+     "word": " you're",
+     "start": 74.64,
+     "end": 74.76,
+     "probability": 0.9910477101802826
+    },
+    {
+     "word": " gonna",
+     "start": 74.76,
+     "end": 74.84,
+     "probability": 0.8432314395904541
+    },
+    {
+     "word": " turn",
+     "start": 74.84,
+     "end": 75.08,
+     "probability": 0.9912682771682739
+    },
+    {
+     "word": " it",
+     "start": 75.08,
+     "end": 75.2,
+     "probability": 0.9913404583930969
+    },
+    {
+     "word": " from",
+     "start": 75.2,
+     "end": 75.42,
+     "probability": 0.9952118396759033
+    },
+    {
+     "word": " a",
+     "start": 75.42,
+     "end": 75.64,
+     "probability": 0.9975643157958984
+    },
+    {
+     "word": " string.",
+     "start": 75.64,
+     "end": 76.0,
+     "probability": 0.984757661819458
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "seek": 5968,
+   "start": 76.08,
+   "end": 79.82,
+   "text": " So you turn this string, this age right here",
+   "tokens": [
+    51197,
+    1406,
+    345,
+    1210,
+    428,
+    4731,
+    11,
+    428,
+    2479,
+    826,
+    994,
+    51356
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20826522282191684,
+   "compression_ratio": 2.0085470085470085,
+   "no_speech_prob": 0.015648741275072098,
+   "words": [
+    {
+     "word": " So",
+     "start": 76.08,
+     "end": 76.52,
+     "probability": 0.9978499412536621
+    },
+    {
+     "word": " you",
+     "start": 76.52,
+     "end": 76.66,
+     "probability": 0.9900839328765869
+    },
+    {
+     "word": " turn",
+     "start": 76.66,
+     "end": 76.88,
+     "probability": 0.9731410145759583
+    },
+    {
+     "word": " this",
+     "start": 76.88,
+     "end": 77.08,
+     "probability": 0.9921183586120605
+    },
+    {
+     "word": " string,",
+     "start": 77.08,
+     "end": 77.5,
+     "probability": 0.993561863899231
+    },
+    {
+     "word": " this",
+     "start": 78.08,
+     "end": 78.16,
+     "probability": 0.9931367635726929
+    },
+    {
+     "word": " age",
+     "start": 78.16,
+     "end": 78.88,
+     "probability": 0.7271665334701538
+    },
+    {
+     "word": " right",
+     "start": 78.88,
+     "end": 79.12,
+     "probability": 0.97609543800354
+    },
+    {
+     "word": " here",
+     "start": 79.12,
+     "end": 79.82,
+     "probability": 0.9993144273757935
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "seek": 5968,
+   "start": 80.36,
+   "end": 81.72,
+   "text": " and you turn it to an int",
+   "tokens": [
+    51412,
+    290,
+    345,
+    1210,
+    340,
+    284,
+    281,
+    493,
+    51472
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20826522282191684,
+   "compression_ratio": 2.0085470085470085,
+   "no_speech_prob": 0.015648741275072098,
+   "words": [
+    {
+     "word": " and",
+     "start": 80.36,
+     "end": 80.8,
+     "probability": 0.368358314037323
+    },
+    {
+     "word": " you",
+     "start": 80.8,
+     "end": 80.94,
+     "probability": 0.9980547428131104
+    },
+    {
+     "word": " turn",
+     "start": 80.94,
+     "end": 81.14,
+     "probability": 0.9878865480422974
+    },
+    {
+     "word": " it",
+     "start": 81.14,
+     "end": 81.26,
+     "probability": 0.9116798639297485
+    },
+    {
+     "word": " to",
+     "start": 81.26,
+     "end": 81.36,
+     "probability": 0.8392135500907898
+    },
+    {
+     "word": " an",
+     "start": 81.36,
+     "end": 81.52,
+     "probability": 0.9330189228057861
+    },
+    {
+     "word": " int",
+     "start": 81.52,
+     "end": 81.72,
+     "probability": 0.8837331533432007
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "seek": 5968,
+   "start": 81.72,
+   "end": 85.84,
+   "text": " and you store it in the new age object right here.",
+   "tokens": [
+    51472,
+    290,
+    345,
+    3650,
+    340,
+    287,
+    262,
+    649,
+    2479,
+    2134,
+    826,
+    994,
+    13,
+    51687
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20826522282191684,
+   "compression_ratio": 2.0085470085470085,
+   "no_speech_prob": 0.015648741275072098,
+   "words": [
+    {
+     "word": " and",
+     "start": 81.72,
+     "end": 82.06,
+     "probability": 0.9069368243217468
+    },
+    {
+     "word": " you",
+     "start": 82.06,
+     "end": 82.22,
+     "probability": 0.5753697156906128
+    },
+    {
+     "word": " store",
+     "start": 82.22,
+     "end": 82.6,
+     "probability": 0.8906988501548767
+    },
+    {
+     "word": " it",
+     "start": 82.6,
+     "end": 82.92,
+     "probability": 0.9951287508010864
+    },
+    {
+     "word": " in",
+     "start": 82.92,
+     "end": 83.44,
+     "probability": 0.9635757207870483
+    },
+    {
+     "word": " the",
+     "start": 83.44,
+     "end": 83.66,
+     "probability": 0.9983235001564026
+    },
+    {
+     "word": " new",
+     "start": 83.66,
+     "end": 83.84,
+     "probability": 0.9569214582443237
+    },
+    {
+     "word": " age",
+     "start": 83.84,
+     "end": 84.44,
+     "probability": 0.9104318618774414
+    },
+    {
+     "word": " object",
+     "start": 84.44,
+     "end": 85.24,
+     "probability": 0.9806053638458252
+    },
+    {
+     "word": " right",
+     "start": 85.24,
+     "end": 85.5,
+     "probability": 0.9455097913742065
+    },
+    {
+     "word": " here.",
+     "start": 85.5,
+     "end": 85.84,
+     "probability": 0.9987167119979858
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "seek": 5968,
+   "start": 86.18,
+   "end": 88.16,
+   "text": " Everything in Python is an object, right?",
+   "tokens": [
+    51687,
+    11391,
+    287,
+    11361,
+    318,
+    281,
+    2134,
+    11,
+    826,
+    30,
+    51811
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20826522282191684,
+   "compression_ratio": 2.0085470085470085,
+   "no_speech_prob": 0.015648741275072098,
+   "words": [
+    {
+     "word": " Everything",
+     "start": 86.18,
+     "end": 86.6,
+     "probability": 0.9975883960723877
+    },
+    {
+     "word": " in",
+     "start": 86.6,
+     "end": 86.9,
+     "probability": 0.9980080723762512
+    },
+    {
+     "word": " Python",
+     "start": 86.9,
+     "end": 87.16,
+     "probability": 0.9775617718696594
+    },
+    {
+     "word": " is",
+     "start": 87.16,
+     "end": 87.38,
+     "probability": 0.9981903433799744
+    },
+    {
+     "word": " an",
+     "start": 87.38,
+     "end": 87.54,
+     "probability": 0.9991402626037598
+    },
+    {
+     "word": " object,",
+     "start": 87.54,
+     "end": 87.82,
+     "probability": 0.9992616772651672
+    },
+    {
+     "word": " right?",
+     "start": 88.06,
+     "end": 88.16,
+     "probability": 0.9973816275596619
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "seek": 8816,
+   "start": 88.16,
+   "end": 93.84,
+   "text": " But let's say new, so we got underscore, right?",
+   "tokens": [
+    50387,
+    887,
+    1309,
+    338,
+    910,
+    649,
+    11,
+    523,
+    356,
+    1392,
+    44810,
+    11,
+    826,
+    30,
+    50637
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14211339535920517,
+   "compression_ratio": 1.6770833333333333,
+   "no_speech_prob": 0.0011073029600083828,
+   "words": [
+    {
+     "word": " But",
+     "start": 88.16,
+     "end": 88.8,
+     "probability": 0.5830504298210144
+    },
+    {
+     "word": " let's",
+     "start": 88.8,
+     "end": 89.14,
+     "probability": 0.8694050312042236
+    },
+    {
+     "word": " say",
+     "start": 89.14,
+     "end": 89.34,
+     "probability": 0.9969905614852905
+    },
+    {
+     "word": " new,",
+     "start": 89.34,
+     "end": 89.86,
+     "probability": 0.8335937261581421
+    },
+    {
+     "word": " so",
+     "start": 91.22,
+     "end": 91.7,
+     "probability": 0.8647345304489136
+    },
+    {
+     "word": " we",
+     "start": 91.7,
+     "end": 91.9,
+     "probability": 0.9852686524391174
+    },
+    {
+     "word": " got",
+     "start": 91.9,
+     "end": 92.34,
+     "probability": 0.9607470035552979
+    },
+    {
+     "word": " underscore,",
+     "start": 92.34,
+     "end": 93.42,
+     "probability": 0.44723227620124817
+    },
+    {
+     "word": " right?",
+     "start": 93.74,
+     "end": 93.84,
+     "probability": 0.9464051723480225
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "seek": 8816,
+   "start": 94.12,
+   "end": 97.44,
+   "text": " So we got new age and by golly,",
+   "tokens": [
+    50661,
+    1406,
+    356,
+    1392,
+    649,
+    2479,
+    290,
+    416,
+    467,
+    12810,
+    11,
+    50831
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14211339535920517,
+   "compression_ratio": 1.6770833333333333,
+   "no_speech_prob": 0.0011073029600083828,
+   "words": [
+    {
+     "word": " So",
+     "start": 94.12,
+     "end": 94.22,
+     "probability": 0.9827389717102051
+    },
+    {
+     "word": " we",
+     "start": 94.22,
+     "end": 94.32,
+     "probability": 0.9619370102882385
+    },
+    {
+     "word": " got",
+     "start": 94.32,
+     "end": 94.48,
+     "probability": 0.8290374279022217
+    },
+    {
+     "word": " new",
+     "start": 94.48,
+     "end": 94.72,
+     "probability": 0.9161621928215027
+    },
+    {
+     "word": " age",
+     "start": 94.72,
+     "end": 95.2,
+     "probability": 0.8243904113769531
+    },
+    {
+     "word": " and",
+     "start": 95.2,
+     "end": 96.54,
+     "probability": 0.5072790384292603
+    },
+    {
+     "word": " by",
+     "start": 96.54,
+     "end": 97.06,
+     "probability": 0.68438720703125
+    },
+    {
+     "word": " golly,",
+     "start": 97.06,
+     "end": 97.44,
+     "probability": 0.9962694942951202
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "seek": 8816,
+   "start": 97.44,
+   "end": 99.18,
+   "text": " I think it's gonna be equal to a string.",
+   "tokens": [
+    50831,
+    314,
+    892,
+    340,
+    338,
+    8066,
+    307,
+    4961,
+    284,
+    257,
+    4731,
+    13,
+    50943
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14211339535920517,
+   "compression_ratio": 1.6770833333333333,
+   "no_speech_prob": 0.0011073029600083828,
+   "words": [
+    {
+     "word": " I",
+     "start": 97.44,
+     "end": 97.66,
+     "probability": 0.9959988594055176
+    },
+    {
+     "word": " think",
+     "start": 97.66,
+     "end": 97.9,
+     "probability": 0.9990261793136597
+    },
+    {
+     "word": " it's",
+     "start": 97.9,
+     "end": 98.1,
+     "probability": 0.9813888072967529
+    },
+    {
+     "word": " gonna",
+     "start": 98.1,
+     "end": 98.26,
+     "probability": 0.5234730839729309
+    },
+    {
+     "word": " be",
+     "start": 98.26,
+     "end": 98.46,
+     "probability": 0.9935587048530579
+    },
+    {
+     "word": " equal",
+     "start": 98.46,
+     "end": 98.62,
+     "probability": 0.9960460066795349
+    },
+    {
+     "word": " to",
+     "start": 98.62,
+     "end": 98.78,
+     "probability": 0.9983962178230286
+    },
+    {
+     "word": " a",
+     "start": 98.78,
+     "end": 98.92,
+     "probability": 0.9816377758979797
+    },
+    {
+     "word": " string.",
+     "start": 98.92,
+     "end": 99.18,
+     "probability": 0.9927971959114075
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "seek": 8816,
+   "start": 99.8,
+   "end": 101.16,
+   "text": " I'm sorry, it's gonna be an int, right?",
+   "tokens": [
+    50943,
+    314,
+    1101,
+    7926,
+    11,
+    340,
+    338,
+    8066,
+    307,
+    281,
+    493,
+    11,
+    826,
+    30,
+    51017
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14211339535920517,
+   "compression_ratio": 1.6770833333333333,
+   "no_speech_prob": 0.0011073029600083828,
+   "words": [
+    {
+     "word": " I'm",
+     "start": 99.8,
+     "end": 99.92,
+     "probability": 0.9918690919876099
+    },
+    {
+     "word": " sorry,",
+     "start": 99.92,
+     "end": 100.04,
+     "probability": 0.9976646900177002
+    },
+    {
+     "word": " it's",
+     "start": 100.12,
+     "end": 100.26,
+     "probability": 0.9690999686717987
+    },
+    {
+     "word": " gonna",
+     "start": 100.26,
+     "end": 100.36,
+     "probability": 0.9246748685836792
+    },
+    {
+     "word": " be",
+     "start": 100.36,
+     "end": 100.5,
+     "probability": 0.9907982349395752
+    },
+    {
+     "word": " an",
+     "start": 100.5,
+     "end": 100.64,
+     "probability": 0.9966192245483398
+    },
+    {
+     "word": " int,",
+     "start": 100.64,
+     "end": 100.78,
+     "probability": 0.9082958102226257
+    },
+    {
+     "word": " right?",
+     "start": 101.06,
+     "end": 101.16,
+     "probability": 0.9872328042984009
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "seek": 8816,
+   "start": 101.24,
+   "end": 102.74,
+   "text": " It is an int, woo hoo.",
+   "tokens": [
+    51017,
+    632,
+    318,
+    281,
+    493,
+    11,
+    36440,
+    289,
+    2238,
+    13,
+    51129
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14211339535920517,
+   "compression_ratio": 1.6770833333333333,
+   "no_speech_prob": 0.0011073029600083828,
+   "words": [
+    {
+     "word": " It",
+     "start": 101.24,
+     "end": 101.42,
+     "probability": 0.9899411797523499
+    },
+    {
+     "word": " is",
+     "start": 101.42,
+     "end": 101.62,
+     "probability": 0.9828265309333801
+    },
+    {
+     "word": " an",
+     "start": 101.62,
+     "end": 101.76,
+     "probability": 0.9731354117393494
+    },
+    {
+     "word": " int,",
+     "start": 101.76,
+     "end": 102.0,
+     "probability": 0.9926597476005554
+    },
+    {
+     "word": " woo",
+     "start": 102.18,
+     "end": 102.3,
+     "probability": 0.562261164188385
+    },
+    {
+     "word": " hoo.",
+     "start": 102.3,
+     "end": 102.74,
+     "probability": 0.8146487176418304
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "seek": 8816,
+   "start": 104.24,
+   "end": 106.52,
+   "text": " So yeah, if you wanna get,",
+   "tokens": [
+    51129,
+    1406,
+    10194,
+    11,
+    611,
+    345,
+    18869,
+    651,
+    11,
+    51299
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14211339535920517,
+   "compression_ratio": 1.6770833333333333,
+   "no_speech_prob": 0.0011073029600083828,
+   "words": [
+    {
+     "word": " So",
+     "start": 104.24,
+     "end": 104.64,
+     "probability": 0.971340000629425
+    },
+    {
+     "word": " yeah,",
+     "start": 104.64,
+     "end": 105.04,
+     "probability": 0.6868776082992554
+    },
+    {
+     "word": " if",
+     "start": 105.78,
+     "end": 105.94,
+     "probability": 0.9916436076164246
+    },
+    {
+     "word": " you",
+     "start": 105.94,
+     "end": 106.06,
+     "probability": 0.9731159806251526
+    },
+    {
+     "word": " wanna",
+     "start": 106.06,
+     "end": 106.26,
+     "probability": 0.8055568337440491
+    },
+    {
+     "word": " get,",
+     "start": 106.26,
+     "end": 106.52,
+     "probability": 0.460683673620224
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "seek": 8816,
+   "start": 106.86,
+   "end": 109.02,
+   "text": " if you wanna go like wild, wild rest over here,",
+   "tokens": [
+    51299,
+    611,
+    345,
+    18869,
+    467,
+    588,
+    4295,
+    11,
+    4295,
+    1334,
+    625,
+    994,
+    11,
+    51409
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14211339535920517,
+   "compression_ratio": 1.6770833333333333,
+   "no_speech_prob": 0.0011073029600083828,
+   "words": [
+    {
+     "word": " if",
+     "start": 106.86,
+     "end": 106.98,
+     "probability": 0.9596265554428101
+    },
+    {
+     "word": " you",
+     "start": 106.98,
+     "end": 107.1,
+     "probability": 0.9740639925003052
+    },
+    {
+     "word": " wanna",
+     "start": 107.1,
+     "end": 107.28,
+     "probability": 0.9547173976898193
+    },
+    {
+     "word": " go",
+     "start": 107.28,
+     "end": 107.46,
+     "probability": 0.9907546639442444
+    },
+    {
+     "word": " like",
+     "start": 107.46,
+     "end": 107.82,
+     "probability": 0.882455050945282
+    },
+    {
+     "word": " wild,",
+     "start": 107.82,
+     "end": 108.0,
+     "probability": 0.5865916609764099
+    },
+    {
+     "word": " wild",
+     "start": 108.08,
+     "end": 108.28,
+     "probability": 0.9955692887306213
+    },
+    {
+     "word": " rest",
+     "start": 108.28,
+     "end": 108.56,
+     "probability": 0.37944287061691284
+    },
+    {
+     "word": " over",
+     "start": 108.56,
+     "end": 108.84,
+     "probability": 0.9970439076423645
+    },
+    {
+     "word": " here,",
+     "start": 108.84,
+     "end": 109.02,
+     "probability": 0.9987566471099854
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "seek": 8816,
+   "start": 109.18,
+   "end": 113.54,
+   "text": " let's say plus 0.5, right?",
+   "tokens": [
+    51409,
+    1309,
+    338,
+    910,
+    5556,
+    657,
+    13,
+    20,
+    11,
+    826,
+    30,
+    51635
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14211339535920517,
+   "compression_ratio": 1.6770833333333333,
+   "no_speech_prob": 0.0011073029600083828,
+   "words": [
+    {
+     "word": " let's",
+     "start": 109.18,
+     "end": 109.28,
+     "probability": 0.9947121441364288
+    },
+    {
+     "word": " say",
+     "start": 109.28,
+     "end": 109.84,
+     "probability": 0.9965633749961853
+    },
+    {
+     "word": " plus",
+     "start": 109.84,
+     "end": 111.54,
+     "probability": 0.3136145770549774
+    },
+    {
+     "word": " 0",
+     "start": 111.54,
+     "end": 112.3,
+     "probability": 0.9819804430007935
+    },
+    {
+     "word": ".5,",
+     "start": 112.3,
+     "end": 113.16,
+     "probability": 0.9988864958286285
+    },
+    {
+     "word": " right?",
+     "start": 113.36,
+     "end": 113.54,
+     "probability": 0.9925695061683655
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "seek": 8816,
+   "start": 113.58,
+   "end": 115.2,
+   "text": " And what you're gonna get right now,",
+   "tokens": [
+    51635,
+    843,
+    644,
+    345,
+    821,
+    8066,
+    651,
+    826,
+    783,
+    11,
+    51719
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14211339535920517,
+   "compression_ratio": 1.6770833333333333,
+   "no_speech_prob": 0.0011073029600083828,
+   "words": [
+    {
+     "word": " And",
+     "start": 113.58,
+     "end": 113.76,
+     "probability": 0.9951863884925842
+    },
+    {
+     "word": " what",
+     "start": 113.76,
+     "end": 113.92,
+     "probability": 0.9838107824325562
+    },
+    {
+     "word": " you're",
+     "start": 113.92,
+     "end": 114.2,
+     "probability": 0.9313158690929413
+    },
+    {
+     "word": " gonna",
+     "start": 114.2,
+     "end": 114.3,
+     "probability": 0.9579361081123352
+    },
+    {
+     "word": " get",
+     "start": 114.3,
+     "end": 114.6,
+     "probability": 0.9959736466407776
+    },
+    {
+     "word": " right",
+     "start": 114.6,
+     "end": 114.86,
+     "probability": 0.9973536729812622
+    },
+    {
+     "word": " now,",
+     "start": 114.86,
+     "end": 115.2,
+     "probability": 0.9987723231315613
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "seek": 11520,
+   "start": 115.2,
+   "end": 118.3,
+   "text": " cause you're gonna get 30 plus 0.5",
+   "tokens": [
+    50367,
+    2728,
+    345,
+    821,
+    8066,
+    651,
+    1542,
+    5556,
+    657,
+    13,
+    20,
+    50565
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20120923272494612,
+   "compression_ratio": 1.470899470899471,
+   "no_speech_prob": 0.0007313964306376874,
+   "words": [
+    {
+     "word": " cause",
+     "start": 115.2,
+     "end": 115.38,
+     "probability": 0.10263912379741669
+    },
+    {
+     "word": " you're",
+     "start": 115.38,
+     "end": 115.6,
+     "probability": 0.9599391520023346
+    },
+    {
+     "word": " gonna",
+     "start": 115.6,
+     "end": 115.7,
+     "probability": 0.35486727952957153
+    },
+    {
+     "word": " get",
+     "start": 115.7,
+     "end": 115.94,
+     "probability": 0.9924871921539307
+    },
+    {
+     "word": " 30",
+     "start": 115.94,
+     "end": 116.54,
+     "probability": 0.868312656879425
+    },
+    {
+     "word": " plus",
+     "start": 116.54,
+     "end": 117.28,
+     "probability": 0.7388861775398254
+    },
+    {
+     "word": " 0",
+     "start": 117.28,
+     "end": 117.54,
+     "probability": 0.8495730757713318
+    },
+    {
+     "word": ".5",
+     "start": 117.54,
+     "end": 118.3,
+     "probability": 0.989861786365509
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "seek": 11520,
+   "start": 119.54,
+   "end": 121.82,
+   "text": " and your expectation right here",
+   "tokens": [
+    50565,
+    290,
+    534,
+    17507,
+    826,
+    994,
+    50698
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20120923272494612,
+   "compression_ratio": 1.470899470899471,
+   "no_speech_prob": 0.0007313964306376874,
+   "words": [
+    {
+     "word": " and",
+     "start": 119.54,
+     "end": 120.04,
+     "probability": 0.4950163960456848
+    },
+    {
+     "word": " your",
+     "start": 120.04,
+     "end": 120.54,
+     "probability": 0.9072502255439758
+    },
+    {
+     "word": " expectation",
+     "start": 120.54,
+     "end": 121.2,
+     "probability": 0.9948559999465942
+    },
+    {
+     "word": " right",
+     "start": 121.2,
+     "end": 121.48,
+     "probability": 0.9907796382904053
+    },
+    {
+     "word": " here",
+     "start": 121.48,
+     "end": 121.82,
+     "probability": 0.9964696168899536
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "seek": 11520,
+   "start": 121.82,
+   "end": 123.56,
+   "text": " is that this is gonna be a float.",
+   "tokens": [
+    50698,
+    318,
+    326,
+    428,
+    318,
+    8066,
+    307,
+    257,
+    12178,
+    13,
+    50791
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20120923272494612,
+   "compression_ratio": 1.470899470899471,
+   "no_speech_prob": 0.0007313964306376874,
+   "words": [
+    {
+     "word": " is",
+     "start": 121.82,
+     "end": 122.04,
+     "probability": 0.9828757643699646
+    },
+    {
+     "word": " that",
+     "start": 122.04,
+     "end": 122.26,
+     "probability": 0.9613837599754333
+    },
+    {
+     "word": " this",
+     "start": 122.26,
+     "end": 122.6,
+     "probability": 0.9786015748977661
+    },
+    {
+     "word": " is",
+     "start": 122.6,
+     "end": 122.8,
+     "probability": 0.9943088889122009
+    },
+    {
+     "word": " gonna",
+     "start": 122.8,
+     "end": 122.98,
+     "probability": 0.6846707463264465
+    },
+    {
+     "word": " be",
+     "start": 122.98,
+     "end": 123.14,
+     "probability": 0.9959025979042053
+    },
+    {
+     "word": " a",
+     "start": 123.14,
+     "end": 123.3,
+     "probability": 0.9859812259674072
+    },
+    {
+     "word": " float.",
+     "start": 123.3,
+     "end": 123.56,
+     "probability": 0.9845423698425293
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "seek": 11520,
+   "start": 123.88,
+   "end": 124.96,
+   "text": " So let's see if that's right.",
+   "tokens": [
+    50791,
+    1406,
+    1309,
+    338,
+    766,
+    611,
+    326,
+    338,
+    826,
+    13,
+    50889
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20120923272494612,
+   "compression_ratio": 1.470899470899471,
+   "no_speech_prob": 0.0007313964306376874,
+   "words": [
+    {
+     "word": " So",
+     "start": 123.88,
+     "end": 123.94,
+     "probability": 0.9852928519248962
+    },
+    {
+     "word": " let's",
+     "start": 123.94,
+     "end": 124.18,
+     "probability": 0.9357705116271973
+    },
+    {
+     "word": " see",
+     "start": 124.18,
+     "end": 124.32,
+     "probability": 0.9973652958869934
+    },
+    {
+     "word": " if",
+     "start": 124.32,
+     "end": 124.44,
+     "probability": 0.9936960339546204
+    },
+    {
+     "word": " that's",
+     "start": 124.44,
+     "end": 124.68,
+     "probability": 0.9963691830635071
+    },
+    {
+     "word": " right.",
+     "start": 124.68,
+     "end": 124.96,
+     "probability": 0.9983710646629333
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "seek": 11520,
+   "start": 125.74,
+   "end": 127.64,
+   "text": " And you got a float, hell yeah.",
+   "tokens": [
+    50889,
+    843,
+    345,
+    1392,
+    257,
+    12178,
+    11,
+    5968,
+    10194,
+    13,
+    51021
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20120923272494612,
+   "compression_ratio": 1.470899470899471,
+   "no_speech_prob": 0.0007313964306376874,
+   "words": [
+    {
+     "word": " And",
+     "start": 125.74,
+     "end": 125.94,
+     "probability": 0.9535186290740967
+    },
+    {
+     "word": " you",
+     "start": 125.94,
+     "end": 126.06,
+     "probability": 0.9903280138969421
+    },
+    {
+     "word": " got",
+     "start": 126.06,
+     "end": 126.2,
+     "probability": 0.35996192693710327
+    },
+    {
+     "word": " a",
+     "start": 126.2,
+     "end": 126.32,
+     "probability": 0.7739088535308838
+    },
+    {
+     "word": " float,",
+     "start": 126.32,
+     "end": 126.7,
+     "probability": 0.9905620217323303
+    },
+    {
+     "word": " hell",
+     "start": 127.04,
+     "end": 127.26,
+     "probability": 0.8102802038192749
+    },
+    {
+     "word": " yeah.",
+     "start": 127.26,
+     "end": 127.64,
+     "probability": 0.9427748322486877
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "seek": 11520,
+   "start": 128.4,
+   "end": 129.78,
+   "text": " Right, we did this before, right?",
+   "tokens": [
+    51021,
+    6498,
+    11,
+    356,
+    750,
+    428,
+    878,
+    11,
+    826,
+    30,
+    51101
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20120923272494612,
+   "compression_ratio": 1.470899470899471,
+   "no_speech_prob": 0.0007313964306376874,
+   "words": [
+    {
+     "word": " Right,",
+     "start": 128.4,
+     "end": 128.54,
+     "probability": 0.614665687084198
+    },
+    {
+     "word": " we",
+     "start": 128.64,
+     "end": 128.74,
+     "probability": 0.9852484464645386
+    },
+    {
+     "word": " did",
+     "start": 128.74,
+     "end": 128.86,
+     "probability": 0.9409949779510498
+    },
+    {
+     "word": " this",
+     "start": 128.86,
+     "end": 129.06,
+     "probability": 0.9983441829681396
+    },
+    {
+     "word": " before,",
+     "start": 129.06,
+     "end": 129.46,
+     "probability": 0.9989079236984253
+    },
+    {
+     "word": " right?",
+     "start": 129.46,
+     "end": 129.78,
+     "probability": 0.9746673703193665
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "seek": 11520,
+   "start": 129.96,
+   "end": 136.3,
+   "text": " In the previous video where we had age,",
+   "tokens": [
+    51182,
+    554,
+    262,
+    2180,
+    2008,
+    810,
+    356,
+    550,
+    2479,
+    11,
+    51432
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20120923272494612,
+   "compression_ratio": 1.470899470899471,
+   "no_speech_prob": 0.0007313964306376874,
+   "words": [
+    {
+     "word": " In",
+     "start": 129.96,
+     "end": 129.98,
+     "probability": 0.8941461443901062
+    },
+    {
+     "word": " the",
+     "start": 129.98,
+     "end": 130.2,
+     "probability": 0.9968572854995728
+    },
+    {
+     "word": " previous",
+     "start": 130.2,
+     "end": 132.26,
+     "probability": 0.6132946014404297
+    },
+    {
+     "word": " video",
+     "start": 132.26,
+     "end": 132.92,
+     "probability": 0.9979261159896851
+    },
+    {
+     "word": " where",
+     "start": 132.92,
+     "end": 135.02,
+     "probability": 0.46994197368621826
+    },
+    {
+     "word": " we",
+     "start": 135.02,
+     "end": 135.24,
+     "probability": 0.9983344674110413
+    },
+    {
+     "word": " had",
+     "start": 135.24,
+     "end": 135.62,
+     "probability": 0.987912118434906
+    },
+    {
+     "word": " age,",
+     "start": 135.62,
+     "end": 136.3,
+     "probability": 0.927043080329895
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "seek": 11520,
+   "start": 137.06,
+   "end": 143.18,
+   "text": " which was a integer and we change it over",
+   "tokens": [
+    51447,
+    543,
+    373,
+    257,
+    18253,
+    290,
+    356,
+    1487,
+    340,
+    625,
+    51697
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.20120923272494612,
+   "compression_ratio": 1.470899470899471,
+   "no_speech_prob": 0.0007313964306376874,
+   "words": [
+    {
+     "word": " which",
+     "start": 137.06,
+     "end": 137.1,
+     "probability": 0.9965357780456543
+    },
+    {
+     "word": " was",
+     "start": 137.1,
+     "end": 137.76,
+     "probability": 0.9980917572975159
+    },
+    {
+     "word": " a",
+     "start": 137.76,
+     "end": 138.98,
+     "probability": 0.8931223750114441
+    },
+    {
+     "word": " integer",
+     "start": 138.98,
+     "end": 141.38,
+     "probability": 0.2396530658006668
+    },
+    {
+     "word": " and",
+     "start": 141.38,
+     "end": 141.98,
+     "probability": 0.6586263179779053
+    },
+    {
+     "word": " we",
+     "start": 141.98,
+     "end": 142.14,
+     "probability": 0.9969135522842407
+    },
+    {
+     "word": " change",
+     "start": 142.14,
+     "end": 142.54,
+     "probability": 0.5897965431213379
+    },
+    {
+     "word": " it",
+     "start": 142.54,
+     "end": 142.76,
+     "probability": 0.9985080361366272
+    },
+    {
+     "word": " over",
+     "start": 142.76,
+     "end": 143.18,
+     "probability": 0.9991095662117004
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "seek": 14318,
+   "start": 143.18,
+   "end": 146.46,
+   "text": " into a string, right?",
+   "tokens": [
+    50373,
+    656,
+    257,
+    4731,
+    11,
+    826,
+    30,
+    50533
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18577685254685422,
+   "compression_ratio": 1.7670454545454546,
+   "no_speech_prob": 0.0022943858057260513,
+   "words": [
+    {
+     "word": " into",
+     "start": 143.18,
+     "end": 143.74,
+     "probability": 0.6328044533729553
+    },
+    {
+     "word": " a",
+     "start": 143.74,
+     "end": 144.1,
+     "probability": 0.9766057729721069
+    },
+    {
+     "word": " string,",
+     "start": 144.1,
+     "end": 146.06,
+     "probability": 0.8422674536705017
+    },
+    {
+     "word": " right?",
+     "start": 146.22,
+     "end": 146.46,
+     "probability": 0.9795140027999878
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "seek": 14318,
+   "start": 146.54,
+   "end": 148.82,
+   "text": " So right now it's gonna be an integer, right?",
+   "tokens": [
+    50533,
+    1406,
+    826,
+    783,
+    340,
+    338,
+    8066,
+    307,
+    281,
+    18253,
+    11,
+    826,
+    30,
+    50645
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18577685254685422,
+   "compression_ratio": 1.7670454545454546,
+   "no_speech_prob": 0.0022943858057260513,
+   "words": [
+    {
+     "word": " So",
+     "start": 146.54,
+     "end": 146.8,
+     "probability": 0.9924874305725098
+    },
+    {
+     "word": " right",
+     "start": 146.8,
+     "end": 147.02,
+     "probability": 0.9524465203285217
+    },
+    {
+     "word": " now",
+     "start": 147.02,
+     "end": 147.22,
+     "probability": 0.9990723133087158
+    },
+    {
+     "word": " it's",
+     "start": 147.22,
+     "end": 147.38,
+     "probability": 0.945646345615387
+    },
+    {
+     "word": " gonna",
+     "start": 147.38,
+     "end": 147.5,
+     "probability": 0.6068705320358276
+    },
+    {
+     "word": " be",
+     "start": 147.5,
+     "end": 147.68,
+     "probability": 0.9934344291687012
+    },
+    {
+     "word": " an",
+     "start": 147.68,
+     "end": 147.84,
+     "probability": 0.998681366443634
+    },
+    {
+     "word": " integer,",
+     "start": 147.84,
+     "end": 148.22,
+     "probability": 0.986639678478241
+    },
+    {
+     "word": " right?",
+     "start": 148.54,
+     "end": 148.82,
+     "probability": 0.9919873476028442
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "seek": 14318,
+   "start": 151.84000000000003,
+   "end": 153.36,
+   "text": " And the other way around,",
+   "tokens": [
+    50751,
+    843,
+    262,
+    584,
+    835,
+    1088,
+    11,
+    50875
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18577685254685422,
+   "compression_ratio": 1.7670454545454546,
+   "no_speech_prob": 0.0022943858057260513,
+   "words": [
+    {
+     "word": " And",
+     "start": 151.84000000000003,
+     "end": 152.26000000000002,
+     "probability": 0.20969605445861816
+    },
+    {
+     "word": " the",
+     "start": 152.26000000000002,
+     "end": 152.68,
+     "probability": 0.9802815318107605
+    },
+    {
+     "word": " other",
+     "start": 152.68,
+     "end": 152.86,
+     "probability": 0.9862218499183655
+    },
+    {
+     "word": " way",
+     "start": 152.86,
+     "end": 153.04,
+     "probability": 0.9968504309654236
+    },
+    {
+     "word": " around,",
+     "start": 153.04,
+     "end": 153.36,
+     "probability": 0.9945336580276489
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "seek": 14318,
+   "start": 153.36,
+   "end": 154.7,
+   "text": " if you wanna change it to a string,",
+   "tokens": [
+    50875,
+    611,
+    345,
+    18869,
+    1487,
+    340,
+    284,
+    257,
+    4731,
+    11,
+    50943
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18577685254685422,
+   "compression_ratio": 1.7670454545454546,
+   "no_speech_prob": 0.0022943858057260513,
+   "words": [
+    {
+     "word": " if",
+     "start": 153.36,
+     "end": 153.5,
+     "probability": 0.9918335676193237
+    },
+    {
+     "word": " you",
+     "start": 153.5,
+     "end": 153.58,
+     "probability": 0.550132691860199
+    },
+    {
+     "word": " wanna",
+     "start": 153.58,
+     "end": 153.76,
+     "probability": 0.7364370226860046
+    },
+    {
+     "word": " change",
+     "start": 153.76,
+     "end": 154.02,
+     "probability": 0.9968276619911194
+    },
+    {
+     "word": " it",
+     "start": 154.02,
+     "end": 154.12,
+     "probability": 0.9731603264808655
+    },
+    {
+     "word": " to",
+     "start": 154.12,
+     "end": 154.22,
+     "probability": 0.9946044087409973
+    },
+    {
+     "word": " a",
+     "start": 154.22,
+     "end": 154.36,
+     "probability": 0.9989660978317261
+    },
+    {
+     "word": " string,",
+     "start": 154.36,
+     "end": 154.7,
+     "probability": 0.9930117726325989
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "seek": 14318,
+   "start": 154.82,
+   "end": 158.18,
+   "text": " what we're gonna do is right here is the str, right?",
+   "tokens": [
+    50943,
+    644,
+    356,
+    821,
+    8066,
+    466,
+    318,
+    826,
+    994,
+    318,
+    262,
+    965,
+    11,
+    826,
+    30,
+    51131
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18577685254685422,
+   "compression_ratio": 1.7670454545454546,
+   "no_speech_prob": 0.0022943858057260513,
+   "words": [
+    {
+     "word": " what",
+     "start": 154.82,
+     "end": 154.86,
+     "probability": 0.9907082319259644
+    },
+    {
+     "word": " we're",
+     "start": 154.86,
+     "end": 155.02,
+     "probability": 0.9979797601699829
+    },
+    {
+     "word": " gonna",
+     "start": 155.02,
+     "end": 155.14,
+     "probability": 0.976735532283783
+    },
+    {
+     "word": " do",
+     "start": 155.14,
+     "end": 155.26,
+     "probability": 0.99517822265625
+    },
+    {
+     "word": " is",
+     "start": 155.26,
+     "end": 155.38,
+     "probability": 0.9111050367355347
+    },
+    {
+     "word": " right",
+     "start": 155.38,
+     "end": 155.54,
+     "probability": 0.6956326961517334
+    },
+    {
+     "word": " here",
+     "start": 155.54,
+     "end": 155.7,
+     "probability": 0.9914833903312683
+    },
+    {
+     "word": " is",
+     "start": 155.7,
+     "end": 155.82,
+     "probability": 0.7883544564247131
+    },
+    {
+     "word": " the",
+     "start": 155.82,
+     "end": 155.9,
+     "probability": 0.3614458441734314
+    },
+    {
+     "word": " str,",
+     "start": 155.9,
+     "end": 156.44,
+     "probability": 0.775614857673645
+    },
+    {
+     "word": " right?",
+     "start": 158.04,
+     "end": 158.18,
+     "probability": 0.9215244054794312
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "seek": 14318,
+   "start": 160.70000000000002,
+   "end": 163.26,
+   "text": " Str and the other parentheses right there.",
+   "tokens": [
+    51131,
+    4285,
+    290,
+    262,
+    584,
+    46672,
+    826,
+    612,
+    13,
+    51377
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18577685254685422,
+   "compression_ratio": 1.7670454545454546,
+   "no_speech_prob": 0.0022943858057260513,
+   "words": [
+    {
+     "word": " Str",
+     "start": 160.70000000000002,
+     "end": 161.12,
+     "probability": 0.7657967209815979
+    },
+    {
+     "word": " and",
+     "start": 161.12,
+     "end": 161.54,
+     "probability": 0.4281552731990814
+    },
+    {
+     "word": " the",
+     "start": 161.54,
+     "end": 162.14,
+     "probability": 0.3964940011501312
+    },
+    {
+     "word": " other",
+     "start": 162.14,
+     "end": 162.32,
+     "probability": 0.9571945667266846
+    },
+    {
+     "word": " parentheses",
+     "start": 162.32,
+     "end": 162.6,
+     "probability": 0.6535379886627197
+    },
+    {
+     "word": " right",
+     "start": 162.6,
+     "end": 162.88,
+     "probability": 0.9164911508560181
+    },
+    {
+     "word": " there.",
+     "start": 162.88,
+     "end": 163.26,
+     "probability": 0.9899255037307739
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "seek": 14318,
+   "start": 164.96,
+   "end": 166.72,
+   "text": " And now it is a string, right?",
+   "tokens": [
+    51463,
+    843,
+    783,
+    340,
+    318,
+    257,
+    4731,
+    11,
+    826,
+    30,
+    51586
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18577685254685422,
+   "compression_ratio": 1.7670454545454546,
+   "no_speech_prob": 0.0022943858057260513,
+   "words": [
+    {
+     "word": " And",
+     "start": 164.96,
+     "end": 165.38,
+     "probability": 0.9942682981491089
+    },
+    {
+     "word": " now",
+     "start": 165.38,
+     "end": 165.6,
+     "probability": 0.9966216087341309
+    },
+    {
+     "word": " it",
+     "start": 165.6,
+     "end": 165.7,
+     "probability": 0.9945015907287598
+    },
+    {
+     "word": " is",
+     "start": 165.7,
+     "end": 165.84,
+     "probability": 0.9974271655082703
+    },
+    {
+     "word": " a",
+     "start": 165.84,
+     "end": 166.0,
+     "probability": 0.9990851879119873
+    },
+    {
+     "word": " string,",
+     "start": 166.0,
+     "end": 166.32,
+     "probability": 0.994860827922821
+    },
+    {
+     "word": " right?",
+     "start": 166.4,
+     "end": 166.72,
+     "probability": 0.9981417655944824
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "seek": 14318,
+   "start": 167.58,
+   "end": 172.26,
+   "text": " Now let's say you wanna get the type of something else",
+   "tokens": [
+    51586,
+    2735,
+    1309,
+    338,
+    910,
+    345,
+    18869,
+    651,
+    262,
+    2099,
+    286,
+    1223,
+    2073,
+    51819
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.18577685254685422,
+   "compression_ratio": 1.7670454545454546,
+   "no_speech_prob": 0.0022943858057260513,
+   "words": [
+    {
+     "word": " Now",
+     "start": 167.58,
+     "end": 167.88,
+     "probability": 0.9879823327064514
+    },
+    {
+     "word": " let's",
+     "start": 167.88,
+     "end": 168.1,
+     "probability": 0.860375165939331
+    },
+    {
+     "word": " say",
+     "start": 168.1,
+     "end": 168.22,
+     "probability": 0.9961024522781372
+    },
+    {
+     "word": " you",
+     "start": 168.22,
+     "end": 168.32,
+     "probability": 0.9442144632339478
+    },
+    {
+     "word": " wanna",
+     "start": 168.32,
+     "end": 168.42,
+     "probability": 0.896709144115448
+    },
+    {
+     "word": " get",
+     "start": 168.42,
+     "end": 168.56,
+     "probability": 0.9962497353553772
+    },
+    {
+     "word": " the",
+     "start": 168.56,
+     "end": 168.72,
+     "probability": 0.9965665340423584
+    },
+    {
+     "word": " type",
+     "start": 168.72,
+     "end": 169.2,
+     "probability": 0.9991980195045471
+    },
+    {
+     "word": " of",
+     "start": 169.2,
+     "end": 171.0,
+     "probability": 0.997077465057373
+    },
+    {
+     "word": " something",
+     "start": 171.0,
+     "end": 171.86,
+     "probability": 0.9711059927940369
+    },
+    {
+     "word": " else",
+     "start": 171.86,
+     "end": 172.26,
+     "probability": 0.9979900121688843
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "seek": 17226,
+   "start": 172.78,
+   "end": 175.62,
+   "text": " that isn't like a string of flow or an integer.",
+   "tokens": [
+    50389,
+    326,
+    2125,
+    470,
+    588,
+    257,
+    4731,
+    286,
+    5202,
+    393,
+    281,
+    18253,
+    13,
+    50550
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.11222811578546912,
+   "compression_ratio": 1.6119402985074627,
+   "no_speech_prob": 0.0018111802637577057,
+   "words": [
+    {
+     "word": " that",
+     "start": 172.67,
+     "end": 172.92,
+     "probability": 0.026003848761320114
+    },
+    {
+     "word": " isn't",
+     "start": 172.92,
+     "end": 173.18,
+     "probability": 0.8131615221500397
+    },
+    {
+     "word": " like",
+     "start": 173.18,
+     "end": 173.4,
+     "probability": 0.896668553352356
+    },
+    {
+     "word": " a",
+     "start": 173.4,
+     "end": 173.58,
+     "probability": 0.9943050742149353
+    },
+    {
+     "word": " string",
+     "start": 173.58,
+     "end": 173.96,
+     "probability": 0.9736500978469849
+    },
+    {
+     "word": " of",
+     "start": 173.96,
+     "end": 174.22,
+     "probability": 0.36588579416275024
+    },
+    {
+     "word": " flow",
+     "start": 174.22,
+     "end": 174.6,
+     "probability": 0.9230744242668152
+    },
+    {
+     "word": " or",
+     "start": 174.6,
+     "end": 175.08,
+     "probability": 0.9543440937995911
+    },
+    {
+     "word": " an",
+     "start": 175.08,
+     "end": 175.24,
+     "probability": 0.9941741824150085
+    },
+    {
+     "word": " integer.",
+     "start": 175.24,
+     "end": 175.62,
+     "probability": 0.9964989423751831
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "seek": 17226,
+   "start": 177.32,
+   "end": 182.22,
+   "text": " You wanna get a type of let's say print, right?",
+   "tokens": [
+    50632,
+    921,
+    18869,
+    651,
+    257,
+    2099,
+    286,
+    1309,
+    338,
+    910,
+    3601,
+    11,
+    826,
+    30,
+    50861
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.11222811578546912,
+   "compression_ratio": 1.6119402985074627,
+   "no_speech_prob": 0.0018111802637577057,
+   "words": [
+    {
+     "word": " You",
+     "start": 177.32,
+     "end": 177.82,
+     "probability": 0.8581677079200745
+    },
+    {
+     "word": " wanna",
+     "start": 177.82,
+     "end": 178.0,
+     "probability": 0.19624392688274384
+    },
+    {
+     "word": " get",
+     "start": 178.0,
+     "end": 178.14,
+     "probability": 0.992087185382843
+    },
+    {
+     "word": " a",
+     "start": 178.14,
+     "end": 178.3,
+     "probability": 0.9068270325660706
+    },
+    {
+     "word": " type",
+     "start": 178.3,
+     "end": 178.6,
+     "probability": 0.9981166124343872
+    },
+    {
+     "word": " of",
+     "start": 178.6,
+     "end": 179.6,
+     "probability": 0.9920378923416138
+    },
+    {
+     "word": " let's",
+     "start": 179.6,
+     "end": 180.68,
+     "probability": 0.7395939230918884
+    },
+    {
+     "word": " say",
+     "start": 180.68,
+     "end": 180.8,
+     "probability": 0.9981181621551514
+    },
+    {
+     "word": " print,",
+     "start": 180.8,
+     "end": 181.14,
+     "probability": 0.937066912651062
+    },
+    {
+     "word": " right?",
+     "start": 182.02,
+     "end": 182.22,
+     "probability": 0.9380548596382141
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "seek": 17226,
+   "start": 182.22,
+   "end": 183.26,
+   "text": " It's gonna be a function, right?",
+   "tokens": [
+    50861,
+    632,
+    338,
+    8066,
+    307,
+    257,
+    2163,
+    11,
+    826,
+    30,
+    50919
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.11222811578546912,
+   "compression_ratio": 1.6119402985074627,
+   "no_speech_prob": 0.0018111802637577057,
+   "words": [
+    {
+     "word": " It's",
+     "start": 182.22,
+     "end": 182.36,
+     "probability": 0.9757390320301056
+    },
+    {
+     "word": " gonna",
+     "start": 182.36,
+     "end": 182.44,
+     "probability": 0.8677472472190857
+    },
+    {
+     "word": " be",
+     "start": 182.44,
+     "end": 182.54,
+     "probability": 0.9968486428260803
+    },
+    {
+     "word": " a",
+     "start": 182.54,
+     "end": 182.66,
+     "probability": 0.9973094463348389
+    },
+    {
+     "word": " function,",
+     "start": 182.66,
+     "end": 182.94,
+     "probability": 0.9956759810447693
+    },
+    {
+     "word": " right?",
+     "start": 183.16,
+     "end": 183.26,
+     "probability": 0.9939771890640259
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "seek": 17226,
+   "start": 183.46,
+   "end": 186.9,
+   "text": " So what type of a type is print?",
+   "tokens": [
+    50919,
+    1406,
+    644,
+    2099,
+    286,
+    257,
+    2099,
+    318,
+    3601,
+    30,
+    51115
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.11222811578546912,
+   "compression_ratio": 1.6119402985074627,
+   "no_speech_prob": 0.0018111802637577057,
+   "words": [
+    {
+     "word": " So",
+     "start": 183.46,
+     "end": 183.54,
+     "probability": 0.8568903803825378
+    },
+    {
+     "word": " what",
+     "start": 183.54,
+     "end": 183.86,
+     "probability": 0.8969236016273499
+    },
+    {
+     "word": " type",
+     "start": 183.86,
+     "end": 184.06,
+     "probability": 0.9644625782966614
+    },
+    {
+     "word": " of",
+     "start": 184.06,
+     "end": 184.22,
+     "probability": 0.9869533181190491
+    },
+    {
+     "word": " a",
+     "start": 184.22,
+     "end": 184.68,
+     "probability": 0.9223044514656067
+    },
+    {
+     "word": " type",
+     "start": 184.68,
+     "end": 185.68,
+     "probability": 0.8396681547164917
+    },
+    {
+     "word": " is",
+     "start": 185.68,
+     "end": 186.48,
+     "probability": 0.9838972091674805
+    },
+    {
+     "word": " print?",
+     "start": 186.48,
+     "end": 186.9,
+     "probability": 0.9018506407737732
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "seek": 17226,
+   "start": 187.28,
+   "end": 188.12,
+   "text": " Let's check it out.",
+   "tokens": [
+    51115,
+    3914,
+    338,
+    2198,
+    340,
+    503,
+    13,
+    51183
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.11222811578546912,
+   "compression_ratio": 1.6119402985074627,
+   "no_speech_prob": 0.0018111802637577057,
+   "words": [
+    {
+     "word": " Let's",
+     "start": 187.28,
+     "end": 187.5,
+     "probability": 0.9787314832210541
+    },
+    {
+     "word": " check",
+     "start": 187.5,
+     "end": 187.66,
+     "probability": 0.9988277554512024
+    },
+    {
+     "word": " it",
+     "start": 187.66,
+     "end": 187.76,
+     "probability": 0.9994484782218933
+    },
+    {
+     "word": " out.",
+     "start": 187.76,
+     "end": 188.12,
+     "probability": 0.9993367791175842
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "seek": 17226,
+   "start": 188.32,
+   "end": 193.1,
+   "text": " It is a built-in function or method, yeah, all right.",
+   "tokens": [
+    51183,
+    632,
+    318,
+    257,
+    3170,
+    12,
+    259,
+    2163,
+    393,
+    2446,
+    11,
+    10194,
+    11,
+    477,
+    826,
+    13,
+    51415
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.11222811578546912,
+   "compression_ratio": 1.6119402985074627,
+   "no_speech_prob": 0.0018111802637577057,
+   "words": [
+    {
+     "word": " It",
+     "start": 188.32,
+     "end": 188.82,
+     "probability": 0.9511440396308899
+    },
+    {
+     "word": " is",
+     "start": 188.82,
+     "end": 189.06,
+     "probability": 0.9977880716323853
+    },
+    {
+     "word": " a",
+     "start": 189.06,
+     "end": 189.3,
+     "probability": 0.9919226169586182
+    },
+    {
+     "word": " built",
+     "start": 189.3,
+     "end": 189.52,
+     "probability": 0.9914207458496094
+    },
+    {
+     "word": "-in",
+     "start": 189.52,
+     "end": 189.84,
+     "probability": 0.7802646160125732
+    },
+    {
+     "word": " function",
+     "start": 189.84,
+     "end": 190.4,
+     "probability": 0.9785411953926086
+    },
+    {
+     "word": " or",
+     "start": 190.4,
+     "end": 190.64,
+     "probability": 0.9937816262245178
+    },
+    {
+     "word": " method,",
+     "start": 190.64,
+     "end": 191.14,
+     "probability": 0.9841019511222839
+    },
+    {
+     "word": " yeah,",
+     "start": 191.58,
+     "end": 192.2,
+     "probability": 0.974526584148407
+    },
+    {
+     "word": " all",
+     "start": 192.44,
+     "end": 192.64,
+     "probability": 0.9267865419387817
+    },
+    {
+     "word": " right.",
+     "start": 192.64,
+     "end": 193.1,
+     "probability": 0.9996731281280518
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "seek": 17226,
+   "start": 194.7,
+   "end": 197.26,
+   "text": " Pretty much everything is an object as they say in Python.",
+   "tokens": [
+    51501,
+    20090,
+    881,
+    2279,
+    318,
+    281,
+    2134,
+    355,
+    484,
+    910,
+    287,
+    11361,
+    13,
+    51683
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.11222811578546912,
+   "compression_ratio": 1.6119402985074627,
+   "no_speech_prob": 0.0018111802637577057,
+   "words": [
+    {
+     "word": " Pretty",
+     "start": 194.7,
+     "end": 195.2,
+     "probability": 0.9963765740394592
+    },
+    {
+     "word": " much",
+     "start": 195.2,
+     "end": 195.34,
+     "probability": 0.9995065927505493
+    },
+    {
+     "word": " everything",
+     "start": 195.34,
+     "end": 195.66,
+     "probability": 0.9914372563362122
+    },
+    {
+     "word": " is",
+     "start": 195.66,
+     "end": 195.84,
+     "probability": 0.9853964447975159
+    },
+    {
+     "word": " an",
+     "start": 195.84,
+     "end": 196.02,
+     "probability": 0.9973747730255127
+    },
+    {
+     "word": " object",
+     "start": 196.02,
+     "end": 196.24,
+     "probability": 0.9981467723846436
+    },
+    {
+     "word": " as",
+     "start": 196.24,
+     "end": 196.44,
+     "probability": 0.6889389753341675
+    },
+    {
+     "word": " they",
+     "start": 196.44,
+     "end": 196.6,
+     "probability": 0.8849048614501953
+    },
+    {
+     "word": " say",
+     "start": 196.6,
+     "end": 196.78,
+     "probability": 0.9939991235733032
+    },
+    {
+     "word": " in",
+     "start": 196.78,
+     "end": 196.94,
+     "probability": 0.9877676367759705
+    },
+    {
+     "word": " Python.",
+     "start": 196.94,
+     "end": 197.26,
+     "probability": 0.9859151840209961
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "seek": 17226,
+   "start": 198.46,
+   "end": 200.12,
+   "text": " So what's the type of a type?",
+   "tokens": [
+    51683,
+    1406,
+    644,
+    338,
+    262,
+    2099,
+    286,
+    257,
+    2099,
+    30,
+    51791
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.11222811578546912,
+   "compression_ratio": 1.6119402985074627,
+   "no_speech_prob": 0.0018111802637577057,
+   "words": [
+    {
+     "word": " So",
+     "start": 198.46,
+     "end": 198.86,
+     "probability": 0.9936997890472412
+    },
+    {
+     "word": " what's",
+     "start": 198.86,
+     "end": 199.12,
+     "probability": 0.9728212058544159
+    },
+    {
+     "word": " the",
+     "start": 199.12,
+     "end": 199.22,
+     "probability": 0.8980052471160889
+    },
+    {
+     "word": " type",
+     "start": 199.22,
+     "end": 199.52,
+     "probability": 0.998950719833374
+    },
+    {
+     "word": " of",
+     "start": 199.52,
+     "end": 199.66,
+     "probability": 0.9992548823356628
+    },
+    {
+     "word": " a",
+     "start": 199.66,
+     "end": 199.82,
+     "probability": 0.990437924861908
+    },
+    {
+     "word": " type?",
+     "start": 199.82,
+     "end": 200.12,
+     "probability": 0.9983225464820862
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "seek": 20012,
+   "start": 200.67999999999998,
+   "end": 202.32,
+   "text": " I'm pretty sure you're gonna get a type.",
+   "tokens": [
+    50399,
+    314,
+    1101,
+    2495,
+    1654,
+    345,
+    821,
+    8066,
+    651,
+    257,
+    2099,
+    13,
+    50529
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " I'm",
+     "start": 200.67999999999998,
+     "end": 201.04,
+     "probability": 0.8898763060569763
+    },
+    {
+     "word": " pretty",
+     "start": 201.04,
+     "end": 201.22,
+     "probability": 0.9909566044807434
+    },
+    {
+     "word": " sure",
+     "start": 201.22,
+     "end": 201.46,
+     "probability": 0.998786985874176
+    },
+    {
+     "word": " you're",
+     "start": 201.46,
+     "end": 201.68,
+     "probability": 0.9178582727909088
+    },
+    {
+     "word": " gonna",
+     "start": 201.68,
+     "end": 201.76,
+     "probability": 0.5448135733604431
+    },
+    {
+     "word": " get",
+     "start": 201.76,
+     "end": 201.88,
+     "probability": 0.9925603866577148
+    },
+    {
+     "word": " a",
+     "start": 201.88,
+     "end": 202.04,
+     "probability": 0.9897273182868958
+    },
+    {
+     "word": " type.",
+     "start": 202.04,
+     "end": 202.32,
+     "probability": 0.925718367099762
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "seek": 20012,
+   "start": 203.5,
+   "end": 204.74,
+   "text": " The type of a type is a type.",
+   "tokens": [
+    50529,
+    383,
+    2099,
+    286,
+    257,
+    2099,
+    318,
+    257,
+    2099,
+    13,
+    50643
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " The",
+     "start": 203.5,
+     "end": 203.56,
+     "probability": 0.9116544723510742
+    },
+    {
+     "word": " type",
+     "start": 203.56,
+     "end": 203.76,
+     "probability": 0.957075834274292
+    },
+    {
+     "word": " of",
+     "start": 203.76,
+     "end": 203.9,
+     "probability": 0.9531095623970032
+    },
+    {
+     "word": " a",
+     "start": 203.9,
+     "end": 204.02,
+     "probability": 0.9393788576126099
+    },
+    {
+     "word": " type",
+     "start": 204.02,
+     "end": 204.16,
+     "probability": 0.898065984249115
+    },
+    {
+     "word": " is",
+     "start": 204.16,
+     "end": 204.3,
+     "probability": 0.9593630433082581
+    },
+    {
+     "word": " a",
+     "start": 204.3,
+     "end": 204.48,
+     "probability": 0.9812536835670471
+    },
+    {
+     "word": " type.",
+     "start": 204.48,
+     "end": 204.74,
+     "probability": 0.9913313388824463
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "seek": 20012,
+   "start": 205.66,
+   "end": 206.36,
+   "text": " That's amazing.",
+   "tokens": [
+    50643,
+    1320,
+    338,
+    4998,
+    13,
+    50709
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " That's",
+     "start": 205.66,
+     "end": 205.96,
+     "probability": 0.9760197699069977
+    },
+    {
+     "word": " amazing.",
+     "start": 205.96,
+     "end": 206.36,
+     "probability": 0.998030960559845
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "seek": 20012,
+   "start": 207.1,
+   "end": 208.18,
+   "text": " Anyways, that's just it.",
+   "tokens": [
+    50709,
+    4377,
+    1322,
+    11,
+    326,
+    338,
+    655,
+    340,
+    13,
+    50769
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " Anyways,",
+     "start": 207.1,
+     "end": 207.42,
+     "probability": 0.9261569380760193
+    },
+    {
+     "word": " that's",
+     "start": 207.52,
+     "end": 207.76,
+     "probability": 0.9829228222370148
+    },
+    {
+     "word": " just",
+     "start": 207.76,
+     "end": 207.94,
+     "probability": 0.9832345247268677
+    },
+    {
+     "word": " it.",
+     "start": 207.94,
+     "end": 208.18,
+     "probability": 0.9859219193458557
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "seek": 20012,
+   "start": 208.28,
+   "end": 210.52,
+   "text": " I just wanted to get into this real quick.",
+   "tokens": [
+    50769,
+    314,
+    655,
+    2227,
+    284,
+    651,
+    656,
+    428,
+    1103,
+    2068,
+    13,
+    50901
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " I",
+     "start": 208.28,
+     "end": 208.38,
+     "probability": 0.9985438585281372
+    },
+    {
+     "word": " just",
+     "start": 208.38,
+     "end": 208.5,
+     "probability": 0.8093774318695068
+    },
+    {
+     "word": " wanted",
+     "start": 208.5,
+     "end": 208.7,
+     "probability": 0.9876046180725098
+    },
+    {
+     "word": " to",
+     "start": 208.7,
+     "end": 208.82,
+     "probability": 0.9982163310050964
+    },
+    {
+     "word": " get",
+     "start": 208.82,
+     "end": 208.98,
+     "probability": 0.9975659847259521
+    },
+    {
+     "word": " into",
+     "start": 208.98,
+     "end": 209.74,
+     "probability": 0.2728905975818634
+    },
+    {
+     "word": " this",
+     "start": 209.74,
+     "end": 209.98,
+     "probability": 0.9930661916732788
+    },
+    {
+     "word": " real",
+     "start": 209.98,
+     "end": 210.16,
+     "probability": 0.9784214496612549
+    },
+    {
+     "word": " quick.",
+     "start": 210.16,
+     "end": 210.52,
+     "probability": 0.9994526505470276
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "seek": 20012,
+   "start": 210.92,
+   "end": 213.28,
+   "text": " Another quick episode of learning Python.",
+   "tokens": [
+    50901,
+    6023,
+    2068,
+    4471,
+    286,
+    4673,
+    11361,
+    13,
+    51048
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " Another",
+     "start": 210.92,
+     "end": 211.1,
+     "probability": 0.9476699829101562
+    },
+    {
+     "word": " quick",
+     "start": 211.1,
+     "end": 211.36,
+     "probability": 0.9859127402305603
+    },
+    {
+     "word": " episode",
+     "start": 211.36,
+     "end": 211.96,
+     "probability": 0.9986627101898193
+    },
+    {
+     "word": " of",
+     "start": 211.96,
+     "end": 212.64,
+     "probability": 0.9930976033210754
+    },
+    {
+     "word": " learning",
+     "start": 212.64,
+     "end": 212.8,
+     "probability": 0.09987674653530121
+    },
+    {
+     "word": " Python.",
+     "start": 212.8,
+     "end": 213.28,
+     "probability": 0.9864482283592224
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "seek": 20012,
+   "start": 213.88,
+   "end": 215.68,
+   "text": " You know, we're gonna go down the line, I guess.",
+   "tokens": [
+    51048,
+    921,
+    760,
+    11,
+    356,
+    821,
+    8066,
+    467,
+    866,
+    262,
+    1627,
+    11,
+    314,
+    4724,
+    13,
+    51170
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " You",
+     "start": 213.88,
+     "end": 213.94,
+     "probability": 0.852527916431427
+    },
+    {
+     "word": " know,",
+     "start": 213.94,
+     "end": 214.08,
+     "probability": 0.9992371797561646
+    },
+    {
+     "word": " we're",
+     "start": 214.16,
+     "end": 214.28,
+     "probability": 0.97549769282341
+    },
+    {
+     "word": " gonna",
+     "start": 214.28,
+     "end": 214.38,
+     "probability": 0.8003048896789551
+    },
+    {
+     "word": " go",
+     "start": 214.38,
+     "end": 214.56,
+     "probability": 0.9918349981307983
+    },
+    {
+     "word": " down",
+     "start": 214.56,
+     "end": 214.74,
+     "probability": 0.9987769722938538
+    },
+    {
+     "word": " the",
+     "start": 214.74,
+     "end": 214.92,
+     "probability": 0.9981891512870789
+    },
+    {
+     "word": " line,",
+     "start": 214.92,
+     "end": 215.26,
+     "probability": 0.9989274144172668
+    },
+    {
+     "word": " I",
+     "start": 215.4,
+     "end": 215.44,
+     "probability": 0.9878530502319336
+    },
+    {
+     "word": " guess.",
+     "start": 215.44,
+     "end": 215.68,
+     "probability": 0.9995180368423462
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "seek": 20012,
+   "start": 216.28,
+   "end": 217.46,
+   "text": " 10 episodes down the line.",
+   "tokens": [
+    51170,
+    838,
+    8640,
+    866,
+    262,
+    1627,
+    13,
+    51249
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " 10",
+     "start": 216.28,
+     "end": 216.48,
+     "probability": 0.670196533203125
+    },
+    {
+     "word": " episodes",
+     "start": 216.48,
+     "end": 216.8,
+     "probability": 0.9959320425987244
+    },
+    {
+     "word": " down",
+     "start": 216.8,
+     "end": 217.1,
+     "probability": 0.9974682331085205
+    },
+    {
+     "word": " the",
+     "start": 217.1,
+     "end": 217.26,
+     "probability": 0.9967838525772095
+    },
+    {
+     "word": " line.",
+     "start": 217.26,
+     "end": 217.46,
+     "probability": 0.9994997978210449
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "seek": 20012,
+   "start": 217.86,
+   "end": 219.2,
+   "text": " We might get a little bit more complicated,",
+   "tokens": [
+    51249,
+    775,
+    1244,
+    651,
+    257,
+    1310,
+    1643,
+    517,
+    8253,
+    11,
+    51323
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " We",
+     "start": 217.86,
+     "end": 217.94,
+     "probability": 0.9797282814979553
+    },
+    {
+     "word": " might",
+     "start": 217.94,
+     "end": 218.1,
+     "probability": 0.9972026348114014
+    },
+    {
+     "word": " get",
+     "start": 218.1,
+     "end": 218.22,
+     "probability": 0.9966063499450684
+    },
+    {
+     "word": " a",
+     "start": 218.22,
+     "end": 218.3,
+     "probability": 0.9972869157791138
+    },
+    {
+     "word": " little",
+     "start": 218.3,
+     "end": 218.4,
+     "probability": 0.9957764744758606
+    },
+    {
+     "word": " bit",
+     "start": 218.4,
+     "end": 218.52,
+     "probability": 0.9088193774223328
+    },
+    {
+     "word": " more",
+     "start": 218.52,
+     "end": 218.68,
+     "probability": 0.9983351826667786
+    },
+    {
+     "word": " complicated,",
+     "start": 218.68,
+     "end": 219.2,
+     "probability": 0.9993380904197693
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "seek": 20012,
+   "start": 219.22,
+   "end": 220.74,
+   "text": " but it's pretty cool.",
+   "tokens": [
+    51323,
+    475,
+    340,
+    338,
+    2495,
+    3608,
+    13,
+    51406
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " but",
+     "start": 219.22,
+     "end": 219.52,
+     "probability": 0.9971808195114136
+    },
+    {
+     "word": " it's",
+     "start": 219.52,
+     "end": 220.28,
+     "probability": 0.9623828232288361
+    },
+    {
+     "word": " pretty",
+     "start": 220.28,
+     "end": 220.44,
+     "probability": 0.9994858503341675
+    },
+    {
+     "word": " cool.",
+     "start": 220.44,
+     "end": 220.74,
+     "probability": 0.9996198415756226
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "seek": 20012,
+   "start": 221.06,
+   "end": 222.28,
+   "text": " Enjoy the ride along the way.",
+   "tokens": [
+    51406,
+    18179,
+    262,
+    6594,
+    1863,
+    262,
+    835,
+    13,
+    51487
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " Enjoy",
+     "start": 221.06,
+     "end": 221.24,
+     "probability": 0.9780156016349792
+    },
+    {
+     "word": " the",
+     "start": 221.24,
+     "end": 221.42,
+     "probability": 0.9975964426994324
+    },
+    {
+     "word": " ride",
+     "start": 221.42,
+     "end": 221.6,
+     "probability": 0.999153733253479
+    },
+    {
+     "word": " along",
+     "start": 221.6,
+     "end": 221.84,
+     "probability": 0.9956048727035522
+    },
+    {
+     "word": " the",
+     "start": 221.84,
+     "end": 222.0,
+     "probability": 0.9958524703979492
+    },
+    {
+     "word": " way.",
+     "start": 222.0,
+     "end": 222.28,
+     "probability": 0.9995597004890442
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "seek": 20012,
+   "start": 222.66,
+   "end": 223.76,
+   "text": " Click the subscribe button.",
+   "tokens": [
+    51487,
+    6914,
+    262,
+    12383,
+    4936,
+    13,
+    51549
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " Click",
+     "start": 222.66,
+     "end": 222.76,
+     "probability": 0.9936434030532837
+    },
+    {
+     "word": " the",
+     "start": 222.76,
+     "end": 222.92,
+     "probability": 0.9231417179107666
+    },
+    {
+     "word": " subscribe",
+     "start": 222.92,
+     "end": 223.28,
+     "probability": 0.8140905499458313
+    },
+    {
+     "word": " button.",
+     "start": 223.28,
+     "end": 223.76,
+     "probability": 0.9989375472068787
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "seek": 20012,
+   "start": 223.82,
+   "end": 224.62,
+   "text": " Oh my God, dude.",
+   "tokens": [
+    51549,
+    3966,
+    616,
+    1793,
+    11,
+    18396,
+    13,
+    51615
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " Oh",
+     "start": 223.82,
+     "end": 223.94,
+     "probability": 0.9898725748062134
+    },
+    {
+     "word": " my",
+     "start": 223.94,
+     "end": 224.06,
+     "probability": 0.9156506657600403
+    },
+    {
+     "word": " God,",
+     "start": 224.06,
+     "end": 224.32,
+     "probability": 0.7008014917373657
+    },
+    {
+     "word": " dude.",
+     "start": 224.46,
+     "end": 224.62,
+     "probability": 0.9895586967468262
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "seek": 20012,
+   "start": 225.12,
+   "end": 226.26,
+   "text": " And I'm gonna catch you guys later.",
+   "tokens": [
+    51615,
+    843,
+    314,
+    1101,
+    8066,
+    4929,
+    345,
+    3730,
+    1568,
+    13,
+    51705
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.14747317177908761,
+   "compression_ratio": 1.6268115942028984,
+   "no_speech_prob": 0.001155013800598681,
+   "words": [
+    {
+     "word": " And",
+     "start": 225.12,
+     "end": 225.28,
+     "probability": 0.969222366809845
+    },
+    {
+     "word": " I'm",
+     "start": 225.28,
+     "end": 225.4,
+     "probability": 0.9117172658443451
+    },
+    {
+     "word": " gonna",
+     "start": 225.4,
+     "end": 225.48,
+     "probability": 0.8925948143005371
+    },
+    {
+     "word": " catch",
+     "start": 225.48,
+     "end": 225.68,
+     "probability": 0.996479332447052
+    },
+    {
+     "word": " you",
+     "start": 225.68,
+     "end": 225.8,
+     "probability": 0.9966402053833008
+    },
+    {
+     "word": " guys",
+     "start": 225.8,
+     "end": 226.04,
+     "probability": 0.9991403818130493
+    },
+    {
+     "word": " later.",
+     "start": 226.04,
+     "end": 226.26,
+     "probability": 0.8237555027008057
+    }
+   ]
+  }
+ ],
+ "language": "en"
+}

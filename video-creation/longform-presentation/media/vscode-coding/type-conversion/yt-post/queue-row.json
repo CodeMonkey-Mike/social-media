@@ -1,0 +1,68 @@
+{
+  "id": "ai-yt-post-2026-12-01-type-conversion-video",
+  "topic": "Promo carousel for the live video \"Type Conversion In Python: type(), str(), int(), float() Explained\"",
+  "source_transcript": null,
+  "variation_label": "video promo carousel",
+  "body_style": "watch-the-full-video link + headline + two arrow points + hashtags",
+  "cta_target": "watch_video",
+  "created_at": "2026-12-01T16:52:22",
+  "status": "pending",
+  "posted_at": null,
+  "post_url": null,
+  "body": "▶ Watch the full video: https://youtu.be/80QuRIWP9PE\n\nIn Python the text '30' and the number 30 are two different types\n\n→ int() turns the string '30' into an int\n→ Add 0.5 to that int and it becomes a float\n\n#Python #PythonForBeginners #AIEngineering",
+  "engagement_question": null,
+  "char_count": 251,
+  "images": [
+    {
+      "seq": 1,
+      "image_id": "824ad5b5",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-824ad5b5-01-is-30-a-number-in-python.png",
+      "slide_text": "Is '30' a number in Python?"
+    },
+    {
+      "seq": 2,
+      "image_id": "e0e87ff7",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-e0e87ff7-02-check-it-with-type.png",
+      "slide_text": "Check it with type() / Set age = '30' and print type(age). Python answers <class 'str'>: it's a string, not a number."
+    },
+    {
+      "seq": 3,
+      "image_id": "8912b3a6",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-8912b3a6-03-parse-it-with-int.png",
+      "slide_text": "Parse it with int()"
+    },
+    {
+      "seq": 4,
+      "image_id": "585caa6f",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-585caa6f-04-now-it-s-a-float.png",
+      "slide_text": "Now it's a float / +0.5 / Now type() prints <class 'float'>: 30 plus 0.5 is no longer an int."
+    },
+    {
+      "seq": 5,
+      "image_id": "e554ab26",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-e554ab26-05-back-to-a-string-with-str.png",
+      "slide_text": "Back to a string with str() / Make age the int 30, wrap it in str(), and type() prints <class 'str'> again."
+    },
+    {
+      "seq": 6,
+      "image_id": "3001fd30",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-3001fd30-06-what-type-is-print.png",
+      "slide_text": "What type is print?"
+    },
+    {
+      "seq": 7,
+      "image_id": "5190718f",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-5190718f-07-the-type-of-a-type.png",
+      "slide_text": "The type of a type? / Last, run type() on type itself. The answer sounds like a riddle, and it's in the full video."
+    },
+    {
+      "seq": 8,
+      "image_id": "20c13eed",
+      "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-20c13eed-08-watch-the-full-video.png",
+      "slide_text": "Watch the full video / Type Conversion In Python"
+    }
+  ],
+  "carousel_version": "video-promo",
+  "source": "longform-edited ytpost lane (type-conversion)",
+  "video_url": "https://youtu.be/80QuRIWP9PE"
+}

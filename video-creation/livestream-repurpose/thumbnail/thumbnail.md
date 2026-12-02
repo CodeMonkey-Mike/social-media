@@ -93,6 +93,14 @@ kit layout, the stream's `build.py` does the edit. Reuse `2026-11-09-my-100x-pla
 - A drawn object in his hand (a coin): built at 4x in code (face gradient, raised rim, reeded edge, embossed glyph), put
   behind the same hands matte, with the same finger contact shadows.
 
+### A logo on the drawn coin in his hand (2026-12-01, `2026-12-01-alt-coins/build.py`: "?" -> the EVAA mark)
+
+- Loads the 11-19 build by path and reuses its plate, flame, coin and finger shadows; only the coin's glyph changes.
+- A flat logo from a small profile picture (400 px) is TRACED, not upscaled: `findContours` on an 8x cubic upscale, then
+  `approxPolyDP` (1 logo px), redrawn as polygons at 4x. The upscaled bitmap left stair-steps on the slanted edges.
+- Squeezed to the face's aspect like the "?", and nudged right (`LOGO_DX`) so his fingertips do not hide the mark's
+  telltale part (EVAA: the notched left ends of the bars).
+
 ### Swapping a coin for a ready-made 3D coin PNG (2026-11-21, `2026-11-21-39x-while-everyone-cries/build.py`)
 
 - When Mike hands over a finished coin render (transparent PNG, e.g. his teal Kaspa coin), paste it as is, never rebuilt:
