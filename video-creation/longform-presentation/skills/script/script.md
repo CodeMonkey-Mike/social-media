@@ -98,7 +98,7 @@ The SAME `cues.json` rendered a second time at 1080x1920. Nothing of the 16:9 is
 | # | Step | Who / what | Output (in `media/standard/<p>/`) |
 |---|---|---|---|
 | 1 | Research | as format 4 (`RESEARCH.md` is the only number source; a coin follows `video-creation/skills/coin-research/coin-research.md`) | `RESEARCH.md` |
-| 2 | The script | written to the format below (no dedicated agent yet: the main loop writes it), `lint_script.py` must PASS, **Mike gates it** | `SCRIPT.md` |
+| 2 | The script | written to the format below and FOR THE EAR ("Written for the ear"; no dedicated agent yet: the main loop writes it), `lint_script.py` must PASS, **the cold read must come back with nothing lost** (`cold-read.md`), then **Mike gates it** | `SCRIPT.md`, `_qa/cold-read/` |
 | 3 | The deck, the cover cards, the charts | the deck as format 4. Deck cards: one still per card and per state, by the shared `slide-builder` agent (`.claude/agents/longform-edited/`) briefed with the full 1920x1080 frame as its frame, the CARDS table as its worklist, `RESEARCH.md` as its only number source and `assets/cards/` as its output folder (not yet exercised on this track). `chart-builder` for a chart still and for an animated chart's time-driven page, briefed as in `card-overlays.md` but with the full frame as its frame. `visual-qa` clears every file | `<p>.html`, `assets/cards/`, `assets/diagrams/`, `assets/charts/` |
 | 4 | Mike records | the screen-share scene, reading the script; the full-camera scene for each `[FACE]` line (Recording notes) | `raw/<timestamp>.mkv` |
 | 5 | The spine | exactly format 4's: defumbler agent (a scripted read has retakes), the silence pass with the definition from the header, the Enhance Speech handoff + remux when on, transcribe. **No blackout** (he is on screen in every uncovered frame by design). With `[FACE]` lines the preset keeps every pause inside a face scene on its own ("Face scenes") | `spine/` + `<final spine>.medium-words.json` |
@@ -187,11 +187,61 @@ card and state listed in the table and every listed card and state used, no two 
 file, no em dash, and Mike's spoken-word rules. The word rules are NOT copied into this track: the lint runs every line
 through the longform-edited screenplay gate (`video-creation/longform-edited/skills/doc-reference/lint_screenplay.py`),
 so the two tracks cannot drift apart (contractions, "just cannot", "around" before a number, numbers and years as
-digits, no "honest" lead-in, no dollar sign). The emoji are that gate's own table too.
+digits, no "honest" lead-in, no dollar sign, and since 2026-12-04 that gate's rule 20, the sentence shapes written for
+the eye: "Written for the ear", below). The emoji are that gate's own table too.
 
 Not in a `SCRIPT.md`, because this track does not have them yet: a chapter map, budgets, beat signposts, music plans,
 a `## CLIP-INSERTS` table, title cards, and the tags `[SAY-EXACT]` and `[VERIFY]`. (`[INSERT]` is here since 2026-11-25,
 one montage, "Clip montage".) If a script seems to need more than that, the video belongs in `longform-edited/`.
+
+## Written for the ear (Mike, 2026-12-04: "A lot of times, I'm trying to decipher your phrasing")
+
+Architecture-decisions is why this section exists. Mike recorded 9 chapters from a lint-clean script, then stopped at
+the evals chapter: "it is overload with data and lacking an explanation", "a blurb without prior context", "if I'm
+explaining this to somebody in person, are they going to be wondering what the hell I'm talking about?" Over the two
+days before, he had asked what "points" were, what "the batch graph" meant, which "file" he could open, what "the
+prompt" was, and whether "label" and "verdict" were two things. Every line was correct. Every line was written for a
+page, by a writer who already knew the system and so could not tell what needed explaining.
+
+**The rule is `persona/persona.json`, `spoken_voice.written_for_the_ear`** (10 points, his own rewordings as the
+examples; `word_choice_rules` beside it for the words he does not say). Read it before writing a line. In one breath:
+a line is heard once, by someone who does not know the system. So the subject comes first, one idea per sentence, the
+setup before the result, every term (the project's own words included) gets its own plain sentence, one name for one
+thing, and numbers one comparison at a time. And THE POINT FIRST (the persona's point 11, the same day: "it seems we like to
+beat around the bush without getting straight to the point ever"): a chapter about something he has opens with what he
+has and how many ("I have 10 guardrails. 6 of them check what the AI outputs ..."), counted from the code or the record,
+then how it works. The cold read's section E checks it.
+
+**Two gates, both BEFORE the script goes to Mike:**
+
+1. **`lint_script.py` FAILS the shapes code can see** (the screenplay gate's rule 20, `ear()`): a sentence over 30
+   words, a card label said as speech ("Routing: ..."), a dropped-word formula ("I didn't, because ...", a sentence that
+   opens "Not ..."), more than 3 figures in a sentence or 5 on a line. On a script that is already being recorded (a
+   master in `raw/`) they only WARN; every WARN on a line still to be recorded is fixed all the same.
+2. **The cold read** (`cold-read.md`): a fresh agent with no context reads ONLY the spoken words (`spoken_text.py`)
+   as a first-time listener, and reports every line it could not follow, every term used before it was explained and
+   every figure with no meaning. Fix, lint, read again with a NEW agent, until a round has nothing lost. Code cannot
+   do this half: not one of the lines Mike asked about would have failed the lint for its meaning.
+
+**What the hand-off to Mike says:** that the cold read ran, what its last round found, and the word count
+(`spoken_text.py` prints it per chapter). A clearer script is a longer one: on Architecture-decisions CH6 to CH19 went
+from 2,040 to around 3,580 words when they were reworded and cold-read. He is told the new runtime, never surprised by it, and an
+explanation is never cut to win the time back (he cuts a chapter himself when he wants it shorter, as he did with CH10
+that day).
+
+**Rewording a chapter he has ALREADY RECORDED needs a new take.** Look in `raw/` and in OBS's output folder for a
+recording first (a take can exist, or be running, before it is moved into `raw/`; an edit made mid-take never makes
+it into the take). Say it on the chapter's first `[NOTE]` line and in the reply, and keep the script as he read it beside the new one (`SCRIPT.before-<what>.md`) until the spine is cued: if
+he keeps his take, the chapter goes back to the words he said.
+
+| What he said | The line as first written | The line now |
+|---|---|---|
+| "what is points?" | 2 runs of the same prompt can land up to around 17 points apart on one batch. An impression can't see that. | So I ran the same prompt twice on the same livestream. The first run scored 100%, because every pick was a clip I'd kept. The second run scored 83.3%, because one of its picks was a clip I'd killed. |
+| his own rewording | The main score is precision: of all the clips it proposed, the share I kept. | The main score is precision, which is the share I kept of all the clips it proposed. |
+| "what is meant by batch graph?" | (the word was never explained) | Everything I make from one livestream is a batch, and the graph that runs a batch is the batch graph. |
+| a card label said as speech | Routing: each slice goes to its own model and effort. | The second pattern is routing, where each kind of work goes to the model that fits it. |
+| a definition packed between commas | It's all plain code, not a guardrail framework, a library of ready-made checks that wraps a model. | All of these guardrails are plain code that I wrote. The alternative is a guardrail framework, which is a library of ready-made checks that you wrap around a model. |
+| "overload with data" | Before I versioned the prompt, I kept 62 of 75 picks, 82.7%. The version before the current one: 28 of 28, with recall at 93.3%. The current one: 15 of 15. | Before evals, the clip picker proposed 75 clips and I kept 62. That's a precision of 82.7%. (then one line per prompt version) |
 
 ## Recording notes
 
@@ -295,6 +345,9 @@ doc is `../clip-insert/clip-insert.md` (the rules, the capture, the splice). In 
   search for what those words were ... Everything AWS related needs at least a one sentence introduction." A term
   said again later needs no second introduction. The introductions cost words, so budget for them when sizing a
   script to a runtime.
+- **Every spoken line is written for the ear, and the script is cold-read before Mike's gate (Mike, 2026-12-04).**
+  "Written for the ear", above: the persona's rule, the lint's rule 20 and `cold-read.md`. A script that only passed
+  the lint has not been checked for whether a listener can follow it.
 - **A card prints the sourced figure.** Never a number copied from the voice-over, never a number known to be wrong.
 - **The audio is the spine's, stream-copied**, exactly as format 4. Two optional steps change it, both Mike's per video:
   the clip montage (clips with their own audio are spliced into the spine BEFORE the cue) and a drone music bed
@@ -332,6 +385,8 @@ doc is `../clip-insert/clip-insert.md` (the rules, the capture, the splice). In 
 | `script_common.py` | the one `SCRIPT.md` parser, shared by the lint and the cue step |
 | `face_scenes.py` | the ONE face-scene detector + the measured face crop ("Face scenes"): `python face_scenes.py "<spine>" [--measure] [--vertical] [--proof <png>]` -> `FACE-SCENES windows=N total=<s> [crop=w:h:x:y scale=<s> centered=true\|false]`; imported by `cue_script.py`, `cover_runs.py` and the desilence preset |
 | `lint_script.py` | the format gate: `python lint_script.py "<SCRIPT.md>" [--research "<RESEARCH.md>"]` -> `SCRIPT-LINT PASS\|FAIL lines=N covers=N screenshares=N faces=N cards=N fails=N warns=N` |
+| `spoken_text.py` | only the words Mike says, numbered with the script's line numbers, and the word count per chapter: `python spoken_text.py "<SCRIPT.md>" [--from CH<n>] [--out <file>]` -> `SPOKEN-TEXT lines=N words=N chapters=N`. The cold reader's input and the runtime note's source |
+| `cold-read.md` | the cold read: the procedure and the brief for the fresh agent that reads the script as a first-time listener ("Written for the ear") |
 | `cue_script.py` | the cue step: `python cue_script.py "<SCRIPT.md>" --words "<words.json>" [--spine "<spine.mp4>"] [--out-dir <overlays>] [--allow-missing] [--allow-face-mismatch] [--pin LINE=SECONDS]` -> `SCRIPT-CUE PASS\|FAIL lines=N kept=N changed=N missing=N adlibs=N number_mismatches=N runs=N faces=N` |
 | `../clip-insert/clip_insert.py` | the clip montage ("Clip montage"): `python clip_insert.py bake "<SCRIPT.md>" --spine "<final spine>" --words "<its words.json>"` -> `<spine>+clips.mp4`, `<stem>+clips.medium-words.json`, `overlays/inserts.json`; machine line `CLIP-INSERT PASS\|FAIL` |
 | `../music-bed/drone_bed.py` | the drone bed under the finished video: `python drone_bed.py "<video without music>" --out "<FINAL>" [--track tissue-healing-285-hz] [--under 17]` -> `DRONE-BED PASS\|FAIL` |
@@ -363,6 +418,14 @@ doc is `../clip-insert/clip-insert.md` (the rules, the capture, the splice). In 
   `assets/vertical/` under the same names; its run clips in `overlays/runs-v/`, its spec in `overlays/cards-v.json`.
 
 ## History
+
+- **2026-12-04, written for the ear and the cold read (Architecture-decisions; Mike: "A lot of times, I'm trying to
+  decipher your phrasing. How can we stop this from happening going forward?").** The rule went into the persona
+  (`spoken_voice.written_for_the_ear`), its mechanical half into the screenplay gate as rule 20 (`ear()`, a FAIL here,
+  opt-in `--ear` there) and the rest into `cold-read.md` + `spoken_text.py`. Tested the same day: the script as it stood
+  before the rewording, linted as a fresh script, fails 26 times (5 of them in the chapters already recorded); the
+  reworded CH6 to CH19 fail 0; `SCRIPT.reference.md` passes; the longform-edited screenplay gate prints the same line
+  as before without `--ear`.
 
 - **2026-11-25, whiteboard cards, the clip montage and the drone bed (longest-bear; Mike: "show a montage of four or five
   clips of people saying we're in a new bull market", "a Drone music track", "some whiteboarding", "no names and no

@@ -335,6 +335,12 @@ perfect"). The mechanical half, gated in code by `lint_screenplay.py` (rules 18 
 own words, and a 🔒 `[SAY-EXACT]` line is Mike's locked wording, so it only WARNs. A screenplay that is already
 recorded (a master in `raw/`) only WARNs too and is never rewritten: the take is what gets built.
 
+**Written for the ear (rule 20, 2026-12-04, opt-in here).** `lint_screenplay.py --ear` WARNs on the sentence shapes that
+read on a page and lose a listener (a sentence over 30 words, a card label said as speech, "I didn't, because ...", a
+pile of figures); the rule itself is persona `spoken_voice.written_for_the_ear`. The scripted presentation track FAILS
+them and adds a cold read (`video-creation/longform-presentation/skills/script/cold-read.md`); this track's graph does
+not pass `--ear` yet, so its gate is unchanged.
+
 **Numbers on the page (persona `whole_number_format` + `year_and_date_format`, Mike 2026-10-01).** In a
 screenplay Mike reads himself, numbers are DIGITS, whole numbers included: "369 billion dollars", "250 percent",
 "2,200 holders", "15x", "24/7", "28.4 million". The scale word (thousand, million, billion) and "dollars" /

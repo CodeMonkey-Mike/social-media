@@ -25,6 +25,12 @@ FAIL (exit 1):
     screenplay gate (`longform-edited/skills/doc-reference/lint_screenplay.py`, persona spoken_voice.word_choice_rules),
     so both tracks always enforce the same list (contractions, "just cannot", "around" before a number, numbers and
     years as digits, no "honest" lead-in, no dollar sign).
+  - a spoken line WRITTEN FOR THE EYE, NOT THE EAR (Mike 2026-12-04, Architecture-decisions: "A lot of times, I'm trying
+    to decipher your phrasing"; the screenplay gate's rule 20, `ear()`): a sentence over 30 words, a card label said as
+    speech ("Routing: ..."), a dropped-word formula ("I didn't, because ...", a sentence that opens "Not ..."), more
+    than 3 figures in a sentence or 5 on a line. On a script that is already being RECORDED (a master in `raw/` next
+    to it) these only WARN: the take is what gets built. The half code cannot see (a term used before it is explained,
+    a number with no setup) is the cold read's job: cold-read.md, this folder.
 WARN:
   - a number on a spoken line or in the CARDS table that RESEARCH.md does not contain (when RESEARCH.md is found)
   - the spoken line before an `[INSERT]` that does not end its sentence
@@ -68,7 +74,7 @@ def spoken_rule_fails(spoken):
     if ls is None:
         return None
     synth = "\n".join(f"{ls.EMOJI['COVER']} `[COVER]` {e['text']}" for e in spoken)
-    fails = ls.lint(synth)[0]
+    fails = ls.lint(synth, ear_rule="fail")[0]      # rule 20 (written for the ear) is ON for a script; lint() below routes it
     out = {}
     for f in fails:
         m = re.match(r"^line (\d+): (.*)$", f, re.S)
@@ -90,7 +96,8 @@ def numbers_in(text):
     return out
 
 
-def lint(text, research_text=None):
+def lint(text, research_text=None, recorded=False):
+    """recorded: a master sits in `raw/` next to the script, so a line written for the eye only WARNs (the take is built)."""
     fails, warns = [], []
     p = SC.parse(text)
     for n, msg in p["problems"]:
@@ -186,7 +193,10 @@ def lint(text, research_text=None):
             for msg in rule[n]:
                 if "em dash" in msg:
                     continue                    # already reported for the whole file
-                fails.append(f"line {n}: {msg}")
+                if msg.startswith(ls.EAR_PREFIX) and recorded:
+                    warns.append(f"line {n}: {msg} [raw/ holds a recording: fix it only on a line still to be recorded]")
+                else:
+                    fails.append(f"line {n}: {msg}")
     seen_ids = set()
     for ins in p["inserts"]:                 # `[INSERT]` CLIP-<NAME>: clips with their own voice spliced in (../clip-insert/clip-insert.md)
         if ins["id"] is None:
@@ -243,7 +253,9 @@ def main():
     rp = Path(a.research) if a.research else sp.with_name("RESEARCH.md")
     research = rp.read_text(encoding="utf-8", errors="replace") if rp.is_file() else None
     text = sp.read_text(encoding="utf-8")
-    fails, warns, n, covers, shares, faces, ncards = lint(text, research)
+    raw = sp.resolve().parent / "raw"           # the screenplay gate's own test for "already recorded"
+    recorded = raw.is_dir() and any(f.suffix.lower() in {".mkv", ".mp4", ".mov"} for f in raw.iterdir() if f.is_file())
+    fails, warns, n, covers, shares, faces, ncards = lint(text, research, recorded)
     print(f"lint_script: {sp}")
     ex = SC.extras(SC.parse(text)["settings"])[0]
     print("  note  extras: vertical " + ("on" if ex["vertical"] else "off") + ", short "

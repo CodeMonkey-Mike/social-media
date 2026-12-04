@@ -72,9 +72,24 @@ no-cold-open rule; the format owner wins on conflict):
      18 + 19: --fix rewrites them in place; verbatim quotes (double quotes) and code spans keep their own words;
      a SAY-EXACT line (Mike's locked wording) and a screenplay already RECORDED (a master in raw/) only WARN and
      are never rewritten.
+ 20. WRITTEN FOR THE EAR (Mike, 2026-12-04, Architecture-decisions: "A lot of times, I'm trying to decipher your
+     phrasing"; persona spoken_voice.written_for_the_ear). The sentence shapes that read on a page and lose a listener,
+     found by `ear()` on the words of one spoken line:
+       - a sentence over EAR_SENT_MAX (30) words;
+       - a CARD LABEL said as speech ("Routing: each kind of work ...", "On outputs: ..."): a colon after a label of
+         1 to 4 words that holds no verb. Say the sentence ("The second pattern is routing.");
+       - a DROPPED-WORD formula: "I didn't, because ..." (didn't do what?), or a sentence that opens "Not ..." and
+         never says who did what ("Not 4 nodes in the main graph, because ...");
+       - a NUMBER PILE-UP: more than EAR_NUMS_SENT (3) figures in one sentence or more than EAR_NUMS_LINE (5) on one
+         line. A listener holds one comparison at a time, and each figure needs what it counts.
+     This is the mechanical half only: a term used before it is explained and a number with no setup are caught by
+     the cold read (`video-creation/longform-presentation/skills/script/cold-read.md`), never by code.
+     OPT-IN here: `--ear` prints the findings as WARNs. The longform graph does not pass it, so a screenplay's gate
+     is unchanged (its strategist's brief does not carry the rule yet). The scripted presentation gate
+     (`longform-presentation/skills/script/lint_script.py`) calls `lint(..., ear_rule="fail")` on every spoken line.
 
 Usage:
-  python video-creation/longform-edited/skills/doc-reference/lint_screenplay.py <SCREENPLAY.md> [--face-max N] [--fix] [--voice-clone]
+  python video-creation/longform-edited/skills/doc-reference/lint_screenplay.py <SCREENPLAY.md> [--face-max N] [--fix] [--voice-clone] [--ear]
 Exit: 0 = PASS (may print WARNs) · 1 = FAIL · 2 = usage.
 --fix rewrites the SAFE, mechanical deviations in place (backtick bare tags outside code spans,
 on tagged lines and legend rows; put `[SAY-EXACT]` first on locked lines; em dash -> ", ") and
@@ -167,6 +182,56 @@ def diction(rest: str):
     return "".join(p if QUOTED.fullmatch(p) else _diction_sub(p, found) for p in parts), found
 
 
+# 20: WRITTEN FOR THE EAR (Mike, 2026-12-04). The shapes that read on a page and lose a listener. Change a number here
+# and in persona.json spoken_voice.written_for_the_ear together.
+EAR_PREFIX = "written for the eye, not the ear: "
+EAR_SENT_MAX = 30        # words in one spoken sentence
+EAR_NUMS_SENT = 3        # figures in one sentence
+EAR_NUMS_LINE = 5        # figures on one spoken line
+EAR_SENT_SPLIT = re.compile(r"(?<=[.!?])[\"”’')\]]*\s+(?=[\"“‘'(\[]?[A-Z0-9])")
+EAR_NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+# a label and a colon: "Routing: ...", "On outputs: ...", "And load testing: ..." (1 to 4 words, then `: `)
+EAR_LABEL = re.compile(r"^((?:[A-Za-z][\w'’-]*)(?:\s+[\w'’-]+){0,3}):\s+\S")
+# a word that makes the label a clause ("Here's the setup:", "That means:"), so the colon is a spoken pause, not a label
+EAR_CLAUSE_WORDS = {"is", "are", "was", "were", "am", "be", "has", "have", "had", "do", "does", "did", "means", "mean",
+                    "goes", "go", "went", "looks", "look", "works", "work", "says", "say", "said", "know", "think",
+                    "want", "need", "use", "see", "get", "got", "ask", "asked", "call", "called", "remember"}
+EAR_DROPPED = re.compile(r"\bI\s+(?:didn't|don't|wouldn't|won't)\s*,\s*(?:because|since)\b", re.I)
+EAR_NOT_OPEN = re.compile(r"^Not\s+\S+(?:\s+\S+){3,}")
+
+
+def ear(text: str) -> list:
+    """Rule 20 on the words of ONE spoken line: the findings, each a sentence that says what to do instead."""
+    out = []
+    plain = re.sub(r"`[^`]*`", "", text)                      # a code span is not spoken as written
+    sentences = [s.strip() for s in EAR_SENT_SPLIT.split(plain.strip()) if s.strip()]
+    for s in sentences:
+        n = len(s.split())
+        if n > EAR_SENT_MAX:
+            out.append(f"a sentence of {n} words ('{s[:44].rstrip()}...'); over {EAR_SENT_MAX} a listener loses the start. "
+                       "Split it: one idea per sentence")
+        m = EAR_LABEL.match(s)
+        if m:
+            words = [w.lower() for w in re.findall(r"[\w'’]+", m.group(1))]
+            if not any(w in EAR_CLAUSE_WORDS or "'" in w or "’" in w for w in words):
+                out.append(f"'{m.group(1)}:' is a card label, not speech; say it as a sentence "
+                           f"(\"The second pattern is routing.\", \"The first place is on outputs.\")")
+        d = EAR_DROPPED.search(s)
+        if d:
+            out.append(f"'{d.group(0)}' drops what you didn't do; say it (\"I didn't do that, because ...\")")
+        if EAR_NOT_OPEN.match(s) and re.search(r"\b(?:because|since|so)\b", s):
+            out.append(f"a sentence that opens 'Not ...' and never says who did what ('{s[:44].rstrip()}...'); "
+                       "start with the subject (\"I didn't make them ...\")")
+        k = len(EAR_NUM.findall(s))
+        if k > EAR_NUMS_SENT:
+            out.append(f"{k} figures in one sentence ('{s[:44].rstrip()}...'); a listener holds one comparison at a time. "
+                       "One comparison per sentence, and say what each figure counts")
+    k = len(EAR_NUM.findall(plain))
+    if k > EAR_NUMS_LINE:
+        out.append(f"{k} figures on one line; break it into lines of one comparison each, and say what each figure counts")
+    return out
+
+
 REQUIRED = [
     (r"^##\s+.*chapter map", "## CHAPTER MAP section"),
     (r"^\|\s*👤\s*`\[FACE\]`", "the tag legend table with backticked tags (a `| 👤 `[FACE]` |` row)"),
@@ -225,7 +290,8 @@ def fix_text(text: str, fix_diction: bool = True) -> str:
     return "\n".join(out) + ("\n" if text.endswith("\n") else "")
 
 
-def lint(text: str, face_max=None, voice_clone=False, recorded=False):
+def lint(text: str, face_max=None, voice_clone=False, recorded=False, ear_rule=None):
+    """ear_rule: None (rule 20 off, the screenplay graph's default) | "warn" | "fail" (the scripted presentation gate)."""
     fails, warns = [], []
     lines = text.splitlines()
     for pat, what in REQUIRED:                                    # 5
@@ -288,6 +354,15 @@ def lint(text: str, face_max=None, voice_clone=False, recorded=False):
                         warns.append(msg + " [a locked SAY-EXACT line: Mike's own wording, never rewritten; raise it at the gate]")
                     elif recorded:
                         warns.append(msg + " [already recorded: raw/ holds a master, so the take is what gets built]")
+                    else:
+                        fails.append(msg)
+            if (set(tags) & SPOKEN) and ear_rule:                     # 20
+                for f in ear(spoken_text):
+                    msg = f"line {i + 1}: {EAR_PREFIX}{f}"
+                    if "SAY-EXACT" in tags:
+                        warns.append(msg + " [a locked SAY-EXACT line: Mike's own wording; raise it at the gate]")
+                    elif recorded or ear_rule == "warn":
+                        warns.append(msg + (" [already recorded: raw/ holds a master, so the take is what gets built]" if recorded else ""))
                     else:
                         fails.append(msg)
             if "SAY-EXACT" in tags and not (set(tags) & {"FACE", "SCREENSHARE", "COVER"}):
@@ -372,6 +447,9 @@ def main():
     ap.add_argument("--fix", action="store_true", help="apply the safe mechanical fixes in place, then lint")
     ap.add_argument("--voice-clone", action="store_true",
                     help="the script is read by the ElevenLabs voice clone: numbers and dates as WORDS are allowed (skips 9 and 11)")
+    ap.add_argument("--ear", action="store_true",
+                    help="rule 20, written for the ear: WARN on long sentences, card labels said as speech, dropped-word "
+                         "formulas and number pile-ups (opt-in here; the scripted presentation gate FAILS them)")
     args = ap.parse_args()
     p = Path(args.screenplay)
     if not p.is_file():
@@ -387,7 +465,7 @@ def main():
             p.write_text(fixed, encoding="utf-8", newline="\n")
             print(f"--fix: rewrote {p.name} (tags backticked / locked-line order / em dashes / contractions / around)")
             text = fixed
-    fails, warns, faces, inserts = lint(text, args.face_max, args.voice_clone, recorded)
+    fails, warns, faces, inserts = lint(text, args.face_max, args.voice_clone, recorded, "warn" if args.ear else None)
     try:                                                          # 17
         import handoff_rotation as HR
         line = HR.find_handoff(text)

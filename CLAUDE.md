@@ -124,6 +124,15 @@ Prefix every command with `cd C:\Users\mnede\Documents\Claude\social-media &&` (
   mode); a QA defect is fixed with `render_short.py splice --frames A-B` (re-render only that window and stitch it in)
   or `render_short.py audio` (audio-only), never a second full render unless the defect is clip-wide.
   (`video-creation/livestream-repurpose/skills/remotion-shorts-build/SKILL.md` row 7)
+- **Foundation first, and written to be read cold (Mike, 2026-12-04).** Anything written for Mike to say out loud or to
+  learn from (a script, a screenplay line, a system-design doc, an answer in chat) opens with the foundation: what the
+  thing is, what the system HAS and HOW MANY (counted from the code or the record), and only then the detail. A spoken
+  line is written the way he talks, never a page-style sentence he has to stop and decipher. The rule, with his own
+  rewordings as the examples: `persona/persona.json` -> `spoken_voice.written_for_the_ear`. Its gates: rule 20 of
+  `video-creation/longform-edited/skills/doc-reference/lint_screenplay.py` (a FAIL in the scripted presentation gate), and
+  the COLD READ by a fresh agent before a script reaches him
+  (`video-creation/longform-presentation/skills/script/cold-read.md`). Why: he recorded 9 chapters of a script he had to
+  decipher, and learned on day 2 that the system has ONE eval, on 1 of 7 agents, because nothing had ever said it.
 
 ## Persona
 All voice / terminology / brand rules: **`persona/persona.json`** (single source of truth). Read before drafting any content.
