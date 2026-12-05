@@ -1773,6 +1773,33 @@
       "briefs": {
         "lane3": "Limit to ONE thread and ONE YouTube post total for this batch."
       }
+    },
+    {
+      "batch": "70x",
+      "track": "livestream-repurpose",
+      "status": "active",
+      "date": "2026-12-02",
+      "livestream_title": "70x LOW BPS VERTICAL",
+      "title": "My Next 70x: EVAA Is Running and What I'm Buying Next",
+      "shorts_source": null,
+      "source_media": "video-creation/livestream-repurpose/media/70x/70x LOW BPS VERTICAL.mp4",
+      "transcript_plain": "video-creation/livestream-repurpose/transcripts/70x LOW BPS VERTICAL/70x LOW BPS VERTICAL_plain.txt",
+      "transcripts_dir": "video-creation/livestream-repurpose/transcripts/70x LOW BPS VERTICAL",
+      "dashboard": "video-creation/shorts/70x/dashboard.html",
+      "directories": [
+        "video-creation/remotion/out/70x",
+        "video-creation/shorts/70x"
+      ],
+      "pipelines": {
+        "shorts": "active",
+        "repurpose": "done",
+        "longform": "done"
+      },
+      "note": "cut via canonical cut_topics.py (Wave 2 cut graph), 2026-12-02.",
+      "briefs": {
+        "lane3": "Limit X threads to exactly 1. Limit YT posts (carousel) to exactly 1. Make exactly 3 YT quizzes. Other formats at their defaults.",
+        "clips": "Select exactly 3 clips, the 3 strongest. Each clip at most 40 seconds long."
+      }
     }
   ]
 }

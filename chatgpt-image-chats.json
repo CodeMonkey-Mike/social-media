@@ -11,7 +11,7 @@
     {
       "purpose": "x-tweets",
       "url": "https://chatgpt.com/c/6b0cebd7-23a8-83e9-893e-8305385d3e36",
-      "count": 12,
+      "count": 18,
       "created_at": "2026-11-30T03:24:25.201Z",
       "batch": "evaa-again",
       "title": "social: x-tweets"
@@ -19,7 +19,7 @@
     {
       "purpose": "ig-single",
       "url": "https://chatgpt.com/c/6b0cf12c-8714-83ea-8f8a-9a7a3576da6a",
-      "count": 3,
+      "count": 4,
       "created_at": "2026-11-30T03:47:18.429Z",
       "batch": "evaa-again",
       "title": "social: ig-single"
@@ -34,127 +34,15 @@
     },
     {
       "purpose": "broll",
-      "url": "https://chatgpt.com/c/6b0e58a2-a654-83ea-9ecf-63f38125b641",
-      "count": 15,
-      "created_at": "2026-12-01T05:22:24.230Z",
-      "batch": "evaa-ath",
+      "url": "https://chatgpt.com/c/6b10f7cf-8d5c-83e9-a381-49e07dd62cb3",
+      "count": 12,
+      "created_at": "2026-12-03T05:03:28.910Z",
+      "batch": "70x",
       "title": "b-roll: broll"
     }
   ],
   "retired": [],
   "runs": [
-    {
-      "id": "2026-11-23T05:56:52.504Z|yt-posts",
-      "purpose": "yt-posts",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T05:56:52.504Z",
-      "ended": "2026-11-23T06:01:13.045Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T06:01:16.022Z|yt-posts",
-      "purpose": "yt-posts",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T06:01:16.022Z",
-      "ended": "2026-11-23T06:05:32.384Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T06:05:35.307Z|yt-posts",
-      "purpose": "yt-posts",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T06:05:35.307Z",
-      "ended": "2026-11-23T06:09:51.820Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T06:09:54.758Z|yt-posts",
-      "purpose": "yt-posts",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T06:09:54.758Z",
-      "ended": "2026-11-23T06:13:54.766Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T12:40:38.477Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T12:40:38.477Z",
-      "ended": null
-    },
-    {
-      "id": "2026-11-23T13:09:39.403Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T13:09:39.403Z",
-      "ended": "2026-11-23T13:23:58.843Z",
-      "ok": 2,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T13:25:04.987Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T13:25:04.987Z",
-      "ended": null
-    },
-    {
-      "id": "2026-11-23T13:50:35.975Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T13:50:35.975Z",
-      "ended": "2026-11-23T13:59:58.772Z",
-      "ok": 2,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T14:01:09.667Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T14:01:09.667Z",
-      "ended": "2026-11-23T14:16:29.338Z",
-      "ok": 3,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T14:18:01.550Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T14:18:01.550Z",
-      "ended": "2026-11-23T14:26:40.049Z",
-      "ok": 1,
-      "fail": 0
-    },
-    {
-      "id": "2026-11-23T14:28:34.832Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T14:28:34.832Z",
-      "ended": null
-    },
-    {
-      "id": "2026-11-23T14:47:27.036Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T14:47:27.036Z",
-      "ended": "2026-11-23T15:38:42.523Z",
-      "ok": 0,
-      "fail": 2
-    },
-    {
-      "id": "2026-11-23T15:39:52.272Z|broll",
-      "purpose": "broll",
-      "batch": "evaa-pieverse",
-      "started": "2026-11-23T15:39:52.272Z",
-      "ended": "2026-11-23T16:17:29.857Z",
-      "ok": 2,
-      "fail": 1,
-      "born": "https://chatgpt.com/c/6b045e51-43d0-83e8-b742-e52b4e205209"
-    },
     {
       "id": "2026-11-23T16:17:34.263Z|broll",
       "purpose": "broll",
@@ -940,6 +828,124 @@
       "started": "2026-12-01T06:29:57.792Z",
       "ended": "2026-12-01T06:36:42.419Z",
       "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-03T02:58:15.939Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "70x",
+      "started": "2026-12-03T02:58:15.939Z",
+      "ended": "2026-12-03T03:01:35.329Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-03T03:01:38.159Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "70x",
+      "started": "2026-12-03T03:01:38.159Z",
+      "ended": "2026-12-03T03:05:22.312Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-03T03:05:25.150Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "70x",
+      "started": "2026-12-03T03:05:25.150Z",
+      "ended": "2026-12-03T03:09:41.605Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-03T03:09:44.389Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "70x",
+      "started": "2026-12-03T03:09:44.389Z",
+      "ended": "2026-12-03T03:13:33.937Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-03T03:13:36.685Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "70x",
+      "started": "2026-12-03T03:13:36.685Z",
+      "ended": "2026-12-03T03:17:24.075Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-03T03:17:26.833Z|x-tweets",
+      "purpose": "x-tweets",
+      "batch": "70x",
+      "started": "2026-12-03T03:17:26.833Z",
+      "ended": "2026-12-03T03:21:20.154Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-03T03:21:22.929Z|ig-single",
+      "purpose": "ig-single",
+      "batch": "70x",
+      "started": "2026-12-03T03:21:22.929Z",
+      "ended": "2026-12-03T03:25:18.113Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-03T04:18:31.292Z|broll",
+      "purpose": "broll",
+      "batch": "70x",
+      "started": "2026-12-03T04:18:31.292Z",
+      "ended": "2026-12-03T04:46:46.988Z",
+      "ok": 6,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-03T04:46:52.073Z|broll",
+      "purpose": "broll",
+      "batch": "70x",
+      "started": "2026-12-03T04:46:52.073Z",
+      "ended": "2026-12-03T05:05:14.720Z",
+      "ok": 5,
+      "fail": 0,
+      "born": "https://chatgpt.com/c/6b10f7cf-8d5c-83e9-a381-49e07dd62cb3"
+    },
+    {
+      "id": "2026-12-03T05:05:22.846Z|broll",
+      "purpose": "broll",
+      "batch": "70x",
+      "started": "2026-12-03T05:05:22.846Z",
+      "ended": "2026-12-03T05:12:05.037Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-03T05:12:13.542Z|broll",
+      "purpose": "broll",
+      "batch": "70x",
+      "started": "2026-12-03T05:12:13.542Z",
+      "ended": "2026-12-03T05:17:25.750Z",
+      "ok": 1,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-03T05:17:34.357Z|broll",
+      "purpose": "broll",
+      "batch": "70x",
+      "started": "2026-12-03T05:17:34.357Z",
+      "ended": "2026-12-03T05:49:27.538Z",
+      "ok": 7,
+      "fail": 0
+    },
+    {
+      "id": "2026-12-03T05:55:50.863Z|broll",
+      "purpose": "broll",
+      "batch": "70x",
+      "started": "2026-12-03T05:55:50.863Z",
+      "ended": "2026-12-03T06:07:30.543Z",
+      "ok": 2,
       "fail": 0
     }
   ],

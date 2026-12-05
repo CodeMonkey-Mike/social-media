@@ -150,6 +150,17 @@ kit layout, the stream's `build.py` does the edit. Reuse `2026-11-09-my-100x-pla
   row above and below. Measure the band tight (it is a row of per-letter blotches) and the anchors wide, then brighten by
   the ratio. Objects inside the band (horn tips) get the same lift; they are only left out of the estimate, read wider there.
 
+### Combining pieces of three earlier builds (2026-12-02, `2026-12-02-my-next-70x/build.py`)
+
+- Scene + plate from 11-09 ("my 100x plays"), the EVAA logo coin from 11-21 (`logo_coin`, built to the 11-09 green coin's
+  ellipse), both loaded by path; nothing re-derived from YouTube copies.
+- A coin from a SIBLING thumbnail on the same scene (the textured blue "?" of 11-22) keeps the size and place it has THERE
+  (Mike, 2026-12-02: a first take scaled into the old coin's corner was "too small"). Register the sibling onto this scene
+  (the 11-22 `register` on the two clean plates: scale 1.028, 264 inliers) and bring the coin over with that transform, cut
+  by colour, edge colours pushed out from inside, tone-matched by the smooth difference where both show the same
+  background. The foreground dirt differs between thumbnails, so the old coin's spot and the dirt in front of the new
+  coin's buried bottom (a band under its lowest pixel per column, faded) come from the sibling too.
+
 ## Steps
 
 1. New folder `thumbnail/<date>-<slug>/`; the photo of Mike to use goes in `assets/` (copy it in:

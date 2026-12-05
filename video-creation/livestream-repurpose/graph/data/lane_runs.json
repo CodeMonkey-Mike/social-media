@@ -1,307 +1,5 @@
 [
   {
-    "run_id": "batch-stub-20260910-065041@2026-09-10T06:50:41",
-    "lane": 9,
-    "lane_name": "batch",
-    "thread": "batch-stub-20260910-065041",
-    "started_at": "2026-09-10T06:50:41",
-    "ended_at": "2026-09-10T06:50:41",
-    "duration_s": 0.0,
-    "status": "failed",
-    "stub": "fail",
-    "dry_run": false,
-    "requested": {
-      "batch": "stub-batch",
-      "until": "",
-      "approve": [],
-      "resume": false
-    },
-    "summary": {
-      "batch": "stub-batch",
-      "steps": {
-        "intake": {
-          "status": "failed",
-          "detail": "STUB fail --source stub.mkv",
-          "at": "2026-09-10T06:50:41"
-        }
-      },
-      "summary": null
-    },
-    "error": "STUB fail --source stub.mkv"
-  },
-  {
-    "run_id": "lane3-stub-20260910-065043@2026-09-10T06:50:43",
-    "lane": 8,
-    "lane_name": "lane3",
-    "thread": "lane3-stub-20260910-065043",
-    "started_at": "2026-09-10T06:50:43",
-    "ended_at": "2026-09-10T06:50:43",
-    "duration_s": 0.0,
-    "status": "done",
-    "stub": "ok",
-    "dry_run": false,
-    "requested": {
-      "batch": "stub-batch",
-      "resume": false
-    },
-    "summary": {
-      "batch": "stub-batch",
-      "steps": {
-        "draft": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:43"
-        },
-        "repurpose": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:43"
-        },
-        "visual_qa": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T06:50:43"
-        }
-      }
-    },
-    "error": null
-  },
-  {
-    "run_id": "lane3-kaspa@2026-09-10T06:54:37",
-    "lane": 8,
-    "lane_name": "lane3",
-    "thread": "lane3-kaspa",
-    "started_at": "2026-09-10T06:54:37",
-    "ended_at": "2026-09-10T06:54:40",
-    "duration_s": 3.0,
-    "status": "failed",
-    "stub": "",
-    "dry_run": false,
-    "requested": {
-      "batch": "kaspa",
-      "resume": true
-    },
-    "summary": {
-      "batch": "kaspa",
-      "steps": {
-        "draft": {
-          "status": "skipped",
-          "detail": "valid plan on disk",
-          "at": "2026-09-10T06:54:37"
-        },
-        "repurpose": {
-          "status": "failed",
-          "detail": "repurpose graph exit 1; pipelines.repurpose='pending'; tail:\nrepurpose-kaspa-20260909 | checkpoints: graph_checkpoints.sqlite | RESUME\n------------------------------------------------------------\n\n(--resume needs a thread that already has a checkpoint; run without --resume for a fresh batch.)\nTraceback (most recent call last):\n  File \"C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\livestream-repurpose\\graph\\run.py\", line 1748, in <module>\n    SEGMENTS[seg]()\n  File \"C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\livestream-repurpose\\graph\\run.py\", line 1183, in main_repurpose\n    final = app.invoke(None if args.resume else init,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mnede\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\langgraph\\pregel\\main.py\", line 3913, in invoke\n    for chunk in self.stream(\n                 ^^^^^^^^^^^^\n  File \"C:\\Users\\mnede\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\langgraph\\pregel\\main.py\", line 2899, in stream\n    with SyncPregelLoop(\n         ^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mnede\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\langgraph\\pregel\\_loop.py\", line 1703, in __enter__\n    self.updated_channels = self._first(\n                            ^^^^^^^^^^^^\n  File \"C:\\Users\\mnede\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\langgraph\\pregel\\_loop.py\", line 1035, in _first\n    raise EmptyInputError(f\"Received no input for {input_keys}\")\nlanggraph.errors.EmptyInputError: Received no input for __start__\n",
-          "at": "2026-09-10T06:54:40"
-        }
-      }
-    },
-    "error": "repurpose graph exit 1; pipelines.repurpose='pending'; tail:\nrepurpose-kaspa-20260909 | checkpoints: graph_checkpoints.sqlite | RESUME\n------------------------------------------------------------\n\n(--resume needs a thread that already has a checkpoint; run without --resume for a fresh batch.)\nTraceback (most recent call last):\n  File \"C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\livestream-repurpose\\graph\\run.py\", line 1748, in <module>\n    SEGMENTS[seg]()\n  File \"C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\livestream-repurpose\\graph\\run.py\", line 1183, in main_repurpose\n    final = app.invoke(None if args.resume else init,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mnede\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\langgraph\\pregel\\main.py\", line 3913, in invoke\n    for chunk in self.stream(\n                 ^^^^^^^^^^^^\n  File \"C:\\Users\\mnede\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\langgraph\\pregel\\main.py\", line 2899, in stream\n    with SyncPregelLoop(\n         ^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mnede\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\langgraph\\pregel\\_loop.py\", line 1703, in __enter__\n    self.updated_channels = self._first(\n                            ^^^^^^^^^^^^\n  File \"C:\\Users\\mnede\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\langgraph\\pregel\\_loop.py\", line 1035, in _first\n    raise EmptyInputError(f\"Received no input for {input_keys}\")\nlanggraph.errors.EmptyInputError: Received no input for __start__\n"
-  },
-  {
-    "run_id": "tighten-kaspa-20260910@2026-09-10T06:59:35",
-    "lane": 3,
-    "lane_name": "tighten",
-    "thread": "tighten-kaspa-20260910",
-    "started_at": "2026-09-10T06:59:35",
-    "ended_at": "2026-09-10T07:03:14",
-    "duration_s": 219.4,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "kaspa",
-    "summary": {
-      "batch": "kaspa",
-      "sandbox": false,
-      "clips": 8,
-      "total_s": 305.6,
-      "min_sil": 0.25,
-      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\kaspa\\dashboard.html",
-      "clip_durations": {
-        "kaspa-10-cents-vs-3-dollars": 48.129,
-        "some-things-dont-die": 53.659,
-        "tao-20000-not-unrealistic": 45.4,
-        "19x-14x-12x-7x-five-days": 55.819,
-        "foxy-linea-swift-bet": 38.24,
-        "kaspa-10-cents-vs-3-dollars-impact": 21.089,
-        "tao-20000-not-unrealistic-impact": 27.453,
-        "19x-14x-12x-7x-five-days-impact": 15.778
-      }
-    },
-    "error": null
-  },
-  {
-    "run_id": "batch-kaspa@2026-09-10T06:59:32",
-    "lane": 9,
-    "lane_name": "batch",
-    "thread": "batch-kaspa",
-    "started_at": "2026-09-10T06:59:32",
-    "ended_at": "2026-09-10T07:03:15",
-    "duration_s": 223.0,
-    "status": "waiting",
-    "stub": "",
-    "dry_run": false,
-    "requested": {
-      "batch": "kaspa",
-      "until": "",
-      "approve": [
-        "4b"
-      ],
-      "resume": false
-    },
-    "summary": {
-      "batch": "kaspa",
-      "steps": {
-        "intake": {
-          "status": "skipped",
-          "detail": "artifacts on disk",
-          "at": "2026-09-10T06:59:32"
-        },
-        "register": {
-          "status": "skipped",
-          "detail": "already registered",
-          "at": "2026-09-10T06:59:32"
-        },
-        "launch_lane3": {
-          "status": "skipped",
-          "detail": "lane 3 already running pid 26532",
-          "at": "2026-09-10T06:59:32"
-        },
-        "lane2_select": {
-          "status": "skipped",
-          "detail": "clip-plan.json on disk",
-          "at": "2026-09-10T06:59:32"
-        },
-        "lane2_cut": {
-          "status": "skipped",
-          "detail": "progress.json past cut",
-          "at": "2026-09-10T06:59:32"
-        },
-        "gate_4b": {
-          "status": "ran",
-          "detail": "approved via flag; deleted []",
-          "at": "2026-09-10T06:59:32"
-        },
-        "lane2_tighten_plan": {
-          "status": "ran",
-          "detail": "8 clips planned from 2 part(s)",
-          "at": "2026-09-10T06:59:32"
-        },
-        "lane2_tighten": {
-          "status": "ran",
-          "detail": "5B-desilenced",
-          "at": "2026-09-10T07:03:15"
-        }
-      },
-      "summary": null
-    },
-    "error": null
-  },
-  {
-    "run_id": "finish-kaspa-20260910@2026-09-10T07:10:35",
-    "lane": 4,
-    "lane_name": "finish",
-    "thread": "finish-kaspa-20260910",
-    "started_at": "2026-09-10T07:10:35",
-    "ended_at": "2026-09-10T07:14:11",
-    "duration_s": 216.6,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "kaspa",
-    "summary": {
-      "batch": "kaspa",
-      "sandbox": false,
-      "clips": 8,
-      "total_s": 305.6,
-      "filler_cuts": 0,
-      "words": {
-        "kaspa-10-cents-vs-3-dollars": 173,
-        "some-things-dont-die": 182,
-        "tao-20000-not-unrealistic": 127,
-        "19x-14x-12x-7x-five-days": 186,
-        "foxy-linea-swift-bet": 124,
-        "kaspa-10-cents-vs-3-dollars-impact": 79,
-        "tao-20000-not-unrealistic-impact": 70,
-        "19x-14x-12x-7x-five-days-impact": 58
-      },
-      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\kaspa\\dashboard.html",
-      "clip_durations": {
-        "kaspa-10-cents-vs-3-dollars": 48.13,
-        "some-things-dont-die": 53.66,
-        "tao-20000-not-unrealistic": 45.4,
-        "19x-14x-12x-7x-five-days": 55.82,
-        "foxy-linea-swift-bet": 38.24,
-        "kaspa-10-cents-vs-3-dollars-impact": 21.09,
-        "tao-20000-not-unrealistic-impact": 27.45,
-        "19x-14x-12x-7x-five-days-impact": 15.78
-      }
-    },
-    "error": null
-  },
-  {
-    "run_id": "repurpose-kaspa-20260909@2026-09-10T06:55:22",
-    "lane": 6,
-    "lane_name": "repurpose",
-    "thread": "repurpose-kaspa-20260909",
-    "started_at": "2026-09-10T06:55:22",
-    "ended_at": "2026-09-10T08:46:05",
-    "duration_s": 6643.2,
-    "status": "failed",
-    "stub": "",
-    "dry_run": false,
-    "requested": "kaspa",
-    "summary": null,
-    "error": "lane3_batch.py --stage generate exit code 1; output tail:\ne=yt-posts id=b5817cef slug=03-bitcoin-obituaries bytes=2009710 out=C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\yt\\yt-posts-b5817cef-03-bitcoin-obituaries.png\nPROGRESS 100%\n\nDone: 1/1 | yt-posts chat now 9/25\nGEN DONE ok=1 skip=0 fail=0\nPROGRESS 92% (batch item 25/27)\n\n── item 26/27: yt-posts b67f1969 04-not-all-of-them [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=9\n  reusing pool chat (9/25): https://chatgpt.com/c/6a9d6ef1-6e74-83e9-a469-8f83edbd7518\nOK 04-not-all-of-them (1051 KB)\nIMG OK purpose=yt-posts id=b67f1969 slug=04-not-all-of-them bytes=1076389 out=C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\yt\\yt-posts-b67f1969-04-not-all-of-them.png\nPROGRESS 100%\n\nDone: 1/1 | yt-posts chat now 10/25\nGEN DONE ok=1 skip=0 fail=0\nPROGRESS 96% (batch item 26/27)\n\n── item 27/27: yt-posts bb0825a0 05-question [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=10\n  reusing pool chat (10/25): https://chatgpt.com/c/6a9d6ef1-6e74-83e9-a469-8f83edbd7518\nOK 05-question (1017 KB)\nIMG OK purpose=yt-posts id=bb0825a0 slug=05-question bytes=1041720 out=C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\yt\\yt-posts-bb0825a0-05-question.png\nPROGRESS 100%\n\nDone: 1/1 | yt-posts chat now 11/25\nGEN DONE ok=1 skip=0 fail=0\nPROGRESS 100% (batch item 27/27)\nWARNING: no 'chatgpt' slot held by lane3-kaspa (held by 19x-14x-12x-7x-five-days). Not releasing.\nSTAGE-DONE generate (fails=3)\n"
-  },
-  {
-    "run_id": "lane3-kaspa@2026-09-10T06:55:19",
-    "lane": 8,
-    "lane_name": "lane3",
-    "thread": "lane3-kaspa",
-    "started_at": "2026-09-10T06:55:19",
-    "ended_at": "2026-09-10T08:46:06",
-    "duration_s": 6646.5,
-    "status": "failed",
-    "stub": "",
-    "dry_run": false,
-    "requested": {
-      "batch": "kaspa",
-      "resume": true
-    },
-    "summary": {
-      "batch": "kaspa",
-      "steps": {
-        "draft": {
-          "status": "skipped",
-          "detail": "valid plan on disk",
-          "at": "2026-09-10T06:55:19"
-        },
-        "repurpose": {
-          "status": "failed",
-          "detail": "repurpose graph exit 1; pipelines.repurpose='pending'; tail:\n=yt-posts id=b5817cef slug=03-bitcoin-obituaries bytes=2009710 out=C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\yt\\yt-posts-b5817cef-03-bitcoin-obituaries.png\nPROGRESS 100%\n\nDone: 1/1 | yt-posts chat now 9/25\nGEN DONE ok=1 skip=0 fail=0\nPROGRESS 92% (batch item 25/27)\n\n── item 26/27: yt-posts b67f1969 04-not-all-of-them [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=9\n  reusing pool chat (9/25): https://chatgpt.com/c/6a9d6ef1-6e74-83e9-a469-8f83edbd7518\nOK 04-not-all-of-them (1051 KB)\nIMG OK purpose=yt-posts id=b67f1969 slug=04-not-all-of-them bytes=1076389 out=C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\yt\\yt-posts-b67f1969-04-not-all-of-them.png\nPROGRESS 100%\n\nDone: 1/1 | yt-posts chat now 10/25\nGEN DONE ok=1 skip=0 fail=0\nPROGRESS 96% (batch item 26/27)\n\n── item 27/27: yt-posts bb0825a0 05-question [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=10\n  reusing pool chat (10/25): https://chatgpt.com/c/6a9d6ef1-6e74-83e9-a469-8f83edbd7518\nOK 05-question (1017 KB)\nIMG OK purpose=yt-posts id=bb0825a0 slug=05-question bytes=1041720 out=C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\yt\\yt-posts-bb0825a0-05-question.png\nPROGRESS 100%\n\nDone: 1/1 | yt-posts chat now 11/25\nGEN DONE ok=1 skip=0 fail=0\nPROGRESS 100% (batch item 27/27)\nWARNING: no 'chatgpt' slot held by lane3-kaspa (held by 19x-14x-12x-7x-five-days). Not releasing.\nSTAGE-DONE generate (fails=3)\n\n",
-          "at": "2026-09-10T08:46:05"
-        }
-      }
-    },
-    "error": "repurpose graph exit 1; pipelines.repurpose='pending'; tail:\n=yt-posts id=b5817cef slug=03-bitcoin-obituaries bytes=2009710 out=C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\yt\\yt-posts-b5817cef-03-bitcoin-obituaries.png\nPROGRESS 100%\n\nDone: 1/1 | yt-posts chat now 9/25\nGEN DONE ok=1 skip=0 fail=0\nPROGRESS 92% (batch item 25/27)\n\n── item 26/27: yt-posts b67f1969 04-not-all-of-them [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=9\n  reusing pool chat (9/25): https://chatgpt.com/c/6a9d6ef1-6e74-83e9-a469-8f83edbd7518\nOK 04-not-all-of-them (1051 KB)\nIMG OK purpose=yt-posts id=b67f1969 slug=04-not-all-of-them bytes=1076389 out=C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\yt\\yt-posts-b67f1969-04-not-all-of-them.png\nPROGRESS 100%\n\nDone: 1/1 | yt-posts chat now 10/25\nGEN DONE ok=1 skip=0 fail=0\nPROGRESS 96% (batch item 26/27)\n\n── item 27/27: yt-posts bb0825a0 05-question [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=10\n  reusing pool chat (10/25): https://chatgpt.com/c/6a9d6ef1-6e74-83e9-a469-8f83edbd7518\nOK 05-question (1017 KB)\nIMG OK purpose=yt-posts id=bb0825a0 slug=05-question bytes=1041720 out=C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\yt\\yt-posts-bb0825a0-05-question.png\nPROGRESS 100%\n\nDone: 1/1 | yt-posts chat now 11/25\nGEN DONE ok=1 skip=0 fail=0\nPROGRESS 100% (batch item 27/27)\nWARNING: no 'chatgpt' slot held by lane3-kaspa (held by 19x-14x-12x-7x-five-days). Not releasing.\nSTAGE-DONE generate (fails=3)\n\n"
-  },
-  {
-    "run_id": "repurpose-kaspa-20260909@2026-09-10T08:55:07",
-    "lane": 6,
-    "lane_name": "repurpose",
-    "thread": "repurpose-kaspa-20260909",
-    "started_at": "2026-09-10T08:55:07",
-    "ended_at": "2026-09-10T09:51:29",
-    "duration_s": 3382.1,
-    "status": "failed",
-    "stub": "",
-    "dry_run": false,
-    "requested": "kaspa",
-    "summary": null,
-    "error": "lane3_batch.py --stage generate exit code 1; output tail:\nw image in live DOM (hung) -> reloading to capture 02-the-comeback-list\nFAIL (timeout) 02-the-comeback-list\n   retry once...\n   >80s no new image in live DOM (hung) -> reloading to capture 02-the-comeback-list\nFAIL (timeout) 02-the-comeback-list\nIMG FAIL purpose=yt-posts id=aa13fcdf slug=02-the-comeback-list reason=no-capture\nPROGRESS 100%\n\nDone: 0/1 | yt-posts chat now 12/25\nGEN DONE ok=0 skip=0 fail=1\nPROGRESS 88% (batch item 24/27)\n\n── item 25/27: yt-posts b5817cef 03-bitcoin-obituaries [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=12\nSKIP (exists) 03-bitcoin-obituaries\nIMG SKIP purpose=yt-posts id=b5817cef slug=03-bitcoin-obituaries (exists)\n\nDone: 1/1 | yt-posts chat now 12/25\nGEN DONE ok=0 skip=1 fail=0\nPROGRESS 92% (batch item 25/27)\n\n── item 26/27: yt-posts b67f1969 04-not-all-of-them [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=12\nSKIP (exists) 04-not-all-of-them\nIMG SKIP purpose=yt-posts id=b67f1969 slug=04-not-all-of-them (exists)\n\nDone: 1/1 | yt-posts chat now 12/25\nGEN DONE ok=0 skip=1 fail=0\nPROGRESS 96% (batch item 26/27)\n\n── item 27/27: yt-posts bb0825a0 05-question [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=12\nSKIP (exists) 05-question\nIMG SKIP purpose=yt-posts id=bb0825a0 slug=05-question (exists)\n\nDone: 1/1 | yt-posts chat now 12/25\nGEN DONE ok=0 skip=1 fail=0\nPROGRESS 100% (batch item 27/27)\nreleased 'chatgpt' slot 0 (lane3-kaspa)\nSTAGE-DONE generate (fails=2)\n"
-  },
-  {
     "run_id": "lane3-kaspa@2026-09-10T08:55:04",
     "lane": 8,
     "lane_name": "lane3",
@@ -20850,6 +20548,412 @@
           "yt-posts": 1,
           "yt-text-polls": 2,
           "ig-single-image": 2
+        },
+        "until": ""
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "intake-70x-20261202@2026-12-02T21:10:03",
+    "lane": 1,
+    "lane_name": "intake",
+    "thread": "intake-70x-20261202",
+    "started_at": "2026-12-02T21:10:03",
+    "ended_at": "2026-12-02T21:42:23",
+    "duration_s": 1940.1,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "70x",
+    "summary": {
+      "slug": "70x",
+      "sandbox": false,
+      "master_duration_s": 4094.966667,
+      "master_mbps": 0.66,
+      "longform": {
+        "duration_s": 3040.4,
+        "removed_s": 1054.55,
+        "mbps": 0.8,
+        "thumb_staged": true,
+        "queued_id": "lf-20261202-70x",
+        "already_present": false,
+        "queue_total": 78
+      },
+      "vertical": {
+        "geometry": "1080x1920 SAR 1:1",
+        "duration_s": 4095.0
+      },
+      "words": 8256,
+      "segments": 648,
+      "glossary": "Kaspa:7 TAO:2",
+      "flags": []
+    },
+    "error": null
+  },
+  {
+    "run_id": "cut-70x-20261202@2026-12-02T21:54:22",
+    "lane": 2,
+    "lane_name": "cut",
+    "thread": "cut-70x-20261202",
+    "started_at": "2026-12-02T21:54:22",
+    "ended_at": "2026-12-02T21:54:53",
+    "duration_s": 31.0,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "70x",
+    "summary": {
+      "batch": "70x",
+      "sandbox": false,
+      "clips": 3,
+      "total_s": 113.9,
+      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\70x\\dashboard.html",
+      "registered": true,
+      "clip_durations": {
+        "evaa-70x-major-lambo-territory": 38.839,
+        "lab-20x-call-did-353x": 38.007,
+        "paychecks-go-away-ownership-wins": 37.087
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "batch-70x@2026-12-02T21:10:00",
+    "lane": 9,
+    "lane_name": "batch",
+    "thread": "batch-70x",
+    "started_at": "2026-12-02T21:10:00",
+    "ended_at": "2026-12-02T21:54:55",
+    "duration_s": 2694.7,
+    "status": "waiting",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "70x",
+      "until": "",
+      "approve": [],
+      "resume": false
+    },
+    "summary": {
+      "batch": "70x",
+      "steps": {
+        "intake": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-12-02T21:42:23"
+        },
+        "register": {
+          "status": "ran",
+          "detail": "batches.json entry created (+briefs)",
+          "at": "2026-12-02T21:42:23"
+        },
+        "launch_lane3": {
+          "status": "ran",
+          "detail": "pid 42304",
+          "at": "2026-12-02T21:42:23"
+        },
+        "lane2_select": {
+          "status": "ran",
+          "detail": "3 clips planned; evals: prompt 6d47dd516fd7",
+          "at": "2026-12-02T21:54:19"
+        },
+        "lane2_cut": {
+          "status": "ran",
+          "detail": "3 clips cut",
+          "at": "2026-12-02T21:54:54"
+        }
+      },
+      "summary": null
+    },
+    "error": null
+  },
+  {
+    "run_id": "repurpose-70x-20261202@2026-12-02T21:57:52",
+    "lane": 6,
+    "lane_name": "repurpose",
+    "thread": "repurpose-70x-20261202",
+    "started_at": "2026-12-02T21:57:52",
+    "ended_at": "2026-12-02T22:25:33",
+    "duration_s": 1661.7,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "70x",
+    "summary": {
+      "batch": "70x",
+      "sandbox": false,
+      "fake_gen": false,
+      "date": "2026-12-02",
+      "images": {
+        "planned": 13,
+        "generated": 13,
+        "skipped": 0,
+        "verified": 13
+      },
+      "entries_added": 13,
+      "entries_skipped": 0,
+      "queues": {
+        "x-tweets.json": {
+          "planned": 6,
+          "queue_total": 573
+        },
+        "x-threads.json": {
+          "planned": 1,
+          "queue_total": 142
+        },
+        "x-polls.json": {
+          "planned": 2,
+          "queue_total": 116
+        },
+        "yt-posts.json": {
+          "planned": 1,
+          "queue_total": 277
+        },
+        "yt-text-polls.json": {
+          "planned": 2,
+          "queue_total": 172
+        },
+        "ig-single-image.json": {
+          "planned": 1,
+          "queue_total": 197
+        }
+      },
+      "lint": "clean",
+      "registered": "70x",
+      "partial": false,
+      "held": null
+    },
+    "error": null
+  },
+  {
+    "run_id": "lane3-70x@2026-12-02T21:42:27",
+    "lane": 8,
+    "lane_name": "lane3",
+    "thread": "lane3-70x",
+    "started_at": "2026-12-02T21:42:27",
+    "ended_at": "2026-12-02T22:34:32",
+    "duration_s": 3125.4,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "70x",
+      "resume": true
+    },
+    "summary": {
+      "batch": "70x",
+      "steps": {
+        "draft": {
+          "status": "ran",
+          "detail": "plan validated",
+          "at": "2026-12-02T21:57:48"
+        },
+        "repurpose": {
+          "status": "ran",
+          "detail": "{\"x-tweets\": 6, \"x-threads\": 1, \"x-polls\": 2, \"yt-posts\": 1, \"yt-text-polls\": 2, \"ig-single-image\": 1}",
+          "at": "2026-12-02T22:25:34"
+        },
+        "visual_qa": {
+          "status": "ran",
+          "detail": "report written",
+          "at": "2026-12-02T22:34:32"
+        }
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "tighten-70x-20261202@2026-12-02T23:08:53",
+    "lane": 3,
+    "lane_name": "tighten",
+    "thread": "tighten-70x-20261202",
+    "started_at": "2026-12-02T23:08:53",
+    "ended_at": "2026-12-02T23:10:02",
+    "duration_s": 68.2,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "70x",
+    "summary": {
+      "batch": "70x",
+      "sandbox": false,
+      "clips": 3,
+      "total_s": 81.9,
+      "min_sil": 0.25,
+      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\70x\\dashboard.html",
+      "clip_durations": {
+        "evaa-70x-major-lambo-territory": 31.28,
+        "lab-20x-call-did-353x": 28.647,
+        "paychecks-go-away-ownership-wins": 22.003
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "finish-70x-20261202@2026-12-02T23:10:05",
+    "lane": 4,
+    "lane_name": "finish",
+    "thread": "finish-70x-20261202",
+    "started_at": "2026-12-02T23:10:05",
+    "ended_at": "2026-12-02T23:11:28",
+    "duration_s": 83.1,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "70x",
+    "summary": {
+      "batch": "70x",
+      "sandbox": false,
+      "clips": 3,
+      "total_s": 81.9,
+      "filler_cuts": 0,
+      "words": {
+        "evaa-70x-major-lambo-territory": 114,
+        "lab-20x-call-did-353x": 82,
+        "paychecks-go-away-ownership-wins": 99
+      },
+      "dashboard": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\70x\\dashboard.html",
+      "clip_durations": {
+        "evaa-70x-major-lambo-territory": 31.28,
+        "lab-20x-call-did-353x": 28.65,
+        "paychecks-go-away-ownership-wins": 22.0
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "publish-70x-20261203@2026-12-03T01:37:56",
+    "lane": 5,
+    "lane_name": "publish",
+    "thread": "publish-70x-20261203",
+    "started_at": "2026-12-03T01:37:56",
+    "ended_at": "2026-12-03T01:37:57",
+    "duration_s": 1.9,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "70x",
+    "summary": {
+      "batch": "70x",
+      "sandbox": false,
+      "date": "2026-12-03",
+      "clips": 3,
+      "added": 3,
+      "skipped": 0,
+      "dest_dir": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\shorts\\70x-2026-12-03",
+      "queue_total": 344,
+      "lint": "clean"
+    },
+    "error": null
+  },
+  {
+    "run_id": "batch-70x@2026-12-02T22:49:58",
+    "lane": 9,
+    "lane_name": "batch",
+    "thread": "batch-70x",
+    "started_at": "2026-12-02T22:49:58",
+    "ended_at": "2026-12-03T01:38:00",
+    "duration_s": 10082.3,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "70x",
+      "until": "",
+      "approve": [
+        "4b",
+        "2nd"
+      ],
+      "resume": true
+    },
+    "summary": {
+      "batch": "70x",
+      "steps": {
+        "intake": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-12-02T21:42:23"
+        },
+        "register": {
+          "status": "ran",
+          "detail": "batches.json entry created (+briefs)",
+          "at": "2026-12-02T21:42:23"
+        },
+        "launch_lane3": {
+          "status": "ran",
+          "detail": "pid 42304",
+          "at": "2026-12-02T21:42:23"
+        },
+        "lane2_select": {
+          "status": "ran",
+          "detail": "3 clips planned; evals: prompt 6d47dd516fd7",
+          "at": "2026-12-02T21:54:19"
+        },
+        "lane2_cut": {
+          "status": "ran",
+          "detail": "3 clips cut",
+          "at": "2026-12-02T21:54:54"
+        },
+        "gate_4b": {
+          "status": "ran",
+          "detail": "approved via flag; deleted []; evals: 3 kept, 0 killed",
+          "at": "2026-12-02T22:49:58"
+        },
+        "lane2_tighten_plan": {
+          "status": "ran",
+          "detail": "3 clips planned from 1 part(s)",
+          "at": "2026-12-02T23:08:50"
+        },
+        "lane2_tighten": {
+          "status": "ran",
+          "detail": "5B-desilenced",
+          "at": "2026-12-02T23:10:02"
+        },
+        "gate_2nd": {
+          "status": "ran",
+          "detail": "approved via flag; deleted []; evals: 3 kept, 0 killed",
+          "at": "2026-12-02T23:10:02"
+        },
+        "lane2_finish": {
+          "status": "ran",
+          "detail": "6-transcribed, render-assets staged",
+          "at": "2026-12-02T23:11:28"
+        },
+        "lane2_build": {
+          "status": "ran",
+          "detail": "3 built here, 0 awaited; all 3 7-built PASS",
+          "at": "2026-12-03T01:35:46"
+        },
+        "lane2_publish": {
+          "status": "ran",
+          "detail": "staged 3 clip(s) under date 2026-12-03; 3 queued total",
+          "at": "2026-12-03T01:37:58"
+        },
+        "join_lane3": {
+          "status": "skipped",
+          "detail": "lane 3 done (waited 0 min)",
+          "at": "2026-12-03T01:37:58"
+        },
+        "verify_batch": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-12-03T01:37:58"
+        }
+      },
+      "summary": {
+        "batch": "70x",
+        "lane1_longform": "queued",
+        "lane2_shorts": "published",
+        "lane2_clips": 3,
+        "lane3_repurpose": "done",
+        "lane3_queued": {
+          "x-tweets": 6,
+          "x-threads": 1,
+          "x-polls": 2,
+          "yt-posts": 1,
+          "yt-text-polls": 2,
+          "ig-single-image": 1
         },
         "until": ""
       }

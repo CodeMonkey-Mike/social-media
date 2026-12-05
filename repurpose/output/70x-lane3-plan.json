@@ -1,0 +1,544 @@
+{
+  "batch": "70x",
+  "date": "2026-12-02",
+  "source_transcript": "video-creation/livestream-repurpose/transcripts/70x LOW BPS VERTICAL/70x LOW BPS VERTICAL_plain.txt",
+  "authored_by": "lane3-drafter agent, 2026-12-02",
+  "brief": "Limit X threads to exactly 1. Limit YT posts (carousel) to exactly 1. Make exactly 3 YT quizzes. Other formats at their defaults.",
+  "brief_reading": "Read as: exactly ONE X thread and exactly ONE long YouTube community post with its carousel (the default is two of each), the thread built from that post. Exactly THREE YT quizzes, written under yt_quizzes in the yt-quizzes.json entry shape (the key the was-i-right, kcc20-live, best-time and evaa-reveal plans used; queue_writer has no quiz appender, so the operator appends them). Every other format at its default count: 4 multi-line X tweets, 2 one-liners, an IG 4:5 companion for each Kaspa tweet (one this batch), 2 YT polls, and an X poll for each eligible one (two: kaspa and tao). YT polls and quizzes are not YouTube posts, so the limit of one does not touch them.",
+  "fact_check": [
+    {
+      "claim": "Recording date versus batch date",
+      "verdict": "the batch is dated 2026-12-02 and the recording file 70x.mkv was written on 2026-12-02 at 20:05 Eastern (01:05 UTC on December 3), so the stream ran in the evening of Wednesday December 2. Drafting time is around 02:45 to 04:00 UTC on December 3, around two hours after the stream. Mike's on-stream time references resolve against December 2: 'today' is December 2 (the Monad listing, the Ritual candle, the rate odds he read) and 'yesterday' is December 1. Copy uses dates and 'this week', never a day-relative word.",
+      "source": "video-creation/livestream-repurpose/media/70x/70x.mkv (file time); batches.json; transcript"
+    },
+    {
+      "claim": "'It is still holding strong... this is a week... this is for the month' and 'it's roughly like 70x or 75x just because you have to look at the price... if we're at a 70X, I'll take it' (transcript, on EVAA; Whisper writes 'Eva' / 'Ava')",
+      "verdict": "verified, with the high UPDATED to the print both trackers carry. $EVAA set a new all-time high on December 2 2026: $20.26 on CoinGecko (ath_date 2026-12-02) and $20.37 on CoinMarketCap (highAllTime at 12:10 UTC), above the November 30 high of $18.69 that the last batch printed. The all-time low is $0.2818 on June 5 2026 (CoinGecko), so $20.26 / $0.2818 = 71.9x (my calc), written 'around 70x from the 28 cent low', which is the 70x of the stream title. CoinGecko hourly prints on December 2 (UTC): $14.36 at 00:00, $13.10 at 03:00, $18.01 at 09:00, $19.91 at 12:00, $16.31 at 15:00, $14.45 at 18:00, $17.13 at 21:00, then $18.92 at 00:00 on December 3 (during the stream, around 67x). At drafting $EVAA is $14.20 (02:43 UTC December 3), 29.9% under the new high, +422% on 7 days and +869% on 30 days, 24 hour range $12.45 to $20.26. This run started on November 14 at around $1.09 (daily print), so the December 2 high came 18 days in. OPERATOR NOTE: EVAA still moves tens of percent a day. Every EVAA figure in copy is a dated fact (the December 2 high), so a later drop or a later higher high does not make it false, but re-read the EVAA tweet, the YT post, its six slides and the thread against the live price before they post.",
+      "source": "api.coingecko.com coins/markets (read 2026-12-03 02:43 UTC), coins/evaa-protocol/market_chart days=5 (hourly) and days=40 (daily); api.coinmarketcap.com data-api/v3/cryptocurrency/detail slug=evaa-protocol (read 2026-12-03 UTC); repurpose/output/evaa-ath-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'if you were accumulating in my group over the course of this past year, you might have gotten as low as a 2.9 million market cap, and that would be like 120X... at the market cap it's like 120x or something' (transcript)",
+      "verdict": "the market cap multiple is NOT printed, the same call as the evaa-ath ledger. CoinGecko counts 6,617,972 EVAA in circulation (market cap $94.0M at drafting) and CoinMarketCap uses a self-reported 17,854,337 (market cap $251.2M), so a low on one supply count against a high on the other mixes two bases; Mike corrects for exactly this on stream ('you have to look at the price'). Copy prints the price multiple only: 'around 70x from the 28 cent low'. 'My community accumulated it for a year before it ran' is Mike's own statement ('It's been a year with EVAA'), consistent with the earlier batches ('we were DCAing the whole year').",
+      "source": "api.coingecko.com coins/markets; api.coinmarketcap.com detail slug=evaa-protocol (circulatingSupply 17,854,337.9, marketCap $251.2M at $14.07); transcript; repurpose/output/evaa-ath-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'this is a liquidity provider, a DeFi provider for the TON network... it's not like one of those things you have to be terrified about' and, reading EVAA's page, 'earn 7% on USDT... and 6.69%' (transcript)",
+      "verdict": "the product description is verified on the product's own page and on live data (coin-research row 8); the yield figures are NOT printed. evaa.finance carries the title 'EVAA - The first decentralized lending protocol on TON' (fetched 2026-12-03 UTC; the page body is rendered client side and returned no figures to a plain fetch). CoinMarketCap's description: 'a liquidity protocol integrated with Telegram... earn yield, make payments, and borrow directly via the Telegram Mini App'. DefiLlama: 'The first decentralized lending protocol on TON', TVL $5.92M to $6.38M between November 28 and December 3 (flat while the token ran), and one disclosed raise of $2.5M (private token sale, January 2025, with TON Ventures, Animoca Brands, CMT Digital and others), which is in line with Mike's 'total raise three million'. Copy says 'the lending protocol built into Telegram on TON' and makes NO usage, TVL, user, yield or funding claim. The 7% and 6.69% he read off the app are live deposit rates that move, they could not be read from the app by a plain fetch, and they are not printed.",
+      "source": "evaa.finance (fetched 2026-12-03 UTC); api.coinmarketcap.com detail slug=evaa-protocol (description); api.llama.fi/protocol/evaa-protocol (tvl series, raises), read 2026-12-03 UTC; repurpose/output/evaa-reveal-lane3-plan.json and evaa-again-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'Everybody's asking me, what is going to be the next EVAA?... from my first call with LAB was like seven months, with Velvet it was 11 months. With Pippin, it was 11 months. It's been a year with EVAA... Pieverse... it's been a year to get to a billion... most of the time, man, you got to wait things out' (transcript; Whisper writes 'lab', 'Valvet', 'Pyverse' / 'Piverse')",
+      "verdict": "Mike's own statements about his own calls, drafted in first person, and consistent with the charts where a chart can speak. LAB: he caught the bottom in December 2025 and the run went from April 30 to early July 2026 with the all-time high on June 2 2026 (evaa-ath ledger), so 'seven months' from the call to the run holds, and 'a 353x in seven months' matches persona.json and the tweet posted August 19. Velvet: all-time low July 10 2025, all-time high June 29 2026 (CoinGecko), 11.6 months apart, so 'eleven months' holds. Pippin: all-time high February 26 2026 (CoinGecko); his call date is not on record here, so 'eleven months' rests on his statement. Pieverse: his call near a $60 million market cap is on record (tweets posted November 19 and 24; CoinGecko has $59.8M to $65.2M for November 24 to 29 2025, so the 65 he says on this stream and the 60 already on record are the same call) and it first went over a $1 billion market cap in November 2026 (all-time high $5.33 on November 22 2026), so 'a year to go from around a $60 million market cap to over $1 billion' holds. At drafting Pieverse is $2.83 with a $778M market cap (Mike read 878 million on stream), so copy says 'over $1 billion' as the dated milestone and never says it is there now. No multiple is printed for Velvet, Pippin or Pieverse (the Velvet multiple differs between streams: 58x, 68x, 130x; the Pieverse market cap ratio overstates the price multiple because supply grew). NOT printed: 'Pieverse could be like three billion a year from now' (a forecast on a coin that is 47% under its high) and 'I'm the only one that talks about Pieverse'. Context not printed: $LAB is $0.034 (99.9% under its high), $VELVET $0.089 (95.7% under), $PIPPIN $0.0138 (98.5% under); these are cited only as history, for how long the wait was before each run.",
+      "source": "transcript; api.coingecko.com coins/markets ids=lab,velvet,pippin,pieverse (read 2026-12-03 02:43 UTC); persona/persona.json (spoken_voice cta_style); schedule-tweets/data/x-tweets.json (tweets posted 2026-08-19, 2026-11-19, 2026-11-24); repurpose/output/evaa-again-lane3-plan.json, evaa-ath-lane3-plan.json and ripping-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'there are exceptions: DeAgentAI did that 130X in like five weeks... PerpsPad, I did 114X and it started to run like three days after I called it... Orbeo is another 100x play... tutorial was like five months to do a 94x last year, and then this year it pumps again to 130x... Mafia, Disco, 47x... Giggle Fund' (transcript; Whisper writes 'D-Agent AI', 'Purp's pad', 'giggle fun')",
+      "verdict": "two of these are printed, without any multiple that is not on record. PerpsPad: 114x is on record in persona.json (perpspad_spelling) and CoinGecko has its all-time low on August 17 2026 and its all-time high on September 13 2026, so a run that starts within days of a call is consistent; 'started running three days after I called it' is his own statement. DeAgentAI ($AIA): CoinGecko has the all-time high at $28.44 on November 7 2025, and Mike places the run in October 2025, so 'ran in around five weeks' is consistent; the 130x is NOT printed (the multiple differs between streams, evaa-pieverse ledger). NOT printed: 'Orbeo' (still cannot be identified with confidence, the same open question as the nvidia, evaa-again and evaa-ath ledgers), the Tutorial multiples (on record from the tweet posted August 19, but $TUT is 95.7% under its August 9 2026 high and the item adds nothing here), Disco 47x and Giggle Fund (passing list items).",
+      "source": "api.coingecko.com search?query=deagent and coins/markets ids=aia,perpspad,tutorial (read 2026-12-03 UTC); persona/persona.json terminology_rules; schedule-tweets/data/x-tweets.json (tweet posted 2026-08-19); transcript"
+    },
+    {
+      "claim": "'when it comes to degen plays I don't really bother with them when there's no volume... I saw volume spiking through the roof in early September... so I called PerpsPad, Ethics, Perps, Stonk, Stonx, OTC, Polly, BPAD, BStonk... most of the time the good projects will launch when there's a rally... when there's no volume, that's the time when you accumulate the insider plays, I call them: VC backed, insiders, highly funded, sometimes really bad tokenomics... what I consider degen is just launched, not on CoinMarketCap, maybe no centralized exchanges yet... the insider plays launch and they're on like 20 centralized exchanges the same day... it's not like you put in a hundred dollars and you're terrified this degen play is going to rug tomorrow... you can wait over the course of the year' (transcript; Whisper writes 'Djam' / 'DJ' / 'D-Gen', 'rub')",
+      "verdict": "Mike's own framework for how he plays, drafted in first person in the YT post, its slides and the thread. Nothing in it is a market fact that needs a source beyond his statement; the one checkable piece, the September 2026 run on the Robinhood chain, is on record in earlier batches (ready-for-pumps, perpspad, uptober). His own caveat is carried as one line ('sometimes with bad tokenomics'), not a section. 'On like 20 centralized exchanges the same day' is written 'on a bunch of centralized exchanges right away' (the count is a figure of speech). The list of September calls (Ethics, Perps, Stonk, Stonx, OTC, Polly, BPAD, BStonk) and the ones 'that didn't do too good' are NOT printed (trader-portfolio list). 'Insider plays' is his own label for funded, exchange-listed projects; it is used with his meaning and never about a named project in a tweet.",
+      "source": "transcript; persona/persona.json (brand_voice_patterns, avoid_in_drafts); repurpose/output/evaa-ath-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'in a bear market too... we're getting these awesome pumps... you have to wait like three or four months in between them... I can't wait till we get into a real bull market' and 'the chances are this thing is going to do another 10x on top of this' (transcript)",
+      "verdict": "Mike's own read and forward view. The first is carried as 'we're getting pumps like this in a bear market, three or four months apart' (LAB ran May to July 2026, the Robinhood chain calls ran in September, EVAA runs in November and December, which fits). The second is softened to 'I think the chances are it's not done. We don't know': no 10x figure is printed for a coin that is 30% under a high it set hours before drafting. NOT printed: 'Lambo territory', 'six digit territory' and the $20 into 20 plays compounding walk-through (membership pitch and trader-portfolio framing).",
+      "source": "transcript; api.coingecko.com coins/markets; persona/persona.json avoid_in_drafts"
+    },
+    {
+      "claim": "'Kaspa, I don't know man, Kaspa from where it is right now, it could be like a hundred X. You know, I have to go into the $2 range, but that's probably way out there, like way way out, for a few years' and 'on one hand I might sound like a moon boy and on the other hand I've been known to lowball all these plays... I thought we're going to do a 20X on LAB over the course of 2026 and 2027... after only seven months, a 353X' (transcript)",
+      "verdict": "verified on the arithmetic; the forecast is Mike's own, in first person. $KAS at drafting: $0.02571, market cap $715.8M, rank 80, -3.2% on 7 days, -20.1% on 30 days, 87.6% under its all-time high ($0.2074, July 31 2024), 27.84 billion KAS in circulation. 100x is $2.57 ('the $2 range') at a market cap of around $71.6B (my calc), written 'around a $72 billion market cap'. 'Around 2.6 cents' and 'around 88% under its all-time high' (IG caption) are the drafting values. The LAB line is on record: 353x in persona.json and 'I called 20x on $LAB. It ran 353x.' in the tweet posted August 19. ON RECORD, for the operator: his long-standing Kaspa target is $3 (tweets posted June 24 and November 4: '$3 Kaspa is realistic. That is a 100x from here'); Kaspa was near 3 cents then, so 100x was $3, and at 2.6 cents the same 100x is the $2 range. Copy uses this stream's wording and does not contradict the $3 target. The IG caption adds persona core theses only: proof of work, fair launch with no premine, 10 blocks per second on a blockDAG (earlier ledgers), and Bitcoin maxis finding Kaspa. OPERATOR NOTE: 'around 2.6 cents' is the drafting value; re-check before the tweet, the IG post, both Kaspa polls and quiz 1 post.",
+      "source": "api.coingecko.com coins/markets ids=kaspa (read 2026-12-03 02:43 UTC); persona/persona.json core_theses and spoken_voice cta_style; schedule-tweets/data/x-tweets.json (tweets posted 2026-06-24, 2026-08-19, 2026-11-04); repurpose/output/nvidia-lane3-plan.json fact_check; transcript"
+    },
+    {
+      "claim": "'we just got an alert today that Monad is added to Binance... Monad is a pretty big one... it has an insane amount of funding, 225 million is like one of the biggest rounds of funding that you can expect for any crypto... Monad: don't underestimate the crazy amount of investment that it has. It's crazy low right now too, but just got listed on Binance... if you see a bad chart with a meme coin like What If, yeah, but if you see a bad chart and they have like a hundred to two hundred million dollars worth of funding from VCs, that's a different story... every single tier one imaginable... it's probably going to make a comeback' (transcript)",
+      "verdict": "verified. Binance opened spot trading for Monad ($MON) on December 2 2026 at 10:00 UTC with MON/USDT, MON/USDC and MON/TRY, a Seed Tag and the listing fee waived (crypto.news, published December 2 at 07:54 UTC, and several same-day reports). CoinGecko dates MON's all-time low to December 2 2026 ($0.00831) and headlines the same day read 'Binance Lists Monad Hours After Altcoin Hits Record Low'; copy says 'the same day it printed a record low'. Monad Labs raised $225 million in a round led by Paradigm, announced April 9 2024, with Electric Capital, Greenoaks, Coinbase Ventures and others; Fortune called it the largest crypto raise of 2024 at the time. Copy: 'raised $225 million in a single round, with tier one VCs all over it'. NO price or percent is printed for MON: CoinGecko has $0.00914 and a $236M market cap (81% under the November 26 2025 high) while the crypto.news page ticker shows $0.01295 and $153M, and the two do not reconcile. Context not printed: the next monthly unlock for early investors and the Category Labs treasury is December 24 (492.71M MON per crypto.news; CoinGlass lists 944.68M), and Monad also took $269M in a public sale on Coinbase before its November 2025 mainnet. The meme coin Mike names as the bad chart example (What If, $IF) is NOT named: copy says 'a bad chart on a meme coin' so no project is put down. 'I think it probably makes a comeback' is his own view, closed with 'Never financial advice'. Monad is not in persona project_handles, so there is no Follow line.",
+      "source": "crypto.news/binance-to-list-monad-with-850-million-mon-set-aside-for-marketing/ (fetched 2026-12-03 UTC); search results: bifu.co (Binance Lists Monad Hours After Altcoin Hits Record Low), thecurrencyanalytics.com, altcoinbuzz.io, blockchainreporter.net (2026-12-02); theblock.co/post/287257/monad-labs-raises-225-million-in-funding-round-led-by-paradigm, fortune.com/crypto/2024/04/09/monad-paradigm-greenoaks-jump-crypto-funding-225-million/, monad.xyz/blog/monad-labs-raises-225m-in-funding; api.coingecko.com coins/markets ids=monad (read 2026-12-03 02:43 UTC)"
+    },
+    {
+      "claim": "'What the hell is this? Why didn't I get this one?... this is from just a couple weeks ago... blockchain purpose built for autonomous AI agents... it's wrapped on BNB... 40 million, so it's a 10x, more or less... that would have been epic... in the similar way it happened last October... Chain Opera... I had this thing open in a browser tab... I don't like not knowing why I don't know about this' and 'then there's Ritual, this giant green bubble right here, has like 25 million' (transcript; Whisper writes 'Shane Opera')",
+      "verdict": "identified, NOT drafted. The giant green bubble is Ritual ($RITUAL): +1,164% on 24 hours on CoinGecko at drafting, all-time high $0.4198 on December 2 2026 from an all-time low of $0.017 on November 2, after Upbit announced a won listing on December 2 (Tokenpost, CryptoPotato). Not drafted because the whole passage is about a move he did not call (self-deprecating framing about his own calls is excluded), a coin up more than 10x in a day on one exchange listing is the wrong thing to point an audience at, and the Chain Opera story is the same shape. Ritual's $25 million round was not re-checked because nothing prints it.",
+      "source": "api.coingecko.com coins/markets ids=ritual (read 2026-12-03 02:43 UTC); search results: tokenpost.com/news/investing/66811, cryptopotato.com (The Upbit Effect Strikes Again), coinalertnews.com (2026-12-02); persona/persona.json avoid_in_drafts"
+    },
+    {
+      "claim": "'I get a lot of hate for PENGU... I think PENGU is going to be one of the big ones... Pengu is like the ultimate insider meme... they got tons of investment, tons of funding, they're not going anywhere, they got crazy massive connections... one of the memes for years to come... I say Pengu could potentially flip Pepe... also potentially flip Shib... does anybody care about Shib anymore?... market cap is 2 billion. Where's Pepe at? 1.3 billion... Pepe and Pengu could flip Shib... it's the same way people be hating on Kaspa too' (transcript; Whisper writes 'Pangu' / 'pink you', 'ship' / 'shit')",
+      "verdict": "verified, with the market caps UPDATED. At drafting: $PENGU $0.004472, market cap $281.1M, rank 124, +2.3% on 7 days, -36.3% on 30 days, 93.5% under its all-time high; $PEPE market cap $1.42B, rank 54 (Mike read 1.3 billion; copy says $1.4 billion); $SHIB market cap $2.13B, rank 40 (his 2 billion; copy says $2.1 billion). Pengu would need around 5x to pass Pepe and around 7.6x to pass SHIB at these values (my calc); no multiple is printed. The company claim is verified in general form: Igloo Inc., the company behind Pudgy Penguins, raised $11 million in 2024 in a round led by Founders Fund, and Pudgy Toys are sold at Walmart and Target (secondary coverage; no primary press release was read). Copy: 'There's a real company behind it, with funding and massive connections, and they aren't going anywhere'; 'massive connections' is his wording. His phrase 'the ultimate insider meme' is NOT printed: on this stream 'insider' is his label for funded, connected projects, but next to a project's name and its official handle it could read as an accusation. 'Pengu flips Pepe' is on record (tweet posted November 16); the SHIB flip and the hate are the new angle against the Pengu tweets posted November 16 and December 2, and the $20 billion and $30 billion targets from those tweets are not repeated. The tweet champions Pengu, so it closes with Follow: @pudgypenguins (persona project_handles).",
+      "source": "api.coingecko.com coins/markets ids=pudgy-penguins,pepe,shiba-inu (read 2026-12-03 02:43 UTC); search results: blockonomi.com (Pudgy Penguins PENGU analysis), parameter.io, benzinga.com (Igloo raise, Walmart and Target); schedule-tweets/data/x-tweets.json (Pengu tweets posted 2026-11-16 and 2026-12-02); persona/persona.json project_handles; transcript"
+    },
+    {
+      "claim": "'Do I have an exposure to TAO subnets? No, no, but I think I should get exposure to TAO subnets, because I think those are probably going to be doing pretty good too' and 'TAO is probably another one, who knows how many X's, it's hard to say' (transcript; Whisper writes 'towels')",
+      "verdict": "Mike's own position and forward view, drafted in first person as one single-line tweet and one poll. Bittensor subnets have had their own tokens since the dynamic TAO upgrade in February 2025 (general knowledge, on record in earlier TAO batches), so 'TAO subnet tokens' is the right name for what a holder would own. $TAO at drafting: $183.22, market cap $2.15B, rank 39, -0.1% on 7 days, 75.8% under its all-time high ($757.60, March 7 2024); no TAO price or multiple is printed ('who knows how many X's' is a shrug, not a call). It moves the story forward from the one-liner posted December 2 ('TAO subnets haven't had their day yet'): this one says he has no exposure yet and thinks he should get it. persona tao_spelling: never 'tau'. project_handles tao = null, so no Follow line.",
+      "source": "api.coingecko.com coins/markets ids=bittensor (read 2026-12-03 02:43 UTC); schedule-tweets/data/x-tweets.json (tweet posted 2026-12-02); persona/persona.json terminology_rules and project_handles; transcript"
+    },
+    {
+      "claim": "'It's like the 90s. The real bull run really started in 1992 and all the way to year 2000, with stocks... there was a recession in 1991 during the first Iraq war with George Bush... Clinton had marketed his campaign on the idea that we've had a recession, we've had enough, and the recession already ended during George Bush's term... the 1990s expansion started during Bush's last year and then Clinton got elected and took the credit... if this happens again there's not going to be a four year cycle, it's just going to be year after year, every year new tops and new highs, stock market and crypto' and 'if we're on a path to zero interest rates there's going to be multiple years of insane economic expansion' (transcript; Whisper writes 'full year cycle')",
+      "verdict": "verified where it is a fact; the forecast is Mike's own thesis (persona core_theses: the four-year cycle is dead, we're at 1992 in the AI buildout). The National Bureau of Economic Research dates the recession trough to March 1991 and the next peak to March 2001: a ten year expansion (120 months), the longest in its record at the time. The US stock market's long bull run ended in March 2000 (the dot-com peak; general knowledge, the search did not return a source for the stock dates). Copy: 'The recession of the early 90s ended in 1991 and stocks ran all the way to 2000', which is narrower than his 'started in 1992' and true on the NBER dates. NOT printed: the Bush and Clinton credit story (a political aside; persona keeps political tangents out of the queue) and the Strait of Hormuz condition (geopolitical). The condition is written 'if we get on a path to zero rates', which is his own if; the market is pricing a rate INCREASE on December 9 (below), so the tweet does not say rates are coming down. One single-line tweet, no poll (macro content has no X poll path).",
+      "source": "nber.org/news/business-cycle-dating-committee-announcement-november-26-2001 and nber.org/research/data/us-business-cycle-expansions-and-contractions (search results, 2026-12-03 UTC); persona/persona.json core_theses; transcript"
+    },
+    {
+      "claim": "'pretty good chance of a rate hike, probably not a 50 basis point hike... 90 percent. And for a 50 basis point hike, it was 9.1 percent... we had a higher chance of a 50 basis point hike yesterday than today... we just need 25 basis points' (transcript)",
+      "verdict": "verified, NOT drafted. CME FedWatch on December 2 (via Jin10, before the ADP report): 91.2% for a 25 basis point increase at the December 8 to 9 meeting, 8.8% for 50, 0% for a hold; other same-week reads run from 94% to 99%. The target range is 3.75% to 4.00% and the decision is December 9. Not drafted because the meeting lands within a week, so any line about the odds is stale or settled by the time it posts.",
+      "source": "search results: binance.com/en/square (CME FedWatch Puts December Fed Rate-Hike Probability at 91.2%, 2026-12-02), gate.com news (98.9%), thestreet.com, thedailyscout.com, 2026-12-03 UTC; repurpose/output/evaa-ath-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'Trump considers cutting capital gains taxes to adjust for inflation. That would be crazy... that would be really bullish for us, for anybody who has assets' (transcript, reading a headline)",
+      "verdict": "partly verified, NOT drafted. The Washington Examiner reports the White House is again considering indexing capital gains for inflation, with senior officials meeting on executive options after National Economic Council Director Kevin Hassett raised it at an Americans for Tax Reform event; nothing has been adopted, and a long-standing Justice Department opinion says the Treasury cannot do it by regulation alone. The search results carry undated and August 2026 items mixed together, so the date of the newest report could not be pinned down. Not drafted: an unadopted proposal with an unclear date, on a tax policy fight, is outside what this queue carries.",
+      "source": "search results: washingtonexaminer.com/news/white-house/4820615/white-house-considers-indexing-capital-gains-inflation/, itep.org/trump-capital-gains-indexing-midterms-2026/, cryptotimes.io/2026/08/12 (2026-12-03 UTC)"
+    },
+    {
+      "claim": "'Coin Telegraph: Anthropic's latest cryptographic breakthrough has exposed theoretical vulnerabilities in advanced encryption standards. The NSA is urging immediate transition to post-quantum cryptography... Coinbase head of cryptography says the discovery poses no practical threat to current encryption standards... I think this is like one of those things where they produce a scare to get something flowing economically, like everybody's got to buy a bunker... something like Y2K' (transcript; Whisper writes 'post-quantum cartography', 'right to case care')",
+      "verdict": "the headlines are verified and the item is NOT drafted. Anthropic published four papers on November 30 2026 on quantum algorithms against lattice-based cryptography (the math behind the ML-KEM and ML-DSA standards); the NSA's December 2 advisory told owners and operators of national security systems to accelerate the move to post-quantum cryptography (The Block, CNBC); Coinbase's head of cryptography Yehuda Lindell said an attack would take a quantum computer that does not exist and is not practical against today's standards; a review group of 21 cryptographers reached the same conclusion. Not drafted because Mike's take is a guess about motive (a scare produced to move money), which cannot be verified and would be an accusation, and because the encryption story already shipped as the Bitcoin one-liner posted December 2.",
+      "source": "search results: theblock.co/news/ecosystems/2026-12-02-nsa-urges-faster-post-quantum-shift-as-crypto-weighs-anthropics-lattice-research-449534, cnbc.com/2026/12/02/nsa-post-quantum-cryptography-ai-risk.html, kucoin.com/news/flash/coinbase-says-anthropic-s-quantum-research-poses-no-immediate-risk-to-crypto, blockonomi.com (2026-12-03 UTC); schedule-tweets/data/x-tweets.json (tweet posted 2026-12-02)"
+    },
+    {
+      "claim": "'Pakistan's ICP powered messaging app... it's now available in Apple Store... I don't like ICP, but at least there's some good use cases' and 'Mexico surpasses Taiwan as the top provider of AI servers to the US as computer equipment exports rise more than threefold' (transcript, reading headlines; Whisper writes 'chat tea')",
+      "verdict": "NOT drafted. Pakistan: a national messenger on Internet Computer infrastructure is confirmed as a project (DFINITY media release; Crypto Briefing, late October 2026), but no App Store listing for it was found, so 'now available in the Apple Store' is not verified; an ICP one-liner also shipped from the evaa-pieverse batch. Mexico: reporting has Mexico passing Taiwan in monthly server exports to the US from May 2026 (Financial Times figures via AI Weekly; Mexico News Daily) while Taiwan still led on the first half of the year ($72.2B against $60.4B), so 'the top provider' depends on the period; it is a trade statistic with no crypto angle. Neither is in the weighting.",
+      "source": "search results: internetcomputer.org/news/media-releases/pakistan-digital-authority-dfinity-partnership-announcement/, cryptobriefing.com/pakistan-national-chat-app-icp/; mexiconewsdaily.com/business/mexico-moves-past-taiwan-as-top-ai-server-exporter-to-united-states/, aiweekly.co (2026-12-03 UTC); repurpose/output/evaa-pieverse-lane3-plan.json"
+    },
+    {
+      "claim": "The military budget numbers ('China's military budget is 4 trillion and the US is 1.2 trillion, which is not true'), China and Taiwan as 'the ultimate black swan', Bernie Sanders calling AI a national emergency, genetic enhancement and IQ, and the Carrington event ('the one that happened in 1859 was a small one... all our technology is going to shut off'; Whisper writes 'keratin event') (transcript)",
+      "verdict": "NOT drafted and not researched: political and personal tangents that persona avoid_in_drafts keeps out of the queue, and war content stays out of the long formats. If Mike wants any of them, they are his to post by hand.",
+      "source": "transcript; persona/persona.json avoid_in_drafts; repurpose/SKILL.md (dark-register rule)"
+    },
+    {
+      "claim": "'By every definition, the bear market ended. We were nine weeks in a bear market based on a 50-week moving average, 51 days based on the 200-day... now we're in a new bear market... we ended up having the Binance hack, the biggest heist in history, interest rates go up, the Nvidia scandal, the Dems win the election... I've been saying for the entire year that in the last week of September we're going to shoot up... the only thing I got wrong is there's only one green candle in the first week of October' (transcript; Whisper writes 'Burmese', 'raid hike')",
+      "verdict": "NOT drafted. The two-bear-markets argument shipped as the tweet posted November 24 and the thread around it, and in the longest-bear video promo; the list of bad news shipped in the same thread; 'the only thing I got wrong' is self-deprecating framing about his own call; the election line is political. One item still does not check out as stated: no rate increase has happened yet (the Federal Reserve held on October 28; the increase is what the market expects on December 9).",
+      "source": "schedule-tweets/data/x-tweets.json and x-threads.json (items posted 2026-11-24); schedule-tweets/data/yt-posts.json (yt-post-2026-11-25-longest-bear-video); repurpose/output/evaa-ath-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'AI is going to decrease the prices of everything... we're going to go through like 100 years of biotech advancements over the next five years... the paychecks are going to go away... the labor share of the economy is going to be so much lower and people are going to be making their money based on ownership and dividends... if you're here right now, you're probably going to be one of the winners' (transcript)",
+      "verdict": "NOT drafted: this is his standing thesis and it already shipped in close to the same words (tweets posted November 19 and November 25: 'When paychecks get harder to come by, what you own has to do the work', '100 years of discoveries'). A third pass inside two weeks would repeat it.",
+      "source": "schedule-tweets/data/x-tweets.json (tweets posted 2026-11-19 and 2026-11-25); transcript"
+    },
+    {
+      "claim": "The forecast list: 'PEAQ is probably going to do like close to 100x, maybe 80x... Gram might do like a 10x or 15x... same thing with PUMP, like 10x... Canton I think is another powerhouse... it's three billion, so maybe it's going to do like a 6x... JCT is one of my plays, we did a sudden 7x a month ago... it's bottomed out right now... maybe now a little bit more because I already got thousands accumulated from dry powder from EVAA' and the chart reads on Pons, Cash Cat, Stonk and 'S.I.' ('up 31% today'), and 'cartoon money... taking a dump... not even on CoinMarketCap' (transcript; Whisper writes 'peak', 'gram', 'Ponds', 'cash cap', 'stunk')",
+      "verdict": "NOT drafted as items; only Kaspa and TAO are carried forward from this list. A row of price targets for six coins is 'here is what to buy' content (persona no_rotation_framing), and each one has a specific problem: $JCT is $0.00144, 92% under its November 8 high with monthly unlocks running (the peach ledger called it a freefall), so 'bottomed out' is a buy call on a falling coin; $PEAQ is $0.0222 with a $58.6M market cap and 97% under its high, and 80x to 100x would be a $4.7B to $5.9B market cap; Gram (formerly Toncoin) is $0.93 with a $2.70B market cap; $PUMP is at a $1.0B market cap; Canton ($CC) is $0.0754 with a $3.03B market cap at rank 25, which matches his 'three billion'. Toncoin's slot in the weighting is carried by EVAA, the TON lending protocol, in the lead tweet, the YT post and the thread. Pons, Cash Cat and Stonk are passing chart reads with buy-or-not framing; 'S.I.' and 'cartoon money' could not be identified from the audio. Reference images exist for Canton, Pons, Cash Cat and Stonk if Mike wants any of them drafted later.",
+      "source": "api.coingecko.com coins/markets ids=janction,peaq-2,the-open-network,pump-fun,canton-network (read 2026-12-03 02:43 UTC); repurpose/output/peach-lane3-plan.json and ripping-lane3-plan.json fact_check; persona/persona.json brand_voice_patterns; schedule-tweets/images/reference (ls)"
+    },
+    {
+      "claim": "'Pons was at the 886... if it's down here at the 886, if it's going to make a comeback, then that's the best time to buy. And if it goes below, it's probably not going to make a comeback. I mean, sometimes it does, but most of the time it wouldn't... Stonk went below the 886... and came back' (transcript)",
+      "verdict": "used as a concept in quiz 2 only, with no coin named. 'The 886' is the 0.886 (88.6%) Fibonacci retracement: a deep retracement level that traders watch as the last area of support before a move is fully given back; it is derived from the 0.618 ratio (the fourth root of 0.618) and is popular in harmonic patterns. That it marks a last stand is a trader's rule of thumb, not a statistical law, and the quiz explanation keeps Mike's own hedge ('most of the time'). OPERATOR NOTE: the reading of 'the 886' as the 0.886 Fibonacci level is the standard meaning of the term and matches how he uses it on the chart, but he does not say the word Fibonacci on this stream; if he means something else, drop quiz 2.",
+      "source": "search results: en.wikipedia.org/wiki/Fibonacci_retracement, forex.in.rs (Fibonacci 88.6% level), tradingview.com/education/886/, benzinga.com/money/fibonacci-retracement (2026-12-03 UTC); transcript"
+    },
+    {
+      "claim": "The three YT quizzes the brief asks for",
+      "verdict": "three quizzes are written under yt_quizzes in the yt-quizzes.json entry shape (question, 2 to 4 options of 65 characters or fewer, exactly one correct_option_index, a short explanation), each on a different topic from the stream: Kaspa's 100x price (quiz 1), the 886 (quiz 2), Monad's biggest funding round (quiz 3). No quiz for this batch was in schedule-tweets/data/yt-quizzes.json at drafting (92 rows, none pending, the newest dated November 22), so there is nothing to double. OPERATOR NOTE: yt_quizzes is not one of queue_writer.QUEUE_FILES, so run.py repurpose validates the plan but does not append the quizzes; append the three rows to yt-quizzes.json by hand with the runtime fields (source_transcript, created_at, status 'pending', posted_at, post_url, total_votes, results, results_captured_at), as in the was-i-right, kcc20-live, best-time and evaa-reveal batches.",
+      "source": "schedule-tweets/data/yt-quizzes.json (read 2026-12-03 UTC); schedule-tweets/skills/yt-post-quiz.md; repurpose/queue_writer.py; repurpose/output/evaa-reveal-lane3-plan.json"
+    },
+    {
+      "claim": "Whisper mishears audited: 'Eva' / 'Ava' / 'Avo' = EVAA; 'lab' = LAB; 'Valvet' / 'Valver' = Velvet; 'Pyverse' / 'Piverse' / 'pi versus' / 'pie verse' = Pieverse; 'D-Agent AI' = DeAgentAI; 'Purp's pad' / 'Perp's pad' = PerpsPad; 'giggle fun' / 'Gigglefront' = Giggle Fund; 'Djam' / 'DJ' / 'DJing' / 'D-Gen' / 'DGEN' = degen; 'towels' = TAO; 'peak' = PEAQ; 'gram' / 'ground' = Gram (formerly Toncoin); 'Pangu' / 'pink you' = Pengu; 'ship' / 'shit' = SHIB; 'Ponds' = Pons; 'cash cap' / 'Cash card' = Cash Cat; 'stunk' = Stonk; 'Shane Opera' = Chain Opera; 'full year cycle' = four-year cycle; 'Burmese' = bull market; 'raid hike' = rate hike; 'keratin event' = Carrington event; 'post-quantum cartography' = post-quantum cryptography; 'right to case care' = the Y2K scare; 'rabbit hood chain' = Robinhood chain; 'violent hood' = Robinhood; 'by dance' / 'buy dance' = Binance; 'Carol' = crypto; 'ladies' = later. 'Kaspa' is already corrected in this transcript. No 'Zcash' appears in it, so there is no zKAS question to raise.",
+      "verdict": "corrected everywhere in copy. Weighting: Kaspa leads with what the stream gave it (one passage): a multi-line tweet marked as the bait item, its IG 4:5 companion, one YT poll, one X poll and quiz 1. TAO was one passage and gets one single-line tweet, one YT poll and one X poll. Toncoin is carried through EVAA, the TON lending protocol and the headline topic of the stream: the lead tweet and, under the brief's limit of one each, the single YT post, its carousel and the single thread. Pengu gets one multi-line tweet. Housecoin was not discussed. The rest is what the stream covered: Monad (one multi-line tweet and quiz 3), the 1990s parallel (one single-line tweet) and the 886 (quiz 2). Five of the six X tweets are about a crypto project, and no two consecutive tweets are about the same coin.",
+      "source": "transcript; persona/persona.json terminology_rules and ticker_corrections; batches.json briefs.lane3"
+    },
+    {
+      "claim": "Image references",
+      "verdict": "ls of schedule-tweets/images/reference/ done live at drafting. evaa.png (the white three-bar E mark on an indigo blue square) is cited on the EVAA tweet image; pengu.webp (the chubby blue-and-white Pudgy Penguins penguin) on the Pengu image, where Pepe the frog and the Shiba Inu dog are named and rendered with no reference (common memes the image model knows); bittensor-tao.png on the TAO image; kaspa-logo.png on the Kaspa X image and its IG 4:5 companion. Binance is a well-known brand: the Monad image names the Binance logo mark with no reference. Monad itself has no reference on disk and is a lesser-known mark, so that image is entity-free (a climber in a purple jacket, no Monad logo, no coin) and the gap is recorded under missing_references. The 1990s image is entity-free by design (a bull, a staircase, a broken four-part wheel). LAB.png, velvet.png, pieverse.jpg and DeAgentAI.png exist but those projects are named in copy only and not rendered. great-scott.png was opened and is a finished text graphic, not a topic photo. The one YT post is Version 2, code-rendered from six specs (no prompt, no ref). The two no-reference X images are listed first so they run before the reference-attached items.",
+      "source": "schedule-tweets/images/reference (ls 2026-12-03 UTC; evaa.png and great-scott.png opened); repurpose/SKILL.md; persona/persona.json image_generation"
+    }
+  ],
+  "carousel_versions": {
+    "yt-post-2026-12-02-whats-the-next-evaa-it-took-a-year": "version2 (analytical / editorial: a reframed question, then a list of wait times call by call, the exceptions, a two-sided definition and a lesson. Four of the six slides carry figures that must be exactly the ledger's ($20.26, around 70x, seven and eleven months, three days, 114x, five weeks, 20x and 353x), and the code-rendered V2 prints the spec text as written. V4 was weighed first per the extra weight rule: the reference folder has no photo, mascot or scene for this subject. evaa.png, LAB.png, velvet.png and DeAgentAI.png are flat logos, pieverse.jpg is a project mark, and great-scott.png (opened) is a finished text graphic with its own headline and data baked in, so none can stand as a full-bleed hook photo, and SKILL.md documents that ChatGPT overrides authored figures on V4 data slides. V1 was the runner-up for the question hook and rejected because a V1 headline cannot carry the four-line wait list one slide needs and a generated slide can change a number. Six code-v2 specs, no prompt and no ref.)"
+  },
+  "missing_references": [
+    "Monad ($MON) logo: no reference file in schedule-tweets/images/reference/. The Monad tweet image (ccf7cf54) is entity-free for Monad (a climber in a purple jacket, no Monad mark and no coin; only the Binance logo mark is rendered); add a logo file only if Mike wants the token rendered in a later batch."
+  ],
+  "images": [
+    {
+      "purpose": "x-tweets",
+      "image_id": "af85a493",
+      "slug": "bull-climbs-past-the-broken-four-part-wheel",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A powerful, muscular cartoon bull with a confident grin charges up an enormous stone staircase that climbs out of a dark valley and rises step after step toward a glowing golden sunrise far above the clouds, each step clearly higher than the one before, with no end in sight. At the very bottom of the stairs, half sunk in the mud, lies a big cracked stone wheel split into four equal wedge segments, broken and abandoned, with moss growing on it. The bull never looks back at it. The stairs, the wheel, the valley and the sky carry no numbers, no dates, no symbols, no logos and no lettering of any kind. Deep navy near-black background at the bottom of the frame, rising into warm gold light at the top. Dramatic cinematic lighting with a warm golden rim light on the bull and cold blue shadow on the broken wheel. Triumphant: one long climb, step after step, and the old wheel is left behind. No text or words anywhere in the image."
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "ccf7cf54",
+      "slug": "funded-climber-at-the-canyon-floor-exchange-doors",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. The floor of a deep, dark canyon at night. A small, determined Pixar-style cartoon climber in a deep purple jacket and a climbing helmet stands at the lowest point of the canyon, dusty and scuffed, wearing a gigantic bulging backpack that is overflowing with plain shining gold bars. Right in front of the climber, carved into the canyon wall, a tall pair of heavy doors has just swung open and bright warm light pours out, and above the doors hangs the official Binance logo (the yellow diamond-shaped Binance logo mark made of small yellow squares, with no lettering). The climber looks up at the open doors with a defiant, hungry grin and tightens the backpack straps, ready to walk in and start the climb back up. A long rope hangs down the canyon wall behind, showing how far the fall was. The gold bars, the backpack, the doors, the rope and the canyon walls carry no symbols, no numbers, no coins and no lettering of any kind. Deep navy near-black background. Dramatic cinematic lighting with a violet rim light on the climber and warm golden light from the open doors. Defiant and hungry: at the very bottom, loaded with backing, and the doors just opened. No text or words anywhere in the image other than the Binance logo mark."
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "9c228652",
+      "slug": "evaa-beanstalk-after-a-year-of-watering",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. Inside a dark glass greenhouse at night. A long wooden bench holds a row of small plain clay pots, and in most of them a tiny green sprout is only just breaking the soil. From the one pot in the centre, a gigantic glowing beanstalk has burst straight up through the shattered glass roof and into the starry sky. Riding the very tip of the beanstalk is an EVAA coin character with arms and legs, a vivid indigo blue coin whose face shows the white EVAA logo exactly as shown in the attached reference image (three stacked white angled bars that form a bold letter E), holding on with one hand and punching its other fist at the sky with a huge triumphant grin. Down on the greenhouse floor, small in the frame, a calm Pixar-style cartoon gardener with bright green eyes sits on a stool holding a plain metal watering can, smiling patiently at the row of small sprouts that are still waiting. Deep navy near-black background. Dramatic cinematic lighting with a vivid indigo blue rim light on the coin, a soft green glow from the beanstalk and cold moonlight through the broken glass. Triumphant and patient: one finally took off after a long wait, and the rest are still being watered. Use the attached reference only as the source for the logo; do not reproduce the flat blue square of the reference itself. The coin carries no other symbol or lettering, and the pots, the bench, the watering can and the greenhouse carry no labels, no tags, no numbers and no markings. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\evaa.png"
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "4f7d535e",
+      "slug": "pengu-climbs-the-podium-past-pepe-toward-shib",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A dark arena at night with a single tall winners' podium of three plain stone steps under a spotlight. On the top step lounges a Shiba Inu dog, the well-known tan and cream Shiba Inu dog of the Shiba Inu meme coin, half asleep and yawning, paying no attention. On the middle step stands Pepe the frog (the well-known green cartoon frog meme), looking down over his shoulder with wide, nervous eyes. Climbing up onto the middle step right beside him, with one foot already on it, is the Pudgy Penguins penguin exactly as shown in the attached reference image (a chubby blue-and-white penguin with an orange beak and orange feet), looking straight up at the top step with a hungry, determined grin. Keep the penguin's likeness faithful to the reference: same proportions, same colours, same beak and feet. The podium steps are plain stone with no numbers, no symbols, no logos and no lettering, and the arena walls are bare. Deep navy near-black background. Dramatic cinematic lighting with a cool blue rim light on the penguin and a soft warm spotlight from above. Hungry and defiant: it is coming for both of the steps above it. No artist signature, no watermark, no initials in any corner. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\pengu.webp"
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "628a11bd",
+      "slug": "tao-steps-toward-the-subnet-honeycomb",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A vast dark cavern at night that holds an enormous glowing honeycomb city: hundreds of small hexagonal cells stacked into towers, each cell lit from inside with its own soft colour, some violet, some blue, some amber, with tiny sparks of light moving between them like busy traffic. In the foreground, on a narrow stone bridge that leads into the honeycomb city, stands a TAO coin character with arms and legs, a clean white coin whose face shows the dark tau-shaped TAO emblem exactly as shown in the attached reference image. It has one foot lifted to take its first step onto the bridge and one hand shading its eyes as it looks over the cells with a curious, hungry smile. Deep navy near-black background. Dramatic cinematic lighting with a cool white rim light on the TAO coin and a soft multicoloured glow from the honeycomb cells. Hungry and curious: it has not stepped in yet, and it is about to. Use the attached reference only as the source for the emblem; do not reproduce the reference image itself. The coin carries no other symbol or lettering, and the cells, the bridge and the cavern carry no signs, no logos, no numbers and no lettering. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\bittensor-tao.png"
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "cbd2513f",
+      "slug": "kaspa-at-base-camp-under-the-hundred-x-mountain",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. Night at a small base camp on a snowy plateau. A colossal mountain rises straight up behind the camp, so tall that its summit disappears above the clouds and catches the first light far overhead, dozens of times higher than anything else in the frame. In the centre foreground stands a Kaspa coin character with arms and legs, its face showing the backwards-K mirrored-K Kaspa logo exactly as shown in the attached reference image, glowing greenish cyan. It wears a small climbing pack with a coiled rope over one shoulder and holds an ice axe in one hand, and it looks up at the far summit with a calm, hungry, completely unhurried grin. A small tent and a lantern sit beside it, and a single line of fresh footprints leads from the tent toward the foot of the mountain. Deep navy near-black background. Dramatic cinematic lighting with a greenish cyan rim light on the Kaspa coin, a warm glow from the lantern and cold starlight on the snow. Calm and hungry: the summit is a long way up, and it has all the time it needs. Use the attached reference only as the source for the Kaspa logo; do not reproduce the reference image itself. The tent, the pack, the rope and the mountain carry no flags, no signs, no numbers and no lettering. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\kaspa-logo.png"
+    },
+    {
+      "purpose": "ig-single",
+      "image_id": "cbd2513f",
+      "slug": "kaspa-at-base-camp-under-the-hundred-x-mountain",
+      "prompt": "Pixar-style 3D animated CGI illustration, 4:5 portrait aspect ratio, film-quality render. Night at a small base camp on a snowy plateau. A colossal mountain rises straight up behind the camp, so tall that its summit disappears above the clouds and catches the first light far overhead, dozens of times higher than anything else in the frame. In the centre foreground stands a Kaspa coin character with arms and legs, its face showing the backwards-K mirrored-K Kaspa logo exactly as shown in the attached reference image, glowing greenish cyan. It wears a small climbing pack with a coiled rope over one shoulder and holds an ice axe in one hand, and it looks up at the far summit with a calm, hungry, completely unhurried grin. A small tent and a lantern sit beside it, and a single line of fresh footprints leads from the tent toward the foot of the mountain. Deep navy near-black background. Dramatic cinematic lighting with a greenish cyan rim light on the Kaspa coin, a warm glow from the lantern and cold starlight on the snow. Calm and hungry: the summit is a long way up, and it has all the time it needs. Use the attached reference only as the source for the Kaspa logo; do not reproduce the reference image itself. The tent, the pack, the rope and the mountain carry no flags, no signs, no numbers and no lettering. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\kaspa-logo.png"
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "971ab5db",
+      "slug": "01-hook",
+      "render": "code-v2",
+      "spec": {
+        "label": "1 OF 6",
+        "title": "What's the\nnext EVAA?",
+        "accent": "Ask this first: how long did EVAA take?",
+        "box_label": "THE RUN",
+        "box": [
+          "New all-time high on December 2: $20.26.",
+          "Around 70x from the 28 cent low.",
+          "My community held it for a year first."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "3a41da51",
+      "slug": "02-it-took-a-year",
+      "render": "code-v2",
+      "spec": {
+        "label": "2 OF 6",
+        "title": "It took\na year",
+        "accent": "Most of my calls made me wait",
+        "box_label": "FROM MY CALL TO THE RUN",
+        "box": [
+          "LAB: seven months.",
+          "Velvet: eleven months.",
+          "Pippin: eleven months.",
+          "Pieverse: a year to pass $1 billion."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "ff5b9585",
+      "slug": "03-the-exceptions",
+      "render": "code-v2",
+      "spec": {
+        "label": "3 OF 6",
+        "title": "The\nexceptions",
+        "accent": "Sometimes it runs right at the call",
+        "box_label": "THE FAST ONES",
+        "box": [
+          "PerpsPad ran three days after my call.",
+          "It did a 114x.",
+          "DeAgentAI ran in around five weeks."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "4954de9c",
+      "slug": "04-degen-vs-insider",
+      "render": "code-v2",
+      "spec": {
+        "label": "4 OF 6",
+        "title": "Degen plays vs\ninsider plays",
+        "accent": "No volume? I accumulate the insider plays",
+        "box_label": "HOW I SPLIT IT",
+        "box": [
+          "Degen: just launched, no big exchanges.",
+          "I only play those when volume is big.",
+          "Insider: highly funded, listed everywhere."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "3fa2265c",
+      "slug": "05-known-to-lowball",
+      "render": "code-v2",
+      "spec": {
+        "label": "5 OF 6",
+        "title": "I've been known\nto lowball",
+        "accent": "I expected a 20x on LAB. It did a 353x",
+        "box_label": "WHY I WAIT",
+        "box": [
+          "EVAA: around 70x at the high.",
+          "I think the chances are it's not done.",
+          "We don't know. Never financial advice."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "7621f83f",
+      "slug": "06-question",
+      "render": "code-v2",
+      "spec": {
+        "label": "6 OF 6",
+        "title": "Could you wait\na full year?",
+        "accent": "Or do you need the pump right away?",
+        "box_label": "TELL ME IN THE COMMENTS",
+        "box": [
+          "Hold for a year, or chase the next pump?"
+        ]
+      }
+    }
+  ],
+  "x_tweets": [
+    {
+      "tweet": "Everybody's asking me what the next EVAA is. Nobody asks how long EVAA took. $EVAA 🚀\n\nIt printed another all-time high on December 2: $20.26. That's around 70x from the 28 cent low. My community accumulated it for a year before it ran.\n\nFrom my first call, $LAB took seven months. $VELVET took eleven. $PIEVERSE took a year to get over a $1 billion market cap.\n\nSo which one is next? You don't know. Most of the time you gotta wait things out. Never financial advice.\n\n#evaa #ton #telegram",
+      "hook": "Everybody's asking me what the next EVAA is. Nobody asks how long EVAA took. $EVAA 🚀",
+      "image_id": "9c228652",
+      "notes": "EVAA subject (TON ecosystem), the headline topic of the stream ('My Next 70x'). Moves his own story forward from the tweet posted December 1 (the November 30 high of $18.69, around 65x): this one reports the December 2 high of $20.26, around 70x, and the new point, how long the wait was. $20.26 is the CoinGecko print (CoinMarketCap has $20.37). Price multiple only, no market cap multiple (see fact_check). The wait times are his own statements about his own calls; no multiple is printed for Velvet or Pieverse. EVAA is not in persona project_handles, so no Follow line. No IG (not Kaspa). RE-CHECK before posting: EVAA moves tens of percent a day; the figures are dated, so they stay true. Image cites evaa.png."
+    },
+    {
+      "tweet": "From where it is right now, Kaspa could be a 100x. $KAS\n\nIt's sitting around 2.6 cents. A 100x puts it in the $2 range, at around a $72 billion market cap. That's probably way out there, a few years.\n\nOn one hand I might sound like a moon boy. On the other hand, I've been known to lowball. I thought $LAB would do a 20x over two years. It did a 353x in seven months.\n\nSo is $2 Kaspa the moon boy number, or the lowball?\n\n#kaspa #kas",
+      "hook": "From where it is right now, Kaspa could be a 100x. $KAS",
+      "image_id": "cbd2513f",
+      "notes": "Kaspa subject; IG companion shares the image. No Follow line (Kaspa). Engagement note: correction-bait technique #5 (provocative prediction) with a forked closer: THE deliberate 1-in-10 bait item for this batch. It invites both the 'moon boy' replies and the '$2 is too low' replies without stating anything false: 100x from 2.57 cents is $2.57 and around a $71.6 billion market cap at the supply in circulation at drafting. His long-standing $3 target was also '100x from here' when Kaspa was near 3 cents; this tweet uses the wording of this stream and does not contradict it. 'Around 2.6 cents' is the drafting value: re-check before posting. Image cites kaspa-logo.png."
+    },
+    {
+      "tweet": "Binance opened spot trading for Monad on December 2, the same day it printed a record low. $MON\n\nWhen you see a bad chart on a meme coin, that's one thing. When you see a bad chart on a project that raised $225 million in a single round, with tier one VCs all over it, that's a different story.\n\nDon't underestimate the crazy amount of investment behind it. I think it probably makes a comeback. Never financial advice.\n\n#monad #crypto",
+      "hook": "Binance opened spot trading for Monad on December 2, the same day it printed a record low. $MON",
+      "image_id": "ccf7cf54",
+      "notes": "Monad subject. Verified: Binance spot trading opened December 2 2026 at 10:00 UTC (Seed Tag, listing fee waived), MON's all-time low is dated December 2 on CoinGecko, and the $225 million round led by Paradigm was announced April 9 2024. No price or percent is printed (two trackers disagree on MON's price). The meme coin he named as the bad chart example on stream is not named. Monad is not in persona project_handles, so no Follow line; if Mike gives the handle, add 'Follow: @handle' before the hashtag line and add it to the map. No IG (not Kaspa). Image is entity-free for Monad (no reference on disk, see missing_references); Binance is a well-known brand, named in the prompt with its real logo mark, no reference."
+    },
+    {
+      "tweet": "I get a lot of hate for saying this: $PENGU is going to be one of the big ones. 🐧\n\nThere's a real company behind it, with funding and massive connections, and they aren't going anywhere. I think Pengu is one of the memes for years to come.\n\nPengu is at around a $280 million market cap. $PEPE is at $1.4 billion. $SHIB is at $2.1 billion... and does anybody even care about SHIB anymore?\n\nI say Pengu flips Pepe, and potentially SHIB too. People hate on Kaspa the same way.\n\nFollow: @pudgypenguins\n\n#pengu #memecoins",
+      "hook": "I get a lot of hate for saying this: $PENGU is going to be one of the big ones. 🐧",
+      "image_id": "4f7d535e",
+      "notes": "Pengu subject; closes with Follow: @pudgypenguins (persona project_handles), placed before the hashtag line. No IG (not Kaspa). New angle against the Pengu tweets posted November 16 and December 2: the hate, the company behind it, and SHIB as the next flip; the $20 billion and $30 billion targets are not repeated. Market caps are the drafting values ($281M, $1.42B, $2.13B): re-check before posting. His phrase 'the ultimate insider meme' is not printed (see fact_check). Image cites pengu.webp; Pepe the frog and the Shiba Inu dog are named with no reference."
+    },
+    {
+      "tweet": "The recession of the early 90s ended in 1991 and stocks ran all the way to 2000... if we get on a path to zero rates, I think that happens again: no four-year cycle, just new highs year after year. 😎\n\n#crypto #bitcoin",
+      "hook": "The recession of the early 90s ended in 1991 and stocks ran all the way to 2000...",
+      "image_id": "af85a493",
+      "notes": "Single-line image-first. Macro item, the one non-project tweet of the six (persona core thesis: the four-year cycle is dead, we're at 1992 in the AI buildout). Verified on the NBER dates: the recession trough is March 1991 and the expansion ran ten years, to March 2001; the stock market's run ended in March 2000. 'If we get on a path to zero rates' is his own condition; the market is pricing an increase on December 9, and the tweet does not say rates are coming down. The Bush and Clinton credit story is left out (political aside). No handle, no IG, no poll. Image is entity-free. Trailing ellipsis is the persona signature device."
+    },
+    {
+      "tweet": "Somebody asked me if I have exposure to TAO subnets. Not yet... but I think I should get it, because I think the subnets are going to do pretty good too. $TAO 🧠\n\n#bittensor #tao",
+      "hook": "Somebody asked me if I have exposure to TAO subnets.",
+      "image_id": "628a11bd",
+      "notes": "Single-line image-first. TAO subject; project_handles tao = null, so no Follow line; no IG. His own position, in first person: no exposure to TAO subnets yet, and he thinks he should get it. Moves the story forward from the one-liner posted December 2 (subnets haven't had their day yet). No price and no multiple is printed. Whisper wrote 'towels' for TAO elsewhere in this transcript. Image cites bittensor-tao.png."
+    }
+  ],
+  "x_threads": [
+    {
+      "id": "thread-2026-12-02-whats-the-next-evaa-it-took-a-year",
+      "topic": "What's the next EVAA: EVAA printed another all-time high of $20.26 on December 2 (around 70x from the 28 cent low) after a year of accumulating; how long Mike's other calls took, the exceptions, and how he splits degen plays from insider plays depending on volume (built from the YT post)",
+      "variation_label": "A (hook-and-thesis-first: the question nobody asks, the new high, the wait times, the exceptions, the degen versus insider split, why it is a different game, the lowball takeaway, CTA)",
+      "tweets": [
+        {
+          "text": "Everybody's asking me what the next EVAA is.\n\nHere's the question nobody asks: how long did EVAA take?\n\nThe answer changes how you play this whole market: $EVAA",
+          "hook": "Everybody's asking me what the next EVAA is."
+        },
+        {
+          "text": "EVAA, the lending protocol built into Telegram on TON, printed another all-time high on December 2: $20.26.\n\nThat's around 70x from the 28 cent low.\n\nMy community accumulated it for a year before it ran. A year."
+        },
+        {
+          "text": "That's how most of these go.\n\nFrom my first call, $LAB took seven months. Velvet took eleven months. Pippin took eleven months.\n\nPieverse took a year to go from around a $60 million market cap to over $1 billion."
+        },
+        {
+          "text": "There are exceptions.\n\nPerpsPad started running three days after I called it and did a 114x. DeAgentAI ran in around five weeks.\n\nBut most of the time, man, you gotta wait things out."
+        },
+        {
+          "text": "So I split it up.\n\nA degen play just launched: not on CoinMarketCap, maybe no centralized exchanges yet. I only bother with those when volume is really big.\n\nNo volume? That's when I accumulate the insider plays: highly funded, listed everywhere."
+        },
+        {
+          "text": "It's a different game.\n\nYou're not terrified it's going to rug before you wake up. You can put something in and wait over the course of a year.\n\nAnd we're getting these pumps in a bear market. I can't wait for a real bull market."
+        },
+        {
+          "text": "I've been known to lowball these. I thought LAB would do a 20x over two years. It did a 353x in seven months.\n\nSo what's the next EVAA? You don't know. I don't know. Most of the time you just have to wait. Never financial advice."
+        },
+        {
+          "text": "If this changed how you think about waiting on a play...\n\nFollow me for the plays, Kaspa and macro takes that ignore the four-year cycle echo chamber.\n\n🧠 + 😎"
+        }
+      ]
+    }
+  ],
+  "x_polls": [
+    {
+      "id": "poll-2026-12-02-when-does-kaspa-see-2-dollars",
+      "topic": "Kaspa at around 2.6 cents: Mike says it could be a 100x from here, the $2 range, a few years out; when does Kaspa see $2",
+      "eligible_topic": "kaspa",
+      "tweet_text": "Kaspa is around 2.6 cents. I say it could be a 100x from here: the $2 range, a few years out. $KAS\n\nMoon boy? Maybe. But I've been known to lowball. I thought LAB would do a 20x and it did a 353x.\n\nWhen does Kaspa see $2?",
+      "hook": "Kaspa is around 2.6 cents. I say it could be a 100x from here: the $2 range, a few years out. $KAS",
+      "options": [
+        "By the end of 2028",
+        "2029 or 2030",
+        "After 2030",
+        "Never"
+      ],
+      "duration": "1d"
+    },
+    {
+      "id": "poll-2026-12-02-do-you-hold-tao-subnet-tokens",
+      "topic": "TAO subnets: Mike has no exposure to subnet tokens yet and thinks he should get it; where the audience stands",
+      "eligible_topic": "tao",
+      "tweet_text": "Somebody asked me if I have exposure to TAO subnets.\n\nNot yet. But I think I should get it: I think the subnets are going to do pretty good too. $TAO\n\nWhere are you?",
+      "hook": "Somebody asked me if I have exposure to TAO subnets.",
+      "options": [
+        "I hold subnet tokens",
+        "Only TAO itself",
+        "Looking at subnets",
+        "Neither"
+      ],
+      "duration": "1d"
+    }
+  ],
+  "yt_text_polls": [
+    {
+      "id": "yt-text-poll-2026-12-02-when-does-kaspa-see-2-dollars",
+      "topic": "Kaspa at around 2.6 cents: Mike says it could be a 100x from here, the $2 range, a few years out, and that he has been known to lowball; when does Kaspa see $2",
+      "source_post": null,
+      "question_text": "Kaspa is sitting around 2.6 cents. I said on stream that from where it is right now it could be a 100x, and that puts it in the $2 range. I think that's a few years out. $KAS\n\nOn one hand I might sound like a moon boy. On the other hand, I've been known to lowball: I thought LAB would do a 20x and it did a 353x.\n\nWhen does Kaspa see $2?",
+      "hook": "Kaspa is sitting around 2.6 cents. I said on stream that from where it is right now it could be a 100x, and that puts it in the $2 range.",
+      "options": [
+        "By the end of 2028",
+        "In 2029 or 2030",
+        "After 2030: it takes longer than anybody thinks",
+        "Never: $2 is the moon boy number"
+      ]
+    },
+    {
+      "id": "yt-text-poll-2026-12-02-do-you-hold-tao-subnet-tokens",
+      "topic": "TAO subnets: Mike has no exposure to subnet tokens yet and thinks he should get it; where the audience stands",
+      "source_post": null,
+      "question_text": "Somebody asked me on stream if I have exposure to TAO subnets. I don't, not yet. But I think I should get it, because I think the subnets are going to do pretty good too. $TAO\n\nSo I want to know where you are.\n\nDo you hold any TAO subnet tokens?",
+      "hook": "Somebody asked me on stream if I have exposure to TAO subnets.",
+      "options": [
+        "Yes: I hold subnet tokens",
+        "No: I only hold TAO itself",
+        "Not yet, but I'm looking at them",
+        "Neither: no TAO and no subnets"
+      ]
+    }
+  ],
+  "yt_posts": [
+    {
+      "id": "yt-post-2026-12-02-whats-the-next-evaa-it-took-a-year",
+      "topic": "What's the next EVAA: EVAA printed another all-time high of $20.26 on December 2 (around 70x from the 28 cent low) after Mike's community accumulated it for a year; how long his other calls took (LAB seven months, Velvet and Pippin eleven, Pieverse a year to $1 billion), the exceptions (PerpsPad, DeAgentAI), and how he splits degen plays from insider plays depending on volume",
+      "variation_label": "A + CTA1",
+      "body_style": "question reframe: the question everybody asks and the one nobody asks before the fold with the answer withheld, the new high and the year of accumulating, the wait times call by call, the exceptions, the degen versus insider split and why it is a different game, the lowball lesson, the bear market line, a forked personal-stake question and a like/subscribe ask",
+      "cta_target": "subscribe_youtube",
+      "body": "Everybody's asking me the same thing this week: what's going to be the next EVAA? Here's the question nobody asks: how long did EVAA take? The answer changes how you play this whole market.\n\nEVAA ($EVAA), the lending protocol built into Telegram on TON, printed another all-time high on December 2: $20.26. That's around 70x from the 28 cent low. And my community accumulated it for a year before it ran.\n\nThat's how most of these go. From my first call, LAB took seven months. Velvet took eleven months. Pippin took eleven months. Pieverse took a year to go from around a $60 million market cap to over $1 billion.\n\nThere are exceptions. PerpsPad started running three days after I called it and did a 114x. DeAgentAI ran in around five weeks. But most of the time, man, you gotta wait things out.\n\nSo here's how I split it up. A degen play is something that just launched: not on CoinMarketCap, maybe no centralized exchanges yet. I only bother with those when volume is really big, because that's when the good projects launch. When there's no volume, I accumulate what I call insider plays: highly funded projects, sometimes with bad tokenomics, that land on a bunch of centralized exchanges right away.\n\nIt's a different game. You're not terrified it's going to rug before you wake up. You can put something in and wait over the course of a year.\n\nAnd I've been known to lowball these. I thought LAB would do a 20x over two years. It did a 353x in seven months. With EVAA at around 70x at the high, I'll take it, and I think the chances are it's not done. We don't know. Never financial advice.\n\nWe're still in a bear market, and we're getting pumps like this three or four months apart. I can't wait until we get into a real bull market.\n\nSo tell me: could you hold a coin for a full year before it does anything, or do you need the pump right away? Drop it in the comments.\n\nIf you want to see how I play runs like this one, hit like and subscribe for more.",
+      "engagement_question": "Could you hold a coin for a full year before it does anything, or do you need the pump right away?",
+      "images": [
+        {
+          "image_id": "971ab5db",
+          "slide_text": "What's the next EVAA? Ask this first: how long did EVAA take?"
+        },
+        {
+          "image_id": "3a41da51",
+          "slide_text": "It took a year. LAB: seven months. Velvet and Pippin: eleven months each"
+        },
+        {
+          "image_id": "ff5b9585",
+          "slide_text": "The exceptions: PerpsPad ran three days after my call and did a 114x"
+        },
+        {
+          "image_id": "4954de9c",
+          "slide_text": "Degen plays vs insider plays. No volume? I accumulate the insider plays"
+        },
+        {
+          "image_id": "3fa2265c",
+          "slide_text": "I've been known to lowball. I expected a 20x on LAB. It did a 353x"
+        },
+        {
+          "image_id": "7621f83f",
+          "slide_text": "Could you wait a full year? Or do you need the pump right away?"
+        }
+      ]
+    }
+  ],
+  "ig_single": [
+    {
+      "id": "ig-2026-12-02-kaspa-100x-from-here",
+      "kaspa_subject": true,
+      "image_id": "cbd2513f",
+      "aspect_ratio": "4:5",
+      "hook": "From where it is right now, Kaspa could be a 100x. $KAS",
+      "caption": "From where it is right now, Kaspa could be a 100x. $KAS\n\nIt's sitting around 2.6 cents, around 88% under its all-time high. A 100x from here puts it in the $2 range, at around a $72 billion market cap. That's probably way out there. I'm talking a few years, not a few months.\n\nOn one hand I might sound like a moon boy saying that. On the other hand, I've been known to lowball these things. I thought LAB would do a 20x over two years. It did a 353x in seven months.\n\nAnd Kaspa isn't a meme. It's proof of work with a fair launch and no premine, running 10 blocks per second on a blockDAG. When Bitcoin maxis go looking for proof of work done right, this is what they find.\n\nMost of the time you gotta wait things out. I can wait.\n\nSo is $2 Kaspa the moon boy number, or the lowball?",
+      "hashtags": [
+        "#kaspa",
+        "#kas",
+        "#proofofwork",
+        "#fairlaunch",
+        "#blockdag",
+        "#ghostdag",
+        "#100x",
+        "#crypto",
+        "#cryptocurrency",
+        "#bitcoin",
+        "#blockchain",
+        "#altcoins",
+        "#cryptoinvesting",
+        "#cryptonews"
+      ],
+      "hashtag_placement": "caption_end",
+      "source_post": "From where it is right now, Kaspa could be a 100x. $KAS"
+    }
+  ],
+  "yt_quizzes": [
+    {
+      "id": "yt-quiz-2026-12-02-kaspa-100x-price",
+      "topic": "Kaspa: what price a 100x from here is",
+      "source_post": null,
+      "question_text": "On stream I said Kaspa could be a 100x from where it is right now. I think that's a few years out.\n\nKaspa is sitting around 2.6 cents. Around what price is a 100x from here?",
+      "hook": "What price is a 100x for Kaspa?",
+      "options": [
+        "Around 26 cents",
+        "Around $2.60",
+        "Around $26",
+        "Around $260"
+      ],
+      "correct_option_index": 1,
+      "explanation": "2.6 cents times 100 is around $2.60: the $2 range, at around a $72 billion market cap. And I've been known to lowball.",
+      "capture_results_after_days": 14,
+      "notes": "Kaspa topic. Arithmetic on the drafting price ($0.02571, so 100x is $2.57 and around a $71.6 billion market cap). If Kaspa has moved off 2.6 cents by the time this posts, update the price in the question and the correct option together. Not in the queue yet: the graph does not append quizzes (see fact_check)."
+    },
+    {
+      "id": "yt-quiz-2026-12-02-what-is-the-886",
+      "topic": "The 886: the 0.886 Fibonacci retracement level",
+      "source_post": null,
+      "question_text": "On stream I kept pointing at 'the 886' on the charts. When a coin is sitting down there and it's going to make a comeback, that's the best time to buy.\n\nWhat is the 886?",
+      "hook": "What is the 886 on a chart?",
+      "options": [
+        "A Fibonacci retracement level",
+        "A moving average",
+        "An RSI reading",
+        "A market cap rank"
+      ],
+      "correct_option_index": 0,
+      "explanation": "It's the 0.886 Fibonacci retracement: price gave back 88.6% of the run. Below it, most of the time it doesn't come back.",
+      "capture_results_after_days": 14,
+      "notes": "Technical analysis topic, no coin named. The 886 is read as the 0.886 Fibonacci retracement (the standard meaning; he does not say the word Fibonacci on this stream, see fact_check). The explanation keeps his own hedge, 'most of the time'. If he means something else by the 886, drop this quiz. Not in the queue yet: the graph does not append quizzes."
+    },
+    {
+      "id": "yt-quiz-2026-12-02-monad-biggest-round",
+      "topic": "Monad's $225 million funding round",
+      "source_post": null,
+      "question_text": "Binance opened spot trading for Monad on December 2, the same day it printed a record low. On stream I said: don't underestimate the crazy amount of investment behind it.\n\nHow much did Monad raise in its biggest funding round?",
+      "hook": "How much did Monad raise in its biggest round?",
+      "options": [
+        "$25 million",
+        "$75 million",
+        "$225 million",
+        "$1 billion"
+      ],
+      "correct_option_index": 2,
+      "explanation": "Paradigm led a $225 million round in April 2024. A bad chart with that kind of funding is a different story than a bad meme chart.",
+      "capture_results_after_days": 14,
+      "notes": "Monad topic. Verified: the round was announced April 9 2024 and led by Paradigm; the Binance spot listing opened December 2 2026 at 10:00 UTC and CoinGecko dates MON's all-time low to the same day. Not in the queue yet: the graph does not append quizzes."
+    }
+  ]
+}
