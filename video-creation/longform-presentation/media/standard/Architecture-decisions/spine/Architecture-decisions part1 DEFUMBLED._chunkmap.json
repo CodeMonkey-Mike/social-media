@@ -1,0 +1,1738 @@
+[
+ {
+  "start": 6.847166,
+  "end": 9.262426,
+  "sil_before": [
+   0.0,
+   6.847166
+  ],
+  "sil_after": [
+   9.262426,
+   9.926644
+  ],
+  "i": 0,
+  "text": "Claude can build you a Landgraf graph."
+ },
+ {
+  "start": 9.926644,
+  "end": 10.992857,
+  "sil_before": [
+   9.262426,
+   9.926644
+  ],
+  "sil_after": [
+   10.992857,
+   11.736372
+  ],
+  "i": 1,
+  "text": "in an afternoon."
+ },
+ {
+  "start": 11.736372,
+  "end": 14.569093,
+  "sil_before": [
+   10.992857,
+   11.736372
+  ],
+  "sil_after": [
+   14.569093,
+   15.234762
+  ],
+  "i": 2,
+  "text": "But I can't tell you why it should look that way."
+ },
+ {
+  "start": 15.234762,
+  "end": 16.843583,
+  "sil_before": [
+   14.569093,
+   15.234762
+  ],
+  "sil_after": [
+   16.843583,
+   19.706916
+  ],
+  "i": 3,
+  "text": "because that's the engineer's job."
+ },
+ {
+  "start": 35.384444,
+  "end": 40.078639,
+  "sil_before": [
+   19.729683,
+   35.384444
+  ],
+  "sil_after": [
+   40.078639,
+   40.615986
+  ],
+  "i": 4,
+  "text": "So I'm going to be going through every AI concept in a system that I built."
+ },
+ {
+  "start": 40.615986,
+  "end": 44.019637,
+  "sil_before": [
+   40.078639,
+   40.615986
+  ],
+  "sil_after": [
+   44.019637,
+   44.642494
+  ],
+  "i": 5,
+  "text": "And for each one, I'm going to tell you about what I chose."
+ },
+ {
+  "start": 44.642494,
+  "end": 46.91263,
+  "sil_before": [
+   44.019637,
+   44.642494
+  ],
+  "sil_after": [
+   46.91263,
+   65.209297
+  ],
+  "i": 6,
+  "text": "and why, and what I turned down, and why."
+ },
+ {
+  "start": 65.209297,
+  "end": 69.237279,
+  "sil_before": [
+   46.91263,
+   65.209297
+  ],
+  "sil_after": [
+   69.237279,
+   69.814036
+  ],
+  "i": 7,
+  "text": "Nowadays, the software engineer's job isn't about writing code anymore."
+ },
+ {
+  "start": 69.814036,
+  "end": 74.40127,
+  "sil_before": [
+   69.237279,
+   69.814036
+  ],
+  "sil_after": [
+   74.40127,
+   74.904286
+  ],
+  "i": 8,
+  "text": "And the term itself, software engineer, is quickly becoming AI engineer."
+ },
+ {
+  "start": 74.904286,
+  "end": 79.955011,
+  "sil_before": [
+   74.40127,
+   74.904286
+  ],
+  "sil_after": [
+   79.955011,
+   80.339048
+  ],
+  "i": 9,
+  "text": "And the AI engineer's job is all about architecture. It's about system design."
+ },
+ {
+  "start": 80.339048,
+  "end": 82.507732,
+  "sil_before": [
+   79.955011,
+   80.339048
+  ],
+  "sil_after": [
+   82.507732,
+   93.035102
+  ],
+  "i": 10,
+  "text": "and knowing how to make the right decisions."
+ },
+ {
+  "start": 93.035102,
+  "end": 98.411655,
+  "sil_before": [
+   82.507732,
+   93.035102
+  ],
+  "sil_after": [
+   98.411655,
+   98.876644
+  ],
+  "i": 11,
+  "text": "So the system that I'm going to be talking about here is the one that I've been talking about over the last few videos."
+ },
+ {
+  "start": 98.876644,
+  "end": 100.751542,
+  "sil_before": [
+   98.411655,
+   98.876644
+  ],
+  "sil_after": [
+   100.751542,
+   101.346485
+  ],
+  "i": 12,
+  "text": "in this Landgraf playlist."
+ },
+ {
+  "start": 101.346485,
+  "end": 106.291293,
+  "sil_before": [
+   100.751542,
+   101.346485
+  ],
+  "sil_after": [
+   106.291293,
+   106.993016
+  ],
+  "i": 13,
+  "text": "Basically what it does is it takes one of my live streams and it turns into everything I publish from it."
+ },
+ {
+  "start": 106.993016,
+  "end": 112.603039,
+  "sil_before": [
+   106.291293,
+   106.993016
+  ],
+  "sil_after": [
+   112.603039,
+   113.131701
+  ],
+  "i": 14,
+  "text": "the long form videos, up to eight vertical shorts, and the text and image posts and the carousels."
+ },
+ {
+  "start": 113.131701,
+  "end": 113.610658,
+  "sil_before": [
+   112.603039,
+   113.131701
+  ],
+  "sil_after": [
+   113.610658,
+   120.316825
+  ],
+  "i": 15,
+  "text": "You name it."
+ },
+ {
+  "start": 120.316825,
+  "end": 126.615986,
+  "sil_before": [
+   113.610658,
+   120.316825
+  ],
+  "sil_after": [
+   126.615986,
+   127.108821
+  ],
+  "i": 16,
+  "text": "So basically just because of that, all I have to do is just a few live streams a week, let's say two or three, maybe four."
+ },
+ {
+  "start": 127.108821,
+  "end": 132.685057,
+  "sil_before": [
+   126.615986,
+   127.108821
+  ],
+  "sil_after": [
+   132.685057,
+   133.069456
+  ],
+  "i": 17,
+  "text": "And I end up with hundreds upon hundreds of content going across, let's say, like five or six."
+ },
+ {
+  "start": 133.069456,
+  "end": 134.948571,
+  "sil_before": [
+   132.685057,
+   133.069456
+  ],
+  "sil_after": [
+   134.948571,
+   136.719751
+  ],
+  "i": 18,
+  "text": "social media sites. I've even lost count."
+ },
+ {
+  "start": 136.719751,
+  "end": 139.303039,
+  "sil_before": [
+   134.948571,
+   136.719751
+  ],
+  "sil_after": [
+   139.303039,
+   160.074807
+  ],
+  "i": 19,
+  "text": "Even the alternative sites, like Rumble and BitChute."
+ },
+ {
+  "start": 160.074807,
+  "end": 161.854059,
+  "sil_before": [
+   139.303039,
+   160.074807
+  ],
+  "sil_after": [
+   161.854059,
+   162.379841
+  ],
+  "i": 20,
+  "text": "All right, so let's get into it."
+ },
+ {
+  "start": 162.379841,
+  "end": 165.015034,
+  "sil_before": [
+   161.854059,
+   162.379841
+  ],
+  "sil_after": [
+   165.015034,
+   165.327868
+  ],
+  "i": 21,
+  "text": "Everything I make from one livestream is called a batch."
+ },
+ {
+  "start": 165.327868,
+  "end": 166.371814,
+  "sil_before": [
+   165.015034,
+   165.327868
+  ],
+  "sil_after": [
+   166.371814,
+   167.804671
+  ],
+  "i": 22,
+  "text": "at least in my system."
+ },
+ {
+  "start": 167.804671,
+  "end": 170.174467,
+  "sil_before": [
+   166.371814,
+   167.804671
+  ],
+  "sil_after": [
+   170.174467,
+   179.055306
+  ],
+  "i": 23,
+  "text": "And the graph that runs a batch is called the batch graph."
+ },
+ {
+  "start": 179.055306,
+  "end": 182.124467,
+  "sil_before": [
+   170.174467,
+   179.055306
+  ],
+  "sil_after": [
+   182.124467,
+   182.441406
+  ],
+  "i": 24,
+  "text": "Here's every concept and whether the system uses it today."
+ },
+ {
+  "start": 182.441406,
+  "end": 184.272902,
+  "sil_before": [
+   182.124467,
+   182.441406
+  ],
+  "sil_after": [
+   184.272902,
+   190.997574
+  ],
+  "i": 25,
+  "text": "partly or just not yet."
+ },
+ {
+  "start": 190.997574,
+  "end": 193.307664,
+  "sil_before": [
+   184.272902,
+   190.997574
+  ],
+  "sil_after": [
+   193.307664,
+   197.899252
+  ],
+  "i": 26,
+  "text": "Going down the list, let's start with the orchestrator."
+ },
+ {
+  "start": 197.899252,
+  "end": 200.050522,
+  "sil_before": [
+   193.307664,
+   197.899252
+  ],
+  "sil_after": [
+   200.050522,
+   200.455986
+  ],
+  "i": 27,
+  "text": "The first decision is what runs the graph order."
+ },
+ {
+  "start": 200.455986,
+  "end": 202.298798,
+  "sil_before": [
+   200.050522,
+   200.455986
+  ],
+  "sil_after": [
+   202.298798,
+   211.771315
+  ],
+  "i": 28,
+  "text": "Before, I used core code."
+ },
+ {
+  "start": 211.771315,
+  "end": 215.867778,
+  "sil_before": [
+   202.298798,
+   211.771315
+  ],
+  "sil_after": [
+   215.867778,
+   228.628685
+  ],
+  "i": 29,
+  "text": "And a session ran each step by hand while I told it which one was next."
+ },
+ {
+  "start": 228.628685,
+  "end": 232.934286,
+  "sil_before": [
+   215.867778,
+   228.628685
+  ],
+  "sil_after": [
+   232.934286,
+   233.340272
+  ],
+  "i": 30,
+  "text": "I would run this almost every day, walking every batch through its gates by hand."
+ },
+ {
+  "start": 233.340272,
+  "end": 235.134354,
+  "sil_before": [
+   232.934286,
+   233.340272
+  ],
+  "sil_after": [
+   235.134354,
+   235.569841
+  ],
+  "i": 31,
+  "text": "redoing the work after a crash."
+ },
+ {
+  "start": 235.569841,
+  "end": 237.562063,
+  "sil_before": [
+   235.134354,
+   235.569841
+  ],
+  "sil_after": [
+   237.562063,
+   241.538345
+  ],
+  "i": 32,
+  "text": "And it was costing me hours."
+ },
+ {
+  "start": 241.538345,
+  "end": 243.875374,
+  "sil_before": [
+   237.562063,
+   241.538345
+  ],
+  "sil_after": [
+   243.875374,
+   251.154898
+  ],
+  "i": 33,
+  "text": "Then one day, Elaine got forgotten."
+ },
+ {
+  "start": 251.154898,
+  "end": 254.817302,
+  "sil_before": [
+   243.875374,
+   251.154898
+  ],
+  "sil_after": [
+   254.817302,
+   255.295329
+  ],
+  "i": 34,
+  "text": "The intake step printed a reminder to start the post lane."
+ },
+ {
+  "start": 255.295329,
+  "end": 256.866531,
+  "sil_before": [
+   254.817302,
+   255.295329
+  ],
+  "sil_after": [
+   256.866531,
+   266.380998
+  ],
+  "i": 35,
+  "text": "and the post lane never started."
+ },
+ {
+  "start": 266.380998,
+  "end": 270.852358,
+  "sil_before": [
+   256.866531,
+   266.380998
+  ],
+  "sil_after": [
+   270.852358,
+   271.361587
+  ],
+  "i": 36,
+  "text": "I found an empty post tab hours later, so yeah, it was nuts. Like, every day."
+ },
+ {
+  "start": 271.361587,
+  "end": 273.265193,
+  "sil_before": [
+   270.852358,
+   271.361587
+  ],
+  "sil_after": [
+   273.265193,
+   273.586281
+  ],
+  "i": 37,
+  "text": "I wanted to make at least some improvement."
+ },
+ {
+  "start": 273.586281,
+  "end": 276.385079,
+  "sil_before": [
+   273.265193,
+   273.586281
+  ],
+  "sil_after": [
+   276.385079,
+   295.407098
+  ],
+  "i": 38,
+  "text": "to eventually get me to where I arrive today."
+ },
+ {
+  "start": 295.407098,
+  "end": 301.855782,
+  "sil_before": [
+   276.385079,
+   295.407098
+  ],
+  "sil_after": [
+   301.855782,
+   305.820726
+  ],
+  "i": 39,
+  "text": "So what happened was a reminder in text can't keep the step from being forgotten. Only a program that owns the whole order can."
+ },
+ {
+  "start": 305.820726,
+  "end": 307.018186,
+  "sil_before": [
+   301.855782,
+   305.820726
+  ],
+  "sil_after": [
+   307.018186,
+   312.325624
+  ],
+  "i": 40,
+  "text": "Enter LandGraph."
+ },
+ {
+  "start": 312.325624,
+  "end": 315.75644,
+  "sil_before": [
+   307.018186,
+   312.325624
+  ],
+  "sil_after": [
+   315.75644,
+   317.049342
+  ],
+  "i": 41,
+  "text": "LangGraph is a Python library for building a workflow as a graph."
+ },
+ {
+  "start": 317.049342,
+  "end": 320.192834,
+  "sil_before": [
+   315.75644,
+   317.049342
+  ],
+  "sil_after": [
+   320.192834,
+   320.821247
+  ],
+  "i": 42,
+  "text": "Nodes are steps. Edges decide what runs next."
+ },
+ {
+  "start": 320.821247,
+  "end": 322.691746,
+  "sil_before": [
+   320.192834,
+   320.821247
+  ],
+  "sil_after": [
+   322.691746,
+   326.259932
+  ],
+  "i": 43,
+  "text": "and the state is saved after every step."
+ },
+ {
+  "start": 326.259932,
+  "end": 327.623333,
+  "sil_before": [
+   322.691746,
+   326.259932
+  ],
+  "sil_after": [
+   327.623333,
+   347.510544
+  ],
+  "i": 44,
+  "text": "it gave me state management."
+ },
+ {
+  "start": 347.510544,
+  "end": 350.388299,
+  "sil_before": [
+   327.623333,
+   347.510544
+  ],
+  "sil_after": [
+   350.388299,
+   350.982313
+  ],
+  "i": 45,
+  "text": "One shared state that every node reads and updates."
+ },
+ {
+  "start": 350.982313,
+  "end": 356.508776,
+  "sil_before": [
+   350.388299,
+   350.982313
+  ],
+  "sil_after": [
+   356.508776,
+   356.987596
+  ],
+  "i": 46,
+  "text": "And on top of that, checkpoints, human gates, and conditional routing, all in plain Python."
+ },
+ {
+  "start": 356.987596,
+  "end": 359.85585,
+  "sil_before": [
+   356.508776,
+   356.987596
+  ],
+  "sil_after": [
+   359.85585,
+   360.959456
+  ],
+  "i": 47,
+  "text": "In one process, save to a SQL life file."
+ },
+ {
+  "start": 360.959456,
+  "end": 362.911565,
+  "sil_before": [
+   359.85585,
+   360.959456
+  ],
+  "sil_after": [
+   362.911565,
+   366.643651
+  ],
+  "i": 48,
+  "text": "database that's just a file on the drive."
+ },
+ {
+  "start": 366.643651,
+  "end": 368.597528,
+  "sil_before": [
+   362.911565,
+   366.643651
+  ],
+  "sil_after": [
+   368.597528,
+   368.906667
+  ],
+  "i": 49,
+  "text": "So why not Lang chain?"
+ },
+ {
+  "start": 368.906667,
+  "end": 370.020658,
+  "sil_before": [
+   368.597528,
+   368.906667
+  ],
+  "sil_after": [
+   370.020658,
+   370.978776
+  ],
+  "i": 50,
+  "text": "It's Sister Library."
+ },
+ {
+  "start": 370.978776,
+  "end": 373.093039,
+  "sil_before": [
+   370.020658,
+   370.978776
+  ],
+  "sil_after": [
+   373.093039,
+   379.135646
+  ],
+  "i": 51,
+  "text": "People mix these two up all the time."
+ },
+ {
+  "start": 379.135646,
+  "end": 382.28966,
+  "sil_before": [
+   373.093039,
+   379.135646
+  ],
+  "sil_after": [
+   382.28966,
+   384.523333
+  ],
+  "i": 52,
+  "text": "So here's what each one does and what each one isn't."
+ },
+ {
+  "start": 384.523333,
+  "end": 387.608639,
+  "sil_before": [
+   382.28966,
+   384.523333
+  ],
+  "sil_after": [
+   387.608639,
+   388.306576
+  ],
+  "i": 53,
+  "text": "Lang chain is a toolbox of parts for calling a model."
+ },
+ {
+  "start": 388.306576,
+  "end": 390.195034,
+  "sil_before": [
+   387.608639,
+   388.306576
+  ],
+  "sil_after": [
+   390.195034,
+   390.717959
+  ],
+  "i": 54,
+  "text": "a wrapper for each model's API."
+ },
+ {
+  "start": 390.717959,
+  "end": 391.616485,
+  "sil_before": [
+   390.195034,
+   390.717959
+  ],
+  "sil_after": [
+   391.616485,
+   392.115442
+  ],
+  "i": 55,
+  "text": "prompt templates."
+ },
+ {
+  "start": 392.115442,
+  "end": 396.644104,
+  "sil_before": [
+   391.616485,
+   392.115442
+  ],
+  "sil_after": [
+   396.644104,
+   404.132789
+  ],
+  "i": 56,
+  "text": "parsers that turn a model's answer into data, and retrievers that pull in documents."
+ },
+ {
+  "start": 404.132789,
+  "end": 406.760136,
+  "sil_before": [
+   396.644104,
+   404.132789
+  ],
+  "sil_after": [
+   406.760136,
+   407.456961
+  ],
+  "i": 57,
+  "text": "It also lets you join those parts into a chain."
+ },
+ {
+  "start": 407.456961,
+  "end": 410.093628,
+  "sil_before": [
+   406.760136,
+   407.456961
+  ],
+  "sil_after": [
+   410.093628,
+   410.904875
+  ],
+  "i": 58,
+  "text": "Data flows one way from one step to the next."
+ },
+ {
+  "start": 410.904875,
+  "end": 412.019728,
+  "sil_before": [
+   410.093628,
+   410.904875
+  ],
+  "sil_after": [
+   412.019728,
+   414.681451
+  ],
+  "i": 59,
+  "text": "And then the chain ends."
+ },
+ {
+  "start": 414.681451,
+  "end": 416.052154,
+  "sil_before": [
+   412.019728,
+   414.681451
+  ],
+  "sil_after": [
+   416.052154,
+   416.359728
+  ],
+  "i": 60,
+  "text": "When learning chain isn't..."
+ },
+ {
+  "start": 416.359728,
+  "end": 417.331156,
+  "sil_before": [
+   416.052154,
+   416.359728
+  ],
+  "sil_after": [
+   417.331156,
+   421.177052
+  ],
+  "i": 61,
+  "text": "is an orchestrator."
+ },
+ {
+  "start": 421.177052,
+  "end": 424.204512,
+  "sil_before": [
+   417.331156,
+   421.177052
+  ],
+  "sil_after": [
+   424.204512,
+   429.455374
+  ],
+  "i": 62,
+  "text": "A chain can run steps side by side and pick a branch."
+ },
+ {
+  "start": 429.455374,
+  "end": 432.946032,
+  "sil_before": [
+   424.204512,
+   429.455374
+  ],
+  "sil_after": [
+   432.946032,
+   433.369002
+  ],
+  "i": 63,
+  "text": "But it can't loop back, it can't stop and wait for a person."
+ },
+ {
+  "start": 433.369002,
+  "end": 434.899841,
+  "sil_before": [
+   432.946032,
+   433.369002
+  ],
+  "sil_after": [
+   434.899841,
+   435.848435
+  ],
+  "i": 64,
+  "text": "and it doesn't save its progress."
+ },
+ {
+  "start": 435.848435,
+  "end": 437.450295,
+  "sil_before": [
+   434.899841,
+   435.848435
+  ],
+  "sil_after": [
+   437.450295,
+   439.903764
+  ],
+  "i": 65,
+  "text": "So a crash means starting over."
+ },
+ {
+  "start": 439.903764,
+  "end": 442.391927,
+  "sil_before": [
+   437.450295,
+   439.903764
+  ],
+  "sil_after": [
+   442.391927,
+   442.955238
+  ],
+  "i": 66,
+  "text": "Lang graph comes from the same company."
+ },
+ {
+  "start": 442.955238,
+  "end": 444.814603,
+  "sil_before": [
+   442.391927,
+   442.955238
+  ],
+  "sil_after": [
+   444.814603,
+   445.225034
+  ],
+  "i": 67,
+  "text": "And it adds exactly those things."
+ },
+ {
+  "start": 445.225034,
+  "end": 446.109977,
+  "sil_before": [
+   444.814603,
+   445.225034
+  ],
+  "sil_after": [
+   446.109977,
+   446.620907
+  ],
+  "i": 68,
+  "text": "shared state."
+ },
+ {
+  "start": 446.620907,
+  "end": 448.763379,
+  "sil_before": [
+   446.109977,
+   446.620907
+  ],
+  "sil_after": [
+   448.763379,
+   449.647211
+  ],
+  "i": 69,
+  "text": "the routing, the gates that wait for me."
+ },
+ {
+  "start": 449.647211,
+  "end": 453.507324,
+  "sil_before": [
+   448.763379,
+   449.647211
+  ],
+  "sil_after": [
+   453.507324,
+   458.994308
+  ],
+  "i": 70,
+  "text": "and the checkpoints, so a crash picks up from the last finished step."
+ },
+ {
+  "start": 458.994308,
+  "end": 461.560363,
+  "sil_before": [
+   453.507324,
+   458.994308
+  ],
+  "sil_after": [
+   461.560363,
+   462.991701
+  ],
+  "i": 71,
+  "text": "And what Langraph is in is a model library."
+ },
+ {
+  "start": 462.991701,
+  "end": 464.965941,
+  "sil_before": [
+   461.560363,
+   462.991701
+  ],
+  "sil_after": [
+   464.965941,
+   466.824603
+  ],
+  "i": 72,
+  "text": "It has no model wrappers of its own."
+ },
+ {
+  "start": 466.824603,
+  "end": 470.776553,
+  "sil_before": [
+   464.965941,
+   466.824603
+  ],
+  "sil_after": [
+   470.776553,
+   474.88034
+  ],
+  "i": 73,
+  "text": "A node is just a Python function, and the graph doesn't care what's inside of it."
+ },
+ {
+  "start": 474.88034,
+  "end": 477.233968,
+  "sil_before": [
+   470.776553,
+   474.88034
+  ],
+  "sil_after": [
+   477.233968,
+   481.740068
+  ],
+  "i": 74,
+  "text": "They aren't rivals, they're actually layers."
+ },
+ {
+  "start": 481.740068,
+  "end": 485.365873,
+  "sil_before": [
+   477.233968,
+   481.740068
+  ],
+  "sil_after": [
+   485.365873,
+   486.519297
+  ],
+  "i": 75,
+  "text": "A Lang chain chain can run inside a Lang graph node."
+ },
+ {
+  "start": 486.519297,
+  "end": 488.924354,
+  "sil_before": [
+   485.365873,
+   486.519297
+  ],
+  "sil_after": [
+   488.924354,
+   490.182426
+  ],
+  "i": 76,
+  "text": "The graph decides when that step runs."
+ },
+ {
+  "start": 490.182426,
+  "end": 492.478821,
+  "sil_before": [
+   488.924354,
+   490.182426
+  ],
+  "sil_after": [
+   492.478821,
+   497.953333
+  ],
+  "i": 77,
+  "text": "and the chain makes the model calls inside of it."
+ },
+ {
+  "start": 497.953333,
+  "end": 499.371156,
+  "sil_before": [
+   492.478821,
+   497.953333
+  ],
+  "sil_after": [
+   499.371156,
+   500.558481
+  ],
+  "i": 78,
+  "text": "And it works the other way too."
+ },
+ {
+  "start": 500.558481,
+  "end": 503.695669,
+  "sil_before": [
+   499.371156,
+   500.558481
+  ],
+  "sil_after": [
+   503.695669,
+   505.287029
+  ],
+  "i": 79,
+  "text": "Lang chain has agents and since its version one"
+ },
+ {
+  "start": 505.287029,
+  "end": 507.735102,
+  "sil_before": [
+   503.695669,
+   505.287029
+  ],
+  "sil_after": [
+   507.735102,
+   511.936916
+  ],
+  "i": 80,
+  "text": "those agents run a land graph underneath."
+ },
+ {
+  "start": 511.936916,
+  "end": 513.565238,
+  "sil_before": [
+   507.735102,
+   511.936916
+  ],
+  "sil_after": [
+   513.565238,
+   514.425714
+  ],
+  "i": 81,
+  "text": "For me, that was two decisions."
+ },
+ {
+  "start": 514.425714,
+  "end": 516.056281,
+  "sil_before": [
+   513.565238,
+   514.425714
+  ],
+  "sil_after": [
+   516.056281,
+   518.191111
+  ],
+  "i": 82,
+  "text": "The first is what runs the order."
+ },
+ {
+  "start": 518.191111,
+  "end": 520.145011,
+  "sil_before": [
+   516.056281,
+   518.191111
+  ],
+  "sil_after": [
+   520.145011,
+   521.643016
+  ],
+  "i": 83,
+  "text": "My pipeline doesn't run one way."
+ },
+ {
+  "start": 521.643016,
+  "end": 524.915488,
+  "sil_before": [
+   520.145011,
+   521.643016
+  ],
+  "sil_after": [
+   524.915488,
+   525.266984
+  ],
+  "i": 84,
+  "text": "It branches, fans out into lanes that run side by side."
+ },
+ {
+  "start": 525.266984,
+  "end": 526.474286,
+  "sil_before": [
+   524.915488,
+   525.266984
+  ],
+  "sil_after": [
+   526.474286,
+   526.77483
+  ],
+  "i": 85,
+  "text": "joins back up again."
+ },
+ {
+  "start": 526.77483,
+  "end": 528.50839,
+  "sil_before": [
+   526.474286,
+   526.77483
+  ],
+  "sil_after": [
+   528.50839,
+   530.297959
+  ],
+  "i": 86,
+  "text": "and stops at the gates to wait for me."
+ },
+ {
+  "start": 530.297959,
+  "end": 532.341293,
+  "sil_before": [
+   528.50839,
+   530.297959
+  ],
+  "sil_after": [
+   532.341293,
+   553.301202
+  ],
+  "i": 87,
+  "text": "That takes a graph, not a chain."
+ },
+ {
+  "start": 553.301202,
+  "end": 555.356122,
+  "sil_before": [
+   532.341293,
+   553.301202
+  ],
+  "sil_after": [
+   555.356122,
+   555.920204
+  ],
+  "i": 88,
+  "text": "The second is what runs inside a node."
+ },
+ {
+  "start": 555.920204,
+  "end": 557.797324,
+  "sil_before": [
+   555.356122,
+   555.920204
+  ],
+  "sil_after": [
+   557.797324,
+   558.134671
+  ],
+  "i": 89,
+  "text": "And no one can call the Cloud API."
+ },
+ {
+  "start": 558.134671,
+  "end": 559.551633,
+  "sil_before": [
+   557.797324,
+   558.134671
+  ],
+  "sil_after": [
+   559.551633,
+   559.949592
+  ],
+  "i": 90,
+  "text": "Anthropics Model Service."
+ },
+ {
+  "start": 559.949592,
+  "end": 560.837415,
+  "sil_before": [
+   559.551633,
+   559.949592
+  ],
+  "sil_after": [
+   560.837415,
+   561.220454
+  ],
+  "i": 91,
+  "text": "You send the prom."
+ },
+ {
+  "start": 561.220454,
+  "end": 562.36932,
+  "sil_before": [
+   560.837415,
+   561.220454
+  ],
+  "sil_after": [
+   562.36932,
+   562.81
+  ],
+  "i": 92,
+  "text": "and you get an answer back."
+ },
+ {
+  "start": 562.81,
+  "end": 564.869887,
+  "sil_before": [
+   562.36932,
+   562.81
+  ],
+  "sil_after": [
+   564.869887,
+   569.690363
+  ],
+  "i": 93,
+  "text": "Nothing else happens unless you write the code for it."
+ },
+ {
+  "start": 569.690363,
+  "end": 571.52288,
+  "sil_before": [
+   564.869887,
+   569.690363
+  ],
+  "sil_after": [
+   571.52288,
+   571.867415
+  ],
+  "i": 94,
+  "text": "or a node can start cloud code."
+ },
+ {
+  "start": 571.867415,
+  "end": 572.762744,
+  "sil_before": [
+   571.52288,
+   571.867415
+  ],
+  "sil_after": [
+   572.762744,
+   575.186621
+  ],
+  "i": 95,
+  "text": "which is a whole agent."
+ },
+ {
+  "start": 575.572517,
+  "end": 576.988027,
+  "sil_before": [
+   575.225828,
+   575.572517
+  ],
+  "sil_after": [
+   576.988027,
+   577.313129
+  ],
+  "i": 96,
+  "text": "and calls the same API."
+ },
+ {
+  "start": 577.313129,
+  "end": 578.178685,
+  "sil_before": [
+   576.988027,
+   577.313129
+  ],
+  "sil_after": [
+   578.178685,
+   578.562177
+  ],
+  "i": 97,
+  "text": "over and over."
+ },
+ {
+  "start": 578.562177,
+  "end": 582.071156,
+  "sil_before": [
+   578.178685,
+   578.562177
+  ],
+  "sil_after": [
+   582.071156,
+   588.477687
+  ],
+  "i": 98,
+  "text": "reading files, running commands, and choosing its own next step."
+ },
+ {
+  "start": 588.477687,
+  "end": 590.720884,
+  "sil_before": [
+   582.071156,
+   588.477687
+  ],
+  "sil_after": [
+   590.720884,
+   593.958481
+  ],
+  "i": 99,
+  "text": "Lang chain is for the first kind of note."
+ },
+ {
+  "start": 593.958481,
+  "end": 595.882925,
+  "sil_before": [
+   590.720884,
+   593.958481
+  ],
+  "sil_after": [
+   595.882925,
+   596.367075
+  ],
+  "i": 100,
+  "text": "That was my plan for the post lane."
+ },
+ {
+  "start": 596.367075,
+  "end": 599.862177,
+  "sil_before": [
+   595.882925,
+   596.367075
+  ],
+  "sil_after": [
+   599.862177,
+   600.467324
+  ],
+  "i": 101,
+  "text": "a Lang chain chain inside of a node for model calls."
+ },
+ {
+  "start": 600.467324,
+  "end": 602.157506,
+  "sil_before": [
+   599.862177,
+   600.467324
+  ],
+  "sil_after": [
+   602.157506,
+   603.880544
+  ],
+  "i": 102,
+  "text": "Then the lane became an agent too."
+ },
+ {
+  "start": 604.321043,
+  "end": 609.394762,
+  "sil_before": [
+   603.88059,
+   604.321043
+  ],
+  "sil_after": [
+   609.394762,
+   612.205442
+  ],
+  "i": 103,
+  "text": "My nodes don't call the API, they call agents. So there's nothing for a model wrapper to wrap."
+ },
+ {
+  "start": 612.205442,
+  "end": 614.06805,
+  "sil_before": [
+   609.394762,
+   612.205442
+  ],
+  "sil_after": [
+   614.06805,
+   618.382472
+  ],
+  "i": 104,
+  "text": "More on that when I get to the hardest."
+ },
+ {
+  "start": 618.927755,
+  "end": 620.10449,
+  "sil_before": [
+   618.38254,
+   618.927755
+  ],
+  "sil_after": [
+   620.10449,
+   620.505079
+  ],
+  "i": 105,
+  "text": "So in one line..."
+ },
+ {
+  "start": 620.505079,
+  "end": 623.729456,
+  "sil_before": [
+   620.10449,
+   620.505079
+  ],
+  "sil_after": [
+   623.729456,
+   624.541723
+  ],
+  "i": 106,
+  "text": "The Lang graph is the orchestrator, a node as a step."
+ },
+ {
+  "start": 624.541723,
+  "end": 628.471769,
+  "sil_before": [
+   623.729456,
+   624.541723
+  ],
+  "sil_after": [
+   628.471769,
+   632.826508
+  ],
+  "i": 107,
+  "text": "And Lang chain is an optional toolbox for the steps that call a model."
+ },
+ {
+  "start": 632.826508,
+  "end": 634.404694,
+  "sil_before": [
+   628.471769,
+   632.826508
+  ],
+  "sil_after": [
+   634.404694,
+   634.876417
+  ],
+  "i": 108,
+  "text": "The graph is a supervisor."
+ },
+ {
+  "start": 634.876417,
+  "end": 636.300408,
+  "sil_before": [
+   634.404694,
+   634.876417
+  ],
+  "sil_after": [
+   636.300408,
+   636.647664
+  ],
+  "i": 109,
+  "text": "The nodes never call each other."
+ },
+ {
+  "start": 636.647664,
+  "end": 637.615714,
+  "sil_before": [
+   636.300408,
+   636.647664
+  ],
+  "sil_after": [
+   637.615714,
+   641.23068
+  ],
+  "i": 110,
+  "text": "graph routes."
+ },
+ {
+  "start": 641.23068,
+  "end": 644.814603,
+  "sil_before": [
+   637.615714,
+   641.23068
+  ],
+  "sil_after": [
+   644.814603,
+   647.389615
+  ],
+  "i": 111,
+  "text": "The alternative is a swarm, where agents hand control off to each other."
+ },
+ {
+  "start": 647.389615,
+  "end": 649.79576,
+  "sil_before": [
+   644.814603,
+   647.389615
+  ],
+  "sil_after": [
+   649.79576,
+   650.232971
+  ],
+  "i": 112,
+  "text": "My order is known and fixed."
+ },
+ {
+  "start": 650.232971,
+  "end": 652.427007,
+  "sil_before": [
+   649.79576,
+   650.232971
+  ],
+  "sil_after": [
+   652.427007,
+   657.920658
+  ],
+  "i": 113,
+  "text": "So nothing needs to negotiate with the next."
+ },
+ {
+  "start": 657.920658,
+  "end": 660.272245,
+  "sil_before": [
+   652.427007,
+   657.920658
+  ],
+  "sil_after": [
+   660.272245,
+   661.510635
+  ],
+  "i": 114,
+  "text": "And it runs on one PC with no server."
+ },
+ {
+  "start": 661.510635,
+  "end": 665.978118,
+  "sil_before": [
+   660.272245,
+   661.510635
+  ],
+  "sil_after": [
+   665.978118,
+   673.144172
+  ],
+  "i": 115,
+  "text": "A server wouldn't make my renders any faster, and I review every batch on my desk anyway."
+ },
+ {
+  "start": 673.144172,
+  "end": 674.897664,
+  "sil_before": [
+   665.978118,
+   673.144172
+  ],
+  "sil_after": [
+   674.897664,
+   686.820771
+  ],
+  "i": 116,
+  "text": "I didn't rewrite everything to get here."
+ },
+ {
+  "start": 686.820771,
+  "end": 690.615624,
+  "sil_before": [
+   674.897664,
+   686.820771
+  ],
+  "sil_after": [
+   690.615624,
+   691.386599
+  ],
+  "i": 117,
+  "text": "I wrapped one proven script at a time, tested it on a livestream."
+ },
+ {
+  "start": 691.386599,
+  "end": 693.291542,
+  "sil_before": [
+   690.615624,
+   691.386599
+  ],
+  "sil_after": [
+   693.291542,
+   696.637687
+  ],
+  "i": 118,
+  "text": "and kept the old script as a rollback."
+ },
+ {
+  "start": 696.637687,
+  "end": 698.266984,
+  "sil_before": [
+   693.291542,
+   696.637687
+  ],
+  "sil_after": [
+   698.266984,
+   701.163855
+  ],
+  "i": 119,
+  "text": "That's a straggler fig pattern."
+ },
+ {
+  "start": 701.163855,
+  "end": 702.525147,
+  "sil_before": [
+   698.266984,
+   701.163855
+  ],
+  "sil_after": [
+   702.525147,
+   703.044603
+  ],
+  "i": 120,
+  "text": "Each step stays more."
+ },
+ {
+  "start": 703.044603,
+  "end": 705.602132,
+  "sil_before": [
+   702.525147,
+   703.044603
+  ],
+  "sil_after": [
+   705.602132,
+   706.177143
+  ],
+  "i": 121,
+  "text": "Every lane keeps working in the middle of the move."
+ },
+ {
+  "start": 706.177143,
+  "end": 709.101043,
+  "sil_before": [
+   705.602132,
+   706.177143
+  ],
+  "sil_after": [
+   709.101043,
+   709.521179
+  ],
+  "i": 122,
+  "text": "and testing on real streams was the real bottleneck anyway."
+ },
+ {
+  "start": 709.521179,
+  "end": 710.566803,
+  "sil_before": [
+   709.101043,
+   709.521179
+  ],
+  "sil_after": [
+   710.566803,
+   719.6561
+  ],
+  "i": 123,
+  "text": "not writing the code."
+ }
+]

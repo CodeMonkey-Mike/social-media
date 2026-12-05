@@ -1,0 +1,124 @@
+[000]    6.85-   9.26 ( 2.4s) gap 6.8  Claude can build you a Landgraf graph.
+[001]    9.93-  10.99 ( 1.1s) gap 0.7  in an afternoon.
+[002]   11.74-  14.57 ( 2.8s) gap 0.7  But I can't tell you why it should look that way.
+[003]   15.23-  16.84 ( 1.6s) gap 0.7  because that's the engineer's job.
+[004]   35.38-  40.08 ( 4.7s) gap18.5  So I'm going to be going through every AI concept in a system that I built.
+[005]   40.62-  44.02 ( 3.4s) gap 0.5  And for each one, I'm going to tell you about what I chose.
+[006]   44.64-  46.91 ( 2.3s) gap 0.6  and why, and what I turned down, and why.
+[007]   65.21-  69.24 ( 4.0s) gap18.3  Nowadays, the software engineer's job isn't about writing code anymore.
+[008]   69.81-  74.40 ( 4.6s) gap 0.6  And the term itself, software engineer, is quickly becoming AI engineer.
+[009]   74.90-  79.96 ( 5.1s) gap 0.5  And the AI engineer's job is all about architecture. It's about system design.
+[010]   80.34-  82.51 ( 2.2s) gap 0.4  and knowing how to make the right decisions.
+[011]   93.04-  98.41 ( 5.4s) gap10.5  So the system that I'm going to be talking about here is the one that I've been talking about over the last few videos.
+[012]   98.88- 100.75 ( 1.9s) gap 0.5  in this Landgraf playlist.
+[013]  101.35- 106.29 ( 4.9s) gap 0.6  Basically what it does is it takes one of my live streams and it turns into everything I publish from it.
+[014]  106.99- 112.60 ( 5.6s) gap 0.7  the long form videos, up to eight vertical shorts, and the text and image posts and the carousels.
+[015]  113.13- 113.61 ( 0.5s) gap 0.5  You name it.
+[016]  120.32- 126.62 ( 6.3s) gap 6.7  So basically just because of that, all I have to do is just a few live streams a week, let's say two or three, maybe four.
+[017]  127.11- 132.69 ( 5.6s) gap 0.5  And I end up with hundreds upon hundreds of content going across, let's say, like five or six.
+[018]  133.07- 134.95 ( 1.9s) gap 0.4  social media sites. I've even lost count.
+[019]  136.72- 139.30 ( 2.6s) gap 1.8  Even the alternative sites, like Rumble and BitChute.
+[020]  160.07- 161.85 ( 1.8s) gap20.8  All right, so let's get into it.
+[021]  162.38- 165.02 ( 2.6s) gap 0.5  Everything I make from one livestream is called a batch.
+[022]  165.33- 166.37 ( 1.0s) gap 0.3  at least in my system.
+[023]  167.80- 170.17 ( 2.4s) gap 1.4  And the graph that runs a batch is called the batch graph.
+[024]  179.06- 182.12 ( 3.1s) gap 8.9  Here's every concept and whether the system uses it today.
+[025]  182.44- 184.27 ( 1.8s) gap 0.3  partly or just not yet.
+[026]  191.00- 193.31 ( 2.3s) gap 6.7  Going down the list, let's start with the orchestrator.
+[027]  197.90- 200.05 ( 2.2s) gap 4.6  The first decision is what runs the graph order.
+[028]  200.46- 202.30 ( 1.8s) gap 0.4  Before, I used core code.
+[029]  211.77- 215.87 ( 4.1s) gap 9.5  And a session ran each step by hand while I told it which one was next.
+[030]  228.63- 232.93 ( 4.3s) gap12.8  I would run this almost every day, walking every batch through its gates by hand.
+[031]  233.34- 235.13 ( 1.8s) gap 0.4  redoing the work after a crash.
+[032]  235.57- 237.56 ( 2.0s) gap 0.4  And it was costing me hours.
+[033]  241.54- 243.88 ( 2.3s) gap 4.0  Then one day, Elaine got forgotten.
+[034]  251.15- 254.82 ( 3.7s) gap 7.3  The intake step printed a reminder to start the post lane.
+[035]  255.30- 256.87 ( 1.6s) gap 0.5  and the post lane never started.
+[036]  266.38- 270.85 ( 4.5s) gap 9.5  I found an empty post tab hours later, so yeah, it was nuts. Like, every day.
+[037]  271.36- 273.27 ( 1.9s) gap 0.5  I wanted to make at least some improvement.
+[038]  273.59- 276.39 ( 2.8s) gap 0.3  to eventually get me to where I arrive today.
+[039]  295.41- 301.86 ( 6.4s) gap19.0  So what happened was a reminder in text can't keep the step from being forgotten. Only a program that owns the whole order can.
+[040]  305.82- 307.02 ( 1.2s) gap 4.0  Enter LandGraph.
+[041]  312.33- 315.76 ( 3.4s) gap 5.3  LangGraph is a Python library for building a workflow as a graph.
+[042]  317.05- 320.19 ( 3.1s) gap 1.3  Nodes are steps. Edges decide what runs next.
+[043]  320.82- 322.69 ( 1.9s) gap 0.6  and the state is saved after every step.
+[044]  326.26- 327.62 ( 1.4s) gap 3.6  it gave me state management.
+[045]  347.51- 350.39 ( 2.9s) gap19.9  One shared state that every node reads and updates.
+[046]  350.98- 356.51 ( 5.5s) gap 0.6  And on top of that, checkpoints, human gates, and conditional routing, all in plain Python.
+[047]  356.99- 359.86 ( 2.9s) gap 0.5  In one process, save to a SQL life file.
+[048]  360.96- 362.91 ( 2.0s) gap 1.1  database that's just a file on the drive.
+[049]  366.64- 368.60 ( 2.0s) gap 3.7  So why not Lang chain?
+[050]  368.91- 370.02 ( 1.1s) gap 0.3  It's Sister Library.
+[051]  370.98- 373.09 ( 2.1s) gap 1.0  People mix these two up all the time.
+[052]  379.14- 382.29 ( 3.2s) gap 6.0  So here's what each one does and what each one isn't.
+[053]  384.52- 387.61 ( 3.1s) gap 2.2  Lang chain is a toolbox of parts for calling a model.
+[054]  388.31- 390.20 ( 1.9s) gap 0.7  a wrapper for each model's API.
+[055]  390.72- 391.62 ( 0.9s) gap 0.5  prompt templates.
+[056]  392.12- 396.64 ( 4.5s) gap 0.5  parsers that turn a model's answer into data, and retrievers that pull in documents.
+[057]  404.13- 406.76 ( 2.6s) gap 7.5  It also lets you join those parts into a chain.
+[058]  407.46- 410.09 ( 2.6s) gap 0.7  Data flows one way from one step to the next.
+[059]  410.90- 412.02 ( 1.1s) gap 0.8  And then the chain ends.
+[060]  414.68- 416.05 ( 1.4s) gap 2.7  When learning chain isn't...
+[061]  416.36- 417.33 ( 1.0s) gap 0.3  is an orchestrator.
+[062]  421.18- 424.20 ( 3.0s) gap 3.8  A chain can run steps side by side and pick a branch.
+[063]  429.46- 432.95 ( 3.5s) gap 5.3  But it can't loop back, it can't stop and wait for a person.
+[064]  433.37- 434.90 ( 1.5s) gap 0.4  and it doesn't save its progress.
+[065]  435.85- 437.45 ( 1.6s) gap 0.9  So a crash means starting over.
+[066]  439.90- 442.39 ( 2.5s) gap 2.5  Lang graph comes from the same company.
+[067]  442.96- 444.81 ( 1.9s) gap 0.6  And it adds exactly those things.
+[068]  445.23- 446.11 ( 0.9s) gap 0.4  shared state.
+[069]  446.62- 448.76 ( 2.1s) gap 0.5  the routing, the gates that wait for me.
+[070]  449.65- 453.51 ( 3.9s) gap 0.9  and the checkpoints, so a crash picks up from the last finished step.
+[071]  458.99- 461.56 ( 2.6s) gap 5.5  And what Langraph is in is a model library.
+[072]  462.99- 464.97 ( 2.0s) gap 1.4  It has no model wrappers of its own.
+[073]  466.82- 470.78 ( 4.0s) gap 1.9  A node is just a Python function, and the graph doesn't care what's inside of it.
+[074]  474.88- 477.23 ( 2.4s) gap 4.1  They aren't rivals, they're actually layers.
+[075]  481.74- 485.37 ( 3.6s) gap 4.5  A Lang chain chain can run inside a Lang graph node.
+[076]  486.52- 488.92 ( 2.4s) gap 1.2  The graph decides when that step runs.
+[077]  490.18- 492.48 ( 2.3s) gap 1.3  and the chain makes the model calls inside of it.
+[078]  497.95- 499.37 ( 1.4s) gap 5.5  And it works the other way too.
+[079]  500.56- 503.70 ( 3.1s) gap 1.2  Lang chain has agents and since its version one
+[080]  505.29- 507.74 ( 2.4s) gap 1.6  those agents run a land graph underneath.
+[081]  511.94- 513.57 ( 1.6s) gap 4.2  For me, that was two decisions.
+[082]  514.43- 516.06 ( 1.6s) gap 0.9  The first is what runs the order.
+[083]  518.19- 520.15 ( 2.0s) gap 2.1  My pipeline doesn't run one way.
+[084]  521.64- 524.92 ( 3.3s) gap 1.5  It branches, fans out into lanes that run side by side.
+[085]  525.27- 526.47 ( 1.2s) gap 0.4  joins back up again.
+[086]  526.77- 528.51 ( 1.7s) gap 0.3  and stops at the gates to wait for me.
+[087]  530.30- 532.34 ( 2.0s) gap 1.8  That takes a graph, not a chain.
+[088]  553.30- 555.36 ( 2.1s) gap21.0  The second is what runs inside a node.
+[089]  555.92- 557.80 ( 1.9s) gap 0.6  And no one can call the Cloud API.
+[090]  558.13- 559.55 ( 1.4s) gap 0.3  Anthropics Model Service.
+[091]  559.95- 560.84 ( 0.9s) gap 0.4  You send the prom.
+[092]  561.22- 562.37 ( 1.1s) gap 0.4  and you get an answer back.
+[093]  562.81- 564.87 ( 2.1s) gap 0.4  Nothing else happens unless you write the code for it.
+[094]  569.69- 571.52 ( 1.8s) gap 4.8  or a node can start cloud code.
+[095]  571.87- 572.76 ( 0.9s) gap 0.3  which is a whole agent.
+[096]  575.57- 576.99 ( 1.4s) gap 2.8  and calls the same API.
+[097]  577.31- 578.18 ( 0.9s) gap 0.3  over and over.
+[098]  578.56- 582.07 ( 3.5s) gap 0.4  reading files, running commands, and choosing its own next step.
+[099]  588.48- 590.72 ( 2.2s) gap 6.4  Lang chain is for the first kind of note.
+[100]  593.96- 595.88 ( 1.9s) gap 3.2  That was my plan for the post lane.
+[101]  596.37- 599.86 ( 3.5s) gap 0.5  a Lang chain chain inside of a node for model calls.
+[102]  600.47- 602.16 ( 1.7s) gap 0.6  Then the lane became an agent too.
+[103]  604.32- 609.39 ( 5.1s) gap 2.2  My nodes don't call the API, they call agents. So there's nothing for a model wrapper to wrap.
+[104]  612.21- 614.07 ( 1.9s) gap 2.8  More on that when I get to the hardest.
+[105]  618.93- 620.10 ( 1.2s) gap 4.9  So in one line...
+[106]  620.51- 623.73 ( 3.2s) gap 0.4  The Lang graph is the orchestrator, a node as a step.
+[107]  624.54- 628.47 ( 3.9s) gap 0.8  And Lang chain is an optional toolbox for the steps that call a model.
+[108]  632.83- 634.40 ( 1.6s) gap 4.4  The graph is a supervisor.
+[109]  634.88- 636.30 ( 1.4s) gap 0.5  The nodes never call each other.
+[110]  636.65- 637.62 ( 1.0s) gap 0.3  graph routes.
+[111]  641.23- 644.81 ( 3.6s) gap 3.6  The alternative is a swarm, where agents hand control off to each other.
+[112]  647.39- 649.80 ( 2.4s) gap 2.6  My order is known and fixed.
+[113]  650.23- 652.43 ( 2.2s) gap 0.4  So nothing needs to negotiate with the next.
+[114]  657.92- 660.27 ( 2.4s) gap 5.5  And it runs on one PC with no server.
+[115]  661.51- 665.98 ( 4.5s) gap 1.2  A server wouldn't make my renders any faster, and I review every batch on my desk anyway.
+[116]  673.14- 674.90 ( 1.8s) gap 7.2  I didn't rewrite everything to get here.
+[117]  686.82- 690.62 ( 3.8s) gap11.9  I wrapped one proven script at a time, tested it on a livestream.
+[118]  691.39- 693.29 ( 1.9s) gap 0.8  and kept the old script as a rollback.
+[119]  696.64- 698.27 ( 1.6s) gap 3.3  That's a straggler fig pattern.
+[120]  701.16- 702.53 ( 1.4s) gap 2.9  Each step stays more.
+[121]  703.04- 705.60 ( 2.6s) gap 0.5  Every lane keeps working in the middle of the move.
+[122]  706.18- 709.10 ( 2.9s) gap 0.6  and testing on real streams was the real bottleneck anyway.
+[123]  709.52- 710.57 ( 1.0s) gap 0.4  not writing the code.

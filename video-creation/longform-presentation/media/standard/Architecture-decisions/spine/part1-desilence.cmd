@@ -1,0 +1,4 @@
+@echo off
+cd /d "C:\Users\mnede\Documents\Claude\social-media"
+python -u video-creation\longform-presentation\skills\desilence\desilence_preset.py "C:\Users\mnede\Documents\Claude\social-media\video-creation\longform-presentation\media\standard\Architecture-decisions\spine\Architecture-decisions part1 DEFUMBLED.mp4" --out "C:\Users\mnede\Documents\Claude\social-media\video-creation\longform-presentation\media\standard\Architecture-decisions\spine\Architecture-decisions part1 EDIT.mp4" > "C:\Users\mnede\Documents\Claude\social-media\video-creation\longform-presentation\media\standard\Architecture-decisions\spine\part1-desilence.log" 2>&1
+echo EXIT %ERRORLEVEL% >> "C:\Users\mnede\Documents\Claude\social-media\video-creation\longform-presentation\media\standard\Architecture-decisions\spine\part1-desilence.log"

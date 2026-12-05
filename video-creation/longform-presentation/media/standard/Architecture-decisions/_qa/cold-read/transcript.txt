@@ -1,0 +1,244 @@
+===== ALREADY HEARD (context only, not under review) =====
+
+## CH1 - THE OPEN
+78: Claude can build you a LangGraph graph in an afternoon. It can't tell you why it should look that way. That's the engineer's job.
+80: So I'm going through every AI concept in a system I built, and for each one: what I chose, what I turned down, and why.
+81: Nowadays, a software engineer's job isn't about writing code. That's why the title "software engineer" is quickly becoming "AI engineer," and an AI engineer's role is architecture. It's about system design and knowing how to make the right decisions.
+82: The system takes one of my livestreams and turns it into everything I publish from it: the long-form video, up to 8 vertical shorts, and the text and image posts.
+83: One command runs it on one PC, and everything lands in a queue that I review before anything posts.
+84: Everything I make from one livestream is a batch, and the graph that runs a batch is the batch graph.
+86: Here's every concept, and whether this system uses it today, partly, or not yet. Let's go down the list.
+
+## CH2 - THE ORCHESTRATOR
+91: The first decision is what runs the order. Before, I used Claude Code, Anthropic's coding agent, and a session ran each step by hand while I told it which one was next.
+93: I run this almost every day. Walking every batch through its gates by hand, and redoing work after a crash, was costing me hours.
+94: Then, one day, a lane got forgotten. The intake step printed a reminder to start the posts lane, and the posts lane never started. I found an empty posts tab hours later.
+95: A reminder in text can't keep a step from being forgotten. Only a program that owns the whole order can.
+97: So I chose LangGraph, a Python library for building a workflow as a graph: nodes are steps, edges decide what runs next, and the state is saved after every step.
+98: It gave me state management: one shared state that every node reads and updates. And on top of that, checkpoints, human gates and conditional routing, all in plain Python, in one process, saved to one SQLite file, a database that's just a file on disk.
+100: Why not LangChain, its sister library? People mix these two up all the time, so here's what each one does, and what each one isn't.
+101: LangChain is a toolbox of parts for calling a model: a wrapper for each model's API, prompt templates, parsers that turn the model's answer into data, and retrievers that pull in documents.
+102: It also lets you join those parts into a chain. Data flows one way, from one step to the next, and then the chain ends.
+104: What LangChain isn't is an orchestrator. A chain can run steps side by side and pick a branch. But it can't loop back, it can't stop and wait for a person, and it doesn't save its progress, so a crash means starting over.
+106: LangGraph comes from the same company, and it adds exactly those things: the shared state, the routing, the gates that wait for me, and the checkpoints, so a crash picks up from the last finished step.
+108: And what LangGraph isn't is a model library. It has no model wrappers of its own. A node is just a Python function, and the graph doesn't care what's inside it.
+109: So they aren't rivals, they're layers. A LangChain chain can run inside a LangGraph node: the graph decides when that step runs, and the chain makes the model calls inside it.
+110: And it works the other way too. LangChain has agents, and since its version 1, those agents run on LangGraph underneath.
+112: For me, that was 2 decisions. The first is what runs the order. My pipeline doesn't run one way. It branches, fans out into lanes that run side by side, joins back up, and stops at gates to wait for me. That takes a graph, not a chain.
+114: The second is what runs inside a node. A node can call the Claude API, Anthropic's model service: you send a prompt, and you get one answer back. Nothing else happens unless you write the code for it.
+116: Or a node can start Claude Code, which is a whole agent. It calls that same API over and over, reading files, running commands and choosing its own next step.
+118: LangChain is for the first kind of node. That was my plan for the posts lane: a LangChain chain inside its node, for the model calls. Then that lane became an agent too.
+119: My nodes don't call the API, they start agents, so there's nothing for a model wrapper to wrap. More on that when I get to the harness.
+121: So, in one line: LangGraph is the orchestrator, a node is a step, and LangChain is an optional toolbox for the steps that call a model.
+123: The graph is a supervisor: the nodes never call each other, the graph routes.
+125: The alternative is a swarm, where agents hand control to each other. My order is known and fixed, so nothing needs to negotiate who goes next.
+127: And it runs on one PC, with no server. A server wouldn't make my renders any faster, and I review every batch at my desk anyway.
+129: I didn't rewrite everything to get here. I wrapped one proven script at a time, tested it on a live stream, and kept the old script as the rollback.
+130: That's the strangler fig pattern. Each step stays small, every lane keeps working in the middle of the move, and testing on real streams was the bottleneck anyway, not writing the code.
+
+## CH3 - THE SHAPE OF THE GRAPH
+136: The next few decisions are about the shape of the graph itself.
+137: Each mechanical stretch, like cutting the clips, is its own smaller graph, and a node in the batch graph runs it as a separate process. The alternative is one giant graph.
+138: I went with small ones, because each can run alone to repair one batch. The cost is 2 levels of checkpoints to keep in my head.
+140: The posts lane runs as its own process, not as a branch of the graph. At a human gate, the batch run stops and exits. A branch inside it would stop too, and the posts would sit waiting on my review for no reason.
+142: Posting is outside the graph entirely. It has its own hard rules: one platform at a time, one attempt per post, and never an automatic retry, because a retry can post twice.
+144: Each short gets its own run of a subgraph, fanned out with Send, LangGraph's way of running one node once per item.
+145: Not 4 nodes in the main graph, because LangGraph runs in super-steps: parallel nodes share a step, and the next step waits for all of them. Every short would wait for the slowest one.
+147: And I have 2 limits: 4 shorts preparing and 2 rendering. Those are semaphores in my code, counters that let only so many through, because LangGraph's max concurrency is one number per run.
+
+## CH4 - STATE IS NOT CONTEXT
+152: State and context aren't the same thing. The graph's state never goes into a model's context.
+153: The state is a Python dictionary, checkpointed to SQLite: progress, settings and results.
+155: Every agent starts with an empty context: its own definition, a prompt with file paths, and the files it reads.
+157: Nothing carries over between agents. Every hand-off is a file on disk.
+158: The alternative is passing the conversation from one agent to the next. I didn't, because I can open the file an agent wrote, like the clip plan with every short's start and end times, read it and fix it. And a lane that's only partly automated still works: a step that isn't automated yet is done by hand and writes the same file.
+159: For the same reason, the checkpoint is only for resuming. The record I actually read is a plain JSON file.
+
+## CH5 - IN THE LOOP, ON THE LOOP
+164: Human in the loop means the system stops and waits for my decision. On the loop means it acts on its own, and I watch and can step in. Out of the loop means no person at all.
+166: I'm in the loop at exactly 2 gates: keep or kill each raw clip, and approve the tightened clips before anything renders. Those are the 2 points where taste matters.
+167: There's no gate between finishing, building and queueing, because the queue is already a review: every short waits there as pending.
+168: So everything after the second gate is on the loop. A failed step is retried once, then I get a desktop notification. And nothing is out of the loop: nothing posts until I start a posting run.
+170: The gates are real LangGraph interrupts. Before that, each segment just ended where I had to decide, and my next command was the decision.
+171: Once one graph owned the whole batch, an interrupt fit better: the run stops at the gate, and later it resumes exactly there.
+173: Moving a gate onto the loop has to be earned, and evals are the evidence. On the last 2 versions of the clip picker's prompt, I kept 43 of 43 clips at the first gate.
+174: And since I started versioning that prompt, I haven't killed a single clip at the second gate. If that holds, and the gate isn't catching fixes the record doesn't show, the second gate becomes a review of the queue.
+
+===== UNDER REVIEW (report on these chapters) =====
+
+## CH6 - EVALS
+180: Which brings me to evals. An eval measures how good the AI's decisions are, with numbers and not with a feeling. I have one eval in this system, and it's on one of my 7 agents.
+181: Here's how it works in my system. One of my agents reads the livestream's transcript and proposes the clips that should become shorts. I call that agent the clip picker.
+182: A clip is the raw cut from the livestream, and a short is the finished video made from it.
+183: Then I review those clips at my 2 gates, and I keep or kill each one.
+184: Every keep or kill is called a label. A label is my answer to one question. Should this clip be a short?
+185: A clip gets one label at each gate it reaches. All of my labels together are called the ground truth, and an eval scores the clip picker against it.
+187: The main score is precision, which is the share I kept of all the clips it proposed.
+188: The other score is recall, which is the share it found of all the good moments in the livestream. When it misses a good moment, I write that down, and those notes are how I measure recall.
+190: I added evals on November 13th. But I already had data from before that date.
+191: The graph had been saving which clips I killed at each gate, and the clip picker's logs had every clip it proposed. I joined those 2 records and got 168 labels from 20 batches.
+192: The clip picker works from a prompt. When I say the prompt, I mean everything that tells the clip picker what to do. That's its definition file, the 2 guides it reads, and the message the graph sends it. If I change any of those, it counts as a new version.
+193: Those older labels are missing one thing. They don't say which version of the prompt was used.
+194: So since November 13th, every label is saved the moment I make it, along with the model and the prompt version.
+195: Today, with the older labels counted in, I have 254 labels over 28 batches.
+197: So now I can compare the clip picker before November 13th with the clip picker since then. To keep it fair, I only count clips proposed by the same model, and I only count the first gate, because that's where I judge its choices.
+198: Counted that way, before November 13th, the clip picker proposed 75 clips, and I kept 62 of them. That's a precision of 82.7%.
+199: Since then, the prompt has had 2 versions. Between versions, I edit the prompt based on what it got wrong, like the reasons I killed clips and the moments it missed.
+200: On the first version, I kept every clip it proposed, 28 out of 28. And it found 93.3% of the good moments, which is its recall.
+201: On the current version, I've kept 15 out of 15.
+202: Those are small numbers, so I treat them as a good sign and not as proof.
+203: All of those scores come from real batches. Scoring real runs this way is called an online eval.
+205: The other way to measure is called an offline eval. That means I test on saved data and not on a live batch. I do it with what I call a replay.
+206: A replay works like this. I take the transcript of an old livestream, and I run the clip picker on it again with a new prompt.
+207: Then I score the clips it proposes against the ground truth, which is the labels I already gave that livestream.
+209: Before I trusted a replay score, I wanted to know how much it moves by pure chance. So I ran the same prompt twice on the same livestream, and I checked the precision each time.
+210: The first run scored 100%, because every clip it proposed was one I'd kept.
+211: The second run scored 83.3%, because one of the clips it proposed was one I'd killed.
+212: Nothing changed between those 2 runs. It was the same prompt and the same livestream, and the score still went from 100% down to 83.3%.
+213: So on one livestream, if a new prompt moves the score by less than the gap between those 2 runs, I can't say it's better. It could just be luck.
+214: That's why I measure. The alternative is judging a prompt change by how it feels, and a feeling would never catch that.
+216: So that's my one eval. It's on the clip picker, it has 2 main scores, and I run it 2 ways, online and offline.
+217: My other 6 agents don't have an eval yet.
+
+## CH7 - GUARDRAILS
+223: Next is guardrails. A guardrail is a check or a limit that applies every single time the system runs. It blocks a bad result before it goes any further.
+224: I have 10 guardrails. 6 of them check what the AI outputs, and 4 of them limit what an agent is allowed to do. None of them check what goes into a model, and I'll come back to that gap.
+225: Here are the 6 on outputs. The first one is that every agent's answer ends up in a file, and the code that uses that file checks it first. If the file is wrong, the run stops right there.
+226: The second one is a hard limit. One agent tightens each clip by cutting words, and my code only lets it cut 15% of the words at most.
+227: The third one is an agent that I call the image judge. It looks at every generated image and fails the bad ones.
+228: The fourth one checks every post against my writing rules before it goes into the queue.
+229: The fifth one makes sure every short in the queue matches the latest render of that short, so an old file can't get posted.
+230: And the sixth one is a fact check. A claim in a post has to be verified on the web. If it can't be, it gets dropped, made more general, or confirmed by me.
+232: Now the 4 on actions. A tool is one thing an agent can do, like reading a file or running a command. Each agent has its own short list of tools, and it can't use anything outside that list.
+233: Every retry has a limit. And a post is never retried at all, because a retry could post it twice.
+234: And the graph refuses to say a batch is done while any lane is still unfinished.
+236: 8 of those 10 guardrails are plain code that I wrote. The other 2, the image judge and the fact check, are done by an agent.
+237: The alternative is a guardrail framework, which is a library of ready-made checks that you wrap around a model.
+238: I didn't use one, because my rules are very specific. A rule like "cut 15% at most" or "no em dashes" is easy to write exactly in plain code.
+239: I also don't run a toxicity filter, or a filter for personal data. This is my own public commentary, and I review it myself.
+241: Now the gap. I have 0 guardrails on inputs, which means nothing checks what goes into a model.
+242: That matters most for the agent that writes my posts, which I'll call the posts agent. It reads web pages, it can run commands on my PC, and it runs without asking me for permission.
+243: So a web page could hide an instruction in its text, and the posts agent might follow it. That attack is called prompt injection.
+244: The cheapest fix is to take away the posts agent's ability to run commands.
+
+## CH8 - TESTS
+250: Tests are a different thing again. Evals measure the AI's judgment, and tests check that my own code works.
+251: I have one main test. It runs the real graph from start to finish, but everything slow or expensive is swapped for a fake. So it uses fake agents and a fake image generator.
+252: That's how it gets through 69 checks in around 15 seconds.
+254: At one point, I changed the step that builds the shorts. Before I changed it, I ran this test on the old code. That's called a characterization test. It records what the code already does, so I can tell if my change breaks it.
+256: Then I broke the new code on purpose, in 6 different ways, to see if the test would notice. It caught all 6. That's called mutation testing, and I did it by hand.
+258: The test also kills a run in the middle of a build, and then resumes it. It checks that the shorts that were already finished don't get built a second time.
+260: The alternative is the usual approach, which is a unit test for every function, plus a coverage number that says how much of the code the tests reach.
+261: I didn't do that, because the bugs I worry about aren't inside one function. They happen between the steps.
+262: I mean things like the order the steps run in, the limits on what runs at the same time, and resuming after a crash. Only a run of the real graph shows me those.
+264: What's missing is CI, which stands for continuous integration. That means the tests run automatically every time I commit code. Right now, I run each test by hand.
+
+## CH9 - THE HARNESS
+270: Next is the harness. A harness is the program that runs an agent. It calls the model over and over, it gives the agent its tools, and it controls what the agent is allowed to do.
+271: I have one harness, Claude Code, and it runs all 7 of my agents. Earlier I called Claude Code an agent. To be exact, Claude Code is the program, and each of my agents is a definition that it runs.
+272: The graph starts Claude Code from a command, with no window, and that's called running it headless. It's the same way the graph starts any other program, like ffmpeg, which is a command-line tool for editing video.
+274: A definition is just a Markdown file with 4 parts. It has the agent's instructions, its model and the list of tools it can use. The fourth part is its effort level, which sets how hard the model thinks.
+276: When the graph runs an agent headless, nobody is there to approve what it does. So that list of tools is the only limit on the agent.
+277: That's why the clip picker isn't given the tool for writing files. It returns its answer as JSON, and my code writes the file.
+279: The alternative to a harness is to call the model's API directly inside each node.
+280: I didn't do that, because these steps need tools. They read files, they run ffmpeg, and they write the code that renders a video. One answer from an API can't do any of that.
+281: There's a second reason too. Each agent is defined once, and that same definition works when I use the agent myself and when the graph runs it.
+283: The harness also shaped my design. Claude Code stops any single use of a tool after 10 minutes.
+284: Each short has its own generated images. They're made with ChatGPT, in a browser, one at a time, and a short's images take longer than 10 minutes.
+285: An agent used to run that step, so it kept getting cut off and restarted. One time, one short's images took 146 minutes.
+286: So I moved image generation out of the agent and into plain code, where nothing cuts it off.
+288: There are usage limits too. I have a weekly limit on Fable, which is Anthropic's strongest model. When I hit that limit, the agent restarts once on Opus, which is the next model down.
+289: And when Anthropic's API is overloaded, the agent waits 60 seconds and restarts once.
+290: There's one more gap here. My agents run directly on my PC and not in a sandbox, which is a sealed-off environment that limits what a program can touch. I haven't closed that gap yet.
+
+## CH10 - INFERENCE
+295: Next is inference, which just means running a model. I don't use one model for everything.
+296: Work that needs judgment, like proposing clips, runs on Fable, the strongest model. Work that's mostly writing code, like the code that renders a video, runs on Opus.
+298: If I ran the strongest model on everything, I'd use up my weekly limit on work that doesn't need judgment.
+300: And work like cutting and rendering doesn't use a model at all. It's plain code.
+
+## CH11 - A WORKFLOW, NOT AN AGENT
+306: My system is a workflow, not an autonomous agent. The order is fixed in code, and each agent only decides inside its own step.
+307: The alternative is an autonomous agent, which is a loop where a model decides what the next step is.
+308: I didn't build it that way, because I already lost a lane when nothing in code fixed the order. Back then, a Claude Code session ran the steps, and one lane never got started.
+310: So in my system, the order lives in the graph, and no model can skip a step.
+312: Inside that workflow, I use 5 patterns. They come from a guide by Anthropic called Building Effective Agents.
+313: The first pattern is prompt chaining, where each step's output feeds the next step. Mine goes pick, cut, tighten, build, and there's a check between each step. That's a pattern inside my graph, not a LangChain chain.
+315: The second pattern is routing. Here, that doesn't mean the graph choosing the next node. It means sending each kind of work to the model that fits it, which I just covered under inference.
+317: The third pattern is parallelization, which means running things side by side. The shorts and the posts run at the same time, and each short gets its own run.
+319: The fourth pattern is orchestrator-workers. One orchestrator hands out the work, and the workers never talk to each other. In my system, the graph is the orchestrator and the agents are the workers. It's the same idea as the supervisor I described earlier.
+321: The fifth pattern is evaluator-optimizer, where one step makes something and another step judges it. My images work that way.
+322: The images are generated, and then the image judge checks them. Each failed image gets a rewritten prompt and gets made again. That check-and-remake loop runs 2 times at most.
+324: I also follow one rule, which is one agent per decision. Here's where that rule came from.
+325: My builder agent used to do 4 jobs by itself. It planned the short, made the images, judged those images, and built the video.
+326: One time, it quit while it was waiting on the browser that makes the images. And nobody else ever looked at its images, because it was judging its own work.
+328: Now each job is its own step. The builder plans in one step and builds in another. My code runs the image browser, and the image judge checks the images.
+329: That's also why I don't use reflection, which is when an agent critiques its own draft. I'd rather have a separate judge do that job.
+331: There are 4 more concepts on my list that this system already uses, so I'll go through them quickly.
+332: The first is structured output. Every agent's answer is JSON in a fixed shape, and my code validates that JSON before the next step uses it.
+334: The second is durable execution, which means a run can survive a crash. The checkpoints are one half of that. The other half is that every node checks what's already on disk before it does any work. So after a crash, I just run the batch again, and the finished work gets skipped.
+336: The third is multimodal, which means the system works with more than text. Speech comes in through Whisper, which is OpenAI's speech-to-text model, and it runs on my own GPU.
+337: The images are made with ChatGPT, in a browser that my code drives. And the image judge looks at the actual pixels of every image.
+339: The fourth is grounding, which means checking claims against a real source. That's the fact check from my guardrails, where the posts agent looks up every claim on the web before it writes it.
+
+## CH12 - TRACING
+345: Now the things I don't use yet, or only partly, and why.
+346: The first one is tracing. Tracing means recording every step of a run, so you can see what happened, how long it took and what it cost.
+347: I don't use a tracing tool. I don't use LangSmith, which is LangChain's tracing service. And I don't use OpenTelemetry, which is the open standard for traces.
+348: What I have is logs. Every run of the graph writes a row with each node's status and time. Every agent has its own log. And Claude Code saves each agent's full session.
+350: So why not LangSmith? It would trace the nodes of my graph. But my agents run as separate processes, so the steps inside an agent wouldn't show up there anyway.
+352: This is a real gap, though. A model's text is counted in tokens. For each model call, I can't see how many tokens it used, how long it took, or what it cost.
+353: And there's no single ID that connects a run to its nodes and its agent sessions. For tracing, adding that one ID is where I'd start.
+
+## CH13 - MEMORY
+358: Next is memory. There are 2 kinds, and I have a basic version of both.
+359: Short-term memory is what the system remembers while it works on one batch. For me, that's the graph's state, which is saved after every step.
+360: Long-term memory is what it keeps after a batch is done. For me, that's files on disk, like the record of my labels and the list of every batch.
+362: What's missing is any memory of what my earlier batches covered. The system doesn't know which topics I've already clipped or posted, so a new livestream can repeat them.
+363: LangGraph has a feature for this called the Store, which keeps data across runs. Or I could just use a plain file.
+
+## CH14 - RAG
+368: Next is RAG, and I don't use it. RAG stands for retrieval-augmented generation. It means you search a collection of documents, and you hand the best matches to the model along with the question.
+369: That collection is usually a database of embeddings, which are numbers that capture the meaning of a piece of text.
+370: I don't need RAG, because my inputs are small and I know exactly what they are. It's one transcript, one file that describes my voice, and a few guides. So each agent just gets the exact file paths.
+372: Some retrieval still happens. The posts agent searches the web, and the agents search and read files on their own.
+373: One more thing can look like RAG. The transcript is split into 90-second windows, which is called chunking, and RAG systems split their documents the same way. But my agents read every window in full, and nothing gets searched, so it isn't RAG.
+375: Where RAG would help me is across my past livestreams and posts. I could ask it, "have I already said this?" That's the same gap I described under memory, and RAG is a second way to close it.
+376: And every batch's transcript is already saved, so the data is there.
+
+## CH15 - MCP
+381: Next is MCP, which I also don't use. MCP stands for Model Context Protocol. It's a standard way to plug a tool or a data source into a model.
+382: My agents don't need it, because their tools are built into Claude Code. They can read, write and edit files, search, run commands and use the web.
+383: Everything else is a program that my Python code calls directly. That's ffmpeg, Whisper, the browser that makes the images, and Remotion, which renders video from React code.
+385: Where MCP would fit is checking on the system. I could build an MCP server that offers the batch status and the posting queue as tools. Then I could ask Claude about them in a normal chat session.
+
+## CH16 - ONTOLOGY
+390: Next is ontologies and knowledge graphs. Both are a formal map of the things in your field and how they relate to each other. I don't have one.
+391: The closest thing I have is controlled vocabularies, which are fixed lists of approved terms. One file is the single source for my voice, my brand terms, my topics and my writing rules.
+392: A glossary fixes the words that transcription gets wrong, before any agent reads them. For example, my livestreams are about crypto, and transcription keeps writing the coin Kaspa as Casper, like the ghost. The glossary changes it back.
+393: And every clip moves through a fixed list of stage names, so all my tools agree on what stage a clip is in.
+395: A real knowledge graph would connect the coins, the people and the topics I talk about, across all my livestreams. I could use it to pick clips and to link related posts.
+
+## CH17 - NOT NEEDED
+400: And there are some things my system doesn't need at all.
+401: I don't use streaming, which is showing a model's answer word by word as it's written. Nobody is watching the answers arrive, because the whole thing runs in the background.
+402: I don't run a server, because it all fits on one PC. And I don't use agent-to-agent protocols, because my agents never talk to each other.
+403: I don't use what model providers call a batch API. That's where you send many requests at once and get the answers later, at a lower price.
+404: And I don't use semantic caching, where a question that's close to an old one gets the saved answer.
+405: Both of those cut the cost of model calls. But I'm on a subscription, and nothing in my system asks the same question twice.
+406: And I don't load test, because the system only runs one batch at a time.
+
+## CH18 - WHAT'S NEXT
+412: So here's what I'd do next, in order of payoff.
+413: First, I'd close the prompt-injection gap, by taking command access away from the posts agent.
+414: Second, I'd add tracing, with one run ID that follows a batch from the graph into every agent.
+415: Third, I'd set up CI, so the tests run on every commit.
+417: After those, I'd put my past labels into the clip picker's prompt as examples. That technique is called few-shot prompting.
+418: Then there's the second gate, where I approve the tightened clips. I'd turn it into a quick review of the queue, as long as the evals keep backing that up. And I'd build evals for my other agents.
+420: Further out, I'd add memory across batches, and RAG over my past livestreams.
+421: I'd also try running the clip picker 2 or 3 times and only keeping the clips that those runs agree on.
+422: And at the end of the list are more kinds of tests, a knowledge graph and an MCP server.
+
+## CH19 - THE CLOSE
+428: Every concept here was a decision. Anyone can show you an architecture. A good AI engineer can tell you why, and what they turned down.
+430: If you want to see more of this system, check out this playlist right here. This is AI Engineering Simplified, everything you need to know to become a better AI engineer.
