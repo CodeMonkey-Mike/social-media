@@ -18,8 +18,13 @@ OPPS_PATH        = os.path.join(REPLY_GUY_DIR, "data", "reply_opportunities.json
 # linkedin-automation also holds members.json, the project log and the restriction
 # history, and the page needs exactly these two files. Keep it that way — a new
 # automation gets a folder entry, never a wildcard.
+#
+# linkedin-automation is its OWN repo since 2026-12-05 and sits BESIDE this one (it was a folder
+# of this repo until then). LINKEDIN_AUTOMATION_DIR names another place if it ever moves.
+LINKEDIN_DIR = os.environ.get("LINKEDIN_AUTOMATION_DIR") or os.path.join(
+    os.path.dirname(os.path.dirname(BASE_DIR)), "linkedin-automation")
 GRAPH_FEED_DIRS = {
-    "linkedin": os.path.join(os.path.dirname(BASE_DIR), "linkedin-automation", "private", "data"),
+    "linkedin": os.path.join(LINKEDIN_DIR, "private", "data"),
     "livestream": os.path.join(os.path.dirname(BASE_DIR), "video-creation",
                                "livestream-repurpose", "graph", "data"),
     # longform-edited LangGraph (2026-09-17): one StateGraph per video, five stage cards.

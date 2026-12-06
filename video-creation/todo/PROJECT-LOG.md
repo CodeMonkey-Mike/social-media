@@ -297,6 +297,34 @@ Python** (branch `clean-up`, two passes the same day; the first seven points are
 - **What is next:** moving `linkedin-automation/` and `video-creation/remotion/` out into their own repos ("What is
   left" under Repo housekeeping has what each move touches).
 
+**2026-12-05: the LinkedIn folder is its own repo** (Mike: move it out, a private repo, the agent goes with it).
+- **Moved:** `linkedin-automation/` left this repo's folder for `C:\Users\mnede\Documents\Claude\linkedin-automation`, beside it.
+  1,602 files and 408.9 MB before the move, the same after. It was already ignored by git here, so nothing left this
+  repo's history.
+- **It is a git repo now:** first commit `276df7d`, 62 files. Its `private/` folder is ignored except its README, so
+  nothing that names a member, no log, no resume and no job-radar data is in git.
+- **What changed inside it:** three path roots that pointed at the old parent (the lane graph, the job finder, the
+  apply assistant), the four JavaScript files that loaded Playwright from `schedule-tweets/node_modules` (it has its
+  own install now, the same version, 1.59.1), and the commands in its docs, which are relative to its own root. The
+  `/find-jobs` command and the `job-fit-reviewer` agent moved into its `.claude/` folder.
+- **Checked there, nothing run against LinkedIn:** all 20 Python and 22 JavaScript files parse, the lane graph finds
+  its 9 scripts and its data, the job finder resolves the paths it hands the reviewer, and the reviewer agent
+  answered one harmless question when started from the new repo.
+- **This repo after the move:**
+  - The dashboard reads the LinkedIn feed from the folder beside this repo (`LINKEDIN_AUTOMATION_DIR` names another
+    place). Fetched through the real server: 383 run records, the live progress file, and `members.json` refused.
+  - `/find-jobs` is still a command here, and only points at the real one in the LinkedIn repo.
+  - `schedule-tweets/package.json` and its lock file are deleted, and its `node_modules` (230 MB) went to the Recycle
+    Bin: the LinkedIn files were the last thing loading it.
+  - `scripts/check-file-placement.py` no longer allows a `linkedin-automation` folder in the repo root, and the
+    `.gitignore` line stays so a copy put back here can never be committed. The Fable check finds 2 spawners here now.
+  - The Python-first rule in the root `CLAUDE.md` reads: JavaScript only for Remotion, and reached on this date.
+- **Not done: the GitHub side.** The GitHub command-line tool is not installed on this machine, so the new repo has
+  no remote yet and exists only on this disk. Create an empty PRIVATE repo named `linkedin-automation` on GitHub,
+  then in that folder: `git remote add origin https://github.com/CodeMonkey-Mike/linkedin-automation.git` and
+  `git push -u origin master`.
+- **Still to prove live:** a lane run and a full `/find-jobs` run from the new place.
+
 ## Open (where we left off)
 
 **AI Engineering Simplified**
@@ -388,16 +416,12 @@ Python** (branch `clean-up`, two passes the same day; the first seven points are
   tells it), **16 on 2026-12-05** (the last 3 ported and 3 one-time generators deleted, while the `additional-nodes`
   video added 6 chart scripts; the timeline entry of that day tells it).
 
-  **What is left (as of 2026-12-05, merged into `master` as `1af7f1de` and pushed):**
+  **What is left (as of 2026-12-05, after the LinkedIn move):**
   - **Port: nothing. Delete: nothing. Docs: done.** No tracked Python runs Node except to drive Remotion.
-  - **The remainder is two folders, both to move out of this repo into their own (Mike, 2026-12-05):**
-    - **LinkedIn** (`linkedin-automation/`, in the main folder only, ignored by git and under no version control
-      at all, so its code has no history and no backup). 22 JS files: 9 have a Python version, 13 do not (one real
-      tool, `check-endorsements.js`, two invite tools, ten probes). 4 of them load Playwright from
-      `schedule-tweets/node_modules`, which is why `schedule-tweets/package.json`, its lock file and that folder
-      (230 MB) are still here: they go when LinkedIn goes. 14 tracked files here name the folder (the dashboard
-      server, the `/find-jobs` command, the `job-fit-reviewer` agent, the graph and check scripts, the root
-      `CLAUDE.md`), so each needs the new place. Its `private/` folder (411 MB of the 413) belongs in no repo.
+  - **LinkedIn: moved out on 2026-12-05** (the timeline entry of that day). Two things are open: its GitHub remote
+    (the repo is on this disk only until then), and the 13 JavaScript files there with no Python version, which are
+    that repo's job now.
+  - **The remainder is ONE folder, to move out of this repo into its own (Mike, 2026-12-05):**
     - **Remotion** (`video-creation/remotion/`, 371 tracked files, its code all TypeScript). 100 tracked files outside it
       name its path, 15 of them Python (the chunked renderer, the short renderer and the graphs start Remotion
       with that folder as the working directory). Its config reads the shared assets from `../assets`, and every
@@ -435,9 +459,8 @@ Python** (branch `clean-up`, two passes the same day; the first seven points are
   Python-first rule no longer lists the `schedule-tweets` posters as a JS exception. DONE 2026-12-05 (Mike: remove them): the
   "edit data/*.json with Node" line says Python now, and the 16 `node -e` queue-reset snippets in the posting docs
   are Python. The rule names LinkedIn as the only JavaScript subsystem left since 2026-12-05 (`x-reply-guy/` has no JS).
-  Note `schedule-tweets/package.json` + `node_modules`: no TRACKED file loads Playwright from there any more
-  (2026-11-27), but 4 of the gitignored LinkedIn JS files do, so they were kept on 2026-12-05 and wait on what
-  happens to LinkedIn. `repurpose/package.json` had no user left and is deleted. Recount with
+  `schedule-tweets/package.json` + `node_modules` are gone since 2026-12-05: the LinkedIn JS files were the
+  last to load Playwright from there, and LinkedIn has its own install in its own repo now. `repurpose/package.json` had no user left and is deleted. Recount with
   `git ls-files "*.js"` minus `remotion/`.
 - Orphan Markdown files: Mike wants to go through them one by one before deleting any ("maybe there's some information
   that we wanted to put in there").

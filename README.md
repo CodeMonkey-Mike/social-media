@@ -38,7 +38,7 @@ carousels, and cross-platform posts — then manages the publishing queue and po
 **This is a Python repo.** The main exception is [Remotion](https://www.remotion.dev/) (TypeScript/React), which renders the video compositions.
 
 - **Python** — posting scripts, transcript processing, Whisper captions, caption/image builders.
-- **Node.js** — Remotion, plus the LinkedIn automation, which is still JavaScript until it is ported to Python.
+- **Node.js** — Remotion only.
 - **Windows** — paths and tooling assume a Windows host.
 
 ## Conventions

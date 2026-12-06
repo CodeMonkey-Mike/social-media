@@ -40,7 +40,6 @@ ROOT_ALLOWED = {
     "CLAUDE.md", "README.md", "ORCHESTRATOR-PLAN.md", "claudeisnaughty.md",
     "batches.json", "chatgpt-image-chats.json",
     "cleanup", "persona", "playbooks", "repurpose", "schedule-tweets", "scripts", "video-creation", "x-reply-guy",
-    "linkedin-automation",  # disk only, gitignored on purpose (2026-11-06)
     # Orphan docs waiting for Mike's one-by-one review (2026-11-09). Remove each line once it's decided.
     "LANGCHAIN-LANGGRAPH-TOPICS.md", "PROJECT-LOG.md", "SHRINK-MY-SHARE.md", "TODO.md",
 }
@@ -55,7 +54,7 @@ ARTIFACT_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".mp4", ".mov"
                 ".flac", ".m4a", ".aac", ".pdf", ".log", ".tmp"}
 WORK_DIRS = {"_previews", "_recon", "_debug", "shots", "downloads", "recon"}
 PATH_BUG = re.compile(r"^Users.*AppData", re.I)
-PRUNE = {".git", "node_modules", "__pycache__", "media", "out", "cache", "linkedin-automation"}
+PRUNE = {".git", "node_modules", "__pycache__", "media", "out", "cache"}
 
 MESSAGE_FOOTER = (
     "Move each into its video's project folder, or into video-creation/cache/<tool>/ if it's shared tool cache\n"
