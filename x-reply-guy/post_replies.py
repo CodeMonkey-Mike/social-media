@@ -243,7 +243,7 @@ def main():
                          if (r.get("image_prompt") or "").strip() and not (r.get("image_path") or "").strip()]
         if ungenerated:
             print(f"\n[DRY RUN] {len(ungenerated)} image repl(y/ies) have no image yet — "
-                  f"run `node generate_reply_images.js` first.")
+                  f"run `python generate_reply_images.py` first.")
         if not gif_entries and not image_entries:
             print("\n[DRY RUN] nothing to attach — nothing posted.")
             return
@@ -309,7 +309,7 @@ def main():
             if is_image and not image_path:
                 # Not ready — never attempted, so it STAYS in the queue (the
                 # remove-after-processing rule only applies to attempts).
-                print("  Image not generated yet — run `node generate_reply_images.js` first. LEFT IN QUEUE.")
+                print("  Image not generated yet — run `python generate_reply_images.py` first. LEFT IN QUEUE.")
                 r["result"] = "skipped_ungenerated"
                 continue
 
@@ -390,7 +390,7 @@ def main():
     summary += f", {failed_count} failed (archived, NOT requeued — see posted_replies.json)."
     if skipped_count:
         summary += (f"\n{skipped_count} image repl(y/ies) left in queue awaiting generation — "
-                    f"run `node generate_reply_images.js`.")
+                    f"run `python generate_reply_images.py`.")
     print(summary)
 
 

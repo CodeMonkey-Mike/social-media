@@ -1,5 +1,5 @@
 // TEMPLATE — copy to video-creation/remotion/src/<Name>.tsx and replace:
-//   __MODULE__  = the timeline module name build-timeline.js emits (e.g. saveTokensTimeline)
+//   __MODULE__  = the timeline module name build_timeline.py emits (e.g. saveTokensTimeline)
 //   __PREFIX__  = the export prefix in that module (e.g. ST)
 //   __COMP__    = the React component name (e.g. SaveTokens)
 // Then register in Root.tsx:

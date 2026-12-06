@@ -64,7 +64,7 @@ entry:
 - **The exemplar is a STYLE reference only.** Generation sends the style's exemplar file as the
   reference image so ChatGPT copies the LOOK (medium, composition, texture) — never the content.
   Fill every slot from THIS tweet; do not inherit the exemplar's Kaspa/teal theming unless the
-  take itself is about Kaspa. `generate_reply_images.js` appends the backwards-K logo spec only
+  take itself is about Kaspa. `generate_reply_images.py` appends the backwards-K logo spec only
   when the prompt actually mentions Kaspa.
 - `reply_text` stays empty or ONE short line; never restate the image in words.
 - Prompt hard rules (from `library.json`, enforce while filling slots): **no prices/dates/chart
@@ -81,8 +81,8 @@ Present a numbered summary. User picks which replies to queue via the **Reply Op
 
 **If the queue contains image replies, generate their images first:**
 ```
-node generate_reply_images.js            # ChatGPT-generates each queued image reply (ref = style exemplar), fills image_path
-node generate_reply_images.js --dry-run  # preview what would generate
+python generate_reply_images.py            # ChatGPT-generates each queued image reply (ref = style exemplar), fills image_path
+python generate_reply_images.py --dry-run  # preview what would generate
 ```
 Then **QA every file in `data/reply-images/` — read every word in the image** (AI text garbles;
 a misspelled image is worse than none). Entries whose image_path is still empty are skipped by
@@ -137,7 +137,7 @@ came back `uncertain_image` despite both replies posting fine. With the toast si
 `uncertain_image` should now be rare; when it does appear it still almost always means it
 posted — check the tweet manually, NEVER blind-retry (duplicate risk). An image reply that was never generated (`image_prompt` set,
 `image_path` empty) is **not** an attempt: the poster leaves it in the queue untouched and
-reports it, so run `node generate_reply_images.js` and post again.
+reports it, so run `python generate_reply_images.py` and post again.
 
 **GIF replies from `post_gif_reply.py` consistently return `uncertain` (`Composer still open after Post — uncertain`).** This is the normal behavior — X does not close the GIF composer immediately after posting, so the composer-closure verify always fails. The queue is cleared regardless. Treat every `uncertain` GIF reply as likely posted. Verify manually on the target tweet if concerned. Do NOT re-run `post_gif_reply.py` without first checking the tweet — duplicates will happen. **Established 2026-05-26 across @SpaceX, @CryptoHayes, and @blknoiz06 (3/3 GIF replies marked `uncertain`, all were live on X).**
 
@@ -154,7 +154,7 @@ reports it, so run `node generate_reply_images.js` and post again.
 | `data/replies_to_post.json` | The **single** active queue of **approved/pending** replies — text, emoji, AND GIF (GIF entries carry a `gif_search` field). `post_replies.py` posts all three types. Entries are removed one at a time as they are processed; use `--limit N` to post a subset across sessions |
 | `data/posted_replies.json` | Permanent archive of all posted replies |
 | `example-images/library.json` | **Canonical image-reply style index** (32 styles, when-to-use signals, prompt skeletons, exemplar files). Human overview: `image-reply-styles.md` |
-| `generate_reply_images.js` | Generates images for queued image replies via `python repurpose/gen_batch.py --fresh` (the Python generator; `gen-batch-freshchat.js` was deleted 2026-11-27); writes `image_path` back into the queue |
+| `generate_reply_images.py` | Generates images for queued image replies via `python repurpose/gen_batch.py --fresh` (the Python generator; `gen-batch-freshchat.js` was deleted 2026-11-27); writes `image_path` back into the queue. Python since 2026-12-05 (the JS driver is deleted); an unknown flag stops the run instead of generating for real |
 | `post_image_reply.py` | Image-attach helper used by `post_replies.py` (not standalone) |
 | `data/reply-images/` | Generated reply images (`reply-<id>-<style>.png`) |
 | `../persona/persona.json` | Mike's full voice, style, and terminology rules (project-wide single source of truth — no longer in this folder's `config/`) |
@@ -182,13 +182,13 @@ queue. The parser read the word `--limit` itself instead of the number after it.
 
 ## Image-reply generation: two gotchas worth knowing up front
 
-**A regen will SKIP if the old PNG is still on disk.** `generate_reply_images.js` prints
+**A regen will SKIP if the old PNG is still on disk.** `generate_reply_images.py` prints
 `SKIP (exists)` and then re-records the OLD file's path into the queue, so a "successful" rerun
 can silently keep the bad image. To actually regenerate: move/delete
 `data/reply-images/reply-<id>-<style>.png` AND blank that entry's `image_path`, then run.
 
 **The exemplar's content leaks when the prompt mentions Kaspa.** The anti-leak guard in
-`generate_reply_images.js` only fires for non-Kaspa prompts, so a Kaspa-themed prompt inherits
+`generate_reply_images.py` only fires for non-Kaspa prompts, so a Kaspa-themed prompt inherits
 whatever else the exemplar was carrying. Seen 2026-08-19: an `evolution-march` image put an
 unprompted **Ethereum diamond** on a stage that was supposed to be a plain coin. When a style's
 exemplar has per-stage branding, state the negative explicitly in the prompt, e.g.

@@ -22,7 +22,7 @@ are the pre-build **blueprint / gate the comp is built TO**, timecoded off the *
 exists as soon as the spine is desilenced). Their whole purpose is to have every element assigned to a
 timestamp and reconciled (zero orphans) BEFORE any comp work — "so we have everything in check before we do
 the build" (Mike). **We do NOT generate them from the comp after the fact.** The `_gen_editplan.js` "generate
-EDIT-PLAN from the comp" wording below is an OPTIONAL as-built reconciliation only (Mike has never used it) —
+EDIT-PLAN from the comp" wording below (a JavaScript generator, deleted since) is an OPTIONAL as-built reconciliation only (Mike has never used it) —
 treat it as legacy, NOT how the plan is authored. Author the plan from the transcript; build the comp to it.
 
 ## 0. Lifecycle — the PREP file vs the FINAL pair (don't skip the rename)
@@ -93,7 +93,7 @@ file: **rename it `EDIT-PLAN-prep.md`**, and produce the event-log `EDIT-PLAN.md
 ## 1. EDIT-PLAN.md — a TIME-ORDERED EVENT LOG (not a beat table)
 Every spoken line interleaved with every layer event that lands on it, in time order. **AUTHOR it by hand
 from the word-level transcript + the placement plan, PRE-build (the §0 ⛔ ORDER note governs — the comp is
-built TO this log).** The old "generate it from the comp with `_gen_editplan.js`" wording is LEGACY: a
+built TO this log).** The old "generate it from the comp with `_gen_editplan.js`" wording is LEGACY (that JavaScript file is deleted; `gen_editplan.py` only SEEDS the log, pre-build): a
 generator run is only an optional as-built reconciliation after the comp exists, never how the plan is
 authored (that wording caused the wrong "post-comp" call two videos running — Mike, 2026-07-24). The format
 below is the source of truth, not any one project's script.

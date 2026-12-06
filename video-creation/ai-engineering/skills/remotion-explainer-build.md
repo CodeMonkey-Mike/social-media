@@ -24,14 +24,19 @@ and replace `__MODULE__` / `__PREFIX__` / `__COMP__`. Anatomy (do not re-archite
 
 ## Timing = two scripts, driven off the REAL mp3 durations
 
-Copy `remotion-explainer-build/stitch-narration.js` and `build-timeline.js` into the project's `scripts/`.
-- **`stitch-narration.js`** → `audio/full-narration.mp3`: concatenates `chunk-01..NN.mp3` with a **0.35s gap**
-  between chunks (sync-safe `filter_complex` concat). Review/mux track; the gap MUST match build-timeline.
-- **`build-timeline.js`** → `remotion/src/<module>.ts`: ffprobes each chunk for its REAL duration, lays out
-  per-chunk start times with the same 0.35s gap, and emits `<PREFIX>_CHUNKS/_VO_END/_TAIL/_DURATION_FRAMES/_FPS`.
-  Because the gaps are baked into `full-narration.mp3` at exactly the timeline starts, muxing that one file
-  gives frame-exact A/V. TAIL (~1.6s) holds the last container after VO ends. Re-run whenever any chunk is
-  re-rolled.
+Two shared Python tools in `remotion-explainer-build/`, run with the video's folder. Nothing is copied into the
+project any more (Python since 2026-12-05; the two JS templates each video copied and edited are deleted).
+- **`python video-creation/ai-engineering/skills/remotion-explainer-build/stitch_narration.py "<media/<video>>"`**
+  → `audio/full-narration.mp3`: concatenates the chunks in `tts-chunks.json` order with a **0.35s gap** between
+  them (sync-safe `filter_complex` concat). Review/mux track. The gap is `build_timeline.py`'s `GAP`, imported
+  from it, so the two cannot drift apart.
+- **`python video-creation/ai-engineering/skills/remotion-explainer-build/build_timeline.py "<media/<video>>"
+  --module <module> --prefix <PREFIX>`** → `remotion/src/<module>.ts`: ffprobes each chunk for its REAL
+  duration, lays out per-chunk start times with the same 0.35s gap, and emits
+  `<PREFIX>_CHUNKS/_VO_END/_TAIL/_DURATION_FRAMES/_FPS`. Because the gaps are baked into `full-narration.mp3` at
+  exactly the timeline starts, muxing that one file gives frame-exact A/V. TAIL (~1.6s) holds the last container
+  after VO ends. Re-run whenever any chunk is re-rolled. A chunk with no mp3 yet gets an ESTIMATED length, and
+  the file's second line says how many were estimated.
 
 ## ⛔ Rendering — the SEGMENTED fresh-Chrome method (this is the load-bearing gotcha)
 
@@ -81,5 +86,5 @@ A straight-through Remotion render **reliably dies partway** (headless-Chrome me
      ~frame-3800 memory crash.)
 
 ## Per-video files this build produces
-`audio/full-narration.mp3` · `scripts/{stitch-narration,build-timeline}.js` · `remotion/src/<module>.ts` +
+`audio/full-narration.mp3` · `remotion/src/<module>.ts` +
 `remotion/src/<Name>.tsx` (registered in Root) · draft mp4 → final mp4 → thumbnail. Log state in `PROJECT-LOG.md`.

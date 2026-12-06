@@ -13,7 +13,7 @@ An image queue entry is a normal reply object with image fields:
       "image_style": "iceberg-cutaway", "image_prompt": "...",
       "image_path": "C:\\...\\data\\reply-images\\reply-ab12cd34-iceberg-cutaway.png" }
 
-image_path is filled by generate_reply_images.js. Entries with image_prompt
+image_path is filled by generate_reply_images.py. Entries with image_prompt
 but no image_path are NOT ready — post_replies.py leaves them in the queue.
 
 Flow on an already-open page: Reply -> type optional reply_text -> attach the
@@ -233,7 +233,7 @@ if __name__ == "__main__":
     print("post_image_reply.py is not a standalone runner.")
     print("Image replies are part of the single queue: data/replies_to_post.json")
     print()
-    print("  1. node generate_reply_images.js        # fills image_path")
+    print("  1. python generate_reply_images.py        # fills image_path")
     print("  2. QA every image in data/reply-images/")
     print("  3. python post_replies.py --dry-run     # attaches + screenshots")
     print("  4. python post_replies.py               # posts")

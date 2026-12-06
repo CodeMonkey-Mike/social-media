@@ -114,7 +114,7 @@ palette, engraved-caption typography. Distinctive, calm, premium — the opposit
 2. **Review** — the dashboard's Reply Opp tab shows an IMAGE badge, the style exemplar as a
    preview thumbnail, and the prompt. Queuing carries the image fields into
    `replies_to_post.json`.
-3. **Generate** — `node generate_reply_images.js` builds the batch (ref = style exemplar; for
+3. **Generate** — `python generate_reply_images.py` builds the batch (ref = style exemplar; for
    `needs_logo_ref` styles it appends the words-based logo spec: the Kaspa K is a BACKWARDS
    (mirrored) K in teal — never attach the standalone logo file to a scene generation), runs
    `repurpose/gen_batch.py --fresh`, saves to `data/reply-images/`, and fills `image_path`

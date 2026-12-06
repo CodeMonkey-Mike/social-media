@@ -30,8 +30,8 @@ WHAT GETS CHECKED (scoping, added 2026-08-08 so this can gate the publish run):
   Without this scoping the gate was permanently red: on 2026-08-08 shorts.json had 131
   violations, 124 of them em dashes the posting scripts had HARDCODED into their own retry
   diagnostics, and every single one sat on an already-posted entry. Zero were actionable.
-  Those five source strings were fixed the same day (post-rumble-short.js, post-bitchute-
-  short.js, post-x-poll.js, recapture-rumble-url.js), so both halves of the problem are
+  Those five source strings were fixed the same day (in the Rumble short, BitChute short
+  and X poll posters and the Rumble URL recapture tool), so both halves of the problem are
   closed: the scripts no longer emit em dashes, and the gate no longer reads their logs.
   Every skip is COUNTED and printed, never silent.
 

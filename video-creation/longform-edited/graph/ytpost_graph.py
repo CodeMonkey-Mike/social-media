@@ -17,14 +17,14 @@ Nodes (no HITL gate: the queue row IS the review point, nothing posts until Mike
                FAILS a number on a slide that the video never said (AS-RECORDED.md / DATA.md)
   y_build      skills/yt-post/build_yt_post.py -> yt-post/slides/NN.png (1080x1080, the video's locked stylesheet)
   y_qa         visual-qa on every slide; a FAIL goes back to the author with the defects (2 rounds), then rebuild
-  y_queue      slides -> schedule-tweets/images/<channel dir>/, the row upserted into the channel's queue with Node
+  y_queue      slides -> schedule-tweets/images/<channel dir>/, the row upserted into the channel's queue (upsert_row below)
                (never PowerShell)
 Canonical rules: ../skills/yt-post/yt-post.md
 """
 import json
+import os
 import re
 import shutil
-import subprocess
 import sys
 import urllib.parse
 import urllib.request
@@ -386,22 +386,43 @@ def y_qa(state: YtPostState) -> YtPostState:
     return C._fail(state, node, "visual-qa loop ended without a verdict")
 
 
-UPSERT_JS = r"""
-const fs = require('fs');
-const [qPath, rowPath] = process.argv.slice(1);
-const raw = fs.readFileSync(qPath, 'utf8');
-const d = JSON.parse(raw);
-const row = JSON.parse(fs.readFileSync(rowPath, 'utf8'));
-const i = d.posts.findIndex(p => p.id === row.id);
-let what = 'appended';
-if (i >= 0) {
-  if (d.posts[i].status !== 'pending') { console.log('UPSERT SKIP ' + row.id + ' is ' + d.posts[i].status); process.exit(0); }
-  d.posts[i] = { ...d.posts[i], ...row, created_at: d.posts[i].created_at }; what = 'replaced';
-} else d.posts.push(row);
-fs.writeFileSync(qPath, JSON.stringify(d, null, 2) + (raw.endsWith('\n') ? '\n' : ''));
-const pend = d.posts.filter(p => p.status === 'pending').map(p => p.id);
-console.log('UPSERT ' + what.toUpperCase() + ' ' + row.id + ' pending_position=' + (pend.indexOf(row.id) + 1) + '/' + pend.length);
-"""
+_LONE_SURROGATE_RE = re.compile("[\ud800-\udfff]")
+
+
+def upsert_row(queue: Path, row: dict) -> tuple[str, str]:
+    """Put `row` into a YT post queue file: appended, or in place of the row with the same id while that row is pending.
+
+    Returns ("appended" | "replaced", "<position among the pending rows>/<pending rows>"), or ("skip", "<its status>")
+    when the row with this id is no longer pending (it posted or failed): the file is then left untouched.
+    A replaced row keeps its place in the queue, its own `created_at` and any field the new row does not carry.
+
+    Python since 2026-12-05. Until then this was 15 lines of JavaScript run with `node -e`; the bytes written are the
+    same (2-space indent, LF, the file's final newline kept as it was, half an emoji pair written as an escape). The
+    one thing added: the file is written next to itself and swapped in, so a crash never leaves half a queue.
+    """
+    raw = queue.read_bytes().decode("utf-8")
+    data = json.loads(raw)
+    posts = data["posts"]
+    rid = row["id"]
+    i = next((k for k, p in enumerate(posts) if p.get("id") == rid), -1)
+    what = "appended"
+    if i >= 0:
+        if posts[i].get("status") != "pending":
+            return "skip", str(posts[i].get("status"))
+        merged = {**posts[i], **row}
+        if "created_at" in posts[i]:
+            merged["created_at"] = posts[i]["created_at"]
+        posts[i] = merged
+        what = "replaced"
+    else:
+        posts.append(row)
+    text = json.dumps(data, indent=2, ensure_ascii=False)
+    text = _LONE_SURROGATE_RE.sub(lambda m: "\\u%04x" % ord(m.group()), text)
+    tmp = queue.with_name(queue.name + ".upsert.tmp")
+    tmp.write_bytes((text + ("\n" if raw.endswith("\n") else "")).encode("utf-8"))
+    os.replace(tmp, queue)
+    pend = [p.get("id") for p in posts if p.get("status") == "pending"]
+    return what, f"{pend.index(rid) + 1 if rid in pend else 0}/{len(pend)}"
 
 
 def post_body(spec: dict) -> str:
@@ -469,12 +490,15 @@ def y_queue(state: YtPostState) -> YtPostState:
            "video_url": spec["video_url"]}
     rowp = d / "queue-row.json"
     C._write_json_atomic(rowp, row)
-    r = subprocess.run(["node", "-e", UPSERT_JS, str(queue), str(rowp)], capture_output=True, text=True, encoding="utf-8")
-    m = re.search(r"^UPSERT (\w+) (\S+)(?: pending_position=(\S+))?", r.stdout or "", re.M)
-    if r.returncode != 0 or not m:
-        return C._fail(state, node, f"the {ch['queue']} upsert failed", (r.stdout or "") + (r.stderr or ""))
-    return {"steps": C._step(state, node, "ran", f"{m.group(2)} {m.group(1).lower()} in {ch['queue']} ({ch['label']}, dashboard tab "
-                                                 f"\"{ch['tab']}\"), {len(images)} images, pending position {m.group(3)} "
+    try:
+        what, detail = upsert_row(queue, row)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return C._fail(state, node, f"the {ch['queue']} upsert failed", f"{type(e).__name__}: {e}")
+    if what == "skip":      # the row posted or failed between the check above and this write: it is not touched
+        return {"steps": C._step(state, node, "ran", f"{rid} is already {detail} in {ch['queue']} ({ch['label']}): "
+                                                     "not touched"), "status": "done"}
+    return {"steps": C._step(state, node, "ran", f"{rid} {what} in {ch['queue']} ({ch['label']}, dashboard tab "
+                                                 f"\"{ch['tab']}\"), {len(images)} images, pending position {detail} "
                                                  f"({ch['posting']})"), "status": "done"}
 
 

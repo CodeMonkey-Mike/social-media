@@ -761,7 +761,7 @@ For a full vertical livestream (not just a single clip segment):
 
 5. **Silence removal**: `cut-silences.py` on each clip. Typical removal: 20–40% of duration
 
-6. **B-roll generation**: `generate-broll-batch.js` (one Chrome session for all images)
+6. **B-roll generation**: `python repurpose/gen_batch.py --list <items> --prefix broll --batch <id>` (one Chrome session for all images)
 
 7. **Remotion**: overlay B-roll and captions on top of the silence-cut clips
 
@@ -869,15 +869,14 @@ In CSS: `bottom` values must be `≥ 240px`.
 
 ### Image generation — paths, profile, gotchas (corrected 2026-05-25)
 - **Scripts live in `C:\Users\mnede\Documents\Claude\social-media\repurpose\`** (NOT `Claude\repurpose\` — that path is stale): `gen_batch.py`, `gen_images.py`, `generate_asset.py`, `generate_image.py` (Python only since 2026-11-27; the JS there was deleted).
-- **Playwright is installed only in `social-media\repurpose\node_modules`.** To run a generator that lives elsewhere (e.g. the in-project `video-creation\generate-broll-batch.js`), set `$env:NODE_PATH = "C:\Users\mnede\Documents\Claude\social-media\repurpose\node_modules"` before `node`.
-- **Use the `chatgpt-profile` Chrome profile, NOT `xbot-profile`.** `xbot-profile` is used for X posting and is usually already open → `launchPersistentContext` fails with "Target page/context/browser has been closed" (profile lock). The in-project `video-creation\generate-broll-batch.js` had `xbot-profile` hardcoded — fixed to `chatgpt-profile`.
+- **The generators are Python and use the Python Playwright package**, so they run from any folder: no `NODE_PATH`, no `node_modules`. The last JS generators (`video-creation\generate-broll-batch.js` and the two one-time copies of it, `gen-pvt-assets.js` and `gen-v34-assets.js`) were deleted 2026-12-05, and `repurpose\package.json` went with them.
+- **Use the `chatgpt-profile` Chrome profile, NOT `xbot-profile`.** `xbot-profile` is used for X posting and is usually already open → `launchPersistentContext` fails with "Target page/context/browser has been closed" (profile lock).
 - **B-roll chat URL** (route prompts here): `https://chatgpt.com/c/6a0deddf-1bac-83ea-8107-0e419a2c44ac`. ~25–30s per image.
-- **One Chrome session per batch.** Put EVERY image you need in the one `IMAGES` array and run once — don't open/close Chrome repeatedly. Verify outputs are good (incl. transparency) BEFORE closing, so a re-do reuses the session.
+- **One Chrome session per batch.** Put EVERY image you need in the one items list (`--list`) and run once — don't open/close Chrome repeatedly. Verify outputs are good (incl. transparency) BEFORE closing, so a re-do reuses the session.
 
 ```powershell
-# in-project batch (edit the IMAGES array at the top first; skips files that already exist):
-$env:NODE_PATH = "C:\Users\mnede\Documents\Claude\social-media\repurpose\node_modules"
-node "C:\Users\mnede\Documents\Claude\social-media\video-creation\generate-broll-batch.js"
+# one batch from an items list (skips files that already exist); run from the repo root:
+python repurpose/gen_batch.py --list <items.json> --prefix broll --batch <id>
 ```
 `repurpose/generate_asset.py` does a single image: `python repurpose/generate_asset.py --output "..." --prompt "..." [--reference-image "..."] [--chat-url "..."]`.
 

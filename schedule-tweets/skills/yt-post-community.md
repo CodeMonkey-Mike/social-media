@@ -181,12 +181,16 @@ If `verifyPosted` returns `ok: false`, the script throws and marks `status: "fai
 ## Resetting a stuck post
 
 ```
-node -e "
-const fs=require('fs');
-const path='data/yt-posts.json';
-const d=JSON.parse(fs.readFileSync(path,'utf8'));
-const p=d.posts.find(x=>x.status==='posting'||x.status==='failed');
-if(p){p.status='pending';delete p.error;fs.writeFileSync(path,JSON.stringify(d,null,2));console.log('Reset:',p.id);}
+python -X utf8 -c "
+import json, pathlib
+p = pathlib.Path('data/yt-posts.json')
+d = json.loads(p.read_text(encoding='utf-8'))
+q = next((x for x in d['posts'] if x.get('status') in ('posting', 'failed')), None)
+if q:
+    q['status'] = 'pending'
+    q.pop('error', None)
+    p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    print('Reset:', q.get('id'))
 "
 ```
 

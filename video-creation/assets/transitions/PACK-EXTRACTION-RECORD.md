@@ -24,6 +24,25 @@ git log --diff-filter=D --name-only -- "video-creation/assets/transitions/_*.js"
 The second command also brings back `_gen-galleries.js`; `_gen_galleries.py` replaced it and writes the same
 pages byte for byte, so delete that one again.
 
+## One more script, deleted 2026-12-05: the batch demo renderer
+
+`video-creation/remotion/_render-offsetgeo.js` (67 lines) lived in the Remotion folder, not in this one, so the
+2026-11-27 sweep missed it. It was the 88th Node script of the job and the last one left.
+
+- **What it did:** bundled the Remotion project ONCE, then rendered the gallery demo clip of every library row in 13
+  categories (OFFSET, DEVIATION, EXPAND, GLASS, LIGHT LEAKS, MELT, MOTION, PERSPECTIVE, SHAKE, SPIN, SPLIT, TRANSFORM,
+  ZOOM, each matched to its engine) into `browse/<CATEGORY>/<Variant>/<id>.mp4`: the `TransitionDemo` composition
+  with `inputProps: { id }`, h264, concurrency 8, a 120 s render timeout (headroom for the Hit deviation frames).
+- **How it was run:** `node _render-offsetgeo.js [part of a row id]`, from `video-creation/remotion/`.
+- **Two things it learned the hard way:** the default public dir is the whole `assets/` folder, which is several GB
+  and is COPIED to temp on every bundle (the disk filled twice, 19 GB of stale bundles), so it took `OFFSET_PUBDIR`,
+  a small folder holding only the two demo stills and the family's sounds. And it wrote `<id>.mp4.ok` beside each
+  finished clip, so a stopped run picked up where it left off.
+- **What it means for a redo:** the demo clips (`browse/**/<id>.mp4`) are not in git, only the gallery pages are. One
+  row's demo is the one-line render in `remotion/src/transitions/README.md`; re-rendering hundreds in one go is what
+  this script was for.
+- **Getting it back:** `git show 106cfc84:video-creation/remotion/_render-offsetgeo.js > _render-offsetgeo.js`
+
 ## What is still here, and what it means for a redo
 
 - **`library.json`**: the catalog, 873 rows today. It is the maintained source of truth. Rows are no longer

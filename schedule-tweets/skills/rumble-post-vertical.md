@@ -36,7 +36,7 @@ Uses `rumblebot-profile`. Shared with `upload_longform_rumble.py` — don't run 
 
 ## Post-publish verification
 
-URL captured from the confirmation dashboard. **No live-page HTTP verification** — to upgrade, copy the verification block from `fb-post-short.js`.
+URL captured from the confirmation dashboard. **No live-page HTTP verification** — to upgrade, copy the verification block from `post_fb_short.py`.
 
 > ⚠ **Captured URL is often STALE (observed 2026-05-26).** After Submit, the script does "Navigating to channel to capture video URL → Most recent channel video: …". While the just-uploaded video is still *processing*, it hasn't appeared on the channel yet, so the scrape returns the **previous** most-recent video's URL. In one run, two different shorts both recorded `v7adqkq-but-kaspa-will-awaken-market-update.html` (a prior upload). The upload itself succeeds (upload progress → licensing → Submit all complete); only the `url` written to `shorts.json` is wrong. **The url field is unreliable — treat upload success (Submit clicked + /content redirect) as the real signal, not the captured URL.** To fix properly: snapshot the channel's top video URL *before* upload, then poll after Submit until a *new* (different) URL appears, with a timeout fallback.
 
@@ -64,17 +64,17 @@ If the browser is closed or focus is stolen **after "Submit clicked ✓"** but b
 ## Resetting a stuck Rumble short
 
 ```
-node -e "
-const fs=require('fs');
-const d=JSON.parse(fs.readFileSync('data/shorts.json','utf8'));
-for (const s of d.shorts) {
-  if (s.platforms.rumble?.status === 'posting' || s.platforms.rumble?.status === 'failed') {
-    s.platforms.rumble.status = 'pending';
-    delete s.platforms.rumble.error;
-    console.log('Reset', s.id);
-  }
-}
-fs.writeFileSync('data/shorts.json', JSON.stringify(d, null, 2));
+python -X utf8 -c "
+import json, pathlib
+p = pathlib.Path('data/shorts.json')
+d = json.loads(p.read_text(encoding='utf-8'))
+for s in d['shorts']:
+    b = s['platforms'].get('rumble') or {}
+    if b.get('status') in ('posting', 'failed'):
+        b['status'] = 'pending'
+        b.pop('error', None)
+        print('Reset', s.get('id'))
+p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 "
 ```
 
