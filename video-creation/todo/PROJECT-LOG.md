@@ -224,6 +224,79 @@ code) stay in `demos/`, which is gitignored. Here they are only summarized.
   cleanup has not run on the real repo (dry-run only there). `_gen_galleries.py` has not run on the real clip tree
   (the worktree had no clips): run it in the main folder the next time the galleries are needed.
 
+**2026-12-05: the last JavaScript that needed a port is Python, the dead files are gone and the docs point at
+Python** (branch `clean-up`, two passes the same day; the first seven points are the first pass).
+- Tracked JavaScript outside `remotion/`: 22 files that morning (the 15 of 2026-11-27, the 6 chart scripts the
+  `additional-nodes` video added, and the After Effects `.jsx` the earlier count left out), **16 after**. All 16 run
+  in a browser page or in After Effects, so they stay.
+- **Ported (3):** `x-reply-guy/generate_reply_images.py` (the reply-guy image step), and the two explainer build
+  tools, `build_timeline.py` and `stitch_narration.py` in `video-creation/ai-engineering/skills/remotion-explainer-build/`.
+  The two build tools are no longer templates each video copies and edits: there is one shared copy of each, the
+  video's folder and its two names go on the command line, and the gap between chunks is written in one place.
+- **Deleted with no port (3):** `gen-pvt-assets.js`, `gen-v34-assets.js` and `generate-broll-batch.js` in the
+  `video-creation/` root (Mike: let them go). `video-creation/SKILL.md` names `repurpose/gen_batch.py` in its B-roll
+  step and its image-generation notes now.
+- **Node leftovers:** `repurpose/package.json` and its lock file are deleted (those three generators were the last
+  to use that install). The 16 `node -e` queue-reset snippets in the posting docs (`schedule-tweets/skills/`) are
+  Python, and so are the commands in the re-auth and fast-mode notes. The root `CLAUDE.md` rule says to edit
+  `data/*.json` with Python.
+- **How it was checked:** each port ran next to its JS on the same input before the JS was deleted.
+  - Reply images: an 89-entry queue built from the 53 real image replies, with a stand-in for the generator. The
+    items list, the queue file and the console output matched byte for byte in a dry run, a clean run and a run
+    where the generator failed.
+  - Timeline: three test projects. The `.ts` file is the same apart from the script's name on line 1, and the
+    rounding rules agree with Node on 42,017 numbers.
+  - Narration: the stitched mp3 is the same to the byte.
+  - Reset snippets: all 16, Node next to Python (in bash and in PowerShell), on copies of the real queue files. Same
+    data every time.
+- **Two things the Python does differently, on purpose:** a mistyped flag on the reply-image step stops the run (the
+  JS ignored it and generated for real). And a load-and-save in Python leaves a queue file exactly as it was, where
+  Node rewrote `63.0` as `63` in `shorts.json` and dropped the file's last newline.
+- **Still to prove live:** `generate_reply_images.py` against the real `chatgpt-profile` (a stand-in generator so
+  far), and the two build tools on a real voiced video (test tones so far).
+- **Kept on purpose:** `schedule-tweets/package.json` and its `node_modules`. Four LinkedIn JS files load Playwright
+  from there (`lib/_li-session.js` and three probes), so they go when LinkedIn has its own install or no JS.
+- **Second pass (Mike: port the one left, delete the dead files, update every doc that points at JavaScript):**
+  - **One more port, which the file count could not show:** `video-creation/longform-edited/graph/ytpost_graph.py`
+    kept 15 lines of JavaScript in a string and ran them with `node -e` to add the promo carousel's row to the YT post
+    queue. It is the Python function `upsert_row` in that file now, and no tracked Python runs Node any more except
+    to drive Remotion. Checked next to the JavaScript on copies of both real queues (`yt-posts.json`,
+    `ai-yt-posts.json`), 22 cases: 20 give the same file to the byte and the same result. The 2 that differ are the
+    JavaScript losing data (it rewrote `63.0` as `63`, and it dropped `created_at` when the row it replaced had
+    none). The real `y_queue` step was then driven end to end in a throwaway copy, both channels: a new row is
+    appended, a second run replaces it in place with the same image ids, a posted row is not touched. One thing
+    added: the queue is written beside itself and swapped in, so a crash cannot leave half a file.
+  - **Dead files deleted:** the six Remotion files of the two deleted ai-engineering videos (`NeedLangGraph*.tsx`,
+    `SaveTokens*.tsx`, their two timeline files) and their 8 lines in `Root.tsx` (TypeScript check: the same 11
+    errors before and after, all inside installed packages, none in `src/`); `remotion/_render-offsetgeo.js`, the
+    batch renderer of the transition gallery's demo clips (what it did and how to get it back:
+    `assets/transitions/PACK-EXTRACTION-RECORD.md`); `repurpose/archive/`, 149 old image lists and prompt files.
+  - **Docs:**
+    - `schedule-tweets/skills/SKILL.md`: every command and every check, recapture and re-auth tool in the dated
+      notes has its Python name (63 changes). 88 `.js` names, nearly all of them posters, are left in those notes on purpose: each
+      records what the JavaScript poster did that day, and several of those defects are fixed in the Python poster
+      (the ledger at the top of that file says which), so the Python name there would pin a fixed bug on the Python
+      file. The note above the dated notes says so.
+    - `schedule-tweets/docs/retrofit-suggestions.md`: its 23 script names are the Python files.
+    - One line each: the pipeline diagram in `playbooks/livestream-repurpose.md`, `scripts/publish-shorts.py`,
+      `rumble-post-vertical.md` and `x-post-vertical.md`, the clip-selection-dashboard skill (it names the one
+      builder, `shorts/_tooling/build_clip_dashboard.py`), `yt-post.md`, the edit-plan skill, `skills/README.md`,
+      `scripts/persona-lint.py`, `LANGCHAIN-LANGGRAPH-TOPICS.md`, the Topic Radar page footer.
+    - `repurpose/SKILL.md`: retiring a chat is `python repurpose/delete_chats.py --retire`, and pausing an image
+      batch stops `python.exe` running `gen_images.py` / `gen_batch.py` (it stopped `node.exe` by the names of
+      deleted scripts).
+    - **Two rules reworded:** `README.md` and the Python-first rule in the root `CLAUDE.md` name LinkedIn as the
+      only JavaScript subsystem left (`x-reply-guy/` has none).
+  - **Not touched, on purpose:** the dated logs (this one, the two other `PROJECT-LOG.md`, `ORCHESTRATOR-PLAN.md`,
+    `claudeisnaughty.md`, the pack extraction record), the `X.js was deleted` and `Python port of X.js` lines that
+    say where a Python file came from, and the notes fields of the queue files.
+- **Merged and pushed the same day:** `master` and the remote are at `1af7f1de` (`43d15835` the ports and the docs,
+  `b1a2bf67` the dead files). In the main folder, two leftovers git does not track went to the Recycle Bin:
+  `repurpose/node_modules` (15 MB, nothing loads it any more) and the 41 old log files still sitting in
+  `repurpose/archive/`.
+- **What is next:** moving `linkedin-automation/` and `video-creation/remotion/` out into their own repos ("What is
+  left" under Repo housekeeping has what each move touches).
+
 ## Open (where we left off)
 
 **AI Engineering Simplified**
@@ -312,37 +385,33 @@ code) stay in `demos/`, which is gitignored. Here they are only summarized.
   `music-sourcing`, `elevenlabs-lipsync` and `topic-radar`, **15 on 2026-11-27** on `master`, after the
   `js-to-python` branch was merged (`repurpose/`, its `archive/`, the frozen lint twins, five skill tools, the two
   finished `ai-engineering` projects, the transition-pack scripts and the cleanup tool: the timeline entry of that day
-  tells it).
+  tells it), **16 on 2026-12-05** (the last 3 ported and 3 one-time generators deleted, while the `additional-nodes`
+  video added 6 chart scripts; the timeline entry of that day tells it).
 
-  **What is left (as of 2026-11-27):**
-  - **Port (3):**
-    - `x-reply-guy/generate_reply_images.js`: the reply-guy image step. It already starts the Python generator
-      (`repurpose/gen_batch.py --fresh`), so what remains is its own queue handling.
-    - `build-timeline.js` and `stitch-narration.js` in `video-creation/ai-engineering/skills/remotion-explainer-build/`:
-      the two build templates each AI voice-over video copies. (`Comp.template.tsx` next to them is Remotion and stays.)
-  - **Delete, Mike's call (3), all in the `video-creation/` root:**
-    - `gen-pvt-assets.js` and `gen-v34-assets.js`: one-time image generators for three early shorts, with the chat link
-      and the image list written into the file. Nothing names them.
-    - `generate-broll-batch.js`: the old b-roll generator they were copied from. `repurpose/gen_batch.py` does this job
-      now, but `video-creation/SKILL.md` (its "B-roll generation" step and the run notes below it) still tells the
-      reader to run the JS: rewrite those lines to `gen_batch.py` in the same step.
-  - **LinkedIn (22 files, gitignored, in the main folder only):** 13 have no Python version, 9 have one. Frozen until
-    that lane is moved (root `CLAUDE.md`, the Python-first rule).
-  - **Stays JS / TS (15 tracked files, nothing to do):** `schedule-tweets/vendor/mermaid.min.js` and 8 per-video chart
-    scripts (they run in a browser page), `Comp.template.tsx` (Remotion), 4 per-video `captions.raw.ts` (they go with
-    each project folder), and one After Effects script (`effects-library/scripts/render_text_wall.jsx`).
-  - **Small decisions for Mike:**
-    - The Remotion files of the two deleted ai-engineering videos are still in `video-creation/remotion/src/`
-      (`NeedLangGraph.tsx`, `NeedLangGraphVertical.tsx`, `SaveTokens.tsx`, `SaveTokensVertical.tsx`, their two timeline
-      files) and registered in `Root.tsx`. Their media is gone, so they cannot render. Remove them?
-    - `repurpose/archive/` still holds 149 old image lists and prompt files (no code). Keep or delete?
-    - `lensMap.ts` and `sphereMap.ts` in the Remotion transition engines still say "AUTO-GENERATED by" two deleted
-      scripts. The maps are frozen with the library; port the two generators (about 160 lines) only if a map ever has
-      to be rebuilt.
-    - The rule lines under "First steps" below (the LinkedIn / reply-guy exception, "edit data/*.json with Node", the
-      `node -e` snippets, `schedule-tweets/package.json` + `node_modules`).
+  **What is left (as of 2026-12-05, merged into `master` as `1af7f1de` and pushed):**
+  - **Port: nothing. Delete: nothing. Docs: done.** No tracked Python runs Node except to drive Remotion.
+  - **The remainder is two folders, both to move out of this repo into their own (Mike, 2026-12-05):**
+    - **LinkedIn** (`linkedin-automation/`, in the main folder only, ignored by git and under no version control
+      at all, so its code has no history and no backup). 22 JS files: 9 have a Python version, 13 do not (one real
+      tool, `check-endorsements.js`, two invite tools, ten probes). 4 of them load Playwright from
+      `schedule-tweets/node_modules`, which is why `schedule-tweets/package.json`, its lock file and that folder
+      (230 MB) are still here: they go when LinkedIn goes. 14 tracked files here name the folder (the dashboard
+      server, the `/find-jobs` command, the `job-fit-reviewer` agent, the graph and check scripts, the root
+      `CLAUDE.md`), so each needs the new place. Its `private/` folder (411 MB of the 413) belongs in no repo.
+    - **Remotion** (`video-creation/remotion/`, 371 tracked files, its code all TypeScript). 100 tracked files outside it
+      name its path, 15 of them Python (the chunked renderer, the short renderer and the graphs start Remotion
+      with that folder as the working directory). Its config reads the shared assets from `../assets`, and every
+      per-video render passes a public folder relative to it. Six Remotion files live outside it and go with the
+      move or get a new home: `Comp.template.tsx` (ai-engineering) and five per-video `captions.raw.ts`.
+      `lensMap.ts` and `sphereMap.ts` in its transition engines still say "AUTO-GENERATED by" two deleted
+      scripts (the maps are frozen; the pack extraction record holds the model).
+  - **Stays JS / TS in this repo, nothing to do (22 tracked files):** `schedule-tweets/vendor/mermaid.min.js` and
+    14 per-video chart scripts (they run in a browser page), one After Effects script
+    (`effects-library/scripts/render_text_wall.jsx`), and the six Remotion files named above.
   - **Still to prove live:** the list at the end of the 2026-11-27 timeline entry (the ChatGPT image tools, a live
-    cleanup on the real repo, the gallery builder on the real clips), plus the older ones in the rows below.
+    cleanup on the real repo, the gallery builder on the real clips), three from 2026-12-05 (the reply-image step
+    on the real ChatGPT profile, the two build tools on a real voiced video, the YT promo post's queue step on a
+    real video), plus the older ones in the rows below.
 
   Per folder (the rows marked DONE say what happened; where a Python twin exists, same name with `_` for `-`, the work
   was switching callers and docs to the Python one and retiring the JS):
@@ -359,16 +428,17 @@ code) stay in `demos/`, which is gitignored. Here they are only summarized.
   | `video-creation/ai-engineering/media/` | **0** | n/a | **DONE 2026-11-27**: both finished projects deleted (Mike). Kept first: their decks (`ai-engineering/skills/deck-and-containers/reference-decks/`), their voiced scripts (`ai-engineering/covered-topics/`), and the container screenshotter as ONE shared Python tool, `ai-engineering/skills/deck-and-containers/render_containers.py` (commit `fa89f3ee`; its output matches the July PNGs to within 0.02% of pixels). The other 6 JS were per-video copies of the two build templates still in `ai-engineering/skills/remotion-explainer-build/`. |
   | `video-creation/skills/elevenlabs-lipsync/` | **0** | all | **DONE 2026-11-23**: all 7 ported. `--generate` has not run live in Python yet (it spends the video allowance). |
   | `video-creation/longform-edited/skills/` | **0** | all | **DONE 2026-11-27** (commit `6fddeb4c`): the 5 frozen twins of the Python lints deleted; the graphs already ran only the Python ones. |
-  | everything else (`x-reply-guy/`, `video-creation/` root, a few skills) | 7 | 0 | 2026-11-27 (commit `6fddeb4c`): the 5 with twins deleted (`cache-path.js`, the 3 `envato-broll` scripts, `receipt-capture/capture.js`). **`cleanup/` and `scripts/` DONE 2026-11-27** (commits `7dff47cf`, `7b0ab35f`, `0f3b5210`): the cleanup tool is `cleanup/cleanup.py` + `lib.py` + `targets/schedule_tweets.py` + `targets/video_creation.py`, the batch reconciler it runs first is `scripts/reconcile_batch_status.py`, and `scripts/setup-batch-render-assets.js` is deleted (replaced in August by `livestream-repurpose/scripts/setup_render_assets.py`). Run side by side with the JS: the dry-run reports matched line for line on a test tree and on the real repo, and the rewritten `batches.json` matched byte for byte. Three safety changes (`cleanup/cleanup.md`, "Python since 2026-11-27"): an unknown flag stops the run, a file name with an accent or emoji is recycled (the JS skipped it and still said done), and a move is checked on disk. A LIVE cleanup has run in a test tree only, not on the real repo yet. Left: `x-reply-guy/` 1 (`generate_reply_images.js`), `video-creation/` root 3 (one-time generators, probably delete), `ai-engineering/skills/remotion-explainer-build/` 2, and `schedule-tweets/vendor/mermaid.min.js`, which runs in a browser page and stays JS. `topic-radar/` left this row on 2026-11-23: its builder is `build_dashboard.py` now, checked byte for byte against the JS one |
+  | everything else (`x-reply-guy/`, `video-creation/` root, a few skills) | **1** | all | 2026-11-27 (commit `6fddeb4c`): the 5 with twins deleted (`cache-path.js`, the 3 `envato-broll` scripts, `receipt-capture/capture.js`). **`cleanup/` and `scripts/` DONE 2026-11-27** (commits `7dff47cf`, `7b0ab35f`, `0f3b5210`): the cleanup tool is `cleanup/cleanup.py` + `lib.py` + `targets/schedule_tweets.py` + `targets/video_creation.py`, the batch reconciler it runs first is `scripts/reconcile_batch_status.py`, and `scripts/setup-batch-render-assets.js` is deleted (replaced in August by `livestream-repurpose/scripts/setup_render_assets.py`). Run side by side with the JS: the dry-run reports matched line for line on a test tree and on the real repo, and the rewritten `batches.json` matched byte for byte. Three safety changes (`cleanup/cleanup.md`, "Python since 2026-11-27"): an unknown flag stops the run, a file name with an accent or emoji is recycled (the JS skipped it and still said done), and a move is checked on disk. A LIVE cleanup has run in a test tree only, not on the real repo yet. **The last 6 DONE 2026-12-05:** `x-reply-guy/generate_reply_images.js` and the 2 in `ai-engineering/skills/remotion-explainer-build/` ported (each run next to its JS first, results identical), the 3 one-time generators in the `video-creation/` root deleted. Left: `schedule-tweets/vendor/mermaid.min.js`, which runs in a browser page and stays JS. `topic-radar/` left this row on 2026-11-23: its builder is `build_dashboard.py` now, checked byte for byte against the JS one |
 
   First steps: (1) DONE 2026-11-22: the crypto channel's YT posts go through `post_yt_community.py` (the JS poster is
   deleted; the first live crypto post through it is still to come); (2) HALF DONE 2026-11-22: `CLAUDE.md`'s
-  Python-first rule no longer lists the `schedule-tweets` posters as a JS exception. Still open, for Mike to rule on:
-  the LinkedIn and reply-guy exception, the "edit data/*.json with Node" line (Python with `ensure_ascii=False` keeps
-  emoji just as safely), and the `node -e` queue-reset snippets in the posting docs. Note `schedule-tweets/package.json`
-  + `node_modules`: no tracked file loads Playwright from there any more (2026-11-27: the last 4, the
-  `render-containers*.js` copies in `ai-engineering/media/`, are gone; `music-sourcing` and `higgsfield-voice` stopped
-  on 2026-11-23). Whether to remove them is Mike's call. Recount with `git ls-files "*.js"` minus `remotion/`.
+  Python-first rule no longer lists the `schedule-tweets` posters as a JS exception. DONE 2026-12-05 (Mike: remove them): the
+  "edit data/*.json with Node" line says Python now, and the 16 `node -e` queue-reset snippets in the posting docs
+  are Python. The rule names LinkedIn as the only JavaScript subsystem left since 2026-12-05 (`x-reply-guy/` has no JS).
+  Note `schedule-tweets/package.json` + `node_modules`: no TRACKED file loads Playwright from there any more
+  (2026-11-27), but 4 of the gitignored LinkedIn JS files do, so they were kept on 2026-12-05 and wait on what
+  happens to LinkedIn. `repurpose/package.json` had no user left and is deleted. Recount with
+  `git ls-files "*.js"` minus `remotion/`.
 - Orphan Markdown files: Mike wants to go through them one by one before deleting any ("maybe there's some information
   that we wanted to put in there").
 - The clip-evals video, the short-lane change and the AI channel's YouTube-post queue are **not committed yet**. Commit
