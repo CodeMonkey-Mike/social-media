@@ -92,12 +92,16 @@ Wait times were also **halved 2026-06-14** (PRE_COMPOSE / PRE_POST 60–180s →
 ## Resetting a stuck poll
 
 ```
-node -e "
-const fs=require('fs');
-const path='data/yt-text-polls.json';
-const d=JSON.parse(fs.readFileSync(path,'utf8'));
-const p=d.polls.find(x=>x.status==='posting'||x.status==='failed');
-if(p){p.status='pending';delete p.error;fs.writeFileSync(path,JSON.stringify(d,null,2));console.log('Reset:',p.id);}
+python -X utf8 -c "
+import json, pathlib
+p = pathlib.Path('data/yt-text-polls.json')
+d = json.loads(p.read_text(encoding='utf-8'))
+q = next((x for x in d['polls'] if x.get('status') in ('posting', 'failed')), None)
+if q:
+    q['status'] = 'pending'
+    q.pop('error', None)
+    p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    print('Reset:', q.get('id'))
 "
 ```
 

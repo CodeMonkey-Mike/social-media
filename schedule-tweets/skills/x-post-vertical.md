@@ -45,22 +45,22 @@ Uses `xbot-profile`. Shared with `post_tweet.py`, `post_thread.py`, `post_x_poll
 
 ## Post-publish verification
 
-URL is captured from the post confirmation toast. **No HTTP-level verification** of the live video URL — to upgrade, copy the verification block from `fb-post-short.js` (fetch URL, confirm 2xx/3xx + `<video>` element).
+URL is captured from the post confirmation toast. **No HTTP-level verification** of the live video URL — to upgrade, copy the verification block from `post_fb_short.py` (fetch URL, confirm 2xx/3xx + `<video>` element).
 
 ## Resetting a stuck X short
 
 ```
-node -e "
-const fs=require('fs');
-const d=JSON.parse(fs.readFileSync('data/shorts.json','utf8'));
-for (const s of d.shorts) {
-  if (s.platforms.x?.status === 'posting' || s.platforms.x?.status === 'failed') {
-    s.platforms.x.status = 'pending';
-    delete s.platforms.x.error;
-    console.log('Reset', s.id);
-  }
-}
-fs.writeFileSync('data/shorts.json', JSON.stringify(d, null, 2));
+python -X utf8 -c "
+import json, pathlib
+p = pathlib.Path('data/shorts.json')
+d = json.loads(p.read_text(encoding='utf-8'))
+for s in d['shorts']:
+    b = s['platforms'].get('x') or {}
+    if b.get('status') in ('posting', 'failed'):
+        b['status'] = 'pending'
+        b.pop('error', None)
+        print('Reset', s.get('id'))
+p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 "
 ```
 

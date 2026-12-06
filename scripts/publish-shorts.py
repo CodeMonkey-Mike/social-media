@@ -4,7 +4,7 @@ publish-shorts.py — move a finalized shorts batch into the publishing queue.
 
 Takes the rendered MP4s for a batch and (1) copies them into the schedule-tweets
 queue folder, then (2) appends one STUB entry per clip to schedule-tweets/data/shorts.json
-with every platform set to status="pending" (which is what the post-*.js scripts pick up).
+with every platform set to status="pending" (which is what the post_*.py scripts pick up).
 
 Stub model: the mechanical fields are filled automatically (id, batch, slug, source, video_path,
 width/height, duration, the platform blocks). `batch` is the registered batches.json id (the

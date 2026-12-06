@@ -142,7 +142,7 @@ gates: cut-plan approval before rendering, clip review in a dashboard, draft rev
 
 ## Topic 7: Tools, wrapping my existing scripts
 
-**Learn:** Almost all my capability lives in existing scripts: `post-fb-short.js`,
+**Learn:** Almost all my capability lives in existing scripts: `post_fb_short.py`,
 `publish-shorts.py`, `desilence.py`, Remotion render commands, Playwright automations.
 In LangChain terms these become tools (or plain nodes). The design question is what layer
 the LLM sits at, if anywhere.

@@ -79,16 +79,20 @@ When the tweet row has `image_id` set, attach the image before clicking Post.
 
 **`status: "posting"` means the previous run crashed mid-flight.** Reset before re-running:
 ```
-node -e "
-const fs=require('fs');
-const path='data/x-tweets.json';
-const d=JSON.parse(fs.readFileSync(path,'utf8'));
-const t=d.tweets.find(x=>x.status==='posting');
-if(t){t.status='pending';delete t.error;fs.writeFileSync(path,JSON.stringify(d,null,2));console.log('reset',t.hook);}
+python -X utf8 -c "
+import json, pathlib
+p = pathlib.Path('data/x-tweets.json')
+d = json.loads(p.read_text(encoding='utf-8'))
+q = next((x for x in d['tweets'] if x.get('status') == 'posting'), None)
+if q:
+    q['status'] = 'pending'
+    q.pop('error', None)
+    p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    print('reset', q.get('hook'))
 "
 ```
 
-**Never use PowerShell's `ConvertFrom-Json`/`ConvertTo-Json` on `x-tweets.json`.** PowerShell 5.1 reads UTF-8 as Windows-1252 and mangles emoji. Use Node.js for all JSON edits.
+**Never use PowerShell's `ConvertFrom-Json`/`ConvertTo-Json` on `x-tweets.json`.** PowerShell 5.1 reads UTF-8 as Windows-1252 and mangles emoji. Use Python for all JSON edits (`json.dumps(..., ensure_ascii=False)`, the file read and written as UTF-8).
 
 ---
 

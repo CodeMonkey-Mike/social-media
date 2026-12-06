@@ -82,17 +82,17 @@ If `post_yt_short_api.py` is blocked (e.g. `invalid_grant`), the ONLY correct ac
 ## Resetting a stuck YT short
 
 ```
-node -e "
-const fs=require('fs');
-const d=JSON.parse(fs.readFileSync('data/shorts.json','utf8'));
-for (const s of d.shorts) {
-  if (s.platforms.yt_shorts?.status === 'posting' || s.platforms.yt_shorts?.status === 'failed') {
-    s.platforms.yt_shorts.status = 'pending';
-    delete s.platforms.yt_shorts.error;
-    console.log('Reset', s.id);
-  }
-}
-fs.writeFileSync('data/shorts.json', JSON.stringify(d, null, 2));
+python -X utf8 -c "
+import json, pathlib
+p = pathlib.Path('data/shorts.json')
+d = json.loads(p.read_text(encoding='utf-8'))
+for s in d['shorts']:
+    b = s['platforms'].get('yt_shorts') or {}
+    if b.get('status') in ('posting', 'failed'):
+        b['status'] = 'pending'
+        b.pop('error', None)
+        print('Reset', s.get('id'))
+p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
 "
 ```
 

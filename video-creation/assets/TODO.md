@@ -76,7 +76,9 @@ and would FOLLOW a junction into the real `assets/` library). Spine = each clip'
   `video-creation/livestream-repurpose/scripts/setup_render_assets.py`; the JS was deleted 2026-11-27) — stages spine + copies the
   comp's shared `staticFile()` refs from `assets/` into `render-assets/`.
 - `gen-batch-freshchat.js --batch=<id>` and `generate-broll-batch.js --batch=<id>` now write to
-  `shorts/<id>/render-assets/` and HARD-REFUSE any write under `video-creation/assets/`.
+  `shorts/<id>/render-assets/` and HARD-REFUSE any write under `video-creation/assets/`. (Both JS generators are
+  deleted, 2026-11-27 and 2026-12-05; `python repurpose/gen_batch.py --batch <id>` is the generator now and keeps
+  the same routing and the same refusal.)
 LEGACY: pre-2026-06-25 batches keep `staticFile('projects/<batch>/…')` + the `../assets` default; cleanup ages them out.
 
 ### 5. Codify the rule — DONE 2026-06-25

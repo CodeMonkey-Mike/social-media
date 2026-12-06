@@ -133,15 +133,37 @@ explanation (or any option) you must DELETE the post and re-post.** Delete the l
 Delete), then reset + re-run:
 
 ```
-node -e "const fs=require('fs');const p='data/yt-quizzes.json';const d=JSON.parse(fs.readFileSync(p,'utf8'));const q=d.quizzes.find(x=>x.status==='posting'||x.status==='failed'||x.status==='posted');if(q){q.status='pending';delete q.error;q.posted_at=null;q.post_url=null;fs.writeFileSync(p,JSON.stringify(d,null,2));console.log('Reset:',q.id);}"
+python -X utf8 -c "
+import json, pathlib
+p = pathlib.Path('data/yt-quizzes.json')
+d = json.loads(p.read_text(encoding='utf-8'))
+q = next((x for x in d['quizzes'] if x.get('status') in ('posting', 'failed', 'posted')), None)
+if q:
+    q['status'] = 'pending'
+    q.pop('error', None)
+    q['posted_at'] = None
+    q['post_url'] = None
+    p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    print('Reset:', q.get('id'))
+"
 ```
 
-(Adjust the `.find` if multiple quizzes exist — reset only the one you deleted.)
+(Adjust the `next(...)` filter if multiple quizzes exist — reset only the one you deleted.)
 
 ## Resetting a stuck quiz (posting/failed)
 
 ```
-node -e "const fs=require('fs');const p='data/yt-quizzes.json';const d=JSON.parse(fs.readFileSync(p,'utf8'));const q=d.quizzes.find(x=>x.status==='posting'||x.status==='failed');if(q){q.status='pending';delete q.error;fs.writeFileSync(p,JSON.stringify(d,null,2));console.log('Reset:',q.id);}"
+python -X utf8 -c "
+import json, pathlib
+p = pathlib.Path('data/yt-quizzes.json')
+d = json.loads(p.read_text(encoding='utf-8'))
+q = next((x for x in d['quizzes'] if x.get('status') in ('posting', 'failed')), None)
+if q:
+    q['status'] = 'pending'
+    q.pop('error', None)
+    p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    print('Reset:', q.get('id'))
+"
 ```
 
 ## Never blind-retry

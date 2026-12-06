@@ -23,7 +23,7 @@ render), like posting. The longform footer prints the command for a delivered vi
 | `y_plan` | `yt-post-author` agent -> `yt-post/YT-POST.json`; the node stamps link, title, channel, face, logo | an em dash; a number on a slide or in the post that AS-RECORDED.md / DATA.md never carry |
 | `y_build` | `build_yt_post.py` -> `yt-post/slides/NN.png` | a spec or layout problem (overflow, near an edge, a headline over 3 lines, text into the footer, a font not loaded) |
 | `y_qa` | `visual-qa` on every slide; a FAIL goes back to the author with the defects, rebuild, re-judge (2 revisions) | still FAIL after 2 revisions |
-| `y_queue` | slides -> the channel's image folder (`schedule-tweets/images/yt/yt-posts-<id>-NN-<slug>.png`, or `images/ai-yt/ai-yt-posts-...`), the row upserted into the channel's queue with Node | the upsert fails. A row already `posted` is never touched; a `pending` one is replaced in place (same image ids) |
+| `y_queue` | slides -> the channel's image folder (`schedule-tweets/images/yt/yt-posts-<id>-NN-<slug>.png`, or `images/ai-yt/ai-yt-posts-...`), the row upserted into the channel's queue (`upsert_row` in `ytpost_graph.py`, Python since 2026-12-05) | the upsert fails. A row already `posted` is never touched; a `pending` one is replaced in place (same image ids) |
 
 ## Which queue: the channel the video is LIVE on (Mike, 2026-11-17)
 The queue is picked from the live video's own channel (the oEmbed `author_url` handle read in `y_preflight`), never from

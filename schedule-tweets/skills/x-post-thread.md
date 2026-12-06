@@ -78,11 +78,16 @@ The script navigates to `thread_root_url` after publish and confirms every tweet
 
 **Resetting a stuck thread** (`status: "posting"` after a crash):
 ```
-node -e "
-const fs=require('fs');
-const d=JSON.parse(fs.readFileSync('data/x-threads.json','utf8'));
-const t=d.threads.find(x=>x.status==='posting'||x.status==='failed');
-if(t){t.status='pending';delete t.error;fs.writeFileSync('data/x-threads.json',JSON.stringify(d,null,2));console.log('reset',t.id);}
+python -X utf8 -c "
+import json, pathlib
+p = pathlib.Path('data/x-threads.json')
+d = json.loads(p.read_text(encoding='utf-8'))
+q = next((x for x in d['threads'] if x.get('status') in ('posting', 'failed')), None)
+if q:
+    q['status'] = 'pending'
+    q.pop('error', None)
+    p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    print('reset', q.get('id'))
 "
 ```
 

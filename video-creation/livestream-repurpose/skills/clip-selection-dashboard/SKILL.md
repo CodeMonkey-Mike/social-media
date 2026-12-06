@@ -74,9 +74,10 @@ Premiere). No cropping needed — just timestamp cuts.
 
 ### Dashboard convention (canonical — one cell per short; confirmed by Mike 2026-07-08, DO NOT deviate)
 
-The clip-review dashboard is the single artifact Mike refreshes across every pass. A build helper
-that implements these rules lives at `shorts/<batch>/build-dashboard.js` — model new batches on it
-and rebuild the SAME `dashboard.html` in place each pass (never a second file).
+The clip-review dashboard is the single artifact Mike refreshes across every pass. The ONE builder
+that implements these rules is `video-creation/shorts/_tooling/build_clip_dashboard.py`
+(`build_dashboard()`; the per-batch `build-dashboard.js` copies are gone): every batch calls it
+and rebuilds the SAME `dashboard.html` in place each pass (never a second file).
 
 - **One cell per short.** Each clip is its own cell with its own `<video>`. When the clip-strategist
   gives a topic multiple **length variants** (a `full` cut and a short `impact` cut), EACH variant is

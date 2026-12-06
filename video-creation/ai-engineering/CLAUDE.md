@@ -114,10 +114,12 @@ Each video is `media/<Video Title>/` and carries:
 - **`deck/`** — `containers.html` (one full-frame `#cNN` container per chunk; the 16:9 deck) and later
   `containers-vertical.html` for a 9:16 repurpose.
 - **`render-assets/`** — the rendered `container-NN.png` PNGs (@2x = 3840×2160), plus `music/`, `vertical/`.
-- **`scripts/`** — the per-video copies of the build templates (`skills/remotion-explainer-build/`). The deck
-  screenshotter is NOT copied per video any more: run the shared
+- **`scripts/`** — the video's own copy of the render driver (`skills/remotion-explainer-build/render.template.sh`).
+  Nothing else is copied per video any more. The deck screenshotter is the shared
   `python skills/deck-and-containers/render_containers.py "media/<Video Title>"` (`#cNN` →
-  `render-assets/container-NN.png`; `--vertical` for the 9:16 deck).
+  `render-assets/container-NN.png`; `--vertical` for the 9:16 deck). The narration and timeline tools are the
+  shared `python skills/remotion-explainer-build/stitch_narration.py "media/<Video Title>"` and
+  `build_timeline.py "media/<Video Title>" --module <module> --prefix <PREFIX>` (Python since 2026-12-05).
 - **`PROJECT-LOG.md`** — the resume/status log for the video.
 - The master / `LOW BPS` / draft / final mp4s + thumbnail as they're produced.
 

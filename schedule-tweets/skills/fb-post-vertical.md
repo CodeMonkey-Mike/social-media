@@ -96,11 +96,16 @@ Each wizard step saves to `tmp/fb-debug/stepN_state.{json,png}`. On failure: `tm
 ## Resetting a stuck short
 
 ```
-node -e "
-const fs=require('fs');
-const d=JSON.parse(fs.readFileSync('data/shorts.json','utf8'));
-const s=d.shorts.find(x=>x.platforms.facebook?.status==='posting'||x.platforms.facebook?.status==='failed');
-if(s){s.platforms.facebook.status='pending';delete s.platforms.facebook.error;fs.writeFileSync('data/shorts.json',JSON.stringify(d,null,2));console.log('Reset:',s.id);}
+python -X utf8 -c "
+import json, pathlib
+p = pathlib.Path('data/shorts.json')
+d = json.loads(p.read_text(encoding='utf-8'))
+s = next((x for x in d['shorts'] if (x['platforms'].get('facebook') or {}).get('status') in ('posting', 'failed')), None)
+if s:
+    s['platforms']['facebook']['status'] = 'pending'
+    s['platforms']['facebook'].pop('error', None)
+    p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    print('Reset:', s.get('id'))
 "
 ```
 

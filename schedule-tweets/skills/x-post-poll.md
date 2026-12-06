@@ -66,11 +66,16 @@ Click the confirmation toast to navigate to the tweet within the same session. D
 
 **Resetting a stuck poll** (`status: "posting"` after a crash):
 ```
-node -e "
-const fs=require('fs');
-const d=JSON.parse(fs.readFileSync('data/x-polls.json','utf8'));
-const p=d.polls.find(x=>x.status==='posting'||x.status==='failed');
-if(p){p.status='pending';delete p.error;fs.writeFileSync('data/x-polls.json',JSON.stringify(d,null,2));console.log('reset',p.id);}
+python -X utf8 -c "
+import json, pathlib
+p = pathlib.Path('data/x-polls.json')
+d = json.loads(p.read_text(encoding='utf-8'))
+q = next((x for x in d['polls'] if x.get('status') in ('posting', 'failed')), None)
+if q:
+    q['status'] = 'pending'
+    q.pop('error', None)
+    p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    print('reset', q.get('id'))
 "
 ```
 

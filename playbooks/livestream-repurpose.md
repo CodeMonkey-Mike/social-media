@@ -35,7 +35,7 @@ livestream recording
           ├─►(2) vertical shorts — verticalize LOW BPS, then transcribe
           └─►(3) repurpose    — runs off lane 2's transcript
                         all three converge ↓
-          schedule-tweets/ (data/*.json) → post-*.js → X · IG · FB · TikTok · Rumble · BitChute · YT
+          schedule-tweets/ (data/*.json) → post_*.py → X · IG · FB · TikTok · Rumble · BitChute · YT
 ```
 
 ## Lane 1 — Long-form video
