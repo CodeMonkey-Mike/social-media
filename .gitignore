@@ -57,9 +57,10 @@ schedule-tweets/UsersmnedeAppData*/
 # ── Python ───────────────────────────────────────────────────────────────────
 __pycache__/
 
-# ── LinkedIn: the WHOLE folder stays out of git, code included, and was purged from the history
+# ── LinkedIn: the WHOLE folder stays out of this repo, code included, and was purged from the history
 # (Mike, 2026-11-06). It names LinkedIn members and groups, and it holds his job-search tooling.
-# It lives only on disk.
+# Since 2026-12-05 it is its own PRIVATE repo beside this one (../linkedin-automation). The line
+# below stays so a copy put back here can never be committed.
 linkedin-automation/
 
 # Livestream-repurpose graph: same policy as linkedin's (history committed,

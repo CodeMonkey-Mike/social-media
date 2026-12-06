@@ -44,7 +44,9 @@ python C:\Users\mnede\Documents\Claude\social-media\schedule-tweets\scripts\serv
   the page only draws it. Served `Cache-Control: no-store`; the page checks every 30 s and redraws only when
   the data changed. The module is imported once, so **restart the server after editing `clip_evals.py`**.
 - Routes `/x-reply-guy/...` GET requests to `../x-reply-guy/` on disk
-- Routes `/linkedin/<file>` to `../linkedin-automation/private/data/<file>` — an **allowlist**
+- Routes `/linkedin/<file>` to `private/data/<file>` in the `linkedin-automation` repo (its own repo since
+  2026-12-05: the server looks for it beside the `social-media` folder, or where `LINKEDIN_AUTOMATION_DIR`
+  points) — an **allowlist**
   (`lane_runs.json`, `lane_progress.json`) rather than a directory mount, because that
   folder also holds `members.json`, the project log and the restriction history. Served
   `Cache-Control: no-store`; the page polls them while a run is writing them.
@@ -118,7 +120,7 @@ Two places, both one entry:
    entry, never a wildcard.
 
 The automation must write the same two files (`lane_runs.json`, `lane_progress.json`) in
-the shape `linkedin-automation/graph/lane_graph.py` writes them.
+the shape `graph/lane_graph.py` in the `linkedin-automation` repo writes them.
 
 Polls every 3 s. Sections, top to bottom:
 
@@ -146,7 +148,7 @@ whether the process is still alive, since a second run collides on the shared
 `li-bot-profile` Chrome.
 
 **Where the data comes from — and what it deliberately is not.** Both files are written by
-`linkedin-automation/graph/lane_graph.py`, NOT read from the LangGraph checkpoint SQLite.
+`graph/lane_graph.py` in the `linkedin-automation` repo, NOT read from the LangGraph checkpoint SQLite.
 That DB is gitignored, documented as disposable, keyed by LangGraph's internal
 serialization, and mostly full of stub-test threads — a UI on it would break the first time
 someone deleted it. `lane_runs.json` is committed history; `lane_progress.json` is
