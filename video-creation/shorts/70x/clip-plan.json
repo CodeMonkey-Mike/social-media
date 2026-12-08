@@ -1,0 +1,336 @@
+{
+  "batch": "70x",
+  "source_vertical": "video-creation/livestream-repurpose/media/70x/70x LOW BPS VERTICAL.mp4",
+  "transcript_json": "video-creation/livestream-repurpose/transcripts/70x LOW BPS VERTICAL/70x LOW BPS VERTICAL.json",
+  "authored_by": "clip-strategist 2026-12-02",
+  "constraints": {
+    "max_topics": 5,
+    "max_clips": 3,
+    "max_seconds_per_clip": 40,
+    "note": "Mike's per-run brief (exactly 3 clips, the 3 strongest, each at most 40 seconds) is applied as a hard cap and overrides the default 5 topics / 8 clips: 3 topics, 3 full clips, no impact variants (with 3 slots, three distinct takes beat a second cut of one). est_seconds is the exact sum of each clip's raw segments: 38.65 / 37.87 / 37.0, so every clip is under 40s before tighten and desilence shorten it further. Scatter-gather on all 3: clip 1 takes its hook from 36:44 and its body from 39:09, clips 2 and 3 each skip a redundant middle. Lead is hype and conviction (EVAA, LAB, the ownership thesis); market narration, the political and personal tangents, the membership pitch and the news read-outs are in dropped. This stream has no ElizaOS content."
+  },
+  "topics": [
+    {
+      "topic_id": "evaa-70x-major-lambo-territory",
+      "rank": 1,
+      "hook_type": "project-hype / community win",
+      "hook_summary": "Look what we did, man, with EVAA. We're in Lambo territory right now. It's easier than a degen play: you can put in a thousand dollars, not be terrified, and wait over the course of the year. In the long run you're buying a Lambo because you're at a 70x, and the chances are this thing does another 10x on top of this. Major Lambo territory."
+    },
+    {
+      "topic_id": "lab-20x-call-did-353x",
+      "rank": 2,
+      "hook_type": "personal-conviction-story / data-anchored",
+      "hook_summary": "On one hand I might sound like a moon boy, and on the other hand I've been known to lowball all these plays. I thought we were going to do a 20x on LAB over the course of 2026 and 2027. Lo and behold, after only seven months, a 353x. I lowball these things, man. I'm scared to say we're gonna do so many multipliers, but it happens."
+    },
+    {
+      "topic_id": "paychecks-go-away-ownership-wins",
+      "rank": 3,
+      "hook_type": "philosophical / tribal-contrast (the winners vs the checked out)",
+      "hook_summary": "The paychecks are gonna go away, a lot of jobs that people are used to are gonna go away. People are gonna be making their money based on ownership and dividends. If you're here right now, you're probably gonna be one of the winners in the future world. Anybody who's checked out, they're gonna be the losers. You gotta buy these assets, man."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": 1,
+      "slug": "evaa-70x-major-lambo-territory",
+      "title": "We're at a 70x on EVAA. Another 10x on Top of This Is Major Lambo Territory",
+      "topic_id": "evaa-70x-major-lambo-territory",
+      "variant": "full",
+      "est_seconds": 38.65,
+      "segments": [
+        {
+          "start": 2204.0,
+          "end": 2210.4,
+          "why": "HOOK, the only place in the passage where he names the coin: (Just) keep accumulating, and look what we did, man, with EVAA. We're in Lambo territory right now."
+        },
+        {
+          "start": 2349.35,
+          "end": 2367.1,
+          "why": "The contrast: it's easier than a degen play. It's not like you put in a hundred dollars and you're terrified for your life that this degen play is going to rug tomorrow. This way you can put in a thousand dollars and not be terrified and wait over the course of the year."
+        },
+        {
+          "start": 2374.0,
+          "end": 2384.2,
+          "why": "PAYOFF, the headline number: and in the long run you're buying a Lambo because you're at a 70x, and the chances are this thing is going to do another 10x on top of this."
+        },
+        {
+          "start": 2385.45,
+          "end": 2388.15,
+          "why": "Button, first hit: So we're talking major Lambo territory."
+        },
+        {
+          "start": 2389.2,
+          "end": 2390.8,
+          "why": "Button, the doubling: major Lambo territory. Last word of the clip."
+        }
+      ],
+      "assembly_order": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "peak_beats": [
+        {
+          "start": 2374.0,
+          "end": 2384.2,
+          "note": "In the long run you're buying a Lambo because you're at a 70x, and the chances are this thing is going to do another 10x on top of this."
+        },
+        {
+          "start": 2385.45,
+          "end": 2390.8,
+          "note": "So we're talking major Lambo territory. Major Lambo territory. (1.4s dead pause between the two, skipped by the seg 3 / seg 4 split.)"
+        }
+      ],
+      "energy_confirmed": "flagged-for-review",
+      "notes": "Emotional core (text-inferred, not listened to): seg 2, the 70x and another-10x line, into the doubled major Lambo territory (segs 3-4). A frame at 39:38 shows him grinning, which fits, but confirm by ear. Order is chronological; seg 0 comes from 36:44 and the body from 39:09. Seg 0 is needed for the clip to stand alone: the body only ever says 'this thing', and seg 0 is where he names EVAA. Segs 2 / 3 / 4 are one passage split only to skip two dead pauses (2384.05-2385.61 and 2388.00-2389.37), which is what keeps the raw cut under 40s. Tighten candidates inside seg 1: 'this is where I explain, I explain you guys,' (2351.0-2353.0, no silence on either side so it could not be lifted at the cut stage) and the 'that... this' stutter (2357.4-2359.4). Left out: 'if we're at a 70x, I'll take it' (2343.3-2348.5, comes off a calculator fumble with a 1.5s hole in it), 'whatever it is you want to put down, 500, 5,000' (2368.9-2373.3, he slips and says five hundred thousand), and the what-is-it line 'this is a DeFi provider for the TON network' (2391.8-2397.6, 5.8s, takes the clip past 40s; the title and caption can carry it). Picture: a pinned chat banner ('What's your approach to the trenches recently?') sits in the screen zone for the whole clip, over the EVAA page."
+    },
+    {
+      "clip_id": 2,
+      "slug": "lab-20x-call-did-353x",
+      "title": "I Thought LAB Would Do a 20x Over 2 Years. It Did a 353x in 7 Months",
+      "topic_id": "lab-20x-call-did-353x",
+      "variant": "full",
+      "est_seconds": 37.87,
+      "segments": [
+        {
+          "start": 2694.3,
+          "end": 2714.32,
+          "why": "HOOK and setup: on one hand I might sound like a moon boy, and on the other hand I've been known to lowball all these plays. The classic example is that I thought we're going to do a 20x on LAB over the course of 2026 and 2027."
+        },
+        {
+          "start": 2724.55,
+          "end": 2742.4,
+          "why": "PAYOFF: lo and behold, after only seven months, seven months, a 353x. I lowball these things, man. I'm scared to just say we're gonna do so many multipliers, but it happens, man. It happens."
+        }
+      ],
+      "assembly_order": [
+        0,
+        1
+      ],
+      "peak_beats": [
+        {
+          "start": 2724.55,
+          "end": 2735.3,
+          "note": "Lo and behold, after only seven months, seven months, a 353x. I lowball these things, man."
+        }
+      ],
+      "energy_confirmed": "flagged-for-review",
+      "notes": "Emotional core (text-inferred): seg 1, from lo and behold through the doubled 'it happens'. Chronological. Skipped 2714.32-2724.55: he restates the plan ('I'm just going to accumulate over a couple of years and eventually LAB gets to a 20x, that's what I thought'), which the clip does not need twice. Seg 0 opens on a 0.8s throwaway lead-in ('I don't want to say, you know,' 2694.54-2695.33) that runs straight into 'on one hand' with no gap, so it is in the raw cut: tighten candidate. Seg 0 is slow, with four thinking pauses of 0.5 to 1.0s that desilence will close. Ends on 'it happens', before 'look at EVAA right now, 120x or something' (2743.1-2752.0: hedged, and he fumbles market price / market cap). Persona check: 'I lowball' is him under-calling and the play beating the call, a vindication frame, not a timing mistake. Picture: the screen zone shows his gems list table (KAS, TAO, JCT, PENGU rows), not LAB, so the build needs the LAB chart or b-roll. Retell flag: same anecdote as evaa-reveal clip 3 (2026-11-22, kept, 'My Bearish 20x Call on LAB Did a 353x in a Bear Market'); this version leads with the moon boy / lowball line and has no EVAA tail."
+    },
+    {
+      "clip_id": 3,
+      "slug": "paychecks-go-away-ownership-wins",
+      "title": "The Paychecks Are Going Away. Own Assets and You're One of the Winners",
+      "topic_id": "paychecks-go-away-ownership-wins",
+      "variant": "full",
+      "est_seconds": 37.0,
+      "segments": [
+        {
+          "start": 3661.7,
+          "end": 3688.3,
+          "why": "HOOK and thesis, one unbroken run: the paychecks are gonna go away, a lot of jobs that people are used to are gonna go away. We're gonna go into a world where the labor share of the economy is so much lower and people are making their money based on ownership and dividends. So if you're here right now, you're probably gonna be one of the winners in the future world. And like,"
+        },
+        {
+          "start": 3692.35,
+          "end": 3702.75,
+          "why": "The other side and the call to action: anybody who's checked out, they're gonna be the losers. So yeah, you gotta play things right, man. You gotta buy these assets, man."
+        }
+      ],
+      "assembly_order": [
+        0,
+        1
+      ],
+      "peak_beats": [
+        {
+          "start": 3661.7,
+          "end": 3678.45,
+          "note": "The paychecks are gonna go away... people are gonna be making their money based on ownership and dividends."
+        },
+        {
+          "start": 3692.35,
+          "end": 3695.95,
+          "note": "Anybody who's checked out, they're gonna be the losers."
+        }
+      ],
+      "energy_confirmed": "flagged-for-review",
+      "notes": "Emotional core (text-inferred): the cold open on the paychecks line and the winners / losers pair either side of the join. Chronological. Seg 0 ends on a trailing 'And like,' (there is no gap between 'world.' and it), and seg 1 starts on 'Anybody who's checked out', so the join reads as one sentence. Skipped 3688.30-3692.35 ('that's what we're gonna see in like five to 10 years'): with it the clip is 41s. The cause is one sentence earlier, 'AI is going to decrease the prices of everything' (3626.5-3629.3, 3.1s): left out because it takes the clip to 40.1s and its out-point has only a 90 ms gap, so the hook card or caption should say AI. Also left out: 'I tell everybody, you gotta play this wisely, it's not gonna be a walk in the park' (3652.2-3660.5, 8.3s of setup with a 1.5s hole). Tighten candidates: 'anybody, if you're here right now,' (3681.4-3682.8, a restart) and 'in the, in the future, the future world' (3684.3-3687.5). Five pauses of 0.85 to 1.4s for desilence. Picture: the screen zone shows a Bitcoin candle chart that has nothing to do with the words, so cover it with b-roll. Retell flag: same thesis as ripping clip ai-jobs-own-assets (2026-11-18, kept); the labor share / ownership and dividends wording and the winners vs checked out split are new."
+    }
+  ],
+  "dropped": [
+    {
+      "topic": "FIRST ALTERNATE. Wait it out: everybody asks what the next EVAA is, you don't know; LAB took seven months from my first call, Velvet 11, Pippin 11, a year with EVAA; most of the time you got to wait (02:15-02:25, 02:29-02:31, 02:43-02:55, 04:23-04:27; about 27s as 135.2-144.9 + 149.2-151.1 + 162.9-174.9 + 263.1-266.4)",
+      "reason": "The best topic that is not a retell, and the swap I would make if Mike wants one of clips 2 or 3 replaced. Ranked fourth because it reads as a list said while clicking through charts (with an 'I spelled it wrong' aside in the middle), the punch line lands 90 seconds after the list, and it sits two minutes into the stream where an intro music bed may still be up (not checked)."
+    },
+    {
+      "topic": "EVAA entry math: rotated in from LAB, swing traded it, as low as a 2.9 million market cap, 120x by market cap vs 70x or 75x on price, calculator (36:50-39:03)",
+      "reason": "The numbers behind clip 1, but he loses the calculation on air ('something's wrong here, whatever it is'), calls it an insider token with bad tokenomics, and the swing trade part is trader-portfolio framing. The 70x itself is in clip 1."
+    },
+    {
+      "topic": "Approach to the trenches: no degen plays without volume, the September calls list, accumulate insider plays when volume is dead (34:45-36:43)",
+      "reason": "Chat-question answer, explainer delivery and a roll call of tickers. Same insider-plays theme as the nvidia and evaa-again clips. Its last line is the hook of clip 1."
+    },
+    {
+      "topic": "Six digit territory from 15 dollar bets a year and a half ago, amazing pumps in a bear market, I can't wait for a real bull market (53:00-54:17)",
+      "reason": "Fifth-best. Hype with no claim in it ('it's gonna be amazing' four times), a word slip ('15 hours'), and it retells evaa-reveal clip twenty-dollar-plays-six-digits. Clip 1 carries the Lambo territory line with a number attached."
+    },
+    {
+      "topic": "Spread the love: 50 dollars into 20 plays (40:25-41:05) and the 20 dollar worked example, 2,000, then 10,000 (50:40-53:00)",
+      "reason": "Slow arithmetic with restarts and numbers that do not add up as spoken (20 dollars, 200 or 300 bucks, 2,000, 100 dollars across 20). Same thesis as evaa-ath clip 3, which had the clean version."
+    },
+    {
+      "topic": "Pieverse called at a 65 million market cap, over a billion in a year; MYX called at 6 million, went to 3.5 billion; not degen but you get the multipliers (41:05-43:00, 43:30-43:55)",
+      "reason": "Retells the Pieverse clips of ripping and evaa-pieverse and the 10 / 20 / 60 million line of evaa-again clip 5. Screen-pointing delivery."
+    },
+    {
+      "topic": "Kaspa could be a 100x from here, the 2 dollar range; TAO who knows how many x (44:28-44:53)",
+      "reason": "The only Kaspa take in the stream, but it is hedged end to end ('I don't know, man', 'probably way out there, way way out for a few years', 'it's hard to say'). 6 seconds of claim, 19 of hedge. It is the lead-in to clip 2."
+    },
+    {
+      "topic": "Watchlist read-out: PEAQ close to 100x, gram 10 to 15x, pump 10x (44:00-44:28), JCT sudden 7x, Canton maybe a 6x, Monad's funding (45:52-47:50)",
+      "reason": "A list of tickers with a hedged multiple each. Trader-portfolio framing, no story."
+    },
+    {
+      "topic": "A bad chart with 100 to 200 million of tier one VC funding probably makes a comeback (47:50-48:30, 66:10-66:55)",
+      "reason": "A usable rule of thumb, but it opens on a put-down of a named meme coin (What If) and the delivery is an aside while he fights his stream buttons."
+    },
+    {
+      "topic": "Pengu gets me a lot of hate, the ultimate insider meme, could flip Pepe, could flip Shib (62:40-65:10)",
+      "reason": "Retells evaa-ath clip 5 from two days ago with weaker material: more hedges (I think, I don't know, potentially) and it drifts into knocking Shib."
+    },
+    {
+      "topic": "Zero interest rates and flying for years, it's like the 90s, Bush and Clinton, no four-year cycle (54:17-56:55)",
+      "reason": "Political tangent (Iran, two presidents) wrapped around forward speculation. Excluded by the brief and by the 2026-08-13 hardening."
+    },
+    {
+      "topic": "I've been saying for a year we break out the last week of September; the bear market ended by every definition; the new bear market and the stack of bad news (56:55-60:08)",
+      "reason": "Market-state narration, an election aside, and a self-undermining line ('the only thing I got wrong'). Ordinary talk that fills every stream."
+    },
+    {
+      "topic": "Mark my words: zero rates, AI decreases the prices of everything, 100 years of biotech in five (60:08-60:51)",
+      "reason": "The lead-in to clip 3. Opens on the Strait of Hormuz and interest rates (forward macro), and the biotech line retells nvidia clip 4. The AI sentence is noted on clip 3 as an optional opener."
+    },
+    {
+      "topic": "News block: rate hike odds, Trump and capital gains taxes (07:30-08:50), ICP messaging app in Pakistan, Mexico passes Taiwan on AI servers, military budgets, China and Taiwan (10:20-12:35)",
+      "reason": "News read-outs and political asides with no take of his own beyond 'that would be crazy'. Stale in days."
+    },
+    {
+      "topic": "The post-quantum encryption scare is like bunker companies and Y2K (12:35-15:20)",
+      "reason": "A real analogy, but it hangs on a headline he says he does not know about, runs three minutes with no landing ('I don't know, man' five times), and evaa-ath dropped the same headline as a news read."
+    },
+    {
+      "topic": "Bernie Sanders and the AI national emergency, genetic enhancement, the Carrington event (15:20-18:15)",
+      "reason": "Political and personal tangent, excluded by the brief."
+    },
+    {
+      "topic": "Plays he missed: the AI agent chain already at a 10x, Chain Opera last October (18:15-26:20)",
+      "reason": "Self-undermining ('why didn't I get this one', 'I just forgot'), long silences and screen browsing."
+    },
+    {
+      "topic": "Monad on Binance and the funding table, red market and the Kaspa candle, Ponds, Cash Cat, the 886 level, Orbeo, Stonk (26:20-34:45)",
+      "reason": "Chart browsing, chat welcomes and trader framing. No thesis."
+    },
+    {
+      "topic": "Housekeeping: countdown and greeting (00:00-02:15, including 'this is where Lambos are made' at 01:52), broken stream buttons and OBS (05:30-07:00, 08:50-10:20, 48:30-49:10), the Cartoon Money dump warning (07:00-07:28), chat about another creator's group (48:50-49:30), TAO subnets one-liner (49:30-49:45), community favorites channel and new member welcome (40:05-40:25, 62:10-62:40), EVAA earn page (65:10-66:10), sign-off (66:55-68:14)",
+      "reason": "Stream housekeeping, technical trouble, the membership pitch, a caution about one named token and a mention of another creator. None of it is a take."
+    }
+  ],
+  "review_callouts": [
+    "Energy is text-inferred on all 3 clips (flagged-for-review). I did not listen. I measured audio level to place every cut point inside a silence gap and pulled frames to check the picture. Each clip's notes name the segment I believe is the emotional core: confirm those first.",
+    "Constraint check: the brief asked for exactly 3 clips of at most 40 seconds. Delivered 3 full clips, no impacts. Raw cut lengths 38.65 / 37.87 / 37.0 seconds.",
+    "Retell flags, so Mike can overrule: clip 2 tells the LAB 20x-became-353x story that evaa-reveal clip 3 told on 2026-11-22, and clip 3 is the thesis of ripping clip ai-jobs-own-assets from 2026-11-18. Both earlier clips were kept, and nearly every topic in this stream repeats one from the last five batches, so I ranked on strength in this stream. If he wants a fresh topic instead, the first entry in dropped (wait it out: 7, 11, 11 and 12 months) is the swap, about 27s.",
+    "Clip 1, confirm two things by ear: the first word of seg 0 (the cut lands in the gap at 2203.87-2204.15 and should open on 'keep accumulating' or 'Just keep accumulating'), and the wording at 2385.6 ('So we're talking major Lambo territory'; Whisper heard 'So let's talk a major').",
+    "Clip 3, caption trap: Whisper wrote 'we're gonna go into a war where the labor share', and he says 'world'. This must be fixed before captions.",
+    "Clip 1 has a pinned chat banner in the screen zone for its whole length; clips 2 and 3 show a table and a Bitcoin chart that do not match the words. All three need the screen zone covered or replaced in the build."
+  ],
+  "stt_caption_fixes": [
+    {
+      "heard": "Ava",
+      "correct": "EVAA",
+      "where": "~2206.6 (clip 1)"
+    },
+    {
+      "heard": "D -jump play / DJ and play",
+      "correct": "degen play",
+      "where": "~2350.4 and ~2359.4 (clip 1)"
+    },
+    {
+      "heard": "a hundred hours",
+      "correct": "a hundred dollars",
+      "where": "~2355.0 (clip 1)"
+    },
+    {
+      "heard": "going to rub tomorrow",
+      "correct": "going to rug tomorrow",
+      "where": "~2360.6 (clip 1)"
+    },
+    {
+      "heard": "another the 10x",
+      "correct": "another 10x",
+      "where": "~2382.6 (clip 1)"
+    },
+    {
+      "heard": "So let's talk a major Lambo territory",
+      "correct": "So we're talking major Lambo territory (confirm by ear)",
+      "where": "~2385.6 (clip 1)"
+    },
+    {
+      "heard": "and the On the other hand",
+      "correct": "and on the other hand",
+      "where": "~2697.4 (clip 2)"
+    },
+    {
+      "heard": "lobe all these plays",
+      "correct": "lowball all these plays",
+      "where": "~2699.6 (clip 2)"
+    },
+    {
+      "heard": "lab",
+      "correct": "LAB",
+      "where": "~2708.3 (clip 2)"
+    },
+    {
+      "heard": "low and behold",
+      "correct": "lo and behold",
+      "where": "~2724.9 (clip 2)"
+    },
+    {
+      "heard": "right what a 353 X",
+      "correct": "right, we did a 353x (confirm by ear)",
+      "where": "~2730.8 (clip 2)"
+    },
+    {
+      "heard": "I'll be low ball on these things",
+      "correct": "I lowball these things (confirm by ear)",
+      "where": "~2733.4 (clip 2)"
+    },
+    {
+      "heard": "go into a war where",
+      "correct": "go into a world where",
+      "where": "~3668.4 (clip 3)"
+    },
+    {
+      "heard": "making and their money",
+      "correct": "making their money",
+      "where": "~3675.8 (clip 3)"
+    },
+    {
+      "heard": "anybody hears right now",
+      "correct": "anybody here right now",
+      "where": "~3680.5 (clip 3)"
+    }
+  ],
+  "eval": {
+    "prompt_version": "6d47dd516fd7",
+    "prompt_parts": {
+      "agent": "726ef081ebe0d12a6d389e8b7169224801520d30",
+      "topic_finding": "e84409de6050635d9ede84868f31fd425ddc5581",
+      "clip_selection": "42571556db0794d1476b078a4fd35c6c769850ac",
+      "template": "9c717582f5abd3ea3bf21162ed6b1b8703031f9d"
+    },
+    "model": "fable/max",
+    "brief": "Select exactly 3 clips, the 3 strongest. Each clip at most 40 seconds long.",
+    "selected_at": "2026-12-02T21:54:19"
+  }
+}

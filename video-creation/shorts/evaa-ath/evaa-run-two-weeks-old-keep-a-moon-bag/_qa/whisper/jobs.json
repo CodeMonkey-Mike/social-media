@@ -1,0 +1,441 @@
+[
+ {
+  "id": "whole-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "cover-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "0.00,2.60",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "cover-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "0.00,2.60",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "cover-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "0.00,3.20",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "cover-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "0.00,3.20",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "k1lab-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "2.00,4.80",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "k1lab-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "2.00,4.80",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "k1lab-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "2.40,5.30",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "k1lab-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "2.40,5.30",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "hook-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "4.20,7.40",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "hook-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "4.20,7.40",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "hook-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "4.70,8.00",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "hook-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "4.70,8.00",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "k2-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "8.20,11.20",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "k2-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "8.20,11.20",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "k2-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "8.60,11.30",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "k2-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "8.60,11.30",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "b2-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "15.00,18.00",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "b2-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "15.00,18.00",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "b2-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "15.50,19.90",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "b2-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "15.50,19.90",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "boom-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "22.60,25.80",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "boom-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "22.60,25.80",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "boom-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "23.20,26.20",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "boom-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "23.20,26.20",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "months-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "27.60,31.50",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "months-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "27.60,31.50",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "months-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "28.20,31.40",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "months-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "28.20,31.40",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "b3-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "33.40,36.80",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "b3-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "33.40,36.80",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "b3-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "34.00,37.20",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "b3-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "34.00,37.20",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "k4-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "40.20,42.80",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "k4-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "40.20,42.80",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "k4-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "40.60,43.00",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "k4-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "40.60,43.00",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "k5b4-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "43.00,46.40",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "k5b4-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "43.00,46.40",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "k5b4-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "45.00,49.40",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "k5b4-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "45.00,49.40",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "b5-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "47.80,51.40",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "b5-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "47.80,51.40",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "b5-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "48.30,50.60",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "b5-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "48.30,50.60",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "k6-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "52.60,55.40",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "k6-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "52.60,55.40",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "k6-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "53.20,55.60",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "k6-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "53.20,55.60",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "climax-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "56.60,60.60",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "climax-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "56.60,60.60",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "climax-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "57.40,61.40",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "climax-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "57.40,61.40",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "climax-w2-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "58.60,62.90",
+  "language": "en",
+  "word_timestamps": false
+ },
+ {
+  "id": "climax-w2-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\evaa-run-two-weeks-old-keep-a-moon-bag\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "58.60,62.90",
+  "language": "en",
+  "word_timestamps": true
+ }
+]

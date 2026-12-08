@@ -1,0 +1,8 @@
+# 70x clip 3 `paychecks-go-away-ownership-wins`: b-roll visual QA, round 2 (2026-12-03T00:19:41)
+
+PASS: broll-70x3-thumb.png
+FAIL: broll-70x3-hook-paychecks.png | Two of the largest flying paychecks have scribbled fake writing on them. The top-left check (about x 80-300, y 50-210) and the mid-left check (about x 245-440, y 525-645) each show squiggly letters in the top-right corner and marks above the signature line, and the prompt forbids writing on any paper. This is a full-screen hook, so the scribbles are big enough to see. Also, the storm funnel shows through the middle of the office ceiling with no broken edge, as if it were inside the room. | Add: "every paycheck is a plain pale-green rectangle with a thin ornamental border and three empty ruled lines ONLY; nothing in the corners, no squiggles, no scribbles, no fake writing, no signature marks on any check or envelope; the office ceiling is whole and unbroken, and the whirlwind is outside, beyond the shattered window"
+FAIL: broll-70x3-dividend-tree.png | The coins have dollar signs on them. That covers the coins hanging in the crown, the ones falling to the basket and some in the pile. The prompt asked for "plain shiny gold coins with no markings" and "no currency symbols". Layout is fine: the whole scene sits in the middle 60% of the width, there is clear sky above the crown, and nothing touches an edge. | Add: "every coin in the image (hanging on the branches, falling, in the basket and in the pile) is a smooth, completely blank gold disc with a flat empty face: no dollar sign, no $ symbol, no emblem, no embossing, no pattern"
+PASS: broll-70x3-climax-btc-sunrise.png
+PASS: broll-70x3-ovl-trophy.png
+VERDICT: FAIL

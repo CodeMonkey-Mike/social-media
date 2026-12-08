@@ -1,0 +1,666 @@
+{
+ "whole": {
+  "text": "Oh look at that man and then look what it is right now. Holy guacamole. This is ava. It's still going up man Eight dollars man eight dollars. Yeah, man, it is gonna dump we just don't know when Right when lab went on that run it was in the hundreds of millions and it's like yeah, of course It's gonna dump soon. It just kept on going and going and going and it just went like one billion two billion Three billion four billion just kept going and going",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 7.94,
+    "text": " Oh look at that man and then look what it is right now. Holy guacamole. This is ava. It's still going up man"
+   },
+   {
+    "start": 7.94,
+    "end": 14.08,
+    "text": " Eight dollars man eight dollars. Yeah, man, it is gonna dump we just don't know when"
+   },
+   {
+    "start": 14.08,
+    "end": 19.86,
+    "text": " Right when lab went on that run it was in the hundreds of millions and it's like yeah, of course"
+   },
+   {
+    "start": 19.86,
+    "end": 27.16,
+    "text": " It's gonna dump soon. It just kept on going and going and going and it just went like one billion two billion"
+   },
+   {
+    "start": 27.16,
+    "end": 30.64,
+    "text": " Three billion four billion just kept going and going"
+   }
+  ],
+  "decode_s": 50.1,
+  "words": [
+   {
+    "word": " Oh",
+    "start": 0.0,
+    "end": 0.72,
+    "probability": 0.0677112489938736
+   },
+   {
+    "word": " look",
+    "start": 0.72,
+    "end": 1.08,
+    "probability": 0.2571246027946472
+   },
+   {
+    "word": " at",
+    "start": 1.08,
+    "end": 1.2,
+    "probability": 0.9914986491203308
+   },
+   {
+    "word": " that",
+    "start": 1.2,
+    "end": 1.56,
+    "probability": 0.995578944683075
+   },
+   {
+    "word": " man",
+    "start": 1.56,
+    "end": 1.86,
+    "probability": 0.887904167175293
+   },
+   {
+    "word": " and",
+    "start": 1.86,
+    "end": 2.08,
+    "probability": 0.4438048303127289
+   },
+   {
+    "word": " then",
+    "start": 2.08,
+    "end": 2.26,
+    "probability": 0.9748224020004272
+   },
+   {
+    "word": " look",
+    "start": 2.26,
+    "end": 2.36,
+    "probability": 0.9950815439224243
+   },
+   {
+    "word": " what",
+    "start": 2.36,
+    "end": 2.58,
+    "probability": 0.6085053086280823
+   },
+   {
+    "word": " it",
+    "start": 2.58,
+    "end": 2.66,
+    "probability": 0.9875704646110535
+   },
+   {
+    "word": " is",
+    "start": 2.66,
+    "end": 2.82,
+    "probability": 0.997654139995575
+   },
+   {
+    "word": " right",
+    "start": 2.82,
+    "end": 3.0,
+    "probability": 0.9942682981491089
+   },
+   {
+    "word": " now.",
+    "start": 3.0,
+    "end": 3.4,
+    "probability": 0.9867653846740723
+   },
+   {
+    "word": " Holy",
+    "start": 3.42,
+    "end": 3.94,
+    "probability": 0.9937856197357178
+   },
+   {
+    "word": " guacamole.",
+    "start": 3.94,
+    "end": 4.78,
+    "probability": 0.988840252161026
+   },
+   {
+    "word": " This",
+    "start": 4.78,
+    "end": 4.98,
+    "probability": 0.8599987030029297
+   },
+   {
+    "word": " is",
+    "start": 4.98,
+    "end": 5.24,
+    "probability": 0.9986976385116577
+   },
+   {
+    "word": " ava.",
+    "start": 5.24,
+    "end": 5.88,
+    "probability": 0.8121733069419861
+   },
+   {
+    "word": " It's",
+    "start": 5.88,
+    "end": 6.34,
+    "probability": 0.9992543160915375
+   },
+   {
+    "word": " still",
+    "start": 6.34,
+    "end": 6.66,
+    "probability": 0.9950097799301147
+   },
+   {
+    "word": " going",
+    "start": 6.66,
+    "end": 7.08,
+    "probability": 0.9935454726219177
+   },
+   {
+    "word": " up",
+    "start": 7.08,
+    "end": 7.54,
+    "probability": 0.9847758412361145
+   },
+   {
+    "word": " man",
+    "start": 7.54,
+    "end": 7.94,
+    "probability": 0.8322656154632568
+   },
+   {
+    "word": " Eight",
+    "start": 7.94,
+    "end": 8.46,
+    "probability": 0.5522060990333557
+   },
+   {
+    "word": " dollars",
+    "start": 8.46,
+    "end": 9.1,
+    "probability": 0.9909255504608154
+   },
+   {
+    "word": " man",
+    "start": 9.1,
+    "end": 9.66,
+    "probability": 0.9670037031173706
+   },
+   {
+    "word": " eight",
+    "start": 9.66,
+    "end": 10.08,
+    "probability": 0.9151566624641418
+   },
+   {
+    "word": " dollars.",
+    "start": 10.08,
+    "end": 10.86,
+    "probability": 0.939554750919342
+   },
+   {
+    "word": " Yeah,",
+    "start": 11.5,
+    "end": 11.62,
+    "probability": 0.9983479976654053
+   },
+   {
+    "word": " man,",
+    "start": 11.64,
+    "end": 12.0,
+    "probability": 0.955452024936676
+   },
+   {
+    "word": " it",
+    "start": 12.0,
+    "end": 12.24,
+    "probability": 0.9990363121032715
+   },
+   {
+    "word": " is",
+    "start": 12.24,
+    "end": 12.46,
+    "probability": 0.9993277788162231
+   },
+   {
+    "word": " gonna",
+    "start": 12.46,
+    "end": 12.66,
+    "probability": 0.827998697757721
+   },
+   {
+    "word": " dump",
+    "start": 12.66,
+    "end": 12.94,
+    "probability": 0.7449759244918823
+   },
+   {
+    "word": " we",
+    "start": 12.94,
+    "end": 13.1,
+    "probability": 0.3631962537765503
+   },
+   {
+    "word": " just",
+    "start": 13.1,
+    "end": 13.26,
+    "probability": 0.9967222809791565
+   },
+   {
+    "word": " don't",
+    "start": 13.26,
+    "end": 13.42,
+    "probability": 0.9972830414772034
+   },
+   {
+    "word": " know",
+    "start": 13.42,
+    "end": 13.62,
+    "probability": 0.9973772764205933
+   },
+   {
+    "word": " when",
+    "start": 13.62,
+    "end": 14.08,
+    "probability": 0.9174438118934631
+   },
+   {
+    "word": " Right",
+    "start": 14.08,
+    "end": 14.54,
+    "probability": 0.015182260423898697
+   },
+   {
+    "word": " when",
+    "start": 14.54,
+    "end": 14.8,
+    "probability": 0.28883111476898193
+   },
+   {
+    "word": " lab",
+    "start": 14.8,
+    "end": 15.22,
+    "probability": 0.7342389822006226
+   },
+   {
+    "word": " went",
+    "start": 15.22,
+    "end": 15.5,
+    "probability": 0.9962617754936218
+   },
+   {
+    "word": " on",
+    "start": 15.5,
+    "end": 15.72,
+    "probability": 0.9997640252113342
+   },
+   {
+    "word": " that",
+    "start": 15.72,
+    "end": 15.94,
+    "probability": 0.998348593711853
+   },
+   {
+    "word": " run",
+    "start": 15.94,
+    "end": 16.4,
+    "probability": 0.9993280172348022
+   },
+   {
+    "word": " it",
+    "start": 16.4,
+    "end": 16.72,
+    "probability": 0.42357298731803894
+   },
+   {
+    "word": " was",
+    "start": 16.72,
+    "end": 16.9,
+    "probability": 0.9920114874839783
+   },
+   {
+    "word": " in",
+    "start": 16.9,
+    "end": 17.04,
+    "probability": 0.9988788962364197
+   },
+   {
+    "word": " the",
+    "start": 17.04,
+    "end": 17.22,
+    "probability": 0.9894112944602966
+   },
+   {
+    "word": " hundreds",
+    "start": 17.22,
+    "end": 17.58,
+    "probability": 0.9993554949760437
+   },
+   {
+    "word": " of",
+    "start": 17.58,
+    "end": 17.9,
+    "probability": 0.9993694424629211
+   },
+   {
+    "word": " millions",
+    "start": 17.9,
+    "end": 18.3,
+    "probability": 0.9895671010017395
+   },
+   {
+    "word": " and",
+    "start": 18.3,
+    "end": 18.84,
+    "probability": 0.7869758009910583
+   },
+   {
+    "word": " it's",
+    "start": 18.84,
+    "end": 19.0,
+    "probability": 0.8501535654067993
+   },
+   {
+    "word": " like",
+    "start": 19.0,
+    "end": 19.18,
+    "probability": 0.9994957447052002
+   },
+   {
+    "word": " yeah,",
+    "start": 19.18,
+    "end": 19.44,
+    "probability": 0.889868438243866
+   },
+   {
+    "word": " of",
+    "start": 19.46,
+    "end": 19.66,
+    "probability": 0.9954453706741333
+   },
+   {
+    "word": " course",
+    "start": 19.66,
+    "end": 19.86,
+    "probability": 0.9990707039833069
+   },
+   {
+    "word": " It's",
+    "start": 19.86,
+    "end": 20.12,
+    "probability": 0.7631773352622986
+   },
+   {
+    "word": " gonna",
+    "start": 20.12,
+    "end": 20.28,
+    "probability": 0.9373046159744263
+   },
+   {
+    "word": " dump",
+    "start": 20.28,
+    "end": 20.58,
+    "probability": 0.38700398802757263
+   },
+   {
+    "word": " soon.",
+    "start": 20.58,
+    "end": 21.0,
+    "probability": 0.9971774816513062
+   },
+   {
+    "word": " It",
+    "start": 21.06,
+    "end": 21.14,
+    "probability": 0.8883630633354187
+   },
+   {
+    "word": " just",
+    "start": 21.14,
+    "end": 21.32,
+    "probability": 0.9772180914878845
+   },
+   {
+    "word": " kept",
+    "start": 21.32,
+    "end": 21.5,
+    "probability": 0.999830961227417
+   },
+   {
+    "word": " on",
+    "start": 21.5,
+    "end": 21.8,
+    "probability": 0.9985571503639221
+   },
+   {
+    "word": " going",
+    "start": 21.8,
+    "end": 22.44,
+    "probability": 0.9818875193595886
+   },
+   {
+    "word": " and",
+    "start": 22.44,
+    "end": 22.8,
+    "probability": 0.9901278614997864
+   },
+   {
+    "word": " going",
+    "start": 22.8,
+    "end": 23.4,
+    "probability": 0.9003854990005493
+   },
+   {
+    "word": " and",
+    "start": 23.4,
+    "end": 23.84,
+    "probability": 0.9883342981338501
+   },
+   {
+    "word": " going",
+    "start": 23.84,
+    "end": 24.46,
+    "probability": 0.6884814500808716
+   },
+   {
+    "word": " and",
+    "start": 24.46,
+    "end": 24.78,
+    "probability": 0.864732027053833
+   },
+   {
+    "word": " it",
+    "start": 24.78,
+    "end": 24.88,
+    "probability": 0.880763828754425
+   },
+   {
+    "word": " just",
+    "start": 24.88,
+    "end": 25.04,
+    "probability": 0.743269145488739
+   },
+   {
+    "word": " went",
+    "start": 25.04,
+    "end": 25.22,
+    "probability": 0.22114799916744232
+   },
+   {
+    "word": " like",
+    "start": 25.22,
+    "end": 25.44,
+    "probability": 0.9884023070335388
+   },
+   {
+    "word": " one",
+    "start": 25.44,
+    "end": 25.72,
+    "probability": 0.3593810796737671
+   },
+   {
+    "word": " billion",
+    "start": 25.72,
+    "end": 26.22,
+    "probability": 0.9708135724067688
+   },
+   {
+    "word": " two",
+    "start": 26.22,
+    "end": 26.66,
+    "probability": 0.9405998587608337
+   },
+   {
+    "word": " billion",
+    "start": 26.66,
+    "end": 27.16,
+    "probability": 0.9477704167366028
+   },
+   {
+    "word": " Three",
+    "start": 27.16,
+    "end": 27.6,
+    "probability": 0.3424662947654724
+   },
+   {
+    "word": " billion",
+    "start": 27.6,
+    "end": 28.08,
+    "probability": 0.9902089834213257
+   },
+   {
+    "word": " four",
+    "start": 28.08,
+    "end": 28.58,
+    "probability": 0.18591292202472687
+   },
+   {
+    "word": " billion",
+    "start": 28.58,
+    "end": 28.84,
+    "probability": 0.9150164127349854
+   },
+   {
+    "word": " just",
+    "start": 28.84,
+    "end": 29.14,
+    "probability": 0.18402817845344543
+   },
+   {
+    "word": " kept",
+    "start": 29.14,
+    "end": 29.36,
+    "probability": 0.9718619585037231
+   },
+   {
+    "word": " going",
+    "start": 29.36,
+    "end": 29.88,
+    "probability": 0.16482776403427124
+   },
+   {
+    "word": " and",
+    "start": 29.88,
+    "end": 30.18,
+    "probability": 0.9710226058959961
+   },
+   {
+    "word": " going",
+    "start": 30.18,
+    "end": 30.64,
+    "probability": 0.998399555683136
+   }
+  ]
+ },
+ "win0": {
+  "text": "OOOOH look at that man and then look where it is right now. Holy guacamole this is Ava. IT'S-",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 3.38,
+    "text": " OOOOH look at that man and then look where it is right now."
+   },
+   {
+    "start": 3.38,
+    "end": 5.94,
+    "text": " Holy guacamole this is Ava."
+   },
+   {
+    "start": 5.94,
+    "end": 6.44,
+    "text": " IT'S-"
+   }
+  ],
+  "decode_s": 10.56
+ },
+ "win1": {
+  "text": "Ava it's still going up man $8 man $8",
+  "segments": [
+   {
+    "start": 5.0,
+    "end": 12.76,
+    "text": " Ava it's still going up man $8 man $8"
+   }
+  ],
+  "decode_s": 7.58
+ },
+ "win2": {
+  "text": "$100 yeah, it is gonna turn we just don't know when right when lab went on that run",
+  "segments": [
+   {
+    "start": 10.2,
+    "end": 16.2,
+    "text": " $100 yeah, it is gonna turn we just don't know when right when lab went on that run"
+   }
+  ],
+  "decode_s": 8.69
+ },
+ "win3": {
+  "text": "went on that run. It was in the hundreds of millions and it was like, yeah, of course it's gonna dump soon. It just kept on.",
+  "segments": [
+   {
+    "start": 15.4,
+    "end": 16.6,
+    "text": " went on that run."
+   },
+   {
+    "start": 16.6,
+    "end": 18.68,
+    "text": " It was in the hundreds of millions"
+   },
+   {
+    "start": 18.68,
+    "end": 21.16,
+    "text": " and it was like, yeah, of course it's gonna dump soon."
+   },
+   {
+    "start": 21.16,
+    "end": 22.0,
+    "text": " It just kept on."
+   }
+  ],
+  "decode_s": 11.36
+ },
+ "win4": {
+  "text": "soon it just kept on going and going and going and it just was like one billion two billion",
+  "segments": [
+   {
+    "start": 20.6,
+    "end": 26.68,
+    "text": " soon it just kept on going and going and going and it just was like one billion two billion"
+   }
+  ],
+  "decode_s": 8.38
+ },
+ "win5": {
+  "text": "billion, two billion, three billion, four billion. It just kept growing and growing.",
+  "segments": [
+   {
+    "start": 25.6,
+    "end": 30.400000000000002,
+    "text": " billion, two billion, three billion, four billion. It just kept growing and growing."
+   }
+  ],
+  "decode_s": 8.8
+ }
+}

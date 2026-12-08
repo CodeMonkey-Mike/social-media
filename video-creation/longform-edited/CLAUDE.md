@@ -93,7 +93,7 @@ verify · definition of done · stage). Exit 2 = waiting on Mike (the report pri
 a step that is not automated yet interrupts with its how-to and passes on its own once its artifact
 exists (or `--done <node>`). Every node verifies FROM DISK against the §13 doc set / §13a layout;
 `GRAPH-PROGRESS.json` in the project root records approvals. Hand-running a single phase is for
-repairs only. Background: `claudeisnaughty.md`; ledger: `ORCHESTRATOR-PLAN.md`.
+repairs only. Background + ledger: `ORCHESTRATOR-PLAN.md` (its appendix is claudeisnaughty, the failure log).
 
 ## Read FIRST, by what you're doing
 

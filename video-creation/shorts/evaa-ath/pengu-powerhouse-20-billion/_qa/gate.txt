@@ -1,0 +1,8 @@
+gate: constants-evaa-ath-pengu-powerhouse-20-billion.ts | duration 28.9s | 22 distinct staticFile refs
+  ok  thumbnail: broll-eath5-thumb.png
+  ok  b-roll assets: 6 (>= 1 required)
+  ok  sfx refs: 13
+  ok  WARN unreferenced assets in public-dir (orphans): ['broll-eat1-boarding-train.png', 'broll-eat1-hook-bubble.png', 'broll-eat1-mine-bottom.png', 'broll-eat1-ovl-arrow.png', 'broll-eat1-thumb.png']
+  ok  zone b-roll: 4 beat(s) in BrollEv[] (coverage present)
+PASS
+frontier: 2 sibling clip(s) not yet built+PASS - publish waits for them, then runs IMMEDIATELY (no render-review gate).

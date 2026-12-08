@@ -37,11 +37,9 @@ ROOT = Path(__file__).resolve().parent.parent
 # What may sit in the repo root. Add an entry only with Mike's OK.
 ROOT_ALLOWED = {
     ".claude", ".git", ".gitattributes", ".githooks", ".gitignore",
-    "CLAUDE.md", "README.md", "ORCHESTRATOR-PLAN.md", "claudeisnaughty.md",
+    "CLAUDE.md", "README.md", "ORCHESTRATOR-PLAN.md",
     "batches.json", "chatgpt-image-chats.json",
     "cleanup", "persona", "playbooks", "repurpose", "schedule-tweets", "scripts", "video-creation", "x-reply-guy",
-    # Orphan docs waiting for Mike's one-by-one review (2026-11-09). Remove each line once it's decided.
-    "LANGCHAIN-LANGGRAPH-TOPICS.md", "PROJECT-LOG.md", "SHRINK-MY-SHARE.md", "TODO.md",
 }
 
 # Files inside a skills/ folder that are allowed to be media or logs (fnmatch on the repo-relative posix path).

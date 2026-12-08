@@ -1,0 +1,11 @@
+gate: constants-evaa-again-insider-plays-kols-exit-liquidity.ts | duration 29.2s | 15 distinct staticFile refs
+  ok  thumbnail: broll-eag5-thumb.png
+  ok  b-roll assets: 5 (>= 1 required)
+  ok  sfx refs: 9
+  ok  WARN unreferenced assets in public-dir (orphans): ['broll-ea4-climax-drop.png', 'broll-ea4-hook-bear.png', 'broll-ea4-ovl-rug.png', 'broll-ea4-thumb-cover.png', 'broll-eag1-billions-elevator.png']
+  ok  zone b-roll: 3 beat(s) in BrollEv[] (coverage present)
+PASS
+BATCH FRONTIER: this PASS completes the batch - all 5 clip(s) built with PASS gates.
+  NEXT (mechanical - do NOT wait for a render-review gate): verify shorts/evaa-again/publish-meta.json exists, then run:
+    python video-creation/livestream-repurpose/graph/run.py publish --batch evaa-again
+  Staging IS Mike's review handoff (2026-08-07): he reviews from the :8766 queue; only POSTING is his gate.

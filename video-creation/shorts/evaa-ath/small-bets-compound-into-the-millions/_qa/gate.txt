@@ -1,0 +1,8 @@
+gate: constants-evaa-ath-small-bets-compound-into-the-millions.ts | duration 31.1s | 14 distinct staticFile refs
+  ok  thumbnail: broll-eath3-thumb.png
+  ok  b-roll assets: 6 (>= 1 required)
+  ok  sfx refs: 5
+  ok  WARN unreferenced assets in public-dir (orphans): ['broll-eath4-bear-frozen-binance.png', 'broll-eath4-binance-lists-kaspa.png', 'broll-eath4-fomo-tops.png', 'broll-eath4-hook-x-brawl.png', 'broll-eath4-ovl-frozen-rocket.png']
+  ok  zone b-roll: 4 beat(s) in BrollEv[] (coverage present)
+PASS
+frontier: 6 sibling clip(s) not yet built+PASS - publish waits for them, then runs IMMEDIATELY (no render-review gate).

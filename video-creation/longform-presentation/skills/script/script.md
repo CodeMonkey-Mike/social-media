@@ -229,6 +229,13 @@ from 2,040 to around 3,580 words when they were reworded and cold-read. He is to
 explanation is never cut to win the time back (he cuts a chapter himself when he wants it shorter, as he did with CH10
 that day).
 
+**Sizing a script to a runtime (measured 2026-12-05, cost-alert-system).** On AI Engineering Simplified a scripted read
+runs at around 2.5 words a second in the finished video (livestream-aws: 927 spoken words in 388.4 s, 2.39;
+additional-nodes: 542 in 208.9 s, 2.59), not pieverse's 2.96 (a crypto video cut at 600 ms). So 7 minutes is around
+1,050 spoken words and 8 minutes is around 1,200. The first cost-alert-system draft was sized with 2.96, and Mike was
+told 7:45 for a script that would have run past 9 minutes. Before quoting a runtime, measure the last 2 videos on the
+same channel: the `spoken_text.py` word count of each `SCRIPT.md` over the `ffprobe` duration of its FINAL.
+
 **Rewording a chapter he has ALREADY RECORDED needs a new take.** Look in `raw/` and in OBS's output folder for a
 recording first (a take can exist, or be running, before it is moved into `raw/`; an edit made mid-take never makes
 it into the take). Say it on the chapter's first `[NOTE]` line and in the reply, and keep the script as he read it beside the new one (`SCRIPT.before-<what>.md`) until the spine is cued: if
@@ -344,7 +351,8 @@ doc is `../clip-insert/clip-insert.md` (the rules, the capture, the splice). In 
   His words, on the first draft's "MediaConvert makes the low-bitrate master. Rekognition finds my face...": "I had to
   search for what those words were ... Everything AWS related needs at least a one sentence introduction." A term
   said again later needs no second introduction. The introductions cost words, so budget for them when sizing a
-  script to a runtime.
+  script to a runtime. **The cloud itself is not such a term (Mike, 2026-12-06, cost-alert-system):** "AWS" is said
+  bare, never "AWS, Amazon's cloud" ("Everybody knows what AWS is"). The services on it still get their sentence.
 - **Every spoken line is written for the ear, and the script is cold-read before Mike's gate (Mike, 2026-12-04).**
   "Written for the ear", above: the persona's rule, the lint's rule 20 and `cold-read.md`. A script that only passed
   the lint has not been checked for whether a listener can follow it.

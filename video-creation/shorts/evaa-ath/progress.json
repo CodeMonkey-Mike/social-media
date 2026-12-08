@@ -1,0 +1,195 @@
+{
+  "batch": "evaa-ath",
+  "track": "livestream-repurpose",
+  "source_livestream": "evaa-ath",
+  "livestream_date": "2026-11-30",
+  "last_updated": "2026-12-01T02:03:18",
+  "dashboard": "video-creation/shorts/evaa-ath/dashboard.html",
+  "dashboard_status": "5C + captions source done; spines final, render-assets staged. Next: remotion-builder (7) per clip (ChatGPT b-roll stays in the builder), then publish (8).",
+  "numbering_note": "clip numbers frozen at initial dashboard build; never renumber after deletes",
+  "clips": [
+    {
+      "n": 1,
+      "slug": "evaa-45-cents-to-18-59",
+      "title": "We Got Into EVAA Around 45 Cents. It Just Ran to $18.59",
+      "variant": "full",
+      "duration_seconds": 47.32,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 1, 2026-12-01)",
+      "output_mp4": "evaa-45-cents-to-18-59/evaa-45-cents-to-18-59-final.mp4",
+      "whisper_words": "evaa-45-cents-to-18-59/whisper-words.json",
+      "composition": "EvaaAth45Cents",
+      "render_mp4": "video-creation/remotion/out/evaa-ath/1-evaa-45-cents-to-18-59.mp4",
+      "render_frames": 1420,
+      "broll_plan": "evaa-45-cents-to-18-59/BROLL-PLAN.md",
+      "whisper_words_verified": "evaa-45-cents-to-18-59/whisper-words-verified.json",
+      "built_at": "2026-12-01T01:07:53",
+      "build_notes": "REMAP: B3 broll-eat1-beanstalk.png FAILED visual-qa round 2 (emblem too high + too small, under the top UI) -> code-drawn EvaaRunUp card (night chart panel, green line drawing up on each \"ran up\", the real EVAA mark keyed from reference/evaa.png riding its tip; opaque over the content zone 10.80-13.90); the failed file moved to _qa/rejected/. Other 7 images PASS and used once each. 6 zone beats (B1 hook full, B3 code card, B4 + B5 + B6 content, B7 climax full) = 33.2% coverage, 2 full-screens; frame-0 code-titled cover (45c -> $18.59, never 112x); O1 alpha arrow over the chart; 5 code cards K1-K5 in the page's lower band (K5 lands $18.59 with the live CMC tooltip above it); 17 SFX cues (O1 twinkle deleted after the masking batch). ONE full render + ONE splice (pop overshoots: 263-282, 463-478, 1164-1212), audio untouched. Captions on whisper-words-verified.json (EVAA, 2.9, digits, restarts dropped, man. onset).",
+      "needs_review": [
+        "3.30-3.56 \"eight\": every coherent decode hears \"it just went up to four hundred and eight... four hundred sixty percent\" (a misread he corrects at once); captioned \"to 400 and...\" then \"460%.\" so no wrong number (408) shows on screen.",
+        "12.98 \"so far it ran up\": the clip JSON has \"it\" (p 0.38) but both render decodes hear \"so far ran up\"; captioned \"so far it ran\".",
+        "Restarts dropped from the captions for readability: \"If you're, if you're buying\" (32.96) -> \"if you're buying\"; \"this is going to, this is going to keep going\" (45.62) -> \"this is going to keep going\". The audio is as spoken."
+      ]
+    },
+    {
+      "n": 2,
+      "slug": "evaa-run-two-weeks-old-keep-a-moon-bag",
+      "title": "If EVAA Does What LAB Did, That's Lambo Territory. Its Run Just Started 2 Weeks Ago",
+      "variant": "full",
+      "duration_seconds": 63.01,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 2, 2026-12-01)",
+      "output_mp4": "evaa-run-two-weeks-old-keep-a-moon-bag/evaa-run-two-weeks-old-keep-a-moon-bag-final.mp4",
+      "whisper_words": "evaa-run-two-weeks-old-keep-a-moon-bag/whisper-words.json",
+      "composition": "EvaaAthRunTwoWeeks",
+      "render_mp4": "video-creation/remotion/out/evaa-ath/2-evaa-run-two-weeks-old-keep-a-moon-bag.mp4",
+      "render_frames": 1888,
+      "broll_plan": "evaa-run-two-weeks-old-keep-a-moon-bag/BROLL-PLAN.md",
+      "whisper_words_verified": "evaa-run-two-weeks-old-keep-a-moon-bag/whisper-words-verified.json",
+      "built_at": "2026-12-01T00:03:27",
+      "build_notes": "REMAP: B2 broll-eat2-lab-geyser.png FAILED visual-qa round 2 (splash crown at the top edge) -> code-drawn LabErupt card on the real LAB flask mark (opaque over the content zone 16.30-19.60); the failed file moved to _qa/rejected/. Other 7 images PASS and used. 6 zone beats (B1 hook full, B2 code card, B3 turn full, B4 + B5 content, B6 climax full) = 30.9% coverage, 3 full-screens; frame-0 code-titled cover; O1 alpha burst beside the LAB spike; 6 code cards K1-K6 in the page's lower band (real EVAA + LAB marks); 18 SFX cues. ONE full render + 2 splices (pop overshoots: 492-540, 1280-1353, 1619-1665), audio untouched. Omitted words patched into whisper-words-verified.json: \"That's a,\" 31.38, \"right?\" 40.66 and 53.72, \"right? This is like,\" 58.44-59.46.",
+      "needs_review": [
+        "21.34 \"billions\": every medium.en decode (spine and render) hears \"into the building\"; captioned \"into the billions\" per the clip plan + the LAB chart context.",
+        "53.42-53.70 \"last time\": decodes split (\"last time\" clip JSON, \"lesson\" x2, \"last one\", \"last year\", \"last night\"); captioned \"that last time\".",
+        "59.64-60.34 \"we're in a\": the clip JSON, the whole-file decodes and the clip plan hear \"we're in a bear market\"; three short windows hear \"the bread/burn/bird of bear market\". Captioned \"we're in a\".",
+        "47.86-49.04 \"but it's time we sold a lot\": every decode agrees on the words; Mike may want to check the reading (a viewer could take \"it's time we sold\" as a sell call next to \"don't sell too much\").",
+        "7.52 \"those are like\": the clip JSON has \"are\", both whole-file decodes hear \"those like\"; kept \"are\"."
+      ]
+    },
+    {
+      "n": 3,
+      "slug": "small-bets-compound-into-the-millions",
+      "title": "I Put $80 on LAB and It Did a 350x. Do That 3, 4, 5 Times and You're in the Millions",
+      "variant": "full",
+      "duration_seconds": 31.13,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 3, 2026-11-30)",
+      "output_mp4": "small-bets-compound-into-the-millions/small-bets-compound-into-the-millions-final.mp4",
+      "whisper_words": "small-bets-compound-into-the-millions/whisper-words.json",
+      "composition": "EvaaAthSmallBets",
+      "render_mp4": "video-creation/remotion/out/evaa-ath/3-small-bets-compound-into-the-millions.mp4",
+      "render_frames": 933,
+      "broll_plan": "small-bets-compound-into-the-millions/BROLL-PLAN.md",
+      "whisper_words_verified": "small-bets-compound-into-the-millions/whisper-words-verified.json",
+      "built_at": "2026-11-30T22:38:23",
+      "build_notes": "All 6 images visual-qa PASS and used, no remap. 4 zone beats (B1 hook full-screen, B2 + B3 content, B4 climax full-screen) = 33.7% coverage, 2 full-screens; frame-0 code-titled cover; 5 code-drawn pieces (K0 chat highlight, K1 $80 stamp, K2 1X->350X counter with the real LAB mark, K3 rotation card carrying the O1 alpha overlay, K4 3X/4X/5X/MILLIONS); 10 SFX. ONE full render + ONE splice (frames 324-442, 676-684, 918-932: a 1-frame base flash between K3 and B3, and two pop-scale overflows), audio untouched. Omitted words \"that it was gonna be\" (8.06-9.54) patched into whisper-words-verified.json.",
+      "needs_review": [
+        "30.70 s \"millions\": both medium.en decodes (spine and render) hear \"million\" and the tail has no sibilant energy; captioned \"millions\" to match the clip-plan line and the title. The MILLIONS graphic is the title concept either way."
+      ]
+    },
+    {
+      "n": 4,
+      "slug": "kaspa-no-binance-in-a-bear-market",
+      "title": "Kaspa Doesn't Have Binance? It'd Be Strange if a Fair Launch Got Listed in a Bear Market",
+      "variant": "full",
+      "duration_seconds": 45.58,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 4, 2026-11-30)",
+      "output_mp4": "kaspa-no-binance-in-a-bear-market/kaspa-no-binance-in-a-bear-market-final.mp4",
+      "whisper_words": "kaspa-no-binance-in-a-bear-market/whisper-words.json",
+      "composition": "EvaaAthKaspaNoBinance",
+      "render_mp4": "video-creation/remotion/out/evaa-ath/4-kaspa-no-binance-in-a-bear-market.mp4",
+      "render_frames": 1367,
+      "broll_plan": "kaspa-no-binance-in-a-bear-market/BROLL-PLAN.md",
+      "whisper_words_verified": "kaspa-no-binance-in-a-bear-market/whisper-words-verified.json",
+      "built_at": "2026-11-30T23:57:38",
+      "build_notes": "visual-qa round 2 FAIL on ONE image (broll-eath4-hook-x-brawl.png: unrequested Nike-style sneaker swooshes, X too high): retired to _qa/rejected/*.rejected-final.png, never regenerated; hook beat B1 remapped to the code-drawn XBrawl full-screen (real X mark in code + the real Kaspa coin from reference/kaspa-logo.png, grawlix reply bubbles, 999+ REPLIES counter). Other 6 images PASS and used once each. Coverage 34.7% (B1 code full 3.05 + B3 2.96 + B4 3.44 + B5 3.14 + B6 3.207 of 45.567 s), 3 full-screens (hook, transition, climax); code cards K1 reply, K1b, K2, K3, K4 FOMO, K5 BUY KASPA, O1 frozen-rocket card; 12 SFX. ONE full render + ONE audio-only fix (render_short.py audio: 6 maskers fixed by timing, O1 stinger deleted, K5 ching and the 1 s riser replaced); no splice. Words patched into whisper-words-verified.json: \"still\" (9.14), \"you know,\" (25.36).",
+      "needs_review": [
+        "4.32 s \"fronting\": both medium.en decodes and the whole-file verify hear \"fronting\", not the clip-plan's \"fighting\"; captioned as spoken, and the hook card shows a neutral 999+ REPLIES counter instead of a FIGHTING stamp.",
+        "0.10-0.30 s: a soft lead-in syllable before \"I keep\" (the whole-file verify hears \"well\", one window \"alright\", two other decodes nothing); not captioned.",
+        "31.10-34.24 s (B5): the listing-day image is Mike's HYPOTHETICAL (\"and then Binance comes in, lists Kaspa\"); confirm it does not read as a real listing announcement (tone guard from the clip-plan review callout).",
+        "24.88 s \"FOMO\": every decode spells it \"a formal\"/\"a promo\"; captioned FOMO per the clip-plan stt fix."
+      ]
+    },
+    {
+      "n": 5,
+      "slug": "pengu-powerhouse-20-billion",
+      "title": "Pengu Is a Powerhouse. 20 Billion Is Realistic, and Toshi to 3 Billion Is a 100x",
+      "variant": "full",
+      "duration_seconds": 28.89,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 5, 2026-12-01)",
+      "output_mp4": "pengu-powerhouse-20-billion/pengu-powerhouse-20-billion-final.mp4",
+      "whisper_words": "pengu-powerhouse-20-billion/whisper-words.json",
+      "composition": "EvaaAthPenguPowerhouse",
+      "render_mp4": "video-creation/remotion/out/evaa-ath/5-pengu-powerhouse-20-billion.mp4",
+      "render_frames": 867,
+      "broll_plan": "pengu-powerhouse-20-billion/BROLL-PLAN.md",
+      "whisper_words_verified": "pengu-powerhouse-20-billion/whisper-words-verified.json",
+      "built_at": "2026-12-01T01:13:24",
+      "build_notes": "All 6 images visual-qa PASS (round 2) and used once each, no remap. 4 zone beats (B1 hook full, B2 + B3 content, B4 climax full) = 33.1% coverage, 2 full-screens; frame-0 code-titled cover (Pengu + Toshi towers); code pieces KS $20B stamp, K1 Toshi receipt (outline on the real $33.2M + $33M -> $3B ~100X card with the real Toshi mark), K2 Pengu $20B target card carrying the O1 alpha crown, K3 outline + arrow + chip on the real $280.49M, K4 JUST A MEME? struck through, K5 ALT SEASON / PENGU RIPPING; 16 SFX. ONE full render + ONE splice (frames 786-830: the ALT SEASON slam clipped at both frame edges for 3 frames), audio untouched. SFX masking batch: kick moved into the measured gap before 'I' (13.76), K2 boom tail trimmed, climax impact tail truncated (gain kept), riser stops at the crest, the crown twinkle replaced by a short ding. Caption verify on the final render 100/103 words (diffs = the deliberate 'many' / 'alt' fixes + a 60 ms 'and'). Words patched in whisper-words-verified.json: 'any mini' -> 'many', 'all' -> 'alt', 'up there.' merged, stops.",
+      "needs_review": [
+        "15.66-17.18 \"with potential for the Pepe\": captioned as the clip JSON + 5 decodes hear it (both whole-file decodes, spine and render); 2 windows hear \"we'll potentially look for the Pepe\" and the clip plan guessed \"will potentially flip Pepe\". The K2 card line reads \"UP THERE WITH PEPE\", true under every reading.",
+        "26.20 \"alt season\": every decode hears \"all season\"; captioned and stamped ALT SEASON per the clip-plan fix (the t is swallowed).",
+        "28.72 \"ripping\": the clip JSON, the clip plan and the render's whole-file decode hear \"be ripping\"; the spine's whole-file decode hears \"be a ripper\", one window \"be a rip\". Captioned \"be ripping.\", K5 reads PENGU RIPPING.",
+        "21.88-22.34 \"any many multipliers\" (his slip, every decode agrees) is captioned \"many multipliers\" for readability.",
+        "7.90-8.64: the base screen-share shows Mike's real X post with a YouTube thumbnail of a real woman (MAINSTREAM MEME TOSHI) for 0.74 s before B2 covers it; left as filmed (extending B2 would push coverage past the 35% cap)."
+      ]
+    },
+    {
+      "n": 6,
+      "slug": "evaa-45-cents-to-18-59-impact",
+      "title": "EVAA Was 8 Dollars on Stream. One Day Later It Hit $18.59",
+      "variant": "impact",
+      "duration_seconds": 28.08,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 6, 2026-12-01)",
+      "output_mp4": "evaa-45-cents-to-18-59-impact/evaa-45-cents-to-18-59-impact-final.mp4",
+      "whisper_words": "evaa-45-cents-to-18-59-impact/whisper-words.json",
+      "composition": "EvaaAthOneDayDouble",
+      "render_mp4": "video-creation/remotion/out/evaa-ath/6-evaa-45-cents-to-18-59-impact.mp4",
+      "render_frames": 842,
+      "broll_plan": "evaa-45-cents-to-18-59-impact/BROLL-PLAN.md",
+      "whisper_words_verified": "evaa-45-cents-to-18-59-impact/whisper-words-verified.json",
+      "built_at": "2026-12-01T01:37:34",
+      "build_notes": "No remap: all 5 images visual-qa PASS round 1 and used once each (T cover, B1 hook-peak full 6.80-10.20 on the two joins, B2 content 13.05-15.30, B3 climax full 25.62-end, O1 halo alpha overlay 24.30-25.58). 3 zone beats = 28.8% coverage, 2 full-screens; frame-0 code-titled cover ($8 on stream -> one day later $18.59, never \"yesterday\"/408/112x); code pieces K0 pulse ring, K1 content-zone punch-in on 460%, K2 $8 ON STREAM, K3 $8 -> $18.59 with cent reels locking on \"fifty\"/\"nine\" under the live tooltip; 13 SFX cues (punch-2 retimed off \"eight\" after the masking batch). Captions on whisper-words-verified.json (EVAA, 400 and..., the omitted 6.80-9.18 shout patched in, digits, closing \"amazing.\" at 27.18). ONE full render + ONE splice (frames 512-643 reel glow clipped into a box, 791-841 closing caption retime), audio untouched (md5 identical).",
+      "needs_review": [
+        "3.30-3.62 \"eight\": every decode hears \"it just went up to four hundred and eight... four hundred sixty percent\" (a misread he corrects at once); captioned \"to 400 and...\" then \"460%.\" so no 408 shows on screen.",
+        "14.40 \"because it went to\": every decode (spine and final render) hears \"because I went to\"; captioned \"it\" per the clip plan (the line is about the price).",
+        "6.84-7.96: a long wordless shout before \"Holy guacamole\" (the spine control and one render window decode \"Ooh\"/\"OOOOOOO\", the render whole-file decode hears nothing there); captioned \"ooh!\". 8.28-9.08 is a cut-off first \"Holy gua-\", captioned \"holy...\" before \"guacamole.\" (9.62).",
+        "25.64-27.72 closing: both long-window decodes hear \"This is... (shout) this is amazing!\" with \"amazing\" at ~27.2; captioned \"this is\" (25.64) then \"amazing.\" from 27.18."
+      ]
+    },
+    {
+      "n": 7,
+      "slug": "evaa-run-two-weeks-old-keep-a-moon-bag-impact",
+      "title": "We Did a 353x on LAB. I Kept a Moon Bag, a Lot of My Members Did Not",
+      "variant": "impact",
+      "duration_seconds": 20.12,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 7, 2026-12-01)",
+      "output_mp4": "evaa-run-two-weeks-old-keep-a-moon-bag-impact/evaa-run-two-weeks-old-keep-a-moon-bag-impact-final.mp4",
+      "whisper_words": "evaa-run-two-weeks-old-keep-a-moon-bag-impact/whisper-words.json",
+      "composition": "EvaaAthMoonBagKept",
+      "render_mp4": "video-creation/remotion/out/evaa-ath/7-evaa-run-two-weeks-old-keep-a-moon-bag-impact.mp4",
+      "render_frames": 603,
+      "broll_plan": "evaa-run-two-weeks-old-keep-a-moon-bag-impact/BROLL-PLAN.md",
+      "whisper_words_verified": "evaa-run-two-weeks-old-keep-a-moon-bag-impact/whisper-words-verified.json",
+      "built_at": "2026-12-01T02:03:18",
+      "build_notes": "No remap: all 5 images visual-qa PASS round 2 and used once each (T cover, B1 hook full 0.60-2.47, B2 content 7.00-8.53, O1 sprout alpha overlay 14.00-15.95, B3 climax full 16.80-end). 3 zone beats = 33.7% coverage, 2 full-screens; frame-0 code-titled cover (WE DID 353X ON [real LAB flask] LAB / I KEPT A MOON BAG / A LOT OF MY MEMBERS DID NOT); code cards K1 (the LAB run bar to scale with the real flask keyed from reference/LAB.png as logo-eat7-lab.png: 353X lands, 85X pin at 85/353, SOLD A LOT) and K2 (numbered LESSON list); 13 SFX cues. Stage-2 retimes from the spine RMS: B1 in 0.80 -> 0.59 (hook on the first syllable of 353x), B3 in 16.90 -> 16.79 (the true silence), K2 in 10.56 -> 9.74. SFX-masking batch (31 decodes): the moon-bag twinkle replaced by a short whoosh, the K2 pop moved off the disputed word, the pin knock tail cut. ONE full render, no splice, no audio fix. Captions on whisper-words-verified.json (353x/85x, onsets, 'it's time', 'last time', 'like...'); caption verify on the final render 75/81 (misses = number spelling + the 2 flagged phrases).",
+      "needs_review": [
+        "5.40-5.72 \"but it's time we sold a lot\": the clip JSON had \"but it's not we\"; 4 staggered windows (mix + control) hear \"but it's time\", the control whole-file decode \"but at the time\", the final render's whole-file decode \"by the time\". Captioned \"but it's time we sold a lot\" (same words clip 2 captioned); a viewer could read it as a sell call, \"at the time\" may be what he meant.",
+        "10.46-10.86 \"that last time\": the clip JSON (p 0.97) and the final render's whole-file decode hear \"that lesson\"; the control whole file + 3 windows hear \"last one\", one control window \"last time\". Captioned \"that last time\" like clip 2 (batch consistency); the K2 card reads THE LESSON, true under every reading.",
+        "13.58-13.88: a short \"um\" after \"Don't sell too much.\" (whole-file decode \"Um,\"; no window hears a word); dropped from the captions by the filler cleanup.",
+        "16.80-20.07 (B3): the bear's rump sits ~1% from the left edge, so the last ~1 s of the 1.07 zoom trims it (visual-qa passed it; head and bull stay in frame).",
+        "Render audio decodes 42.75 ms behind the spine (constant across the clip; clip 6's shipped render shows the identical lag, so it is the render pipeline's AAC priming, not this clip). Every SFX shifts with the voice, so cue-to-word timing is unchanged; 43 ms is inside lip-sync tolerance."
+      ]
+    }
+  ],
+  "resume_protocol": "Phase 4b: Mike reviews dashboard.html and names clips to delete by number. Then per surviving clip: tighten-strategist -> tighten -> 2nd review -> desilence (5B) -> filler pass (5C, optional) -> captions (6) -> remotion-builder (7) -> publish-shorts (8). STT garble fixes for captions are listed in clip-plan.json stt_garble_flags (verify each against the clip's OWN whisper-words.json before applying).",
+  "gates": {
+    "4b": {
+      "approved_at": "2026-11-30T20:23:33",
+      "deleted": []
+    },
+    "2nd": {
+      "approved_at": "2026-11-30T21:31:13",
+      "deleted": []
+    }
+  },
+  "phase": "6-transcribed",
+  "status": "ready-for-build",
+  "tighten_log": "video-creation/shorts/evaa-ath/tighten_log.json",
+  "tighten_plan": "video-creation/shorts/evaa-ath/tighten-plan.json",
+  "filler_log": "video-creation/shorts/evaa-ath/filler_log.json"
+}

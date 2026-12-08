@@ -1,0 +1,113 @@
+[
+  {
+    "id": "evaa-70x-major-lambo-territory",
+    "n": 1,
+    "variant": "full",
+    "removals": [
+      {
+        "start": 2357.6,
+        "end": 2359.22,
+        "why": "stutter: 'for your life that (0.75s pause) th-, that, the-' before 'this degen play'. The pause and three stutter fragments go, so it reads 'that this degen play is going to rug tomorrow'",
+        "reason": "stutter: 'for your life that (0.75s pause) th-, that, the-' before 'this degen play'. The pause and three stutter fragments go, so it reads 'that this degen play is going to rug tomorrow'"
+      },
+      {
+        "start": 2351.12,
+        "end": 2353.04,
+        "why": "aside: 'this is where I explain, I explain you guys,' (meta talk with its own restart). Reads 'it is easier than a degen play, it is not like you put in a hundred dollars'",
+        "reason": "aside: 'this is where I explain, I explain you guys,' (meta talk with its own restart). Reads 'it is easier than a degen play, it is not like you put in a hundred dollars'"
+      },
+      {
+        "start": 2362.24,
+        "end": 2362.53,
+        "why": "filler tic: 'Right,' in front of 'this way you can put in a thousand dollars'",
+        "reason": "filler tic: 'Right,' in front of 'this way you can put in a thousand dollars'"
+      }
+    ],
+    "notes": "Hook (seg 0) and both peak beats (segs 2, 3, 4) untouched, so every cut is in seg 1, the only cuttable 17s of the clip. Edges: the stutter cut runs from full silence after 'that' to a 30 ms gap at -50 dB (25 dB under his voice) right before 'this'. The aside cut starts in an 80 ms dip at -48 dB after 'play' and ends on the 'guys / it is' boundary, a shallow dip (-41 dB, about 12 dB under the word that follows), not silence: listen to that join first. The 'Right,' cut starts in full silence and ends in the dip before 'this' (-45 dB). Seg 0 opens clean on 'Just keep accumulating' (the drawn-out 'And...' before it ends at 2203.87, outside the cut; the 4b in-point sits in 0.25s of full silence). Left alone: the leading 'and' of seg 1 (glued to 'it is') and the pauses inside the peak line, which desilence closes. Caption fixes as in clip-plan: EVAA, degen play, a hundred dollars, rug tomorrow, another 10x, 'So we are talking major Lambo territory'.",
+    "removed_seconds_est": 3.83,
+    "removed_pct_est": 9.7
+  },
+  {
+    "id": "lab-20x-call-did-353x",
+    "n": 2,
+    "variant": "full",
+    "boundary_relock": [
+      {
+        "segment_index": 0,
+        "new_start": 2695.44
+      }
+    ],
+    "boundary_relock_note": "Seg 0 start 2694.30 to 2695.44: drops the throwaway lead-in 'I don't want to say, you know,' so the clip opens on the hook's first word, 'On one hand I might sound like a moon boy'. The in-point is the dip between 'know' and 'on' (-42 dB, 20 dB under his voice); a decode of the new start reads 'on one hand I might sound like a moon boy'.",
+    "removals": [
+      {
+        "start": 2701.02,
+        "end": 2702.63,
+        "why": "tic and stall: 'right? because' then a 0.65s pause, a breath and a lip smack. Reads 'I've been known to lowball all these plays. The classic example is that I thought'",
+        "reason": "tic and stall: 'right? because' then a 0.65s pause, a breath and a lip smack. Reads 'I've been known to lowball all these plays. The classic example is that I thought'"
+      },
+      {
+        "start": 2704.47,
+        "end": 2705.8,
+        "why": "restart: 'I thought (0.86s pause) I thought we were going to do a 20x'. The first 'I thought' and the pause go, the second, full-voiced one stays",
+        "reason": "restart: 'I thought (0.86s pause) I thought we were going to do a 20x'. The first 'I thought' and the pause go, the second, full-voiced one stays"
+      },
+      {
+        "start": 2737.05,
+        "end": 2738.02,
+        "why": "hesitation stall: 'scared to just, (a second fragment), (0.4s pause)' before 'say'. Reads 'I'm scared to say we're gonna do so many multipliers'",
+        "reason": "hesitation stall: 'scared to just, (a second fragment), (0.4s pause)' before 'say'. Reads 'I'm scared to say we're gonna do so many multipliers'"
+      },
+      {
+        "start": 2735.75,
+        "end": 2736.05,
+        "why": "filler: 'Like,' in front of 'I'm scared'",
+        "reason": "filler: 'Like,' in front of 'I'm scared'"
+      }
+    ],
+    "notes": "Peak beat (2724.55-2735.30: lo and behold, seven months, seven months, a 353x, I lowball these things, man) untouched, including the 'right' and 'I was like' inside it. The hook sentence is untouched: it has a restart glued into it ('and the other, on the other hand') with no dip to cut in, so it stays. Edges: the 'right? because' cut and the 'just' cut are in full silence on both sides. The 'I thought' cut starts in the stop gap between 'that' and 'I' (-43 dB for 20 ms, 15 dB under his voice) and ends in full silence. The 'Like,' cut ends in the stop gap between 'like' and 'I'm' (-55 dB). Vindication frame intact: 'I lowball these things' and the doubled 'it happens' are whole. Every spoken number is kept (20x, 2026 and 2027, seven months, 353x). Caption fixes as in clip-plan: lowball, LAB, lo and behold, 'right, we did a 353x', 'I lowball these things'.",
+    "removed_seconds_est": 4.21,
+    "removed_pct_est": 11.3
+  },
+  {
+    "id": "paychecks-go-away-ownership-wins",
+    "n": 3,
+    "variant": "full",
+    "boundary_relock": [
+      {
+        "segment_index": 0,
+        "new_start": 3662.21,
+        "new_end": 3687.6
+      }
+    ],
+    "boundary_relock_note": "Seg 0 start 3661.70 to 3662.21: a stray one-syllable filler (3661.97-3662.13, a decode hears 'Like') sat in front of the hook, with 0.14s of silence after it. The clip now opens on 'The paychecks are going to go away', in full silence. Seg 0 end 3688.30 to 3687.60: drops the trailing 'And like,' so the join reads 'one of the winners in the future world. Anybody who's checked out, they're gonna be the losers.' That out-point is the decay of 'world' (-44 dB, about 19 dB under his voice), not full silence, since 'and like' follows with no gap.",
+    "removals": [
+      {
+        "start": 3679.75,
+        "end": 3681.8,
+        "why": "restart: 'So anybody here right now, anybody,' is the abandoned first try. Reads 'If you're here right now, you're probably gonna be one of the winners'",
+        "reason": "restart: 'So anybody here right now, anybody,' is the abandoned first try. Reads 'If you're here right now, you're probably gonna be one of the winners'"
+      },
+      {
+        "start": 3684.42,
+        "end": 3685.63,
+        "why": "false start: a mumbled 'in the,' and the 0.84s pause after it, before he says 'in the' again",
+        "reason": "false start: a mumbled 'in the,' and the 0.84s pause after it, before he says 'in the' again"
+      },
+      {
+        "start": 3685.9,
+        "end": 3686.86,
+        "why": "restatement: 'future, (uh) the' so 'in the future, the future world' reads 'in the future world'. Spliced inside the two f sounds, both about -52 dB",
+        "reason": "restatement: 'future, (uh) the' so 'in the future, the future world' reads 'in the future world'. Spliced inside the two f sounds, both about -52 dB"
+      },
+      {
+        "start": 3698.22,
+        "end": 3698.8,
+        "why": "restart: 'you gotta, (we) gotta play things right'. The muddy second 'gotta' goes and his clear first 'you gotta' stays. Reads 'So yeah, you gotta play things right, man. You gotta buy these assets, man.'",
+        "reason": "restart: 'you gotta, (we) gotta play things right'. The muddy second 'gotta' goes and his clear first 'you gotta' stays. Reads 'So yeah, you gotta play things right, man. You gotta buy these assets, man.'"
+      }
+    ],
+    "notes": "Both peak lines are whole (the paychecks / ownership and dividends run, and 'Anybody who's checked out, they're gonna be the losers'); the only change near them is the start relock, which removes a filler syllable in front of the hook's first word. Edges: the first cut starts in the pause after 'dividends' and ends in the dip before 'if' (-45 dB, 20 dB under his voice); the 'in the,' cut is in full silence on both sides; the 'future, the' cut joins one f sound to the other; the last cut is in full silence on both sides and is the one to drop first if the gate trips. 'So yeah,' stays: it runs into 'you gotta' with no dip to cut in. Caption traps: 'world' not 'war' at 3668.4, 'making their money' at 3675.8; the 'anybody hears right now' trap is gone with the first cut. AI is still not named in the audio, so the hook card or caption should carry it, as the clip-plan says.",
+    "removed_seconds_est": 4.8,
+    "removed_pct_est": 12.7
+  }
+]

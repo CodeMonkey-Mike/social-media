@@ -1,0 +1,381 @@
+{
+ "cover-w0-mix": {
+  "text": "Should have put a thousand on Ava",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 2.0,
+    "text": " Should have put a thousand on Ava"
+   }
+  ],
+  "decode_s": 7.51
+ },
+ "cover-w0-control": {
+  "text": "Should have put a thousand on Ava",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 2.2800000000000002,
+    "text": " Should have put a thousand on Ava"
+   }
+  ],
+  "decode_s": 6.98
+ },
+ "cover-w1-mix": {
+  "text": "Should have put a thousand on Ava, man.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 3.2,
+    "text": " Should have put a thousand on Ava, man."
+   }
+  ],
+  "decode_s": 7.41
+ },
+ "cover-w1-control": {
+  "text": "Should have put a thousand on Ava, man.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 3.2,
+    "text": " Should have put a thousand on Ava, man."
+   }
+  ],
+  "decode_s": 7.5
+ },
+ "hook-w0-mix": {
+  "text": "Yeah man, I would only put $80 on.",
+  "segments": [
+   {
+    "start": 3.4,
+    "end": 6.6,
+    "text": " Yeah man, I would only put $80 on."
+   }
+  ],
+  "decode_s": 8.07
+ },
+ "hook-w0-control": {
+  "text": "Yeah man. I would only put $80 on.",
+  "segments": [
+   {
+    "start": 3.4,
+    "end": 4.4399999999999995,
+    "text": " Yeah man."
+   },
+   {
+    "start": 4.4399999999999995,
+    "end": 6.6,
+    "text": " I would only put $80 on."
+   }
+  ],
+  "decode_s": 7.89
+ },
+ "hook-w1-mix": {
+  "text": "I would only put $80 on lab.",
+  "segments": [
+   {
+    "start": 3.9,
+    "end": 6.9,
+    "text": " I would only put $80 on lab."
+   }
+  ],
+  "decode_s": 7.71
+ },
+ "hook-w1-control": {
+  "text": "I would only put $80 on lab.",
+  "segments": [
+   {
+    "start": 3.9,
+    "end": 6.9,
+    "text": " I would only put $80 on lab."
+   }
+  ],
+  "decode_s": 7.23
+ },
+ "k2ding-w0-mix": {
+  "text": "I can deal with like a 350 luxe...",
+  "segments": [
+   {
+    "start": 9.4,
+    "end": 11.64,
+    "text": " I can deal with like a 350 luxe..."
+   }
+  ],
+  "decode_s": 41.35
+ },
+ "k2ding-w0-control": {
+  "text": "He's like, 350 bucks with him.",
+  "segments": [
+   {
+    "start": 9.4,
+    "end": 12.24,
+    "text": " He's like, 350 bucks with him."
+   }
+  ],
+  "decode_s": 42.7
+ },
+ "k2ding-w1-mix": {
+  "text": "Like a 350x within five months.",
+  "segments": [
+   {
+    "start": 9.9,
+    "end": 12.66,
+    "text": " Like a 350x within five months."
+   }
+  ],
+  "decode_s": 7.07
+ },
+ "k2ding-w1-control": {
+  "text": "like a 350x within five months.",
+  "segments": [
+   {
+    "start": 9.9,
+    "end": 12.66,
+    "text": " like a 350x within five months."
+   }
+  ],
+  "decode_s": 7.11
+ },
+ "b2in-w0-mix": {
+  "text": "50x and I got loads and loads of drive.",
+  "segments": [
+   {
+    "start": 13.9,
+    "end": 16.62,
+    "text": " 50x and I got loads and loads of drive."
+   }
+  ],
+  "decode_s": 7.63
+ },
+ "b2in-w0-control": {
+  "text": "50x and I got loads and loads of drive.",
+  "segments": [
+   {
+    "start": 13.9,
+    "end": 16.62,
+    "text": " 50x and I got loads and loads of drive."
+   }
+  ],
+  "decode_s": 7.5
+ },
+ "b2in-w1-mix": {
+  "text": "and I got loads and loads of dry powder.",
+  "segments": [
+   {
+    "start": 14.4,
+    "end": 17.240000000000002,
+    "text": " and I got loads and loads of dry powder."
+   }
+  ],
+  "decode_s": 7.38
+ },
+ "b2in-w1-control": {
+  "text": "and I got loads and loads of dry powder.",
+  "segments": [
+   {
+    "start": 14.4,
+    "end": 17.240000000000002,
+    "text": " and I got loads and loads of dry powder."
+   }
+  ],
+  "decode_s": 7.29
+ },
+ "rotate-w0-mix": {
+  "text": "and then I rotated in to",
+  "segments": [
+   {
+    "start": 18.2,
+    "end": 20.88,
+    "text": " and then I rotated in to"
+   }
+  ],
+  "decode_s": 6.86
+ },
+ "rotate-w0-control": {
+  "text": "and then I rotated in to",
+  "segments": [
+   {
+    "start": 18.2,
+    "end": 20.88,
+    "text": " and then I rotated in to"
+   }
+  ],
+  "decode_s": 6.78
+ },
+ "rotate-w1-mix": {
+  "text": "And then I rotated into other places.",
+  "segments": [
+   {
+    "start": 18.7,
+    "end": 21.54,
+    "text": " And then I rotated into other places."
+   }
+  ],
+  "decode_s": 7.13
+ },
+ "rotate-w1-control": {
+  "text": "And then I rotated it into other places.",
+  "segments": [
+   {
+    "start": 18.7,
+    "end": 21.46,
+    "text": " And then I rotated it into other places."
+   }
+  ],
+  "decode_s": 7.42
+ },
+ "b3in-w0-mix": {
+  "text": "one of which was Ava. So they just...",
+  "segments": [
+   {
+    "start": 21.3,
+    "end": 23.900000000000002,
+    "text": " one of which was Ava. So they just..."
+   }
+  ],
+  "decode_s": 7.48
+ },
+ "b3in-w0-control": {
+  "text": "one of which was Ava. So they just",
+  "segments": [
+   {
+    "start": 21.3,
+    "end": 23.94,
+    "text": " one of which was Ava. So they just"
+   }
+  ],
+  "decode_s": 7.38
+ },
+ "b3in-w1-mix": {
+  "text": "one of which was Ava. So they just build on",
+  "segments": [
+   {
+    "start": 21.8,
+    "end": 24.52,
+    "text": " one of which was Ava. So they just build on"
+   }
+  ],
+  "decode_s": 9.64
+ },
+ "b3in-w1-control": {
+  "text": "one of which was Ava. So they just build on",
+  "segments": [
+   {
+    "start": 21.8,
+    "end": 24.52,
+    "text": " one of which was Ava. So they just build on"
+   }
+  ],
+  "decode_s": 8.2
+ },
+ "climax-w0-mix": {
+  "text": "All you gotta do is do that like...",
+  "segments": [
+   {
+    "start": 25.6,
+    "end": 28.32,
+    "text": " All you gotta do is do that like..."
+   }
+  ],
+  "decode_s": 7.08
+ },
+ "climax-w0-control": {
+  "text": "All you gotta do is do that like...",
+  "segments": [
+   {
+    "start": 25.6,
+    "end": 28.32,
+    "text": " All you gotta do is do that like..."
+   }
+  ],
+  "decode_s": 7.18
+ },
+ "climax-w1-mix": {
+  "text": "is do that like three, four, five times.",
+  "segments": [
+   {
+    "start": 26.8,
+    "end": 30.0,
+    "text": " is do that like three, four, five times."
+   }
+  ],
+  "decode_s": 7.39
+ },
+ "climax-w1-control": {
+  "text": "is do that like three, four, five times.",
+  "segments": [
+   {
+    "start": 26.8,
+    "end": 30.0,
+    "text": " is do that like three, four, five times."
+   }
+  ],
+  "decode_s": 7.45
+ },
+ "climax-w2-mix": {
+  "text": "like three, four, five times.",
+  "segments": [
+   {
+    "start": 27.6,
+    "end": 30.0,
+    "text": " like three, four, five times."
+   }
+  ],
+  "decode_s": 7.01
+ },
+ "climax-w2-control": {
+  "text": "like like three four or five times.",
+  "segments": [
+   {
+    "start": 27.6,
+    "end": 30.0,
+    "text": " like like three four or five times."
+   }
+  ],
+  "decode_s": 6.98
+ },
+ "mill-w0-mix": {
+  "text": "or five times and you're in the million.",
+  "segments": [
+   {
+    "start": 29.0,
+    "end": 31.0,
+    "text": " or five times and you're in the million."
+   }
+  ],
+  "decode_s": 7.3
+ },
+ "mill-w0-control": {
+  "text": "or five times and you're in the million.",
+  "segments": [
+   {
+    "start": 29.0,
+    "end": 31.0,
+    "text": " or five times and you're in the million."
+   }
+  ],
+  "decode_s": 7.29
+ },
+ "mill-w1-mix": {
+  "text": "times and you're in the million.",
+  "segments": [
+   {
+    "start": 29.6,
+    "end": 31.040000000000003,
+    "text": " times and you're in the million."
+   }
+  ],
+  "decode_s": 6.97
+ },
+ "mill-w1-control": {
+  "text": "times and you're in the million.",
+  "segments": [
+   {
+    "start": 29.6,
+    "end": 31.040000000000003,
+    "text": " times and you're in the million."
+   }
+  ],
+  "decode_s": 6.99
+ }
+}

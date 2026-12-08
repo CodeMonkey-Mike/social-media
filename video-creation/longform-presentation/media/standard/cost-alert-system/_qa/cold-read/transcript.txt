@@ -1,0 +1,67 @@
+## CH1 - THE OPEN
+54: A cloud bill can get out of hand fast. Here's how I'd design a system that catches it early, and then explains what happened.
+55: Welcome to AI Engineering Simplified. On this channel, I explore ways to pretty much automate anything. And I help you become a better AI engineer, regardless of your track, whether it be growth, product, or in this case, platform. Click that subscribe button.
+56: We automate almost everything with AI now, and that can help us find more savings too. So the trajectory of the company is growing revenue and, at the same time, shrinking expenses. Overall, that means more profit. A cost alert system works on the expenses side.
+58: I'd build this system in 4 layers. Layer 1 is the alert. Layer 2 lets each team set its own budget. Layer 3 is plain code that does a first investigation. And layer 4 is where AI comes in, with a person approving what it finds.
+
+## CH2 - THE ALERT
+63: Layer 1 is the alert. Let's say a company has a lot of cloud accounts, usually one for each team, or one for each environment, or one for each application, etc.
+65: I'd give every account a budget, which is the amount it's allowed to spend in a month. Say a dev account that several teams share gets 5,000 dollars.
+67: On AWS, the service for this is AWS Budgets. I'd create one budget for each account, which is what AWS recommends.
+69: When the spend passes the budget, AWS Budgets notifies SNS, Amazon's notification service. SNS emails the FinOps team, which is the team that watches the cloud bill. That email is the alert.
+71: Every big cloud has this. On Azure, it's a budget in Cost Management. On Google Cloud, it's a budget in Cloud Billing.
+
+## CH3 - SELF-SERVICE
+77: Layer 2 answers one question. Who sets all those budgets? The FinOps team can't type in every one by hand.
+78: So I'd make it self-service, in 3 steps: a form, an approval, and code that creates the budget.
+80: The form lives in the company's internal portal, the website where engineers go for internal tools. You pick your account and type in a budget.
+82: The FinOps team approves each one, so every budget gets a second look.
+84: Once it's approved, code creates that budget in AWS Budgets. Nobody types it in by hand.
+
+## CH4 - THE GAP
+89: So one day, the shared dev account passes its budget, and the alert goes out. All it says is that the account passed 5,000 dollars.
+91: An alert doesn't stop the spending, and it doesn't say why. And because several teams share this account, nobody knows yet whose spend this is. So someone on the FinOps team has to answer 4 questions by hand.
+92: How big is the increase? Which cloud service is the money going to? When did it start? And is it expected, or is something wrong? That's the work I'd automate.
+
+## CH5 - THE FIRST INVESTIGATION
+97: Layer 3 is the first investigation, and it's plain code, with no AI yet.
+99: AWS can export the full bill as a table, called the Cost and Usage Report.
+101: The first 3 questions are how big, which cloud service, and when it started. Those get answered the same way every time, so I'd write them as 3 fixed queries on that table.
+103: I'd run them with Athena, Amazon's service for running SQL on stored files.
+105: When SNS sends out the alert, it also starts a Lambda function. A Lambda function is a small piece of code that AWS runs only when something calls it.
+106: The function runs the 3 queries and sends the answers to the FinOps team, as a follow-up to the alert.
+108: So now the FinOps team knows that spend is up 38 percent from last week. Almost all of that increase is going to servers. And it started 2 days ago.
+
+## CH6 - THE AGENTS
+114: That leaves the 4th question. Is it expected? A fixed query can't answer that, because what you check next depends on what you just found.
+115: So in layer 4, I'd bring in agents. An agent is an AI model running in a loop. It calls a tool, like a query, reads the result, and chooses its own next step.
+117: I'd run the agents in LangGraph, a Python library for building a workflow as a graph. Each step is a node, and the edges between the nodes decide what runs next.
+118: This graph would have 8 nodes. 3 nodes are agents. One node writes a verdict, and the verdict is the answer to that 4th question. One node stops and waits for a person. And the last 3 nodes are plain code.
+119: I'd host the graph on Amazon Bedrock AgentCore Runtime, Amazon's service for running AI agents.
+121: The Lambda function starts the graph there and hands over its 3 answers. Then the first 2 agents run at the same time: a cost agent and a change agent.
+123: The cost agent keeps digging into the bill with read-only queries, and it chooses each new query based on the last answer. Here, it finds that one large server type is behind most of the increase.
+125: The change agent looks for what changed when the spend started climbing. It reads the recent code changes, and it reads CloudTrail, Amazon's log of who created or changed what.
+126: Here, it finds 2 things. One is a code change from 2 days ago. It moved an application called search onto the same large server type the cost agent found. The other is a load test that's still running.
+128: Several teams share this account, so the owner agent runs next, to find whose spend this is. The internal portal lists who owns each application. The owner agent looks up the application called search there, and the owner is the search team.
+130: I'd put 3 guardrails on these agents. A guardrail is a check around the model that stops a bad action or a bad answer before it does damage.
+131: Every tool is read-only. Code checks every number an agent reports against the query results. And each agent gets a cap on how many times it can call the model, so investigating the bill can't run up the bill.
+133: Then the verdict node reads what the 3 agents found, and it answers the 4th question: is this expected? It's an AI model with no tools, because its only job is to decide.
+134: Its verdict is one of 3 choices: expected, unexpected, or unclear. That's structured output, which means the model has to answer in a fixed format that code can use directly, instead of free text.
+136: A move to a bigger server type could be planned, but a load test that never stopped isn't. So here, the verdict is unexpected.
+
+## CH7 - THE HUMAN GATE
+141: The graph would have one human gate. A human gate is a point where the graph stops and waits for a person's decision. Here, a reviewer on the FinOps team keeps the verdict or changes it. That's what people mean by human in the loop.
+144: I'd put a person there because the next step is a ticket telling another team it overspent. That shouldn't go out on an AI's word alone.
+145: If the verdict is expected, a plain code node sends that verdict as one more follow-up to the alert, and nobody gets pulled in. Any other verdict goes to the gate.
+146: That split is a conditional edge, which is an edge that picks the next node based on what the last node returned.
+148: In LangGraph, a gate is built with an interrupt, which pauses the graph until someone answers.
+149: While the graph is paused, a part of LangGraph called a checkpointer saves everything the graph has found so far. That goes into DynamoDB, one of Amazon's databases, so nothing has to stay running.
+151: If the reviewer says it's expected, the graph skips the ticket. Otherwise, a plain code node opens that ticket for the team that owns the application.
+
+## CH8 - THE RECORD
+156: The last node is plain code too, and it saves a record. For every alert a person reviewed, the record holds 2 verdicts side by side: the one the verdict node wrote, and the one the reviewer ended up with.
+158: That record would give me one eval, and it's on the verdict node. An eval measures how good an AI's decisions are, with numbers instead of a gut feeling.
+159: The score is the share of alerts where the verdict node and the reviewer agreed. If that score stays high, I'd let more alerts skip the reviewer.
+161: And when the 2 verdicts disagree, I'd turn to tracing. A trace records every step of one run, each model call and each tool call, so I can find the step that went wrong.
+164: So plain code handles the steps that never change. The agents handle the ones that do, and that's what turns an alert into an explanation.
+166: If you'd design it differently, let me know in the comments.

@@ -1,0 +1,2206 @@
+{
+ "coverhook-w0-mix": {
+  "text": "This is Ava, look at that. Oh my God, it just went up to four.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 1.6,
+    "text": " This is Ava, look at that."
+   },
+   {
+    "start": 1.6,
+    "end": 3.4,
+    "text": " Oh my God, it just went up to four."
+   }
+  ],
+  "decode_s": 10.22
+ },
+ "coverhook-w0-control": {
+  "text": "This is Ava, look at that. Oh my God, it just went up to four.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 1.58,
+    "text": " This is Ava, look at that."
+   },
+   {
+    "start": 1.7,
+    "end": 2.88,
+    "text": " Oh my God, it just went up to four."
+   }
+  ],
+  "decode_s": 22.43,
+  "words": [
+   {
+    "word": " This",
+    "start": 0.0,
+    "end": 0.24,
+    "probability": 0.6513867974281311
+   },
+   {
+    "word": " is",
+    "start": 0.24,
+    "end": 0.42,
+    "probability": 0.9943601489067078
+   },
+   {
+    "word": " Ava,",
+    "start": 0.42,
+    "end": 0.9,
+    "probability": 0.8408208191394806
+   },
+   {
+    "word": " look",
+    "start": 1.06,
+    "end": 1.14,
+    "probability": 0.9658474326133728
+   },
+   {
+    "word": " at",
+    "start": 1.14,
+    "end": 1.34,
+    "probability": 0.9974804520606995
+   },
+   {
+    "word": " that.",
+    "start": 1.34,
+    "end": 1.58,
+    "probability": 0.9954042434692383
+   },
+   {
+    "word": " Oh",
+    "start": 1.7,
+    "end": 1.76,
+    "probability": 0.9621549844741821
+   },
+   {
+    "word": " my",
+    "start": 1.76,
+    "end": 1.92,
+    "probability": 0.9268501400947571
+   },
+   {
+    "word": " God,",
+    "start": 1.92,
+    "end": 2.12,
+    "probability": 0.5436980724334717
+   },
+   {
+    "word": " it",
+    "start": 2.2,
+    "end": 2.2,
+    "probability": 0.7256526350975037
+   },
+   {
+    "word": " just",
+    "start": 2.2,
+    "end": 2.32,
+    "probability": 0.9707730412483215
+   },
+   {
+    "word": " went",
+    "start": 2.32,
+    "end": 2.48,
+    "probability": 0.9925526976585388
+   },
+   {
+    "word": " up",
+    "start": 2.48,
+    "end": 2.6,
+    "probability": 0.9064138531684875
+   },
+   {
+    "word": " to",
+    "start": 2.6,
+    "end": 2.7,
+    "probability": 0.7258065938949585
+   },
+   {
+    "word": " four.",
+    "start": 2.7,
+    "end": 2.88,
+    "probability": 0.604595422744751
+   }
+  ]
+ },
+ "coverhook-w1-mix": {
+  "text": "This is Ava, look at that. Oh my God, it just went up to 400.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 1.6,
+    "text": " This is Ava, look at that."
+   },
+   {
+    "start": 1.6,
+    "end": 3.4,
+    "text": " Oh my God, it just went up to 400."
+   }
+  ],
+  "decode_s": 9.3
+ },
+ "coverhook-w1-control": {
+  "text": "This is Ava, look at that. Oh my God, it just went up to 400.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 1.58,
+    "text": " This is Ava, look at that."
+   },
+   {
+    "start": 1.72,
+    "end": 3.12,
+    "text": " Oh my God, it just went up to 400."
+   }
+  ],
+  "decode_s": 15.94,
+  "words": [
+   {
+    "word": " This",
+    "start": 0.0,
+    "end": 0.24,
+    "probability": 0.7198622226715088
+   },
+   {
+    "word": " is",
+    "start": 0.24,
+    "end": 0.44,
+    "probability": 0.9943853616714478
+   },
+   {
+    "word": " Ava,",
+    "start": 0.44,
+    "end": 0.9,
+    "probability": 0.8232142925262451
+   },
+   {
+    "word": " look",
+    "start": 1.06,
+    "end": 1.14,
+    "probability": 0.9699876308441162
+   },
+   {
+    "word": " at",
+    "start": 1.14,
+    "end": 1.34,
+    "probability": 0.9983127117156982
+   },
+   {
+    "word": " that.",
+    "start": 1.34,
+    "end": 1.58,
+    "probability": 0.9979498982429504
+   },
+   {
+    "word": " Oh",
+    "start": 1.72,
+    "end": 1.76,
+    "probability": 0.9754080772399902
+   },
+   {
+    "word": " my",
+    "start": 1.76,
+    "end": 1.9,
+    "probability": 0.8969717621803284
+   },
+   {
+    "word": " God,",
+    "start": 1.9,
+    "end": 2.12,
+    "probability": 0.6888364553451538
+   },
+   {
+    "word": " it",
+    "start": 2.2,
+    "end": 2.2,
+    "probability": 0.8924894332885742
+   },
+   {
+    "word": " just",
+    "start": 2.2,
+    "end": 2.32,
+    "probability": 0.966234028339386
+   },
+   {
+    "word": " went",
+    "start": 2.32,
+    "end": 2.46,
+    "probability": 0.9958204030990601
+   },
+   {
+    "word": " up",
+    "start": 2.46,
+    "end": 2.58,
+    "probability": 0.994087815284729
+   },
+   {
+    "word": " to",
+    "start": 2.58,
+    "end": 2.74,
+    "probability": 0.992499053478241
+   },
+   {
+    "word": " 400.",
+    "start": 2.74,
+    "end": 3.12,
+    "probability": 0.7179276347160339
+   }
+  ]
+ },
+ "hookout-w0-mix": {
+  "text": "it just went up to four hundred and eight ish four hundred sixty percent",
+  "segments": [
+   {
+    "start": 2.0,
+    "end": 4.720000000000001,
+    "text": " it just went up to four hundred and eight ish four hundred sixty percent"
+   }
+  ],
+  "decode_s": 8.48
+ },
+ "hookout-w0-control": {
+  "text": "it just went up to four hundred and eight four hundred sixty percent",
+  "segments": [
+   {
+    "start": 2.0,
+    "end": 4.9,
+    "text": " it just went up to four hundred and eight four hundred sixty percent"
+   }
+  ],
+  "decode_s": 14.27,
+  "words": [
+   {
+    "word": " it",
+    "start": 2.0,
+    "end": 2.2,
+    "probability": 0.4319722354412079
+   },
+   {
+    "word": " just",
+    "start": 2.2,
+    "end": 2.32,
+    "probability": 0.956360936164856
+   },
+   {
+    "word": " went",
+    "start": 2.32,
+    "end": 2.46,
+    "probability": 0.9986611604690552
+   },
+   {
+    "word": " up",
+    "start": 2.46,
+    "end": 2.58,
+    "probability": 0.9969841837882996
+   },
+   {
+    "word": " to",
+    "start": 2.58,
+    "end": 2.7800000000000002,
+    "probability": 0.9897612929344177
+   },
+   {
+    "word": " four",
+    "start": 2.7800000000000002,
+    "end": 2.92,
+    "probability": 0.4082655608654022
+   },
+   {
+    "word": " hundred",
+    "start": 2.92,
+    "end": 3.16,
+    "probability": 0.9880794882774353
+   },
+   {
+    "word": " and",
+    "start": 3.16,
+    "end": 3.3,
+    "probability": 0.9218425750732422
+   },
+   {
+    "word": " eight",
+    "start": 3.3,
+    "end": 3.44,
+    "probability": 0.3119390308856964
+   },
+   {
+    "word": " four",
+    "start": 3.44,
+    "end": 3.92,
+    "probability": 0.18644531071186066
+   },
+   {
+    "word": " hundred",
+    "start": 3.92,
+    "end": 4.140000000000001,
+    "probability": 0.9756375551223755
+   },
+   {
+    "word": " sixty",
+    "start": 4.140000000000001,
+    "end": 4.46,
+    "probability": 0.8228304386138916
+   },
+   {
+    "word": " percent",
+    "start": 4.46,
+    "end": 4.9,
+    "probability": 0.9847143292427063
+   }
+  ]
+ },
+ "hookout-w1-mix": {
+  "text": "to 408, 460 percent. The lowest...",
+  "segments": [
+   {
+    "start": 2.6,
+    "end": 4.92,
+    "text": " to 408, 460 percent."
+   },
+   {
+    "start": 4.92,
+    "end": 5.76,
+    "text": " The lowest..."
+   }
+  ],
+  "decode_s": 46.14
+ },
+ "hookout-w1-control": {
+  "text": "SAPestein confirmed their releases arecut from rising sales statistics drugs, and greater With a low number of people on for thus far. Up to 60 percent. At their lowest voltage in the controlled Prof MOT, the twelve thousand rear demand a a",
+  "segments": [
+   {
+    "start": 2.6,
+    "end": 2.9,
+    "text": " SAPestein confirmed their releases arecut from rising sales statistics drugs, and greater"
+   },
+   {
+    "start": 2.9,
+    "end": 2.9,
+    "text": ""
+   },
+   {
+    "start": 2.9,
+    "end": 4.08,
+    "text": " With a low number of people on for thus far."
+   },
+   {
+    "start": 4.08,
+    "end": 5.0600000000000005,
+    "text": " Up to 60 percent."
+   },
+   {
+    "start": 5.0600000000000005,
+    "end": 5.28,
+    "text": " At their lowest voltage in the controlled Prof MOT, the twelve thousand rear demand"
+   },
+   {
+    "start": 5.28,
+    "end": 5.28,
+    "text": ""
+   },
+   {
+    "start": 5.28,
+    "end": 5.28,
+    "text": ""
+   },
+   {
+    "start": 5.28,
+    "end": 5.28,
+    "text": ""
+   },
+   {
+    "start": 5.28,
+    "end": 5.28,
+    "text": ""
+   },
+   {
+    "start": 5.28,
+    "end": 5.28,
+    "text": ""
+   },
+   {
+    "start": 5.28,
+    "end": 5.28,
+    "text": ""
+   },
+   {
+    "start": 5.28,
+    "end": 5.28,
+    "text": ""
+   },
+   {
+    "start": 23.28,
+    "end": 27.44,
+    "text": " a"
+   },
+   {
+    "start": 31.44,
+    "end": 32.26,
+    "text": " a"
+   }
+  ],
+  "decode_s": 74.62,
+  "words": [
+   {
+    "word": " SAPestein",
+    "start": 2.6,
+    "end": 2.9,
+    "probability": 0.023034480177254107
+   },
+   {
+    "word": " confirmed",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.00012136973964516073
+   },
+   {
+    "word": " their",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.02499571442604065
+   },
+   {
+    "word": " releases",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 9.244016109732911e-05
+   },
+   {
+    "word": " arecut",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.002820771565893665
+   },
+   {
+    "word": " from",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.014132305979728699
+   },
+   {
+    "word": " rising",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 5.0541591917863116e-05
+   },
+   {
+    "word": " sales",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.029032165184617043
+   },
+   {
+    "word": " statistics",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.00024224283697549254
+   },
+   {
+    "word": " drugs,",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 6.821761076025723e-07
+   },
+   {
+    "word": " and",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.1333596408367157
+   },
+   {
+    "word": " greaterSh",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.0001313973516516853
+   },
+   {
+    "word": " a",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.1633979082107544
+   },
+   {
+    "word": " low",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.08651242405176163
+   },
+   {
+    "word": " number",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.0031720881815999746
+   },
+   {
+    "word": " of",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.7116307020187378
+   },
+   {
+    "word": " people",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.05229970067739487
+   },
+   {
+    "word": " on",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.10907237976789474
+   },
+   {
+    "word": " for",
+    "start": 2.9,
+    "end": 2.9,
+    "probability": 0.0009468151838518679
+   },
+   {
+    "word": " thus",
+    "start": 2.9,
+    "end": 3.6,
+    "probability": 1.0522399861656595e-05
+   },
+   {
+    "word": " far.",
+    "start": 3.6,
+    "end": 4.0,
+    "probability": 0.6748647689819336
+   },
+   {
+    "word": " Up",
+    "start": 4.08,
+    "end": 4.08,
+    "probability": 0.002257303334772587
+   },
+   {
+    "word": " to",
+    "start": 4.08,
+    "end": 4.24,
+    "probability": 0.738016664981842
+   },
+   {
+    "word": " 60",
+    "start": 4.24,
+    "end": 4.24,
+    "probability": 0.031159473583102226
+   },
+   {
+    "word": " percent.",
+    "start": 4.24,
+    "end": 4.84,
+    "probability": 0.14811313152313232
+   },
+   {
+    "word": " At",
+    "start": 4.98,
+    "end": 5.0600000000000005,
+    "probability": 0.004445767030119896
+   },
+   {
+    "word": " their",
+    "start": 5.0600000000000005,
+    "end": 5.1,
+    "probability": 0.0018963563488796353
+   },
+   {
+    "word": " lowest",
+    "start": 5.1,
+    "end": 5.1,
+    "probability": 0.5889434814453125
+   },
+   {
+    "word": " voltage",
+    "start": 5.1,
+    "end": 5.1,
+    "probability": 0.00022509160044137388
+   },
+   {
+    "word": " in",
+    "start": 5.1,
+    "end": 5.1,
+    "probability": 0.018156100064516068
+   },
+   {
+    "word": " the",
+    "start": 5.1,
+    "end": 5.1,
+    "probability": 0.34998080134391785
+   },
+   {
+    "word": " controlled",
+    "start": 5.1,
+    "end": 5.1,
+    "probability": 1.8632639694260433e-05
+   },
+   {
+    "word": " Prof",
+    "start": 5.1,
+    "end": 5.1,
+    "probability": 7.189511234173551e-05
+   },
+   {
+    "word": " MOT,",
+    "start": 5.1,
+    "end": 5.1,
+    "probability": 7.18208248144947e-05
+   },
+   {
+    "word": " the",
+    "start": 5.1,
+    "end": 5.1,
+    "probability": 0.20846588909626007
+   },
+   {
+    "word": " twelve",
+    "start": 5.1,
+    "end": 5.28,
+    "probability": 1.163127672043629e-05
+   },
+   {
+    "word": " thousand",
+    "start": 5.28,
+    "end": 5.28,
+    "probability": 0.05526571720838547
+   },
+   {
+    "word": " rear",
+    "start": 5.28,
+    "end": 5.28,
+    "probability": 8.222542237490416e-05
+   },
+   {
+    "word": " demand",
+    "start": 5.28,
+    "end": 5.28,
+    "probability": 9.376641537528485e-05
+   },
+   {
+    "word": " markets",
+    "start": 5.28,
+    "end": 5.28,
+    "probability": 0.001041877781972289
+   }
+  ]
+ },
+ "k1-w0-mix": {
+  "text": "in terms of market cap would have been around 2.9 mil.",
+  "segments": [
+   {
+    "start": 6.0,
+    "end": 9.96,
+    "text": " in terms of market cap would have been around 2.9 mil."
+   }
+  ],
+  "decode_s": 8.11
+ },
+ "k1-w0-control": {
+  "text": "in terms of market cap would put a ban around 2.9 mil",
+  "segments": [
+   {
+    "start": 6.0,
+    "end": 9.879999999999999,
+    "text": " in terms of market cap would put a ban around 2.9 mil"
+   }
+  ],
+  "decode_s": 14.54,
+  "words": [
+   {
+    "word": " in",
+    "start": 6.0,
+    "end": 6.24,
+    "probability": 0.5455771684646606
+   },
+   {
+    "word": " terms",
+    "start": 6.24,
+    "end": 6.46,
+    "probability": 0.9844366312026978
+   },
+   {
+    "word": " of",
+    "start": 6.46,
+    "end": 6.64,
+    "probability": 0.9977036118507385
+   },
+   {
+    "word": " market",
+    "start": 6.64,
+    "end": 6.88,
+    "probability": 0.989525318145752
+   },
+   {
+    "word": " cap",
+    "start": 6.88,
+    "end": 7.24,
+    "probability": 0.9914391040802002
+   },
+   {
+    "word": " would",
+    "start": 7.24,
+    "end": 7.4399999999999995,
+    "probability": 0.8369050621986389
+   },
+   {
+    "word": " put",
+    "start": 7.4399999999999995,
+    "end": 7.64,
+    "probability": 0.31573623418807983
+   },
+   {
+    "word": " a",
+    "start": 7.64,
+    "end": 7.76,
+    "probability": 0.9034274220466614
+   },
+   {
+    "word": " ban",
+    "start": 7.76,
+    "end": 8.06,
+    "probability": 0.5918759107589722
+   },
+   {
+    "word": " around",
+    "start": 8.06,
+    "end": 8.58,
+    "probability": 0.9766162037849426
+   },
+   {
+    "word": " 2",
+    "start": 8.58,
+    "end": 8.98,
+    "probability": 0.7089365124702454
+   },
+   {
+    "word": ".9",
+    "start": 8.98,
+    "end": 9.7,
+    "probability": 0.995156466960907
+   },
+   {
+    "word": " mil",
+    "start": 9.7,
+    "end": 9.879999999999999,
+    "probability": 0.5934681296348572
+   }
+  ]
+ },
+ "k1-w1-mix": {
+  "text": "a market cap would have been around 2.9 million.",
+  "segments": [
+   {
+    "start": 6.4,
+    "end": 10.16,
+    "text": " a market cap would have been around 2.9 million."
+   }
+  ],
+  "decode_s": 7.9
+ },
+ "k1-w1-control": {
+  "text": "a market cap would have been around 2.9 million.",
+  "segments": [
+   {
+    "start": 6.4,
+    "end": 10.08,
+    "text": " a market cap would have been around 2.9 million."
+   }
+  ],
+  "decode_s": 14.1,
+  "words": [
+   {
+    "word": " a",
+    "start": 6.4,
+    "end": 6.58,
+    "probability": 0.1764983981847763
+   },
+   {
+    "word": " market",
+    "start": 6.58,
+    "end": 6.86,
+    "probability": 0.9924759268760681
+   },
+   {
+    "word": " cap",
+    "start": 6.86,
+    "end": 7.220000000000001,
+    "probability": 0.9965044260025024
+   },
+   {
+    "word": " would",
+    "start": 7.220000000000001,
+    "end": 7.44,
+    "probability": 0.7909937500953674
+   },
+   {
+    "word": " have",
+    "start": 7.44,
+    "end": 7.680000000000001,
+    "probability": 0.542312502861023
+   },
+   {
+    "word": " been",
+    "start": 7.680000000000001,
+    "end": 8.040000000000001,
+    "probability": 0.989021360874176
+   },
+   {
+    "word": " around",
+    "start": 8.040000000000001,
+    "end": 8.56,
+    "probability": 0.9856525659561157
+   },
+   {
+    "word": " 2",
+    "start": 8.56,
+    "end": 8.96,
+    "probability": 0.5817869901657104
+   },
+   {
+    "word": ".9",
+    "start": 8.96,
+    "end": 9.68,
+    "probability": 0.9963120818138123
+   },
+   {
+    "word": " million.",
+    "start": 9.68,
+    "end": 10.08,
+    "probability": 0.9710733294487
+   }
+  ]
+ },
+ "b3-w0-mix": {
+  "text": "million market cap and it ran up",
+  "segments": [
+   {
+    "start": 9.6,
+    "end": 14.0,
+    "text": " million market cap and it ran up"
+   }
+  ],
+  "decode_s": 6.98
+ },
+ "b3-w0-control": {
+  "text": "million market cap and it ran up",
+  "segments": [
+   {
+    "start": 9.6,
+    "end": 12.24,
+    "text": " million market cap and it ran up"
+   }
+  ],
+  "decode_s": 13.26,
+  "words": [
+   {
+    "word": " million",
+    "start": 9.6,
+    "end": 10.04,
+    "probability": 0.7474787831306458
+   },
+   {
+    "word": " market",
+    "start": 10.04,
+    "end": 10.5,
+    "probability": 0.966620922088623
+   },
+   {
+    "word": " cap",
+    "start": 10.5,
+    "end": 10.86,
+    "probability": 0.9902556538581848
+   },
+   {
+    "word": " and",
+    "start": 10.86,
+    "end": 11.44,
+    "probability": 0.5220697522163391
+   },
+   {
+    "word": " it",
+    "start": 11.44,
+    "end": 11.66,
+    "probability": 0.895309329032898
+   },
+   {
+    "word": " ran",
+    "start": 11.66,
+    "end": 11.86,
+    "probability": 0.8272219300270081
+   },
+   {
+    "word": " up",
+    "start": 11.86,
+    "end": 12.24,
+    "probability": 0.9845753908157349
+   }
+  ]
+ },
+ "b3-w1-mix": {
+  "text": "market cap and it ran up so far.",
+  "segments": [
+   {
+    "start": 10.2,
+    "end": 12.719999999999999,
+    "text": " market cap and it ran up so far."
+   }
+  ],
+  "decode_s": 7.36
+ },
+ "b3-w1-control": {
+  "text": "market cap and it ran up so far.",
+  "segments": [
+   {
+    "start": 10.2,
+    "end": 12.68,
+    "text": " market cap and it ran up so far."
+   }
+  ],
+  "decode_s": 13.58,
+  "words": [
+   {
+    "word": " market",
+    "start": 10.2,
+    "end": 10.5,
+    "probability": 0.6017078757286072
+   },
+   {
+    "word": " cap",
+    "start": 10.5,
+    "end": 10.819999999999999,
+    "probability": 0.9744516611099243
+   },
+   {
+    "word": " and",
+    "start": 10.819999999999999,
+    "end": 11.44,
+    "probability": 0.5696404576301575
+   },
+   {
+    "word": " it",
+    "start": 11.44,
+    "end": 11.66,
+    "probability": 0.90130615234375
+   },
+   {
+    "word": " ran",
+    "start": 11.66,
+    "end": 11.86,
+    "probability": 0.8756355047225952
+   },
+   {
+    "word": " up",
+    "start": 11.86,
+    "end": 12.239999999999998,
+    "probability": 0.9789759516716003
+   },
+   {
+    "word": " so",
+    "start": 12.239999999999998,
+    "end": 12.54,
+    "probability": 0.3383369743824005
+   },
+   {
+    "word": " far.",
+    "start": 12.54,
+    "end": 12.68,
+    "probability": 0.4538184106349945
+   }
+  ]
+ },
+ "k2b4-w0-mix": {
+  "text": "26 million of a market cap. There were unlocks.",
+  "segments": [
+   {
+    "start": 14.6,
+    "end": 17.16,
+    "text": " 26 million of a market cap."
+   },
+   {
+    "start": 17.16,
+    "end": 18.16,
+    "text": " There were unlocks."
+   }
+  ],
+  "decode_s": 7.82
+ },
+ "k2b4-w0-control": {
+  "text": "26 million of them market cap. There were unlocks.",
+  "segments": [
+   {
+    "start": 14.6,
+    "end": 17.14,
+    "text": " 26 million of them market cap."
+   },
+   {
+    "start": 17.28,
+    "end": 17.96,
+    "text": " There were unlocks."
+   }
+  ],
+  "decode_s": 14.29,
+  "words": [
+   {
+    "word": " 26",
+    "start": 14.6,
+    "end": 15.28,
+    "probability": 0.6297961473464966
+   },
+   {
+    "word": " million",
+    "start": 15.28,
+    "end": 16.08,
+    "probability": 0.7991477251052856
+   },
+   {
+    "word": " of",
+    "start": 16.08,
+    "end": 16.34,
+    "probability": 0.9656863212585449
+   },
+   {
+    "word": " them",
+    "start": 16.34,
+    "end": 16.52,
+    "probability": 0.4168120324611664
+   },
+   {
+    "word": " market",
+    "start": 16.52,
+    "end": 16.78,
+    "probability": 0.8101028203964233
+   },
+   {
+    "word": " cap.",
+    "start": 16.78,
+    "end": 17.14,
+    "probability": 0.9706469774246216
+   },
+   {
+    "word": " There",
+    "start": 17.28,
+    "end": 17.3,
+    "probability": 0.6839733719825745
+   },
+   {
+    "word": " were",
+    "start": 17.3,
+    "end": 17.5,
+    "probability": 0.6897708773612976
+   },
+   {
+    "word": " unlocks.",
+    "start": 17.5,
+    "end": 17.96,
+    "probability": 0.9422633647918701
+   }
+  ]
+ },
+ "k2b4-w1-mix": {
+  "text": "6 million of a market cap. There were unlocks and it was.",
+  "segments": [
+   {
+    "start": 15.0,
+    "end": 18.6,
+    "text": " 6 million of a market cap. There were unlocks and it was."
+   }
+  ],
+  "decode_s": 8.14
+ },
+ "k2b4-w1-control": {
+  "text": "6 million of a market cap. There were unlocks and there was.",
+  "segments": [
+   {
+    "start": 15.0,
+    "end": 17.14,
+    "text": " 6 million of a market cap."
+   },
+   {
+    "start": 17.28,
+    "end": 18.54,
+    "text": " There were unlocks and there was."
+   }
+  ],
+  "decode_s": 15.1,
+  "words": [
+   {
+    "word": " 6",
+    "start": 15.0,
+    "end": 15.32,
+    "probability": 0.3730296790599823
+   },
+   {
+    "word": " million",
+    "start": 15.32,
+    "end": 16.06,
+    "probability": 0.793301522731781
+   },
+   {
+    "word": " of",
+    "start": 16.06,
+    "end": 16.34,
+    "probability": 0.8864525556564331
+   },
+   {
+    "word": " a",
+    "start": 16.34,
+    "end": 16.48,
+    "probability": 0.41372746229171753
+   },
+   {
+    "word": " market",
+    "start": 16.48,
+    "end": 16.8,
+    "probability": 0.986499547958374
+   },
+   {
+    "word": " cap.",
+    "start": 16.8,
+    "end": 17.14,
+    "probability": 0.9956715106964111
+   },
+   {
+    "word": " There",
+    "start": 17.28,
+    "end": 17.3,
+    "probability": 0.7688276171684265
+   },
+   {
+    "word": " were",
+    "start": 17.3,
+    "end": 17.48,
+    "probability": 0.9046998023986816
+   },
+   {
+    "word": " unlocks",
+    "start": 17.48,
+    "end": 18.02,
+    "probability": 0.9578115940093994
+   },
+   {
+    "word": " and",
+    "start": 18.02,
+    "end": 18.240000000000002,
+    "probability": 0.5992197394371033
+   },
+   {
+    "word": " there",
+    "start": 18.240000000000002,
+    "end": 18.36,
+    "probability": 0.3802306056022644
+   },
+   {
+    "word": " was.",
+    "start": 18.36,
+    "end": 18.54,
+    "probability": 0.988189697265625
+   }
+  ]
+ },
+ "k3b5-w0-mix": {
+  "text": "is more like a 65x right so the lowest part",
+  "segments": [
+   {
+    "start": 21.6,
+    "end": 26.400000000000002,
+    "text": " is more like a 65x right so the lowest"
+   },
+   {
+    "start": 31.400000000000002,
+    "end": 33.400000000000006,
+    "text": " part"
+   }
+  ],
+  "decode_s": 9.12
+ },
+ "k3b5-w0-control": {
+  "text": "is more like a 65x right so the lowest",
+  "segments": [
+   {
+    "start": 21.6,
+    "end": 24.400000000000002,
+    "text": " is more like a 65x right so the lowest"
+   }
+  ],
+  "decode_s": 13.75,
+  "words": [
+   {
+    "word": " is",
+    "start": 21.6,
+    "end": 21.76,
+    "probability": 0.45750242471694946
+   },
+   {
+    "word": " more",
+    "start": 21.76,
+    "end": 22.0,
+    "probability": 0.9653087258338928
+   },
+   {
+    "word": " like",
+    "start": 22.0,
+    "end": 22.26,
+    "probability": 0.9937543272972107
+   },
+   {
+    "word": " a",
+    "start": 22.26,
+    "end": 22.46,
+    "probability": 0.946769118309021
+   },
+   {
+    "word": " 65x",
+    "start": 22.46,
+    "end": 23.5,
+    "probability": 0.795409232378006
+   },
+   {
+    "word": " right",
+    "start": 23.5,
+    "end": 23.720000000000002,
+    "probability": 0.543212890625
+   },
+   {
+    "word": " so",
+    "start": 23.720000000000002,
+    "end": 23.94,
+    "probability": 0.7807040214538574
+   },
+   {
+    "word": " the",
+    "start": 23.94,
+    "end": 24.060000000000002,
+    "probability": 0.925417423248291
+   },
+   {
+    "word": " lowest",
+    "start": 24.060000000000002,
+    "end": 24.400000000000002,
+    "probability": 0.9943280816078186
+   }
+  ]
+ },
+ "k3b5-w1-mix": {
+  "text": "like a 65x right so the lowest possible",
+  "segments": [
+   {
+    "start": 22.0,
+    "end": 27.0,
+    "text": " like a 65x right so the lowest possible"
+   }
+  ],
+  "decode_s": 7.53
+ },
+ "k3b5-w1-control": {
+  "text": "like a 65x right so the lowest possible",
+  "segments": [
+   {
+    "start": 22.0,
+    "end": 24.88,
+    "text": " like a 65x right so the lowest possible"
+   }
+  ],
+  "decode_s": 15.18,
+  "words": [
+   {
+    "word": " like",
+    "start": 22.0,
+    "end": 22.26,
+    "probability": 0.5096441507339478
+   },
+   {
+    "word": " a",
+    "start": 22.26,
+    "end": 22.46,
+    "probability": 0.7697385549545288
+   },
+   {
+    "word": " 65x",
+    "start": 22.46,
+    "end": 23.52,
+    "probability": 0.7332838773727417
+   },
+   {
+    "word": " right",
+    "start": 23.52,
+    "end": 23.72,
+    "probability": 0.4568673372268677
+   },
+   {
+    "word": " so",
+    "start": 23.72,
+    "end": 23.92,
+    "probability": 0.7787408232688904
+   },
+   {
+    "word": " the",
+    "start": 23.92,
+    "end": 24.06,
+    "probability": 0.9066771864891052
+   },
+   {
+    "word": " lowest",
+    "start": 24.06,
+    "end": 24.38,
+    "probability": 0.9935637712478638
+   },
+   {
+    "word": " possible",
+    "start": 24.38,
+    "end": 24.88,
+    "probability": 0.9944496154785156
+   }
+  ]
+ },
+ "k4b6-w0-mix": {
+  "text": "It is 28 cents. 28 cents. I think most of it.",
+  "segments": [
+   {
+    "start": 27.4,
+    "end": 29.099999999999998,
+    "text": " It is 28 cents."
+   },
+   {
+    "start": 29.099999999999998,
+    "end": 30.02,
+    "text": " 28 cents."
+   },
+   {
+    "start": 30.02,
+    "end": 31.02,
+    "text": " I think most of it."
+   }
+  ],
+  "decode_s": 10.05
+ },
+ "k4b6-w0-control": {
+  "text": "It is 28 cents. 28 cents. I think most of it.",
+  "segments": [
+   {
+    "start": 27.4,
+    "end": 28.979999999999997,
+    "text": " It is 28 cents."
+   },
+   {
+    "start": 29.34,
+    "end": 29.86,
+    "text": " 28 cents."
+   },
+   {
+    "start": 30.08,
+    "end": 30.779999999999998,
+    "text": " I think most of it."
+   }
+  ],
+  "decode_s": 17.09,
+  "words": [
+   {
+    "word": " It",
+    "start": 27.4,
+    "end": 27.7,
+    "probability": 0.15488001704216003
+   },
+   {
+    "word": " is",
+    "start": 27.7,
+    "end": 28.06,
+    "probability": 0.9016802310943604
+   },
+   {
+    "word": " 28",
+    "start": 28.06,
+    "end": 28.54,
+    "probability": 0.5918881893157959
+   },
+   {
+    "word": " cents.",
+    "start": 28.54,
+    "end": 28.979999999999997,
+    "probability": 0.956156849861145
+   },
+   {
+    "word": " 28",
+    "start": 29.34,
+    "end": 29.4,
+    "probability": 0.6770603060722351
+   },
+   {
+    "word": " cents.",
+    "start": 29.4,
+    "end": 29.86,
+    "probability": 0.9266120791435242
+   },
+   {
+    "word": " I",
+    "start": 30.08,
+    "end": 30.099999999999998,
+    "probability": 0.8579255938529968
+   },
+   {
+    "word": " think",
+    "start": 30.099999999999998,
+    "end": 30.259999999999998,
+    "probability": 0.996221661567688
+   },
+   {
+    "word": " most",
+    "start": 30.259999999999998,
+    "end": 30.56,
+    "probability": 0.9896148443222046
+   },
+   {
+    "word": " of",
+    "start": 30.56,
+    "end": 30.7,
+    "probability": 0.9897260069847107
+   },
+   {
+    "word": " it.",
+    "start": 30.7,
+    "end": 30.779999999999998,
+    "probability": 0.4912920892238617
+   }
+  ]
+ },
+ "k4b6-w1-mix": {
+  "text": "is 28 cents. 28 cents. I think most of us got it.",
+  "segments": [
+   {
+    "start": 27.9,
+    "end": 29.06,
+    "text": " is 28 cents."
+   },
+   {
+    "start": 29.06,
+    "end": 30.02,
+    "text": " 28 cents."
+   },
+   {
+    "start": 30.02,
+    "end": 32.5,
+    "text": " I think most of us got it."
+   }
+  ],
+  "decode_s": 10.06
+ },
+ "k4b6-w1-control": {
+  "text": "is 28 cents. 28 cents. I think most of us got it.",
+  "segments": [
+   {
+    "start": 27.9,
+    "end": 29.0,
+    "text": " is 28 cents."
+   },
+   {
+    "start": 29.24,
+    "end": 29.88,
+    "text": " 28 cents."
+   },
+   {
+    "start": 30.08,
+    "end": 31.18,
+    "text": " I think most of us got it."
+   }
+  ],
+  "decode_s": 17.21,
+  "words": [
+   {
+    "word": " is",
+    "start": 27.9,
+    "end": 28.06,
+    "probability": 0.21799950301647186
+   },
+   {
+    "word": " 28",
+    "start": 28.06,
+    "end": 28.54,
+    "probability": 0.46761077642440796
+   },
+   {
+    "word": " cents.",
+    "start": 28.54,
+    "end": 29.0,
+    "probability": 0.9702368974685669
+   },
+   {
+    "word": " 28",
+    "start": 29.24,
+    "end": 29.439999999999998,
+    "probability": 0.47299686074256897
+   },
+   {
+    "word": " cents.",
+    "start": 29.439999999999998,
+    "end": 29.88,
+    "probability": 0.9126609563827515
+   },
+   {
+    "word": " I",
+    "start": 30.08,
+    "end": 30.099999999999998,
+    "probability": 0.8484651446342468
+   },
+   {
+    "word": " think",
+    "start": 30.099999999999998,
+    "end": 30.259999999999998,
+    "probability": 0.9945027828216553
+   },
+   {
+    "word": " most",
+    "start": 30.259999999999998,
+    "end": 30.56,
+    "probability": 0.9946261048316956
+   },
+   {
+    "word": " of",
+    "start": 30.56,
+    "end": 30.7,
+    "probability": 0.9982845187187195
+   },
+   {
+    "word": " us",
+    "start": 30.7,
+    "end": 30.86,
+    "probability": 0.9891685247421265
+   },
+   {
+    "word": " got",
+    "start": 30.86,
+    "end": 31.119999999999997,
+    "probability": 0.9735678434371948
+   },
+   {
+    "word": " it.",
+    "start": 31.119999999999997,
+    "end": 31.18,
+    "probability": 0.8996878862380981
+   }
+  ]
+ },
+ "k5-w0-mix": {
+  "text": "at around 45 cents. If you buy...",
+  "segments": [
+   {
+    "start": 31.2,
+    "end": 32.88,
+    "text": " at around 45 cents."
+   },
+   {
+    "start": 32.88,
+    "end": 33.72,
+    "text": " If you buy..."
+   }
+  ],
+  "decode_s": 8.71
+ },
+ "k5-w0-control": {
+  "text": "at around 45 cents. If you buy...",
+  "segments": [
+   {
+    "start": 31.2,
+    "end": 32.78,
+    "text": " at around 45 cents."
+   },
+   {
+    "start": 32.94,
+    "end": 33.88,
+    "text": " If you buy..."
+   }
+  ],
+  "decode_s": 15.8,
+  "words": [
+   {
+    "word": " at",
+    "start": 31.2,
+    "end": 31.58,
+    "probability": 0.5831905603408813
+   },
+   {
+    "word": " around",
+    "start": 31.58,
+    "end": 31.86,
+    "probability": 0.9212068319320679
+   },
+   {
+    "word": " 45",
+    "start": 31.86,
+    "end": 32.44,
+    "probability": 0.7187715768814087
+   },
+   {
+    "word": " cents.",
+    "start": 32.44,
+    "end": 32.78,
+    "probability": 0.9381791949272156
+   },
+   {
+    "word": " If",
+    "start": 32.94,
+    "end": 33.0,
+    "probability": 0.955249011516571
+   },
+   {
+    "word": " you",
+    "start": 33.0,
+    "end": 33.54,
+    "probability": 0.9919490814208984
+   },
+   {
+    "word": " buy...",
+    "start": 33.54,
+    "end": 33.88,
+    "probability": 0.2953275442123413
+   }
+  ]
+ },
+ "k5-w1-mix": {
+  "text": "around 45 cents. If you're buying something...",
+  "segments": [
+   {
+    "start": 31.6,
+    "end": 32.86,
+    "text": " around 45 cents."
+   },
+   {
+    "start": 32.86,
+    "end": 34.36,
+    "text": " If you're buying something..."
+   }
+  ],
+  "decode_s": 9.33
+ },
+ "k5-w1-control": {
+  "text": "about 45 cents. If you're buying something...",
+  "segments": [
+   {
+    "start": 31.6,
+    "end": 32.800000000000004,
+    "text": " about 45 cents."
+   },
+   {
+    "start": 32.980000000000004,
+    "end": 34.28,
+    "text": " If you're buying something..."
+   }
+  ],
+  "decode_s": 15.64,
+  "words": [
+   {
+    "word": " about",
+    "start": 31.6,
+    "end": 31.880000000000003,
+    "probability": 0.11178938299417496
+   },
+   {
+    "word": " 45",
+    "start": 31.880000000000003,
+    "end": 32.42,
+    "probability": 0.6136322021484375
+   },
+   {
+    "word": " cents.",
+    "start": 32.42,
+    "end": 32.800000000000004,
+    "probability": 0.977393627166748
+   },
+   {
+    "word": " If",
+    "start": 32.980000000000004,
+    "end": 33.0,
+    "probability": 0.9363633990287781
+   },
+   {
+    "word": " you're",
+    "start": 33.0,
+    "end": 33.620000000000005,
+    "probability": 0.8858971297740936
+   },
+   {
+    "word": " buying",
+    "start": 33.620000000000005,
+    "end": 33.86,
+    "probability": 0.3922400176525116
+   },
+   {
+    "word": " something...",
+    "start": 33.86,
+    "end": 34.28,
+    "probability": 0.608551949262619
+   }
+  ]
+ },
+ "riser-w0-mix": {
+  "text": "is $18.59 man",
+  "segments": [
+   {
+    "start": 35.6,
+    "end": 41.72,
+    "text": " is $18.59 man"
+   }
+  ],
+  "decode_s": 29.72
+ },
+ "riser-w0-control": {
+  "text": "18 dollars and 59 cents man",
+  "segments": [
+   {
+    "start": 35.6,
+    "end": 39.74,
+    "text": " 18 dollars and 59 cents man"
+   }
+  ],
+  "decode_s": 29.43,
+  "words": [
+   {
+    "word": " 18",
+    "start": 35.6,
+    "end": 36.68,
+    "probability": 0.15603050589561462
+   },
+   {
+    "word": " dollars",
+    "start": 36.68,
+    "end": 37.660000000000004,
+    "probability": 0.3157482445240021
+   },
+   {
+    "word": " and",
+    "start": 37.660000000000004,
+    "end": 38.120000000000005,
+    "probability": 0.9477807283401489
+   },
+   {
+    "word": " 59",
+    "start": 38.120000000000005,
+    "end": 38.64,
+    "probability": 0.8795593976974487
+   },
+   {
+    "word": " cents",
+    "start": 38.64,
+    "end": 39.32,
+    "probability": 0.9785485863685608
+   },
+   {
+    "word": " man",
+    "start": 39.32,
+    "end": 39.74,
+    "probability": 0.501147449016571
+   }
+  ]
+ },
+ "riser-w1-mix": {
+  "text": "It's $18.59 man.",
+  "segments": [
+   {
+    "start": 36.2,
+    "end": 40.32,
+    "text": " It's $18.59 man."
+   }
+  ],
+  "decode_s": 8.03
+ },
+ "riser-w1-control": {
+  "text": "$18.59 man oh my",
+  "segments": [
+   {
+    "start": 36.2,
+    "end": 40.28,
+    "text": " $18.59 man oh my"
+   }
+  ],
+  "decode_s": 14.93,
+  "words": [
+   {
+    "word": " $18",
+    "start": 36.2,
+    "end": 37.580000000000005,
+    "probability": 0.662010133266449
+   },
+   {
+    "word": ".59",
+    "start": 37.580000000000005,
+    "end": 38.78,
+    "probability": 0.9109661877155304
+   },
+   {
+    "word": " man",
+    "start": 38.78,
+    "end": 39.74,
+    "probability": 0.5893433690071106
+   },
+   {
+    "word": " oh",
+    "start": 39.74,
+    "end": 40.120000000000005,
+    "probability": 0.2110799252986908
+   },
+   {
+    "word": " my",
+    "start": 40.120000000000005,
+    "end": 40.28,
+    "probability": 0.9646777510643005
+   }
+  ]
+ },
+ "climax-w0-mix": {
+  "text": "It's crazy. Holy guacamole.",
+  "segments": [
+   {
+    "start": 40.5,
+    "end": 42.1,
+    "text": " It's crazy."
+   },
+   {
+    "start": 42.1,
+    "end": 43.5,
+    "text": " Holy guacamole."
+   }
+  ],
+  "decode_s": 9.37
+ },
+ "climax-w0-control": {
+  "text": "AHHHHH! It's crazy. Holy guacamole, I-",
+  "segments": [
+   {
+    "start": 40.5,
+    "end": 41.26,
+    "text": " AHHHHH!"
+   },
+   {
+    "start": 41.26,
+    "end": 41.94,
+    "text": " It's crazy."
+   },
+   {
+    "start": 42.24,
+    "end": 43.46,
+    "text": " Holy guacamole, I-"
+   }
+  ],
+  "decode_s": 17.19,
+  "words": [
+   {
+    "word": " AHHHHH!",
+    "start": 40.5,
+    "end": 41.26,
+    "probability": 0.1514763062198957
+   },
+   {
+    "word": " It's",
+    "start": 41.26,
+    "end": 41.36,
+    "probability": 0.7331334203481674
+   },
+   {
+    "word": " crazy.",
+    "start": 41.36,
+    "end": 41.94,
+    "probability": 0.9421114921569824
+   },
+   {
+    "word": " Holy",
+    "start": 42.24,
+    "end": 42.56,
+    "probability": 0.6927450895309448
+   },
+   {
+    "word": " guacamole,",
+    "start": 42.56,
+    "end": 43.32,
+    "probability": 0.9097482413053513
+   },
+   {
+    "word": " I",
+    "start": 43.42,
+    "end": 43.46,
+    "probability": 0.7942569255828857
+   },
+   {
+    "word": "-",
+    "start": 43.46,
+    "end": 43.46,
+    "probability": 0.3722880184650421
+   }
+  ]
+ },
+ "climax-w1-mix": {
+  "text": "It's crazy. Holy guacamole, that is absolutely...",
+  "segments": [
+   {
+    "start": 40.9,
+    "end": 42.1,
+    "text": " It's crazy."
+   },
+   {
+    "start": 42.1,
+    "end": 43.9,
+    "text": " Holy guacamole, that is absolutely..."
+   }
+  ],
+  "decode_s": 10.39
+ },
+ "climax-w1-control": {
+  "text": "That's crazy. Holy guacamole, that is absolutely...",
+  "segments": [
+   {
+    "start": 40.9,
+    "end": 41.92,
+    "text": " That's crazy."
+   },
+   {
+    "start": 42.22,
+    "end": 43.86,
+    "text": " Holy guacamole, that is absolutely..."
+   }
+  ],
+  "decode_s": 17.16,
+  "words": [
+   {
+    "word": " That's",
+    "start": 40.9,
+    "end": 41.339999999999996,
+    "probability": 0.5906045585870743
+   },
+   {
+    "word": " crazy.",
+    "start": 41.339999999999996,
+    "end": 41.92,
+    "probability": 0.9786967039108276
+   },
+   {
+    "word": " Holy",
+    "start": 42.22,
+    "end": 42.58,
+    "probability": 0.7691739201545715
+   },
+   {
+    "word": " guacamole,",
+    "start": 42.58,
+    "end": 43.339999999999996,
+    "probability": 0.8792644292116165
+   },
+   {
+    "word": " that",
+    "start": 43.4,
+    "end": 43.5,
+    "probability": 0.4668310284614563
+   },
+   {
+    "word": " is",
+    "start": 43.5,
+    "end": 43.64,
+    "probability": 0.6816092133522034
+   },
+   {
+    "word": " absolutely...",
+    "start": 43.64,
+    "end": 43.86,
+    "probability": 0.3455314561724663
+   }
+  ]
+ },
+ "o1-w0-mix": {
+  "text": "I do think this is going to.",
+  "segments": [
+   {
+    "start": 43.2,
+    "end": 46.38,
+    "text": " I do think this is going to."
+   }
+  ],
+  "decode_s": 8.6
+ },
+ "o1-w0-control": {
+  "text": "absolutely insane. And I do think this is gonna.",
+  "segments": [
+   {
+    "start": 43.2,
+    "end": 44.56,
+    "text": " absolutely insane."
+   },
+   {
+    "start": 44.96,
+    "end": 46.080000000000005,
+    "text": " And I do think this is gonna."
+   }
+  ],
+  "decode_s": 16.94,
+  "words": [
+   {
+    "word": " absolutely",
+    "start": 43.2,
+    "end": 43.88,
+    "probability": 0.15110740065574646
+   },
+   {
+    "word": " insane.",
+    "start": 43.88,
+    "end": 44.56,
+    "probability": 0.9236249923706055
+   },
+   {
+    "word": " And",
+    "start": 44.96,
+    "end": 45.160000000000004,
+    "probability": 0.265495628118515
+   },
+   {
+    "word": " I",
+    "start": 45.160000000000004,
+    "end": 45.28,
+    "probability": 0.9724411368370056
+   },
+   {
+    "word": " do",
+    "start": 45.28,
+    "end": 45.400000000000006,
+    "probability": 0.9856333136558533
+   },
+   {
+    "word": " think",
+    "start": 45.400000000000006,
+    "end": 45.580000000000005,
+    "probability": 0.9797317385673523
+   },
+   {
+    "word": " this",
+    "start": 45.580000000000005,
+    "end": 45.78,
+    "probability": 0.9747028946876526
+   },
+   {
+    "word": " is",
+    "start": 45.78,
+    "end": 45.92,
+    "probability": 0.9900174736976624
+   },
+   {
+    "word": " gonna.",
+    "start": 45.92,
+    "end": 46.080000000000005,
+    "probability": 0.4310457110404968
+   }
+  ]
+ },
+ "o1-w1-mix": {
+  "text": "absolutely insane. Um, and I do think this is gonna, this is gonna keep going.",
+  "segments": [
+   {
+    "start": 43.6,
+    "end": 47.2,
+    "text": " absolutely insane. Um, and I do think this is gonna, this is gonna keep going."
+   }
+  ],
+  "decode_s": 10.33
+ },
+ "o1-w1-control": {
+  "text": "absolutely insane. Um, and I do think this is going to, this is going to keep.",
+  "segments": [
+   {
+    "start": 43.6,
+    "end": 47.08,
+    "text": " absolutely insane. Um, and I do think this is going to, this is going to keep."
+   }
+  ],
+  "decode_s": 18.39,
+  "words": [
+   {
+    "word": " absolutely",
+    "start": 43.6,
+    "end": 44.06,
+    "probability": 0.5894522666931152
+   },
+   {
+    "word": " insane.",
+    "start": 44.06,
+    "end": 44.54,
+    "probability": 0.987389087677002
+   },
+   {
+    "word": " Um,",
+    "start": 44.96,
+    "end": 44.980000000000004,
+    "probability": 0.5899730324745178
+   },
+   {
+    "word": " and",
+    "start": 45.120000000000005,
+    "end": 45.18,
+    "probability": 0.7210859656333923
+   },
+   {
+    "word": " I",
+    "start": 45.18,
+    "end": 45.28,
+    "probability": 0.9950687885284424
+   },
+   {
+    "word": " do",
+    "start": 45.28,
+    "end": 45.4,
+    "probability": 0.9873598217964172
+   },
+   {
+    "word": " think",
+    "start": 45.4,
+    "end": 45.58,
+    "probability": 0.9931882619857788
+   },
+   {
+    "word": " this",
+    "start": 45.58,
+    "end": 45.78,
+    "probability": 0.9889324903488159
+   },
+   {
+    "word": " is",
+    "start": 45.78,
+    "end": 45.9,
+    "probability": 0.9945810437202454
+   },
+   {
+    "word": " going",
+    "start": 45.9,
+    "end": 46.04,
+    "probability": 0.5060153603553772
+   },
+   {
+    "word": " to,",
+    "start": 46.04,
+    "end": 46.32,
+    "probability": 0.98377925157547
+   },
+   {
+    "word": " this",
+    "start": 46.4,
+    "end": 46.46,
+    "probability": 0.9968690276145935
+   },
+   {
+    "word": " is",
+    "start": 46.46,
+    "end": 46.620000000000005,
+    "probability": 0.9932438731193542
+   },
+   {
+    "word": " going",
+    "start": 46.620000000000005,
+    "end": 46.760000000000005,
+    "probability": 0.9410089254379272
+   },
+   {
+    "word": " to",
+    "start": 46.760000000000005,
+    "end": 46.9,
+    "probability": 0.9969498515129089
+   },
+   {
+    "word": " keep.",
+    "start": 46.9,
+    "end": 47.08,
+    "probability": 0.9840838313102722
+   }
+  ]
+ }
+}

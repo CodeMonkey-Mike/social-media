@@ -1,0 +1,830 @@
+{
+ "text": " So seven and a half times the demand from January to October, which is crazy, dude. The amount of compute that our civilization is going to need is going to be mind boggling. And the AI coin's charge still looks like a ski slope. Man, it's coming, man. We've been dealing with a lot of pain and it's coming. One day, one day we're going to see a change and we're going to be like blown away. It's no longer going to want to look like a ski slope. It's going to look like a rocket ship just going straight up.",
+ "segments": [
+  {
+   "id": 0,
+   "seek": 0,
+   "start": 0.0,
+   "end": 5.68,
+   "text": " So seven and a half times the demand from January to October, which is crazy, dude.",
+   "tokens": [
+    50364,
+    407,
+    3407,
+    293,
+    257,
+    1922,
+    1413,
+    264,
+    4733,
+    490,
+    7061,
+    281,
+    7617,
+    11,
+    597,
+    307,
+    3219,
+    11,
+    6449,
+    13,
+    50650
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.21773798245910211,
+   "compression_ratio": 1.7638888888888888,
+   "no_speech_prob": 0.025145798921585083,
+   "words": [
+    {
+     "word": " So",
+     "start": 0.0,
+     "end": 0.44,
+     "probability": 0.8342633247375488
+    },
+    {
+     "word": " 7.5x",
+     "start": 0.44,
+     "end": 1.7,
+     "probability": 0.5533720850944519
+    },
+    {
+     "word": " the",
+     "start": 1.7,
+     "end": 1.9,
+     "probability": 0.7839691638946533
+    },
+    {
+     "word": " demand",
+     "start": 1.9,
+     "end": 2.44,
+     "probability": 0.9785051345825195
+    },
+    {
+     "word": " from",
+     "start": 2.44,
+     "end": 2.76,
+     "probability": 0.6376362442970276
+    },
+    {
+     "word": " January",
+     "start": 2.76,
+     "end": 3.14,
+     "probability": 0.9531237483024597
+    },
+    {
+     "word": " to",
+     "start": 3.14,
+     "end": 3.36,
+     "probability": 0.9736309051513672
+    },
+    {
+     "word": " October,",
+     "start": 3.36,
+     "end": 3.76,
+     "probability": 0.995505690574646
+    },
+    {
+     "word": " which",
+     "start": 3.76,
+     "end": 4.0,
+     "probability": 0.9766826629638672
+    },
+    {
+     "word": " is",
+     "start": 4.0,
+     "end": 4.48,
+     "probability": 0.9965272545814514
+    },
+    {
+     "word": " crazy,",
+     "start": 4.48,
+     "end": 5.18,
+     "probability": 0.48695850372314453
+    },
+    {
+     "word": " dude.",
+     "start": 5.52,
+     "end": 5.68,
+     "probability": 0.9633582830429077
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "seek": 0,
+   "start": 5.88,
+   "end": 11.0,
+   "text": " The amount of compute that our civilization is going to need is going to be mind boggling.",
+   "tokens": [
+    50652,
+    440,
+    2372,
+    295,
+    14722,
+    300,
+    527,
+    18036,
+    307,
+    516,
+    281,
+    643,
+    307,
+    516,
+    281,
+    312,
+    1575,
+    26132,
+    70,
+    1688,
+    13,
+    50910
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.21773798245910211,
+   "compression_ratio": 1.7638888888888888,
+   "no_speech_prob": 0.025145798921585083,
+   "words": [
+    {
+     "word": " The",
+     "start": 5.88,
+     "end": 6.0,
+     "probability": 0.9803712964057922
+    },
+    {
+     "word": " amount",
+     "start": 6.0,
+     "end": 6.2,
+     "probability": 0.9995793700218201
+    },
+    {
+     "word": " of",
+     "start": 6.2,
+     "end": 6.5,
+     "probability": 0.9983423948287964
+    },
+    {
+     "word": " compute",
+     "start": 6.5,
+     "end": 6.98,
+     "probability": 0.9920353293418884
+    },
+    {
+     "word": " that",
+     "start": 6.98,
+     "end": 7.38,
+     "probability": 0.8779213428497314
+    },
+    {
+     "word": " our",
+     "start": 7.38,
+     "end": 7.68,
+     "probability": 0.9843447804450989
+    },
+    {
+     "word": " civilization",
+     "start": 7.68,
+     "end": 8.38,
+     "probability": 0.9957302212715149
+    },
+    {
+     "word": " is",
+     "start": 8.38,
+     "end": 8.62,
+     "probability": 0.992160975933075
+    },
+    {
+     "word": " going",
+     "start": 8.62,
+     "end": 8.78,
+     "probability": 0.7804837226867676
+    },
+    {
+     "word": " to",
+     "start": 8.78,
+     "end": 9.0,
+     "probability": 0.9977070093154907
+    },
+    {
+     "word": " need",
+     "start": 9.0,
+     "end": 9.14,
+     "probability": 0.99574214220047
+    },
+    {
+     "word": " is",
+     "start": 9.14,
+     "end": 9.5,
+     "probability": 0.9331308007240295
+    },
+    {
+     "word": " going",
+     "start": 9.5,
+     "end": 9.64,
+     "probability": 0.8030752539634705
+    },
+    {
+     "word": " to",
+     "start": 9.64,
+     "end": 9.84,
+     "probability": 0.9982197880744934
+    },
+    {
+     "word": " be",
+     "start": 9.84,
+     "end": 10.26,
+     "probability": 0.99864262342453
+    },
+    {
+     "word": " mind-boggling.",
+     "start": 10.26,
+     "end": 11.0,
+     "probability": 0.9795901775360107
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "seek": 0,
+   "start": 11.06,
+   "end": 14.02,
+   "text": " And the AI coin's charge still looks like a ski slope.",
+   "tokens": [
+    50910,
+    400,
+    264,
+    7318,
+    11464,
+    311,
+    4602,
+    920,
+    1542,
+    411,
+    257,
+    14274,
+    13525,
+    13,
+    51064
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.21773798245910211,
+   "compression_ratio": 1.7638888888888888,
+   "no_speech_prob": 0.025145798921585083,
+   "words": [
+    {
+     "word": " And",
+     "start": 11.06,
+     "end": 11.24,
+     "probability": 0.8192836046218872
+    },
+    {
+     "word": " the",
+     "start": 11.24,
+     "end": 11.38,
+     "probability": 0.8837896585464478
+    },
+    {
+     "word": " AI",
+     "start": 11.38,
+     "end": 11.58,
+     "probability": 0.7312812805175781
+    },
+    {
+     "word": " coins",
+     "start": 11.58,
+     "end": 12.1,
+     "probability": 0.5016239583492279
+    },
+    {
+     "word": " chart",
+     "start": 12.1,
+     "end": 12.28,
+     "probability": 0.6310690641403198
+    },
+    {
+     "word": " still",
+     "start": 12.28,
+     "end": 12.56,
+     "probability": 0.9593709111213684
+    },
+    {
+     "word": " looks",
+     "start": 12.56,
+     "end": 12.86,
+     "probability": 0.9902532696723938
+    },
+    {
+     "word": " like",
+     "start": 12.86,
+     "end": 13.16,
+     "probability": 0.9941455125808716
+    },
+    {
+     "word": " a",
+     "start": 13.16,
+     "end": 13.46,
+     "probability": 0.9460970163345337
+    },
+    {
+     "word": " ski",
+     "start": 13.46,
+     "end": 13.72,
+     "probability": 0.9702817797660828
+    },
+    {
+     "word": " slope.",
+     "start": 13.72,
+     "end": 14.02,
+     "probability": 0.9939655661582947
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "seek": 0,
+   "start": 14.2,
+   "end": 15.46,
+   "text": " Man, it's coming, man.",
+   "tokens": [
+    51066,
+    2458,
+    11,
+    309,
+    311,
+    1348,
+    11,
+    587,
+    13,
+    51138
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.21773798245910211,
+   "compression_ratio": 1.7638888888888888,
+   "no_speech_prob": 0.025145798921585083,
+   "words": [
+    {
+     "word": " Man,",
+     "start": 14.2,
+     "end": 14.4,
+     "probability": 0.9061517119407654
+    },
+    {
+     "word": " it's",
+     "start": 14.42,
+     "end": 14.8,
+     "probability": 0.8755637109279633
+    },
+    {
+     "word": " coming,",
+     "start": 14.8,
+     "end": 14.94,
+     "probability": 0.9205577969551086
+    },
+    {
+     "word": " man.",
+     "start": 15.14,
+     "end": 15.46,
+     "probability": 0.9972033500671387
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "seek": 0,
+   "start": 15.54,
+   "end": 17.78,
+   "text": " We've been dealing with a lot of pain and it's coming.",
+   "tokens": [
+    51138,
+    492,
+    600,
+    668,
+    6260,
+    365,
+    257,
+    688,
+    295,
+    1822,
+    293,
+    309,
+    311,
+    1348,
+    13,
+    51256
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.21773798245910211,
+   "compression_ratio": 1.7638888888888888,
+   "no_speech_prob": 0.025145798921585083,
+   "words": [
+    {
+     "word": " We've",
+     "start": 15.54,
+     "end": 15.82,
+     "probability": 0.9831903874874115
+    },
+    {
+     "word": " been",
+     "start": 15.82,
+     "end": 15.94,
+     "probability": 0.9977522492408752
+    },
+    {
+     "word": " dealing",
+     "start": 15.94,
+     "end": 16.18,
+     "probability": 0.9881340861320496
+    },
+    {
+     "word": " with",
+     "start": 16.18,
+     "end": 16.4,
+     "probability": 0.8325520753860474
+    },
+    {
+     "word": " a",
+     "start": 16.4,
+     "end": 16.46,
+     "probability": 0.9940845370292664
+    },
+    {
+     "word": " lot",
+     "start": 16.46,
+     "end": 16.56,
+     "probability": 0.9979986548423767
+    },
+    {
+     "word": " of",
+     "start": 16.56,
+     "end": 16.78,
+     "probability": 0.9974963068962097
+    },
+    {
+     "word": " pain",
+     "start": 16.78,
+     "end": 17.0,
+     "probability": 0.9989814162254333
+    },
+    {
+     "word": " and",
+     "start": 17.0,
+     "end": 17.28,
+     "probability": 0.4866023361682892
+    },
+    {
+     "word": " it's",
+     "start": 17.28,
+     "end": 17.56,
+     "probability": 0.8258387744426727
+    },
+    {
+     "word": " coming.",
+     "start": 17.56,
+     "end": 17.78,
+     "probability": 0.975964367389679
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "seek": 0,
+   "start": 17.92,
+   "end": 22.34,
+   "text": " One day, one day we're going to see a change and we're going to be like blown away.",
+   "tokens": [
+    51256,
+    1485,
+    786,
+    11,
+    472,
+    786,
+    321,
+    434,
+    516,
+    281,
+    536,
+    257,
+    1319,
+    293,
+    321,
+    434,
+    516,
+    281,
+    312,
+    411,
+    16479,
+    1314,
+    13,
+    51482
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.21773798245910211,
+   "compression_ratio": 1.7638888888888888,
+   "no_speech_prob": 0.025145798921585083,
+   "words": [
+    {
+     "word": " One",
+     "start": 17.92,
+     "end": 18.12,
+     "probability": 0.9663373231887817
+    },
+    {
+     "word": " day,",
+     "start": 18.12,
+     "end": 18.48,
+     "probability": 0.9988242983818054
+    },
+    {
+     "word": " one",
+     "start": 18.48,
+     "end": 18.8,
+     "probability": 0.6487377882003784
+    },
+    {
+     "word": " day",
+     "start": 18.8,
+     "end": 18.98,
+     "probability": 0.9903518557548523
+    },
+    {
+     "word": " we're",
+     "start": 18.98,
+     "end": 19.16,
+     "probability": 0.8330801725387573
+    },
+    {
+     "word": " going",
+     "start": 19.16,
+     "end": 19.28,
+     "probability": 0.927324116230011
+    },
+    {
+     "word": " to",
+     "start": 19.28,
+     "end": 19.48,
+     "probability": 0.9976911544799805
+    },
+    {
+     "word": " see",
+     "start": 19.48,
+     "end": 19.6,
+     "probability": 0.9964516162872314
+    },
+    {
+     "word": " a",
+     "start": 19.6,
+     "end": 19.86,
+     "probability": 0.992946207523346
+    },
+    {
+     "word": " change",
+     "start": 19.86,
+     "end": 20.22,
+     "probability": 0.99941086769104
+    },
+    {
+     "word": " and",
+     "start": 20.22,
+     "end": 20.48,
+     "probability": 0.7643051147460938
+    },
+    {
+     "word": " we're",
+     "start": 20.48,
+     "end": 20.66,
+     "probability": 0.9976060688495636
+    },
+    {
+     "word": " going",
+     "start": 20.66,
+     "end": 20.76,
+     "probability": 0.9514061808586121
+    },
+    {
+     "word": " to",
+     "start": 20.76,
+     "end": 20.94,
+     "probability": 0.9962121248245239
+    },
+    {
+     "word": " be",
+     "start": 20.94,
+     "end": 21.18,
+     "probability": 0.9976370334625244
+    },
+    {
+     "word": " like",
+     "start": 21.18,
+     "end": 21.6,
+     "probability": 0.6789876818656921
+    },
+    {
+     "word": " blown",
+     "start": 21.6,
+     "end": 21.84,
+     "probability": 0.9528416395187378
+    },
+    {
+     "word": " away.",
+     "start": 21.84,
+     "end": 22.34,
+     "probability": 0.9986380934715271
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "seek": 0,
+   "start": 22.64,
+   "end": 25.24,
+   "text": " It's no longer going to want to look like a ski slope.",
+   "tokens": [
+    51484,
+    467,
+    311,
+    572,
+    2854,
+    516,
+    281,
+    528,
+    281,
+    574,
+    411,
+    257,
+    14274,
+    13525,
+    13,
+    51626
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.21773798245910211,
+   "compression_ratio": 1.7638888888888888,
+   "no_speech_prob": 0.025145798921585083,
+   "words": [
+    {
+     "word": " It's",
+     "start": 22.64,
+     "end": 22.9,
+     "probability": 0.8380191922187805
+    },
+    {
+     "word": " no",
+     "start": 22.9,
+     "end": 23.36,
+     "probability": 0.8129875659942627
+    },
+    {
+     "word": " longer",
+     "start": 23.36,
+     "end": 23.64,
+     "probability": 0.9904932379722595
+    },
+    {
+     "word": " going",
+     "start": 23.64,
+     "end": 23.76,
+     "probability": 0.8863195776939392
+    },
+    {
+     "word": " to",
+     "start": 23.76,
+     "end": 23.98,
+     "probability": 0.992192804813385
+    },
+    {
+     "word": " look",
+     "start": 24.18,
+     "end": 24.28,
+     "probability": 0.9951050281524658
+    },
+    {
+     "word": " like",
+     "start": 24.28,
+     "end": 24.56,
+     "probability": 0.9972984194755554
+    },
+    {
+     "word": " a",
+     "start": 24.56,
+     "end": 24.74,
+     "probability": 0.9943791031837463
+    },
+    {
+     "word": " ski",
+     "start": 24.74,
+     "end": 24.94,
+     "probability": 0.9984984397888184
+    },
+    {
+     "word": " slope.",
+     "start": 24.94,
+     "end": 25.24,
+     "probability": 0.9982643723487854
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "seek": 0,
+   "start": 25.34,
+   "end": 28.16,
+   "text": " It's going to look like a rocket ship just going straight up.",
+   "tokens": [
+    51626,
+    467,
+    311,
+    516,
+    281,
+    574,
+    411,
+    257,
+    13012,
+    5374,
+    445,
+    516,
+    2997,
+    493,
+    13,
+    51772
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.21773798245910211,
+   "compression_ratio": 1.7638888888888888,
+   "no_speech_prob": 0.025145798921585083,
+   "words": [
+    {
+     "word": " It's",
+     "start": 25.34,
+     "end": 25.48,
+     "probability": 0.9890393316745758
+    },
+    {
+     "word": " going",
+     "start": 25.48,
+     "end": 25.58,
+     "probability": 0.9454018473625183
+    },
+    {
+     "word": " to",
+     "start": 25.58,
+     "end": 25.72,
+     "probability": 0.9969308972358704
+    },
+    {
+     "word": " look",
+     "start": 25.72,
+     "end": 25.86,
+     "probability": 0.9936609268188477
+    },
+    {
+     "word": " like",
+     "start": 25.86,
+     "end": 26.14,
+     "probability": 0.9989356398582458
+    },
+    {
+     "word": " a",
+     "start": 26.14,
+     "end": 26.42,
+     "probability": 0.9630681872367859
+    },
+    {
+     "word": " rocket",
+     "start": 26.42,
+     "end": 26.64,
+     "probability": 0.9804602265357971
+    },
+    {
+     "word": " ship",
+     "start": 26.64,
+     "end": 26.96,
+     "probability": 0.9972983002662659
+    },
+    {
+     "word": " just",
+     "start": 26.96,
+     "end": 27.3,
+     "probability": 0.3689975142478943
+    },
+    {
+     "word": " going",
+     "start": 27.3,
+     "end": 27.56,
+     "probability": 0.9692222476005554
+    },
+    {
+     "word": " straight",
+     "start": 27.56,
+     "end": 28.02,
+     "probability": 0.9020184874534607
+    },
+    {
+     "word": " up.",
+     "start": 28.02,
+     "end": 28.16,
+     "probability": 0.9263359308242798
+    }
+   ]
+  }
+ ],
+ "language": "en"
+}

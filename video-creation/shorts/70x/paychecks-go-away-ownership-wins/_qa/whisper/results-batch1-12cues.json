@@ -1,0 +1,438 @@
+{
+ "cover-w0-mix": {
+  "text": "The paychecks are going to go away, a lot of jobs.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 2.2800000000000002,
+    "text": " The paychecks are going to go away, a lot of jobs."
+   }
+  ],
+  "decode_s": 10.3
+ },
+ "cover-w0-control": {
+  "text": "The paychecks are going to go away, a lot of jobs.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 2.2800000000000002,
+    "text": " The paychecks are going to go away, a lot of jobs."
+   }
+  ],
+  "decode_s": 10.67
+ },
+ "cover-w1-mix": {
+  "text": "The paychecks are going to go away. A lot of jobs that people are used to.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 1.48,
+    "text": " The paychecks are going to go away."
+   },
+   {
+    "start": 1.48,
+    "end": 3.0,
+    "text": " A lot of jobs that people are used to."
+   }
+  ],
+  "decode_s": 11.08
+ },
+ "cover-w1-control": {
+  "text": "The paychecks are going to go away. A lot of jobs that people are used to.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 1.48,
+    "text": " The paychecks are going to go away."
+   },
+   {
+    "start": 1.48,
+    "end": 2.96,
+    "text": " A lot of jobs that people are used to."
+   }
+  ],
+  "decode_s": 11.41
+ },
+ "hook-w0-mix": {
+  "text": "going to go away, a lot of jobs that people are used to are going to go away.",
+  "segments": [
+   {
+    "start": 0.8,
+    "end": 4.16,
+    "text": " going to go away, a lot of jobs that people are used to are going to go away."
+   }
+  ],
+  "decode_s": 10.93
+ },
+ "hook-w0-control": {
+  "text": "going to go away, a lot of jobs that people are used to are going to go away.",
+  "segments": [
+   {
+    "start": 0.8,
+    "end": 4.16,
+    "text": " going to go away, a lot of jobs that people are used to are going to go away."
+   }
+  ],
+  "decode_s": 10.84
+ },
+ "hook-w1-mix": {
+  "text": "A lot of jobs that people are used to are going to go away.",
+  "segments": [
+   {
+    "start": 1.3,
+    "end": 4.58,
+    "text": " A lot of jobs that people are used to are going to go away."
+   }
+  ],
+  "decode_s": 9.62
+ },
+ "hook-w1-control": {
+  "text": "a lot of jobs that people are used to are going to go away.",
+  "segments": [
+   {
+    "start": 1.3,
+    "end": 4.58,
+    "text": " a lot of jobs that people are used to are going to go away."
+   }
+  ],
+  "decode_s": 9.07
+ },
+ "k1in-w0-mix": {
+  "text": "I've gone to a world where the Labour Chevy, the",
+  "segments": [
+   {
+    "start": 4.4,
+    "end": 7.16,
+    "text": " I've gone to a world where the Labour Chevy, the"
+   }
+  ],
+  "decode_s": 7.94
+ },
+ "k1in-w0-control": {
+  "text": "I've gone to a world where the Labour Chevy, the",
+  "segments": [
+   {
+    "start": 4.4,
+    "end": 7.16,
+    "text": " I've gone to a world where the Labour Chevy, the"
+   }
+  ],
+  "decode_s": 7.94
+ },
+ "k1in-w1-mix": {
+  "text": "or were the labor share of the economy.",
+  "segments": [
+   {
+    "start": 5.0,
+    "end": 7.68,
+    "text": " or were the labor share of the economy."
+   }
+  ],
+  "decode_s": 7.42
+ },
+ "k1in-w1-control": {
+  "text": "or were the labor share of the economy.",
+  "segments": [
+   {
+    "start": 5.0,
+    "end": 7.68,
+    "text": " or were the labor share of the economy."
+   }
+  ],
+  "decode_s": 7.44
+ },
+ "lower-w0-mix": {
+  "text": "the economy is going to be so much lower and people are going to be...",
+  "segments": [
+   {
+    "start": 6.9,
+    "end": 10.02,
+    "text": " the economy is going to be so much lower and people are going to be..."
+   }
+  ],
+  "decode_s": 8.6
+ },
+ "lower-w0-control": {
+  "text": "the economy is going to be so much lower and people are going to...",
+  "segments": [
+   {
+    "start": 6.9,
+    "end": 10.02,
+    "text": " the economy is going to be so much lower and people are going to..."
+   }
+  ],
+  "decode_s": 8.42
+ },
+ "lower-w1-mix": {
+  "text": "is gonna be so much more and people will be making their...",
+  "segments": [
+   {
+    "start": 7.5,
+    "end": 10.34,
+    "text": " is gonna be so much more and people will be making their..."
+   }
+  ],
+  "decode_s": 8.15
+ },
+ "lower-w1-control": {
+  "text": "is gonna be so much lower and people will be making their",
+  "segments": [
+   {
+    "start": 7.5,
+    "end": 10.3,
+    "text": " is gonna be so much lower and people will be making their"
+   }
+  ],
+  "decode_s": 7.88
+ },
+ "divid-w0-mix": {
+  "text": "People are going to be making their money based on ownership and dividends. If you're here on-",
+  "segments": [
+   {
+    "start": 9.6,
+    "end": 12.1,
+    "text": " People are going to be making their money based on ownership and dividends."
+   },
+   {
+    "start": 12.1,
+    "end": 12.76,
+    "text": " If you're here on-"
+   }
+  ],
+  "decode_s": 9.57
+ },
+ "divid-w0-control": {
+  "text": "People are going to be making their money based on ownership and dividend. If you're here on",
+  "segments": [
+   {
+    "start": 9.6,
+    "end": 12.1,
+    "text": " People are going to be making their money based on ownership and dividend."
+   },
+   {
+    "start": 12.1,
+    "end": 12.8,
+    "text": " If you're here on"
+   }
+  ],
+  "decode_s": 9.45
+ },
+ "divid-w1-mix": {
+  "text": "money based on ownership and dividends.",
+  "segments": [
+   {
+    "start": 10.2,
+    "end": 13.26,
+    "text": " money based on ownership and dividends."
+   }
+  ],
+  "decode_s": 7.17
+ },
+ "divid-w1-control": {
+  "text": "money based on ownership and dividend. If you're here right now you're...",
+  "segments": [
+   {
+    "start": 10.2,
+    "end": 13.239999999999998,
+    "text": " money based on ownership and dividend. If you're here right now you're..."
+   }
+  ],
+  "decode_s": 8.87
+ },
+ "winners-w0-mix": {
+  "text": "you're probably going to be one of the winners in the future world.",
+  "segments": [
+   {
+    "start": 12.9,
+    "end": 15.780000000000001,
+    "text": " you're probably going to be one of the winners in the future world."
+   }
+  ],
+  "decode_s": 9.13
+ },
+ "winners-w0-control": {
+  "text": "you're probably going to be one of the winners in the future world.",
+  "segments": [
+   {
+    "start": 12.9,
+    "end": 15.74,
+    "text": " you're probably going to be one of the winners in the future world."
+   }
+  ],
+  "decode_s": 12.23
+ },
+ "winners-w1-mix": {
+  "text": "probably gonna be one of the winners in the future world. Anybody's...",
+  "segments": [
+   {
+    "start": 13.4,
+    "end": 15.88,
+    "text": " probably gonna be one of the winners in the future world."
+   },
+   {
+    "start": 15.88,
+    "end": 16.72,
+    "text": " Anybody's..."
+   }
+  ],
+  "decode_s": 17.11
+ },
+ "winners-w1-control": {
+  "text": "probably gonna be one of the winners in the future world. Anybody's...",
+  "segments": [
+   {
+    "start": 13.4,
+    "end": 15.88,
+    "text": " probably gonna be one of the winners in the future world."
+   },
+   {
+    "start": 15.88,
+    "end": 16.72,
+    "text": " Anybody's..."
+   }
+  ],
+  "decode_s": 16.6
+ },
+ "losers-w0-mix": {
+  "text": "Anybody who's checked out, they're gonna be the losers.",
+  "segments": [
+   {
+    "start": 15.9,
+    "end": 18.64,
+    "text": " Anybody who's checked out, they're gonna be the losers."
+   }
+  ],
+  "decode_s": 16.32
+ },
+ "losers-w0-control": {
+  "text": "Anybody who's checked out, they're gonna be the losers.",
+  "segments": [
+   {
+    "start": 15.9,
+    "end": 18.64,
+    "text": " Anybody who's checked out, they're gonna be the losers."
+   }
+  ],
+  "decode_s": 14.71
+ },
+ "losers-w1-mix": {
+  "text": "out they're gonna be the losers.",
+  "segments": [
+   {
+    "start": 16.4,
+    "end": 18.959999999999997,
+    "text": " out they're gonna be the losers."
+   }
+  ],
+  "decode_s": 7.42
+ },
+ "losers-w1-control": {
+  "text": "out they're gonna be the losers yeah",
+  "segments": [
+   {
+    "start": 16.4,
+    "end": 20.799999999999997,
+    "text": " out they're gonna be the losers yeah"
+   }
+  ],
+  "decode_s": 7.33
+ },
+ "climax-w0-mix": {
+  "text": "So yeah, you gotta play things right.",
+  "segments": [
+   {
+    "start": 18.3,
+    "end": 20.3,
+    "text": " So yeah, you gotta play things right."
+   }
+  ],
+  "decode_s": 8.24
+ },
+ "climax-w0-control": {
+  "text": "So yeah, you gotta play things right, man. Gotta find.",
+  "segments": [
+   {
+    "start": 18.3,
+    "end": 20.26,
+    "text": " So yeah, you gotta play things right, man."
+   },
+   {
+    "start": 20.26,
+    "end": 21.1,
+    "text": " Gotta find."
+   }
+  ],
+  "decode_s": 9.49
+ },
+ "climax-w1-mix": {
+  "text": "You gotta play things right, man. You gotta buy these ass.",
+  "segments": [
+   {
+    "start": 18.8,
+    "end": 21.44,
+    "text": " You gotta play things right, man. You gotta buy these ass."
+   }
+  ],
+  "decode_s": 9.99
+ },
+ "climax-w1-control": {
+  "text": "You gotta play things right man. Got on fire these ass",
+  "segments": [
+   {
+    "start": 18.8,
+    "end": 21.32,
+    "text": " You gotta play things right man. Got on fire these ass"
+   }
+  ],
+  "decode_s": 9.31
+ },
+ "end-w0-mix": {
+  "text": "Right, you gotta buy these assets.",
+  "segments": [
+   {
+    "start": 19.6,
+    "end": 21.840000000000003,
+    "text": " Right, you gotta buy these assets."
+   }
+  ],
+  "decode_s": 7.86
+ },
+ "end-w0-control": {
+  "text": "That's right, man. Go ahead and buy these assets, man.",
+  "segments": [
+   {
+    "start": 19.6,
+    "end": 20.44,
+    "text": " That's right, man."
+   },
+   {
+    "start": 20.44,
+    "end": 22.1,
+    "text": " Go ahead and buy these assets, man."
+   }
+  ],
+  "decode_s": 10.02
+ },
+ "end-w1-mix": {
+  "text": "You gotta buy these assets.",
+  "segments": [
+   {
+    "start": 20.25,
+    "end": 21.85,
+    "text": " You gotta buy these assets."
+   }
+  ],
+  "decode_s": 8.19
+ },
+ "end-w1-control": {
+  "text": "Go ahead and buy these assets, man.",
+  "segments": [
+   {
+    "start": 20.25,
+    "end": 22.09,
+    "text": " Go ahead and buy these assets, man."
+   }
+  ],
+  "decode_s": 8.53
+ }
+}

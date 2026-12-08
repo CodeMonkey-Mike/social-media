@@ -1,0 +1,682 @@
+{
+  "batch": "evaa-ath",
+  "source_vertical": "video-creation/livestream-repurpose/media/evaa-ath/evaa-ath LOW BPS VERTICAL.mp4",
+  "transcript_json": "video-creation/livestream-repurpose/transcripts/evaa-ath LOW BPS VERTICAL/evaa-ath LOW BPS VERTICAL.json",
+  "authored_by": "clip-strategist 2026-11-30",
+  "constraints": {
+    "max_topics": 5,
+    "max_clips": 8,
+    "note": "No per-run brief, so the standing defaults apply: best 5 topics, at most 8 clips. Delivered 5 topics and 7 clips (5 full + 2 impact). Impact variants only where the short cut is a different short, not a trim: clip 6 is the one-day double inside topic 1, clip 7 is the moon bag lesson, a section inside the long clip 2. Scatter-gather on 6 of the 7. Lead is hype and conviction (EVAA, LAB, Kaspa, Pengu); the macro and news half of the stream, the political aside, the membership pitch and the ai16z mention are in dropped. The stream is 38 minutes with about 12 minutes of housekeeping and page reading, so the eighth slot is left empty on purpose."
+  },
+  "topics": [
+    {
+      "topic_id": "evaa-45-cents-to-18-59",
+      "rank": 1,
+      "hook_type": "project-hype / data-anchored community win",
+      "hook_summary": "This is EVAA, look at that. The lowest you could have gotten in was around a 2.9 million market cap and it ran up to 326 million. Most of us got in at around 45 cents, and it ran to 18 dollars and 59 cents. I do think this is going to keep going."
+    },
+    {
+      "topic_id": "evaa-run-two-weeks-old-keep-a-moon-bag",
+      "rank": 2,
+      "hook_type": "prediction with a reason / personal conviction story",
+      "hook_summary": "If EVAA ends up doing the LAB, that's Lambo territory, multiple Lambos if it goes to 7 billion. This run just started on the 14th of November, that's two weeks. We did that 353x on LAB and a lot of us sold a lot at 85x. Try to keep a moon bag: the bull hasn't even started."
+    },
+    {
+      "topic_id": "small-bets-compound-into-the-millions",
+      "rank": 3,
+      "hook_type": "personal conviction story / inspiring",
+      "hook_summary": "I had only put $80 on LAB, I had no idea it was going to be a 350x within five months. I got loads of dry powder and rotated into other plays, one of which was EVAA. All you gotta do is do that three, four, five times and you're in the millions."
+    },
+    {
+      "topic_id": "kaspa-no-binance-in-a-bear-market",
+      "rank": 4,
+      "hook_type": "tribal-contrast / contrarian",
+      "hook_summary": "Somebody says Kaspa doesn't have Binance. It would be strange to me if it did get Binance at a time like this: a proof-of-work fair launch doesn't get listed in a bear market. They would do it when it's pumping. You got to launch into a rally so it just blasts off."
+    },
+    {
+      "topic_id": "pengu-powerhouse-20-billion",
+      "rank": 5,
+      "hook_type": "project-hype / prediction",
+      "hook_summary": "I'm giving Pengu a 100x to 20 billion, and maybe Toshi can make it to 3 billion, that'll give it a 100x. I think Pengu is a powerhouse, man. I would realistically say 20 billion."
+    }
+  ],
+  "clips": [
+    {
+      "clip_id": 1,
+      "slug": "evaa-45-cents-to-18-59",
+      "title": "We Got Into EVAA Around 45 Cents. It Just Ran to $18.59",
+      "topic_id": "evaa-45-cents-to-18-59",
+      "variant": "full",
+      "est_seconds": 65.0,
+      "segments": [
+        {
+          "start": 153.82,
+          "end": 158.9,
+          "why": "HOOK, names the coin: this is EVAA, look at that, oh my god, it just went up to 400 and... 460 percent. The EVAA +460% bubble fills the screen zone."
+        },
+        {
+          "start": 214.98,
+          "end": 228.64,
+          "why": "The numbers: the lowest you could have gotten in was around a 2.9 million market cap, and so far it ran up to 326 million of a market cap."
+        },
+        {
+          "start": 240.8,
+          "end": 258.95,
+          "why": "The real multiple, one line of straight talk inside the beat: there were unlocks and token dilution, so instead of 112x it's more like a 65x. The lowest possible entry any of us could have had in my community is 28 cents."
+        },
+        {
+          "start": 277.0,
+          "end": 295.8,
+          "why": "Relatable entry and the reveal: I think most of us got in at around 45 cents. If you're buying something at 45 cents and it runs to... 18 dollars and 59 cents, man. Oh my God."
+        },
+        {
+          "start": 301.35,
+          "end": 310.66,
+          "why": "Conviction close: it's crazy, holy guacamole, it's absolutely insane, and I do think this is going to keep going."
+        }
+      ],
+      "assembly_order": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "peak_beats": [
+        {
+          "start": 291.4,
+          "end": 295.8,
+          "note": "18 dollars and 59 cents, man. Oh my God."
+        },
+        {
+          "start": 214.98,
+          "end": 228.64,
+          "note": "From a 2.9 million market cap up to 326 million."
+        }
+      ],
+      "energy_confirmed": "flagged-for-review",
+      "notes": "Emotional core (text-inferred, not listened to): seg 3, the 45 cents to 18.59 reveal, and seg 1, the 2.9 million to 326 million line. Chronological. This is the long cut of the stream's headline: hook, market cap, the 65x, the two entry prices, the high, the forward call. Seg 2 keeps his own correction (65x, not the 112x the market cap implies) so the claim on screen is the true one; it starts after his 'the big gotcha is' lead-in so it rides as one line, not a caveat section. Drop seg 2 if it plays slow, but then no title or caption may say 112x. Three meme stingers sit in the gaps between these segments and are cut around on purpose (crowd clip 228.96-234.24 and 295.82-301.02, crying baby 262.52-267.56). Seg 1 ends at 228.64, on 'market cap', before his 'man, oh my' because the crowd stinger starts under it. Seg 3 out-point 295.80 is frame-tight against the next stinger (picture 295.82, sound 296.00): do not extend it. Seg 4 out-point 310.66 is mid-run, in a 30 ms dip before 'I don't know if it's going to keep going right now'. Clean alternates: 306.60 (ends on 'absolutely insane') or 316.95 (ends on 'this is precisely what happened with LAB'). Shares the first 5 seconds of its hook and the 18.59 line with clip 6."
+    },
+    {
+      "clip_id": 2,
+      "slug": "evaa-run-two-weeks-old-keep-a-moon-bag",
+      "title": "If EVAA Does What LAB Did, That's Lambo Territory. Its Run Just Started 2 Weeks Ago",
+      "topic_id": "evaa-run-two-weeks-old-keep-a-moon-bag",
+      "variant": "full",
+      "est_seconds": 82.18,
+      "segments": [
+        {
+          "start": 1773.2,
+          "end": 1777.3,
+          "why": "HOOK, names both coins: man, if EVAA ends up doing the LAB..."
+        },
+        {
+          "start": 1781.6,
+          "end": 1790.5,
+          "why": "...if it ends up doing that, man, that's Lambo territory. Those are like multiple Lambos, if it goes to 7 billion. Holy guacamole."
+        },
+        {
+          "start": 349.4,
+          "end": 350.85,
+          "why": "Puts the LAB chart on screen: So this is LAB, right?"
+        },
+        {
+          "start": 382.95,
+          "end": 389.8,
+          "why": "The LAB story: so you're thinking, ah, it's not going anywhere. And then, man, man, it exploded."
+        },
+        {
+          "start": 393.5,
+          "end": 404.4,
+          "why": "Holy guacamole, dude, man. And then this went into the billions and it came back down. Like, ah, man, it's all over. Then, boom. Explosion, man. It's crazy."
+        },
+        {
+          "start": 445.59,
+          "end": 459.8,
+          "why": "How long LAB ran: that's the full month of May and the full month of June, and then a week in July. That's a long time to be on this type of run. So what can EVAA do right now?"
+        },
+        {
+          "start": 467.8,
+          "end": 477.05,
+          "why": "The pivot, new in this stream: this run just started on the 14th of November, right? So that's two weeks. That's two weeks."
+        },
+        {
+          "start": 521.1,
+          "end": 547.62,
+          "why": "The lesson and the close: we did that 353x on LAB, but a lot of us sold a lot at 85x. I kept a moon bag, a lot of my members did not. Try to keep a moon bag, don't sell too much. This is just the beginning anyway: we're in a bear market, the bull hasn't even started."
+        }
+      ],
+      "assembly_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "peak_beats": [
+        {
+          "start": 382.95,
+          "end": 389.8,
+          "note": "You're thinking it's not going anywhere. And then, man, man, it exploded."
+        },
+        {
+          "start": 1781.6,
+          "end": 1790.5,
+          "note": "That's Lambo territory. Multiple Lambos, if it goes to 7 billion. Holy guacamole."
+        },
+        {
+          "start": 531.0,
+          "end": 547.62,
+          "note": "I kept a moon bag... try to keep a moon bag, don't sell too much... the bull hasn't even started."
+        }
+      ],
+      "energy_confirmed": "flagged-for-review",
+      "notes": "Emotional core (text-inferred): segs 3-4, the LAB chart story, and seg 7, the moon bag lesson. This is the long clip of the batch (82s raw, one argument in five beats: what if EVAA does a LAB, what LAB did, how long LAB ran, EVAA is two weeks in, so keep a moon bag). Assembly is NOT chronological: the Lambo line from 29:33 opens it, the rest runs in stream order from 05:49 to 09:07. Seg 0 and seg 1 are one sentence with his aside 'like I just explained before earlier in the live stream' (1777.8-1781.1) cut out of the middle. Two full-screen meme stingers are cut out of the LAB story on purpose: the yellow 'oh my god' clip (picture 391.04-393.32) between seg 3 and seg 4, and the 'that's why CodeMonkey Mike has the greatest crypto community on the planet' clip, which puts another man's face full-screen (picture 405.30-410.54), right after seg 4. Both cover his face cam and are other people's footage. Seg 4 in-point 393.50 is tight on the end of the first one. Seg 7 in-point 521.10 is tight on the end of the crowd stinger (picture ends 520.90, sound about 521.05). The LAB comparison itself has shipped twice already (lab-353x-is-evaa-next in evaa-reveal, evaa-8-dollars-lab-kept-going in evaa-again). What is new here is the timeline (LAB ran about two and a half months, EVAA is two weeks in) and the moon bag lesson, so the hundreds-of-millions-to-billions paragraph (314.8-337.8) is left out. To shorten: drop seg 5 (14s), or drop segs 2-4 (19s) and let the moon bag carry it. Optional extra context for seg 3: 376.55-382.75 (you trade sideways from the 17th of May over to the 27th of May, so 10 days)."
+    },
+    {
+      "clip_id": 3,
+      "slug": "small-bets-compound-into-the-millions",
+      "title": "I Put $80 on LAB and It Did a 350x. Do That 3, 4, 5 Times and You're in the Millions",
+      "topic_id": "small-bets-compound-into-the-millions",
+      "variant": "full",
+      "est_seconds": 41.62,
+      "segments": [
+        {
+          "start": 1474.45,
+          "end": 1479.85,
+          "why": "HOOK: he reads a viewer comment that is on screen: Should have put a thousand on EVAA, man. Yeah, man."
+        },
+        {
+          "start": 1489.95,
+          "end": 1494.26,
+          "why": "His answer starts: Like, I had only put $80 on LAB, I had no idea..."
+        },
+        {
+          "start": 1525.75,
+          "end": 1533.98,
+          "why": "...I had no idea that it was going to be like a 350x within five months."
+        },
+        {
+          "start": 1540.45,
+          "end": 1556.35,
+          "why": "The mechanism: I did the 350x and I got loads and loads of dry powder, and then I rotated into other plays, one of which was EVAA. So they just build on top of each other."
+        },
+        {
+          "start": 1560.3,
+          "end": 1568.08,
+          "why": "PAYOFF, the last line of the clip: all you gotta do is do that like three, four, five times and you're in the millions."
+        }
+      ],
+      "assembly_order": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "peak_beats": [
+        {
+          "start": 1560.3,
+          "end": 1568.08,
+          "note": "All you gotta do is do that three, four, five times and you're in the millions."
+        },
+        {
+          "start": 1540.45,
+          "end": 1556.35,
+          "note": "Loads of dry powder, rotated into EVAA: they just build on top of each other."
+        }
+      ],
+      "energy_confirmed": "flagged-for-review",
+      "notes": "Emotional core (text-inferred): seg 4, the millions line, set up by seg 3. Chronological, all from one 94-second passage (24:34-26:08) with the slow parts cut, so the voice and the picture match across the joins. By measured level this is the liveliest clip in the plan (about 2 dB over the others on average). It ends on the payoff line. Seg 0 opens on a chat comment he reads out, which is normally a skip, but here the comment is the hook (the regret every viewer has) and the comment itself is on screen in the chat overlay. If it reads as chat banter, drop seg 0: the clip then opens on 'I had only put $80 on LAB' and runs 36.2s. Left out on purpose: 'I thought maybe we're going to do a 20x on it' and 'I should have put more' (1516-1539), which talk his own call down, and the $20 worked example (1578-1639), which is slow arithmetic. Seg 1 out-point 1494.26 sits in a 60 ms dip between two 'I had no idea' starts, so seg 1 into seg 2 plays as his own doubling. Two optional add-ons from later in the stream, both said more quietly, which is why they are not in: 1936.80-1947.05 (you buy multiple bags, one of them goes on a 100x run, you cash out, take profits, and you just rotate into another one; it would go before seg 4) and 2003.85-2006.35 (that's the strategy, man, that's the strategy; murmured, about 8 dB under his average). Picture: the screen zone shows the Kaspa Rocket 'How the AMM Works' page for the whole clip (unrelated to the words) with the viewer comment overlaid, so the build should cover the screen zone. Same family as the kept clip twenty-dollar-plays-six-digits (evaa-reveal), different passage and a new link: LAB profits became the EVAA position."
+    },
+    {
+      "clip_id": 4,
+      "slug": "kaspa-no-binance-in-a-bear-market",
+      "title": "Kaspa Doesn't Have Binance? It'd Be Strange if a Fair Launch Got Listed in a Bear Market",
+      "topic_id": "kaspa-no-binance-in-a-bear-market",
+      "variant": "full",
+      "est_seconds": 59.82,
+      "segments": [
+        {
+          "start": 1380.83,
+          "end": 1394.85,
+          "why": "HOOK, names Kaspa and the opposing camp: I can't make any posts on X about Kaspa, so many people fighting on it, man. Just somebody today says something like: it doesn't have Binance."
+        },
+        {
+          "start": 1400.45,
+          "end": 1434.25,
+          "why": "The counter-claim and the bit: it would be strange to me if it did get Binance at a time like this, because a proof-of-work fair launch wouldn't get listed on exchanges, nonetheless Binance, in a bear market. They would do it when it's pumping... everybody is getting into crypto: oh wow, it's the hottest thing, I'm going to be rich, let me buy the tops. And then Binance comes in, lists Kaspa: oh my god, let me buy Kaspa right away, let me push the price up."
+        },
+        {
+          "start": 1460.25,
+          "end": 1472.25,
+          "why": "Positive close: Who the hell is launching in a bear market? You got to launch into a rally, so it just blasts off. Just starts ripping."
+        }
+      ],
+      "assembly_order": [
+        0,
+        1,
+        2
+      ],
+      "peak_beats": [
+        {
+          "start": 1400.45,
+          "end": 1411.0,
+          "note": "It would be strange to me if it did get Binance at a time like this: a proof-of-work fair launch, in a bear market."
+        },
+        {
+          "start": 1420.3,
+          "end": 1434.25,
+          "note": "The mock-quote run: let me buy the tops... oh my god, let me buy Kaspa right away, let me push the price up."
+        }
+      ],
+      "energy_confirmed": "flagged-for-review",
+      "notes": "Emotional core (text-inferred): seg 1, from the retort through the two mock quotes. By measured level one of the two liveliest passages of his own voice in the stream (with clip 3), with no stinger near it. Chronological. Skipped 1394.85-1400.45 (he repeats the commenter: it's not getting Binance at a time like this, that's strange; Whisper garbled it). If it is clear by ear, restore it by joining seg 0 and seg 1 into 1380.83-1434.25: his 'it would be strange to me if it DID' is a callback to that 'strange'. Skipped 1434.25-1460.25 (repeats and an aside about his bots). Rule check: it opens on FUD aimed at Kaspa and answers it, and the close is the positive thesis (list into a rally and it rips). The line about Binance listing when it is pumping to make tons of money is a comment on how exchanges behave, not on a project's worth, but the reviewer should confirm it is not read as trashing Binance. Seg 0 has three pauses (about 4s in all) for the desilence pass. Seg 0 out-point 1394.85 is in a 60 ms dip. Picture: the screen zone shows the Kaspa Rocket page throughout, which is at least Kaspa."
+    },
+    {
+      "clip_id": 5,
+      "slug": "pengu-powerhouse-20-billion",
+      "title": "Pengu Is a Powerhouse. 20 Billion Is Realistic, and Toshi to 3 Billion Is a 100x",
+      "topic_id": "pengu-powerhouse-20-billion",
+      "variant": "full",
+      "est_seconds": 41.28,
+      "segments": [
+        {
+          "start": 1912.35,
+          "end": 1923.58,
+          "why": "HOOK, the numbers first: I'm giving Pengu a 100x to 20 billion, but realistically maybe Toshi can make it to like 3 billion. That'll give it a 100x."
+        },
+        {
+          "start": 1832.3,
+          "end": 1836.72,
+          "why": "The reason: definitely Pengu is another one for me because it's an insider token, man."
+        },
+        {
+          "start": 1854.2,
+          "end": 1855.95,
+          "why": "I think Pengu is a powerhouse, man. (said quietly)"
+        },
+        {
+          "start": 1861.62,
+          "end": 1885.5,
+          "why": "The call, one unbroken run, and the close: I would realistically say 20 billion. Will potentially flip Pepe. So 280 million: you might think it's a meme, I'm not gonna get many multipliers. But I don't think so. When we get into alt season, I think Pengu is gonna be ripping."
+        }
+      ],
+      "assembly_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "peak_beats": [
+        {
+          "start": 1912.35,
+          "end": 1923.58,
+          "note": "I'm giving Pengu a 100x to 20 billion... Toshi to 3 billion, that'll give it a 100x."
+        },
+        {
+          "start": 1861.62,
+          "end": 1867.7,
+          "note": "I would realistically say 20 billion. Will potentially flip Pepe."
+        }
+      ],
+      "energy_confirmed": "flagged-for-review",
+      "notes": "Emotional core (text-inferred): seg 0, the two 100x calls, and the end of seg 3 (I think Pengu is gonna be ripping). This is the most hedged passage in the plan (I don't know, it's hard to say). The hedges and the Pengu-versus-Toshi 'one is gonna fail' line (1887-1899) are cut; what is left is the confident run. It is in because it is the only named-project call in the stream that is not EVAA or LAB. Cut it if it plays flat. Assembly is NOT chronological: the payoff line from 31:52 opens as the hook because it is the strongest line by level and has both numbers, then the insider-token reason (30:32), the powerhouse line (30:54), and the call (31:01-31:25), which ends the clip on 'ripping'. Seg 2, the powerhouse line the title is built on, is said quietly (about 7 dB under his average), which is why it does not open the clip. If it does not carry, drop seg 2 and retitle on the numbers. Seg 3 has one line Whisper could not read (1865.98-1867.57, heard as: We'll potentially look for the Pepe); it is most likely 'will potentially flip Pepe', which matches what he has said before. Confirm by ear before captions. If it is not clear, split seg 3 into 1861.62-1863.58 and 1868.15-1885.50. Seg 0 has a 3.5s pause inside it for the desilence pass. Arithmetic for the title and captions: 280 million to 20 billion is about 71x; he calls it a 100x. The title stays on 20 billion and keeps the 100x on Toshi, where the number is his own estimate."
+    },
+    {
+      "clip_id": 6,
+      "slug": "evaa-45-cents-to-18-59-impact",
+      "title": "EVAA Was 8 Dollars on Stream. One Day Later It Hit $18.59",
+      "topic_id": "evaa-45-cents-to-18-59",
+      "variant": "impact",
+      "est_seconds": 32.63,
+      "segments": [
+        {
+          "start": 153.82,
+          "end": 165.3,
+          "why": "HOOK, the full reveal: this is EVAA, look at that, oh my god, it just went up to 460 percent. Oh my god, dude. HOLY GUACAMOLE."
+        },
+        {
+          "start": 185.1,
+          "end": 196.05,
+          "why": "The one-day double: I think I saw it go to eight dollars on stream yesterday, right? And more than double, because it went to like 18 dollars and something."
+        },
+        {
+          "start": 291.4,
+          "end": 295.8,
+          "why": "The exact number: 18 dollars and 59 cents, man. Oh my God."
+        },
+        {
+          "start": 712.1,
+          "end": 717.9,
+          "why": "Button: it's amazing, man. This is godly, man. This is amazing."
+        }
+      ],
+      "assembly_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "peak_beats": [
+        {
+          "start": 159.6,
+          "end": 165.3,
+          "note": "Oh my god, dude. HOLY GUACAMOLE. (his loudest line in the EVAA section)"
+        },
+        {
+          "start": 291.4,
+          "end": 295.8,
+          "note": "18 dollars and 59 cents, man. Oh my God."
+        }
+      ],
+      "energy_confirmed": "flagged-for-review",
+      "notes": "Emotional core (text-inferred): seg 0, the shouted holy guacamole (about 10 dB over his normal level, his own voice, no stinger on screen). This is the punch cut of topic 1 with a different story than clip 1: not the market cap and the entries, but 8 dollars on stream one day, 18.59 the next. It follows on from the kept clip of the last batch (EVAA Just Hit 8 Dollars). Shares only the first 5 seconds and the 4-second 18.59 line with clip 1. Seg 1 opens on the word 'because' (no pause to cut it off); the tighten pass can take it. Seg 2 out-point 295.80 is frame-tight against the crowd stinger: do not extend. Seg 3: the last 1.7s (715.87-717.55) is a shouted exclamation at stinger-like level that Whisper reads as 'this is amazing, holy'. No stinger picture is on screen and he is facing the camera, so it reads as him, but confirm by ear. Fallback button if it is not clean: 301.35-306.60 (it's crazy, holy guacamole, it's absolutely insane). He says 'yesterday' in seg 1; the title and any written copy must not."
+    },
+    {
+      "clip_id": 7,
+      "slug": "evaa-run-two-weeks-old-keep-a-moon-bag-impact",
+      "title": "We Did a 353x on LAB. I Kept a Moon Bag, a Lot of My Members Did Not",
+      "topic_id": "evaa-run-two-weeks-old-keep-a-moon-bag",
+      "variant": "impact",
+      "est_seconds": 26.52,
+      "segments": [
+        {
+          "start": 521.1,
+          "end": 547.62,
+          "why": "One unbroken take, the lesson section of clip 2: we did that 353x on LAB, but a lot of us sold a lot at 85x. I kept a moon bag. I did keep a moon bag. A lot of my members did not. Try to keep a moon bag, don't sell too much. This is just the beginning anyway: we're in a bear market right now, the bull hasn't even started."
+        }
+      ],
+      "assembly_order": [
+        0
+      ],
+      "peak_beats": [
+        {
+          "start": 531.0,
+          "end": 540.2,
+          "note": "I kept a moon bag. I did keep a moon bag. A lot of my members did not... try to keep a moon bag, don't sell too much."
+        },
+        {
+          "start": 541.0,
+          "end": 547.62,
+          "note": "This is just the beginning anyway. The bull hasn't even started."
+        }
+      ],
+      "energy_confirmed": "flagged-for-review",
+      "notes": "Emotional core (text-inferred): the kept-a-moon-bag doubling and the bull-hasn't-even-started close. It is seg 7 of clip 2 on its own: a self-contained, evergreen lesson with real numbers (353x, sold at 85x) that does not need EVAA or the chart. Persona check for the reviewer: he says 'even myself, I sold a lot of them' at 85x. The title frames it the way he does, as the moon bag he kept, never as a mistake. If that line still reads as talking his own trade down, the tighten pass can remove 523.70-530.90 and the clip then opens: We did that 353x on LAB. I kept a moon bag. In-point 521.10 is tight on the end of the crowd stinger (picture ends 520.90, sound about 521.05), which he fires on the 353x line just before; the first word (We) may be soft. Ends before 'never financial advice' and the 300 million / 600 million profit-taking plan."
+    }
+  ],
+  "dropped": [
+    {
+      "topic": "Six-week stretch of wins: 550x on MYX, 10x Avantis, 30x Giggle Fund, 40-something x on DISCO, 'I just can't wait for that to happen again' (18:22-19:21)",
+      "reason": "The sixth-best topic, cut for the 5-topic cap. It is a look back at last year's calls that has shipped before (community-receipts), with a long fumbled middle (for those of you guys... last September, not this year...), where clip 1 is a win from this week. Overrule recipe, about 38s: 1104.90-1117.60 (it's not like we're not pumping... every week there's going to be a couple of them) + 1133.00-1158.35 (the six-week stretch through 'I just can't wait for that to happen again'). Whisper fixes if used: my x = MYX, Avantish = Avantis, Gigglefront = Giggle Fund, Matt Fury character disco = Matt Furie character, DISCO. There is a loud unexplained burst at 1103.8-1104.8, start after it."
+    },
+    {
+      "topic": "Impact variants for topics 3, 4 and 5",
+      "reason": "Not made. Clip 3's payoff line (1560.30-1568.08) needs its setup to mean anything. Clip 4's mock-quote run opens on 'they' with nobody named. Clip 5 is already the short version. Two impacts is what this 38-minute stream supports."
+    },
+    {
+      "topic": "The LAB precedent paragraph: hundreds of millions, then billions, non-stop (05:07-05:48)",
+      "reason": "Same point, almost the same words, as clip 3 of the last batch (evaa-8-dollars-lab-kept-going) and clip 3 of evaa-reveal. Clip 2 uses the new material instead (how long LAB ran, EVAA is two weeks in). Ends on a hedge (could pull a LAB or could just go back down right away)."
+    },
+    {
+      "topic": "LAB chart date walk: April 30th, May 15th, 17th to 27th of May, July 5th, July 15th (05:49-06:23, 06:52-07:25) and the January 14th projection (08:01-08:16)",
+      "reason": "Date-by-date narration that only works while pointing at the chart, with restarts. The lines that carry it are in clip 2 (segs 3-6). The January projection is fumbled and is timeline guessing."
+    },
+    {
+      "topic": "Meme stingers he fires on stream: crowd reaction clip (03:48.96-03:54.24, 04:55.82-05:01.02, 08:35.54-08:40.90), crying baby (04:22.52-04:27.56), yellow 'oh my god' clip (06:31.04-06:33.32), the 'greatest crypto community on the planet' clip with another man's face full-screen (06:45.30-06:50.54), a black-and-white music video clip (13:37.32-13:41.20)",
+      "reason": "Other people's footage and faces, not his delivery. Four of them cover his face cam. Every segment in the plan is cut around them; none is inside a range."
+    },
+    {
+      "topic": "Profit-taking plan: never financial advice, take profits on the way up, sold over a 300 million market cap, waiting for 600 million (09:18-09:57)",
+      "reason": "Trader-portfolio framing and a disclaimer run. Clips 2 and 7 end just before it, on 'the bull hasn't even started'."
+    },
+    {
+      "topic": "Opening countdown and music (00:00-01:00), greeting and the green bubble (01:00-01:20), mic trouble (01:20-02:33 and 09:57-11:43)",
+      "reason": "Stream housekeeping. Intro music runs to about 01:00."
+    },
+    {
+      "topic": "EVAA 'who knows, probably will' and the candle chart look (11:43-12:10)",
+      "reason": "Hedged (I don't know, have no idea, have no clue) and chart browsing. The one live line, 'it's amazing, this is godly', is the button of clip 6."
+    },
+    {
+      "topic": "Bitcoin near 59K, the Anthropic / quantum encryption headline, NASDAQ up, the month of FUD list (12:10-15:25)",
+      "reason": "News read-out and market state, and he says himself he does not know what to think of the headline. The FUD list includes the midterms (political)."
+    },
+    {
+      "topic": "Chicago PMI, ISM PMI, JOLTS, 98% chance of a rate hike at the next FOMC (15:25-17:58)",
+      "reason": "Macro data read-out and next-meeting speculation, with 30 seconds of looking the rate up. The ordinary talk of every stream."
+    },
+    {
+      "topic": "A bear market that doesn't want to end (17:59-18:22)",
+      "reason": "Market-state venting with no claim; it is the lead-in to the six-week stretch above."
+    },
+    {
+      "topic": "Kaspa Rocket, KRC-20 launches and covenant token locks: devs can't dump even if they want to (19:24-22:57, 35:19-37:20)",
+      "reason": "He is reading a third-party launchpad's page for the first time from a chat request (I'm not sure what it is that they did), hedged throughout (yeah, it's something like that), long silences while he reads. Naming an unproven project he has not researched is against verified-claims-only. The one plain line is 1352.8-1373.3 if a Kaspa covenants clip is ever wanted."
+    },
+    {
+      "topic": "Everything's going to have its day: Kaspa tokens, TAO subnets, stonk season, cat season, you never know who's going to pop (33:28-35:17)",
+      "reason": "Hedged (we don't know when, might be a little bit later) and a list read-out of last season's categories."
+    },
+    {
+      "topic": "The $20 worked example: 350x, $2,000, $100 into 20 coins, the next 100x is on $120 (26:18-27:19)",
+      "reason": "A minute of slow arithmetic with restarts. Clip 3 carries the thesis without it."
+    },
+    {
+      "topic": "Community pitch, showcase scroll, Orbeo 1.2 million to 114 million, the ai16z aside (27:21-29:27)",
+      "reason": "Membership pitch (excluded by the brief), an ElizaOS / ai16z mention (excluded), and an Orbeo multiple he works out on screen and hedges (112x or whatever, 105x or whatever). The Lambo line right after it (29:33) opens clip 2."
+    },
+    {
+      "topic": "Toshi and Pepe from a viewer's post, Pengu-versus-Toshi 'one is gonna fail', spread across multiple bags, the 2024 runs recap (30:02-30:32, 31:27-32:16, 32:28-33:23)",
+      "reason": "Reading a post, a line that sets two of his own picks against each other, and a recap of who ran when. The good lines from this stretch are in clip 5 (the call); two quieter ones are listed as optional add-ons in clip 3's notes."
+    },
+    {
+      "topic": "Like, subscribe and sign-off (37:27-38:05)",
+      "reason": "Housekeeping. The outro card comes up at the end."
+    }
+  ],
+  "review_callouts": [
+    "Energy is text-inferred on all 7 clips (flagged-for-review). I did not listen. I measured audio level and pulled frames to check picture and cut points. Each clip's notes name the segment I believe is the emotional core: confirm those first.",
+    "Constraint check: no per-run brief, so the defaults apply. 5 topics, 7 clips (5 full + 2 impact), under the 8-clip ceiling. Raw cut lengths 65.0 / 82.2 / 41.6 / 59.8 / 41.3 / 32.6 / 26.5 seconds, all under the 3-minute cap. Clips 1, 2 and 4 run longer than three of the last four batches, which Mike capped at 40 to 50 seconds by brief (nvidia had no length cap and kept clips of 72 and 85 seconds); if he wants the cap again, each of those three lists what to drop in its notes.",
+    "MEME STINGERS: Mike fires meme clips from a button on this stream. Four are full-screen and replace his face cam (crying baby 262.52-267.56, yellow 'oh my god' clip 391.04-393.32, the 'greatest crypto community on the planet' clip with another man's face 405.30-410.54, a black-and-white music video clip 817.32-821.20); the crowd-reaction clip covers the screen zone only (228.96-234.24, 295.82-301.02, 515.54-520.90). The 'Oh my God, oh my God' and the 'that's why CodeMonkey Mike has the greatest crypto community on the planet' lines in the transcript are the stingers, not him. No stinger is inside any range. If Mike wants the crowd roar kept as a comedy beat after '18 dollars and 59 cents, oh my God', extend clip 1 seg 3 or clip 6 seg 2 to 301.05, his call.",
+    "Frame-tight cut points next to a stinger, do not nudge them outward: 228.64 and 295.80 (clip 1), 393.50 and 404.40 and 521.10 (clip 2), 295.80 (clip 6), 521.10 (clip 7). Other tight points, in a dip of 60 ms or less: 310.66 (clip 1), 1494.26 (clip 3), 1394.85 (clip 4).",
+    "This is the fourth EVAA-named batch since Nov 22. What is new here: the 18.59 high and the 65x (clip 1), the one-day double (clip 6), the two-weeks-in timeline and the moon bag lesson (clips 2 and 7), LAB profits becoming the EVAA position (clip 3). Clips 4 and 5 are not about EVAA at all. If it still reads as too much EVAA, clips 3, 4 and 7 are the least repeated.",
+    "Clip 1 says 65x, his own corrected figure, not the 112x the market caps imply. Seg 2 carries the one line that explains it (unlocks and dilution). Nothing written for this clip should say 112x.",
+    "Clips 2 and 7 include 'even myself, I sold a lot of them' at 85x on LAB. Titles frame it as the moon bag he kept. Confirm it does not read as talking his own trade down (cut recipe is in clip 7's notes).",
+    "Clip 4 answers Kaspa FUD and says Binance lists a coin when it is pumping so they can make tons of money. Confirm that is acceptable under the no-disparaging rule; it is about exchange behavior and the close is positive.",
+    "Clip 5 is the most hedged pick and has one unreadable line (1865.98-1867.57, most likely 'will potentially flip Pepe'). Confirm by ear or use the split in its notes. His arithmetic: 280 million to 20 billion is about 71x, he says 100x.",
+    "Clip 3 opens on a viewer comment he reads aloud (it is on screen). Optional, see its notes. The screen zone under all of clip 3 and clip 4 is the Kaspa Rocket AMM page, which is not the topic of clip 3.",
+    "Claims to verify before titles and captions: EVAA high 18 dollars 59 cents; market cap 2.9 million at the community's lowest entry and 326 million at the high; lowest entry 28 cents, most members around 45 cents; 65x. LAB: 353x, a lot sold around 85x, went to 7 billion, ran from late April to mid July. EVAA run started on the 14th of November. $80 on LAB, 350x within five months as spoken (the record is 353x). Pengu at a 280 million market cap; Toshi to 3 billion being a 100x.",
+    "Day-relative words are in the audio of three clips ('a few hours ago' clip 1, 'today' clip 4, 'yesterday' clip 6). They stay in captions as spoken, but titles, descriptions and publish copy must not use them.",
+    "Mic: he turned off his OBS filters for this stream after dropouts the day before. Gaps still fall to digital silence, so the desilence thresholds hold, and I saw no dropout inside any range by level. Listen for static anyway.",
+    "Framing: his face sits low in the face zone and he is often turned toward his second monitor. That is an intake matter and affects every clip equally."
+  ],
+  "stt_caption_fixes": [
+    {
+      "heard": "Ava",
+      "correct": "EVAA",
+      "where": "~154.2 (clips 1, 6), ~458.3 and ~1773.8 (clip 2), ~1476.2 and ~1551.3 (clip 3)"
+    },
+    {
+      "heard": "it just went up to 400 and as 460 percent",
+      "correct": "it just went up to 400 and... 460 percent (confirm by ear)",
+      "where": "~156.0-158.8 (clips 1, 6)"
+    },
+    {
+      "heard": "holy guacamole Jesus",
+      "correct": "holy guacamole (confirm whether a last word follows)",
+      "where": "~162.0-165.1 (clip 6)"
+    },
+    {
+      "heard": "18 dollars and something or another sense",
+      "correct": "18 dollars and something or another cents",
+      "where": "~193.0-195.9 (clip 6)"
+    },
+    {
+      "heard": "2 .9 million",
+      "correct": "2.9 million",
+      "where": "~218.7 (clip 1)"
+    },
+    {
+      "heard": "instead of 112x is more like like a 65x",
+      "correct": "instead of 112x it's more like a 65x",
+      "where": "~246.5-250.4 (clip 1)"
+    },
+    {
+      "heard": "holy rock amoria is absolutely insane",
+      "correct": "holy guacamole, it's absolutely insane",
+      "where": "~303.0-306.4 (clip 1)"
+    },
+    {
+      "heard": "this is like this is godly man this is amazing holy black",
+      "correct": "this is like, this is godly, man. This is amazing! (last word or two: confirm by ear)",
+      "where": "~713.2-717.6 (clip 6)"
+    },
+    {
+      "heard": "So this is LAP / lab",
+      "correct": "LAB",
+      "where": "~350.0 (clip 2), ~523.2 (clips 2, 7), ~1492.2 (clip 3), ~1776.7 (clip 2)"
+    },
+    {
+      "heard": "this went into the building",
+      "correct": "this went into the billions",
+      "where": "~396.4 (clip 2)"
+    },
+    {
+      "heard": "Then, boom, it's all over, man",
+      "correct": "confirm by ear (he may say it's not over)",
+      "where": "~399.5-401.5 (clip 2)"
+    },
+    {
+      "heard": "So what Ava can do right now?",
+      "correct": "So what can EVAA do right now? (caption as spoken)",
+      "where": "~457.0-459.5 (clip 2)"
+    },
+    {
+      "heard": "353 X / 85 X",
+      "correct": "353x / 85x",
+      "where": "~521.6-529.7 (clips 2, 7)"
+    },
+    {
+      "heard": "but it's time we sold a lot",
+      "correct": "by the time we sold a lot",
+      "where": "~529.7-530.8 (clips 2, 7)"
+    },
+    {
+      "heard": "This is just to begin in anyway",
+      "correct": "This is just the beginning anyway",
+      "where": "~541.3-543.0 (clips 2, 7)"
+    },
+    {
+      "heard": "we're at a bear market right now that the bull hasn't even started",
+      "correct": "we're in a bear market right now, the bull hasn't even started",
+      "where": "~544.2-547.4 (clips 2, 7)"
+    },
+    {
+      "heard": "if Ava goes to ends up doing the lab",
+      "correct": "if EVAA ends up doing the LAB",
+      "where": "~1773.7-1777.1 (clip 2)"
+    },
+    {
+      "heard": "that's a land boat territory / multiple land boats, I think goes to 7 billion",
+      "correct": "that's Lambo territory / multiple Lambos, if it goes to 7 billion",
+      "where": "~1783.3-1788.6 (clip 2)"
+    },
+    {
+      "heard": "signs of dry powder",
+      "correct": "tons of dry powder",
+      "where": "~1545.5-1547.1 (clip 3)"
+    },
+    {
+      "heard": "350X",
+      "correct": "350x",
+      "where": "~1531.1, ~1541.0 (clip 3)"
+    },
+    {
+      "heard": "you buy multiple banks",
+      "correct": "you buy multiple bags",
+      "where": "~1938.0-1939.5 (only if the optional add-on is used in clip 3)"
+    },
+    {
+      "heard": "and I guess so many people fighting on it man",
+      "correct": "confirm by ear (likely: without so many people fighting on it, man)",
+      "where": "~1384.2-1386.0 (clip 4)"
+    },
+    {
+      "heard": "wouldn't get listed on exchanges nonetheless. Binance in a bear market.",
+      "correct": "wouldn't get listed on exchanges, nonetheless Binance, in a bear market",
+      "where": "~1406.4-1410.9 (clip 4)"
+    },
+    {
+      "heard": "They build on a formal",
+      "correct": "They build on FOMO",
+      "where": "~1418.4-1419.6 (clip 4)"
+    },
+    {
+      "heard": "Binance comes in this Kaspa",
+      "correct": "Binance comes in, lists Kaspa",
+      "where": "~1427.6-1429.4 (clip 4)"
+    },
+    {
+      "heard": "Who the hell are launching it in a bear market",
+      "correct": "Who the hell is launching in a bear market? (caption as spoken)",
+      "where": "~1460.4-1462.5 (clip 4)"
+    },
+    {
+      "heard": "so just blast off / just start ripping",
+      "correct": "so it just blasts off / just starts ripping",
+      "where": "~1465.4-1472.1 (clip 4)"
+    },
+    {
+      "heard": "Pingu / pangu / PENGU",
+      "correct": "Pengu",
+      "where": "~1833.1, ~1854.6, ~1884.0, ~1912.8 (clip 5)"
+    },
+    {
+      "heard": "We'll potentially look for the Pepe",
+      "correct": "Will potentially flip Pepe (confirm by ear)",
+      "where": "~1866.0-1867.6 (clip 5)"
+    },
+    {
+      "heard": "It will be out there. I think it's going to be out there.",
+      "correct": "It will be up there. I think it's going to be up there.",
+      "where": "~1868.3-1870.6 (clip 5)"
+    },
+    {
+      "heard": "it's two hundred any million",
+      "correct": "it's 280 million",
+      "where": "~1873.3-1874.4 (clip 5)"
+    },
+    {
+      "heard": "I'm usually not gonna get any many multipliers",
+      "correct": "I'm usually not gonna get many multipliers",
+      "where": "~1875.4-1877.3 (clip 5)"
+    },
+    {
+      "heard": "all season",
+      "correct": "alt season",
+      "where": "~1882.0-1882.8 (clip 5)"
+    },
+    {
+      "heard": "toshi / a hundred 100X",
+      "correct": "Toshi / a 100x",
+      "where": "~1919.7-1923.5 (clip 5)"
+    }
+  ],
+  "eval": {
+    "prompt_version": "6d47dd516fd7",
+    "prompt_parts": {
+      "agent": "726ef081ebe0d12a6d389e8b7169224801520d30",
+      "topic_finding": "e84409de6050635d9ede84868f31fd425ddc5581",
+      "clip_selection": "42571556db0794d1476b078a4fd35c6c769850ac",
+      "template": "9c717582f5abd3ea3bf21162ed6b1b8703031f9d"
+    },
+    "model": "fable/max",
+    "brief": null,
+    "selected_at": "2026-11-30T20:08:40"
+  }
+}
