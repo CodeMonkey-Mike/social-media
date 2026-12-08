@@ -1,0 +1,927 @@
+{
+ "text": " Just keep accumulating. Look what we did man with Ava. We're in Lambo territory right now. And it's easier than a D-Gen play. It's not like you put in a hundred dollars and you're terrified for your life that this D-Gen play is going to rub tomorrow. This one you can put in a thousand dollars and not be terrified and wait over the course of the year. And in the long run, you're buying a Lambo because man you just you're at a 70x and the chances are that this thing is going to do another 10x on top of this. So let's talk in major Lambo territory. Major Lambo territory.",
+ "segments": [
+  {
+   "id": 0,
+   "seek": 0,
+   "start": 0.0,
+   "end": 5.42,
+   "text": " Just keep accumulating. Look what we did man with Ava. We're in Lambo territory right now.",
+   "tokens": [
+    50364,
+    1449,
+    1066,
+    12989,
+    12162,
+    13,
+    2053,
+    437,
+    321,
+    630,
+    587,
+    365,
+    316,
+    2757,
+    13,
+    492,
+    434,
+    294,
+    18825,
+    1763,
+    11360,
+    558,
+    586,
+    13,
+    50632
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.19834180516520822,
+   "compression_ratio": 1.7065217391304348,
+   "no_speech_prob": 0.497954785823822,
+   "words": [
+    {
+     "word": " Just",
+     "start": 0.0,
+     "end": 0.42,
+     "probability": 0.45509135723114014
+    },
+    {
+     "word": " keep",
+     "start": 0.42,
+     "end": 0.7,
+     "probability": 0.9804500341415405
+    },
+    {
+     "word": " accumulating",
+     "start": 0.7,
+     "end": 1.16,
+     "probability": 0.9874410033226013
+    },
+    {
+     "word": " and",
+     "start": 1.16,
+     "end": 1.32,
+     "probability": 0.52
+    },
+    {
+     "word": " Look",
+     "start": 1.32,
+     "end": 1.46,
+     "probability": 0.7187882661819458
+    },
+    {
+     "word": " what",
+     "start": 1.46,
+     "end": 1.6,
+     "probability": 0.580377995967865
+    },
+    {
+     "word": " we",
+     "start": 1.6,
+     "end": 1.8,
+     "probability": 0.9944553971290588
+    },
+    {
+     "word": " did",
+     "start": 1.8,
+     "end": 2.02,
+     "probability": 0.994610071182251
+    },
+    {
+     "word": " man",
+     "start": 2.02,
+     "end": 2.44,
+     "probability": 0.3595716953277588
+    },
+    {
+     "word": " with",
+     "start": 2.44,
+     "end": 2.66,
+     "probability": 0.415147989988327
+    },
+    {
+     "word": " evaa.",
+     "start": 2.66,
+     "end": 3.02,
+     "probability": 0.7470255494117737
+    },
+    {
+     "word": " We're",
+     "start": 3.56,
+     "end": 3.8,
+     "probability": 0.9087611436843872
+    },
+    {
+     "word": " in",
+     "start": 3.8,
+     "end": 4.02,
+     "probability": 0.9972527623176575
+    },
+    {
+     "word": " Lambo",
+     "start": 4.02,
+     "end": 4.36,
+     "probability": 0.9772092700004578
+    },
+    {
+     "word": " territory",
+     "start": 4.36,
+     "end": 4.9,
+     "probability": 0.9896714687347412
+    },
+    {
+     "word": " right",
+     "start": 4.9,
+     "end": 5.2,
+     "probability": 0.9836837649345398
+    },
+    {
+     "word": " now.",
+     "start": 5.2,
+     "end": 5.42,
+     "probability": 0.9985834360122681
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "seek": 0,
+   "start": 5.5,
+   "end": 9.5,
+   "text": " And it's easier than a D-Gen play. It's not like you put in a hundred dollars and you're",
+   "tokens": [
+    50632,
+    400,
+    309,
+    311,
+    3571,
+    813,
+    257,
+    413,
+    12,
+    26647,
+    862,
+    13,
+    467,
+    311,
+    406,
+    411,
+    291,
+    829,
+    294,
+    257,
+    3262,
+    3808,
+    293,
+    291,
+    434,
+    50832
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.19834180516520822,
+   "compression_ratio": 1.7065217391304348,
+   "no_speech_prob": 0.497954785823822,
+   "words": [
+    {
+     "word": " And",
+     "start": 5.5,
+     "end": 5.64,
+     "probability": 0.8915270566940308
+    },
+    {
+     "word": " it's",
+     "start": 5.64,
+     "end": 5.84,
+     "probability": 0.9796991944313049
+    },
+    {
+     "word": " easier",
+     "start": 5.84,
+     "end": 6.08,
+     "probability": 0.9914016127586365
+    },
+    {
+     "word": " than",
+     "start": 6.08,
+     "end": 6.26,
+     "probability": 0.991424560546875
+    },
+    {
+     "word": " a",
+     "start": 6.26,
+     "end": 6.48,
+     "probability": 0.9108647704124451
+    },
+    {
+     "word": " degen",
+     "start": 6.48,
+     "end": 6.68,
+     "probability": 0.5125043392181396
+    },
+    {
+     "word": " play.",
+     "start": 6.68,
+     "end": 6.94,
+     "probability": 0.33712315559387207
+    },
+    {
+     "word": " It's",
+     "start": 7.06,
+     "end": 7.22,
+     "probability": 0.9670240879058838
+    },
+    {
+     "word": " not",
+     "start": 7.22,
+     "end": 7.52,
+     "probability": 0.9769716858863831
+    },
+    {
+     "word": " like",
+     "start": 7.52,
+     "end": 7.78,
+     "probability": 0.995496392250061
+    },
+    {
+     "word": " you",
+     "start": 7.78,
+     "end": 8.0,
+     "probability": 0.9380801320075989
+    },
+    {
+     "word": " put",
+     "start": 8.0,
+     "end": 8.14,
+     "probability": 0.6519893407821655
+    },
+    {
+     "word": " in",
+     "start": 8.14,
+     "end": 8.28,
+     "probability": 0.7233651280403137
+    },
+    {
+     "word": " a",
+     "start": 8.28,
+     "end": 8.46,
+     "probability": 0.4329361319541931
+    },
+    {
+     "word": " hundred",
+     "start": 8.46,
+     "end": 8.8,
+     "probability": 0.7805877923965454
+    },
+    {
+     "word": " dollars",
+     "start": 8.8,
+     "end": 9.16,
+     "probability": 0.8813076615333557
+    },
+    {
+     "word": " and",
+     "start": 9.16,
+     "end": 9.3,
+     "probability": 0.8801724910736084
+    },
+    {
+     "word": " you're",
+     "start": 9.3,
+     "end": 9.5,
+     "probability": 0.9876369833946228
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "seek": 0,
+   "start": 9.5,
+   "end": 14.82,
+   "text": " terrified for your life that this D-Gen play is going to rub tomorrow. This one you can put in",
+   "tokens": [
+    50832,
+    23051,
+    337,
+    428,
+    993,
+    300,
+    341,
+    413,
+    12,
+    26647,
+    862,
+    307,
+    516,
+    281,
+    5915,
+    4153,
+    13,
+    639,
+    472,
+    291,
+    393,
+    829,
+    294,
+    51096
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.19834180516520822,
+   "compression_ratio": 1.7065217391304348,
+   "no_speech_prob": 0.497954785823822,
+   "words": [
+    {
+     "word": " terrified",
+     "start": 9.5,
+     "end": 10.08,
+     "probability": 0.9953669309616089
+    },
+    {
+     "word": " for",
+     "start": 10.08,
+     "end": 10.3,
+     "probability": 0.9956008195877075
+    },
+    {
+     "word": " your",
+     "start": 10.3,
+     "end": 10.54,
+     "probability": 0.9951745867729187
+    },
+    {
+     "word": " life",
+     "start": 10.54,
+     "end": 10.78,
+     "probability": 0.9973395466804504
+    },
+    {
+     "word": " that",
+     "start": 10.78,
+     "end": 11.02,
+     "probability": 0.929172694683075
+    },
+    {
+     "word": " this",
+     "start": 11.02,
+     "end": 11.34,
+     "probability": 0.9881211519241333
+    },
+    {
+     "word": " degen",
+     "start": 11.34,
+     "end": 11.78,
+     "probability": 0.9910864233970642
+    },
+    {
+     "word": " play",
+     "start": 11.78,
+     "end": 12.08,
+     "probability": 0.9813253879547119
+    },
+    {
+     "word": " is",
+     "start": 12.08,
+     "end": 12.28,
+     "probability": 0.9899128675460815
+    },
+    {
+     "word": " going",
+     "start": 12.28,
+     "end": 12.42,
+     "probability": 0.5378343462944031
+    },
+    {
+     "word": " to",
+     "start": 12.42,
+     "end": 12.66,
+     "probability": 0.9986812472343445
+    },
+    {
+     "word": " rug",
+     "start": 12.66,
+     "end": 12.88,
+     "probability": 0.9767621159553528
+    },
+    {
+     "word": " tomorrow.",
+     "start": 12.88,
+     "end": 13.48,
+     "probability": 0.9717637896537781
+    },
+    {
+     "word": " This",
+     "start": 13.6,
+     "end": 13.98,
+     "probability": 0.9391671419143677
+    },
+    {
+     "word": " one",
+     "start": 13.98,
+     "end": 14.12,
+     "probability": 0.9347368478775024
+    },
+    {
+     "word": " you",
+     "start": 14.12,
+     "end": 14.22,
+     "probability": 0.842557430267334
+    },
+    {
+     "word": " can",
+     "start": 14.22,
+     "end": 14.44,
+     "probability": 0.9971179962158203
+    },
+    {
+     "word": " put",
+     "start": 14.44,
+     "end": 14.62,
+     "probability": 0.9979420304298401
+    },
+    {
+     "word": " in",
+     "start": 14.62,
+     "end": 14.82,
+     "probability": 0.9860085844993591
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "seek": 0,
+   "start": 14.82,
+   "end": 19.72,
+   "text": " a thousand dollars and not be terrified and wait over the course of the year. And in the long run,",
+   "tokens": [
+    51096,
+    257,
+    4714,
+    3808,
+    293,
+    406,
+    312,
+    23051,
+    293,
+    1699,
+    670,
+    264,
+    1164,
+    295,
+    264,
+    1064,
+    13,
+    400,
+    294,
+    264,
+    938,
+    1190,
+    11,
+    51336
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.19834180516520822,
+   "compression_ratio": 1.7065217391304348,
+   "no_speech_prob": 0.497954785823822,
+   "words": [
+    {
+     "word": " a",
+     "start": 14.82,
+     "end": 14.9,
+     "probability": 0.951129138469696
+    },
+    {
+     "word": " thousand",
+     "start": 14.9,
+     "end": 15.24,
+     "probability": 0.9878232479095459
+    },
+    {
+     "word": " dollars",
+     "start": 15.24,
+     "end": 15.64,
+     "probability": 0.996494472026825
+    },
+    {
+     "word": " and",
+     "start": 15.64,
+     "end": 15.82,
+     "probability": 0.9524756073951721
+    },
+    {
+     "word": " not",
+     "start": 15.82,
+     "end": 15.98,
+     "probability": 0.9961825013160706
+    },
+    {
+     "word": " be",
+     "start": 15.98,
+     "end": 16.2,
+     "probability": 0.9981319308280945
+    },
+    {
+     "word": " terrified",
+     "start": 16.2,
+     "end": 16.62,
+     "probability": 0.9971638321876526
+    },
+    {
+     "word": " and",
+     "start": 16.62,
+     "end": 16.88,
+     "probability": 0.5215579271316528
+    },
+    {
+     "word": " wait",
+     "start": 16.88,
+     "end": 17.02,
+     "probability": 0.9675025343894958
+    },
+    {
+     "word": " over",
+     "start": 17.02,
+     "end": 17.18,
+     "probability": 0.9707580804824829
+    },
+    {
+     "word": " the",
+     "start": 17.18,
+     "end": 17.28,
+     "probability": 0.9990168809890747
+    },
+    {
+     "word": " course",
+     "start": 17.28,
+     "end": 17.5,
+     "probability": 0.9995131492614746
+    },
+    {
+     "word": " of",
+     "start": 17.5,
+     "end": 17.66,
+     "probability": 0.9992514252662659
+    },
+    {
+     "word": " the",
+     "start": 17.66,
+     "end": 17.8,
+     "probability": 0.9541504383087158
+    },
+    {
+     "word": " year.",
+     "start": 17.8,
+     "end": 17.96,
+     "probability": 0.9987186193466187
+    },
+    {
+     "word": " And",
+     "start": 18.2,
+     "end": 18.64,
+     "probability": 0.9630662202835083
+    },
+    {
+     "word": " in",
+     "start": 18.64,
+     "end": 19.08,
+     "probability": 0.8992984294891357
+    },
+    {
+     "word": " the",
+     "start": 19.08,
+     "end": 19.22,
+     "probability": 0.9938479065895081
+    },
+    {
+     "word": " long",
+     "start": 19.22,
+     "end": 19.4,
+     "probability": 0.9979667663574219
+    },
+    {
+     "word": " run,",
+     "start": 19.4,
+     "end": 19.72,
+     "probability": 0.9960548877716064
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "seek": 0,
+   "start": 20.48,
+   "end": 25.54,
+   "text": " you're buying a Lambo because man you just you're at a 70x and the chances are that this thing is",
+   "tokens": [
+    51388,
+    291,
+    434,
+    6382,
+    257,
+    18825,
+    1763,
+    570,
+    587,
+    291,
+    445,
+    291,
+    434,
+    412,
+    257,
+    5285,
+    87,
+    293,
+    264,
+    10486,
+    366,
+    300,
+    341,
+    551,
+    307,
+    51632
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.19834180516520822,
+   "compression_ratio": 1.7065217391304348,
+   "no_speech_prob": 0.497954785823822,
+   "words": [
+    {
+     "word": " you're",
+     "start": 20.48,
+     "end": 20.92,
+     "probability": 0.8785707652568817
+    },
+    {
+     "word": " buying",
+     "start": 20.92,
+     "end": 21.1,
+     "probability": 0.9870755076408386
+    },
+    {
+     "word": " a",
+     "start": 21.1,
+     "end": 21.38,
+     "probability": 0.9835383296012878
+    },
+    {
+     "word": " Lambo",
+     "start": 21.38,
+     "end": 21.56,
+     "probability": 0.9923476874828339
+    },
+    {
+     "word": " because",
+     "start": 21.56,
+     "end": 21.94,
+     "probability": 0.7602419257164001
+    },
+    {
+     "word": " man",
+     "start": 21.94,
+     "end": 22.24,
+     "probability": 0.5757901072502136
+    },
+    {
+     "word": " you",
+     "start": 22.24,
+     "end": 22.38,
+     "probability": 0.42459627985954285
+    },
+    {
+     "word": " just",
+     "start": 22.38,
+     "end": 22.54,
+     "probability": 0.576439619064331
+    },
+    {
+     "word": " you're",
+     "start": 22.52,
+     "end": 22.82,
+     "probability": 0.6034684479236603
+    },
+    {
+     "word": " at",
+     "start": 22.82,
+     "end": 22.96,
+     "probability": 0.9445657134056091
+    },
+    {
+     "word": " a",
+     "start": 22.96,
+     "end": 23.1,
+     "probability": 0.9509384036064148
+    },
+    {
+     "word": " 70x",
+     "start": 23.1,
+     "end": 23.8,
+     "probability": 0.7421659827232361
+    },
+    {
+     "word": " and",
+     "start": 23.8,
+     "end": 24.04,
+     "probability": 0.8516608476638794
+    },
+    {
+     "word": " the",
+     "start": 24.04,
+     "end": 24.26,
+     "probability": 0.9935699701309204
+    },
+    {
+     "word": " chances",
+     "start": 24.26,
+     "end": 24.54,
+     "probability": 0.9961978793144226
+    },
+    {
+     "word": " are",
+     "start": 24.54,
+     "end": 24.88,
+     "probability": 0.9979167580604553
+    },
+    {
+     "word": " that",
+     "start": 24.88,
+     "end": 25.04,
+     "probability": 0.5825516581535339
+    },
+    {
+     "word": " this",
+     "start": 25.04,
+     "end": 25.26,
+     "probability": 0.9939578771591187
+    },
+    {
+     "word": " thing",
+     "start": 25.26,
+     "end": 25.38,
+     "probability": 0.9971989393234253
+    },
+    {
+     "word": " is",
+     "start": 25.38,
+     "end": 25.54,
+     "probability": 0.9979971051216125
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "seek": 2554,
+   "start": 25.54,
+   "end": 31.06,
+   "text": " going to do another 10x on top of this. So let's talk in major Lambo territory. Major Lambo territory.",
+   "tokens": [
+    50364,
+    516,
+    281,
+    360,
+    1071,
+    1266,
+    87,
+    322,
+    1192,
+    295,
+    341,
+    13,
+    407,
+    718,
+    311,
+    751,
+    294,
+    2563,
+    18825,
+    1763,
+    11360,
+    13,
+    15581,
+    18825,
+    1763,
+    11360,
+    13,
+    50644
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.24715561702333647,
+   "compression_ratio": 1.2439024390243902,
+   "no_speech_prob": 0.3122892379760742,
+   "words": [
+    {
+     "word": " going",
+     "start": 25.54,
+     "end": 25.68,
+     "probability": 0.03928568959236145
+    },
+    {
+     "word": " to",
+     "start": 25.68,
+     "end": 25.8,
+     "probability": 0.9871327877044678
+    },
+    {
+     "word": " do",
+     "start": 25.8,
+     "end": 25.9,
+     "probability": 0.9857878684997559
+    },
+    {
+     "word": " another",
+     "start": 25.9,
+     "end": 26.2,
+     "probability": 0.9876134395599365
+    },
+    {
+     "word": " 10x",
+     "start": 26.2,
+     "end": 26.64,
+     "probability": 0.786606639623642
+    },
+    {
+     "word": " on",
+     "start": 26.64,
+     "end": 26.86,
+     "probability": 0.992267906665802
+    },
+    {
+     "word": " top",
+     "start": 26.86,
+     "end": 26.98,
+     "probability": 0.9956140518188477
+    },
+    {
+     "word": " of",
+     "start": 26.98,
+     "end": 27.18,
+     "probability": 0.9937511086463928
+    },
+    {
+     "word": " this.",
+     "start": 27.18,
+     "end": 27.44,
+     "probability": 0.9938225746154785
+    },
+    {
+     "word": " So",
+     "start": 27.7,
+     "end": 27.82,
+     "probability": 0.9699460864067078
+    },
+    {
+     "word": " let's",
+     "start": 27.82,
+     "end": 28.14,
+     "probability": 0.8417743444442749
+    },
+    {
+     "word": " talk",
+     "start": 28.14,
+     "end": 28.24,
+     "probability": 0.30569642782211304
+    },
+    {
+     "word": " in",
+     "start": 28.24,
+     "end": 28.54,
+     "probability": 0.26852864027023315
+    },
+    {
+     "word": " major",
+     "start": 28.54,
+     "end": 28.88,
+     "probability": 0.9640450477600098
+    },
+    {
+     "word": " Lambo",
+     "start": 28.88,
+     "end": 29.3,
+     "probability": 0.47847220301628113
+    },
+    {
+     "word": " territory.",
+     "start": 29.3,
+     "end": 29.82,
+     "probability": 0.9828051924705505
+    },
+    {
+     "word": " Major",
+     "start": 30.1,
+     "end": 30.26,
+     "probability": 0.942830502986908
+    },
+    {
+     "word": " Lambo",
+     "start": 30.26,
+     "end": 30.68,
+     "probability": 0.9949798583984375
+    },
+    {
+     "word": " territory.",
+     "start": 30.68,
+     "end": 31.06,
+     "probability": 0.990721583366394
+    }
+   ]
+  }
+ ],
+ "language": "en"
+}

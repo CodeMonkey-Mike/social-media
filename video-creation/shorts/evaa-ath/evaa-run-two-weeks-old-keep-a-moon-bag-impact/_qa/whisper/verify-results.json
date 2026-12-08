@@ -1,0 +1,619 @@
+{
+ "whole": {
+  "text": "We did that three hundred fifty three X on lab, but a lot of us we were at an eighty five X by the time we sold a lot. I kept a moon bag. I did keep a moon bag. A lot of my members did not. So we learned that lesson, right? Try to keep a moon bag. Don't sell too much. This is just the beginning anyway, right? This is like we're in a bear market right now that the bull hasn't even started.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 3.54,
+    "text": " We did that three hundred fifty three X on lab, but a lot of us"
+   },
+   {
+    "start": 3.54,
+    "end": 6.48,
+    "text": " we were at an eighty five X by the time we sold a lot."
+   },
+   {
+    "start": 6.64,
+    "end": 8.56,
+    "text": " I kept a moon bag. I did keep a moon bag."
+   },
+   {
+    "start": 8.64,
+    "end": 9.74,
+    "text": " A lot of my members did not."
+   },
+   {
+    "start": 9.9,
+    "end": 11.14,
+    "text": " So we learned that lesson, right?"
+   },
+   {
+    "start": 11.3,
+    "end": 13.5,
+    "text": " Try to keep a moon bag. Don't sell too much."
+   },
+   {
+    "start": 14.02,
+    "end": 15.9,
+    "text": " This is just the beginning anyway, right?"
+   },
+   {
+    "start": 16.12,
+    "end": 20.02,
+    "text": " This is like we're in a bear market right now that the bull hasn't even started."
+   }
+  ],
+  "decode_s": 33.72,
+  "words": [
+   {
+    "word": " We",
+    "start": 0.0,
+    "end": 0.26,
+    "probability": 0.8524491190910339
+   },
+   {
+    "word": " did",
+    "start": 0.26,
+    "end": 0.44,
+    "probability": 0.977290689945221
+   },
+   {
+    "word": " that",
+    "start": 0.44,
+    "end": 0.6,
+    "probability": 0.7899705767631531
+   },
+   {
+    "word": " three",
+    "start": 0.6,
+    "end": 0.84,
+    "probability": 0.4126209318637848
+   },
+   {
+    "word": " hundred",
+    "start": 0.84,
+    "end": 1.08,
+    "probability": 0.9664266109466553
+   },
+   {
+    "word": " fifty",
+    "start": 1.08,
+    "end": 1.48,
+    "probability": 0.9469022750854492
+   },
+   {
+    "word": " three",
+    "start": 1.48,
+    "end": 1.76,
+    "probability": 0.9799860715866089
+   },
+   {
+    "word": " X",
+    "start": 1.76,
+    "end": 1.98,
+    "probability": 0.3623625636100769
+   },
+   {
+    "word": " on",
+    "start": 1.98,
+    "end": 2.2,
+    "probability": 0.8881626129150391
+   },
+   {
+    "word": " lab,",
+    "start": 2.2,
+    "end": 2.52,
+    "probability": 0.7221355438232422
+   },
+   {
+    "word": " but",
+    "start": 2.68,
+    "end": 2.74,
+    "probability": 0.7708842158317566
+   },
+   {
+    "word": " a",
+    "start": 2.74,
+    "end": 2.86,
+    "probability": 0.997776210308075
+   },
+   {
+    "word": " lot",
+    "start": 2.86,
+    "end": 3.06,
+    "probability": 0.9995664954185486
+   },
+   {
+    "word": " of",
+    "start": 3.06,
+    "end": 3.2,
+    "probability": 0.9993579983711243
+   },
+   {
+    "word": " us",
+    "start": 3.2,
+    "end": 3.54,
+    "probability": 0.9976494908332825
+   },
+   {
+    "word": " we",
+    "start": 3.54,
+    "end": 4.0,
+    "probability": 0.27327629923820496
+   },
+   {
+    "word": " were",
+    "start": 4.0,
+    "end": 4.12,
+    "probability": 0.6788842678070068
+   },
+   {
+    "word": " at",
+    "start": 4.12,
+    "end": 4.28,
+    "probability": 0.42993906140327454
+   },
+   {
+    "word": " an",
+    "start": 4.28,
+    "end": 4.48,
+    "probability": 0.7309880256652832
+   },
+   {
+    "word": " eighty",
+    "start": 4.48,
+    "end": 4.68,
+    "probability": 0.6492533683776855
+   },
+   {
+    "word": " five",
+    "start": 4.68,
+    "end": 5.0,
+    "probability": 0.9903753399848938
+   },
+   {
+    "word": " X",
+    "start": 5.0,
+    "end": 5.3,
+    "probability": 0.6868423223495483
+   },
+   {
+    "word": " by",
+    "start": 5.3,
+    "end": 5.5,
+    "probability": 0.3418375551700592
+   },
+   {
+    "word": " the",
+    "start": 5.5,
+    "end": 5.62,
+    "probability": 0.9510402679443359
+   },
+   {
+    "word": " time",
+    "start": 5.62,
+    "end": 5.8,
+    "probability": 0.9909035563468933
+   },
+   {
+    "word": " we",
+    "start": 5.8,
+    "end": 5.94,
+    "probability": 0.8872948288917542
+   },
+   {
+    "word": " sold",
+    "start": 5.94,
+    "end": 6.1,
+    "probability": 0.9686190485954285
+   },
+   {
+    "word": " a",
+    "start": 6.1,
+    "end": 6.26,
+    "probability": 0.9845733046531677
+   },
+   {
+    "word": " lot.",
+    "start": 6.26,
+    "end": 6.48,
+    "probability": 0.9982525706291199
+   },
+   {
+    "word": " I",
+    "start": 6.64,
+    "end": 6.64,
+    "probability": 0.9983271956443787
+   },
+   {
+    "word": " kept",
+    "start": 6.64,
+    "end": 6.84,
+    "probability": 0.9980113506317139
+   },
+   {
+    "word": " a",
+    "start": 6.84,
+    "end": 6.98,
+    "probability": 0.5684037804603577
+   },
+   {
+    "word": " moon",
+    "start": 6.98,
+    "end": 7.16,
+    "probability": 0.8711807131767273
+   },
+   {
+    "word": " bag.",
+    "start": 7.16,
+    "end": 7.42,
+    "probability": 0.7401276230812073
+   },
+   {
+    "word": " I",
+    "start": 7.54,
+    "end": 7.7,
+    "probability": 0.9982339143753052
+   },
+   {
+    "word": " did",
+    "start": 7.7,
+    "end": 7.84,
+    "probability": 0.9834609031677246
+   },
+   {
+    "word": " keep",
+    "start": 7.84,
+    "end": 8.06,
+    "probability": 0.991248607635498
+   },
+   {
+    "word": " a",
+    "start": 8.06,
+    "end": 8.16,
+    "probability": 0.9357815980911255
+   },
+   {
+    "word": " moon",
+    "start": 8.16,
+    "end": 8.34,
+    "probability": 0.7958964109420776
+   },
+   {
+    "word": " bag.",
+    "start": 8.34,
+    "end": 8.56,
+    "probability": 0.9212230443954468
+   },
+   {
+    "word": " A",
+    "start": 8.64,
+    "end": 8.68,
+    "probability": 0.931870698928833
+   },
+   {
+    "word": " lot",
+    "start": 8.68,
+    "end": 8.78,
+    "probability": 0.999728262424469
+   },
+   {
+    "word": " of",
+    "start": 8.78,
+    "end": 8.9,
+    "probability": 0.9997684359550476
+   },
+   {
+    "word": " my",
+    "start": 8.9,
+    "end": 9.02,
+    "probability": 0.9985612034797668
+   },
+   {
+    "word": " members",
+    "start": 9.02,
+    "end": 9.32,
+    "probability": 0.9963783621788025
+   },
+   {
+    "word": " did",
+    "start": 9.32,
+    "end": 9.48,
+    "probability": 0.9965914487838745
+   },
+   {
+    "word": " not.",
+    "start": 9.48,
+    "end": 9.74,
+    "probability": 0.9984128475189209
+   },
+   {
+    "word": " So",
+    "start": 9.9,
+    "end": 9.98,
+    "probability": 0.9986898303031921
+   },
+   {
+    "word": " we",
+    "start": 9.98,
+    "end": 10.12,
+    "probability": 0.9786577820777893
+   },
+   {
+    "word": " learned",
+    "start": 10.12,
+    "end": 10.32,
+    "probability": 0.9043626189231873
+   },
+   {
+    "word": " that",
+    "start": 10.32,
+    "end": 10.5,
+    "probability": 0.7305520176887512
+   },
+   {
+    "word": " lesson,",
+    "start": 10.5,
+    "end": 10.84,
+    "probability": 0.6062326431274414
+   },
+   {
+    "word": " right?",
+    "start": 10.88,
+    "end": 11.14,
+    "probability": 0.9824973940849304
+   },
+   {
+    "word": " Try",
+    "start": 11.3,
+    "end": 11.4,
+    "probability": 0.8755810856819153
+   },
+   {
+    "word": " to",
+    "start": 11.4,
+    "end": 11.5,
+    "probability": 0.9967889785766602
+   },
+   {
+    "word": " keep",
+    "start": 11.5,
+    "end": 11.66,
+    "probability": 0.9990161657333374
+   },
+   {
+    "word": " a",
+    "start": 11.66,
+    "end": 11.8,
+    "probability": 0.9913699626922607
+   },
+   {
+    "word": " moon",
+    "start": 11.8,
+    "end": 12.02,
+    "probability": 0.983989417552948
+   },
+   {
+    "word": " bag.",
+    "start": 12.02,
+    "end": 12.36,
+    "probability": 0.9823402166366577
+   },
+   {
+    "word": " Don't",
+    "start": 12.46,
+    "end": 12.64,
+    "probability": 0.9833380877971649
+   },
+   {
+    "word": " sell",
+    "start": 12.64,
+    "end": 12.78,
+    "probability": 0.9959926009178162
+   },
+   {
+    "word": " too",
+    "start": 12.78,
+    "end": 12.98,
+    "probability": 0.9979979395866394
+   },
+   {
+    "word": " much.",
+    "start": 12.98,
+    "end": 13.5,
+    "probability": 0.9997277855873108
+   },
+   {
+    "word": " This",
+    "start": 14.02,
+    "end": 14.2,
+    "probability": 0.9408280253410339
+   },
+   {
+    "word": " is",
+    "start": 14.2,
+    "end": 14.36,
+    "probability": 0.9987517595291138
+   },
+   {
+    "word": " just",
+    "start": 14.36,
+    "end": 14.58,
+    "probability": 0.9997250437736511
+   },
+   {
+    "word": " the",
+    "start": 14.58,
+    "end": 14.74,
+    "probability": 0.8512254357337952
+   },
+   {
+    "word": " beginning",
+    "start": 14.74,
+    "end": 15.1,
+    "probability": 0.998313307762146
+   },
+   {
+    "word": " anyway,",
+    "start": 15.1,
+    "end": 15.52,
+    "probability": 0.9412949681282043
+   },
+   {
+    "word": " right?",
+    "start": 15.84,
+    "end": 15.9,
+    "probability": 0.9982941746711731
+   },
+   {
+    "word": " This",
+    "start": 16.12,
+    "end": 16.22,
+    "probability": 0.9978029131889343
+   },
+   {
+    "word": " is",
+    "start": 16.22,
+    "end": 16.44,
+    "probability": 0.9992653727531433
+   },
+   {
+    "word": " like",
+    "start": 16.44,
+    "end": 16.74,
+    "probability": 0.7357051968574524
+   },
+   {
+    "word": " we're",
+    "start": 16.74,
+    "end": 17.2,
+    "probability": 0.7400370240211487
+   },
+   {
+    "word": " in",
+    "start": 17.2,
+    "end": 17.28,
+    "probability": 0.8637334108352661
+   },
+   {
+    "word": " a",
+    "start": 17.28,
+    "end": 17.38,
+    "probability": 0.966647207736969
+   },
+   {
+    "word": " bear",
+    "start": 17.38,
+    "end": 17.62,
+    "probability": 0.9657900333404541
+   },
+   {
+    "word": " market",
+    "start": 17.62,
+    "end": 17.98,
+    "probability": 0.9998007416725159
+   },
+   {
+    "word": " right",
+    "start": 17.98,
+    "end": 18.18,
+    "probability": 0.9975334405899048
+   },
+   {
+    "word": " now",
+    "start": 18.18,
+    "end": 18.46,
+    "probability": 0.9993990659713745
+   },
+   {
+    "word": " that",
+    "start": 18.46,
+    "end": 18.64,
+    "probability": 0.762359082698822
+   },
+   {
+    "word": " the",
+    "start": 18.64,
+    "end": 18.78,
+    "probability": 0.9976961016654968
+   },
+   {
+    "word": " bull",
+    "start": 18.78,
+    "end": 19.1,
+    "probability": 0.9778905510902405
+   },
+   {
+    "word": " hasn't",
+    "start": 19.1,
+    "end": 19.46,
+    "probability": 0.9992592632770538
+   },
+   {
+    "word": " even",
+    "start": 19.46,
+    "end": 19.56,
+    "probability": 0.9975813627243042
+   },
+   {
+    "word": " started.",
+    "start": 19.56,
+    "end": 20.02,
+    "probability": 0.998723566532135
+   }
+  ]
+ },
+ "win0": {
+  "text": "We did that 353x on lab, but a lot of us, we were on an 85x, but it's time we sold a lot. I kept it moving back.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 6.4,
+    "text": " We did that 353x on lab, but a lot of us, we were on an 85x, but it's time we sold a lot."
+   },
+   {
+    "start": 6.4,
+    "end": 7.36,
+    "text": " I kept it moving back."
+   }
+  ],
+  "decode_s": 11.37
+ },
+ "win1": {
+  "text": "I kept a moon bag. I did keep a moon bag. A lot of my members did not. So we learned that last one, right? Try to keep a moon bag. Don't sell too much.",
+  "segments": [
+   {
+    "start": 6.2,
+    "end": 11.08,
+    "text": " I kept a moon bag. I did keep a moon bag. A lot of my members did not. So we learned that last one, right?"
+   },
+   {
+    "start": 11.08,
+    "end": 13.08,
+    "text": " Try to keep a moon bag. Don't sell too much."
+   }
+  ],
+  "decode_s": 12.37
+ },
+ "win2": {
+  "text": "sell too much. This is just a beginning anyway, right? This is like the birth of bear market right now that the bull hasn't even started.",
+  "segments": [
+   {
+    "start": 12.6,
+    "end": 16.5,
+    "text": " sell too much. This is just a beginning anyway, right? This is"
+   },
+   {
+    "start": 16.5,
+    "end": 19.46,
+    "text": " like the birth of bear market right now that the bull hasn't"
+   },
+   {
+    "start": 19.46,
+    "end": 20.14,
+    "text": " even started."
+   }
+  ],
+  "decode_s": 11.01
+ }
+}

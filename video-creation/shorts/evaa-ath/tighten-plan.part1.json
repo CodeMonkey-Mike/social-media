@@ -1,0 +1,144 @@
+[
+  {
+    "id": "evaa-45-cents-to-18-59",
+    "n": 1,
+    "variant": "full",
+    "boundary_relock": [
+      {
+        "segment_index": 2,
+        "new_start": 241.83
+      },
+      {
+        "segment_index": 4,
+        "new_start": 302.2
+      }
+    ],
+    "boundary_relock_note": "Seg 2 start 240.80 to 241.83: drops the false start 'There was, you know,' so the segment opens on 'there were unlocks and there was token dilution' (0.87 s of speech the gate does not count). The new in-point is the word boundary between 'know' and 'there', a 20 ms dip at about -35 dB (his voice is at -20 dB on both sides), not silence. Seg 4 start 301.35 to 302.20: the old in-point played a murmured 'Oh my god,' (301.46 to 302.19) right after the 'Oh my God.' that ends the peak in seg 3, a doubled line across the join. The segment now opens on 'it's crazy, holy guacamole'.",
+    "removals": [
+      {
+        "start": 286.54,
+        "end": 291.05,
+        "why": "aside: the price look-up between 'it runs to' and '18 dollars and 59 cents' ('um, what was the high just like a few hours ago?'). Also takes the day-relative 'a few hours ago' out of the audio",
+        "reason": "aside: the price look-up between 'it runs to' and '18 dollars and 59 cents' ('um, what was the high just like a few hours ago?'). Also takes the day-relative 'a few hours ago' out of the audio"
+      },
+      {
+        "start": 280.88,
+        "end": 282.7,
+        "why": "filler run: 'with this thing. So, you know,' so the line reads 'at around 45 cents. If you're buying something at 45 cents'",
+        "reason": "filler run: 'with this thing. So, you know,' so the line reads 'at around 45 cents. If you're buying something at 45 cents'"
+      },
+      {
+        "start": 244.61,
+        "end": 245.45,
+        "why": "filler tail: 'and so on.' after 'token dilution'",
+        "reason": "filler tail: 'and so on.' after 'token dilution'"
+      },
+      {
+        "start": 248.97,
+        "end": 249.17,
+        "why": "stutter: the second 'like' in 'more like, like a 65x'",
+        "reason": "stutter: the second 'like' in 'more like, like a 65x'"
+      },
+      {
+        "start": 256.64,
+        "end": 257.75,
+        "why": "hedge: 'as far as I can tell.' so the line lands 'is 28 cents. 28 cents.' (a judgment cut, drop this one first)",
+        "reason": "hedge: 'as far as I can tell.' so the line lands 'is 28 cents. 28 cents.' (a judgment cut, drop this one first)"
+      }
+    ],
+    "notes": "Hook (seg 0) and both peak beats (all of seg 1, and 291.4 to 295.8) untouched. Measured by the gate: 10.6 percent (6.01 s of 56.53 s voiced), 9.0 percent without the last removal. Every edge was checked on the audio level, and each join was simulated with the 8 ms declick and decoded on two models. DO NOT move the out-edge of the first removal later than 291.13: the word 'eighteen' starts at 291.15, not at the transcript's 291.36 (the dip at 291.35 to 291.45 is the stop inside the word). A cut at 291.37 decoded as '$10.59' and '$15.59'; at 291.05 it decodes 'it runs to $18.59, man. Oh my God.' That removal also takes out an 'um' (286.57 to 287.30) and two short sounds after 'ago?' that the whole-file transcript has no words for, so it shortens the clip by 4.5 s while the gate counts 3.0 s. Edges not in full silence: the 'and so on' in-edge is an 80 ms dip at about -43 dB after 'dilution', and the 'with this thing' and hedge cut in-edges sit in short lows at about -55 dB, each right after the s of 'cents'. All other edges are in silence under -57 dB. NOT cut: 'right?' after '65x'. It runs straight into 'So', and every edge tried dropped the S (it decoded '65x or the lowest'). Inside the seg 1 peak, untouched: the restart 'it ran up, it, so far it ran up to'. Cutting inside a peak needs Mike's say. The last removal firms up a claim that is on the verify list (lowest entry 28 cents): if that cannot be verified, drop the removal and his hedge stays. Fallback: if the seg 2 opening sounds clipped, put its start back to 240.80. Caption fixes: EVAA; 'it just went up to 400 and... 460 percent'; 2.9 million; 326 million; 'There were unlocks and there was token dilution. So instead of 112x it's more like a 65x, right? So the lowest possible entry point that any of us could have had in my community is 28 cents. 28 cents.'; 'I think most of us got in at around 45 cents. If you're buying something at 45 cents and it runs to 18 dollars and 59 cents, man. Oh my God.'; 'It's crazy, holy guacamole, it's absolutely insane, and I do think this is going to keep going' (the 'it's' before 'crazy' is very quiet).",
+    "removed_seconds_est": 6.01,
+    "removed_pct_est": 10.6
+  },
+  {
+    "id": "evaa-run-two-weeks-old-keep-a-moon-bag",
+    "n": 2,
+    "variant": "full",
+    "boundary_relock": [
+      {
+        "segment_index": 2,
+        "new_end": 350.4
+      }
+    ],
+    "boundary_relock_note": "Seg 2 end 350.85 to 350.40: drops the trailing 'right?' tic so the segment reads 'So this is LAB.' The new out-point is in 90 ms of silence.",
+    "removals": [
+      {
+        "start": 524.8,
+        "end": 528.2,
+        "why": "self-undermining aside and stall: 'even myself, I sold a lot of them, um, it was like, I guess' so the line reads 'but a lot of us, we were at an 85x by the time we sold a lot. I kept a moon bag.' Both numbers (353x, 85x) stay",
+        "reason": "self-undermining aside and stall: 'even myself, I sold a lot of them, um, it was like, I guess' so the line reads 'but a lot of us, we were at an 85x by the time we sold a lot. I kept a moon bag.' Both numbers (353x, 85x) stay"
+      },
+      {
+        "start": 397.75,
+        "end": 398.33,
+        "why": "restatement: the second 'It came back down.' and the 'Like,' after it, so it reads 'and it came back down. Oh man, it's all over.'",
+        "reason": "restatement: the second 'It came back down.' and the 'Like,' after it, so it reads 'and it came back down. Oh man, it's all over.'"
+      },
+      {
+        "start": 400.28,
+        "end": 401.83,
+        "why": "restatement: the repeated 'it's all over, man.' after 'boom', so it reads 'Then, boom. Explosion, man. It's crazy.' (drop this one first)",
+        "reason": "restatement: the repeated 'it's all over, man.' after 'boom', so it reads 'Then, boom. Explosion, man. It's crazy.' (drop this one first)"
+      }
+    ],
+    "notes": "Hook (seg 0) and the three peak beats (all of seg 1, all of seg 3, seg 7 from 531.0) untouched. Together they are 36.5 s of the 82.2 s clip. Measured by the gate: 6.9 percent (4.24 s of 61.67 s voiced), 5.2 percent without the last removal. Lighter than 10 percent on purpose: outside the hook and the peaks, what is left after these cuts is the LAB chart story, the timeline (May, June, a week in July, the 14th of November, two weeks) and the 353x and 85x line, all substance. Persona: the first removal takes out 'even myself, I sold a lot of them', the line the clip plan flagged as talking his own trade down, and keeps the 85x, so the moon bag lesson still has its contrast. Both of its edges are in silence (in-edge in digital silence after 'us,', out-edge a 100 ms dip to -64 dB before 'we were'). It decodes 'but a lot of us, we were at an 85x, by the time we sold a lot. I kept a moon bag. I did keep a moon bag.' Seg 4 is one fast, loud run with no true silence in it: the second removal has its in-edge in a 60 ms dip at -45 dB and its out-edge in a 50 ms dip at about -38 dB between 'Like,' and 'oh man'. The third has its in-edge at the end of the m of 'boom' at about -33 dB and its out-edge in silence. Short-window decodes of the result read 'Oh man, it's all over. Then boom, explosion, man. It's crazy.', but a longer window drops 'boom' on both models, so listen to that join. A cut that also drops 'boom' (399.78 to 401.81) was tried and decodes worse ('then blows you, man'): do not use it. Needs Mike's say, not done: (1) the hook has a false start, 'if EVAA goes to, (pause) ends up doing the LAB'. A clean cut exists at 1774.20 to 1775.62 (in-edge a 30 ms dip at -41 dB after 'EVAA', out-edge in digital silence). It decodes 'Man, if EVAA ends up doing the LAB, if it ends up doing that, man, that's Lambo territory' and would add 2.3 percent. (2) Inside the closing peak, 'right? This is like,' (543.10 to 544.30, both edges in silence by level, not decoded) would make the close 'This is just the beginning anyway. We're in a bear market right now, the bull hasn't even started.' NOT cut: 'right?' after 'the 14th of November' (it runs out of 'November' with no gap), the doubled 'That's two weeks' (the title beat, said twice for weight), and the sound at 388.84 to 389.80 after 'it exploded' (not a word, inside the peak). The long pauses in seg 5 and seg 6 are silence for the desilencer. Caption fixes: 'if EVAA ends up doing the LAB'; 'Lambo territory'; 'multiple Lambos, if it goes to 7 billion'; 'So this is LAB.'; 'this went into the billions and it came back down. Oh man, it's all over. Then, boom. Explosion, man.'; 'So what can EVAA do right now?'; 353x; 85x; 'by the time we sold a lot'; 'This is just the beginning anyway'; 'we're in a bear market right now, the bull hasn't even started'.",
+    "removed_seconds_est": 4.24,
+    "removed_pct_est": 6.9
+  },
+  {
+    "id": "small-bets-compound-into-the-millions",
+    "n": 3,
+    "variant": "full",
+    "boundary_relock": [
+      {
+        "segment_index": 0,
+        "new_end": 1478.77
+      },
+      {
+        "segment_index": 1,
+        "new_start": 1490.23,
+        "new_end": 1492.84
+      }
+    ],
+    "boundary_relock_note": "Seg 0 end 1479.85 to 1478.77: after 'Yeah, man.' the old tail held 1.1 s of a non-speech sound (1478.81 to 1480.07, not a word on any decode). The segment now ends in the dip right after 'man.' Seg 1 start 1489.95 to 1490.23: drops the lead-in 'Like,' so his answer opens on 'I had only put $80 on LAB'. The new in-point is the 40 ms dip between 'Like,' and 'I' at about -40 dB (his voice is at -17 dB), not silence. Seg 1 end 1494.26 to 1492.84: drops the first 'I had no idea,', which seg 2 says again at once ('I had no idea that it was going to be like a 350x'). The old out-point sat in a 60 ms dip between the two, the new one is in 100 ms of quiet after 'LAB,'. The three relocks trim 2.8 s (1.7 s of it speech) that the gate does not count.",
+    "removals": [],
+    "notes": "No content removals, on purpose: 0.0 percent, under the 5 percent note floor. The hook (seg 0) and the two peak beats (all of seg 3 and all of seg 4) are 29.1 s of the 41.6 s clip, 70 percent, and are untouched. The only speech outside them is seg 1 and seg 2, and both fumbles there sat at segment edges, so they are relocks, not removals. The clip now reads 'Should have put a thousand on EVAA, man. Yeah, man. I had only put $80 on LAB. I had no idea that it was going to be like a 350x within five months.' (decoded clean on two models). Needs Mike's say, not done: inside the seg 3 peak, 'tons of dry powder,' restates 'loads and loads of dry powder' (about 1545.95 to 1547.29, in-edge in 1.1 s of silence, out-edge only a 30 ms dip before 'and then I rotated', not tested). Left for Phase 5C: the 'like' in 'going to be like a 350x' (seg 2). It sits across a 0.9 s pause and short decodes could not pin its position, so it is not cut here. The pauses inside seg 2 (1.1 s, 0.9 s, 0.5 s) and seg 4 (0.7 s, 1.65 s) are silence for the desilencer. Fallback: if the seg 1 opening sounds clipped, put its start back to 1489.95 ('Like, I had only put $80 on LAB'). Caption fixes: EVAA; LAB; $80; 350x; 'loads and loads of dry powder, tons of dry powder'; 'one of which was EVAA'.",
+    "removed_seconds_est": 0.0,
+    "removed_pct_est": 0.0
+  },
+  {
+    "id": "kaspa-no-binance-in-a-bear-market",
+    "n": 4,
+    "variant": "full",
+    "boundary_relock_note": "unchanged",
+    "removals": [
+      {
+        "start": 1465.69,
+        "end": 1467.44,
+        "why": "restart: 'so (it's just, launch,) it just blasts off' becomes 'so it just blasts off'",
+        "reason": "restart: 'so (it's just, launch,) it just blasts off' becomes 'so it just blasts off'"
+      },
+      {
+        "start": 1416.94,
+        "end": 1418.33,
+        "why": "run-on: 'People throw more into it.' between 'so they can make tons of money' and 'They build on FOMO', which carries the point on its own",
+        "reason": "run-on: 'People throw more into it.' between 'so they can make tons of money' and 'They build on FOMO', which carries the point on its own"
+      },
+      {
+        "start": 1469.85,
+        "end": 1470.49,
+        "why": "filler tic: 'You know,' between 'blasts off.' and 'just starts ripping'",
+        "reason": "filler tic: 'You know,' between 'blasts off.' and 'just starts ripping'"
+      },
+      {
+        "start": 1463.74,
+        "end": 1464.0,
+        "why": "filler tic: the sentence-opening 'You know,' before 'you got to launch into a rally' (drop this one first)",
+        "reason": "filler tic: the sentence-opening 'You know,' before 'you got to launch into a rally' (drop this one first)"
+      }
+    ],
+    "notes": "Hook (seg 0) and both peak beats (1400.45 to 1411.0 and 1420.3 to 1434.25) untouched. Together they are 38.5 s of the 59.8 s clip, 64 percent. Measured by the gate: 8.0 percent (3.74 s of 46.88 s voiced), 7.5 percent without the last removal. Under 10 percent on purpose: the only speech outside the hook and the peaks is the 9 s between the two peaks and the 12 s close, and after these cuts both are substance. The close now reads 'Who the hell is launching in a bear market? You got to launch into a rally, so it just blasts off. Just starts ripping.' The hard-out is untouched. Edges: removals 1 and 2 have quiet on both sides (removal 1 in-edge is a 30 ms gap at -50 to -53 dB between 'so' and 'it's', every other edge is under -57 dB). Removal 3 has its in-edge in the noise floor and its out-edge in a 30 ms dip at -53 dB before 'just'. Removal 4 starts in digital silence but ends on the word boundary into 'you got to' at about -31 dB, not silence. It decodes clean on two models with the out-edge at 1463.98 to 1464.02 (at 1463.96 a trace of 'know' is left), so do not move it earlier. Kept: his chuckle after 'in a bear market' (1411.95 to 1413.01). It is a laugh, not a fumble. Left for Phase 5C: a lone 'um' inside the hook at 1386.88 to 1387.52, alone between two silences. Inside peak 2, untouched: the false start 'And then Binance, (pause) Binance comes in'. Cutting inside the hook or a peak needs Mike's say. Caption time, confirm by ear: short-window decodes of the hook on two models read 'I keep making these posts on X about Kaspa and I get so many people (fighting or FUDding) on it, man', not the transcript's 'I can't make any posts', and one of them reads 'it still doesn't have Binance'. Other caption fixes: 'wouldn't get listed on exchanges, nonetheless Binance, in a bear market'; 'They build on FOMO'; 'Binance comes in, lists Kaspa'; 'so it just blasts off'; 'Just starts ripping'.",
+    "removed_seconds_est": 3.74,
+    "removed_pct_est": 8.0
+  }
+]

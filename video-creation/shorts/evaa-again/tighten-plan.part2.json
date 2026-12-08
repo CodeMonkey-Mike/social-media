@@ -1,0 +1,23 @@
+[
+  {
+    "id": "insider-plays-kols-exit-liquidity",
+    "n": 5,
+    "variant": "full",
+    "boundary_relock": [
+      {
+        "segment_index": 0,
+        "new_start": 1051.975,
+        "new_end": 1061.395
+      },
+      {
+        "segment_index": 1,
+        "new_end": 1075.935
+      }
+    ],
+    "boundary_relock_note": "Seg 0 start 1051.75 to 1051.975: the old in-point played a lead-in 'Like' (1051.78 to 1051.93) ahead of the hook. The new one sits in the 55 ms of silence after it, so the clip opens on 'We get in at 10 million'. Seg 0 end 1061.30 to 1061.395: the old out-point landed inside a swallowed 'community' (it runs 1061.16 to about 1061.40, some 10 dB under his voice) and dropped its last syllable. The word runs straight into 'I mean' with no pause, so the new out-point is the word boundary at about -32 dB, not silence. Seg 1 end 1075.88 to 1075.935: the old out-point cut 'did' mid-decay at -32 dB. The new one is the -43 dB low point right before the next word ('we'), so 'Which we did' ends whole.",
+    "removals": [],
+    "notes": "No content removals, on purpose: 0.0 percent, under the 5 percent note floor. The hook (seg 0) and the two peak beats (all of seg 1, and seg 2 from 1104.5) cover 33.2 s of the 38.1 s clip, 87 percent. The only speech outside them is 'but for the most part we get into these more stable', which is the turn from the degen brag to the thesis, so it stays. Every stumble in the clip sits inside a peak beat and is untouched under the peak guard. Cutting inside a peak needs Mike's say. (1) 'you know,' before 'in two weeks' (seg 1): a clean cut exists if he wants it, 1071.60 to 1072.90 (in-edge in 0.9 s of silence, out-edge in a 50 ms dip at about -49 dB, 25 dB under his voice), 3.0 percent by the gate. It is also a Phase 5C filler target. (2) 'buy into their, (pause) into their latest rug' (seg 2): no clean cut. The first 'into their' is glued to 'buy' and the second to 'latest' (dips of only -38 to -43 dB). The level dip at 1112.83 is the 'b' of 'buy', not a word gap: a cut that starts there drops 'buy' (a simulated join read 'get you to, uh, into their latest rug'). (3) 'Which, which we did' (seg 1): one continuous run, and a short-window decode hears a single 'which'. NOT a filler, do not cut it in any later pass: the quiet 0.26 s sound at 1103.71 to 1103.97, alone between two silences, is the 's' of a drawn-out 'stable' (all of its energy is above 3 kHz, and a decode of 1103.66 to 1104.88 reads 'stable'). Seg 1 opens on 'Right,' which runs into 'you're' with only a 25 ms stop at about -45 dB, no clean trim. It reads naturally after 'in my community'. Fallback for the seg 0 out-point: if 1061.395 sounds chopped, the next true silence is 1061.83, which adds 'I mean' ('in my community, I mean, right, you're not gonna come in' decodes clean). Caption fixes: the clip now opens 'We get in at 10 million' (no 'Like'); 'pump into the billions'; 'the type of plays'; 'a 100x on a degen play'; 'more stable insider plays'; 'KOLs'; 'exit liquidity on some degen play'. Confirm by ear at caption time: 'Which we did' (one 'which' or two) and 'but for the most part' (a short-window decode prints 'But, yeah, for the most part').",
+    "removed_seconds_est": 0.0,
+    "removed_pct_est": 0.0
+  }
+]

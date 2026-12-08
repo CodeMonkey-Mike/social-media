@@ -1,0 +1,23 @@
+[
+ {
+  "id": "final-full",
+  "audio": "remotion/out/evaa-again/4-one-in-ten-rugs-who-cares.mp4",
+  "model": "medium.en",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "final-a",
+  "audio": "remotion/out/evaa-again/4-one-in-ten-rugs-who-cares.mp4",
+  "model": "medium.en",
+  "language": "en",
+  "clip": "0.0,13.0"
+ },
+ {
+  "id": "final-b",
+  "audio": "remotion/out/evaa-again/4-one-in-ten-rugs-who-cares.mp4",
+  "model": "medium.en",
+  "language": "en",
+  "clip": "12.0,25.2"
+ }
+]

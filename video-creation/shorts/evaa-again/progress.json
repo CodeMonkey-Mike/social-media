@@ -1,0 +1,135 @@
+{
+  "batch": "evaa-again",
+  "track": "livestream-repurpose",
+  "source_livestream": "evaa-again",
+  "livestream_date": "2026-11-29",
+  "last_updated": "2026-11-30T10:27:06",
+  "dashboard": "video-creation/shorts/evaa-again/dashboard.html",
+  "dashboard_status": "5C + captions source done; spines final, render-assets staged. Next: remotion-builder (7) per clip (ChatGPT b-roll stays in the builder), then publish (8).",
+  "numbering_note": "clip numbers frozen at initial dashboard build; never renumber after deletes",
+  "clips": [
+    {
+      "n": 1,
+      "slug": "evaa-still-pumping-into-the-billions",
+      "title": "The Market Is Dumping and EVAA Is Still Pumping. Here's How High I Think It Goes",
+      "variant": "full",
+      "duration_seconds": 29.44,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 1, 2026-11-30)",
+      "output_mp4": "evaa-still-pumping-into-the-billions/evaa-still-pumping-into-the-billions-final.mp4",
+      "whisper_words": "evaa-still-pumping-into-the-billions/whisper-words.json",
+      "composition": "EvaaAgainStillPumping",
+      "render_mp4": "video-creation/remotion/out/evaa-again/1-evaa-still-pumping-into-the-billions.mp4",
+      "render_frames": 883,
+      "broll_plan": "evaa-still-pumping-into-the-billions/BROLL-PLAN.md",
+      "built_at": "2026-11-30T09:44:29",
+      "build_notes": "No remaps (visual-qa round 2: 6/6 PASS). 4 b-roll beats (2 full, 2 content) = 31.8% coverage + 1 alpha overlay (avocado, converted in place) + 4 code-drawn base cards; 10 SFX. Whisper word times run late here: 'and' and '140' onsets retimed from the control's RMS + a medium.en decode. SFX-masking batch fixed 3 cues by timing/gain before the render (DING read '140' as 'under the 40'; the kick ate 'This'; cover whoosh halved). One full render + one visual splice (frames 340-592, 776-817: K1/K2/K3 card type overflow/wrap). Captions vs final render: only number formatting + one 'for' decoder-variance diff.",
+      "needs_review": [
+        "7.20-8.30 s and 11.20-11.35 s: burned-in viewer chat popup '@jhonnyg3225: pick out you lambos lol' shows on the base (B1/B2 cover the rest of its 6.7-11.35 span). Left in (harmless, on-topic); a RedactEv plate is a splice if you want it gone.",
+        "10.1-10.4 s 'for' in 'liquidity provider for the TON network': the final render's medium.en decode drops it, the encode-matched control hears it; no SFX within 1.5 s and the render-control residual equals the no-SFX baseline, so decoder variance. Captioned 'for'.",
+        "27.17-27.31 s: the climax kick lands on the trailing 'r' of 'here.' (cut short so 'This is definitely' stays clear; the render reads 'from here. This is definitely')."
+      ]
+    },
+    {
+      "n": 2,
+      "slug": "ai-compute-ski-slope-to-rocket-ship",
+      "title": "AI Demand Is Up 7.5x Since January and AI Coins Still Look Like a Ski Slope. Not for Long",
+      "variant": "full",
+      "duration_seconds": 28.2,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 2, 2026-11-30)",
+      "output_mp4": "ai-compute-ski-slope-to-rocket-ship/ai-compute-ski-slope-to-rocket-ship-final.mp4",
+      "whisper_words": "ai-compute-ski-slope-to-rocket-ship/whisper-words.json",
+      "composition": "EvaaAgainAiSkiSlope",
+      "render_mp4": "video-creation/remotion/out/evaa-again/2-ai-compute-ski-slope-to-rocket-ship.mp4",
+      "render_frames": 845,
+      "broll_plan": "ai-compute-ski-slope-to-rocket-ship/BROLL-PLAN.md",
+      "built_at": "2026-11-30T08:43:36",
+      "build_notes": "No remaps (visual-qa round 2: 5/5 PASS). 4 b-roll beats (2 full, 2 content) = 33.5% coverage + 4 code-drawn base cards; 9 SFX. One full render + one visual splice (frames 12-171, 602-758: K1 marker re-measured, K2/K4 cards made opaque). DING retimed pre-render off 'AI coins chart' (SFX-masking batch). Captions 99/99 vs the final render; 'want to' dropped per the control decode."
+    },
+    {
+      "n": 3,
+      "slug": "evaa-8-dollars-lab-kept-going",
+      "title": "EVAA Just Hit 8 Dollars. Everyone Said LAB Would Dump Here Too, Then It Went to 7 Billion",
+      "variant": "full",
+      "duration_seconds": 30.76,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 3, 2026-11-30)",
+      "output_mp4": "evaa-8-dollars-lab-kept-going/evaa-8-dollars-lab-kept-going-final.mp4",
+      "whisper_words": "evaa-8-dollars-lab-kept-going/whisper-words.json",
+      "composition": "EvaaAgainLabKeptGoing",
+      "render_mp4": "video-creation/remotion/out/evaa-again/3-evaa-8-dollars-lab-kept-going.mp4",
+      "render_frames": 922,
+      "broll_plan": "evaa-8-dollars-lab-kept-going/BROLL-PLAN.md",
+      "built_at": "2026-11-30T09:56:12",
+      "build_notes": "stage-2 remaps (visual-qa round 2 FAIL): B4 lab-launch -> code-drawn LabLaunch card; B5 lab-colossus -> code-drawn LabClimax full-screen (both carry the real LAB flask mark keyed from reference/LAB.png; failed files moved to _qa/rejected/). 4 zone beats (B1 + B3 images, B4 + B5 code) = 33.9% coverage, 2 full-screens; 3 code-drawn base cards (K1 $8 stamp, K2 quote, K3 counter) + 1 alpha overlay (hourglass); 11 SFX. ONE full render, no splice. Opening shout \"Oh!\" patched into whisper-words-verified.json; cover whoosh tail trimmed off it.",
+      "needs_review": [
+        "1.94 s \"and look what it\": medium.en on the render AND on the bare spine hears \"and THEN look\"; captions follow the clip pass (no \"then\")",
+        "14.42 s \"like when LAB\": medium.en hears \"right when\" on the render, \"like when\" on one control window",
+        "21.04 s \"and it just kept on going\": the \"and\" (p 0.46) is not heard by medium.en on the render",
+        "25.10 s \"it just grew like one billion\": medium.en hears went/was/go for \"grew\" (clip pass p 0.73)",
+        "B5 climax counter lands on \"$7B\" = the title figure Mike set at the 4b gate (review_callouts d); he only SAYS up to four billion"
+      ]
+    },
+    {
+      "n": 4,
+      "slug": "one-in-ten-rugs-who-cares",
+      "title": "When You're Hitting 50x and 350x, Who Cares if 1 in 10 Plays Rugs?",
+      "variant": "full",
+      "duration_seconds": 25.36,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 4, 2026-11-30)",
+      "output_mp4": "one-in-ten-rugs-who-cares/one-in-ten-rugs-who-cares-final.mp4",
+      "whisper_words": "one-in-ten-rugs-who-cares/whisper-words.json",
+      "composition": "EvaaAgainOneInTenRugs",
+      "render_mp4": "video-creation/remotion/out/evaa-again/4-one-in-ten-rugs-who-cares.mp4",
+      "render_frames": 760,
+      "broll_plan": "one-in-ten-rugs-who-cares/BROLL-PLAN.md",
+      "built_at": "2026-11-30T08:39:49",
+      "build_notes": "stage-2 remaps (visual-qa round 2 FAIL): thumb -> climax image as the frame-0 cover; B2 kaspa-altseason -> code-drawn KaspaCard; B3 lab-350x -> code-drawn LabCard. One full render + one caption splice (frames 688-759, \"you know\" restored).",
+      "needs_review": [
+        "10.60 s \"plays\" (Whisper mostly hears \"players\"; captioned \"plays\" per the clip-plan fix)",
+        "20.76 s \"and like who the hell cares\" (first word low confidence: and/then)",
+        "5.02 s \"alt season\" (medium.en hears \"all/off season\"; captioned \"alt\" per the clip-plan fix)"
+      ]
+    },
+    {
+      "n": 5,
+      "slug": "insider-plays-kols-exit-liquidity",
+      "title": "Why KOLs Tell You to Stay Away From the Plays We Ride From 10 Million to Billions",
+      "variant": "full",
+      "duration_seconds": 29.24,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 5, 2026-11-30)",
+      "output_mp4": "insider-plays-kols-exit-liquidity/insider-plays-kols-exit-liquidity-final.mp4",
+      "whisper_words": "insider-plays-kols-exit-liquidity/whisper-words.json",
+      "composition": "EvaaAgainKolsExitLiquidity",
+      "render_mp4": "video-creation/remotion/out/evaa-again/5-insider-plays-kols-exit-liquidity.mp4",
+      "render_frames": 877,
+      "broll_plan": "insider-plays-kols-exit-liquidity/BROLL-PLAN.md",
+      "built_at": "2026-11-30T10:27:06",
+      "build_notes": "stage-2 remap (visual-qa round 2 FAIL): B5 climax-exit -> code-drawn ExitLiquidity full-screen card, same window 26.52-29.233 (faceless runner into a green EXIT door, the rug yanked from under a faceless crowd, THEIR LATEST RUG -> YOU BECOME EXIT LIQUIDITY); failed file moved to _qa/rejected/. 4 zone beats (B1 full, B2 + B4 images, B5 code) = 31.5% coverage, 2 full-screens; code graphics on the base: 10M/20M/60M chips, 114x receipt ring + check, 5 Insider Alert boxes + INSIDER PLAYS tag, alpha bait hook (converted in place) + BAIT tag; 17 SFX. SFX-masking batch: the B2 cartoon boing erased 'Right,' in both windows -> replaced by a tight whoosh in the gap (verified back on the final render). ONE full render, no splice. Captions vs final render 99/103: the 4 diffs are the clip-plan STT fixes (degen x2, exit, pump into).",
+      "needs_review": [
+        "25.20-26.24 s: Mike repeats \"into their into their latest\" (medium.en hears it on the bare spine and the render); the clip's words stretched it into one 'their', so the captions show \"buy into / their / latest rug and\" (stutter collapsed, by design). A tighten splice upstream would remove the repeat if you want it gone.",
+        "11.12 s and 28.56 s \"degen\": medium.en hears 'DJ'/'DJM' on the render and the control; captioned 'degen' per the clip-plan STT fix (clip-plan review callout a: the 'two weeks' window of the 100x is captioned as spoken, no graphic prints it; the ring marks Mike's own 114x row already on screen).",
+        "27.32 s \"exit liquidity\": medium.en hears 'eggs and liquidity'; captioned 'exit' per the clip-plan STT fix."
+      ]
+    }
+  ],
+  "resume_protocol": "Phase 4b: Mike reviews dashboard.html and names clips to delete by number. Then per surviving clip: tighten-strategist -> tighten -> 2nd review -> desilence (5B) -> filler pass (5C, optional) -> captions (6) -> remotion-builder (7) -> publish-shorts (8). STT garble fixes for captions are listed in clip-plan.json stt_garble_flags (verify each against the clip's OWN whisper-words.json before applying).",
+  "gates": {
+    "4b": {
+      "approved_at": "2026-11-30T06:17:56",
+      "deleted": []
+    },
+    "2nd": {
+      "approved_at": "2026-11-30T07:13:16",
+      "deleted": []
+    }
+  },
+  "phase": "6-transcribed",
+  "status": "ready-for-build",
+  "tighten_log": "video-creation/shorts/evaa-again/tighten_log.json",
+  "tighten_plan": "video-creation/shorts/evaa-again/tighten-plan.json",
+  "filler_log": "video-creation/shorts/evaa-again/filler_log.json"
+}

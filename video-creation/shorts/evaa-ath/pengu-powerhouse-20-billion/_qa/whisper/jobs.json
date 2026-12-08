@@ -1,0 +1,373 @@
+[
+ {
+  "id": "spine-whole",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\render-assets\\pengu-powerhouse-20-billion.mp4",
+  "model": "medium.en",
+  "language": "en",
+  "word_timestamps": true
+ },
+ {
+  "id": "cover-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "0.00,2.40",
+  "language": "en"
+ },
+ {
+  "id": "cover-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "0.00,2.40",
+  "language": "en"
+ },
+ {
+  "id": "cover-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "0.00,3.00",
+  "language": "en"
+ },
+ {
+  "id": "cover-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "0.00,3.00",
+  "language": "en"
+ },
+ {
+  "id": "hook-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "0.40,3.40",
+  "language": "en"
+ },
+ {
+  "id": "hook-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "0.40,3.40",
+  "language": "en"
+ },
+ {
+  "id": "hook-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "1.20,4.00",
+  "language": "en"
+ },
+ {
+  "id": "hook-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "1.20,4.00",
+  "language": "en"
+ },
+ {
+  "id": "k1-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "3.80,6.90",
+  "language": "en"
+ },
+ {
+  "id": "k1-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "3.80,6.90",
+  "language": "en"
+ },
+ {
+  "id": "k1-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "4.30,7.20",
+  "language": "en"
+ },
+ {
+  "id": "k1-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "4.30,7.20",
+  "language": "en"
+ },
+ {
+  "id": "k1b-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "6.00,8.60",
+  "language": "en"
+ },
+ {
+  "id": "k1b-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "6.00,8.60",
+  "language": "en"
+ },
+ {
+  "id": "k1b-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "6.60,9.20",
+  "language": "en"
+ },
+ {
+  "id": "k1b-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "6.60,9.20",
+  "language": "en"
+ },
+ {
+  "id": "b3cut-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "10.60,13.00",
+  "language": "en"
+ },
+ {
+  "id": "b3cut-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "10.60,13.00",
+  "language": "en"
+ },
+ {
+  "id": "b3cut-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "11.20,13.60",
+  "language": "en"
+ },
+ {
+  "id": "b3cut-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "11.20,13.60",
+  "language": "en"
+ },
+ {
+  "id": "kick-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "12.40,14.80",
+  "language": "en"
+ },
+ {
+  "id": "kick-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "12.40,14.80",
+  "language": "en"
+ },
+ {
+  "id": "kick-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "13.00,15.30",
+  "language": "en"
+ },
+ {
+  "id": "kick-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "13.00,15.30",
+  "language": "en"
+ },
+ {
+  "id": "k2boom-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "14.20,16.40",
+  "language": "en"
+ },
+ {
+  "id": "k2boom-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "14.20,16.40",
+  "language": "en"
+ },
+ {
+  "id": "k2boom-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "14.60,17.00",
+  "language": "en"
+ },
+ {
+  "id": "k2boom-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "14.60,17.00",
+  "language": "en"
+ },
+ {
+  "id": "crown-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "15.40,18.20",
+  "language": "en"
+ },
+ {
+  "id": "crown-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "15.40,18.20",
+  "language": "en"
+ },
+ {
+  "id": "crown-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "15.90,18.60",
+  "language": "en"
+ },
+ {
+  "id": "crown-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "15.90,18.60",
+  "language": "en"
+ },
+ {
+  "id": "k3-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "18.00,20.60",
+  "language": "en"
+ },
+ {
+  "id": "k3-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "18.00,20.60",
+  "language": "en"
+ },
+ {
+  "id": "k3-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "18.60,21.00",
+  "language": "en"
+ },
+ {
+  "id": "k3-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "18.60,21.00",
+  "language": "en"
+ },
+ {
+  "id": "k4-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "19.80,22.20",
+  "language": "en"
+ },
+ {
+  "id": "k4-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "19.80,22.20",
+  "language": "en"
+ },
+ {
+  "id": "k4-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "20.30,22.60",
+  "language": "en"
+ },
+ {
+  "id": "k4-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "20.30,22.60",
+  "language": "en"
+ },
+ {
+  "id": "strike-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "22.20,24.60",
+  "language": "en"
+ },
+ {
+  "id": "strike-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "22.20,24.60",
+  "language": "en"
+ },
+ {
+  "id": "strike-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "22.80,25.00",
+  "language": "en"
+ },
+ {
+  "id": "strike-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "22.80,25.00",
+  "language": "en"
+ },
+ {
+  "id": "riser-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "23.90,26.30",
+  "language": "en"
+ },
+ {
+  "id": "riser-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "23.90,26.30",
+  "language": "en"
+ },
+ {
+  "id": "riser-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "24.50,26.80",
+  "language": "en"
+ },
+ {
+  "id": "riser-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "24.50,26.80",
+  "language": "en"
+ },
+ {
+  "id": "climax-w0-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "25.40,27.80",
+  "language": "en"
+ },
+ {
+  "id": "climax-w0-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "25.40,27.80",
+  "language": "en"
+ },
+ {
+  "id": "climax-w1-mix",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\mix.m4a",
+  "model": "medium.en",
+  "clip": "26.00,28.50",
+  "language": "en"
+ },
+ {
+  "id": "climax-w1-control",
+  "audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\shorts\\evaa-ath\\pengu-powerhouse-20-billion\\_qa\\whisper\\control.m4a",
+  "model": "medium.en",
+  "clip": "26.00,28.50",
+  "language": "en"
+ }
+]

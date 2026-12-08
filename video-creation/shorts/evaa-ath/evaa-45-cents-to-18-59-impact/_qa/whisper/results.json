@@ -1,0 +1,1578 @@
+{
+ "cover-w0-mix": {
+  "text": "This is Ava, look at that. Oh my God, it just went up.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 1.6,
+    "text": " This is Ava, look at that."
+   },
+   {
+    "start": 1.6,
+    "end": 2.96,
+    "text": " Oh my God, it just went up."
+   }
+  ],
+  "decode_s": 9.32
+ },
+ "cover-w0-control": {
+  "text": "This is Ava, look at that. Oh my God, it just went up.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 1.58,
+    "text": " This is Ava, look at that."
+   },
+   {
+    "start": 1.7,
+    "end": 2.58,
+    "text": " Oh my God, it just went up."
+   }
+  ],
+  "decode_s": 19.12,
+  "words": [
+   {
+    "word": " This",
+    "start": 0.0,
+    "end": 0.24,
+    "probability": 0.7476698756217957
+   },
+   {
+    "word": " is",
+    "start": 0.24,
+    "end": 0.44,
+    "probability": 0.995013415813446
+   },
+   {
+    "word": " Ava,",
+    "start": 0.44,
+    "end": 0.9,
+    "probability": 0.9000162482261658
+   },
+   {
+    "word": " look",
+    "start": 1.06,
+    "end": 1.14,
+    "probability": 0.9665876030921936
+   },
+   {
+    "word": " at",
+    "start": 1.14,
+    "end": 1.34,
+    "probability": 0.9979210495948792
+   },
+   {
+    "word": " that.",
+    "start": 1.34,
+    "end": 1.58,
+    "probability": 0.9967051148414612
+   },
+   {
+    "word": " Oh",
+    "start": 1.7,
+    "end": 1.76,
+    "probability": 0.9770185351371765
+   },
+   {
+    "word": " my",
+    "start": 1.76,
+    "end": 1.92,
+    "probability": 0.9000188112258911
+   },
+   {
+    "word": " God,",
+    "start": 1.92,
+    "end": 2.12,
+    "probability": 0.6630724668502808
+   },
+   {
+    "word": " it",
+    "start": 2.2,
+    "end": 2.2,
+    "probability": 0.5770633816719055
+   },
+   {
+    "word": " just",
+    "start": 2.2,
+    "end": 2.32,
+    "probability": 0.9203613996505737
+   },
+   {
+    "word": " went",
+    "start": 2.32,
+    "end": 2.46,
+    "probability": 0.8902798891067505
+   },
+   {
+    "word": " up.",
+    "start": 2.46,
+    "end": 2.58,
+    "probability": 0.8028054237365723
+   }
+  ]
+ },
+ "cover-w1-mix": {
+  "text": "This is Ava, look at that. Oh my God, it just went up to four.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 1.6,
+    "text": " This is Ava, look at that."
+   },
+   {
+    "start": 1.6,
+    "end": 3.4,
+    "text": " Oh my God, it just went up to four."
+   }
+  ],
+  "decode_s": 9.18
+ },
+ "cover-w1-control": {
+  "text": "This is Ava, look at that. Oh my God, it just went up to four.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 1.58,
+    "text": " This is Ava, look at that."
+   },
+   {
+    "start": 1.7,
+    "end": 2.92,
+    "text": " Oh my God, it just went up to four."
+   }
+  ],
+  "decode_s": 15.6,
+  "words": [
+   {
+    "word": " This",
+    "start": 0.0,
+    "end": 0.24,
+    "probability": 0.6653650999069214
+   },
+   {
+    "word": " is",
+    "start": 0.24,
+    "end": 0.44,
+    "probability": 0.9915721416473389
+   },
+   {
+    "word": " Ava,",
+    "start": 0.44,
+    "end": 0.9,
+    "probability": 0.8579667806625366
+   },
+   {
+    "word": " look",
+    "start": 1.06,
+    "end": 1.14,
+    "probability": 0.9574084281921387
+   },
+   {
+    "word": " at",
+    "start": 1.14,
+    "end": 1.34,
+    "probability": 0.9975293278694153
+   },
+   {
+    "word": " that.",
+    "start": 1.34,
+    "end": 1.58,
+    "probability": 0.9966088533401489
+   },
+   {
+    "word": " Oh",
+    "start": 1.7,
+    "end": 1.78,
+    "probability": 0.9588487148284912
+   },
+   {
+    "word": " my",
+    "start": 1.78,
+    "end": 1.92,
+    "probability": 0.9122292995452881
+   },
+   {
+    "word": " God,",
+    "start": 1.92,
+    "end": 2.12,
+    "probability": 0.5236697196960449
+   },
+   {
+    "word": " it",
+    "start": 2.2,
+    "end": 2.2,
+    "probability": 0.8050981760025024
+   },
+   {
+    "word": " just",
+    "start": 2.2,
+    "end": 2.32,
+    "probability": 0.9675446152687073
+   },
+   {
+    "word": " went",
+    "start": 2.32,
+    "end": 2.48,
+    "probability": 0.9923956394195557
+   },
+   {
+    "word": " up",
+    "start": 2.48,
+    "end": 2.6,
+    "probability": 0.9754689931869507
+   },
+   {
+    "word": " to",
+    "start": 2.6,
+    "end": 2.72,
+    "probability": 0.9131693840026855
+   },
+   {
+    "word": " four.",
+    "start": 2.72,
+    "end": 2.92,
+    "probability": 0.6979348659515381
+   }
+  ]
+ },
+ "k1-w0-mix": {
+  "text": "It just went up to four hundred and eight s- four hundred and sixty percent. HUH?",
+  "segments": [
+   {
+    "start": 2.2,
+    "end": 4.92,
+    "text": " It just went up to four hundred and eight s- four hundred and sixty percent."
+   },
+   {
+    "start": 4.92,
+    "end": 5.42,
+    "text": " HUH?"
+   }
+  ],
+  "decode_s": 9.43
+ },
+ "k1-w0-control": {
+  "text": "It just went up to 460%.",
+  "segments": [
+   {
+    "start": 2.2,
+    "end": 4.92,
+    "text": " It just went up to 460%."
+   }
+  ],
+  "decode_s": 13.32,
+  "words": [
+   {
+    "word": " It",
+    "start": 2.2,
+    "end": 2.2,
+    "probability": 0.2813287675380707
+   },
+   {
+    "word": " just",
+    "start": 2.2,
+    "end": 2.3200000000000003,
+    "probability": 0.9161509871482849
+   },
+   {
+    "word": " went",
+    "start": 2.3200000000000003,
+    "end": 2.4800000000000004,
+    "probability": 0.997356653213501
+   },
+   {
+    "word": " up",
+    "start": 2.4800000000000004,
+    "end": 2.6,
+    "probability": 0.9953413009643555
+   },
+   {
+    "word": " to",
+    "start": 2.6,
+    "end": 2.7800000000000002,
+    "probability": 0.988732099533081
+   },
+   {
+    "word": " 460%.",
+    "start": 2.7800000000000002,
+    "end": 4.92,
+    "probability": 0.46485795080661774
+   }
+  ]
+ },
+ "k1-w1-mix": {
+  "text": "four hundred and eight is 460 percent oh my god",
+  "segments": [
+   {
+    "start": 2.6,
+    "end": 7.48,
+    "text": " four hundred and eight is 460 percent oh my god"
+   }
+  ],
+  "decode_s": 7.4
+ },
+ "k1-w1-control": {
+  "text": "four hundred and eight is 460 percent oh my god",
+  "segments": [
+   {
+    "start": 2.6,
+    "end": 5.58,
+    "text": " four hundred and eight is 460 percent oh my god"
+   }
+  ],
+  "decode_s": 13.68,
+  "words": [
+   {
+    "word": " four",
+    "start": 2.6,
+    "end": 2.9,
+    "probability": 0.1015038937330246
+   },
+   {
+    "word": " hundred",
+    "start": 2.9,
+    "end": 3.16,
+    "probability": 0.9800900220870972
+   },
+   {
+    "word": " and",
+    "start": 3.16,
+    "end": 3.3,
+    "probability": 0.8942026495933533
+   },
+   {
+    "word": " eight",
+    "start": 3.3,
+    "end": 3.42,
+    "probability": 0.3840177655220032
+   },
+   {
+    "word": " is",
+    "start": 3.42,
+    "end": 3.68,
+    "probability": 0.3668438494205475
+   },
+   {
+    "word": " 460",
+    "start": 3.68,
+    "end": 4.42,
+    "probability": 0.3397301137447357
+   },
+   {
+    "word": " percent",
+    "start": 4.42,
+    "end": 4.92,
+    "probability": 0.8202365040779114
+   },
+   {
+    "word": " oh",
+    "start": 4.92,
+    "end": 5.24,
+    "probability": 0.7088978886604309
+   },
+   {
+    "word": " my",
+    "start": 5.24,
+    "end": 5.48,
+    "probability": 0.97388756275177
+   },
+   {
+    "word": " god",
+    "start": 5.48,
+    "end": 5.58,
+    "probability": 0.4771946668624878
+   }
+  ]
+ },
+ "b1in-w0-mix": {
+  "text": "Oh my god, dude. Ooh. Holy gra-",
+  "segments": [
+   {
+    "start": 5.2,
+    "end": 6.78,
+    "text": " Oh my god, dude."
+   },
+   {
+    "start": 6.78,
+    "end": 8.280000000000001,
+    "text": " Ooh."
+   },
+   {
+    "start": 8.280000000000001,
+    "end": 9.120000000000001,
+    "text": " Holy gra-"
+   }
+  ],
+  "decode_s": 8.36
+ },
+ "b1in-w0-control": {
+  "text": "Oh my god, dude. Ooh. Holy gra-",
+  "segments": [
+   {
+    "start": 5.2,
+    "end": 6.68,
+    "text": " Oh my god, dude."
+   },
+   {
+    "start": 6.94,
+    "end": 7.5600000000000005,
+    "text": " Ooh."
+   },
+   {
+    "start": 8.2,
+    "end": 8.98,
+    "text": " Holy gra-"
+   }
+  ],
+  "decode_s": 14.65,
+  "words": [
+   {
+    "word": " Oh",
+    "start": 5.2,
+    "end": 5.26,
+    "probability": 0.4149668514728546
+   },
+   {
+    "word": " my",
+    "start": 5.26,
+    "end": 5.48,
+    "probability": 0.8929402828216553
+   },
+   {
+    "word": " god,",
+    "start": 5.48,
+    "end": 6.0600000000000005,
+    "probability": 0.6146923899650574
+   },
+   {
+    "word": " dude.",
+    "start": 6.4,
+    "end": 6.68,
+    "probability": 0.9890344142913818
+   },
+   {
+    "word": " Ooh.",
+    "start": 6.94,
+    "end": 7.5600000000000005,
+    "probability": 0.2509932294487953
+   },
+   {
+    "word": " Holy",
+    "start": 8.2,
+    "end": 8.8,
+    "probability": 0.9818360805511475
+   },
+   {
+    "word": " gra",
+    "start": 8.8,
+    "end": 8.98,
+    "probability": 0.2763359546661377
+   },
+   {
+    "word": "-",
+    "start": 8.98,
+    "end": 8.98,
+    "probability": 0.11738837510347366
+   }
+  ]
+ },
+ "b1in-w1-mix": {
+  "text": "dude Holy guacamole",
+  "segments": [
+   {
+    "start": 5.8,
+    "end": 7.8,
+    "text": " dude"
+   },
+   {
+    "start": 7.9,
+    "end": 9.899999999999999,
+    "text": " Holy guacamole"
+   }
+  ],
+  "decode_s": 7.23
+ },
+ "b1in-w1-control": {
+  "text": "dude Holy guacamole",
+  "segments": [
+   {
+    "start": 5.8,
+    "end": 6.8,
+    "text": " dude"
+   },
+   {
+    "start": 7.9,
+    "end": 9.84,
+    "text": " Holy guacamole"
+   }
+  ],
+  "decode_s": 13.44,
+  "words": [
+   {
+    "word": " dude",
+    "start": 5.8,
+    "end": 6.8,
+    "probability": 0.16734527051448822
+   },
+   {
+    "word": " Holy",
+    "start": 7.9,
+    "end": 8.8,
+    "probability": 0.30229440331459045
+   },
+   {
+    "word": " guacamole",
+    "start": 8.8,
+    "end": 9.84,
+    "probability": 0.9741755872964859
+   }
+  ]
+ },
+ "b1outk2-w0-mix": {
+  "text": "guacamole I think I saw it go to $8 on stream",
+  "segments": [
+   {
+    "start": 8.8,
+    "end": 14.240000000000002,
+    "text": " guacamole I think I saw it go to $8 on stream"
+   }
+  ],
+  "decode_s": 8.31
+ },
+ "b1outk2-w0-control": {
+  "text": "guacamole think I saw it go to $8 on stream",
+  "segments": [
+   {
+    "start": 9.520000000000001,
+    "end": 12.22,
+    "text": " guacamole think I saw it go to $8 on stream"
+   }
+  ],
+  "decode_s": 14.24,
+  "words": [
+   {
+    "word": " guacamole",
+    "start": 9.520000000000001,
+    "end": 10.020000000000001,
+    "probability": 0.8690606281161308
+   },
+   {
+    "word": " think",
+    "start": 10.020000000000001,
+    "end": 10.32,
+    "probability": 0.23613110184669495
+   },
+   {
+    "word": " I",
+    "start": 10.32,
+    "end": 10.5,
+    "probability": 0.8750969171524048
+   },
+   {
+    "word": " saw",
+    "start": 10.5,
+    "end": 10.72,
+    "probability": 0.9755136966705322
+   },
+   {
+    "word": " it",
+    "start": 10.72,
+    "end": 10.860000000000001,
+    "probability": 0.7913983464241028
+   },
+   {
+    "word": " go",
+    "start": 10.860000000000001,
+    "end": 11.0,
+    "probability": 0.9924551248550415
+   },
+   {
+    "word": " to",
+    "start": 11.0,
+    "end": 11.16,
+    "probability": 0.9958463311195374
+   },
+   {
+    "word": " $8",
+    "start": 11.16,
+    "end": 11.520000000000001,
+    "probability": 0.8049487769603729
+   },
+   {
+    "word": " on",
+    "start": 11.520000000000001,
+    "end": 11.940000000000001,
+    "probability": 0.8951600193977356
+   },
+   {
+    "word": " stream",
+    "start": 11.940000000000001,
+    "end": 12.22,
+    "probability": 0.9730652570724487
+   }
+  ]
+ },
+ "b1outk2-w1-mix": {
+  "text": "Holy I think I saw it go to a dollars on stream yesterday",
+  "segments": [
+   {
+    "start": 9.4,
+    "end": 12.48,
+    "text": " Holy I think I saw it go to a dollars on stream yesterday"
+   }
+  ],
+  "decode_s": 8.03
+ },
+ "b1outk2-w1-control": {
+  "text": "Totally think I saw it go to $8 on stream yesterday",
+  "segments": [
+   {
+    "start": 9.4,
+    "end": 12.540000000000001,
+    "text": " Totally think I saw it go to $8 on stream yesterday"
+   }
+  ],
+  "decode_s": 14.09,
+  "words": [
+   {
+    "word": " Totally",
+    "start": 9.4,
+    "end": 10.0,
+    "probability": 0.3367639482021332
+   },
+   {
+    "word": " think",
+    "start": 10.0,
+    "end": 10.34,
+    "probability": 0.5527412295341492
+   },
+   {
+    "word": " I",
+    "start": 10.34,
+    "end": 10.5,
+    "probability": 0.9729247689247131
+   },
+   {
+    "word": " saw",
+    "start": 10.5,
+    "end": 10.72,
+    "probability": 0.9886748194694519
+   },
+   {
+    "word": " it",
+    "start": 10.72,
+    "end": 10.86,
+    "probability": 0.8948096632957458
+   },
+   {
+    "word": " go",
+    "start": 10.86,
+    "end": 11.0,
+    "probability": 0.8854929804801941
+   },
+   {
+    "word": " to",
+    "start": 11.0,
+    "end": 11.16,
+    "probability": 0.9979021549224854
+   },
+   {
+    "word": " $8",
+    "start": 11.16,
+    "end": 11.5,
+    "probability": 0.8260085880756378
+   },
+   {
+    "word": " on",
+    "start": 11.5,
+    "end": 11.940000000000001,
+    "probability": 0.9040093421936035
+   },
+   {
+    "word": " stream",
+    "start": 11.940000000000001,
+    "end": 12.24,
+    "probability": 0.9625930786132812
+   },
+   {
+    "word": " yesterday",
+    "start": 12.24,
+    "end": 12.540000000000001,
+    "probability": 0.9026058912277222
+   }
+  ]
+ },
+ "b2-w0-mix": {
+  "text": "on stream yesterday, right? And more than double because I went to.",
+  "segments": [
+   {
+    "start": 11.8,
+    "end": 13.16,
+    "text": " on stream yesterday, right?"
+   },
+   {
+    "start": 13.16,
+    "end": 15.16,
+    "text": " And more than double because I went to."
+   }
+  ],
+  "decode_s": 8.66
+ },
+ "b2-w0-control": {
+  "text": "on stream yesterday, right? And more than double because I went to...",
+  "segments": [
+   {
+    "start": 11.8,
+    "end": 13.0,
+    "text": " on stream yesterday, right?"
+   },
+   {
+    "start": 13.360000000000001,
+    "end": 14.74,
+    "text": " And more than double because I went to..."
+   }
+  ],
+  "decode_s": 14.87,
+  "words": [
+   {
+    "word": " on",
+    "start": 11.8,
+    "end": 11.92,
+    "probability": 0.28964370489120483
+   },
+   {
+    "word": " stream",
+    "start": 11.92,
+    "end": 12.22,
+    "probability": 0.9095690846443176
+   },
+   {
+    "word": " yesterday,",
+    "start": 12.22,
+    "end": 12.66,
+    "probability": 0.8104768991470337
+   },
+   {
+    "word": " right?",
+    "start": 12.66,
+    "end": 13.0,
+    "probability": 0.6740643382072449
+   },
+   {
+    "word": " And",
+    "start": 13.360000000000001,
+    "end": 13.38,
+    "probability": 0.6765367984771729
+   },
+   {
+    "word": " more",
+    "start": 13.38,
+    "end": 13.66,
+    "probability": 0.41377583146095276
+   },
+   {
+    "word": " than",
+    "start": 13.66,
+    "end": 13.82,
+    "probability": 0.9819612503051758
+   },
+   {
+    "word": " double",
+    "start": 13.82,
+    "end": 14.040000000000001,
+    "probability": 0.9255900979042053
+   },
+   {
+    "word": " because",
+    "start": 14.040000000000001,
+    "end": 14.34,
+    "probability": 0.5985307097434998
+   },
+   {
+    "word": " I",
+    "start": 14.34,
+    "end": 14.48,
+    "probability": 0.8798145055770874
+   },
+   {
+    "word": " went",
+    "start": 14.48,
+    "end": 14.600000000000001,
+    "probability": 0.6100487112998962
+   },
+   {
+    "word": " to...",
+    "start": 14.600000000000001,
+    "end": 14.74,
+    "probability": 0.5025653168559074
+   }
+  ]
+ },
+ "b2-w1-mix": {
+  "text": "I'm more than double because I went to like eight.",
+  "segments": [
+   {
+    "start": 12.4,
+    "end": 15.280000000000001,
+    "text": " I'm more than double because I went to like eight."
+   }
+  ],
+  "decode_s": 7.88
+ },
+ "b2-w1-control": {
+  "text": "thing right and a more than double because I went to like eight",
+  "segments": [
+   {
+    "start": 12.4,
+    "end": 15.24,
+    "text": " thing right and a more than double because I went to like eight"
+   }
+  ],
+  "decode_s": 14.19,
+  "words": [
+   {
+    "word": " thing",
+    "start": 12.4,
+    "end": 12.76,
+    "probability": 0.02628791332244873
+   },
+   {
+    "word": " right",
+    "start": 12.76,
+    "end": 13.02,
+    "probability": 0.5592939257621765
+   },
+   {
+    "word": " and",
+    "start": 13.02,
+    "end": 13.42,
+    "probability": 0.560139536857605
+   },
+   {
+    "word": " a",
+    "start": 13.42,
+    "end": 13.5,
+    "probability": 0.3445069193840027
+   },
+   {
+    "word": " more",
+    "start": 13.5,
+    "end": 13.68,
+    "probability": 0.909166157245636
+   },
+   {
+    "word": " than",
+    "start": 13.68,
+    "end": 13.82,
+    "probability": 0.9848836660385132
+   },
+   {
+    "word": " double",
+    "start": 13.82,
+    "end": 14.040000000000001,
+    "probability": 0.8794012069702148
+   },
+   {
+    "word": " because",
+    "start": 14.040000000000001,
+    "end": 14.34,
+    "probability": 0.9832960963249207
+   },
+   {
+    "word": " I",
+    "start": 14.34,
+    "end": 14.48,
+    "probability": 0.8851737976074219
+   },
+   {
+    "word": " went",
+    "start": 14.48,
+    "end": 14.620000000000001,
+    "probability": 0.48526033759117126
+   },
+   {
+    "word": " to",
+    "start": 14.620000000000001,
+    "end": 14.780000000000001,
+    "probability": 0.5259462594985962
+   },
+   {
+    "word": " like",
+    "start": 14.780000000000001,
+    "end": 15.040000000000001,
+    "probability": 0.5461039543151855
+   },
+   {
+    "word": " eight",
+    "start": 15.040000000000001,
+    "end": 15.24,
+    "probability": 0.370273619890213
+   }
+  ]
+ },
+ "k3-w0-mix": {
+  "text": "because I went to like $18 and",
+  "segments": [
+   {
+    "start": 14.2,
+    "end": 16.8,
+    "text": " because I went to like $18 and"
+   }
+  ],
+  "decode_s": 7.18
+ },
+ "k3-w0-control": {
+  "text": "because I went to like $18 and",
+  "segments": [
+   {
+    "start": 14.2,
+    "end": 16.78,
+    "text": " because I went to like $18 and"
+   }
+  ],
+  "decode_s": 13.54,
+  "words": [
+   {
+    "word": " because",
+    "start": 14.2,
+    "end": 14.399999999999999,
+    "probability": 0.40376928448677063
+   },
+   {
+    "word": " I",
+    "start": 14.399999999999999,
+    "end": 14.5,
+    "probability": 0.9234327673912048
+   },
+   {
+    "word": " went",
+    "start": 14.5,
+    "end": 14.639999999999999,
+    "probability": 0.8222419619560242
+   },
+   {
+    "word": " to",
+    "start": 14.639999999999999,
+    "end": 14.819999999999999,
+    "probability": 0.5400546789169312
+   },
+   {
+    "word": " like",
+    "start": 14.819999999999999,
+    "end": 15.08,
+    "probability": 0.8729363679885864
+   },
+   {
+    "word": " $18",
+    "start": 15.08,
+    "end": 15.739999999999998,
+    "probability": 0.8298905491828918
+   },
+   {
+    "word": " and",
+    "start": 15.739999999999998,
+    "end": 16.78,
+    "probability": 0.3914509117603302
+   }
+  ]
+ },
+ "k3-w1-mix": {
+  "text": "that like $18 and some",
+  "segments": [
+   {
+    "start": 14.6,
+    "end": 19.12,
+    "text": " that like $18 and some"
+   }
+  ],
+  "decode_s": 6.92
+ },
+ "k3-w1-control": {
+  "text": "like $18 and some",
+  "segments": [
+   {
+    "start": 14.6,
+    "end": 17.12,
+    "text": " like $18 and some"
+   }
+  ],
+  "decode_s": 12.94,
+  "words": [
+   {
+    "word": " like",
+    "start": 14.6,
+    "end": 15.02,
+    "probability": 0.1721268892288208
+   },
+   {
+    "word": " $18",
+    "start": 15.02,
+    "end": 15.74,
+    "probability": 0.8052887916564941
+   },
+   {
+    "word": " and",
+    "start": 15.74,
+    "end": 16.88,
+    "probability": 0.6874620914459229
+   },
+   {
+    "word": " some",
+    "start": 16.88,
+    "end": 17.12,
+    "probability": 0.48131030797958374
+   }
+  ]
+ },
+ "clicker-w0-mix": {
+  "text": "and something or another cents. $18 and.",
+  "segments": [
+   {
+    "start": 16.6,
+    "end": 18.200000000000003,
+    "text": " and something or another cents."
+   },
+   {
+    "start": 18.200000000000003,
+    "end": 19.62,
+    "text": " $18 and."
+   }
+  ],
+  "decode_s": 7.86
+ },
+ "clicker-w0-control": {
+  "text": "and something or another cents. $18 and.",
+  "segments": [
+   {
+    "start": 16.6,
+    "end": 18.060000000000002,
+    "text": " and something or another cents."
+   },
+   {
+    "start": 18.42,
+    "end": 19.560000000000002,
+    "text": " $18 and."
+   }
+  ],
+  "decode_s": 14.01,
+  "words": [
+   {
+    "word": " and",
+    "start": 16.6,
+    "end": 16.880000000000003,
+    "probability": 0.8594291806221008
+   },
+   {
+    "word": " something",
+    "start": 16.880000000000003,
+    "end": 17.26,
+    "probability": 0.9387506246566772
+   },
+   {
+    "word": " or",
+    "start": 17.26,
+    "end": 17.400000000000002,
+    "probability": 0.947767972946167
+   },
+   {
+    "word": " another",
+    "start": 17.400000000000002,
+    "end": 17.64,
+    "probability": 0.9943628311157227
+   },
+   {
+    "word": " cents.",
+    "start": 17.64,
+    "end": 18.060000000000002,
+    "probability": 0.36566027998924255
+   },
+   {
+    "word": " $18",
+    "start": 18.42,
+    "end": 19.040000000000003,
+    "probability": 0.8476019203662872
+   },
+   {
+    "word": " and.",
+    "start": 19.040000000000003,
+    "end": 19.560000000000002,
+    "probability": 0.5900446772575378
+   }
+  ]
+ },
+ "clicker-w1-mix": {
+  "text": "something or another sense. Eighteen dollars and fifty.",
+  "segments": [
+   {
+    "start": 17.0,
+    "end": 18.1,
+    "text": " something or another sense."
+   },
+   {
+    "start": 18.2,
+    "end": 20.0,
+    "text": " Eighteen dollars and fifty."
+   }
+  ],
+  "decode_s": 7.99
+ },
+ "clicker-w1-control": {
+  "text": "something or another sense $18 and 50.",
+  "segments": [
+   {
+    "start": 17.0,
+    "end": 19.96,
+    "text": " something or another sense $18 and 50."
+   }
+  ],
+  "decode_s": 13.8,
+  "words": [
+   {
+    "word": " something",
+    "start": 17.0,
+    "end": 17.3,
+    "probability": 0.7325882315635681
+   },
+   {
+    "word": " or",
+    "start": 17.3,
+    "end": 17.4,
+    "probability": 0.9639940857887268
+   },
+   {
+    "word": " another",
+    "start": 17.4,
+    "end": 17.66,
+    "probability": 0.9957230091094971
+   },
+   {
+    "word": " sense",
+    "start": 17.66,
+    "end": 18.06,
+    "probability": 0.6312816143035889
+   },
+   {
+    "word": " $18",
+    "start": 18.06,
+    "end": 19.259999999999998,
+    "probability": 0.7750349640846252
+   },
+   {
+    "word": " and",
+    "start": 19.259999999999998,
+    "end": 19.740000000000002,
+    "probability": 0.6730597019195557
+   },
+   {
+    "word": " 50.",
+    "start": 19.740000000000002,
+    "end": 19.96,
+    "probability": 0.5735898613929749
+   }
+  ]
+ },
+ "lock-w0-mix": {
+  "text": "59 cents man oh my",
+  "segments": [
+   {
+    "start": 19.4,
+    "end": 23.96,
+    "text": " 59 cents man oh my"
+   }
+  ],
+  "decode_s": 6.89
+ },
+ "lock-w0-control": {
+  "text": "59 cents man oh my",
+  "segments": [
+   {
+    "start": 19.4,
+    "end": 21.979999999999997,
+    "text": " 59 cents man oh my"
+   }
+  ],
+  "decode_s": 13.04,
+  "words": [
+   {
+    "word": " 59",
+    "start": 19.4,
+    "end": 20.119999999999997,
+    "probability": 0.28730663657188416
+   },
+   {
+    "word": " cents",
+    "start": 20.119999999999997,
+    "end": 21.0,
+    "probability": 0.7459414601325989
+   },
+   {
+    "word": " man",
+    "start": 21.0,
+    "end": 21.439999999999998,
+    "probability": 0.7326425313949585
+   },
+   {
+    "word": " oh",
+    "start": 21.439999999999998,
+    "end": 21.82,
+    "probability": 0.19968068599700928
+   },
+   {
+    "word": " my",
+    "start": 21.82,
+    "end": 21.979999999999997,
+    "probability": 0.9438722729682922
+   }
+  ]
+ },
+ "lock-w1-mix": {
+  "text": "59 cents man. Oh my god",
+  "segments": [
+   {
+    "start": 19.8,
+    "end": 22.26,
+    "text": " 59 cents man. Oh my god"
+   }
+  ],
+  "decode_s": 7.24
+ },
+ "lock-w1-control": {
+  "text": "59 cents man. Oh my god",
+  "segments": [
+   {
+    "start": 19.8,
+    "end": 22.380000000000003,
+    "text": " 59 cents man. Oh my god"
+   }
+  ],
+  "decode_s": 13.42,
+  "words": [
+   {
+    "word": " 59",
+    "start": 19.8,
+    "end": 20.34,
+    "probability": 0.6968444585800171
+   },
+   {
+    "word": " cents",
+    "start": 20.34,
+    "end": 21.0,
+    "probability": 0.9015839099884033
+   },
+   {
+    "word": " man.",
+    "start": 21.0,
+    "end": 21.44,
+    "probability": 0.8171340823173523
+   },
+   {
+    "word": " Oh",
+    "start": 21.5,
+    "end": 21.84,
+    "probability": 0.99365234375
+   },
+   {
+    "word": " my",
+    "start": 21.84,
+    "end": 22.04,
+    "probability": 0.9896851778030396
+   },
+   {
+    "word": " god",
+    "start": 22.04,
+    "end": 22.380000000000003,
+    "probability": 0.8620539903640747
+   }
+  ]
+ },
+ "spike-w0-mix": {
+  "text": "Oh my god! It's amazing, man!",
+  "segments": [
+   {
+    "start": 21.8,
+    "end": 24.3,
+    "text": " Oh my god! It's amazing, man!"
+   }
+  ],
+  "decode_s": 7.64
+ },
+ "spike-w0-control": {
+  "text": "Oh my god! It's amazing, man.",
+  "segments": [
+   {
+    "start": 21.8,
+    "end": 22.8,
+    "text": " Oh my god!"
+   },
+   {
+    "start": 23.080000000000002,
+    "end": 24.12,
+    "text": " It's amazing, man."
+   }
+  ],
+  "decode_s": 14.17,
+  "words": [
+   {
+    "word": " Oh",
+    "start": 21.8,
+    "end": 21.86,
+    "probability": 0.5760615468025208
+   },
+   {
+    "word": " my",
+    "start": 21.86,
+    "end": 22.060000000000002,
+    "probability": 0.9097331166267395
+   },
+   {
+    "word": " god!",
+    "start": 22.060000000000002,
+    "end": 22.8,
+    "probability": 0.5778756737709045
+   },
+   {
+    "word": " It's",
+    "start": 23.080000000000002,
+    "end": 23.3,
+    "probability": 0.8638829588890076
+   },
+   {
+    "word": " amazing,",
+    "start": 23.3,
+    "end": 23.740000000000002,
+    "probability": 0.997559666633606
+   },
+   {
+    "word": " man.",
+    "start": 24.02,
+    "end": 24.12,
+    "probability": 0.9984951019287109
+   }
+  ]
+ },
+ "spike-w1-mix": {
+  "text": "It's amazing man.",
+  "segments": [
+   {
+    "start": 22.2,
+    "end": 24.2,
+    "text": " It's amazing man."
+   }
+  ],
+  "decode_s": 6.9
+ },
+ "spike-w1-control": {
+  "text": "It's amazing man.",
+  "segments": [
+   {
+    "start": 22.2,
+    "end": 24.119999999999997,
+    "text": " It's amazing man."
+   }
+  ],
+  "decode_s": 13.03,
+  "words": [
+   {
+    "word": " It's",
+    "start": 22.2,
+    "end": 23.259999999999998,
+    "probability": 0.7340181916952133
+   },
+   {
+    "word": " amazing",
+    "start": 23.259999999999998,
+    "end": 23.72,
+    "probability": 0.9871598482131958
+   },
+   {
+    "word": " man.",
+    "start": 23.72,
+    "end": 24.119999999999997,
+    "probability": 0.5659352540969849
+   }
+  ]
+ },
+ "climax-w0-mix": {
+  "text": "This is amazing, man. This is godly, man. This is...",
+  "segments": [
+   {
+    "start": 23.4,
+    "end": 26.4,
+    "text": " This is amazing, man. This is godly, man. This is..."
+   }
+  ],
+  "decode_s": 8.49
+ },
+ "climax-w0-control": {
+  "text": "This is amazing, man. This is godly, man. This is...",
+  "segments": [
+   {
+    "start": 23.4,
+    "end": 26.159999999999997,
+    "text": " This is amazing, man. This is godly, man. This is..."
+   }
+  ],
+  "decode_s": 14.88,
+  "words": [
+   {
+    "word": " This",
+    "start": 23.4,
+    "end": 23.779999999999998,
+    "probability": 0.5602501034736633
+   },
+   {
+    "word": " is",
+    "start": 23.779999999999998,
+    "end": 23.779999999999998,
+    "probability": 0.9627574682235718
+   },
+   {
+    "word": " amazing,",
+    "start": 23.779999999999998,
+    "end": 23.779999999999998,
+    "probability": 0.6269699931144714
+   },
+   {
+    "word": " man.",
+    "start": 24.099999999999998,
+    "end": 24.099999999999998,
+    "probability": 0.9289779663085938
+   },
+   {
+    "word": " This",
+    "start": 24.36,
+    "end": 24.419999999999998,
+    "probability": 0.9805672764778137
+   },
+   {
+    "word": " is",
+    "start": 24.419999999999998,
+    "end": 24.66,
+    "probability": 0.9038782119750977
+   },
+   {
+    "word": " godly,",
+    "start": 24.66,
+    "end": 25.22,
+    "probability": 0.5971004366874695
+   },
+   {
+    "word": " man.",
+    "start": 25.4,
+    "end": 25.54,
+    "probability": 0.9956364035606384
+   },
+   {
+    "word": " This",
+    "start": 25.759999999999998,
+    "end": 25.759999999999998,
+    "probability": 0.9607140421867371
+   },
+   {
+    "word": " is...",
+    "start": 25.759999999999998,
+    "end": 26.159999999999997,
+    "probability": 0.6214272752404213
+   }
+  ]
+ },
+ "climax-w1-mix": {
+  "text": "This is godly, man. This is amazing.",
+  "segments": [
+   {
+    "start": 24.0,
+    "end": 25.56,
+    "text": " This is godly, man."
+   },
+   {
+    "start": 25.56,
+    "end": 27.92,
+    "text": " This is amazing."
+   }
+  ],
+  "decode_s": 8.05
+ },
+ "climax-w1-control": {
+  "text": "This is godly, man. This is... OOOOOOOO This is amazing!",
+  "segments": [
+   {
+    "start": 24.0,
+    "end": 26.36,
+    "text": " This is godly, man. This is..."
+   },
+   {
+    "start": 26.36,
+    "end": 26.9,
+    "text": " OOOOOOOO"
+   },
+   {
+    "start": 26.9,
+    "end": 27.54,
+    "text": " This is amazing!"
+   }
+  ],
+  "decode_s": 15.93,
+  "words": [
+   {
+    "word": " This",
+    "start": 24.0,
+    "end": 24.26,
+    "probability": 0.40063390135765076
+   },
+   {
+    "word": " is",
+    "start": 24.26,
+    "end": 24.66,
+    "probability": 0.8423555493354797
+   },
+   {
+    "word": " godly,",
+    "start": 24.66,
+    "end": 25.22,
+    "probability": 0.7041469216346741
+   },
+   {
+    "word": " man.",
+    "start": 25.52,
+    "end": 25.52,
+    "probability": 0.9864712357521057
+   },
+   {
+    "word": " This",
+    "start": 25.76,
+    "end": 25.76,
+    "probability": 0.9642956852912903
+   },
+   {
+    "word": " is...",
+    "start": 25.76,
+    "end": 26.36,
+    "probability": 0.6507107615470886
+   },
+   {
+    "word": " OOOOOOOO",
+    "start": 26.36,
+    "end": 26.9,
+    "probability": 0.3002663254737854
+   },
+   {
+    "word": " This",
+    "start": 26.9,
+    "end": 27.02,
+    "probability": 0.3288222849369049
+   },
+   {
+    "word": " is",
+    "start": 27.02,
+    "end": 27.240000000000002,
+    "probability": 0.9954624772071838
+   },
+   {
+    "word": " amazing!",
+    "start": 27.240000000000002,
+    "end": 27.54,
+    "probability": 0.9137057065963745
+   }
+  ]
+ }
+}

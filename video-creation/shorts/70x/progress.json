@@ -1,0 +1,100 @@
+{
+  "batch": "70x",
+  "track": "livestream-repurpose",
+  "source_livestream": "70x",
+  "livestream_date": "2026-12-02",
+  "last_updated": "2026-12-03T01:35:18",
+  "dashboard": "video-creation/shorts/70x/dashboard.html",
+  "dashboard_status": "5C + captions source done; spines final, render-assets staged. Next: remotion-builder (7) per clip (ChatGPT b-roll stays in the builder), then publish (8).",
+  "numbering_note": "clip numbers frozen at initial dashboard build; never renumber after deletes",
+  "clips": [
+    {
+      "n": 1,
+      "slug": "evaa-70x-major-lambo-territory",
+      "title": "We're at a 70x on EVAA. Another 10x on Top of This Is Major Lambo Territory",
+      "variant": "full",
+      "duration_seconds": 31.28,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 1, 2026-12-03)",
+      "output_mp4": "evaa-70x-major-lambo-territory/evaa-70x-major-lambo-territory-final.mp4",
+      "whisper_words": "evaa-70x-major-lambo-territory/whisper-words.json",
+      "composition": "SeventyXEvaaLambo",
+      "render_mp4": "video-creation/remotion/out/70x/1-evaa-70x-major-lambo-territory.mp4",
+      "render_frames": 938,
+      "broll_plan": "evaa-70x-major-lambo-territory/BROLL-PLAN.md",
+      "whisper_words_verified": "evaa-70x-major-lambo-territory/whisper-words-verified.json",
+      "built_at": "2026-12-03T01:35:18",
+      "build_notes": "All 7 images PASS visual-qa round 2, no remaps; each used once. 5 zone beats (B1 hook full 1.333-3.500, B2 content ribbon Lambo, B3 content rug trench, B4 content hourglass, B5 climax full 27.300-29.867) = 34.4% coverage, 2 full-screens; frame-0 code-titled cover (EVAA pill with the real mark / 70X / + ANOTHER 10X? / MAJOR LAMBO TERRITORY); O1 alpha rocket lifting off beside the 70x spike; code cards K1 DEGEN PLAY $100 + TERRIFIED stamp, K2 EVAA $1,000 / NOT TERRIFIED / WAIT A YEAR, K3 70X stamp + ANOTHER 10X. 13 SFX after the ONE masking batch (the hook whoosh was DELETED and the boom retimed after a soft 'and' it masked; the button whoosh at 29.88 was DELETED). ONE full render, no splice, no audio fix. Captions on whisper-words-verified.json ('and' inserted at 1.16, evaa, degen, rug). Caption verify on the final mix: 105/113 words in the whole-file decode, and window 5 reads the closing lines word for word.",
+      "needs_review": [
+        "27.38-28.38 'So let's talk in major Lambo territory': the clip plan expected 'So we're talking major Lambo territory'. Every decode (2 control windows, the whole-file control decode, the climax window of the final mix) hears 'so let's talk in', and the whole-file decode of the render garbles it as 'let's try to manage your'. Captioned as heard. Confirm by ear.",
+        "8.00-8.28 'put (it) in a hundred dollars': every decode hears an 'it'/'them' that the clip's word JSON lacks. The caption reads 'put in $100'. Meaning unchanged.",
+        "19.60-20.40 a possible soft 'like' (p 0.19, whole-file control decode and one window) in the breath after 'in the long run,'. Not captioned.",
+        "Spine loudness: the final render is -25.2 LUFS integrated (true peak -9.4 dBFS); the spine itself is -25.8 LUFS. The build does not re-level the VO.",
+        "visual-qa flagged the cover (an indigo Lambo with doors up under the emblem) as close to evaa-ath broll-eat2-hook-lambos.png and evaa-again broll-eag1-lambo.png, and noted that the hourglass's top rim sits near the top edge (platform tabs). Neither is near-identical."
+      ]
+    },
+    {
+      "n": 2,
+      "slug": "lab-20x-call-did-353x",
+      "title": "I Thought LAB Would Do a 20x Over 2 Years. It Did a 353x in 7 Months",
+      "variant": "full",
+      "duration_seconds": 28.65,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 2, 2026-12-03)",
+      "output_mp4": "lab-20x-call-did-353x/lab-20x-call-did-353x-final.mp4",
+      "whisper_words": "lab-20x-call-did-353x/whisper-words.json",
+      "composition": "SeventyXLab353x",
+      "render_mp4": "video-creation/remotion/out/70x/2-lab-20x-call-did-353x.mp4",
+      "render_frames": 860,
+      "broll_plan": "lab-20x-call-did-353x/BROLL-PLAN.md",
+      "whisper_words_verified": "lab-20x-call-did-353x/whisper-words-verified.json",
+      "built_at": "2026-12-03T00:36:05",
+      "build_notes": "All 6 images PASS visual-qa round 2, no remaps; each used once. 4 zone beats (B1 hook full 0.867-2.267, B3 content tortoise, B5 climax full 19.70-21.80, B6 content mouse) = 30.5% coverage, 2 full-screens; frame-0 code-titled cover (MY 20X CALL ON LAB / IT DID 353X / IN 7 MONTHS); O1 alpha stopwatch; code cards K1 MOON BOY?->LOWBALLER, K2 MY CALL 20x ON LAB, K3 ONLY 7 MONTHS, B5 counter 20x->353x, K4 receipt. 13 SFX cues; the B3 whoosh was DELETED after the masking batch (it turned 'lab' into 'loud'). ONE full render, no splice, no audio fix. Captions on whisper-words-verified.json (right? inserted, 353x onset 19.86, $lab).",
+      "needs_review": [
+        "19.34-19.62 'what a 353x' vs 'we're at a 353x': the decodes split 5-5 (short windows of the spine + the master pass hear 'right? what a 353', the whole-file decodes of spine and render + the clip's own pass hear 'right, we're at a 353x'). Captioned 'right?' / 'what a' / '353x,'.",
+        "21.46-21.54 'so it was like' vs 'so I was like': three windowed decodes hear 'it', both whole-file decodes hear 'I' (the clip's own pass had a zero-length 'I'). Captioned 'so it was like'.",
+        "2.10-2.24 a soft 'and' before 'on the other hand' (whole-file decodes and the clip-plan stt flag) is not in the clip's word JSON; the caption reads 'a moon boy, on' / 'the other hand'. Meaning unchanged."
+      ]
+    },
+    {
+      "n": 3,
+      "slug": "paychecks-go-away-ownership-wins",
+      "title": "The Paychecks Are Going Away. Own Assets and You're One of the Winners",
+      "variant": "full",
+      "duration_seconds": 22.0,
+      "phase": "7-built",
+      "gate": "PASS (finalized_short_gate.py --clip 3, 2026-12-03)",
+      "output_mp4": "paychecks-go-away-ownership-wins/paychecks-go-away-ownership-wins-final.mp4",
+      "whisper_words": "paychecks-go-away-ownership-wins/whisper-words.json",
+      "composition": "SeventyXPaychecks",
+      "render_mp4": "video-creation/remotion/out/70x/3-paychecks-go-away-ownership-wins.mp4",
+      "render_frames": 660,
+      "broll_plan": "paychecks-go-away-ownership-wins/BROLL-PLAN.md",
+      "whisper_words_verified": "paychecks-go-away-ownership-wins/whisper-words-verified.json",
+      "built_at": "2026-12-03T00:46:20",
+      "build_notes": "visual-qa round 2 ended FAIL on 2 of 5 images, both REMAPPED (never regenerated): B1 hook full-screen (fake writing on the checks) -> a CODE-DRAWN full-screen paycheck storm with JOBS / GOING AWAY; B2 content (dollar signs on the coins) -> the clean cover image of this clip cropped to its lower half. Both failed files moved to _qa/rejected/*.failed-final.png. 3 zone beats (B1 code full, B2 content, B3 Bitcoin climax full) = 32.3% coverage, 2 full-screens; frame-0 code-titled cover; K1 labor-share card, K2 WINNERS/LOSERS card, O1 trophy alpha overlay, climax flash; 8 SFX after the ONE masking batch (riser + 2 chings + 1 whoosh deleted, 3 cues retimed). ONE full render + 2 splices (slam-pop overshoots: frames 59-84, 258-275, 434-554, then 434-464), audio untouched. Caption verify on the final mix: 98/99 words.",
+      "needs_review": [
+        "9.68 s \"will\" (\"And people will be making their money\"): the caption follows whisper-words.json + the window-2 decode of the final mix; the whole-file decode hears \"people are going to be making\", the clip-plan text has \"people are making\". Confirm by ear.",
+        "Spine loudness: the final render is -26.8 LUFS integrated (peak -9.1 dBFS); the spine itself is -27.4 LUFS, about 7 dB under the evaa-ath spines (~-20.6). The build does not re-level the VO.",
+        "Cover pill \"IN THE AI ECONOMY\": AI is never spoken in the clip (the cause sentence was cut for length); added per the clip-plan note that the hook card should say AI. Drop it if unwanted.",
+        "B1 (hook full-screen) is code-drawn and B2 reuses the cover image, because their generated images failed visual-qa after two rounds."
+      ]
+    }
+  ],
+  "resume_protocol": "Phase 4b: Mike reviews dashboard.html and names clips to delete by number. Then per surviving clip: tighten-strategist -> tighten -> 2nd review -> desilence (5B) -> filler pass (5C, optional) -> captions (6) -> remotion-builder (7) -> publish-shorts (8). STT garble fixes for captions are listed in clip-plan.json stt_garble_flags (verify each against the clip's OWN whisper-words.json before applying).",
+  "gates": {
+    "4b": {
+      "approved_at": "2026-12-02T22:49:58",
+      "deleted": []
+    },
+    "2nd": {
+      "approved_at": "2026-12-02T23:10:02",
+      "deleted": []
+    }
+  },
+  "phase": "6-transcribed",
+  "status": "ready-for-build",
+  "tighten_log": "video-creation/shorts/70x/tighten_log.json",
+  "tighten_plan": "video-creation/shorts/70x/tighten-plan.json",
+  "filler_log": "video-creation/shorts/70x/filler_log.json"
+}

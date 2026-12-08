@@ -1,0 +1,392 @@
+[
+ {
+  "id": "c0whoosh-w0-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "0.00,2.21",
+  "language": "en"
+ },
+ {
+  "id": "c0whoosh-w0-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "0.00,2.21",
+  "language": "en"
+ },
+ {
+  "id": "c0whoosh-w0-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "0.00,2.21",
+  "language": "en"
+ },
+ {
+  "id": "c0whoosh-w1-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "0.00,2.91",
+  "language": "en"
+ },
+ {
+  "id": "c0whoosh-w1-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "0.00,2.91",
+  "language": "en"
+ },
+ {
+  "id": "c0whoosh-w1-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "0.00,2.91",
+  "language": "en"
+ },
+ {
+  "id": "c1impact-w0-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "0.00,3.70",
+  "language": "en"
+ },
+ {
+  "id": "c1impact-w0-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "0.00,3.70",
+  "language": "en"
+ },
+ {
+  "id": "c1impact-w0-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "0.00,3.70",
+  "language": "en"
+ },
+ {
+  "id": "c1impact-w1-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "0.40,4.40",
+  "language": "en"
+ },
+ {
+  "id": "c1impact-w1-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "0.40,4.40",
+  "language": "en"
+ },
+ {
+  "id": "c1impact-w1-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "0.40,4.40",
+  "language": "en"
+ },
+ {
+  "id": "c2card-w0-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "1.90,5.90",
+  "language": "en"
+ },
+ {
+  "id": "c2card-w0-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "1.90,5.90",
+  "language": "en"
+ },
+ {
+  "id": "c2card-w0-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "1.90,5.90",
+  "language": "en"
+ },
+ {
+  "id": "c2card-w1-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "2.60,6.60",
+  "language": "en"
+ },
+ {
+  "id": "c2card-w1-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "2.60,6.60",
+  "language": "en"
+ },
+ {
+  "id": "c2card-w1-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "2.60,6.60",
+  "language": "en"
+ },
+ {
+  "id": "c3whoosh-w0-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "4.50,8.50",
+  "language": "en"
+ },
+ {
+  "id": "c3whoosh-w0-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "4.50,8.50",
+  "language": "en"
+ },
+ {
+  "id": "c3whoosh-w0-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "4.50,8.50",
+  "language": "en"
+ },
+ {
+  "id": "c3whoosh-w1-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "5.20,9.20",
+  "language": "en"
+ },
+ {
+  "id": "c3whoosh-w1-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "5.20,9.20",
+  "language": "en"
+ },
+ {
+  "id": "c3whoosh-w1-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "5.20,9.20",
+  "language": "en"
+ },
+ {
+  "id": "c4ding-w0-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "9.30,13.30",
+  "language": "en"
+ },
+ {
+  "id": "c4ding-w0-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "9.30,13.30",
+  "language": "en"
+ },
+ {
+  "id": "c4ding-w0-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "9.30,13.30",
+  "language": "en"
+ },
+ {
+  "id": "c4ding-w1-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "10.00,14.00",
+  "language": "en"
+ },
+ {
+  "id": "c4ding-w1-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "10.00,14.00",
+  "language": "en"
+ },
+ {
+  "id": "c4ding-w1-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "10.00,14.00",
+  "language": "en"
+ },
+ {
+  "id": "c5whoosh-w0-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "13.46,17.46",
+  "language": "en"
+ },
+ {
+  "id": "c5whoosh-w0-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "13.46,17.46",
+  "language": "en"
+ },
+ {
+  "id": "c5whoosh-w0-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "13.46,17.46",
+  "language": "en"
+ },
+ {
+  "id": "c5whoosh-w1-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "14.16,18.16",
+  "language": "en"
+ },
+ {
+  "id": "c5whoosh-w1-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "14.16,18.16",
+  "language": "en"
+ },
+ {
+  "id": "c5whoosh-w1-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "14.16,18.16",
+  "language": "en"
+ },
+ {
+  "id": "c6kick-w0-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "18.10,22.10",
+  "language": "en"
+ },
+ {
+  "id": "c6kick-w0-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "18.10,22.10",
+  "language": "en"
+ },
+ {
+  "id": "c6kick-w0-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "18.10,22.10",
+  "language": "en"
+ },
+ {
+  "id": "c6kick-w1-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "18.80,22.80",
+  "language": "en"
+ },
+ {
+  "id": "c6kick-w1-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "18.80,22.80",
+  "language": "en"
+ },
+ {
+  "id": "c6kick-w1-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "18.80,22.80",
+  "language": "en"
+ },
+ {
+  "id": "c7riser-w0-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "22.40,26.40",
+  "language": "en"
+ },
+ {
+  "id": "c7riser-w0-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "22.40,26.40",
+  "language": "en"
+ },
+ {
+  "id": "c7riser-w0-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "22.40,26.40",
+  "language": "en"
+ },
+ {
+  "id": "c7riser-w1-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "23.10,27.10",
+  "language": "en"
+ },
+ {
+  "id": "c7riser-w1-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "23.10,27.10",
+  "language": "en"
+ },
+ {
+  "id": "c7riser-w1-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "23.10,27.10",
+  "language": "en"
+ },
+ {
+  "id": "c8boom-w0-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "23.30,27.30",
+  "language": "en"
+ },
+ {
+  "id": "c8boom-w0-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "23.30,27.30",
+  "language": "en"
+ },
+ {
+  "id": "c8boom-w0-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "23.30,27.30",
+  "language": "en"
+ },
+ {
+  "id": "c8boom-w1-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "clip": "24.00,28.00",
+  "language": "en"
+ },
+ {
+  "id": "c8boom-w1-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "clip": "24.00,28.00",
+  "language": "en"
+ },
+ {
+  "id": "c8boom-w1-mixB",
+  "audio": "mixB.m4a",
+  "model": "medium.en",
+  "clip": "24.00,28.00",
+  "language": "en"
+ },
+ {
+  "id": "whole-control",
+  "audio": "control.m4a",
+  "model": "medium.en",
+  "language": "en"
+ },
+ {
+  "id": "whole-mix",
+  "audio": "mix.m4a",
+  "model": "medium.en",
+  "language": "en"
+ }
+]

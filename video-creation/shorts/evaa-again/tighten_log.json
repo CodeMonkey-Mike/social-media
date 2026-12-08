@@ -1,0 +1,186 @@
+[
+  {
+    "n": 1,
+    "slug": "evaa-still-pumping-into-the-billions",
+    "variant": "full",
+    "raw_s": 37.1,
+    "relocked_s": 36.9,
+    "tightened_s": 32.6,
+    "desilenced_s": 29.4,
+    "span_removed_pct": 11.6,
+    "voiced_content_removed_pct": 9.8,
+    "voiced_gate": "measured against Whisper word spans; ceiling 15%",
+    "min_sil_5b": 0.25,
+    "total_reduction_pct": 20.7,
+    "boundary_relock": [
+      {
+        "segment_index": 3,
+        "new_start": 269.2
+      },
+      {
+        "segment_index": 4,
+        "new_start": 432.98
+      }
+    ],
+    "removals": [
+      {
+        "start": 161.65,
+        "end": 163.27,
+        "why": "restart: 'for the TON, (pause) the TON network' becomes 'for the TON network'",
+        "reason": "restart: 'for the TON, (pause) the TON network' becomes 'for the TON network'"
+      },
+      {
+        "start": 436.92,
+        "end": 437.62,
+        "why": "filler: a half-second 'um' alone between two silences, before '10, 20x from here'",
+        "reason": "filler: a half-second 'um' alone between two silences, before '10, 20x from here'"
+      },
+      {
+        "start": 434.34,
+        "end": 435.04,
+        "why": "filler tic: 'you know,' between 'this thing goes' and 'into the billions'",
+        "reason": "filler tic: 'you know,' between 'this thing goes' and 'into the billions'"
+      },
+      {
+        "start": 246.57,
+        "end": 247.44,
+        "why": "filler: a drawn-out 'Yeah,' alone between two pauses, before 'we had it'",
+        "reason": "filler: a drawn-out 'Yeah,' alone between two pauses, before 'we had it'"
+      },
+      {
+        "start": 248.52,
+        "end": 249.27,
+        "why": "hesitation stall: 'I guess, at' so the line reads 'we had it as low as 2.9 million market cap'",
+        "reason": "hesitation stall: 'I guess, at' so the line reads 'we had it as low as 2.9 million market cap'"
+      }
+    ],
+    "notes": "Hook (seg 0) and both peak beats untouched. The 'um' cut counts as 0 percent in the gate because the whole-file transcript has no word there; it is real, confirmed on a windowed decode and on the audio level. The last removal ('I guess, at') is the one to drop first: its in-edge is a 50 ms stop gap at about -39 dB, not full silence (every other edge is in silence or a dip 25 dB under his voice). Seg 4: the 'if' of 'if this thing goes' was already outside the 4b cut (it is glued to 'for me,' with no gap), so caption the line as 'This thing goes into the billions, 10, 20x from here, this is definitely like Lambo territory'. Seg 1 opens 'Right? This is EVAA': the 'right' runs straight into 'this', no clean trim. Seg 0 sits on the intro-music bed and a short-window decode prints its first word as 'But the market'; the transcript of record says 'The market'. Caption fixes: EVAA, TON, 2.9 million, '10, 20x from here'."
+  },
+  {
+    "n": 2,
+    "slug": "ai-compute-ski-slope-to-rocket-ship",
+    "variant": "full",
+    "raw_s": 37.2,
+    "relocked_s": 36.4,
+    "tightened_s": 34.2,
+    "desilenced_s": 28.2,
+    "span_removed_pct": 6.0,
+    "voiced_content_removed_pct": 6.9,
+    "voiced_gate": "measured against Whisper word spans; ceiling 15%",
+    "min_sil_5b": 0.25,
+    "total_reduction_pct": 24.3,
+    "boundary_relock": [
+      {
+        "segment_index": 1,
+        "new_start": 1994.17
+      }
+    ],
+    "removals": [
+      {
+        "start": 2058.17,
+        "end": 2059.79,
+        "why": "false start: 'We have a lot of pain.' is restated at once as 'We've been dealing with a lot of pain'",
+        "reason": "false start: 'We have a lot of pain.' is restated at once as 'We've been dealing with a lot of pain'"
+      },
+      {
+        "start": 2061.5,
+        "end": 2062.14,
+        "why": "stutter: 'and it's, (it's, it's,) coming one day', the two extra 'it's' go",
+        "reason": "stutter: 'and it's, (it's, it's,) coming one day', the two extra 'it's' go"
+      },
+      {
+        "start": 2052.76,
+        "end": 2052.94,
+        "why": "false start: a clipped 's-' before 'a ski slope' ('looks like s- a ski slope')",
+        "reason": "false start: a clipped 's-' before 'a ski slope' ('looks like s- a ski slope')"
+      }
+    ],
+    "notes": "Hook (seg 0) and the peak beat (2069.3-2075.46) untouched. Lighter than 10 percent on purpose: after these cuts and the seg 1 relock everything left is the stat, the thesis, the contrast line and the pain-to-rocket-ship run. The first cut joins two matching n-to-w transitions ('man' into 'We've') at about -35 dB, not full silence; the 8 ms declick covers it and a simulated join read clean. The stutter cut has silence on both sides. The third cut (180 ms) is the one to drop first if the join of 'like' and 'a ski slope' sounds off. Not cuttable cleanly, left in: the doubled 'one day. One day' and the 'like' in 'be like blown away' (no gap around either). Caption fixes: 'AI coins chart', 'It's no longer gonna look like a ski slope', 'a rocket ship, just going straight up'."
+  },
+  {
+    "n": 3,
+    "slug": "evaa-8-dollars-lab-kept-going",
+    "variant": "full",
+    "raw_s": 37.0,
+    "relocked_s": 37.0,
+    "tightened_s": 35.1,
+    "desilenced_s": 30.8,
+    "span_removed_pct": 5.1,
+    "voiced_content_removed_pct": 6.2,
+    "voiced_gate": "measured against Whisper word spans; ceiling 15%",
+    "min_sil_5b": 0.25,
+    "total_reduction_pct": 16.8,
+    "boundary_relock": null,
+    "removals": [
+      {
+        "start": 321.04,
+        "end": 322.62,
+        "why": "restatement: the second 'We just don't know when.', said word for word right after the first",
+        "reason": "restatement: the second 'We just don't know when.', said word for word right after the first"
+      },
+      {
+        "start": 326.05,
+        "end": 326.52,
+        "why": "filler tic: a lone 'Like,' between two pauses, before 'it was in the hundreds of millions'",
+        "reason": "filler tic: a lone 'Like,' between two pauses, before 'it was in the hundreds of millions'"
+      }
+    ],
+    "notes": "Lighter than 10 percent on purpose: 24.6 s of the 37 s is the hook (seg 0), the price punch (seg 1) and the peak run (329.7-342.05), all untouched. Both cuts sit in the 12 s before the peak and both have full silence on each side. Kept: 'Yeah, man.' at the top of seg 2 (it eases the turn into 'It is gonna dump') and 'Like, when LAB went on that run'. Caption fixes: seg 0 opens 'OH, look at that, man, and then look what it is right now' (the whole-file transcript dropped the first words); 'Holy guacamole, this is EVAA'; '8 dollars, man. 8 dollars'; 'yeah, of course it's gonna dump soon'; 'one billion, two billion, three billion, four billion, it just kept going and going'."
+  },
+  {
+    "n": 4,
+    "slug": "one-in-ten-rugs-who-cares",
+    "variant": "full",
+    "raw_s": 31.9,
+    "relocked_s": 31.4,
+    "tightened_s": 30.0,
+    "desilenced_s": 25.4,
+    "span_removed_pct": 4.5,
+    "voiced_content_removed_pct": 4.9,
+    "voiced_gate": "measured against Whisper word spans; ceiling 15%",
+    "min_sil_5b": 0.25,
+    "total_reduction_pct": 20.5,
+    "boundary_relock": [
+      {
+        "segment_index": 1,
+        "new_end": 662.2
+      }
+    ],
+    "removals": [
+      {
+        "start": 626.0,
+        "end": 627.51,
+        "why": "restatement: 'there's gonna be like an everything pump and' is said again at once as 'there's gonna be an alt season'",
+        "reason": "restatement: 'there's gonna be like an everything pump and' is said again at once as 'there's gonna be an alt season'"
+      }
+    ],
+    "notes": "Under the 5 percent note floor on purpose. The peak beat (649.38-662.1) is about 40 percent of the clip and holds nearly all of its filler ('on all the others and like', 'and stuff like that, and like', 'just, like, you know,'); it is untouched under the peak guard, and everything left outside it is substance. Cutting inside the peak needs Mike's say. NOT cut: the 'if' at 642.33. The whole-file transcript shows 'if if', but the audio has one 'if' only (what reads as the first is the nasal tail of 'saying'); cutting it would turn 'if one out of ten... fail and just rug' into a flat claim. Caption fixes: 'bear market', 'alt season', 'Kaspa's gonna pump', 'of all the plays in my community', '50x's', '350x on LAB'."
+  },
+  {
+    "n": 5,
+    "slug": "insider-plays-kols-exit-liquidity",
+    "variant": "full",
+    "raw_s": 38.1,
+    "relocked_s": 38.1,
+    "tightened_s": 38.2,
+    "desilenced_s": 29.2,
+    "span_removed_pct": -0.4,
+    "voiced_content_removed_pct": 0.0,
+    "voiced_gate": "measured against Whisper word spans; ceiling 15%",
+    "min_sil_5b": 0.25,
+    "total_reduction_pct": 23.3,
+    "boundary_relock": [
+      {
+        "segment_index": 0,
+        "new_start": 1051.975,
+        "new_end": 1061.395
+      },
+      {
+        "segment_index": 1,
+        "new_end": 1075.935
+      }
+    ],
+    "removals": [],
+    "notes": "No content removals, on purpose: 0.0 percent, under the 5 percent note floor. The hook (seg 0) and the two peak beats (all of seg 1, and seg 2 from 1104.5) cover 33.2 s of the 38.1 s clip, 87 percent. The only speech outside them is 'but for the most part we get into these more stable', which is the turn from the degen brag to the thesis, so it stays. Every stumble in the clip sits inside a peak beat and is untouched under the peak guard. Cutting inside a peak needs Mike's say. (1) 'you know,' before 'in two weeks' (seg 1): a clean cut exists if he wants it, 1071.60 to 1072.90 (in-edge in 0.9 s of silence, out-edge in a 50 ms dip at about -49 dB, 25 dB under his voice), 3.0 percent by the gate. It is also a Phase 5C filler target. (2) 'buy into their, (pause) into their latest rug' (seg 2): no clean cut. The first 'into their' is glued to 'buy' and the second to 'latest' (dips of only -38 to -43 dB). The level dip at 1112.83 is the 'b' of 'buy', not a word gap: a cut that starts there drops 'buy' (a simulated join read 'get you to, uh, into their latest rug'). (3) 'Which, which we did' (seg 1): one continuous run, and a short-window decode hears a single 'which'. NOT a filler, do not cut it in any later pass: the quiet 0.26 s sound at 1103.71 to 1103.97, alone between two silences, is the 's' of a drawn-out 'stable' (all of its energy is above 3 kHz, and a decode of 1103.66 to 1104.88 reads 'stable'). Seg 1 opens on 'Right,' which runs into 'you're' with only a 25 ms stop at about -45 dB, no clean trim. It reads naturally after 'in my community'. Fallback for the seg 0 out-point: if 1061.395 sounds chopped, the next true silence is 1061.83, which adds 'I mean' ('in my community, I mean, right, you're not gonna come in' decodes clean). Caption fixes: the clip now opens 'We get in at 10 million' (no 'Like'); 'pump into the billions'; 'the type of plays'; 'a 100x on a degen play'; 'more stable insider plays'; 'KOLs'; 'exit liquidity on some degen play'. Confirm by ear at caption time: 'Which we did' (one 'which' or two) and 'but for the most part' (a short-window decode prints 'But, yeah, for the most part')."
+  }
+]

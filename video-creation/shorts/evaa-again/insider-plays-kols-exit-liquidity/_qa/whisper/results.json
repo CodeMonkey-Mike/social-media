@@ -1,0 +1,755 @@
+{
+ "cover-w0-mix": {
+  "text": "We get in at 10 mil...",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 1.6,
+    "text": " We get in at 10 mil..."
+   }
+  ],
+  "decode_s": 7.84
+ },
+ "cover-w0-control": {
+  "text": "We get in at 10 mil...",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 1.6,
+    "text": " We get in at 10 mil..."
+   }
+  ],
+  "decode_s": 7.13
+ },
+ "cover-w1-mix": {
+  "text": "We get in at 10 million...",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 2.24,
+    "text": " We get in at 10 million..."
+   }
+  ],
+  "decode_s": 7.19
+ },
+ "cover-w1-control": {
+  "text": "We get in at 10 million...",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 2.24,
+    "text": " We get in at 10 million..."
+   }
+  ],
+  "decode_s": 7.14
+ },
+ "chip1-w0-mix": {
+  "text": "We get in at 10 million, 20 million.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 2.56,
+    "text": " We get in at 10 million, 20 million."
+   }
+  ],
+  "decode_s": 7.56
+ },
+ "chip1-w0-control": {
+  "text": "We get in at 10 million, 20 million.",
+  "segments": [
+   {
+    "start": 0.0,
+    "end": 2.56,
+    "text": " We get in at 10 million, 20 million."
+   }
+  ],
+  "decode_s": 7.97
+ },
+ "chip1-w1-mix": {
+  "text": "get in at 10 million, 20 million, maybe.",
+  "segments": [
+   {
+    "start": 0.12,
+    "end": 3.12,
+    "text": " get in at 10 million, 20 million, maybe."
+   }
+  ],
+  "decode_s": 7.93
+ },
+ "chip1-w1-control": {
+  "text": "get in at 10 million, 20 million, maybe...",
+  "segments": [
+   {
+    "start": 0.12,
+    "end": 3.12,
+    "text": " get in at 10 million, 20 million, maybe..."
+   }
+  ],
+  "decode_s": 7.83
+ },
+ "chip2-w0-mix": {
+  "text": "10 million, 20 million, maybe 60 million.",
+  "segments": [
+   {
+    "start": 0.62,
+    "end": 3.62,
+    "text": " 10 million, 20 million, maybe 60 million."
+   }
+  ],
+  "decode_s": 7.86
+ },
+ "chip2-w0-control": {
+  "text": "10 million, 20 million, maybe 60 million.",
+  "segments": [
+   {
+    "start": 0.62,
+    "end": 3.62,
+    "text": " 10 million, 20 million, maybe 60 million."
+   }
+  ],
+  "decode_s": 7.74
+ },
+ "chip2-w1-mix": {
+  "text": "million 20 million maybe 60 million",
+  "segments": [
+   {
+    "start": 1.22,
+    "end": 5.74,
+    "text": " million 20 million maybe 60 million"
+   }
+  ],
+  "decode_s": 6.98
+ },
+ "chip2-w1-control": {
+  "text": "million, 20 million, maybe 60 million and we",
+  "segments": [
+   {
+    "start": 1.22,
+    "end": 4.22,
+    "text": " million, 20 million, maybe 60 million and we"
+   }
+  ],
+  "decode_s": 7.74
+ },
+ "chip3-w0-mix": {
+  "text": "million, 20 million, maybe 60 million. And we watched.",
+  "segments": [
+   {
+    "start": 1.56,
+    "end": 3.92,
+    "text": " million, 20 million, maybe 60 million."
+   },
+   {
+    "start": 3.92,
+    "end": 4.52,
+    "text": " And we watched."
+   }
+  ],
+  "decode_s": 8.94
+ },
+ "chip3-w0-control": {
+  "text": "million, 20 million, maybe 60 million, and we watched.",
+  "segments": [
+   {
+    "start": 1.56,
+    "end": 4.5600000000000005,
+    "text": " million, 20 million, maybe 60 million, and we watched."
+   }
+  ],
+  "decode_s": 8.22
+ },
+ "chip3-w1-mix": {
+  "text": "20 million, maybe 60 million, and we watched them pump it.",
+  "segments": [
+   {
+    "start": 2.16,
+    "end": 5.16,
+    "text": " 20 million, maybe 60 million, and we watched them pump it."
+   }
+  ],
+  "decode_s": 8.37
+ },
+ "chip3-w1-control": {
+  "text": "20 million, maybe 60 million, and we watched them pump it.",
+  "segments": [
+   {
+    "start": 2.16,
+    "end": 5.16,
+    "text": " 20 million, maybe 60 million, and we watched them pump it."
+   }
+  ],
+  "decode_s": 8.3
+ },
+ "b1wh-w0-mix": {
+  "text": "million, maybe 60 million, and we watch them pump into the",
+  "segments": [
+   {
+    "start": 2.42,
+    "end": 5.38,
+    "text": " million, maybe 60 million, and we watch them pump into the"
+   }
+  ],
+  "decode_s": 8.2
+ },
+ "b1wh-w0-control": {
+  "text": "million, maybe 60 million, and we watched them pump into the",
+  "segments": [
+   {
+    "start": 2.42,
+    "end": 5.38,
+    "text": " million, maybe 60 million, and we watched them pump into the"
+   }
+  ],
+  "decode_s": 8.5
+ },
+ "b1wh-w1-mix": {
+  "text": "60 million and we watched them pump it to the billions.",
+  "segments": [
+   {
+    "start": 3.02,
+    "end": 5.98,
+    "text": " 60 million and we watched them pump it to the billions."
+   }
+  ],
+  "decode_s": 8.18
+ },
+ "b1wh-w1-control": {
+  "text": "60 million and we watched them pump it to the billions.",
+  "segments": [
+   {
+    "start": 3.02,
+    "end": 5.98,
+    "text": " 60 million and we watched them pump it to the billions."
+   }
+  ],
+  "decode_s": 8.14
+ },
+ "b1kick-w0-mix": {
+  "text": "million, maybe 60 million, and we watched them pump into the",
+  "segments": [
+   {
+    "start": 2.39,
+    "end": 5.35,
+    "text": " million, maybe 60 million, and we watched them pump into the"
+   }
+  ],
+  "decode_s": 8.3
+ },
+ "b1kick-w0-control": {
+  "text": "million, maybe 60 million, and we watched them pump into the",
+  "segments": [
+   {
+    "start": 2.39,
+    "end": 5.35,
+    "text": " million, maybe 60 million, and we watched them pump into the"
+   }
+  ],
+  "decode_s": 8.49
+ },
+ "b1kick-w1-mix": {
+  "text": "60 million and we watched them pump it to the billions.",
+  "segments": [
+   {
+    "start": 2.99,
+    "end": 5.87,
+    "text": " 60 million and we watched them pump it to the billions."
+   }
+  ],
+  "decode_s": 8.56
+ },
+ "b1kick-w1-control": {
+  "text": "60 million and we watched them pump it to the billions.",
+  "segments": [
+   {
+    "start": 2.99,
+    "end": 5.87,
+    "text": " 60 million and we watched them pump it to the billions."
+   }
+  ],
+  "decode_s": 8.19
+ },
+ "b2boing-w0-mix": {
+  "text": "of players that we get in my community. You're not going to come in...",
+  "segments": [
+   {
+    "start": 6.44,
+    "end": 9.4,
+    "text": " of players that we get in my community. You're not going to come in..."
+   }
+  ],
+  "decode_s": 8.77
+ },
+ "b2boing-w0-control": {
+  "text": "of players that we get in my community. Right, you're not going to come in...",
+  "segments": [
+   {
+    "start": 6.44,
+    "end": 9.32,
+    "text": " of players that we get in my community. Right, you're not going to come in..."
+   }
+  ],
+  "decode_s": 9.32
+ },
+ "b2boing-w1-mix": {
+  "text": "get in my community. You're not going to come in.",
+  "segments": [
+   {
+    "start": 7.04,
+    "end": 9.04,
+    "text": " get in my community. You're not going to come in."
+   }
+  ],
+  "decode_s": 8.3
+ },
+ "b2boing-w1-control": {
+  "text": "get in my community right you're not gonna come in think you're gonna do it",
+  "segments": [
+   {
+    "start": 7.04,
+    "end": 12.0,
+    "text": " get in my community right you're not gonna come in think you're gonna do it"
+   }
+  ],
+  "decode_s": 8.88
+ },
+ "ring-w0-mix": {
+  "text": "come in think you're gonna do 100x on a DJ",
+  "segments": [
+   {
+    "start": 8.54,
+    "end": 13.34,
+    "text": " come in think you're gonna do 100x on a DJ"
+   }
+  ],
+  "decode_s": 8.17
+ },
+ "ring-w0-control": {
+  "text": "come in think you're gonna do 100x on a DJ",
+  "segments": [
+   {
+    "start": 8.54,
+    "end": 13.259999999999998,
+    "text": " come in think you're gonna do 100x on a DJ"
+   }
+  ],
+  "decode_s": 8.12
+ },
+ "ring-w1-mix": {
+  "text": "think you're gonna do 100x on a DJ play you know",
+  "segments": [
+   {
+    "start": 9.14,
+    "end": 14.02,
+    "text": " think you're gonna do 100x on a DJ play you know"
+   }
+  ],
+  "decode_s": 8.41
+ },
+ "ring-w1-control": {
+  "text": "think you're gonna do 100x on a DJ play you know",
+  "segments": [
+   {
+    "start": 9.14,
+    "end": 14.02,
+    "text": " think you're gonna do 100x on a DJ play you know"
+   }
+  ],
+  "decode_s": 8.18
+ },
+ "check-w0-mix": {
+  "text": "weeks which we did but yeah for the most part",
+  "segments": [
+   {
+    "start": 13.08,
+    "end": 17.96,
+    "text": " weeks which we did but yeah for the most part"
+   }
+  ],
+  "decode_s": 7.9
+ },
+ "check-w0-control": {
+  "text": "weeks which we did but yeah for the most part",
+  "segments": [
+   {
+    "start": 13.08,
+    "end": 17.96,
+    "text": " weeks which we did but yeah for the most part"
+   }
+  ],
+  "decode_s": 7.7
+ },
+ "check-w1-mix": {
+  "text": "Which we did, but for the most part we got into the-",
+  "segments": [
+   {
+    "start": 13.68,
+    "end": 16.64,
+    "text": " Which we did, but for the most part we got into the-"
+   }
+  ],
+  "decode_s": 8.27
+ },
+ "check-w1-control": {
+  "text": "Which we did, but for the most part we got into the...",
+  "segments": [
+   {
+    "start": 13.68,
+    "end": 16.64,
+    "text": " Which we did, but for the most part we got into the..."
+   }
+  ],
+  "decode_s": 8.28
+ },
+ "box1-w0-mix": {
+  "text": "Yeah, for the most part we get into these more...",
+  "segments": [
+   {
+    "start": 14.98,
+    "end": 17.78,
+    "text": " Yeah, for the most part we get into these more..."
+   }
+  ],
+  "decode_s": 8.31
+ },
+ "box1-w0-control": {
+  "text": "Yeah, for the most part we get into these more...",
+  "segments": [
+   {
+    "start": 14.98,
+    "end": 17.78,
+    "text": " Yeah, for the most part we get into these more..."
+   }
+  ],
+  "decode_s": 8.03
+ },
+ "box1-w1-mix": {
+  "text": "most part we get into these more stable",
+  "segments": [
+   {
+    "start": 15.58,
+    "end": 20.5,
+    "text": " most part we get into these more stable"
+   }
+  ],
+  "decode_s": 7.36
+ },
+ "box1-w1-control": {
+  "text": "most part we get into these more stable",
+  "segments": [
+   {
+    "start": 15.58,
+    "end": 20.5,
+    "text": " most part we get into these more stable"
+   }
+  ],
+  "decode_s": 7.53
+ },
+ "instag-w0-mix": {
+  "text": "more stable insider plays a tough",
+  "segments": [
+   {
+    "start": 17.06,
+    "end": 20.099999999999998,
+    "text": " more stable insider plays a tough"
+   }
+  ],
+  "decode_s": 7.06
+ },
+ "instag-w0-control": {
+  "text": "more stable insider plays a tough",
+  "segments": [
+   {
+    "start": 17.06,
+    "end": 20.14,
+    "text": " more stable insider plays a tough"
+   }
+  ],
+  "decode_s": 7.03
+ },
+ "instag-w1-mix": {
+  "text": "stable insider plays the types that those",
+  "segments": [
+   {
+    "start": 17.66,
+    "end": 22.46,
+    "text": " stable insider plays the types that those"
+   }
+  ],
+  "decode_s": 7.18
+ },
+ "instag-w1-control": {
+  "text": "stable insider plays the types that those",
+  "segments": [
+   {
+    "start": 17.66,
+    "end": 20.62,
+    "text": " stable insider plays the types that those"
+   }
+  ],
+  "decode_s": 7.23
+ },
+ "b4wh-w0-mix": {
+  "text": "insider plays, the types that those KOLs try to...",
+  "segments": [
+   {
+    "start": 18.84,
+    "end": 21.84,
+    "text": " insider plays, the types that those KOLs try to..."
+   }
+  ],
+  "decode_s": 8.56
+ },
+ "b4wh-w0-control": {
+  "text": "insider plays, the types that those KOLs try to...",
+  "segments": [
+   {
+    "start": 18.84,
+    "end": 21.84,
+    "text": " insider plays, the types that those KOLs try to..."
+   }
+  ],
+  "decode_s": 8.17
+ },
+ "b4wh-w1-mix": {
+  "text": "Is it types that those kol's try to tell you to stay?",
+  "segments": [
+   {
+    "start": 19.44,
+    "end": 22.400000000000002,
+    "text": " Is it types that those kol's try to tell you to stay?"
+   }
+  ],
+  "decode_s": 8.4
+ },
+ "b4wh-w1-control": {
+  "text": "Is it types that those kol's try to tell you to stay?",
+  "segments": [
+   {
+    "start": 19.44,
+    "end": 22.400000000000002,
+    "text": " Is it types that those kol's try to tell you to stay?"
+   }
+  ],
+  "decode_s": 8.4
+ },
+ "bait-w0-mix": {
+  "text": "tell you to stay away from so they can get you to buy.",
+  "segments": [
+   {
+    "start": 21.8,
+    "end": 24.76,
+    "text": " tell you to stay away from so they can get you to buy."
+   }
+  ],
+  "decode_s": 8.25
+ },
+ "bait-w0-control": {
+  "text": "tell you to stay away from so they can get you to buy.",
+  "segments": [
+   {
+    "start": 21.8,
+    "end": 24.76,
+    "text": " tell you to stay away from so they can get you to buy."
+   }
+  ],
+  "decode_s": 8.68
+ },
+ "bait-w1-mix": {
+  "text": "away from so they can get you to buy into their",
+  "segments": [
+   {
+    "start": 22.4,
+    "end": 25.38,
+    "text": " away from so they can get you to buy into their"
+   }
+  ],
+  "decode_s": 7.86
+ },
+ "bait-w1-control": {
+  "text": "away from so they can get you to buy into their",
+  "segments": [
+   {
+    "start": 22.4,
+    "end": 25.38,
+    "text": " away from so they can get you to buy into their"
+   }
+  ],
+  "decode_s": 7.81
+ },
+ "baittag-w0-mix": {
+  "text": "or they can get you to buy into their...",
+  "segments": [
+   {
+    "start": 23.1,
+    "end": 26.26,
+    "text": " or they can get you to buy into their..."
+   }
+  ],
+  "decode_s": 7.67
+ },
+ "baittag-w0-control": {
+  "text": "or they can get you to buy into their...",
+  "segments": [
+   {
+    "start": 23.1,
+    "end": 26.26,
+    "text": " or they can get you to buy into their..."
+   }
+  ],
+  "decode_s": 7.7
+ },
+ "baittag-w1-mix": {
+  "text": "you to buy into their into their latest",
+  "segments": [
+   {
+    "start": 23.7,
+    "end": 28.5,
+    "text": " you to buy into their into their latest"
+   }
+  ],
+  "decode_s": 7.3
+ },
+ "baittag-w1-control": {
+  "text": "to buy into their into their latest",
+  "segments": [
+   {
+    "start": 23.7,
+    "end": 28.5,
+    "text": " to buy into their into their latest"
+   }
+  ],
+  "decode_s": 7.16
+ },
+ "riser-w0-mix": {
+  "text": "into their into their latest rug and be eggs and liquidly",
+  "segments": [
+   {
+    "start": 24.92,
+    "end": 29.880000000000003,
+    "text": " into their into their latest rug and be eggs and liquidly"
+   }
+  ],
+  "decode_s": 7.96
+ },
+ "riser-w0-control": {
+  "text": "into their into their latest rug and be eggs and liquidly",
+  "segments": [
+   {
+    "start": 24.92,
+    "end": 29.880000000000003,
+    "text": " into their into their latest rug and be eggs and liquidly"
+   }
+  ],
+  "decode_s": 8.04
+ },
+ "riser-w1-mix": {
+  "text": "into their latest rug and be eggs and liquidly on some",
+  "segments": [
+   {
+    "start": 25.52,
+    "end": 30.52,
+    "text": " into their latest rug and be eggs and liquidly on some"
+   }
+  ],
+  "decode_s": 8.17
+ },
+ "riser-w1-control": {
+  "text": "into their latest rug and be eggs and liquidly on some",
+  "segments": [
+   {
+    "start": 25.52,
+    "end": 30.52,
+    "text": " into their latest rug and be eggs and liquidly on some"
+   }
+  ],
+  "decode_s": 8.04
+ },
+ "climax-w0-mix": {
+  "text": "into their into their latest rug and be eggs and liquidly",
+  "segments": [
+   {
+    "start": 24.92,
+    "end": 29.880000000000003,
+    "text": " into their into their latest rug and be eggs and liquidly"
+   }
+  ],
+  "decode_s": 8.01
+ },
+ "climax-w0-control": {
+  "text": "into their into their latest rug and be eggs and liquidly",
+  "segments": [
+   {
+    "start": 24.92,
+    "end": 29.880000000000003,
+    "text": " into their into their latest rug and be eggs and liquidly"
+   }
+  ],
+  "decode_s": 8.04
+ },
+ "climax-w1-mix": {
+  "text": "into their latest rug and be eggs and liquidly on some",
+  "segments": [
+   {
+    "start": 25.52,
+    "end": 30.52,
+    "text": " into their latest rug and be eggs and liquidly on some"
+   }
+  ],
+  "decode_s": 8.05
+ },
+ "climax-w1-control": {
+  "text": "into their latest rug and be eggs and liquidly on some",
+  "segments": [
+   {
+    "start": 25.52,
+    "end": 30.52,
+    "text": " into their latest rug and be eggs and liquidly on some"
+   }
+  ],
+  "decode_s": 8.05
+ },
+ "exitbm-w0-mix": {
+  "text": "into their latest rug and be eggs and liquidly on some de-",
+  "segments": [
+   {
+    "start": 25.7,
+    "end": 28.66,
+    "text": " into their latest rug and be eggs and liquidly on some de-"
+   }
+  ],
+  "decode_s": 8.31
+ },
+ "exitbm-w0-control": {
+  "text": "into their latest rug and be eggs and liquidly on some dee-",
+  "segments": [
+   {
+    "start": 25.7,
+    "end": 28.66,
+    "text": " into their latest rug and be eggs and liquidly on some dee-"
+   }
+  ],
+  "decode_s": 8.86
+ },
+ "exitbm-w1-mix": {
+  "text": "Let us rug and be eggs and liquidly on some DJ input.",
+  "segments": [
+   {
+    "start": 26.3,
+    "end": 29.14,
+    "text": " Let us rug and be eggs and liquidly on some DJ input."
+   }
+  ],
+  "decode_s": 8.32
+ },
+ "exitbm-w1-control": {
+  "text": "and it's rug and be eggs and liquidly on some DJ input.",
+  "segments": [
+   {
+    "start": 26.3,
+    "end": 29.14,
+    "text": " and it's rug and be eggs and liquidly on some DJ input."
+   }
+  ],
+  "decode_s": 8.43
+ }
+}

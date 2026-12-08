@@ -1,0 +1,7 @@
+// batch evaa-ath / clip #7 - `evaa-run-two-weeks-old-keep-a-moon-bag-impact` (IMPACT)
+// CANONICAL captions skill output. Never hand-authored. Rebuilt by this EXACT invocation (from the repo root):
+//   sh video-creation/shorts/evaa-ath/evaa-run-two-weeks-old-keep-a-moon-bag-impact/_qa/whisper/build_caps.sh
+//   = make_verified.py, then build_captions.py --words .../whisper-words-verified.json --style montserrat
+//     --var CAPTIONS_EAT7 --max-short 4 --max-secs 1.3 --colorize (see build_caps.sh), then write_caps_ts.py
+// WORD SOURCE: whisper-words-verified.json = the clip's own whisper-words.json with the fixes listed in
+// make_verified.py's header (each checked against the spine RMS and the ONE medium.en CPU decode batch of the bare spine).
