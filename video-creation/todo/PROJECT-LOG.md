@@ -21,6 +21,7 @@ code) stay in `demos/`, which is gitignored. Here they are only summarized.
 | Our own code review agent (notes from a work reviewer's repo, do / don't lists) | `demos/code-review-agent/code-review-agent.md` | **no** |
 | FinOps X recommendations doc (recreated) | `demos/finops-x-recommendations/` | **no** |
 | Scripts for processing silent screen recordings (frames, OCR, stitching) | `demos/tools/`, recipe in `demos/README.md` | **no** |
+| Cutting Claude usage per video (the 2026-10-11 checklist; moved here from the repo root 2026-12-07) | `SHRINK-MY-SHARE.md` | yes |
 | The clip-strategist eval score layer | `video-creation/livestream-repurpose/skills/clip-evals/clip-evals.md` | yes |
 | System-design diagrams (Excalidraw, outside this repo) | `C:\Users\mnede\Documents\Claude\system-design\` (`livestream-evals/`, `simple-web-architecture/`) | outside the repo |
 

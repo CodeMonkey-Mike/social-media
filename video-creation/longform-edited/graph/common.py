@@ -11,8 +11,8 @@
 # (or still-manual) step needs. GRAPH-PROGRESS.json in the project root records the gate
 # approvals + hand-done placeholders so a fresh thread honours them.
 #
-# Why this graph exists: claudeisnaughty.md (the 2026-07-18/19 + 07-31 failure log). The
-# structural class (wrong order, skipped doc, wrong paths, dead gates, "work I said was
+# Why this graph exists: claudeisnaughty (the 2026-07-18/19 + 07-31 failure log, the appendix of
+# ORCHESTRATOR-PLAN.md). The structural class (wrong order, skipped doc, wrong paths, dead gates, "work I said was
 # happening", serial I/O, background kills) is fixed by topology; the content class stays
 # with the exemplars + visual-qa + the lints, which the graph guarantees actually RUN.
 
