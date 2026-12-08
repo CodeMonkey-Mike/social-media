@@ -22,6 +22,7 @@ code) stay in `demos/`, which is gitignored. Here they are only summarized.
 | FinOps X recommendations doc (recreated) | `demos/finops-x-recommendations/` | **no** |
 | Scripts for processing silent screen recordings (frames, OCR, stitching) | `demos/tools/`, recipe in `demos/README.md` | **no** |
 | Cutting Claude usage per video (the 2026-10-11 checklist; moved here from the repo root 2026-12-07) | `SHRINK-MY-SHARE.md` | yes |
+| Shared toolkit: reusable skills out of this repo into one Claude Code plugin (plugin, not MCP; the audit, the Remotion repo; 2026-12-08) | `SHARED-TOOLKIT.md` | yes |
 | The clip-strategist eval score layer | `video-creation/livestream-repurpose/skills/clip-evals/clip-evals.md` | yes |
 | System-design diagrams (Excalidraw, outside this repo) | `C:\Users\mnede\Documents\Claude\system-design\` (`livestream-evals/`, `simple-web-architecture/`) | outside the repo |
 
@@ -408,6 +409,9 @@ Python** (branch `clean-up`, two passes the same day; the first seven points are
   requests or local merges, advise only or ever block, and whether it's also a channel video.
 
 **Repo housekeeping**
+- **Shared toolkit (new, 2026-12-08, Mike: soon, not now):** move the skills other projects could use (image gen,
+  Higgsfield, ElevenLabs, Envato, music, transcription, /watch, ...) into ONE plugin repo, not an MCP server. Starts
+  with an audit of every skill here (toolkit or stays). Plan and checklist: `SHARED-TOOLKIT.md`.
 - **Change the JavaScript files over to Python** (Mike, 2026-11-17: "this is a python repo. we should not be using
   javascript unless it is a remotion file"). 315 tracked `.js` files outside `remotion/` on 2026-11-17, 265 on
   2026-11-22 after `schedule-tweets/scripts/` was done (first row), **224 on 2026-11-23** after `higgsfield-voice`,
