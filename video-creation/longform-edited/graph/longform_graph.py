@@ -40,7 +40,7 @@ from langgraph.graph import StateGraph, START, END
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 sys.path.append(str(C.REPO_ROOT / "scripts"))
-from sibling_repos import chatgpt_image_dir  # noqa: E402  gen_batch.py: the chatgpt-image plugin (claude-toolkit)
+from sibling_repos import chatgpt_image_dir, remotion_dir  # noqa: E402  the toolkit's chatgpt-image + the Remotion repo
 
 
 class LongformState(TypedDict, total=False):
@@ -1012,7 +1012,7 @@ FB_DECK_AREA = "1464x1080"
 FB_TYPES = ("container", "card", "diagram", "timeline", "animated-chart", "real-chart", "receipt", "whiteboard")
 
 WB_FPS = 30
-PEN_TS = C.REPO_ROOT / "video-creation" / "remotion" / "src" / "whiteboard" / "pen.ts"
+PEN_TS = remotion_dir() / "src" / "whiteboard" / "pen.ts"
 
 
 def _wb_pens() -> set:
@@ -1791,8 +1791,8 @@ BUILDER_OF = {
 # (D: is a removable drive, often unplugged; Mike, 2026-11-08)
 CHUNKED_RENDER = C.REPO_ROOT / "video-creation" / "skills" / "chunked-render" / "chunked_render.py"
 WB_PUBLIC_DIR = C.REPO_ROOT / "video-creation" / "whiteboard" / "demo" / "pub"
-WB_BEATS_DIR = C.REPO_ROOT / "video-creation" / "remotion" / "src" / "whiteboard" / "beats"
-ROOT_TSX = C.REPO_ROOT / "video-creation" / "remotion" / "src" / "Root.tsx"
+WB_BEATS_DIR = remotion_dir() / "src" / "whiteboard" / "beats"
+ROOT_TSX = remotion_dir() / "src" / "Root.tsx"
 VIDEO_EXT = (".mp4", ".mov", ".webm")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp")
 
@@ -2099,7 +2099,7 @@ def _wb_brief(proj: Path, row: dict, wj: Optional[Path], plan: dict) -> Path:
          "Regenerated on every run: change COVER-PLAN.json, never this file._", "",
          f"- **Window on the FINAL spine:** in {a:.3f} s, out {z:.3f} s = {z - a:.3f} s = {_wb_window_frames(row)} frames at {WB_FPS} fps. "
          f"LOCAL time 0 = {a:.3f} s on the spine; every cue is local seconds.",
-         f"- **Comp id:** `{row['comp']}` -> `video-creation/remotion/src/whiteboard/beats/{row['comp']}.tsx` (FPS {WB_FPS}, DUR "
+         f"- **Comp id:** `{row['comp']}` -> `{(WB_BEATS_DIR / (row['comp'] + '.tsx')).as_posix()}` (FPS {WB_FPS}, DUR "
          f"{_wb_window_frames(row)}), registered in `Root.tsx` at {WB_CANVAS}, no audio.",
          f"- **Pen:** `{row['pen']}` · **Canvas:** {WB_CANVAS} (longform-edited: the full frame).",
          f"- **Chapter:** {ch or '?'}" + (f" · accent {theme.get('accent')} ({theme.get('accent_name', '')}) for the ONE highlight mark "
@@ -2169,14 +2169,15 @@ def _wb_builder_prompt(proj: Path, row: dict, brief: Path, wj: Optional[Path], q
             f"Brief (the window, the scene, the numbers allowed, the do-not-draw, the words with their times): `{brief}`. Word timings "
             f"(the FINAL spine's Whisper words JSON, the cue source): `{wj}`; the beat is {float(row['tIn']):.3f}-{float(row['tOut']):.3f} s "
             f"on that spine (local 0 = {float(row['tIn']):.3f}). Fact source: `{C.doc(proj, 'data')}`.\n"
-            f"Comp id EXACTLY `{comp}`: write `video-creation/remotion/src/whiteboard/beats/{comp}.tsx` (export the component, FPS = "
-            f"{WB_FPS}, DUR = {_wb_window_frames(row)}) and register it in `video-creation/remotion/src/Root.tsx` as "
+            f"Comp id EXACTLY `{comp}`: write `{(WB_BEATS_DIR / (comp + '.tsx')).as_posix()}` (export the component, FPS = "
+            f"{WB_FPS}, DUR = {_wb_window_frames(row)}) and register it in `{ROOT_TSX.as_posix()}` as "
             f"`<Composition id=\"{comp}\" ... width={{1920}} height={{1080}} />`. Pen `{row['pen']}`, canvas {WB_CANVAS} (the full frame).\n"
-            f"QA stills: at least 6 frames (`npx remotion still`, bundle / work dirs on C: (%TEMP%), NEVER D:, public dir video-creation/whiteboard/demo/pub) "
+            f"QA stills: at least 6 frames (`npx remotion still`, bundle / work dirs on C: (%TEMP%), NEVER D:, public dir "
+            f"`{WB_PUBLIC_DIR.as_posix()}`, NEVER the shared assets folder) "
             f"written into `{qa_dir}` as `{wid}-f<frame>.png`, never into assets/. Write your CUES table (local s, spine s, the word, "
             f"what draws) to `{proj / 'assets' / 'whiteboard' / (wid + '.cues.md')}` (the edit-plan author hangs the draw-on SFX on it).\n"
             "Do NOT render the clip (the graph renders it through chunked-render once visual-qa clears your stills). Other whiteboard "
-            "beats of this video may already exist in remotion/src/whiteboard/beats/: reuse their kit objects, never edit their scene "
+            f"beats of this video may already exist in {WB_BEATS_DIR.as_posix()}/: reuse their kit objects, never edit their scene "
             "files. Never touch the spine, the transcript or a project document. Return the report your agent definition specifies."
             + feedback)
 
@@ -3125,7 +3126,7 @@ def captions(state: LongformState) -> LongformState:
                              + (f" + {len(covers)} Envato beat(s))" if covers else ")") + f" -> {ts.name}")}
 
 
-REMOTION = C.REPO_ROOT / "video-creation" / "remotion"
+REMOTION = remotion_dir()     # its own repo since 2026-12-09 (was video-creation/remotion); short/vertical graphs read it
 COMP_GATES = C.SKILLS / "comp-build"
 BROLL_MOTION = C.SKILLS / "video-qa" / "check_broll_motion.py"
 

@@ -15,7 +15,7 @@ its grouping) and adds the track's rules (skills/captions/captions.md):
   - GROUPING = montserrat, 2 words per line, up to 4 if every word is <= 4 chars (the longform numbers).
   - CORRECTIONS = the tool's brand dict PLUS the project's AS-RECORDED "wrong" -> "right" mishear list.
 Writes:
-  video-creation/remotion/src/<PascalProject>Captions.ts   `export const ZCAPTIONS` (SOURCE-spine seconds; the comp
+  <the Remotion repo>/src/<PascalProject>Captions.ts   `export const ZCAPTIONS` (SOURCE-spine seconds; the comp
                                                           routes every t through sh()) + `export const CAPTION_WINDOWS`
   <project>/assets/captions.json                          sidecar: file, windows, count, style block (the §13 record)
 Usage: python build_project_captions.py <media/<project>> [--scope ALL] [--min-hold 5.0] [--window a-b ...] [--all-faces] [--over-envato]
@@ -34,7 +34,9 @@ HERE = Path(__file__).resolve().parent
 TRACK = HERE.parent
 REPO = TRACK.parents[1]
 BUILD = REPO / "video-creation" / "skills" / "captions" / "build_captions.py"
-REMOTION_SRC = REPO / "video-creation" / "remotion" / "src"
+sys.path.append(str(REPO / "scripts"))
+from sibling_repos import remotion_dir  # noqa: E402
+REMOTION_SRC = remotion_dir() / "src"    # its own repo since 2026-12-09 (was video-creation/remotion)
 FACE_RE = re.compile(r"^\|\s*\d+\s*\|\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*\|", re.M)
 MISHEAR_RE = re.compile(r'"([^"]+)"\s*->\s*"([^"]+)"')
 OFF_RE = re.compile(r"Captions OFF\W{0,6}(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)", re.I)

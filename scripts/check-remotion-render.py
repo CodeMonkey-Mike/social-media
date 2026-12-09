@@ -17,7 +17,11 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-ROOTS = [REPO / "video-creation", REPO / "scripts"]
+sys.path.append(str(REPO / "scripts"))
+from sibling_repos import remotion_dir  # noqa: E402
+# The Remotion repo's own code too (it was video-creation/remotion until 2026-12-09); src/ only, never node_modules.
+REMOTION_SRC = remotion_dir() / "src"
+ROOTS = [REPO / "video-creation", REPO / "scripts", REMOTION_SRC]
 EXEMPT = {
     "video-creation/skills/chunked-render/chunked_render.py",
     "video-creation/skills/chunked-render/fake_remotion.py",
@@ -30,15 +34,25 @@ PATTERNS = [re.compile(r"""["']remotion["']\s*,\s*["']render["']"""),
             re.compile(r"""["']npx\s+remotion\s+render\b""")]
 
 
+def _rel(p: Path) -> str:
+    """Relative to this repo, or to the folder holding the Remotion repo (`remotion/src/...`)."""
+    for base in (REPO, REMOTION_SRC.parent.parent):
+        try:
+            return p.relative_to(base).as_posix()
+        except ValueError:
+            pass
+    return p.as_posix()
+
+
 def main():
     hits = []
     for root in ROOTS:
         for p in root.rglob("*"):
             if p.suffix not in (".py", ".js", ".mjs", ".ts", ".cmd", ".bat", ".ps1") or not p.is_file():
                 continue
-            if any(part in SKIP_DIRS for part in p.relative_to(REPO).parts):
+            rel = _rel(p)
+            if any(part in SKIP_DIRS for part in rel.split("/")):
                 continue
-            rel = p.relative_to(REPO).as_posix()
             if rel in EXEMPT:
                 continue
             for n, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):

@@ -22,7 +22,7 @@ Decisions from the conversation (Mike, 2026-10-30):
 - The whiteboard look must be **Mike's own**, not Shapiro's. rough.js is only the pen; the style is the
   background, ink, fill style, fonts, component designs, mascot, camera grammar and audio. Those are the
   knobs the picker varies.
-- rough.js is installed in `video-creation/remotion` (`npm i roughjs`, pure JS, no native build; the
+- rough.js is installed in `C:/Users/mnede/Documents/Claude/remotion` (`npm i roughjs`, pure JS, no native build; the
   earlier "3D" format that needed native packages is unrelated).
 
 ## The style picker (what exists now): TWO axes, DRAWING VOCABULARY x PEN
@@ -152,7 +152,7 @@ heading types on, a person with hair draws on holding a phone, a dashed arc reve
 along it into a vault that draws on and spins its dial, three coins pop with a check, a bar chart's axes draw and its
 bars rise with a 20% count-up, "middlemen" is typed then struck in red, and a gentle push-in lands the payoff line.
 
-Where it lives in Remotion (`video-creation/remotion/src/`):
+Where it lives in Remotion (`C:/Users/mnede/Documents/Claude/remotion/src/`):
 - `whiteboard/pen.ts`: the pen tokens (mirrors ONE styles.json entry; `PAPER_PASTEL` today). A video imports a pen;
   every shape inherits it, so re-skinning a video is one import. Add a pen here only after it exists in styles.json.
 - `whiteboard/Sketch.tsx`: ONE hand-drawn shape through rough.js used as a pure generator (`rough.generator()
@@ -180,14 +180,15 @@ python video-creation/skills/chunked-render/chunked_render.py --comp WhiteboardD
   --out video-creation/whiteboard/demo/whiteboard-demo-paper-pastel.mp4 ^
   --public-dir video-creation/whiteboard/demo/pub --crf 18 --no-audio --label whiteboard-demo
 ```
-(absolute paths work too). `demo/pub/` is the comp's MINIMAL public dir (a `.keep` only): the default public dir is
-the whole `video-creation/assets/` tree and bundling it filled C: (ENOSPC at 98%, 2026-10-30). Work dirs stay on C:, never D: (a removable drive, Mike 2026-11-08).
-Still-frame QA without a render: `npx remotion bundle src/index.ts --public-dir ../whiteboard/demo/pub --out-dir
+(absolute paths work too). `demo/pub/` is the comp's MINIMAL public dir (a `.keep` only): the default public dir USED to be
+the whole `video-creation/assets/` tree and bundling it filled C: (ENOSPC at 98%, 2026-10-30); since 2026-12-09 that
+folder is refused as a public dir and the default is the Remotion repo's empty `public/`. Work dirs stay on C:, never D: (a removable drive, Mike 2026-11-08).
+Still-frame QA without a render (from the Remotion repo): `npx remotion bundle src/index.ts --public-dir C:/Users/mnede/Documents/Claude/social-media/video-creation/whiteboard/demo/pub --out-dir
 "%TEMP%/wb-bundle"` once, then `npx remotion still "%TEMP%/wb-bundle" WhiteboardDemo out.png --frame N
---public-dir ../whiteboard/demo/pub` per frame (stills and bundles are allowed outside the chunked path).
+--public-dir C:/Users/mnede/Documents/Claude/social-media/video-creation/whiteboard/demo/pub` per frame (stills and bundles are allowed outside the chunked path).
 
 Lessons from the first build (keep):
-- `npm install <pkg> --save` in `video-creation/remotion` PRUNES packages that were installed without being saved:
+- `npm install <pkg> --save` in `C:/Users/mnede/Documents/Claude/remotion` PRUNES packages that were installed without being saved:
   `@remotion/transitions` (21 imports) vanished when roughjs was added. It is now in package.json at the core Remotion
   version (4.0.462). Never install anything there without `--save`.
 - `@remotion/google-fonts` does not ship Shadows Into Light; the paper-pastel label face is **Kalam** in both the

@@ -45,7 +45,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 VC = HERE.parents[1]                                   # video-creation/
-REMOTION = VC / "remotion"
+sys.path.append(str(VC.parent / "scripts"))
+import sibling_repos  # noqa: E402  the Remotion repo beside this one + the public-folder guard
+REMOTION = sibling_repos.remotion_dir()                # its own repo since 2026-12-09 (was video-creation/remotion)
 sys.path.insert(0, str(VC / "skills" / "run-queue"))
 from notify import notify  # noqa: E402
 import run_queue  # noqa: E402
@@ -74,8 +76,15 @@ def _remotion(args):
     return [sys.executable, fake, *args] if fake else ["npx", "remotion", *args]
 
 
+def _cwd():
+    """The Remotion repo. The test fake needs no Remotion, so a machine without the repo can still run the tests."""
+    if os.environ.get(FAKE_ENV) and not REMOTION.is_dir():
+        return None
+    return str(REMOTION)
+
+
 def _run(cmd, **kw):
-    return subprocess.run(cmd, cwd=str(REMOTION), shell=(os.name == "nt" and cmd[0] == "npx"),
+    return subprocess.run(cmd, cwd=_cwd(), shell=(os.name == "nt" and cmd[0] == "npx"),
                           capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
 
 
@@ -115,6 +124,17 @@ def _kill_tree(pid):
 # ── bundle + composition metadata ───────────────────────────────────────────────────────────────────────────────────
 
 def bundle(public_dir: Path, dest: Path, entry="src/index.ts"):
+    # The ONE place a chunked render bundles, so the guard sits here: the shared assets folder (18 GB) is never the
+    # public folder (Mike, 2026-12-09). Remotion copies the whole public folder into every bundle.
+    try:
+        sibling_repos.check_public_dir(public_dir)
+    except sibling_repos.SharedAssetsAsPublicDir as e:
+        raise RenderFailed(str(e)) from None
+    if not os.environ.get(FAKE_ENV):
+        try:
+            sibling_repos.require_remotion_dir()
+        except sibling_repos.MissingRemotion as e:
+            raise RenderFailed(str(e)) from None
     if dest.exists():
         shutil.rmtree(dest, ignore_errors=True)
     r = _run(_remotion(["bundle", entry, "--public-dir", str(public_dir), "--out-dir", str(dest), "--log=error"]))
@@ -155,7 +175,7 @@ def _render_chunk(bundle_dir, comp, path: Path, a, b, flags, logpath: Path, stal
     state = {"frame": -1, "t": time.time()}
     with open(logpath, "w", encoding="utf-8", errors="replace") as lf:
         lf.write(" ".join(cmd) + "\n")
-        p = subprocess.Popen(cmd, cwd=str(REMOTION), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        p = subprocess.Popen(cmd, cwd=_cwd(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                              encoding="utf-8", errors="replace", shell=(os.name == "nt" and cmd[0] == "npx"))
 
         def reader():
@@ -241,6 +261,10 @@ def _write_report(report: Path):
 def _render(*, comp, out, public_dir, quality, frames, chunk, audio, concurrency, ov_cache_mb, props, extra, label,
             deadline, workdir, stall_s, first_frame_s, attempts, keep_chunks, report):
     out, public_dir = Path(out).resolve(), Path(public_dir).resolve()
+    try:                                                 # before the work dir and the queue turn: fail at once
+        sibling_repos.check_public_dir(public_dir)
+    except sibling_repos.SharedAssetsAsPublicDir as e:
+        raise RenderFailed(str(e)) from None
     label = label or f"{comp} render"
     flags = list(quality) + [f"--concurrency={concurrency}", "--timeout=120000", "--log=verbose"]
     if ov_cache_mb:

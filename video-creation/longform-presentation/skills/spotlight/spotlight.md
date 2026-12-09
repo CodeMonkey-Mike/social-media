@@ -81,7 +81,7 @@ the script (what he says). Shape:
 ```
 python video-creation/longform-presentation/skills/spotlight/cue_scenes.py "media/deck-lecture/<project>/<project>.scenes.json" \
     --words "media/deck-lecture/<project>/<project> EDIT.medium-words.json" --edit "media/deck-lecture/<project>/<project> EDIT.mp4" \
-    --emit-ts video-creation/remotion/src/<Comp>Data.ts
+    --emit-ts C:/Users/mnede/Documents/Claude/remotion/src/<Comp>Data.ts
 ```
 Read the review table. Every `??` (score under 0.62) and every `!!` gets checked against the transcript text; fix a
 wrong one by pinning `t` in the spec and re-running (never edit the words JSON). The `pause <id>` rows show where

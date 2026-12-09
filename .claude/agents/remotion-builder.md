@@ -43,7 +43,7 @@ no SFX on the strength of a bad delegation. Never again.)
 ## Then read, every run — do not work from memory
 1. `video-creation/SKILL.md` -> **Phase 7 / PRODUCTION REFERENCE** (all "apply to EVERY short"
    rules) and `video-creation/style-guide/shorts-style-guide.md` + `style-guide/broll-analysis.md`.
-2. Reference compositions in `video-creation/remotion/src/` — prefer a **b-roll-capable** model
+2. Reference compositions in `C:/Users/mnede/Documents/Claude/remotion/src/` — prefer a **b-roll-capable** model
    (`LivestreamShort` / any composition with a `BrollLayer`); never model a finalized short on a
    composition without b-roll.
 3. The clip's prepared inputs: final `<slug>-<variant>.mp4`, `captions-*.txt`,

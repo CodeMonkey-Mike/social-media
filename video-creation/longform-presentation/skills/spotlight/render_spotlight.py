@@ -27,7 +27,9 @@ background task. Outputs: <project>/_previews/<project>-middle-partNN.mp4 (+ .lo
 import argparse, glob, os, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REMOTION = os.path.normpath(os.path.join(HERE, "..", "..", "..", "remotion"))
+sys.path.append(os.path.normpath(os.path.join(HERE, "..", "..", "..", "..", "scripts")))
+from sibling_repos import remotion_dir  # noqa: E402
+REMOTION = str(remotion_dir())          # its own repo since 2026-12-09 (was video-creation/remotion)
 sys.path.insert(0, HERE)
 from spot_common import load_resolved, timeline, audio_format, middle_audio_graph, describe  # noqa: E402
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "..", "skills", "chunked-render")))

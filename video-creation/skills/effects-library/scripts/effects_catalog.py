@@ -9,7 +9,7 @@
     SFX catalog index (assets/sfx/library.json -> index), so the edit plan can name it and the mixer can find the file;
   - every asset path it names (assets{}, the theme's textures{} / graphics{}) exists on disk;
   - every theme's `devices` list names real devices and every device belongs to exactly one theme;
-  - a device that names an `engine` has that file under remotion/src/effects/ (a device without one is reported as
+  - a device that names an `engine` has that file under the Remotion repo's src/effects/ (a device without one is reported as
     "no engine yet", which is allowed: the comp-builder builds it to the row's numbers); a row marked
     `house_rule_conflict` is DOCUMENTATION ONLY (it records what a source did against a house rule) and must name no engine.
 A row still marked PENDING (motion numbers not read from the source project yet) is listed, not failed.
@@ -28,7 +28,9 @@ VC = REPO / "video-creation"
 EFFECTS = VC / "assets" / "effects"
 LIB = EFFECTS / "library.json"
 SFX_INDEX = VC / "assets" / "sfx" / "library.json"
-ENGINES = VC / "remotion" / "src" / "effects"
+sys.path.append(str(REPO / "scripts"))
+from sibling_repos import remotion_dir  # noqa: E402
+ENGINES = remotion_dir() / "src" / "effects"   # the Remotion repo, beside this one since 2026-12-09
 
 
 def load(p: Path) -> dict:

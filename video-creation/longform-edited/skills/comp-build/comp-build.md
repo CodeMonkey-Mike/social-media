@@ -7,7 +7,7 @@ with NO files from any `media/<project>/` folder (those are deletable by the cle
 
 **⛔ NEVER open a per-batch comp to copy from.** The skeletons in THIS skill are the ONLY authority for comp
 structure, captions, and house style. Do NOT open `SmkFull.tsx`, `ClarityTest.tsx`, or any other
-`video-creation/remotion/src/*.tsx` belonging to a finished video to "match the exemplar" — those are
+`C:/Users/mnede/Documents/Claude/remotion/src/*.tsx` belonging to a finished video to "match the exemplar" — those are
 outdated-format hazards (they drift, and the cleanup job DELETES a comp once its batch is completed). If a
 pattern you need is not in these skeletons, that is a gap to ADD to this skill, not a comp to go read.
 
@@ -592,14 +592,15 @@ assets/
 
 ## 11. Render command (bitrate is the ONLY draft knob — `longform-edited.md`)
 ```bash
-cd video-creation/remotion
+cd C:/Users/mnede/Documents/Claude/remotion   # the Remotion repo, beside social-media since 2026-12-09
 # Outputs go INTO the project's own media folder, NEVER the shared remotion/out/ scratch (§10).
 # OUT is a sibling of assets/; mkdir -p it first. <track> = longform-edited | ai-engineering | ...
-OUT="../<track>/media/<project>/_previews"; mkdir -p "$OUT"
+VC="C:/Users/mnede/Documents/Claude/social-media/video-creation"
+OUT="$VC/<track>/media/<project>/_previews"; mkdir -p "$OUT"
 # DRAFT (fast, light proxy — FULL feature set, low bitrate):
 npx remotion render src/index.ts <CompId> "$OUT/<project>-draft-vN.mp4" \
   --video-bitrate=200k \
-  --public-dir "../<track>/media/<project>/assets" \
+  --public-dir "$VC/<track>/media/<project>/assets" \
   --log=verbose 2>&1 | tee "$OUT/<project>-draft-render.log"
 # FINAL (quality):  swap --video-bitrate=200k for  --crf=18   (the two are mutually exclusive)
 # ⛔ BEFORE any FINAL render: REMOVE the comp's build/WIP watermark (the corner tag naming batch+pass).

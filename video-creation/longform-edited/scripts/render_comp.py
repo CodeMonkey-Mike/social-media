@@ -32,7 +32,9 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-REMOTION = REPO / "video-creation" / "remotion"
+sys.path.append(str(REPO / "scripts"))
+from sibling_repos import remotion_dir  # noqa: E402
+REMOTION = remotion_dir()                # its own repo since 2026-12-09 (was video-creation/remotion)
 sys.path.insert(0, str(REPO / "video-creation" / "skills" / "chunked-render"))
 import chunked_render as CR  # noqa: E402
 

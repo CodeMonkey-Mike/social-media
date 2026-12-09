@@ -11,7 +11,7 @@ rendered to `render-assets/container-NN.png` @2x, and the VO `audio/chunk-NN.mp3
 ## The comp (one container per chunk, zoom + cross-dissolve)
 
 The composition is small and fixed. A copyable template is at
-`remotion-explainer-build/Comp.template.tsx` — for a new video, copy it into `video-creation/remotion/src/<Name>.tsx`
+`remotion-explainer-build/Comp.template.tsx` — for a new video, copy it into `C:/Users/mnede/Documents/Claude/remotion/src/<Name>.tsx`
 and replace `__MODULE__` / `__PREFIX__` / `__COMP__`. Anatomy (do not re-architect):
 - **One visual `Sequence` per chunk**: `container-NN.png` shown from its chunk's start frame to the next
   chunk's start (last one holds to VO end + TAIL). A `ZoomStill` does a slow scale `1.0 → 1.045` over the
@@ -47,7 +47,8 @@ A straight-through Remotion render **reliably dies partway** (headless-Chrome me
 `remotion-explainer-build/render.template.sh` (set COMP_ID / PROJECT_DIR / total frames / bitrate / DRAFT|FINAL).
 - **CPU h264 only on Windows** (`--codec=h264`, no GPU), `--concurrency=8` sweet spot
   (memory `reference_remotion_no_gpu_h264_windows`).
-- `--public-dir="../ai-engineering/media/<project>"` (relative to `remotion/`) so `staticFile('render-assets/…')`
+- `--public-dir="C:/Users/mnede/Documents/Claude/social-media/video-creation/ai-engineering/media/<project>"` (written in full: the Remotion repo is beside social-media
+  since 2026-12-09) so `staticFile('render-assets/…')`
   and `'audio/…'` resolve (memory `project_longform_edited_asset_location`: per-render `--public-dir`).
 - `--frames="A-B"` is inclusive both ends; last range ends at `DURATION_FRAMES-1`. Segment guard: each seg mp4
   must be > ~1 MB or abort.

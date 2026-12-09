@@ -4,7 +4,10 @@ Started 2026-06-17. Goal: `video-creation/assets/` should hold ONLY the reusable
 library (sfx, music, fonts, transitions, logos). No project-specific folders.
 
 ## Why project assets keep landing here (root cause)
-`video-creation/remotion/remotion.config.ts:10` sets `Config.setPublicDir("../assets")`.
+Until 2026-12-09 `remotion.config.ts` set `Config.setPublicDir("../assets")`. **Fixed 2026-12-09:** the Remotion
+project is its own repo (`C:/Users/mnede/Documents/Claude/remotion`), its default public dir is an empty `public/`, and this
+folder can never be a public dir (refused by `remotion.config.ts` and by the Python renderers). The history below
+explains the old behaviour:
 Remotion `staticFile()` only resolves files inside that one public dir, so anything a comp
 renders must physically live under `video-creation/assets/`. That is the only reason project
 folders ended up here. The real fix is to render each self-contained project with its own
@@ -45,7 +48,7 @@ existing folders or doing cleanup now.** (SUPERSEDED 2026-06-25, see #4: SHORTS 
 
 ### 1. Finish tidying Root.tsx (after bittensor render completes)
 Two dead `staticFile` references point at recycled files (harmless, build not broken):
-- `video-creation/remotion/src/Root.tsx:~291-304` — `LivestreamRepurpose` dev-utility comp,
+- `C:/Users/mnede/Documents/Claude/remotion/src/Root.tsx:~291-304` — `LivestreamRepurpose` dev-utility comp,
   `src: 'livestream-repurpose/proxy-0749.mp4'` (deleted). Remove the whole `<Composition id="LivestreamRepurpose" ...>` block (+ its component import if unused elsewhere).
 - the crypto-promo comp references `staticFile('crypto-promo/crypto-promo-FINAL.mp4')` (deleted;
   real master is in `vertical-ai-persona/crypto-promo/`). Remove that comp registration too.
@@ -79,7 +82,8 @@ and would FOLLOW a junction into the real `assets/` library). Spine = each clip'
   `shorts/<id>/render-assets/` and HARD-REFUSE any write under `video-creation/assets/`. (Both JS generators are
   deleted, 2026-11-27 and 2026-12-05; `gen_batch.py --batch <id>` (the `chatgpt-image` plugin in claude-toolkit since 2026-12-09) is the generator now and keeps
   the same routing and the same refusal.)
-LEGACY: pre-2026-06-25 batches keep `staticFile('projects/<batch>/…')` + the `../assets` default; cleanup ages them out.
+LEGACY: pre-2026-06-25 batches keep `staticFile('projects/<batch>/…')`; they rendered against the old `../assets` default,
+which is gone (2026-12-09). Cleanup ages them out; a re-render needs a small staged `--public-dir`.
 
 ### 5. Codify the rule — DONE 2026-06-25
 Documented in `video-creation/SKILL.md` "Asset folder organization (HARD RULE)" + the "Asset references"

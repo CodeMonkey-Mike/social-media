@@ -11,7 +11,7 @@ _REFERENCE SHAPE (skills/doc-reference, harvested 2026-09-28 from the completed 
 > `spine/ALL.f.paused.mp4`, `sh()` routes). All three previously-pending rulings are CLOSED (Mike
 > 2026-07-24): plug KEPT in full · "bags" beat KEPT · ending is an intentional HARD OUT, no CTA pickup.
 >
-> **AS BUILT (2026-07-25), comp `video-creation/remotion/src/Kaspa40Bps.tsx`, 61 cover rows.**
+> **AS BUILT (2026-07-25), comp `C:/Users/mnede/Documents/Claude/remotion/src/Kaspa40Bps.tsx`, 61 cover rows.**
 > Container spotlights map to the slide-builder state PNGs: toccata-features s1/s2/s3 at 1:19.7 / 1:23.3
 > / 1:24.9 · compare-solana-kaspa base at 6:22.4 then s1..s4 lighting the four Kaspa rows across
 > 6:27.5-6:32.3 · card-honest-target base at 6:37.4 (overview on the "one thing to be clear" preamble),

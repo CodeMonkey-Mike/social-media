@@ -68,6 +68,8 @@ import time
 from decimal import ROUND_HALF_UP, Decimal
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(REPO_ROOT, "scripts"))
+from sibling_repos import repo_path  # noqa: E402  batches.json's video-creation/remotion/... -> the Remotion repo
 BATCHES = os.path.join(REPO_ROOT, "batches.json")
 SHORTS = os.path.join(REPO_ROOT, "schedule-tweets", "data", "shorts.json")
 LONGS = os.path.join(REPO_ROOT, "schedule-tweets", "data", "longs.json")
@@ -216,7 +218,7 @@ def newest_write(paths):
 
     for p in paths:
         if isinstance(p, str) and p:
-            visit(p if os.path.isabs(p) else os.path.join(REPO_ROOT, p), 0)
+            visit(p if os.path.isabs(p) else str(repo_path(p, REPO_ROOT)), 0)
     return newest
 
 

@@ -11,7 +11,7 @@ themes/<theme>/graphics/             the graphics devices need (arrow, subscribe
 ```
 
 Sounds are NOT here: they stay in `../sfx/<set>/` with their catalog rows (a device names them by id).
-Motion engines are NOT here: they are Remotion code in `video-creation/remotion/src/effects/<theme>/`.
+Motion engines are NOT here: they are Remotion code in `C:/Users/mnede/Documents/Claude/remotion/src/effects/<theme>/`.
 Placement rules per track: longform-edited `video-creation/longform-edited/skills/overlays/overlays.md` section 2.
 
 Themes:
