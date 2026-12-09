@@ -76,8 +76,15 @@ def _remotion(args):
     return [sys.executable, fake, *args] if fake else ["npx", "remotion", *args]
 
 
+def _cwd():
+    """The Remotion repo. The test fake needs no Remotion, so a machine without the repo can still run the tests."""
+    if os.environ.get(FAKE_ENV) and not REMOTION.is_dir():
+        return None
+    return str(REMOTION)
+
+
 def _run(cmd, **kw):
-    return subprocess.run(cmd, cwd=str(REMOTION), shell=(os.name == "nt" and cmd[0] == "npx"),
+    return subprocess.run(cmd, cwd=_cwd(), shell=(os.name == "nt" and cmd[0] == "npx"),
                           capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
 
 
@@ -168,7 +175,7 @@ def _render_chunk(bundle_dir, comp, path: Path, a, b, flags, logpath: Path, stal
     state = {"frame": -1, "t": time.time()}
     with open(logpath, "w", encoding="utf-8", errors="replace") as lf:
         lf.write(" ".join(cmd) + "\n")
-        p = subprocess.Popen(cmd, cwd=str(REMOTION), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        p = subprocess.Popen(cmd, cwd=_cwd(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                              encoding="utf-8", errors="replace", shell=(os.name == "nt" and cmd[0] == "npx"))
 
         def reader():

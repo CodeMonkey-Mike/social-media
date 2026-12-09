@@ -1,4 +1,4 @@
-// TEMPLATE — copy to video-creation/remotion/src/<Name>.tsx and replace:
+// TEMPLATE — copy to C:/Users/mnede/Documents/Claude/remotion/src/<Name>.tsx (the Remotion repo) and replace:
 //   __MODULE__  = the timeline module name build_timeline.py emits (e.g. saveTokensTimeline)
 //   __PREFIX__  = the export prefix in that module (e.g. ST)
 //   __COMP__    = the React component name (e.g. SaveTokens)

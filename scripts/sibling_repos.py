@@ -37,7 +37,8 @@ OLD_REMOTION = "video-creation/remotion"
 
 def _beside(name: str, env: str) -> Path:
     if os.environ.get(env):
-        return Path(os.environ[env])
+        # normalised: callers compare it with abspath'd paths (cleanup keeps active renders by an exact match)
+        return Path(os.environ[env]).expanduser().resolve()
     for d in (REPO_ROOT, *REPO_ROOT.parents):
         if (d.parent / name).is_dir():
             return d.parent / name
@@ -109,15 +110,32 @@ def video_assets_dir() -> Path:
     return REPO_ROOT / "video-creation" / "assets"
 
 
+def _protected_assets() -> list:
+    """Every shared assets folder a render from here could reach: this checkout's, the main checkout's when this is
+    a worktree (a parent folder holding video-creation/assets), the one the Remotion repo uses by default (beside
+    it), and VIDEO_ASSETS_DIR when set."""
+    cands = [video_assets_dir(), *(d / "video-creation" / "assets" for d in REPO_ROOT.parents),
+             remotion_dir().parent / "social-media" / "video-creation" / "assets"]
+    if os.environ.get("VIDEO_ASSETS_DIR"):
+        cands.append(Path(os.environ["VIDEO_ASSETS_DIR"]))
+    out = []
+    for c in cands:
+        if c == video_assets_dir() or c.is_dir():
+            r = c.resolve()
+            if r not in out:
+                out.append(r)
+    return out
+
+
 def check_public_dir(public_dir) -> Path:
-    """The resolved public folder, or SharedAssetsAsPublicDir when it is the shared assets folder or a folder that
-    contains it (video-creation/, this repo, a drive root). A folder INSIDE the assets tree is allowed: the effects
+    """The resolved public folder, or SharedAssetsAsPublicDir when it is a shared assets folder or a folder that
+    contains one (video-creation/, a repo root, a drive root). A folder INSIDE the assets tree is allowed: the effects
     demo renders with assets/effects/_demo/pub. Call it before any `remotion bundle`, `render` or `still`."""
     p = Path(public_dir).resolve()
-    assets = video_assets_dir().resolve()
-    if p == assets or p in assets.parents:
-        raise SharedAssetsAsPublicDir(
-            f"refusing --public-dir {p}: it is the shared assets folder or contains it ({assets}, 18 GB). Remotion "
-            "copies the whole public folder into every bundle and render, and that fills C:. Name the video's own "
-            "small folder (its assets/ or render-assets/). Hard rule, root CLAUDE.md.")
+    for assets in _protected_assets():
+        if p == assets or p in assets.parents:
+            raise SharedAssetsAsPublicDir(
+                f"refusing --public-dir {p}: it is the shared assets folder or contains it ({assets}, 18 GB). Remotion "
+                "copies the whole public folder into every bundle and render, and that fills C:. Name the video's own "
+                "small folder (its assets/ or render-assets/). Hard rule, root CLAUDE.md.")
     return p

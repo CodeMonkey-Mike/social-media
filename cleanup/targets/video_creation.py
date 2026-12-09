@@ -241,7 +241,7 @@ def plan(repo_root, age_days_max=30):
     # out/ is disposable scratch: posted shorts live in the schedule-tweets queue, so anything not tied to an
     # active batch can go. (The comps in remotion/src/ follow the same active-batch rule, in
     # cleanup/remotion_comps.py: they need Root.tsx edited, not just a move.)
-    out = os.path.join(str(remotion_dir()), "out")
+    out = os.path.abspath(os.path.join(str(remotion_dir()), "out"))   # normalised: compared with active_out_dirs below
     active_out_dirs = {os.path.abspath(str(repo_path(d, repo_root))).lower()
                        for b in batches if b.get("status") == "active" for d in _dirs(b)}
     if os.path.isdir(out):
@@ -262,7 +262,7 @@ def plan(repo_root, age_days_max=30):
     # stray media) is orphan scratch with no project home. ONLY top-level files with an output extension
     # (image / video / audio / log) are swept: source (.ts/.tsx/.js), config (package*.json, *.config.ts,
     # tsconfig.json) and every subfolder (src/, components/, out/, node_modules/) are left untouched.
-    remotion = str(remotion_dir())
+    remotion = os.path.abspath(str(remotion_dir()))
     if os.path.isdir(remotion):
         for entry in scan(remotion):
             if entry_kind(entry) != "file" or not OUTPUT_EXT_RE.search(entry.name):

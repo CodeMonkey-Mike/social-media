@@ -121,8 +121,9 @@ vertical-asset lookup so a missing vertical file throws at build time. The spine
 `objectPosition` from `assets/vertical/face-crop.json` (never centre by assumption); containers, diagrams and
 receipts fill the 1080 width one spotlight at a time; the animated chart re-laid for portrait per its
 `*.vertical.spec.md`; b-roll fills the portrait frame. The render's public dir is `assets/vertical/` ONLY (lean).
-Smoke-test stills from ONE prebuilt bundle (`npx remotion bundle ... --public-dir assets/vertical --out-dir build-<slug>`
-then `npx remotion still build-<slug> <Comp> out.png --frame=N`): every content type AND every FACE window, and LOOK
+Smoke-test stills from ONE prebuilt bundle (`npx remotion bundle ... --public-dir <project>/assets/vertical --out-dir "$LOCALAPPDATA/Temp/build-<slug>"`
+then `npx remotion still "$LOCALAPPDATA/Temp/build-<slug>" <Comp> out.png --frame=N`; the bundle goes in the Windows temp folder,
+never inside the Remotion repo, and the public dir is never the shared assets folder): every content type AND every FACE window, and LOOK
 at them. The graph renders the full vertical itself (one chunked render_comp.py call).
 
 ## SHORT mode (the optional short lane, `run.py short`; rules: `skills/longform-to-short/longform-to-short.md` §5 Stage B)
