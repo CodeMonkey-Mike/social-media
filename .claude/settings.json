@@ -12,5 +12,11 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "excalidraw-diagram@mike-tools": true
+  },
+  "skillOverrides": {
+    "anthropic-skills:docx": "on"
   }
 }

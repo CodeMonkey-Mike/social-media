@@ -893,7 +893,7 @@ Outputs a `.timemap.txt` for recalibrating b-roll cues.
 ### watch.py (the /watch skill)
 For a specific section of a long video:
 ```bash
-python "C:/Users/mnede/.claude/skills/watch/scripts/watch.py" "video.mp4" --start 41:15 --end 43:30 --no-whisper
+python "C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/watch/scripts/watch.py" "video.mp4" --start 41:15 --end 43:30 --no-whisper
 ```
 Use `--no-whisper` because local Whisper is preferred over the API. Transcribe separately:
 ```powershell

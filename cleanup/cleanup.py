@@ -77,7 +77,7 @@ def sync_batch_status(dry_run):
     batches and RECYCLES completed ones, so a finished batch still flagged `active` would wrongly shield its
     source artifacts (and a batch that is never reconciled is never reclaimed). The reconciler runs first, so
     cleanup always acts on current status; in --dry-run it runs dry too (it reports drift, writes nothing)."""
-    script = os.path.join(REPO_ROOT, "scripts", "reconcile_batch_status.py")
+    script = os.path.join(REPO_ROOT, "cleanup", "reconcile_batch_status.py")
     if not os.path.exists(script):
         return
     print(f"\n--- syncing batch status (reconcile_batch_status.py{' --dry-run' if dry_run else ''}) ---")
