@@ -29,6 +29,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import lib  # noqa: E402
 from targets import schedule_tweets, video_creation  # noqa: E402
+sys.path.append(os.path.join(os.path.dirname(HERE), "scripts"))
+from sibling_repos import chatgpt_image_dir  # noqa: E402  the chatgpt-image plugin (claude-toolkit)
 
 REPO_ROOT = os.path.dirname(HERE)
 
@@ -88,18 +90,21 @@ def sync_batch_status(dry_run):
 
 def run_chat_cleanup(dry_run):
     """ChatGPT image chats are cleaned alongside files: a chat tied (by its `batch` property in
-    chatgpt-image-chats.json) to a completed/archived batch is deleted in the ChatGPT UI, plus any rotation
-    leftovers on the registry's `retired` list. The browser work lives in repurpose/delete_chats.py; this
+    chatgpt-image-chats.json, beside the chatgpt-profile) to a completed/archived batch is deleted in the ChatGPT
+    UI, plus any rotation leftovers on the registry's `retired` list. The browser work lives in delete_chats.py
+    (the chatgpt-image plugin in claude-toolkit, since 2026-12-09); this
     engine only starts it. A LIVE run also RECONCILES the registry against the live account in the same
-    browser session (DEAD / DRIFTED / ORPHAN / REVIEW classes, see repurpose/reconcile_chats.py; --fix = its
+    browser session (DEAD / DRIFTED / ORPHAN / REVIEW classes, see the plugin's reconcile_chats.py; --fix = its
     safe repairs), so an unregistered automation chat shows up HERE, not in Mike's sidebar; --dry-run prints
     the plan plus the last reconcile summary without a browser. A LIVE run opens the shared chatgpt-profile
     Chrome briefly (never in --dry-run), so do not run a live cleanup while an image-gen batch is in flight;
     a locked profile fails loudly and the chats stay queued for the next run."""
-    script = os.path.join(REPO_ROOT, "repurpose", "delete_chats.py")
-    if not os.path.exists(script):
+    try:
+        script = str(chatgpt_image_dir() / "delete_chats.py")
+    except SystemExit as e:
+        warn(f"  WARNING: ChatGPT chat cleanup skipped. {e}")
         return
-    print(f"\n--- ChatGPT image chats (repurpose/delete_chats.py{' --dry-run' if dry_run else ' --fix'}) ---")
+    print(f"\n--- ChatGPT image chats (chatgpt-image plugin: delete_chats.py{' --dry-run' if dry_run else ' --fix'}) ---")
     if spawn([sys.executable, script, "--dry-run" if dry_run else "--fix"]) != 0:
         warn("  WARNING: chat cleanup incomplete (profile busy, UI drift, or a failed delete); "
              "retired chats stay queued for the next run.")
@@ -125,11 +130,13 @@ def run_comp_cleanup(dry_run):
 def run_chat_open_lint():
     """A static gate, no browser: a script that opens chatgpt.com / the chatgpt profile outside the pool
     (chat_pool.launch_profile / probe_session) is exactly how untitled chats leak. WARN lines only."""
-    script = os.path.join(REPO_ROOT, "scripts", "chatgpt-open-lint.py")
-    if not os.path.exists(script):
+    try:
+        script = str(chatgpt_image_dir() / "chatgpt-open-lint.py")
+    except SystemExit as e:
+        warn(f"  WARNING: chatgpt.com opener lint skipped. {e}")
         return
-    print("\n--- chatgpt.com openers outside the pool (scripts/chatgpt-open-lint.py) ---")
-    spawn([sys.executable, script])
+    print("\n--- chatgpt.com openers outside the pool (chatgpt-image plugin: chatgpt-open-lint.py) ---")
+    spawn([sys.executable, script, "--root", REPO_ROOT])
 
 
 def _rel_key(path):

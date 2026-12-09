@@ -210,6 +210,9 @@ def main():
         sys.exit(0 if ok else 1)
     if a.plan:
         sys.path.insert(0, str(HERE))
+        sys.path.append(str(HERE.parent / "scripts"))
+        from sibling_repos import chatgpt_image_dir
+        sys.path.append(str(chatgpt_image_dir()))   # gen_images: the chatgpt-image plugin (claude-toolkit)
         import queue_writer as qw
         from gen_images import subdir_for
         plan = json.loads(Path(a.plan).read_text(encoding="utf-8"))

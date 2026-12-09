@@ -14,8 +14,8 @@
 #         -> lint -> finalize -> verify_finalize -> END
 #   any node:      -> (failed) -> END                   <- HALT route
 #
-# generate drives the ported Python browser stack (repurpose/gen_images.py +
-# chat_pool.py + chat_delete.py — the JS twins are FROZEN rollback) under the shared
+# generate drives the Python browser stack (gen_images.py + chat_pool.py +
+# chat_delete.py, the chatgpt-image plugin in claude-toolkit since 2026-12-09) under the shared
 # `chatgpt` stage lock. verify_images is a SUBPROCESS stage (lane3_batch --stage
 # verify), a documented deviation from the in-node verify style: the image checks
 # (PIL dims, byte-dup) live in ONE place, lane3_batch.py, shared with hand runs; the
@@ -70,7 +70,7 @@ class RepurposeState(TypedDict, total=False):
     run_date: str
     data_dir: str            # schedule-tweets/data (or its sandbox twin)
     images_base: str         # schedule-tweets/images (or its sandbox twin)
-    registry: str            # "" = production chatgpt-image-chats.json
+    registry: str            # "" = the production registry (chatgpt-image-chats.json beside the chatgpt-profile)
     registry_root: str       # dir holding batches.json (repo root, or the sandbox)
     fake_gen: bool           # sandbox-only placeholder renders
     test_sandbox: str        # "" = real run

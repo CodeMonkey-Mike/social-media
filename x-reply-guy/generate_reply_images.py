@@ -4,7 +4,8 @@ generate_reply_images.py: generate the images for queued image replies.
 
 Reads data/replies_to_post.json, finds the entries with an image_prompt but no image_path, builds a gen_batch
 items list (reference image = the style's exemplar from example-images/library.json), runs the ONE ChatGPT
-image engine (python repurpose/gen_batch.py --fresh; never gpt_image_2 via Higgsfield), then writes each
+image engine (gen_batch.py --fresh, from the chatgpt-image plugin in claude-toolkit; never gpt_image_2 via
+Higgsfield), then writes each
 generated file's absolute path back into the queue entry as image_path.
 
 Usage (from x-reply-guy/):
@@ -39,7 +40,8 @@ QUEUE = HERE / "data" / "replies_to_post.json"
 LIB = HERE / "example-images" / "library.json"
 EXEMPLARS = HERE / "example-images"
 OUTDIR = HERE / "data" / "reply-images"
-GENERATOR = HERE.parent / "repurpose" / "gen_batch.py"
+sys.path.append(str(HERE.parent / "scripts"))
+from sibling_repos import chatgpt_image_dir  # noqa: E402  gen_batch.py: the chatgpt-image plugin (claude-toolkit)
 PREFIX = "reply"
 
 # re.ASCII keeps \b and the case folding the way the JS regexes had them.
@@ -136,7 +138,7 @@ def main() -> int:
 
     # --fresh = one brand-new chat for the whole list; gen_batch.py saves each image as
     # <outdir>/<prefix>-<image_id>-<slug>.png, the name out_path() reads back below.
-    cmd = [sys.executable, "-u", str(GENERATOR), "--list", str(list_path), "--prefix", PREFIX,
+    cmd = [sys.executable, "-u", str(chatgpt_image_dir() / "gen_batch.py"), "--list", str(list_path), "--prefix", PREFIX,
            "--outdir", str(OUTDIR), "--purpose", "reply-images", "--fresh"]
     sys.stdout.flush()
     try:

@@ -39,6 +39,8 @@ from langgraph.graph import StateGraph, START, END
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
+sys.path.append(str(C.REPO_ROOT / "scripts"))
+from sibling_repos import chatgpt_image_dir  # noqa: E402  gen_batch.py: the chatgpt-image plugin (claude-toolkit)
 
 
 class LongformState(TypedDict, total=False):
@@ -1991,7 +1993,8 @@ def _builder_prompt(builder: str, proj: Path, fs: Path, todo: list, done: list, 
         "envato-sourcer": "\nOne clip per slot via the canonical envato-broll tooling on the envato-profile only (one download at a time); "
                           "trim to slot + ~1s handles, 1080p H.264, STRIP AUDIO (-an), no two slots alike, no watermark/text. A slot "
                           "with no clean match is FLAGGED, not filled off-tone.",
-        "image-gen": "\nBrowser pipeline only (repurpose/gen_batch.py --fresh on the chatgpt-profile, sequential, one attempt). House "
+        "image-gen": "\nBrowser pipeline only (python \"" + (chatgpt_image_dir() / "gen_batch.py").as_posix()
+                     + "\" --fresh on the chatgpt-profile, sequential, one attempt). House "
                      "style from persona.json image_generation, UNLESS COVER-PLAN.json carries an `image_style` (a per-video ruling by Mike, "
                      "printed at the top of the BROLL-PLAN ChatGPT table): then that style replaces the house look for every row. "
                      "A row with a Reference path is generated FROM that reference image "

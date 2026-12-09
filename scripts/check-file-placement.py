@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ROOT_ALLOWED = {
     ".claude", ".git", ".gitattributes", ".githooks", ".gitignore",
     "CLAUDE.md", "README.md", "ORCHESTRATOR-PLAN.md",
-    "batches.json", "chatgpt-image-chats.json",
+    "batches.json",
     "cleanup", "persona", "playbooks", "repurpose", "schedule-tweets", "scripts", "video-creation", "x-reply-guy",
 }
 

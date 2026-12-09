@@ -11,7 +11,8 @@
 # Stages:
 #   validate  fail-fast plan validation (queue_writer.validate_lane3_plan — the same
 #             one-source-of-truth function run.py calls before building the graph)
-#   generate  ChatGPT images via gen_images.py, grouped by purpose, SEQUENTIAL, holding
+#   generate  ChatGPT images via gen_images.py (the chatgpt-image plugin in claude-toolkit),
+#             grouped by purpose, SEQUENTIAL, holding
 #             the `chatgpt` stage lock for the whole stage (shared Chrome profile —
 #             two concurrent runs mis-capture each other's images). --fake-gen
 #             (sandbox only) writes placeholder renders and skips the lock.
@@ -35,6 +36,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+sys.path.append(str(REPO_ROOT / "scripts"))
+from sibling_repos import chatgpt_image_dir  # noqa: E402
+sys.path.append(str(chatgpt_image_dir()))   # gen_images, chat_pool: the chatgpt-image plugin (claude-toolkit)
 
 import queue_writer as qw  # noqa: E402
 from gen_images import Generator, subdir_for, sweep_once  # noqa: E402
