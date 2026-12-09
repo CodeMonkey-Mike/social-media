@@ -77,7 +77,7 @@ and would FOLLOW a junction into the real `assets/` library). Spine = each clip'
   comp's shared `staticFile()` refs from `assets/` into `render-assets/`.
 - `gen-batch-freshchat.js --batch=<id>` and `generate-broll-batch.js --batch=<id>` now write to
   `shorts/<id>/render-assets/` and HARD-REFUSE any write under `video-creation/assets/`. (Both JS generators are
-  deleted, 2026-11-27 and 2026-12-05; `python repurpose/gen_batch.py --batch <id>` is the generator now and keeps
+  deleted, 2026-11-27 and 2026-12-05; `gen_batch.py --batch <id>` (the `chatgpt-image` plugin in claude-toolkit since 2026-12-09) is the generator now and keeps
   the same routing and the same refusal.)
 LEGACY: pre-2026-06-25 batches keep `staticFile('projects/<batch>/…')` + the `../assets` default; cleanup ages them out.
 

@@ -17,9 +17,10 @@ generated, verified b-roll stills.
 
 ## Canonical sources — read before generating
 1. **`repurpose/SKILL.md` image section** + the generation scripts it names (the pooled-chat browser
-   pipeline, canonical PYTHON since 2026-08-11: `repurpose/gen_batch.py --fresh` for one-off project
-   batches, `repurpose/gen_images.py` for queue images — both carry the reload-unstick + estuary
-   fixes; the JS twins are frozen rollback). **ChatGPT images go through the BROWSER pipeline ONLY —
+   pipeline, canonical PYTHON since 2026-08-11, the `chatgpt-image` plugin in claude-toolkit since
+   2026-12-09: `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py --fresh` for one-off project
+   batches, `gen_images.py` (same folder) for queue images — both carry the reload-unstick + estuary
+   fixes). How the tools work: the plugin's `SKILL.md`, `C:\Users\mnede\Documents\Claude\claude-toolkit\plugins\chatgpt-image\SKILL.md`. **ChatGPT images go through the BROWSER pipeline ONLY —
    never gpt_image via Higgsfield CLI/API** (standing rule).
 2. `persona/persona.json` → `image_generation` (house style; `kaspa_coin` rule: explicit backwards-K,
    greenish-cyan teal, never gold; `name_the_asset`: any specific coin is NAMED in the prompt).
@@ -58,7 +59,7 @@ generated, verified b-roll stills.
 
 ## Livestream SHORTS (the batch graph calls you only for FIX ROUNDS, since 2026-11-23)
 In the livestream shorts lane the batch graph runs the generator itself, in code
-(`repurpose/gen_batch.py --list <worklist> --prefix broll --batch <batch>`), and calls you ONLY when
+(the plugin's `gen_batch.py --list <worklist> --prefix broll --batch <batch>`), and calls you ONLY when
 `visual-qa` failed some of a clip's images. By then the graph has already moved the failed files into
 `<clip>/_qa/rejected/`. Your one job is to rewrite the `prompt` of each failed item in
 `video-creation/shorts/<batch>/<clip>/broll-images.json` so the reported defect cannot recur, under

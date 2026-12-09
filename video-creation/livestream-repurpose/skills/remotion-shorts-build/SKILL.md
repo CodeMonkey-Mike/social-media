@@ -218,7 +218,8 @@ cinematic), meme images, animated coin/logo graphics, abstract motion, real arti
    reference via `staticFile()`. (Steps 1-2 are the builder's PLAN stage, which also writes the
    worklist `broll-images.json`; step 3 is the `image-gen` agent's; steps 4-5 are the builder's BUILD
    stage, after `visual-qa` has made the same step-5 inspection independently.)
-   - **Primary generator = `python repurpose/gen_batch.py --list <list.json> --prefix broll --batch <id>`
+   - **Primary generator = `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py --list <list.json> --prefix broll --batch <id>`
+     (the `chatgpt-image` plugin in claude-toolkit since 2026-12-09)
      (ChatGPT, pool purpose `broll`; canonical Python port 2026-08-11, built on the blessed
      `gen_images.py` capture stack — the JS it replaced, `generate-broll-reload.js` /
      `gen-batch-freshchat.js`, was deleted 2026-11-27).** Takes a `[{file, prompt}]` list (a relative `file` joins onto

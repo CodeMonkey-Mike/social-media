@@ -11,8 +11,8 @@ description: Turns long-form content (livestream transcripts, podcast episodes, 
 > approved drafts land in **`repurpose/output/<batch>-lane3-plan.json`** (schema:
 > `repurpose/queue_writer.py → validate_lane3_plan`) instead of being hand-appended, and then
 > **`python video-creation/livestream-repurpose/graph/run.py repurpose --batch <batch>`** executes
-> the plan: image generation via the ported **Python** browser stack (`gen_images.py` +
-> `chat_pool.py`/`chat_delete.py` — pool-managed chats, `chatgpt` stage lock, ONE item per
+> the plan: image generation via the **Python** browser stack (`gen_images.py` +
+> `chat_pool.py`/`chat_delete.py`, the `chatgpt-image` plugin in claude-toolkit — pool-managed chats, `chatgpt` stage lock, ONE item per
 > invocation, refs last per chat), image verification, idempotent queue appends
 > (`queue_writer.py`, emoji-safe), a persona-lint gate per touched file, and the batches.json
 > `pipelines.repurpose=done` flip. The validator mechanically enforces: no em dashes, no chart
@@ -89,94 +89,45 @@ The map needs to be filled in over time — most handles are currently `null`. W
 > **⛔ HARD RULE #1 — EVERY IMAGE IS UNIQUE. NEVER reuse an `image_id` or image file across two posts.**
 > Not for a one-liner variant of a longer tweet, not for two posts on the same topic, not from an already-posted tweet, not "to save generation time." Each tweet / IG post / slide gets its own freshly generated UUID and its own freshly generated image. If you catch yourself about to point two entries at the same file, STOP and generate a new one. (This is the single most-repeated mistake on this account — full rule + the mandatory pre-save duplicate scan are in the "every tweet gets a unique image" section below. Read it.)
 
-> **⛔ HARD RULE #2 — ALL IMAGE GENERATION RUNS THROUGH THE POOL-MANAGED GENERATOR. NEVER loop `generate_image.py`.**
-> **Canonical since 2026-08-09: the PYTHON port `repurpose/gen_images.py`** (the JS twin
-> `gen-images.js` was deleted 2026-11-27). It consults the chat registry
-> **`chatgpt-image-chats.json`** (repo root) via `repurpose/chat_pool.py`: it reuses the active ChatGPT
-> chat for that `--prefix`/purpose while it's under the cap (~25 images), and **auto-rotates to a fresh
-> chat when full, dead, or missing** — capturing and recording the new chat URL itself. Chats are isolated
-> per purpose so styles never cross-contaminate. In a livestream batch the repurpose GRAPH invokes it
-> (see the graph banner at the top); for an ad-hoc run:
+> **⛔ HARD RULE #2 — ALL IMAGE GENERATION RUNS THROUGH THE POOL-MANAGED GENERATORS. NEVER loop `generate_image.py`.**
+> The generators are the **`chatgpt-image` plugin** in the claude-toolkit repo (they lived in this folder until
+> 2026-12-09; the plugin is switched on in this repo). **How they work is in the plugin's `SKILL.md`**
+> (`C:\Users\mnede\Documents\Claude\claude-toolkit\plugins\chatgpt-image\SKILL.md`): the chat pool (one chat per
+> `--prefix`/purpose, rotated after ~25 images, so styles never cross-contaminate and nobody records a chat URL), the
+> rename at a chat's first send that gates every delete (`b-roll:` / `social:`), the reload-after-~80 s capture (never
+> re-send a prompt on a stuck page), the image cap, reconcile and delete, and the one-profile rule (never open
+> chatgpt.com by hand). Read it before any image run. This repo's folders for the tools are in
+> `.claude/chatgpt-image.json`. In a livestream batch the repurpose GRAPH runs the generator (see the graph banner at
+> the top); for an ad-hoc run, from the repo root:
 > ```
-> python gen_images.py --list <items.json> --prefix x-tweets    # X tweets
-> python gen_images.py --list <items.json> --prefix yt-posts    # YT carousel/posts
-> python gen_images.py --list <items.json> --prefix ig-single   # IG 4:5 companions
+> python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_images.py --list <items.json> --prefix x-tweets    # X tweets
+> python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_images.py --list <items.json> --prefix yt-posts    # YT carousel/posts
+> python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_images.py --list <items.json> --prefix ig-single   # IG 4:5 companions
 > ```
-> No hand-recorded chat URLs anymore — the pool manages them. `items.json` = `[{ "image_id":"<8hex>",
-> "slug":"<kebab>", "prompt":"...", "ref":"<optional logo path or ARRAY of paths>" }]`; skips
-> already-existing files (resumable). Run ONE item per invocation when binding matters (refs,
-> carousels) — the graph's generate stage always does.
-> B-roll uses the same pool (purpose `broll`) via **`gen_batch.py`** — the canonical Python port (2026-08-11) of `generate-broll-reload.js` + `gen-batch-freshchat.js`, built on the same blessed `gen_images.py` capture stack (both JS twins were deleted 2026-11-27). It accepts both item schemas: the freshchat shape (`image_id`/`slug`/`prompt`/`ref`) and the broll shape (`{file, prompt}` — a relative `file` joins onto `video-creation/assets/` exactly like the JS, so a `..\shorts\<batch>\render-assets\` prefix lands it in the batch folder; absolute paths are also accepted now). Modes: default = pool-managed `broll` chat (reload-reliable capture); `--fresh` = one brand-new chat for the whole list (one-off project batches, registered + tied to `--chat-batch` for cleanup); `--chat-url` pins a specific chat. Routing: `--batch <id>` → `shorts/<id>/render-assets/`, `--outdir` → the project's own folder; b-roll writes under the shared `video-creation/assets/` tree are refused.
-> ✅ LIVE-BLESSED 2026-08-11 on batch `last-year`'s four Phase 7 builds: 35 real browser generations, zero capture failures, zero dupes. The one first-run defect (rotation registration reporting "rename did not stick" on read-after-write lag, orphaning the fresh chat) is FIXED in `chat_pool.confirm_and_register`: the rename verification now retries with backoff (re-PATCHing if a late auto-title overwrote it), and if verification still exhausts, the chat is registered WITH `title_unverified` instead of being orphaned — the delete-time live-title gate in `chat_delete` remains the ultimate safety either way.
+> `items.json` = `[{ "image_id":"<8hex>", "slug":"<kebab>", "prompt":"...", "ref":"<optional logo path or ARRAY of
+> paths>" }]`; files that already exist are skipped (resumable). Run ONE item per invocation when binding matters
+> (refs, carousels): the graph's generate stage always does.
+> B-roll uses the same pool (purpose `broll`) via **`gen_batch.py`** (same folder). It takes both item shapes: the one
+> above and `{file, prompt}` (a relative `file` joins onto `video-creation/assets/`, so a
+> `..\shorts\<batch>\render-assets\` prefix lands it in the batch folder; an absolute path is used as is). Routing:
+> `--batch <id>` → `video-creation/shorts/<id>/render-assets/`, `--outdir` → the project's own folder; a b-roll write
+> under the shared `video-creation/assets/` tree is refused. `--fresh` = one brand-new chat for the whole list (a
+> one-off project batch, tied to `--chat-batch`/`--batch` for cleanup); `--chat-url` pins one chat.
 >
 > **⚠️ ALWAYS state the target ASPECT RATIO / orientation in EVERY b-roll prompt — GPT-Image DEFAULTS TO PORTRAIT (1024×1536) (Mike, 2026-07-10).** Omit it and you get vertical stills that don't fit the frame. For a **16:9 track** (longform-edited / longform-presentation) START the prompt with *"Wide landscape 16:9 horizontal image."* and end with *"Horizontal landscape orientation."* (yields ~1672×941 / 1536×1024 landscape). For **9:16 shorts / vertical-ai-persona** say *"vertical 9:16 portrait."* This bit the Clarity-Act longform b-roll (portrait 1024×1536 → fixed to 1672×941 by adding the landscape instruction). Same rule as the X-image aspect note below — but the b-roll generator needs it stated too, because b-roll prompts are atmosphere descriptions that easily forget it.
 >
-> **⚠️ ChatGPT image generation GETS STUCK in the automated (bot-detected) browser — RELOAD the chat after ~80s to unstick it (Mike, 2026-07-09).** After a prompt is sent, the automated Chrome's live DOM often never surfaces the finished image (it just spins) even though the image IS finished server-side — you can confirm by opening the same chat in a normal/Edge browser and seeing it there. **The fix: wait up to ~80s, then RELOAD the chat room and grab the finished image from the reloaded page** (do NOT re-send the prompt — that starts a duplicate generation). `gen_images.py` (and `gen_batch.py` on top of it) does exactly this and also: keys capture on the stable estuary `file_id` (so it never grabs a wrong/pre-existing image); waits for a fresh chat's `/c/<id>` URL before reloading (else the first image of a fresh chat is lost); and dismisses the full-screen "Compare responses" A/B modal (`role=dialog`, `inset-0`) that ChatGPT sometimes overlays on the composer and hangs the next prompt. Every tool on the Python stack carries this reload-after-~80s behavior; the older JS scripts that did not (and hung / mis-captured) were deleted 2026-11-27.
-> **Background (why the pool exists):** a ChatGPT chat degrades past ~25 images — it either stops rendering
-> OR returns off-prompt/style-contaminated images (e.g. the b-roll chat forced icy/Bitcoin motifs onto every
-> prompt, 2026-06-07). The pool caps + rotates to prevent both. Always QA a generated frame regardless.
-> The JS generators (`gen-batch.js`, `gen-batch-freshchat.js`, `generate-broll-reload.js`, `generate-broll-wlw.js`) were deleted 2026-11-27. The Python stack
-> (`gen_images.py` for queue images, `gen_batch.py` for builder b-roll / one-off `--fresh` batches) is the only one.
-> **Do NOT loop `generate_image.py`** (one browser launch per image; write a list and run `gen_images.py`).
->
-> **Every automation chat is RENAMED at birth, and that name is the deletion gate** (Mike, 2026-07-22).
-> `chat_pool.confirm_and_register(page, purpose, batch)` runs **right after a fresh chat's FIRST SEND
-> lands** (2026-09-17: it used to wait for the first *successful image*, and every post-send failure —
-> capture timeout, dup reject, crash, kill, lane-3's retry-in-a-fresh-chat — stranded an auto-titled
-> chat the sweep could never see; 68+ piled up in six weeks). It confirms the REAL conversation id via the backend API (never bare `page.url()` — its
-> id silently diverged for ~2 weeks, leaving every registered pointer 404 while the real chats piled
-> up unregistered in the sidebar), renames the chat to **`b-roll: <purpose>`** (any purpose containing
-> `broll` — video b-roll for longform/shorts/persona) or **`social: <purpose>`** (all post-image
-> purposes: x-tweets, yt-posts, ig-single, reply-images, carousels...), verifies the rename stuck, and
-> registers the confirmed URL. **The ULTIMATE deletion check is the live title: `chat_delete.py`
-> refuses to delete ANY chat whose title does not START with `b-roll` or `social`** — so a human's
-> personal chat can never be swept even if the registry is wrong. Gate refusals land on the registry's
-> `title_gate_skipped` list for Mike to handle; deletes are verified (API 404) or reported as failed.
-> **The chat can never outlive the run unregistered or empty (2026-09-17):** `gen_images.Generator`
-> registers at the first send (above), and its `_end_of_run` runs in a `finally` — crash, timeout
-> and Ctrl-C included — to (1) retire a chat **born this run that holds zero images** (ZERO-IMAGE
-> rule: a fresh chat is free, a stranded one is sprawl), (2) sweep the retired queue, (3) close the
-> run's **journal window** (registry `runs`, `chat_pool.journal_start/journal_end`).
-> Reconcile tool (canonical, 2026-08-11, widened 2026-09-17): `python repurpose/reconcile_chats.py`
-> — pages the WHOLE account (visible + archived) against the registry and reports **DEAD / DRIFTED /
-> ORPHAN** (gate-titled, unknown to the registry) and **REVIEW**: an unregistered chat with NO gate
-> prefix created inside a journaled run window (or after `--since YYYY-MM-DD`) — provenance by
-> recorded time, never by title guessing. `--fix` applies the safe repairs (gate-titled orphans →
-> the delete queue, never the active slot; clear dead slots; heal provenance-backed titles); REVIEW
-> is **report only, never auto-deleted**: Mike approves per URL and
-> `python repurpose/delete_chats.py --approved-file <json>` deletes exactly that list (renames each
-> to a gated title first, verifies the 404, logs it under the registry's `manual_deletes`). The
-> reconcile rides inside every live cleanup (`delete_chats.py`, same browser session as the sweep)
-> and writes `last_reconcile` to the registry so `cleanup.py --dry-run` shows the counts + review
-> list without a browser. **Tests that call `run_reconcile(fix=True)` against the live account MUST
-> pass `fix_ids=` (their own chats)**: with a scratch registry every production chat looks like an
-> orphan — an unscoped test run deleted all 7 registered production chats on 2026-09-17.
-> **ONE way to open the profile:** `chat_pool.launch_profile(p)` for pipeline code, and
-> `chat_pool.probe_session(name)` for ANY ad-hoc probe/diagnostic (yields an authed page; on exit
-> registers + retires + sweeps the conversation the probe created). Never `page.goto("https://chatgpt.com/")`
-> by hand — `scripts/chatgpt-open-lint.py` (run by every cleanup) flags every opener outside the
-> pool. Smoke test: `python repurpose/test_chat_lifecycle.py` (creates + cleans its own throwaway
-> chats on a temp registry; needs the profile free). The plain account inventory is
-> `python repurpose/list_chats_api.py` (read-only; the JS-era tools were deleted 2026-11-27).
->
-> **Spent chats are DELETED, not abandoned** (Mike, 2026-07-08 — the sidebar was drowning in dead image
-> chats; safe because every image downloads to the project folder at generation time). Two mechanisms,
-> both automatic:
-> 1. **Rotation:** a replaced/dead chat moves to the registry's `retired` list, and every gen script
->    sweeps that list at the end of its run (`chat_delete.py`, UI delete with backend-API fallback).
->    A failed delete just stays queued — never let it block a generation run.
-> 2. **Batch completion:** a chat registered with a `batch` (batches.json id — pass `--chat-batch`,
->    or `--batch`, to `gen_batch.py --fresh` for one-off project chats) is retired + deleted by
->    `repurpose/delete_chats.py` (Python since 2026-09-17) once that batch is completed/archived. Cleanup runs it automatically
->    (`cleanup/cleanup.py --target video-creation|all`); dry-run prints the plan, live run opens the
->    chatgpt-profile browser. No `batch` = evergreen purpose (rotation-only); a `batch` matching no
->    batches.json entry is kept. Manual one-off: `python repurpose/delete_chats.py --retire <purpose>`.
+> **Spent chats are DELETED, not abandoned** (Mike, 2026-07-08: every image is downloaded to the project folder when it
+> is made, so a chat is disposable). Rotated, dead and zero-image chats are deleted at the end of every run. A chat
+> registered with a `batch` (a `batches.json` id: pass `--chat-batch`, or `--batch`, to `gen_batch.py --fresh`) is
+> deleted once that batch is completed or archived; cleanup does it (`cleanup/cleanup.py --target video-creation|all`,
+> see `cleanup/cleanup.md`). No `batch` = an evergreen purpose (rotation only). One purpose by hand:
+> `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/delete_chats.py --retire <purpose>`.
 
 **Canonical coin lineup lives in `../persona/persona.json` → `stacking_lineup`.** When generating images that depict Mike's portfolio / favorites / "coins I'm stacking", use that lineup; render **$KAS as the hero** (larger / more prominent when coins share a frame). Never include $BTC, $ETH, $SOL, $BNB in a favorites image (persona covers why) — they're macro-commentary subjects, not stacking picks.
 
 **Reference images for lesser-known coins.** The image model invents fake logos for lesser-known projects when left to its own. Before generating any image that mentions a lesser-known crypto project, scan the text for project names/tickers, then **list the live contents of the reference folder and match against THAT — never against any list written in this doc.**
 
-> **⚠️ A reference attached for ONE item CONTAMINATES the pool chat's SIBLING generations (measured 2026-08-07, early-crash batch).** After a $LAB reference rode along for one tweet image, 3 of the next 5 no-reference generations in the same x-tweets pool chat came back with a TRUNCATED $LAB glyph baked onto coins specced generic (visual-qa caught all three; two survived only as regens). Mitigations, all three now standing practice: (1) order a mixed batch so reference-attached items run LAST in their chat; (2) every no-reference coin prompt says explicitly "the coin's face is completely plain: no symbol, no logo, no glyph, no lettering or marking of any kind" — this phrasing defeated the leak on every regen; (3) if a leak still ships, RETIRE the contaminated chat (`python repurpose/delete_chats.py --retire <purpose>`) before regenerating. Also learned the hard way the same day: a leaked glyph ON A CHARACTER'S FACE is a REGEN, never a pixel inpaint (two blind inpaint attempts each destroyed an eyebrow; faces have structure, only flat texture regions tolerate surgery), and calendar/grid props hallucinate pseudo-text unless the prompt demands "completely BLANK ruled strip, no letters, no day abbreviations".
+> **⚠️ A reference attached for ONE item CONTAMINATES the pool chat's SIBLING generations (measured 2026-08-07, early-crash batch).** After a $LAB reference rode along for one tweet image, 3 of the next 5 no-reference generations in the same x-tweets pool chat came back with a TRUNCATED $LAB glyph baked onto coins specced generic (visual-qa caught all three; two survived only as regens). Mitigations, all three now standing practice: (1) order a mixed batch so reference-attached items run LAST in their chat; (2) every no-reference coin prompt says explicitly "the coin's face is completely plain: no symbol, no logo, no glyph, no lettering or marking of any kind" — this phrasing defeated the leak on every regen; (3) if a leak still ships, RETIRE the contaminated chat (`python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/delete_chats.py --retire <purpose>`) before regenerating. Also learned the hard way the same day: a leaked glyph ON A CHARACTER'S FACE is a REGEN, never a pixel inpaint (two blind inpaint attempts each destroyed an eyebrow; faces have structure, only flat texture regions tolerate surgery), and calendar/grid props hallucinate pseudo-text unless the prompt demands "completely BLANK ruled strip, no letters, no day abbreviations".
 
 ```
 schedule-tweets\images\reference\   ← glob / ls this folder EVERY time; it is the only source of truth
@@ -1218,7 +1169,7 @@ yt-posts-m3n4o5p6-04-engagement-question.png
 One call per slide. Always pass `--prefix yt-posts` (the pool picks the chat; the old dedicated YouTube images chat was retired 2026-06-05):
 
 ```powershell
-python generate_image.py --prefix yt-posts --image-id <8hex> --slug <seq>-<slide-slug> --prompt "..."
+python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/generate_image.py --prefix yt-posts --image-id <8hex> --slug <seq>-<slide-slug> --prompt "..."
 ```
 
 **The `--chat-url` is required for YouTube carousel images.** Always use this specific chat — it is the persistent "YouTube Images" conversation. Never omit it and never use a fresh chat for yt-posts; the persistent chat builds up visual style context across sessions.
@@ -1378,13 +1329,14 @@ The two hand-recorded "persistent" chats this section used to name (X Tweets `..
 
 ### Generation workflow (Playwright script)
 
-Image generation runs through a Playwright (Python) script that drives ChatGPT directly: opens the pool's chat for the prefix, types the prompt, waits for the image, downloads it to `schedule-tweets/images/x/` (x-tweets) or `schedule-tweets/images/yt/` (yt-posts) with the right filename. **No clicks required from the user.** The script lives at:
+Image generation runs through a Playwright (Python) script that drives ChatGPT directly: opens the pool's chat for the prefix, types the prompt, waits for the image, downloads it to `schedule-tweets/images/x/` (x-tweets) or `schedule-tweets/images/yt/` (yt-posts) with the right filename. **No clicks required from the user.** The script lives in the `chatgpt-image` plugin
+(claude-toolkit; it was in `repurpose/` until 2026-12-09). The commands below run from the repo root:
 
 ```
-C:\Users\mnede\Documents\Claude\social-media\repurpose\generate_image.py
+C:\Users\mnede\Documents\Claude\claude-toolkit\plugins\chatgpt-image\scripts\generate_image.py
 ```
 
-**Prereq (one-time):** the user runs `python setup_chatgpt.py` once from the repurpose folder and signs in, which logs the `chatgpt-profile` Chrome into ChatGPT (the session lives in the profile, no auth file). After that, generation is fully automated until the session expires.
+**Prereq (one-time):** the user runs `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/setup_chatgpt.py` once and signs in, which logs the `chatgpt-profile` Chrome into ChatGPT (the session lives in the profile, no auth file). After that, generation is fully automated until the session expires.
 
 **Per-image flow:**
 
@@ -1395,12 +1347,12 @@ C:\Users\mnede\Documents\Claude\social-media\repurpose\generate_image.py
 
    **X tweet (1:1):**
    ```
-   python generate_image.py --image-id=a3f7c2e9 --slug=kaspa-coinbase-illustration --prompt="<full prompt, '1:1 square aspect ratio'>"
+   python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/generate_image.py --image-id=a3f7c2e9 --slug=kaspa-coinbase-illustration --prompt="<full prompt, '1:1 square aspect ratio'>"
    ```
 
    **IG companion (4:5) — run immediately after:**
    ```
-   python generate_image.py --image-id=a3f7c2e9 --slug=kaspa-coinbase-illustration --prefix=ig-single --prompt="<same prompt, '4:5 aspect ratio'>"
+   python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/generate_image.py --image-id=a3f7c2e9 --slug=kaspa-coinbase-illustration --prefix=ig-single --prompt="<same prompt, '4:5 aspect ratio'>"
    ```
 
    The `--prefix=ig-single` flag saves the file to `images/ig/ig-single-a3f7c2e9-kaspa-coinbase-illustration.png` instead of `images/x/`.
@@ -1421,8 +1373,8 @@ For carousel regens, bulk post images, or any run of 2+ images: write an items l
 
 **Usage:**
 ```powershell
-cd C:\Users\mnede\Documents\Claude\social-media\repurpose
-python gen_images.py --list <path-to-items.json> --prefix yt-posts
+cd C:\Users\mnede\Documents\Claude\social-media
+python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_images.py --list <path-to-items.json> --prefix yt-posts
 ```
 
 **Items file format:** a JSON array, one object per image, all for the ONE `--prefix` on the command line:
@@ -1558,7 +1510,7 @@ When generating in a posting-burst session, keep the batch small or spread it ou
 
 - **An OVERLOADED persistent chat stops rendering images entirely — symptom is a wall of `FAIL (timeout)`; this is the #1 cause and it WILL recur (observed 2026-06-05).** The persistent chats are long-lived conversations that accumulate every image ever generated in them. Once a chat holds enough images, it can stop producing new ones: mid-run, the YT Images chat (`.../69ffc14c...`) suddenly timed out on every remaining `gen-batch.js` slide (no image element ever appeared in the DOM), on both the first attempt and the retry, for 15+ min. **It is NOT a rate cap** (a real ChatGPT cap takes hundreds of gens) and **NOT prompt-specific** — the whole conversation is overloaded. Re-running the same 5 prompts in a **fresh chat** generated all 5 in ~5 min, first try.
 
-  **Handled by the pool now (2026-11-27).** Nothing records a persistent chat any more: the two JS generators that did (`gen-batch.js`, `generate-image.js`) were deleted, and with them the `PERSISTENT_CHATS` tables this entry used to tell you to edit. `gen_images.py` / `generate_image.py` cap each chat at ~25 images and rotate to a fresh one, and a stored chat that will not load is marked dead and replaced on the same run. If a pool chat misbehaves anyway, retire it by hand with `python repurpose/delete_chats.py --retire <purpose>` and re-run: files that already saved are real and are skipped, so only the missing ones are generated.
+  **Handled by the pool now (2026-11-27).** Nothing records a persistent chat any more: the two JS generators that did (`gen-batch.js`, `generate-image.js`) were deleted, and with them the `PERSISTENT_CHATS` tables this entry used to tell you to edit. `gen_images.py` / `generate_image.py` cap each chat at ~25 images and rotate to a fresh one, and a stored chat that will not load is marked dead and replaced on the same run. If a pool chat misbehaves anyway, retire it by hand with `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/delete_chats.py --retire <purpose>` and re-run: files that already saved are real and are skipped, so only the missing ones are generated.
 
 ### YT/IG carousel image generation — version selection
 
