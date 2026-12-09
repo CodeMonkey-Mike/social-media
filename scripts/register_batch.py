@@ -35,6 +35,9 @@ def make_entry(batch, date, livestream_title, *, source_media=None, transcript_p
         leaf = os.path.basename(transcripts_dir.rstrip("/"))
         transcript_plain = f"{transcripts_dir}/{leaf}_plain.txt"
     if directories is None:
+        # "video-creation/remotion/out/<batch>" is where the renders WERE until 2026-12-09. It is kept as the stored
+        # name on purpose (Mike: translate, never rewrite): cleanup maps it into the Remotion repo beside this one
+        # (scripts/sibling_repos.py repo_path), the same as the 67 entries written before the move.
         directories = [f"video-creation/remotion/out/{batch}", f"video-creation/shorts/{batch}"]
     # A caller only knows its OWN lane. `repurpose` defaults to None = "I am not the
     # authority on that lane, leave it alone" (upsert fills "pending" on a brand-new

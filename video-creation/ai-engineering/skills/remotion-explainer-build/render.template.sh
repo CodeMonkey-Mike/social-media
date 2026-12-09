@@ -16,9 +16,9 @@ MUSIC_REL="render-assets/music-corporate.mp3"        # relative to PROJECT_DIR (
 MUSIC_VOL="0.056"                                    # ~19 dB under VO; re-measure LUFS per bed
 # ────────────────────────────────────────────────────────────────────────────
 MODE="${MODE:-draft}"
-REMOTION_DIR="C:/Users/mnede/Documents/Claude/social-media/video-creation/remotion"
+REMOTION_DIR="${REMOTION_DIR:-C:/Users/mnede/Documents/Claude/remotion}"   # its own repo since 2026-12-09
 PROJ_NAME="$(basename "$PROJECT_DIR")"
-PUBLIC_DIR="../ai-engineering/media/$PROJ_NAME"      # relative to REMOTION_DIR
+PUBLIC_DIR="$PROJECT_DIR"                            # the project folder; NEVER video-creation/assets (18 GB)
 SEG_DIR="$REMOTION_DIR/out/seg-$COMP_ID"
 if [ "$MODE" = "final" ]; then BITRATE="2M"; else BITRATE="300k"; fi
 LAST=$((DURATION_FRAMES - 1))

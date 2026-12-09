@@ -30,7 +30,9 @@ VOCABULARIES = ROOT / "styles" / "vocabularies.json"
 BUILD = ROOT / "styles" / "_build"
 SAMPLES = ROOT / "samples"
 DASHBOARD = ROOT / "style-dashboard.html"
-ROUGH_JS = REPO / "video-creation" / "remotion" / "node_modules" / "roughjs" / "bundled" / "rough.js"
+sys.path.append(str(REPO / "scripts"))
+from sibling_repos import remotion_dir  # noqa: E402
+ROUGH_JS = remotion_dir() / "node_modules" / "roughjs" / "bundled" / "rough.js"   # the Remotion repo (2026-12-09)
 
 # template -> (file, output prefix, iterate over)
 TEMPLATES = {
@@ -237,7 +239,7 @@ def main() -> int:
     styles = json.loads(STYLES.read_text(encoding="utf-8"))["styles"]
     vocabs = json.loads(VOCABULARIES.read_text(encoding="utf-8"))["vocabularies"]
     if not ROUGH_JS.exists():
-        print(f"rough.js bundle missing: {ROUGH_JS}\n  cd video-creation/remotion && npm install roughjs", file=sys.stderr)
+        print(f"rough.js bundle missing: {ROUGH_JS}\n  cd {ROUGH_JS.parents[3]} && npm install roughjs --save", file=sys.stderr)
         return 1
     only = set(a.only.split(",")) if a.only else None
     templates = list(TEMPLATES) if a.template == "all" else [a.template]

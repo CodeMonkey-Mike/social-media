@@ -30,10 +30,9 @@ livestream-repurpose/media/
 # ^ source livestreams (on YouTube)
 livestream-repurpose/transcripts/
 # ^ Whisper output (re-run as needed)
-remotion/out/
-# ^ renders
-remotion/build-*/
-# ^ remotion bundle output (webpack build + source maps, regenerable)
+remotion/
+# ^ the Remotion project moved out on 2026-12-09: its own repo, C:/Users/mnede/Documents/Claude/remotion.
+#   A copy put back here (a stale script writing to the old path) can never be committed.
 todo/demos/
 # ^ private work recordings: never commit anything from here, transcripts and notes included
 skills/music-sourcing/.algolia-key

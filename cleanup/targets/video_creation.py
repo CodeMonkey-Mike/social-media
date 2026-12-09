@@ -26,8 +26,9 @@ Policy: HYBRID.
         directly under media/); an entry that matches nothing falls to the age rule.
     For a shorts folder tied to no batch, only the gitignored per-clip artifacts (preview.mp4 /
     whisper-words.json / captions.ts.draft) are swept.
-  - remotion/out/: only an ACTIVE batch's render folder is kept (the queue copy of a posted short is the
-    canonical one).
+  - remotion/out/ (the Remotion repo beside this one since 2026-12-09): only an ACTIVE batch's render folder
+    is kept (the queue copy of a posted short is the canonical one). batches.json still names it
+    video-creation/remotion/out/<batch>; scripts/sibling_repos.py repo_path translates that.
 """
 import os
 import re
@@ -35,6 +36,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # cleanup/, for lib
 from lib import MISSING, age_days, entry_kind, js_str, read_json, scan, walk_files  # noqa: E402
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "scripts"))
+from sibling_repos import remotion_dir, repo_path  # noqa: E402  the Remotion repo + the batches.json translation
 
 NAME = "video-creation"
 # Only the gitignored per-clip artifacts that can be made again, NOT tracked source like whisper.json /
@@ -212,7 +215,7 @@ def plan(repo_root, age_days_max=30):
     shorts_batch_by_dir = {}                 # resolved shorts subfolder (lowercased) -> the batch it belongs to
     for b in batches:
         for d in _dirs(b):
-            full = os.path.abspath(os.path.join(repo_root, d)).lower()
+            full = os.path.abspath(str(repo_path(d, repo_root))).lower()
             if f"{os.sep}shorts{os.sep}" in full:
                 shorts_batch_by_dir[full] = b
     if os.path.isdir(shorts_dir):
@@ -238,8 +241,8 @@ def plan(repo_root, age_days_max=30):
     # out/ is disposable scratch: posted shorts live in the schedule-tweets queue, so anything not tied to an
     # active batch can go. (The comps in remotion/src/ follow the same active-batch rule, in
     # cleanup/remotion_comps.py: they need Root.tsx edited, not just a move.)
-    out = os.path.join(root, "remotion", "out")
-    active_out_dirs = {os.path.abspath(os.path.join(repo_root, d)).lower()
+    out = os.path.join(str(remotion_dir()), "out")
+    active_out_dirs = {os.path.abspath(str(repo_path(d, repo_root))).lower()
                        for b in batches if b.get("status") == "active" for d in _dirs(b)}
     if os.path.isdir(out):
         for entry in scan(out):
@@ -259,7 +262,7 @@ def plan(repo_root, age_days_max=30):
     # stray media) is orphan scratch with no project home. ONLY top-level files with an output extension
     # (image / video / audio / log) are swept: source (.ts/.tsx/.js), config (package*.json, *.config.ts,
     # tsconfig.json) and every subfolder (src/, components/, out/, node_modules/) are left untouched.
-    remotion = os.path.join(root, "remotion")
+    remotion = str(remotion_dir())
     if os.path.isdir(remotion):
         for entry in scan(remotion):
             if entry_kind(entry) != "file" or not OUTPUT_EXT_RE.search(entry.name):

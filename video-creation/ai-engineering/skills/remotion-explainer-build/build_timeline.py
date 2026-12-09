@@ -4,7 +4,7 @@ build_timeline.py: write the timeline module of an ai-engineering explainer vide
 
 Measures each chunk mp3 with ffprobe, lays the chunks out one after the other with a 0.35 s gap (the same gap
 stitch_narration.py puts into audio/full-narration.mp3, so muxing that one file is frame-exact), and writes
-video-creation/remotion/src/<module>.ts with <PREFIX>_FPS / _VO_END / _TAIL / _DURATION_FRAMES / _CHUNKS.
+<the Remotion repo>/src/<module>.ts with <PREFIX>_FPS / _VO_END / _TAIL / _DURATION_FRAMES / _CHUNKS.
 Run it again whenever a chunk is re-rolled.
 
   <project>/tts-chunks.json   [{ "file": "chunk-01.mp3", "text": "..." }, ...]   the order and the names
@@ -36,7 +36,9 @@ GAP = 0.35    # seconds of silence between chunks; stitch_narration.py imports t
 TAIL = 1.6    # seconds the last container holds after the voice ends
 FPS = 30
 
-REMOTION_SRC = Path(__file__).resolve().parents[3] / "remotion" / "src"
+sys.path.append(str(Path(__file__).resolve().parents[4] / "scripts"))
+from sibling_repos import remotion_dir  # noqa: E402
+REMOTION_SRC = remotion_dir() / "src"   # its own repo since 2026-12-09 (was video-creation/remotion)
 
 NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 DIGITS_RE = re.compile(r"[0-9]+")
@@ -117,7 +119,7 @@ def main() -> int:
     ap.add_argument("project", help="the video's folder (it holds tts-chunks.json and audio/)")
     ap.add_argument("--module", required=True, help="timeline module name, e.g. saveTokensTimeline")
     ap.add_argument("--prefix", required=True, help="export prefix, e.g. ST")
-    ap.add_argument("--out", help="write this .ts file instead of video-creation/remotion/src/<module>.ts")
+    ap.add_argument("--out", help="write this .ts file instead of <the Remotion repo>/src/<module>.ts")
     args = ap.parse_args()
     for label, value in (("--module", args.module), ("--prefix", args.prefix)):
         if not NAME_RE.fullmatch(value):

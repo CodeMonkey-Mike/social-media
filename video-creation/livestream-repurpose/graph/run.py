@@ -134,6 +134,8 @@ from langgraph.types import Command  # noqa: E402
 from langgraph.checkpoint.sqlite import SqliteSaver  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path.append(str(REPO_ROOT / "scripts"))
+from sibling_repos import remotion_dir  # noqa: E402  the Remotion repo (renders in its out/)
 LSR_SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills" / "run-queue"))
 import run_queue as RQ  # noqa: E402  (the machine-wide run queue + supervisor, 2026-10-27)
@@ -889,8 +891,7 @@ def main_publish():
                     json.dump({"$note": "TEST SANDBOX shorts.json - not production",
                                "shorts": []}, f, indent=2)
         else:
-            out_root = args.out_root or str(
-                REPO_ROOT / "video-creation" / "remotion" / "out")
+            out_root = args.out_root or str(remotion_dir() / "out")
             dest_root = args.dest_root or str(REPO_ROOT / "schedule-tweets" / "shorts")
             shorts_json = args.shorts_json or str(
                 REPO_ROOT / "schedule-tweets" / "data" / "shorts.json")

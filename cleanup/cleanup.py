@@ -13,7 +13,7 @@ Usage:
   --dry-run     show what would be recycled; move nothing
   --age-days N  the age threshold of the video-creation target (default 30)
   --only TEXT   only the paths that contain TEXT (forward slashes, any case), e.g.
-                --only video-creation/remotion/out
+                --only remotion/out   (the Remotion repo's renders, beside this repo since 2026-12-09)
 
 Recycling can be undone (Recycle Bin), but always run --dry-run first. A flag this tool does not know is an
 error and nothing runs, so a mistyped --dry-run can never turn into a live run.
@@ -30,7 +30,7 @@ sys.path.insert(0, HERE)
 import lib  # noqa: E402
 from targets import schedule_tweets, video_creation  # noqa: E402
 sys.path.append(os.path.join(os.path.dirname(HERE), "scripts"))
-from sibling_repos import MissingToolkit, chatgpt_image_dir  # noqa: E402  the chatgpt-image plugin (claude-toolkit)
+from sibling_repos import MissingToolkit, chatgpt_image_dir, remotion_dir  # noqa: E402  the toolkit, the Remotion repo
 
 REPO_ROOT = os.path.dirname(HERE)
 
@@ -39,8 +39,9 @@ TARGETS = {
     video_creation.NAME: video_creation,
 }
 
-# The React files of finished livestream shorts live here; see run_comp_cleanup.
-COMP_SRC = "video-creation/remotion/src"
+# The React files of finished livestream shorts live here; see run_comp_cleanup. Written the way --only sees paths:
+# relative to this repo (../remotion/src since the Remotion repo moved beside it, 2026-12-09).
+COMP_SRC = lib.rel_path(str(remotion_dir() / "src"), REPO_ROOT).replace("\\", "/").lower()   # ../remotion/src
 
 
 def protected_roots():
@@ -111,7 +112,7 @@ def run_chat_cleanup(dry_run):
 
 
 def run_comp_cleanup(dry_run):
-    """The React files of finished livestream shorts (video-creation/remotion/src/) are cleaned alongside
+    """The React files of finished livestream shorts (the Remotion repo's src/) are cleaned alongside
     files too, but they are not a plain path list: each short is a family of files PLUS an import and a
     <Composition> block in Root.tsx, so recycling one means rewriting Root.tsx and type-checking it before
     anything moves. That lives in cleanup/remotion_comps.py; this engine only starts it. It keeps the comps

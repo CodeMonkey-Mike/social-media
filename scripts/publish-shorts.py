@@ -43,11 +43,14 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from collections import OrderedDict
 from pathlib import Path
 
 # scripts/ lives directly under the social-media repo root.
 REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.append(str(Path(__file__).resolve().parent))   # scripts/: also when graph/run.py loads this file in-process
+from sibling_repos import remotion_dir  # noqa: E402  the Remotion repo: livestream-short renders in its out/
 
 PLATFORMS = ["yt_shorts", "ig_reels", "x", "tiktok", "facebook", "rumble", "bitchute"]
 NUM_PREFIX = re.compile(r"^(\d+)-")  # leading "1-", "2-", ... on render filenames
@@ -185,10 +188,10 @@ def load_titles(progress_json: Path):
 
 def main():
     ap = argparse.ArgumentParser(description="Move a finalized shorts batch into the publishing queue.")
-    ap.add_argument("batch", help="batch name, e.g. meme-coins (matches remotion/out/<batch>/)")
+    ap.add_argument("batch", help="batch name, e.g. meme-coins (matches <the Remotion repo>/out/<batch>/)")
     ap.add_argument("--date", default=dt.date.today().isoformat(), help="YYYY-MM-DD (default: today)")
     ap.add_argument("--id-prefix", default=None, help="id prefix (default: derived from batch, e.g. mc)")
-    ap.add_argument("--out-root", default=str(REPO_ROOT / "video-creation" / "remotion" / "out"))
+    ap.add_argument("--out-root", default=str(remotion_dir() / "out"))
     ap.add_argument("--dest-root", default=str(REPO_ROOT / "schedule-tweets" / "shorts"))
     ap.add_argument("--shorts-json", default=str(REPO_ROOT / "schedule-tweets" / "data" / "shorts.json"))
     ap.add_argument("--progress-json", default=None,

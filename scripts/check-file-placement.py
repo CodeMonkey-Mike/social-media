@@ -42,6 +42,13 @@ ROOT_ALLOWED = {
     "cleanup", "persona", "playbooks", "repurpose", "schedule-tweets", "scripts", "video-creation", "x-reply-guy",
 }
 
+# Folders that MOVED OUT of this repo. One that reappears is a stale copy, or a script or agent still writing to the old
+# place: its files never reach the real project. (A .gitignore line also keeps it from being committed.)
+MOVED_OUT = {
+    "video-creation/remotion": "the Remotion project moved to C:/Users/mnede/Documents/Claude/remotion on 2026-12-09 "
+                               "(its own repo): move the file there, and fix the script or doc that wrote it here",
+}
+
 # Files inside a skills/ folder that are allowed to be media or logs (fnmatch on the repo-relative posix path).
 SKILL_ALLOW = [
     "video-creation/longform-edited/skills/container-reference/*",  # reference images the skill's docs point at
@@ -92,6 +99,11 @@ def in_skill_violation(relpath: str, skill_root_rels: list[str]) -> str | None:
 def scan() -> list[tuple[str, str, float]]:
     """Everything currently out of place: (repo-relative path, reason, mtime)."""
     found: list[tuple[str, str, float]] = []
+    for moved, why in MOVED_OUT.items():
+        p = ROOT / moved
+        if p.exists():                       # the newest time anywhere inside, so a deep new file counts as new
+            newest = max([p.stat().st_mtime] + [Path(d).stat().st_mtime for d, _, _ in os.walk(p)])
+            found.append((moved, why, newest))
     for entry in ROOT.iterdir():
         if entry.name not in ROOT_ALLOWED:
             found.append((entry.name, "not allowed in the repo root", entry.stat().st_mtime))
@@ -130,7 +142,10 @@ def check_paths(paths: list[str]) -> list[tuple[str, str, float]]:
         if not p:
             continue
         parts = p.split("/")
-        if parts[0] not in ROOT_ALLOWED:
+        moved = next((m for m in MOVED_OUT if p == m or p.startswith(m + "/")), None)
+        if moved:
+            found.append((p, MOVED_OUT[moved], 0.0))
+        elif parts[0] not in ROOT_ALLOWED:
             found.append((p, "not allowed in the repo root", 0.0))
         elif any(PATH_BUG.match(x) for x in parts):
             found.append((p, "'Users...AppData...' folder (a path that lost its backslashes)", 0.0))

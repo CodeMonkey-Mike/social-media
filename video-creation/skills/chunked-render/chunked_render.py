@@ -45,7 +45,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 VC = HERE.parents[1]                                   # video-creation/
-REMOTION = VC / "remotion"
+sys.path.append(str(VC.parent / "scripts"))
+import sibling_repos  # noqa: E402  the Remotion repo beside this one + the public-folder guard
+REMOTION = sibling_repos.remotion_dir()                # its own repo since 2026-12-09 (was video-creation/remotion)
 sys.path.insert(0, str(VC / "skills" / "run-queue"))
 from notify import notify  # noqa: E402
 import run_queue  # noqa: E402
@@ -115,6 +117,17 @@ def _kill_tree(pid):
 # ── bundle + composition metadata ───────────────────────────────────────────────────────────────────────────────────
 
 def bundle(public_dir: Path, dest: Path, entry="src/index.ts"):
+    # The ONE place a chunked render bundles, so the guard sits here: the shared assets folder (18 GB) is never the
+    # public folder (Mike, 2026-12-09). Remotion copies the whole public folder into every bundle.
+    try:
+        sibling_repos.check_public_dir(public_dir)
+    except sibling_repos.SharedAssetsAsPublicDir as e:
+        raise RenderFailed(str(e)) from None
+    if not os.environ.get(FAKE_ENV):
+        try:
+            sibling_repos.require_remotion_dir()
+        except sibling_repos.MissingRemotion as e:
+            raise RenderFailed(str(e)) from None
     if dest.exists():
         shutil.rmtree(dest, ignore_errors=True)
     r = _run(_remotion(["bundle", entry, "--public-dir", str(public_dir), "--out-dir", str(dest), "--log=error"]))
@@ -241,6 +254,10 @@ def _write_report(report: Path):
 def _render(*, comp, out, public_dir, quality, frames, chunk, audio, concurrency, ov_cache_mb, props, extra, label,
             deadline, workdir, stall_s, first_frame_s, attempts, keep_chunks, report):
     out, public_dir = Path(out).resolve(), Path(public_dir).resolve()
+    try:                                                 # before the work dir and the queue turn: fail at once
+        sibling_repos.check_public_dir(public_dir)
+    except sibling_repos.SharedAssetsAsPublicDir as e:
+        raise RenderFailed(str(e)) from None
     label = label or f"{comp} render"
     flags = list(quality) + [f"--concurrency={concurrency}", "--timeout=120000", "--log=verbose"]
     if ov_cache_mb:

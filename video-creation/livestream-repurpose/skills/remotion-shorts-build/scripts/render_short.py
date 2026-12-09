@@ -11,7 +11,7 @@ window and stitch it into the full render, never a second full render.
   python render_short.py splice --batch B --clip N --slug S --comp CompId --frames A-B [--frames C-D ...]
   python render_short.py audio  --batch B --clip N --slug S --comp CompId
 
-full    Renders remotion/out/<batch>/<n>-<slug>.mp4 at the final quality (h264, crf 18, the Remotion
+full    Renders <the Remotion repo>/out/<batch>/<n>-<slug>.mp4 at the final quality (h264, crf 18, the Remotion
         default every shipped short has used). Verifies fps 30, 1080x1920, an audio stream, and the
         frame total against --expect-frames when given.
 splice  VISUAL fix. Re-renders ONLY the given frame windows (inclusive, 30 fps frame numbers, same
@@ -42,7 +42,9 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[4]
 VC = REPO / "video-creation"
-REMOTION = VC / "remotion"
+sys.path.append(str(REPO / "scripts"))
+import sibling_repos  # noqa: E402  the Remotion repo beside this one + the public-folder guard
+REMOTION = sibling_repos.remotion_dir()     # its own repo since 2026-12-09 (was video-creation/remotion)
 SHORTS = VC / "shorts"
 STAGE_LOCK = SHORTS / "_tooling" / "stage_lock.py"
 
@@ -128,6 +130,11 @@ class RenderLock:
 
 def remotion_render(comp, out, public_dir, log, concurrency, extra):
     """One Remotion CLI call. `extra` carries the quality flags or the wav codec, plus --frames."""
+    try:   # the shared assets folder (18 GB) is never the public folder (Mike, 2026-12-09)
+        sibling_repos.check_public_dir(public_dir)
+        sibling_repos.require_remotion_dir()
+    except (sibling_repos.SharedAssetsAsPublicDir, sibling_repos.MissingRemotion) as e:
+        fatal(str(e))
     cmd = ["npx", "remotion", "render", "src/index.ts", comp, str(out), *extra,
            f"--public-dir={public_dir}", f"--concurrency={concurrency}"]
     with open(log, "w", encoding="utf-8", errors="replace") as lf:

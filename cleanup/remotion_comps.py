@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 """
-remotion_comps.py — the cleanup tier for the LIVESTREAM-SHORTS React files in video-creation/remotion/src/
+remotion_comps.py — the cleanup tier for the LIVESTREAM-SHORTS React files in the Remotion repo's src/
+(beside this repo since 2026-12-09; it was video-creation/remotion/src/)
 (Mike, 2026-10-03: "add that to the cleanup job so the cleanup job knows that it should check for those").
 
 Every short the pipeline builds leaves a family of files in the flat remotion/src/ namespace: the comp
@@ -42,10 +43,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))      # cleanup/, for lib
 import lib  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "scripts"))
+from sibling_repos import remotion_dir, repo_path  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 REPO = Path(__file__).resolve().parents[1]
-REMOTION = REPO / "video-creation" / "remotion"
+REMOTION = remotion_dir()     # its own repo since 2026-12-09; cleanup edits its Root.tsx there (uncommitted)
 SRC = REMOTION / "src"
 ROOT_TSX = SRC / "Root.tsx"
 SHORTS = REPO / "video-creation" / "shorts"
@@ -222,7 +225,7 @@ def code_only(text):
 def active_ownership():
     """{name: batch label} for every comp id / file name an ACTIVE batch's working folder claims."""
     batches = json.loads(read(REPO / "batches.json"))["batches"]
-    by_dir = {str((REPO / d).resolve()).lower(): b for b in batches for d in (b.get("directories") or [])}
+    by_dir = {str(repo_path(d).resolve()).lower(): b for b in batches for d in (b.get("directories") or [])}
     owned = {}
 
     def claim(value, label):
