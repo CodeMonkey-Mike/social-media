@@ -26,8 +26,11 @@ _The full record of what was done, and the steps of the two phases still to do, 
   `chatgpt-image-chats.json` left the repo root: it sits beside the chatgpt-profile
   (`%LOCALAPPDATA%\Google\Chrome\`), because every project drives the same ChatGPT account. The writing side of
   `repurpose/` and the `chatgpt` stage lock stay here.
-- **Next (not started):** phase 3, Remotion into its own repo (not into the toolkit: it is a 1.4 GB project the
-  pipelines run, not a skill).
+- **Phase 3, done the same day:** Remotion is its own repo beside this one, `C:/Users/mnede/Documents/Claude/remotion`
+  (not in the toolkit: a 1.7 GB project the pipelines run, not a skill), with its 63 commits. Code reaches it with
+  `scripts/sibling_repos.py` `remotion_dir()`; `batches.json`'s old render paths are translated, not rewritten. The
+  shared assets folder can never be its public folder (Mike's hard rule, root CLAUDE.md).
+- **Next:** the audit of the other skills (section 0 below).
 - **Still open from the list below:** the audit of the other skills (section 0), and section 2.
 
 ## The decision: a Claude Code PLUGIN, not an MCP server
