@@ -4,6 +4,19 @@ The shared skills under `video-creation/skills/` are committed to the repo, so t
 checkout. But they call **external tooling that is NOT in the repo** and must be installed once per
 machine. This file is that install list.
 
+## The shared toolkit (`/watch`, `excalidraw-diagram`)
+
+Skills that several projects use are NOT in this repo. They live in the toolkit repo beside it,
+`C:\Users\mnede\Documents\Claude\claude-toolkit` (one small plugin per tool, each off by default).
+
+1. Clone it beside this repo, with that folder name.
+2. `claude plugin marketplace add "C:\Users\mnede\Documents\Claude\claude-toolkit"`
+3. `claude plugin install watch@mike-tools` and `claude plugin install excalidraw-diagram@mike-tools`
+4. `watch` is switched on for every project in `~/.claude/settings.json`
+   (`"enabledPlugins": {"watch@mike-tools": true}`). `excalidraw-diagram` is switched on for this repo by
+   `.claude/settings.json`, which is committed.
+5. `/watch` needs `ffmpeg`, `yt-dlp` and a local `whisper`. The toolkit's `README.md` has the rest.
+
 ## Higgsfield (`/higgsfield-generate`, `/higgsfield-soul-id`)
 
 The skills wrap the **Higgsfield CLI**. The skill *content* is in the repo

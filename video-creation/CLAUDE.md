@@ -12,9 +12,12 @@ There is a 3-line POINTER skill at `.claude/skills/video-creation/SKILL.md` that
 to enable the `/video-creation` command — it points back to this root `SKILL.md`. Do not copy
 real content into it; the root `SKILL.md` is the only source of truth.
 
-Do not rely on any skill outside this repo. There was a home-dir copy
-(`~/.claude/skills/create-short/`) that silently diverged and caused lost work; it was
-deleted on 2026-05-25.
+**A skill lives in ONE place, never two (reworded 2026-12-09).** A skill only this repo uses lives in this repo. A
+skill several projects use lives ONLY in the shared toolkit, `C:\Users\mnede\Documents\Claude\claude-toolkit` (a plugin
+repo beside this one; `/watch` and `excalidraw-diagram` since 2026-12-09), and is switched on per project in
+`.claude/settings.json`. Never keep a second copy of a toolkit skill here, and never put one in `~/.claude/skills/`: a
+home-dir copy (`~/.claude/skills/create-short/`) once silently diverged and caused lost work; it was deleted on
+2026-05-25.
 
 ## Shared skills (`skills/`) + external tooling
 

@@ -5,6 +5,22 @@ project in `C:\Users\mnede\Documents\Claude\` could use (cryptorich-web, coin-re
 place every project can reach, instead of being buried in this repo. Same direction as the LinkedIn move (2026-12-05)
 and the planned Remotion move._
 
+## Status (2026-12-09): the toolkit repo exists, with its first two tools
+
+- **Built:** `C:\Users\mnede\Documents\Claude\claude-toolkit`, a local plugin marketplace named `mike-tools`. Local
+  commits only: no GitHub remote yet (public or private is Mike's call).
+- **One change from the plan below:** not ONE plugin but one small plugin PER TOOL in the one repo, each off by default
+  (`"defaultEnabled": false`). A project switches on only what it uses, in its `.claude/settings.json`. That is the
+  "default off, opt in per project" rule of `workflow-enhancements/trim-the-harness.md`.
+- **In it:** `watch` (on in every project) and `excalidraw-diagram` (on in `system-design` and here). Each was a
+  clone in `~/.claude/skills/` holding edits of Mike's that were never committed; those edits are commits in the
+  toolkit now, and the old folders went to the Recycle Bin.
+- **Checked:** Claude Code loads a plugin straight from the toolkit folder (no copy), so pipelines and Claude run the
+  same file. A fresh session in the `Claude` folder lists 25 skills, down from 40.
+- **Next (Mike approved the order, not started):** phase 2, the ChatGPT image tools into a `chatgpt-image` plugin;
+  phase 3, Remotion into its own repo (not into the toolkit: it is a 1.4 GB project the pipelines run, not a skill).
+- **Still open from the list below:** the audit of the other skills (section 0), and section 2.
+
 ## The decision: a Claude Code PLUGIN, not an MCP server
 
 Mike's first idea was one MCP server holding all the shared tools (Remotion, the ChatGPT image tool, ...). Decided
@@ -76,6 +92,10 @@ how-to, the MCP holds the session. One server per job, never one big toolbox ser
       machine), the root `CLAUDE.md` routing table, and `scripts/check-file-placement.py` if it names moved paths.
 
 ### 5. Small cleanups found on 2026-12-08 (watch skill)
-- [ ] `~/.config/watch/.env` is 644, should be 600 (its startup hook warns every session).
+- [x] `~/.config/watch/.env` is 644, should be 600 (its startup hook warns every session). **Done 2026-12-09, another
+      way:** on Windows `chmod 600` does nothing (Git Bash reports 644 for every NTFS file), so the toolkit's hook
+      skips that check on Windows and prints nothing unless ffmpeg or yt-dlp is missing.
 - [ ] No `GROQ_API_KEY` / `OPENAI_API_KEY` in it, so videos without captions get no Whisper fallback.
-- [ ] Empty leftover folder `~/.claude/plugins/data/watch-skills-dir`; the skill loads twice (`watch` and `watch:watch`).
+- [x] Empty leftover folder `~/.claude/plugins/data/watch-skills-dir`; the skill loads twice (`watch` and `watch:watch`).
+      **Done 2026-12-09:** the folder is removed, and `watch` is one entry (`watch:watch`, still typed `/watch`). It
+      loaded twice because the clone in `~/.claude/skills/` was both a skill and a plugin, with a command file on top.

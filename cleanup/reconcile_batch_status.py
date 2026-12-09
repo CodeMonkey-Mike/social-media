@@ -51,7 +51,7 @@ on that batch and this script honours it as written, skipping derivation, so a l
 hand-set value.
 
 Usage:
-  python scripts/reconcile_batch_status.py [--dry-run]
+  python cleanup/reconcile_batch_status.py [--dry-run]
   --dry-run : print the table + the flips it WOULD make, write nothing.
 
 BATCH_FRESH_HOURS=<n> changes the freshness window for one run (0 turns the guard off).
