@@ -7,6 +7,9 @@ and the planned Remotion move._
 
 ## Status (2026-12-09): the toolkit repo exists, with its first two tools
 
+_The full record of what was done, and the steps of the two phases still to do, are in
+`C:\Users\mnede\Documents\Claude\workflow-enhancements\toolkit-split.md`. This file keeps the social-media side._
+
 - **Built:** `C:\Users\mnede\Documents\Claude\claude-toolkit`, a local plugin marketplace named `mike-tools`. Local
   commits only: no GitHub remote yet (public or private is Mike's call).
 - **One change from the plan below:** not ONE plugin but one small plugin PER TOOL in the one repo, each off by default
