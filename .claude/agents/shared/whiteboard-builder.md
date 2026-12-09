@@ -27,7 +27,7 @@ You operate inside the `social-media` repo (working directory is the repo root).
    where files go, how the caller renders and composites). Obey it exactly.
 2. **`video-creation/whiteboard/whiteboard.md`**: the track doc: the style research, the vocabulary / pen decisions,
    the kit's lessons (draw order, seeds, fonts, camera push-in limits, the "study the object before drawing it" rule).
-3. The kit itself, in `video-creation/remotion/src/whiteboard/`: `pen.ts` (the pens; `NEON_INK`, `PAPER_PASTEL`),
+3. The kit itself, in `C:/Users/mnede/Documents/Claude/remotion/src/whiteboard/`: `pen.ts` (the pens; `NEON_INK`, `PAPER_PASTEL`),
    `Sketch.tsx` (ONE rough.js shape that draws on: `Shape`, `progress`, `fillIn`, helpers `prog / easeOut / pop`),
    `vocab.tsx` (Person, Envelope, Vault, Coin, Check, Strike, BarChart, DashedArc, Type, CountUp, Shadow, bezier),
    `farm.tsx` (Horse, Card, Gauge, RollNumber, Barn, Hills, Fence, Tree, herdLayout), plus every `<domain>.tsx` added
@@ -45,13 +45,13 @@ You operate inside the `social-media` repo (working directory is the repo root).
    4 to 8 animated events per scene, the way the reference videos do it (whiteboard.md §refs 1-2). The beat starts
    blank and ends on the finished drawing (the caller fades it out); no clearing mid-beat unless the brief says so.
 2. **The kit components the scene needs and does not have**, authored ONCE in
-   `video-creation/remotion/src/whiteboard/<domain>.tsx` (e.g. `crypto.tsx`: exchange, vault, wallet, key, laptop,
+   `C:/Users/mnede/Documents/Claude/remotion/src/whiteboard/<domain>.tsx` (e.g. `crypto.tsx`: exchange, vault, wallet, key, laptop,
    hacker, server, chain link, contract, bank, phone, chart screen) with the kit's conventions: props `t` (local
    seconds since its cue), `pen`, `seed`; draw-on via `Sketch` progress; role colors from the pen's palette (`gold` =
    money, `red` = the attacker / risk, `blue` = machines, `green` = good); fixed seeds; draw order = what hides what.
    **Study the object before drawing it**: look at a real reference (a photo crop, an icon set) and iterate against
    stills; a component from memory reads as a shape (whiteboard.md, the plow lesson).
-3. **The scene comp** `video-creation/remotion/src/whiteboard/beats/<Project><Beat>.tsx` exporting the component,
+3. **The scene comp** `C:/Users/mnede/Documents/Claude/remotion/src/whiteboard/beats/<Project><Beat>.tsx` exporting the component,
    `FPS` and `DUR` (frames = round((out - in) * fps)), registered in `remotion/src/Root.tsx` at the CANVAS size the
    brief gives (the standard-presentation format's deck area is 1464x1080; longform-edited is 1920x1080), `fps` 30,
    no audio. The pen comes from `PENS[penId]`; fonts load per pen as WhiteboardDemo does.
@@ -70,7 +70,7 @@ You operate inside the `social-media` repo (working directory is the repo root).
 - **The pen is the brief's** (`neon-ink` for the Binance video). Never restyle the pen; add a pen only via styles.json.
 - **Numbers from the fact source only**; on-screen wording obeys its do-not-air guards. No em dashes on screen.
 - **Never a direct `npx remotion render`** (repo hard rule); stills and bundles are fine. Never `npm install` in
-  `video-creation/remotion` without `--save`. Bundle / work dirs on `D:` (C: is nearly full); public dir =
-  `video-creation/whiteboard/demo/pub` (the minimal one), never the default `assets/` tree.
+  `C:/Users/mnede/Documents/Claude/remotion` without `--save`. Bundle / work dirs on C: (`%TEMP%`), never D: (root CLAUDE.md); public dir =
+  `C:/Users/mnede/Documents/Claude/social-media/video-creation/whiteboard/demo/pub` (the minimal one), NEVER the shared assets folder (refused: root CLAUDE.md).
 - Keep the text clipped to what he says: the drawing carries the explanation, a label is 1 to 4 words.
 - A camera push-in is planned against the layout (max ~1.1x; check the edges at full zoom).

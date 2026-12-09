@@ -33,8 +33,9 @@ install it first — see **`SKILLS-SETUP.md`** (this folder's root).
 
 What does NOT go in `skills/`: the master `SKILL.md`, the track *pipelines* (`longform-edited/`,
 `longform-presentation/`, `vertical-ai-persona/`, `livestream-repurpose/`, the channel folders `ai-engineering/`,
-`yuli-y-ana/`), and infra (`assets/`,
-`remotion/`, `shorts/`, `style-guide/`) — those stay at the `video-creation/` root.
+`yuli-y-ana/`), and infra (`assets/`, `shorts/`, `style-guide/`) — those stay at the `video-creation/` root.
+**Remotion is NOT here since 2026-12-09:** it is its own repo beside this one, `C:/Users/mnede/Documents/Claude/remotion` (the
+compositions, `Root.tsx`, the renders in `out/`). Code finds it with `scripts/sibling_repos.py` `remotion_dir()`.
 
 **Skill folders hold code and docs only (Mike, 2026-11-09).** A tool's working files go in the video's project
 folder, or in `cache/<tool>/` when they're shared or throwaway diagnostics (`skills/cache_path.py` builds the path;

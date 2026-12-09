@@ -61,7 +61,8 @@ Premiere). No cropping needed — just timestamp cuts.
 6. **Register the batch in the repo-root registry `batches.json` — MANDATORY when a batch is created.**
    Add a batch object (`status: "active"`, schema matches the existing entries: `batch`, `date`,
    `livestream_title`, `source_media`, `transcript_plain`, `transcripts_dir`, `dashboard`,
-   `directories: ["video-creation/remotion/out/<batch>", "video-creation/shorts/<batch>"]`,
+   `directories: ["video-creation/remotion/out/<batch>", "video-creation/shorts/<batch>"]` (the first is the old
+   name of the Remotion repo's `out/<batch>`, kept on purpose: cleanup translates it, `scripts/sibling_repos.py`),
    `pipelines: {shorts, repurpose}`; paths relative to repo root). **Why this is not optional:**
    `cleanup/targets/video_creation.py` reads `batches.json` and protects ONLY active batches'
    `directories` — every unregistered `remotion/out/<batch>/`, `shorts/`, and source artifact is

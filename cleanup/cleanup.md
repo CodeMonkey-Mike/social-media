@@ -18,7 +18,7 @@ python cleanup/cleanup.py --target <schedule-tweets|video-creation|all> [--dry-r
 - `--target` (required): which folder's policy to run, or `all`.
 - `--dry-run`: print what would be recycled, move nothing. **Always run this first.**
 - `--age-days N`: age threshold for the video-creation target (default 30).
-- `--only <path-substring>`: restrict the run to paths matching a substring (forward-slash, case-insensitive), e.g. `--only video-creation/remotion/out` to clean just that folder. Great for going folder-by-folder.
+- `--only <path-substring>`: restrict the run to paths matching a substring (forward-slash, case-insensitive), e.g. `--only remotion/out` to clean just the Remotion repo's render folders (paths are matched relative to this repo, so that folder is `../remotion/out/`). Great for going folder-by-folder.
 - A flag the tool does not know is an **error and nothing runs** (exit 2), so a mistyped `--dry-run` can never turn into a live run.
 - Exit code: 0 = done, 1 = a step failed (the Recycle Bin move, or the comp cleanup), 2 = bad arguments.
 
@@ -114,7 +114,7 @@ The registry-driven tier reads `../batches.json`:
 
 ### Remotion shorts comps (runs with the `video-creation` target)
 
-Every livestream short leaves a FAMILY of React files in the flat `video-creation/remotion/src/`
+Every livestream short leaves a FAMILY of React files in the flat `C:/Users/mnede/Documents/Claude/remotion/src/`
 namespace (the comp `.tsx`, its `constants-<batch>-<clip>.ts`, its `captions<Comp>.ts`; the earliest
 batches a shared `data*.ts`) plus an import and a `<Composition>` block in `Root.tsx`. Nothing removed
 them, so 461 files / 227 registrations had piled up by 2026-10-03 (Mike: "add that to the cleanup job
@@ -137,7 +137,7 @@ so the cleanup job knows that it should check for those"). After the file target
   while a shorts render holds the stage lock, or if `Root.tsx` changes mid-plan (a builder registering a comp).
 - **Not covered: longform-edited comps.** They are removed by hand once Mike has deleted the project's
   `media/<project>/` folder (recycle the family, pull its import + `<Composition>` out of `Root.tsx`).
-- Under `--only` the tier runs when the filter names `video-creation/remotion/src` or a folder above it.
+- Under `--only` the tier runs when the filter names `remotion/src` (the Remotion repo's `src/`, `../remotion/src` relative to this repo) or a folder above it.
 - **Undo is the Recycle Bin.** Most recent comps were never committed, so git is NOT a backup for them.
 
 ### ChatGPT image chats (runs with the `video-creation` target)

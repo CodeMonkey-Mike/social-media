@@ -24,6 +24,17 @@ Skills that several projects use are NOT in this repo. They live in the toolkit 
    chat registry is created beside the profile on the first run
    (`%LOCALAPPDATA%\Google\Chrome\chatgpt-image-chats.json`); to move machines, copy it along with the profile.
 
+## The Remotion repo (renders every video)
+
+Remotion is its own repo beside this one since 2026-12-09, `C:\Users\mnede\Documents\Claude\remotion`
+(`REMOTION_DIR` names another place). On a new machine:
+
+1. Clone it beside this repo, with that folder name.
+2. `npm ci` in it (installs exactly the lockfile). Later installs are always `npm install <pkg> --save`: an
+   install without `--save` once pruned `@remotion/transitions`.
+3. It reads the shared JSON catalogs from `../social-media/video-creation/assets` (`VIDEO_ASSETS_DIR` names another
+   place). That folder is never its public dir; see its README.
+
 ## Higgsfield (`/higgsfield-generate`, `/higgsfield-soul-id`)
 
 The skills wrap the **Higgsfield CLI**. The skill *content* is in the repo

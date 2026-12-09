@@ -71,7 +71,7 @@ overflow and two bad b-roll fade boundaries. The staged copy was the pre-fix ren
 > render:
 >
 > ```bash
-> for f in video-creation/remotion/out/<batch>/*.mp4; do
+> for f in C:/Users/mnede/Documents/Claude/remotion/out/<batch>/*.mp4; do
 >   b=$(basename "$f"); d="schedule-tweets/shorts/<batch>-<date>/$b"
 >   [ "$(md5sum "$f"|cut -d' ' -f1)" = "$(md5sum "$d"|cut -d' ' -f1)" ] && echo "MATCH $b" || echo "STALE $b"
 > done
@@ -84,7 +84,7 @@ overflow and two bad b-roll fade boundaries. The staged copy was the pre-fix ren
 ## What it does
 
 For each approved short in the batch:
-1. **Copy the rendered mp4** `video-creation/remotion/out/<batch>/<n>-<slug>.mp4`
+1. **Copy the rendered mp4** `C:/Users/mnede/Documents/Claude/remotion/out/<batch>/<n>-<slug>.mp4`
    → `schedule-tweets/shorts/<batch>/<slug>.mp4`.
 2. **Append one entry** to `schedule-tweets/data/shorts.json` → `shorts[]` (schema below), with a
    freshly-authored open-loop title/hook and clean caption.

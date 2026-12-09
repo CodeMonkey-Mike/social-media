@@ -443,23 +443,20 @@ Animate in via JS `setTimeout` chains: winner coin first (80ms), arrow (320ms), 
 Remotion renders frame-by-frame — it seeks to every frame, screenshots it, and assembles via FFmpeg. This is deterministic and frame-accurate. Never use Playwright screen recording (real-time, prone to drift, audio sync issues).
 
 ### Project location
-`video-creation/remotion/` — one Remotion project serves all shorts.
+`C:/Users/mnede/Documents/Claude/remotion/` — one Remotion project serves all videos. Its own git repo since 2026-12-09 (it was
+`video-creation/remotion/` in this repo); code finds it with `scripts/sibling_repos.py` `remotion_dir()`.
 
 ### Key config (remotion.config.ts)
-```ts
-import { Config } from "@remotion/cli/config";
-Config.setVideoImageFormat("jpeg");
-Config.setOverwriteOutput(true);
-Config.setConcurrency(4);
-// Serve video-creation/assets/ as public dir so staticFile() resolves there
-Config.setPublicDir("../assets");
-```
-
-`setPublicDir("../assets")` is only the DEFAULT public dir (legacy shorts batches that use ONLY the shared
-library still rely on it). **EVERY new render OVERRIDES it per-render with `--public-dir "<batch-or-project>/render-assets"`**
-so the comp loads its OWN self-contained assets — longform/persona AND shorts now both do this (see
-"Asset folder organization"). Either way a public dir is required: without one, Chrome's headless shell
-blocks `file://` paths with "not allowed to load local resource."
+The default public dir is the Remotion repo's own EMPTY `public/`, and **the shared assets folder
+(`video-creation/assets`, 18 GB) is NEVER a public dir** (Mike, 2026-12-09): Remotion copies the whole public dir into
+every bundle and render, and that folder filled C: once. `remotion.config.ts` refuses any `npx remotion` command whose
+public dir is that folder or contains it, and the Python renderers refuse it before Remotion starts
+(`scripts/sibling_repos.py` `check_public_dir`). A folder INSIDE it (e.g. `assets/effects/_demo/pub`) is allowed.
+**EVERY render names its own folder with `--public-dir "<batch-or-project>/render-assets"`** (or the project's
+`assets/`), so the comp loads its OWN self-contained assets — longform/persona AND shorts both do this (see
+"Asset folder organization"). Without one, `staticFile()` finds nothing.
+The engines import the shared JSON catalogs (effects, sfx, transitions) through the alias `@video-assets/...`,
+which `remotion.config.ts` and `tsconfig.json` map to `video-creation/assets` (`VIDEO_ASSETS_DIR` names another place).
 
 ### Asset references — always use staticFile()
 ```ts
@@ -692,8 +689,9 @@ Python, JS frozen rollback). (Worked example: bittensor `BittensorCh1to6`.) The 
 write under `video-creation/assets/`.
 
 (LEGACY: shorts batches created before 2026-06-25 reference `staticFile('projects/<batch>/…')` / loose root
-b-roll and render against the default `../assets` public dir. Leave them as-is; cleanup ages them out. Only NEW
-batches use `render-assets/`.)
+b-roll and rendered against the old default `../assets` public dir. That default is gone (2026-12-09: the shared
+assets folder is never a public dir). Leave them as-is; cleanup ages them out. To re-render one, copy the files it
+names into a small folder with the same layout and pass that with `--public-dir`. Only NEW batches use `render-assets/`.)
 
 ### Full-screen B-roll vs. transparent overlays
 Two distinct categories — generate and use them differently:

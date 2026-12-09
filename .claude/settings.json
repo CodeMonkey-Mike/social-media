@@ -19,5 +19,10 @@
   },
   "skillOverrides": {
     "anthropic-skills:docx": "on"
+  },
+  "permissions": {
+    "additionalDirectories": [
+      "C:/Users/mnede/Documents/Claude/remotion"
+    ]
   }
 }

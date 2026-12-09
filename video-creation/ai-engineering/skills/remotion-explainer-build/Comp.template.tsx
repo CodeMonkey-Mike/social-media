@@ -5,7 +5,7 @@
 // Then register in Root.tsx:
 //   <Composition id="__COMP__" component={__COMP__} durationInFrames={__PREFIX___DURATION}
 //     fps={__PREFIX___FPS_EXPORT} width={1920} height={1080} />
-// Render with --public-dir="../ai-engineering/media/<project>". Music is muxed in at render time, NOT here.
+// Render with --public-dir="C:/Users/mnede/Documents/Claude/social-media/video-creation/ai-engineering/media/<project>" (render.template.sh does). Music is muxed in at render time, NOT here.
 import React from 'react';
 import { AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { __PREFIX___CHUNKS, __PREFIX___VO_END, __PREFIX___TAIL, __PREFIX___FPS } from './__MODULE__';

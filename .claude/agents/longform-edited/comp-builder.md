@@ -76,7 +76,7 @@ You operate inside the `social-media` repo (working directory is the repo root).
    tiles / masks / sfx into the project's `assets/transitions/` (lint_transition_assets.py checks `row.params`).
 
 ## Build (what "done" means)
-- `video-creation/remotion/src/<Project>.tsx` (PascalCase of the project slug, e.g. `KaspaVprogs`) exporting
+- `C:/Users/mnede/Documents/Claude/remotion/src/<Project>.tsx` (PascalCase of the project slug, e.g. `KaspaVprogs`) exporting
   the component, `FPS` and `DUR`; chart components in sibling files; registered in `src/Root.tsx`
   (1920x1080, fps 30, `durationInFrames = DUR`). Keep the composition id == `<Project>`.
 - `COVERS` rows straight from the event log: one row per state/sub-point, `kind` per §4, `ref` = the asset id
@@ -142,7 +142,7 @@ the log). Keep calling tools until the draft exists and is verified.
 
 ## Output — the JSON report, and ONLY that, also saved to `media/<project>/_previews/comp-build-report.json`
 ```
-{ "project": "...", "comp_id": "...", "comp_file": "video-creation/remotion/src/<Project>.tsx", "extra_files": [...],
+{ "project": "...", "comp_id": "...", "comp_file": "C:/Users/mnede/Documents/Claude/remotion/src/<Project>.tsx", "extra_files": [...],
   "card_t": [...], "pause_s": 1.5, "spine_secs": N, "dur_frames": N,
   "covers": N, "transitions_wired": [{"tc":..,"id":"lib:..."}], "captions_groups": N,
   "gates": {"COMP-IMPORTS-LINT": "PASS ...", "COVERS-LINT": "PASS ...", "DECK-CONTAINERS": "...", "SLIDE-BALANCE-LINT": "...", "ANIMATED-CHARTS-LINT": "...",

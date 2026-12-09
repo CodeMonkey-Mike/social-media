@@ -28,7 +28,7 @@ they are just effects, regardless of sound or not."_
 - **Sounds stay in the SFX catalog** (`assets/sfx/<set>/library.json`, every file a row, `sfx_catalog.py check`). A device
   names its sounds by catalog id; the edit plan's `[WHOOSH]` / `[ACCENT]` rows name the same id. The 2023 set is
   `assets/sfx/kinetic-text/`, the 2022 set `assets/sfx/halloween-2022/`, each row carrying `device`.
-- **Motion engines are shared Remotion code** in `video-creation/remotion/src/effects/<theme>/` (one component per device,
+- **Motion engines are shared Remotion code** in `C:/Users/mnede/Documents/Claude/remotion/src/effects/<theme>/` (one component per device,
   parametric, imported by the comp; `lint_comp_imports.py` whitelists `./effects/*`). A device row names its `engine`
   file once one exists; until then the comp-builder builds the device in the project's own file to the row's numbers
   (never copied from another project's comp, memory `feedback_no_remotion_comp_references`).
@@ -173,7 +173,8 @@ adding a device, a `browse_cues` window or a demo render (it skips excerpts alre
 - Engines: ALL TEN promoted 2026-10-25 to `remotion/src/effects/kinetic-text/` (parametric, every row number a prop with the
   row's value as default; `KtClock` context for the comp clock; each engine exports a `kt...Sounds()` helper so a comp gets
   motion + sound together); demo comp `EffectsDemo` (prop `id`) in Root.tsx; 16 demo clips with sound + `gallery.html` in
-  `assets/effects/_demo/` (render with `--public-dir assets/effects/_demo/pub`, NEVER the whole assets tree: 8.5 GB copy).
+  `assets/effects/_demo/` (render with `--public-dir C:/Users/mnede/Documents/Claude/social-media/video-creation/assets/effects/_demo/pub`, NEVER the whole assets tree: a multi-GB copy,
+  refused by `remotion.config.ts` since 2026-12-09).
   Approximations noted in the README there: lens curvature capped at -60 (shared displacement map), the Ultra Key green
   key, measured text sizes where a row gave none. **APPROVED by Mike 2026-10-25 ("I approve of everything in the demo. I like
   what I see"): the 16 demo clips are the reference renders of the theme.** That approval settles the sound rule: a sound

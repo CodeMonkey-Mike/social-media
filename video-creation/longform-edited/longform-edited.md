@@ -274,7 +274,8 @@ exact regression: kaspa-covenants C1 held 18s, C2a showed the full hardfork slid
 - **Render command** (Bittensor comp; `BittensorCh1to6` renders the full CH1-9 despite the name). The output
   path ALWAYS lands in the project's own media folder, never the shared `remotion/out/` scratch (rule #7 below;
   `comp-build.md` §10-11) — a **draft/QA** slice goes in `_previews/`, a **kept deliverable** pass in `renders/`:
-  `cd video-creation/remotion && npx remotion render src/index.ts BittensorCh1to6 "../longform-edited/media/<project>/_previews/<project>-draft-vN.mp4" --public-dir "../longform-edited/media/<project>/render-assets"`
+  `cd C:/Users/mnede/Documents/Claude/remotion && npx remotion render src/index.ts BittensorCh1to6 "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-edited/media/<project>/_previews/<project>-draft-vN.mp4" --public-dir "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-edited/media/<project>/render-assets"`
+  (the Remotion repo is beside social-media since 2026-12-09, so both paths are written in full)
   (omitting `--public-dir` → assets don't resolve). Concurrency 8 (`remotion.config.ts`); ~40 min for a 14-min
   video; Remotion can't GPU-encode h264 on Windows so the encode is CPU (doesn't matter — the bottleneck is the
   spine OffthreadVideo decode). `--frames=A-B` renders a slice (use for the video-qa chunks — those land in
@@ -303,7 +304,7 @@ already in the repo to draw from — don't reinvent:
   procedure in music-sourcing `SKILL.md` §2c). Never re-scan audio the catalog already covers; whole-video
   bed plans come from the `music-placement-strategist` agent. Laying the bed INTO the edit = `skills/music/music.md`.
 - **Motion graphics / overlays / captions / spotlight:** the repo Remotion project
-  `video-creation/remotion/` and the canonical **caption skill** (`video-creation/skills/captions/captions.md` —
+  `C:/Users/mnede/Documents/Claude/remotion/` and the canonical **caption skill** (`video-creation/skills/captions/captions.md` —
   captions are OFF by default for longform-edited; only add them when Mike explicitly asks).
   Sync graphics/cuts to narration via the Phase-2 word-timings.
 - **Gaze / camera-look** (if you cut to face-to-camera moments): `video-creation/skills/gaze/SKILL.md`,

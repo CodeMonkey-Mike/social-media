@@ -331,7 +331,7 @@ where `start_frame` is either a keyframe path or `"chain:prev-last"` (use previo
 ## 9. Editing — Remotion (VALIDATED 2026-05-30)
 
 Rendered clips are raw material; the finished short is built on the Remotion timeline (the repo's
-"motion timeline" lives at `video-creation/remotion/`). Validated full edit for crypto-promo (its own
+"motion timeline" lives at `C:/Users/mnede/Documents/Claude/remotion/`). Validated full edit for crypto-promo (its own
 comp and captions module have since been deleted, so the file names below are the per-video pattern):
 
 **Pipeline:**
@@ -346,9 +346,10 @@ comp and captions module have since been deleted, so the file names below are th
 3. **Composition** — `remotion/src/<Name>.tsx` (registered in `Root.tsx`, id `<Name>`,
    `durationInFrames` = ceil(totalSeconds × 30), 30fps, 1080×1920). Layers: `<OffthreadVideo>` base +
    karaoke captions + top title + end card.
-4. **Render** — `npx remotion render src/index.ts <Name> <out>.mp4 --codec=h264` (GPU per
-   `remotion.config.ts`; `setPublicDir("../assets")` resolves staticFile from `video-creation/assets/`,
-   so copy the source video to `assets/crypto-promo/`). **Output is always 1080×1920 regardless of the
+4. **Render** — through the chunked renderer (`video-creation/skills/chunked-render/`) with `--public-dir` = the
+   project's own folder holding the source video and the comp's files. (Until 2026-12-09 the default public dir was
+   `video-creation/assets/` and the source video was copied to `assets/crypto-promo/`. That default is gone: the
+   shared assets folder is never a public dir, root CLAUDE.md.) **Output is always 1080×1920 regardless of the
    source clip resolution** — this is the free upscale that lets us generate Seedance at 480p (see §3).
    Preview a few frames first (`--frames=A-B`) before the full render.
 

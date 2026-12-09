@@ -4,7 +4,7 @@ Canonical reference for video transitions across all tracks. The top-level `../S
 points here. This folder also holds **sample preview renders** of each chapter transition (drop
 them here as we render them) so a transition can be PICKED BY WATCHING, not guessing.
 
-> Package not installed yet: `npm i @remotion/transitions` in `video-creation/remotion/` when we
+> Package not installed yet: `npm i @remotion/transitions` in `C:/Users/mnede/Documents/Claude/remotion/` when we
 > build the first transition-using comp.
 
 ---

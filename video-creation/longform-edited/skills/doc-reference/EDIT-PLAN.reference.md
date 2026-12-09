@@ -267,7 +267,7 @@ _REFERENCE SHAPE (skills/doc-reference, harvested 2026-09-28 from the completed 
 ```
 
 ## Orphan reconciliation - RECONCILED AGAINST THE BUILT COMP (2026-07-25)
-Comp: `video-creation/remotion/src/Kaspa40Bps.tsx` (61 cover rows). Every RENDERABLE file in `assets/`
+Comp: `C:/Users/mnede/Documents/Claude/remotion/src/Kaspa40Bps.tsx` (61 cover rows). Every RENDERABLE file in `assets/`
 is either PLACED or explicitly REJECTED below; source files (.html/.css/.py/.json) are exempt per
 comp-build.md §10.
 
