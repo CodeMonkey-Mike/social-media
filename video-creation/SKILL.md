@@ -1127,6 +1127,7 @@ document.getElementById('vid').addEventListener('seeked', () => {
 CoinMarketCap charts add credibility. To generate one via ChatGPT when no real screenshot exists:
 
 ```powershell
+cd C:\Users\mnede\Documents\Claude\social-media
 python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/generate_asset.py --output="C:\...\assets\kas-chart.png" --prompt="Professional dark-mode cryptocurrency price chart for [COIN]. Pure black background. [COLOR] price line graph. 90 days of price data. Current price label in white. Clean CoinGecko/CoinMarketCap dark UI style. No logos. Landscape 16:9."
 ```
 

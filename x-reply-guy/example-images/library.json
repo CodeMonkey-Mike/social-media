@@ -3,7 +3,7 @@
   "generator": {
     "driver": "python x-reply-guy/generate_reply_images.py — builds the items list from queued image replies (replies_to_post.json), runs the engine below, and records image_path back into the queue. Use this, not the engine directly.",
     "script": "C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py",
-    "usage": "python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py --list <items.json> --prefix reply --outdir <abs path to x-reply-guy/data/reply-images> --purpose reply-images --fresh",
+    "usage": "cd C:/Users/mnede/Documents/Claude/social-media && python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py --list <items.json> --prefix reply --outdir <abs path to x-reply-guy/data/reply-images> --purpose reply-images --fresh",
     "items_format": "[{ image_id, slug, prompt, ref }] where ref = absolute path to this style's exemplar in x-reply-guy/example-images/",
     "never": [
       "gpt_image_2 via Higgsfield CLI (ChatGPT images go through the browser pipeline only)",

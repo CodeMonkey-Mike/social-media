@@ -1980,6 +1980,9 @@ def _builder_prompt(builder: str, proj: Path, fs: Path, todo: list, done: list, 
                 "named for it; never another folder, never a separate render-assets/. No em dashes on screen. QA-open every "
                 "file before returning, then return the per-id report your agent definition specifies. The graph verifies the "
                 "files from disk and `visual-qa` opens every one.")
+    # Only the image-gen brief names the generator, so only it needs the toolkit (a missing toolkit must not stop
+    # the slide, chart, receipt or envato builders).
+    gen_batch = (chatgpt_image_dir() / "gen_batch.py").as_posix() if builder == "image-gen" else "gen_batch.py"
     extra = {
         "slide-builder": "\nTITLE SLIDES (`title-card-*` ids) -> assets/title-slides/, CARD SLIDES -> assets/card-slides/; HTML source "
                          "for all frames in assets/slide-sources/containers.html; 1920x1080; the locked container-canonical.css.",
@@ -1993,7 +1996,7 @@ def _builder_prompt(builder: str, proj: Path, fs: Path, todo: list, done: list, 
         "envato-sourcer": "\nOne clip per slot via the canonical envato-broll tooling on the envato-profile only (one download at a time); "
                           "trim to slot + ~1s handles, 1080p H.264, STRIP AUDIO (-an), no two slots alike, no watermark/text. A slot "
                           "with no clean match is FLAGGED, not filled off-tone.",
-        "image-gen": "\nBrowser pipeline only (python \"" + (chatgpt_image_dir() / "gen_batch.py").as_posix()
+        "image-gen": "\nBrowser pipeline only (from the social-media root: python \"" + gen_batch
                      + "\" --fresh on the chatgpt-profile, sequential, one attempt). House "
                      "style from persona.json image_generation, UNLESS COVER-PLAN.json carries an `image_style` (a per-video ruling by Mike, "
                      "printed at the top of the BROLL-PLAN ChatGPT table): then that style replaces the house look for every row. "

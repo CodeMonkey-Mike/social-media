@@ -18,7 +18,8 @@ generated, verified b-roll stills.
 ## Canonical sources — read before generating
 1. **`repurpose/SKILL.md` image section** + the generation scripts it names (the pooled-chat browser
    pipeline, canonical PYTHON since 2026-08-11, the `chatgpt-image` plugin in claude-toolkit since
-   2026-12-09: `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py --fresh` for one-off project
+   2026-12-09, run from the social-media root so they use this repo's folders in `.claude/chatgpt-image.json`:
+   `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py --fresh` for one-off project
    batches, `gen_images.py` (same folder) for queue images — both carry the reload-unstick + estuary
    fixes). How the tools work: the plugin's `SKILL.md`, `C:\Users\mnede\Documents\Claude\claude-toolkit\plugins\chatgpt-image\SKILL.md`. **ChatGPT images go through the BROWSER pipeline ONLY —
    never gpt_image via Higgsfield CLI/API** (standing rule).

@@ -32,6 +32,11 @@ def _beside(name: str, env: str) -> Path:
     return REPO_ROOT.parent / name
 
 
+class MissingToolkit(RuntimeError):
+    """The claude-toolkit repo (or one of its plugins) is not where this repo looks for it. A RuntimeError, so a
+    graph node's `except Exception` fails that one step cleanly instead of the whole run."""
+
+
 def toolkit_dir() -> Path:
     """The claude-toolkit repo."""
     return _beside("claude-toolkit", "CLAUDE_TOOLKIT_DIR")
@@ -42,10 +47,10 @@ def chatgpt_image_dir() -> Path:
 
     It also points the tools at THIS repo's folders (CHATGPT_IMAGE_SETTINGS), for this process and every process
     it starts, so a tool started from another working folder still saves where social-media expects. When the
-    toolkit is missing it stops the run, so an image step fails at its start, never half way through."""
+    toolkit is missing it raises MissingToolkit, so an image step fails at its start, never half way through."""
     d = toolkit_dir() / "plugins" / "chatgpt-image" / "scripts"
     if not d.is_dir():
-        raise SystemExit(f"ERROR: the chatgpt-image tools are not at {d}. Clone the claude-toolkit repo beside "
-                         "social-media, or set CLAUDE_TOOLKIT_DIR (see video-creation/SKILLS-SETUP.md).")
+        raise MissingToolkit(f"the chatgpt-image tools are not at {d}. Clone the claude-toolkit repo beside "
+                             "social-media, or set CLAUDE_TOOLKIT_DIR (see video-creation/SKILLS-SETUP.md).")
     os.environ.setdefault("CHATGPT_IMAGE_SETTINGS", str(CHATGPT_IMAGE_SETTINGS))
     return d

@@ -30,7 +30,7 @@ sys.path.insert(0, HERE)
 import lib  # noqa: E402
 from targets import schedule_tweets, video_creation  # noqa: E402
 sys.path.append(os.path.join(os.path.dirname(HERE), "scripts"))
-from sibling_repos import chatgpt_image_dir  # noqa: E402  the chatgpt-image plugin (claude-toolkit)
+from sibling_repos import MissingToolkit, chatgpt_image_dir  # noqa: E402  the chatgpt-image plugin (claude-toolkit)
 
 REPO_ROOT = os.path.dirname(HERE)
 
@@ -101,8 +101,8 @@ def run_chat_cleanup(dry_run):
     a locked profile fails loudly and the chats stay queued for the next run."""
     try:
         script = str(chatgpt_image_dir() / "delete_chats.py")
-    except SystemExit as e:
-        warn(f"  WARNING: ChatGPT chat cleanup skipped. {e}")
+    except MissingToolkit as e:
+        warn(f"  WARNING: ChatGPT chat cleanup skipped: {e}")
         return
     print(f"\n--- ChatGPT image chats (chatgpt-image plugin: delete_chats.py{' --dry-run' if dry_run else ' --fix'}) ---")
     if spawn([sys.executable, script, "--dry-run" if dry_run else "--fix"]) != 0:
@@ -132,8 +132,8 @@ def run_chat_open_lint():
     (chat_pool.launch_profile / probe_session) is exactly how untitled chats leak. WARN lines only."""
     try:
         script = str(chatgpt_image_dir() / "chatgpt-open-lint.py")
-    except SystemExit as e:
-        warn(f"  WARNING: chatgpt.com opener lint skipped. {e}")
+    except MissingToolkit as e:
+        warn(f"  WARNING: chatgpt.com opener lint skipped: {e}")
         return
     print("\n--- chatgpt.com openers outside the pool (chatgpt-image plugin: chatgpt-open-lint.py) ---")
     spawn([sys.executable, script, "--root", REPO_ROOT])
