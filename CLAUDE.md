@@ -31,7 +31,7 @@ lane 3 was needlessly serialized behind lane 2 and burned wall-clock.)
 |---|---|---|
 | Repurpose a whole livestream (the 3 lanes, end to end) | `playbooks/livestream-repurpose.md` | `playbooks/livestream-repurpose.md` |
 | Turn a transcript into tweet/thread/IG/YT drafts | `repurpose/SKILL.md` | `playbooks/repurpose.md` |
-| Generate images for posts | `repurpose/SKILL.md` (image section) | `playbooks/image-gen.md` |
+| Generate images for posts (or any ChatGPT image: b-roll, one image to a path) | `repurpose/SKILL.md` (image section; the tools are the `chatgpt-image` plugin in the claude-toolkit repo, on here) | `playbooks/image-gen.md` |
 | Post pending queued content to a platform | `schedule-tweets/skills/SKILL.md` | `playbooks/posting.md` |
 | Make/render a vertical short or AI-persona video (Mike's likeness) | `video-creation/SKILL.md` · `video-creation/vertical-ai-persona/SKILL.md` | `playbooks/video.md` |
 | Make a **Yuli y Ana** video (AI face + AI voice of two people who are NOT Mike; vertical OR longform) | `video-creation/yuli-y-ana/CLAUDE.md` (channel router: persona bible + which track each format inherits; longform runs the longform graph BY PATH, `--project video-creation/yuli-y-ana/media/<project>`) | `playbooks/video.md` |

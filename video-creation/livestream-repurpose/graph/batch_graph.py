@@ -78,6 +78,8 @@ SCRIPTS = LSR / "scripts"
 MEDIA = LSR / "media"
 SHORTS = REPO_ROOT / "video-creation" / "shorts"
 BATCHES = REPO_ROOT / "batches.json"
+sys.path.append(str(REPO_ROOT / "scripts"))
+from sibling_repos import chatgpt_image_dir  # noqa: E402  gen_batch.py: the chatgpt-image plugin (claude-toolkit)
 LANE3_OUT = REPO_ROOT / "repurpose" / "output"
 SHORTS_QUEUE = REPO_ROOT / "schedule-tweets" / "data" / "shorts.json"
 LANE_BATCH = 9          # supervisor lane number on the dashboard
@@ -912,7 +914,6 @@ def _built(c: dict) -> bool:
 # (`ChatGPTTurns`): a remake is one or two images and is the only thing holding up that clip's build.
 BUILD_SKILL = "video-creation/livestream-repurpose/skills/remotion-shorts-build/SKILL.md"
 STAGE_LOCK = SHORTS / "_tooling" / "stage_lock.py"
-GEN_BATCH = REPO_ROOT / "repurpose" / "gen_batch.py"
 BROLL_QA_ROUNDS = 2
 # 4, not 3 (batch nvidia, 2026-11-24): a prep slot is held through the image check, so with 3 slots
 # clip 4 of 4 could not even PLAN until clip 1's images passed, 1 h 50 min into the build step.
@@ -1139,7 +1140,7 @@ def _run_generator(state: BatchState, node: str, c: dict, n_missing: int,
     batch, slug, n = state["batch"], c["slug"], c["n"]
     lst = broll_list_path(batch, slug)
     log = DATA / f"gen-{batch}-{n}.log"
-    cmd = [sys.executable, "-u", str(GEN_BATCH), "--list", str(lst), "--prefix", "broll",
+    cmd = [sys.executable, "-u", str(chatgpt_image_dir() / "gen_batch.py"), "--list", str(lst), "--prefix", "broll",
            "--batch", batch]
     limit_s = (GEN_MIN_PER_IMAGE * max(1, n_missing) + GEN_ALLOWANCE_MIN) * 60
     print(f"[batch] {node}: clip {n} generating {n_missing} image(s) (log {log.name})", flush=True)

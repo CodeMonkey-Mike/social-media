@@ -30,6 +30,11 @@ schedule-tweets/images/x/
 schedule-tweets/images/ig/
 schedule-tweets/images/yt/
 
+# The ChatGPT chat registry left this repo on 2026-12-09: it sits beside the chatgpt-profile now
+# (LOCALAPPDATA/Google/Chrome/chatgpt-image-chats.json; the chatgpt-image plugin in claude-toolkit).
+# A copy here would be stale, so it can never be committed again.
+/chatgpt-image-chats.json
+
 # Loose debug/temp screenshots are throwaway, not content.
 # Every poster's DEBUG_DIR lives under schedule-tweets/tmp/ (fb-debug,
 # fb-longform-debug, ig-diag, tiktok-debug) — one rule covers new ones too.

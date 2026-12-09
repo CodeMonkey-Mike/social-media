@@ -4,18 +4,25 @@ The shared skills under `video-creation/skills/` are committed to the repo, so t
 checkout. But they call **external tooling that is NOT in the repo** and must be installed once per
 machine. This file is that install list.
 
-## The shared toolkit (`/watch`, `excalidraw-diagram`)
+## The shared toolkit (`/watch`, `excalidraw-diagram`, `chatgpt-image`)
 
 Skills that several projects use are NOT in this repo. They live in the toolkit repo beside it,
 `C:\Users\mnede\Documents\Claude\claude-toolkit` (one small plugin per tool, each off by default).
 
 1. Clone it beside this repo, with that folder name.
 2. `claude plugin marketplace add "C:\Users\mnede\Documents\Claude\claude-toolkit"`
-3. `claude plugin install watch@mike-tools` and `claude plugin install excalidraw-diagram@mike-tools`
+3. `claude plugin install <name>@mike-tools` for `watch`, `excalidraw-diagram` and `chatgpt-image`
 4. `watch` is switched on for every project in `~/.claude/settings.json`
-   (`"enabledPlugins": {"watch@mike-tools": true}`). `excalidraw-diagram` is switched on for this repo by
-   `.claude/settings.json`, which is committed.
+   (`"enabledPlugins": {"watch@mike-tools": true}`). `excalidraw-diagram` and `chatgpt-image` are switched on for
+   this repo by `.claude/settings.json`, which is committed.
 5. `/watch` needs `ffmpeg`, `yt-dlp` and a local `whisper`. The toolkit's `README.md` has the rest.
+6. **`chatgpt-image` is this repo's image path** (every livestream batch, every longform video, the reply-guy
+   images). The code finds it beside this repo (`scripts/sibling_repos.py`; `CLAUDE_TOOLKIT_DIR` names another
+   place), and this repo's folders for it are in `.claude/chatgpt-image.json`. Once per machine: Python with
+   `playwright`, Chrome, and the ChatGPT login,
+   `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/setup_chatgpt.py` (sign in, close the window). The
+   chat registry is created beside the profile on the first run
+   (`%LOCALAPPDATA%\Google\Chrome\chatgpt-image-chats.json`); to move machines, copy it along with the profile.
 
 ## Higgsfield (`/higgsfield-generate`, `/higgsfield-soul-id`)
 

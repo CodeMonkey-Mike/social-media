@@ -89,7 +89,7 @@ IG single-image → `schedule-tweets/data/*.json` (`x-tweets`, `x-threads`, `x-p
 > DRAFTING stays judgment in the Claude session (topics, fact-check, all copy, image prompts —
 > per `repurpose/SKILL.md`), and lands on disk as **`repurpose/output/<batch>-lane3-plan.json`**.
 > Then: `python run.py repurpose --batch <batch>` — generates every image via the ported Python
-> browser stack (`repurpose/gen_images.py` + `chat_pool.py`/`chat_delete.py`, pool-managed chats,
+> browser stack (`gen_images.py` + `chat_pool.py`/`chat_delete.py`, the `chatgpt-image` plugin in claude-toolkit, pool-managed chats,
 > `chatgpt` stage lock, one item per invocation), verifies them (dims/dup/bytes), appends the six
 > queues idempotently (`queue_writer.py`), persona-lints each touched file, and flips
 > `batches.json pipelines.repurpose=done`. Visual-QA the images after the run; Mike reviews the

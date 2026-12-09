@@ -14,7 +14,8 @@
     ]
   },
   "enabledPlugins": {
-    "excalidraw-diagram@mike-tools": true
+    "excalidraw-diagram@mike-tools": true,
+    "chatgpt-image@mike-tools": true
   },
   "skillOverrides": {
     "anthropic-skills:docx": "on"

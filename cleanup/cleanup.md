@@ -142,10 +142,11 @@ so the cleanup job knows that it should check for those"). After the file target
 
 ### ChatGPT image chats (runs with the `video-creation` target)
 
-After the file targets, cleanup spawns **`repurpose/delete_chats.py`** (Python since 2026-09-17;
-the JS twin was deleted 2026-11-27; skipped under `--only`, which scopes a run to file
+After the file targets, cleanup spawns **`delete_chats.py`** from the `chatgpt-image` plugin (claude-toolkit;
+it was `repurpose/delete_chats.py` until 2026-12-09; skipped under `--only`, which scopes a run to file
 paths). It deletes no-longer-needed ChatGPT image chats from the registry
-`chatgpt-image-chats.json`:
+`chatgpt-image-chats.json` (beside the chatgpt-profile, `%LOCALAPPDATA%\Google\Chrome\`; it left this repo the same
+day). Which batches are finished it reads from this repo's `batches.json` (`.claude/chatgpt-image.json`):
 
 - a chat whose **`batch`** property matches a **completed/archived** batch in `batches.json` is
   retired and deleted in the ChatGPT UI;
@@ -158,20 +159,20 @@ as the file policies. `--dry-run` prints the deletion plan **plus the last recon
 (counts + up to 20 REVIEW rows, read from the registry) and never opens a browser; a **live run
 opens the shared `chatgpt-profile` Chrome briefly**, so don't run live cleanup while an image-gen
 batch is in flight (a locked profile fails loudly and the chats stay queued for the next run).
-One-off retirement of a batchless chat: `python repurpose/delete_chats.py --retire <purpose>`.
+One-off retirement of a batchless chat: `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/delete_chats.py --retire <purpose>`.
 
 **Reconcile rides with the live run (2026-09-17):** after the sweep, the same browser session runs
 `reconcile_chats.run_reconcile(fix=True)` over the WHOLE account and reports DEAD / DRIFTED /
 ORPHAN / **REVIEW** (an unregistered chat created inside a journaled automation run window —
-see `repurpose/SKILL.md`). Safe repairs are applied (gate-titled orphans queued + swept, dead
+see the plugin's `SKILL.md`, `C:\Users\mnede\Documents\Claude\claude-toolkit\plugins\chatgpt-image\SKILL.md`). Safe repairs are applied (gate-titled orphans queued + swept, dead
 slots cleared, provenance-backed titles healed); **REVIEW items are never deleted** — they need
-Mike's per-URL approval via `python repurpose/delete_chats.py --approved-file <json>`. This is
+Mike's per-URL approval via `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/delete_chats.py --approved-file <json>`. This is
 how unregistered automation chats surface in cleanup output instead of in the ChatGPT sidebar
-(115 had accumulated unseen by 2026-09-17). Cleanup also runs the static
-`scripts/chatgpt-open-lint.py`, which WARNs on any script that opens chatgpt.com / the profile
+(115 had accumulated unseen by 2026-09-17). Cleanup also runs the plugin's static
+`chatgpt-open-lint.py --root <this repo>`, which WARNs on any script that opens chatgpt.com / the profile
 outside the pool (`chat_pool.launch_profile` / `probe_session`) — the cause of the leak.
 
-**TITLE GATE (Mike, 2026-07-22 — canonical spec in `repurpose/SKILL.md`):** no matter how a chat
+**TITLE GATE (Mike, 2026-07-22 — canonical spec in the plugin's `SKILL.md`):** no matter how a chat
 got queued, `chat_delete.py` refuses to delete any chat whose **live ChatGPT title does not START
 with `b-roll` or `social`** (the prefix `chat_pool.confirm_and_register` sets at the chat's first send).
 Refusals leave the queue and land on the registry's `title_gate_skipped` list for Mike to handle

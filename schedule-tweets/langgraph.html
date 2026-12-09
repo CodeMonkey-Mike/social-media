@@ -968,7 +968,7 @@ const AUTOMATIONS = [
             code: 'repurpose/SKILL.md (session judgment) → repurpose/output/<batch>-lane3-plan.json' },
           { seg: 6, node: 'generate', label: 'Generate the images',
             desc: 'pooled ChatGPT browser, one item per invocation, refs last',
-            code: 'repurpose/gen_images.py · via repurpose/lane3_batch.py --stage generate (graph/repurpose_graph.py)' },
+            code: 'gen_images.py (chatgpt-image plugin, claude-toolkit) · via repurpose/lane3_batch.py --stage generate (graph/repurpose_graph.py)' },
           { seg: 6, node: 'queues', label: 'Append the queues',
             desc: 'idempotent writes to the 6 data/*.json queue files',
             code: 'repurpose/queue_writer.py · via repurpose/lane3_batch.py' },

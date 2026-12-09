@@ -44,7 +44,7 @@
 #   REPURPOSE (Wave 6 — Lane 3 text/image exec, AFTER the drafting judgment lands
 #   in repurpose/output/<batch>-lane3-plan.json: topics, fact-checked copy, image
 #   prompts. Generates the images via the ported Python browser stack
-#   (repurpose/gen_images.py + chat_pool/chat_delete; JS twins frozen rollback),
+#   (gen_images.py + chat_pool/chat_delete, the chatgpt-image plugin in claude-toolkit),
 #   appends the queue entries, persona-lints, flips batches.json
 #   pipelines.repurpose=done. Mike reviews the pending entries on :8766):
 #   python video-creation/livestream-repurpose/graph/run.py repurpose --batch <batch>
@@ -629,7 +629,7 @@ def report_finish(final) -> int:
         print(f"    - {slug}: {d:.1f}s · {w} words")
     print(f"  dashboard: {s.get('dashboard')} · progress at the ready-for-build gate")
     print("  next: remotion-builder (7) per clip — builder b-roll runs the canonical "
-          "python repurpose/gen_batch.py (ported 2026-08-11; JS twins frozen rollback); "
+          "gen_batch.py (the chatgpt-image plugin in claude-toolkit); "
           "then `run.py publish` THE MOMENT every builder reports 7-built PASS (staging "
           "IS Mike's review handoff — he reviews from the queue; only POSTING is his gate).")
     return 0

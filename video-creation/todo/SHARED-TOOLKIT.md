@@ -5,7 +5,7 @@ project in `C:\Users\mnede\Documents\Claude\` could use (cryptorich-web, coin-re
 place every project can reach, instead of being buried in this repo. Same direction as the LinkedIn move (2026-12-05)
 and the planned Remotion move._
 
-## Status (2026-12-09): the toolkit repo exists, with its first two tools
+## Status (2026-12-09): the toolkit repo exists, with three tools (phases 1 and 2 done)
 
 _The full record of what was done, and the steps of the two phases still to do, are in
 `C:\Users\mnede\Documents\Claude\workflow-enhancements\toolkit-split.md`. This file keeps the social-media side._
@@ -20,8 +20,14 @@ _The full record of what was done, and the steps of the two phases still to do, 
   toolkit now, and the old folders went to the Recycle Bin.
 - **Checked:** Claude Code loads a plugin straight from the toolkit folder (no copy), so pipelines and Claude run the
   same file. A fresh session in the `Claude` folder lists 25 skills, down from 40.
-- **Next (Mike approved the order, not started):** phase 2, the ChatGPT image tools into a `chatgpt-image` plugin;
-  phase 3, Remotion into its own repo (not into the toolkit: it is a 1.4 GB project the pipelines run, not a skill).
+- **Phase 2, done the same day:** the ChatGPT image tools (the 13 Python files that were in `repurpose/`, and
+  `scripts/chatgpt-open-lint.py`) are the toolkit's `chatgpt-image` plugin, on here only. This repo finds it with
+  `scripts/sibling_repos.py` and names its own folders for it in `.claude/chatgpt-image.json`. The chat registry
+  `chatgpt-image-chats.json` left the repo root: it sits beside the chatgpt-profile
+  (`%LOCALAPPDATA%\Google\Chrome\`), because every project drives the same ChatGPT account. The writing side of
+  `repurpose/` and the `chatgpt` stage lock stay here.
+- **Next (not started):** phase 3, Remotion into its own repo (not into the toolkit: it is a 1.4 GB project the
+  pipelines run, not a skill).
 - **Still open from the list below:** the audit of the other skills (section 0), and section 2.
 
 ## The decision: a Claude Code PLUGIN, not an MCP server
@@ -51,9 +57,9 @@ how-to, the MCP holds the session. One server per job, never one big toolbox ser
       **shared toolkit** or **stays in social-media**.
 - [ ] The test for each one: "Would cryptorich-web, coin-research or another project ever use this?" Yes = toolkit.
       No = stays.
-- [ ] Also check tools that are scripts, not skills: the ChatGPT image stack (`repurpose/generate_image.py`,
+- [x] Also check tools that are scripts, not skills: the ChatGPT image stack (`generate_image.py`,
       `generate_asset.py`, `setup_chatgpt.py`, `diag_chatgpt.py`, the `chatgpt-profile`) is the prime example Mike
-      named; it would need a skill wrapper to be shared.
+      named; it would need a skill wrapper to be shared. **Done 2026-12-09:** the `chatgpt-image` plugin (phase 2).
 - [ ] Fix the duplicates found along the way: `higgsfield-generate` and `higgsfield-soul-id` each exist twice
       (`video-creation/skills/` and `video-creation/.claude/skills/`). Check whether the second copies are only the
       3-line pointers `video-creation/CLAUDE.md` describes, or real diverged copies.
