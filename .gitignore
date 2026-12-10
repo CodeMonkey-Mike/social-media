@@ -74,15 +74,22 @@ __pycache__/
 linkedin-automation/
 
 # Livestream-repurpose graph: same policy as linkedin's (history committed,
-# heartbeat + checkpoints not).
+# heartbeat + checkpoints not). The run logs (*.log, ignored everywhere in video-creation/), the files written
+# beside them (<log>.err, .exit, .watcher, .prompt.md) and the .pid files are local too (2026-12-10: 43 of them had
+# come in through "sync" commits); cleanup's logs-and-temp target recycles old logs.
 video-creation/livestream-repurpose/graph/data/graph_checkpoints.sqlite*
 video-creation/livestream-repurpose/graph/data/lane_progress.json
 video-creation/livestream-repurpose/graph/data/*.tmp
+video-creation/livestream-repurpose/graph/data/*.log.*
+video-creation/livestream-repurpose/graph/data/*.pid
 
-# longform-edited LangGraph (2026-09-17): checkpoints + heartbeat + agent logs are local; lane_runs.json is the committed history feed
+# longform-edited LangGraph (2026-09-17): checkpoints + heartbeat + agent logs are local; lane_runs.json is the committed history feed.
+# *.log.* = the files written beside a log (<log>.err, and the .prompt.md brief of a long agent prompt: 97 of those
+# had come in through "sync" commits, untracked 2026-12-10).
 video-creation/longform-edited/graph/data/graph_checkpoints.sqlite*
 video-creation/longform-edited/graph/data/lane_progress.json
 video-creation/longform-edited/graph/data/lane_progress/
 video-creation/longform-edited/graph/data/*.tmp
 video-creation/longform-edited/graph/data/*.log
-video-creation/longform-edited/graph/data/*.log.err
+video-creation/longform-edited/graph/data/*.log.*
+video-creation/longform-edited/graph/data/*.pid

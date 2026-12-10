@@ -1,6 +1,6 @@
 ---
 name: cleanup
-description: Move no-longer-needed assets to the Windows Recycle Bin across the social-media monorepo. Multi-target — schedule-tweets (posted images) and video-creation (renders, b-roll, source media, transcripts, finished shorts' Remotion comps). Never hard-deletes; always dry-run first.
+description: Move no-longer-needed assets to the Windows Recycle Bin across the social-media monorepo. Multi-target — schedule-tweets (posted images), video-creation (renders, b-roll, source media, transcripts, finished shorts' Remotion comps) and logs-and-temp (run logs and tmp/ files older than 30 days). Never hard-deletes; always dry-run first.
 ---
 
 ## What this skill does
@@ -12,21 +12,22 @@ hard-deleted in the ChatGPT UI — they're disposable by design (every image is 
 generation time), and the sidebar clutter was the problem being solved.
 
 ```
-python cleanup/cleanup.py --target <schedule-tweets|video-creation|all> [--dry-run] [--age-days N] [--only <text>]
+python cleanup/cleanup.py --target <schedule-tweets|video-creation|logs-and-temp|all> [--dry-run] [--age-days N] [--only <text>]
 ```
 
 - `--target` (required): which folder's policy to run, or `all`.
 - `--dry-run`: print what would be recycled, move nothing. **Always run this first.**
-- `--age-days N`: age threshold for the video-creation target (default 30).
+- `--age-days N`: age threshold for the video-creation target (default 30). logs-and-temp keeps its own fixed 30 days.
 - `--only <path-substring>`: restrict the run to paths matching a substring (forward-slash, case-insensitive), e.g. `--only remotion/out` to clean just the Remotion repo's render folders (paths are matched relative to this repo, so that folder is `../remotion/out/`). Great for going folder-by-folder.
 - A flag the tool does not know is an **error and nothing runs** (exit 2), so a mistyped `--dry-run` can never turn into a live run.
 - Exit code: 0 = done, 1 = a step failed (the Recycle Bin move, or the comp cleanup), 2 = bad arguments.
 
-**Batch status is synced automatically.** On EVERY run, whatever the target (since 2026-07-28),
-cleanup first invokes `cleanup/reconcile_batch_status.py` (in `--dry-run` mode when cleanup is a
-dry run) so eligibility is computed from current batch lifecycle status — a batch that finished
-publishing but was never reconciled can't stay wrongly protected. You never have to remember to
-reconcile before cleaning.
+**Batch status is synced automatically.** On every run that includes schedule-tweets or video-creation (since
+2026-07-28; both read batch status, and `all` includes them), cleanup first invokes `cleanup/reconcile_batch_status.py`
+(in `--dry-run` mode when cleanup is a dry run) so eligibility is computed from current batch lifecycle status — a
+batch that finished publishing but was never reconciled can't stay wrongly protected. You never have to remember to
+reconcile before cleaning. `--target logs-and-temp` alone skips it (see its section). A target that does not need the
+sync says so with `NEEDS_BATCH_SYNC = False`; one that says nothing gets it.
 
 **This means a live cleanup run can CHANGE batch status before it scans**, so the eligible set may
 be larger than the dry run you just previewed — dry-run reconcile leaves the statuses alone, so a
@@ -179,6 +180,34 @@ Refusals leave the queue and land on the registry's `title_gate_skipped` list fo
 manually. Deletes are verified against the backend API (the chat must actually 404) — a bounce or
 a 200 without verification is not success.
 
+### `logs-and-temp` — run logs and temp files, 30 days (2026-12-10)
+
+Mike's rule: run logs are kept 30 days, and each area has one temp folder git ignores. Before this target nothing
+cleared either. The 30 days are fixed (`KEEP_DAYS` in `targets/logs_and_temp.py`); `--age-days` does not change them.
+
+- **Each area's `tmp/`** (today `schedule-tweets/tmp/` and `x-reply-guy/tmp/`; the areas and the folder's name come
+  from the temp-folder rule in `.claude/file-placement.json`): every file older than 30 days is recycled, and a
+  subfolder left empty goes with it. **`video-creation/cache/` is not swept.** It is that area's temp folder, but some
+  of it is kept on purpose (the saved Soundstripe sign-in, the face-tracking model, fonts that thumbnail builders read).
+- **Every pipeline's run-log folder**, `video-creation/<track>/graph/data/` (today livestream-repurpose and
+  longform-edited): a log older than 30 days is recycled with the files written beside
+  it (`<log>.err`, `.exit`, `.watcher`, `.prompt.md`), **unless its name holds the name of a batch or project still in
+  progress** (as a whole word, in any case). "In progress" is the cache-cleanup skill's definition, read from
+  `video-creation/skills/cache-cleanup/cache_cleanup.py` so the two never drift: a batch not `completed` in
+  `batches.json` and not declared complete by Mike, or a project folder with files and no `PROJECT-COMPLETE.json`. A
+  log that belongs to no batch at all (`regen-*`, `dashboard-server`) goes after 30 days too.
+- **Never recycled:** anything git tracks, and everything in those folders that is not a log: the checkpoint
+  databases, the run history (`lane_runs.json`), the heartbeats and the `.pid` files a resume reads.
+- **Fails closed:** if git cannot list its tracked files, nothing is recycled; if `batches.json` or a folder that
+  holds the projects cannot be read, no log is recycled (the temp folders are still swept); a single project folder
+  that cannot be read counts as in progress.
+- **No batch-status sync** when it runs alone: a live sync rewrites `batches.json`, and a batch wrongly left active
+  only keeps its logs longer.
+- **Nothing reads an old log** (checked 2026-12-10): both pipelines resume from their checkpoint database,
+  `batches.json` / `progress.json` and the `.pid` files; a log is only written, and named in error messages for a
+  person to read. The clip-evals backfill (`seed_verdicts.py`) read the strategist logs once, on 2026-11-13; a re-run
+  skips what is already on record.
+
 ## Empty-folder pruning (all targets)
 
 After the planned files are recycled, the engine prunes any directory left **empty** (no files
@@ -187,7 +216,7 @@ never lingers as an empty shell. It's computed against the planned recycle set, 
 lists the folders that *would* be left empty and the live run removes them in the same single
 move. The managed roots are declared per target (`pruneRoots`): `longform/` and `shorts/` for
 schedule-tweets; `shorts/`, `remotion/out/`, `livestream-repurpose/{media,transcripts}`,
-and `longform-{presentation,edited}/media/` for video-creation. `assets/` is deliberately NOT a
+and `longform-{presentation,edited}/media/` for video-creation; each area's `tmp/` for logs-and-temp. `assets/` is deliberately NOT a
 prune root — the whole tree is protected, so an empty shared-library folder is left alone, and the
 root folders themselves are kept — only their empty contents are removed.
 
@@ -202,6 +231,9 @@ python cleanup/cleanup.py --target video-creation --age-days 14 --dry-run
 
 # Live run for one target (moves to Recycle Bin):
 python cleanup/cleanup.py --target schedule-tweets
+
+# Run logs and tmp/ files older than 30 days only (no batch-status sync):
+python cleanup/cleanup.py --target logs-and-temp --dry-run
 ```
 
 ## When to invoke
@@ -218,6 +250,7 @@ preview matters more here than for the image cleaner.
 | `lib.py` | the mechanism: folder walking, sizes, the empty-folder search, the Recycle Bin move |
 | `targets/schedule_tweets.py` | the `schedule-tweets` policy |
 | `targets/video_creation.py` | the `video-creation` policy |
+| `targets/logs_and_temp.py` | the `logs-and-temp` policy (tests: `python -m pytest -p no:cacheprovider cleanup/test_logs_and_temp.py`, on a stand-in repo) |
 | `remotion_comps.py` | the shorts-comp tier (its own section above) |
 
 ## Python since 2026-11-27 (what changed from the JS)

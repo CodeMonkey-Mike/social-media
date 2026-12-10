@@ -10,11 +10,11 @@ phase. Update it at the end of every phase (status, the worklist, anything learn
    `git fetch origin`, then `git -C .claude/worktrees/file-placement-rules switch -c file-placement-<phase> origin/master`.
    If the folder is gone: `git worktree add .claude/worktrees/file-placement-rules -b file-placement-<phase> origin/master`.
 3. See the worklist: `python scripts/check-file-placement.py` (from the repo root, about 6 s).
-4. Show Mike the next phase's plan (Phase F below) before changing anything.
+4. Show Mike the next phase's plan (Phase G below) before changing anything.
 
 ## Where it stands (2026-12-10)
 
-Phases A to E are done, merged into master and pushed (2026-12-10). From Phase D on, every change goes through a
+Phases A to F are done, merged into master and pushed (2026-12-10). From Phase D on, every change goes through a
 pull request that `claude[bot]` reviews (roadmap K22, set up the same day before Phase D). The roadmap tracks the
 phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md`): tick each one as it merges.
 
@@ -36,13 +36,15 @@ phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md
   script look used, so the list in this file can't hide an orphan. That turned up one more,
   `_caption_transcribe.py`.
 - **Phase D (PR #4):** the three repurpose scripts are in `repurpose/scripts/`; see the Phase D section.
+- **Phase F (PR #8):** `python cleanup/cleanup.py --target logs-and-temp` recycles run logs and `tmp/` files older
+  than 30 days; see the Phase F section.
 - **Worklist: 23 items**, all orphan scripts (Phase G). Code at the top of an area, logs, temp folders, the shared
   library and dead pointers: 0.
 
 ## Mike's decisions
 
 - One-off scripts are deleted (git history keeps them).
-- Run logs are kept 30 days (the plan: only `.log` files, and only for batches and projects marked complete).
+- Run logs are kept 30 days, and so are the files in each area's `tmp/` (built in Phase F).
 - Each area has one git-ignored `tmp/`; video-creation keeps its `cache/<tool>/`.
 - `video-creation/assets/` is a shared library: no working folders (`_qa`, `_tmp`, `_test`, A/B checks, rejects);
   the library's own kinds of folder are `_source`, `_waveforms` and `_demo`.
@@ -106,16 +108,36 @@ phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md
   points to. The last 0.4% would have meant cutting a rule that needs judgment: that waits for Mike's own review
   after these phases. The four restatements of "Where files go" point at the rules file now.
 
-## Phase F: retention in cleanup (next)
+## Phase F: run logs and temp files kept 30 days (done 2026-12-10, PR #8)
 
-1. Find out whether a pipeline resume reads its old run logs (`video-creation/*/graph/data/`).
-2. Add a cleanup target that skips the batch-status sync.
-3. Sweep files over 30 days old in each area's `tmp/`.
-4. Sweep `.log` files in the two `graph/data/` folders only for batches and projects marked complete and over 30 days
-   old. Never touch the databases or state files there.
-5. Test the target against a stand-in folder, never the real ones.
-6. Dry run, show Mike the list, run it for real only on his OK (everything goes to the Recycle Bin).
-7. Update `cleanup/cleanup.md`, and the check's messages about temp output (they don't promise a cleanup yet).
+`python cleanup/cleanup.py --target logs-and-temp [--dry-run]`, also part of `--target all`. The policy:
+`cleanup/cleanup.md` and `cleanup/targets/logs_and_temp.py`.
+
+- **What goes:** files older than 30 days in each area's `tmp/` (today `schedule-tweets/tmp/` and `x-reply-guy/tmp/`),
+  and run logs older than 30 days in the two `graph/data/` folders, with the files written beside them, unless the
+  log's name holds a batch or project still in progress. "In progress" is the cache-cleanup skill's definition,
+  imported so the two never drift. Never: anything git tracks, the checkpoint databases, `lane_runs.json`, the
+  heartbeats, the `.pid` files.
+- **Nothing reads an old log:** both pipelines resume from their checkpoint database, `batches.json` /
+  `progress.json` and the `.pid` files; the dashboard reads only `lane_runs.json` and the heartbeats.
+- **No batch-status sync** for this target alone; `--target all` still syncs, for the other two.
+- **Two changes from the plan** (proposed with it, 2026-12-10): (1) a log goes unless its batch or project is in
+  progress, not only once it is marked complete: 21 of the 22 longform projects with logs were never marked (their
+  folders are simply gone), so their 610 old logs would never have gone; (2) `video-creation/cache/` is not swept: it
+  holds the saved Soundstripe sign-in, the face-tracking model and fonts that thumbnail builders read.
+- **Git stopped tracking 140 run leftovers** in the two `graph/data/` folders (97 agent prompt briefs, 29 `.pid`
+  files, 14 exit-code and error files) that came in through "sync" commits; ignore lines keep them out. The files
+  stayed on disk.
+- **Tests:** `python -m pytest -p no:cacheprovider cleanup/test_logs_and_temp.py` (17, on a stand-in repo; seven
+  deliberate breaks of the code each made at least one fail).
+- **The dry run before the merge:** 998 files, 16.1 MB (65 temp files; 323 + 610 logs); kept: 70x's 20 logs (in
+  progress), 339 newer logs, 34 newer temp files, 111 tracked files.
+- **The first live run** waits for Mike's OK on the list. It also recycles the 25 MB checkpoint backup from
+  2026-10-15 (`graph_checkpoints.sqlite.bak-20261015`), which Mike said can go. Record the result here in Phase G's
+  pull request.
+- **Learned:** a file taken out of git (`git rm --cached`) is deleted from every other checkout that pulls the commit,
+  because git removes a tracked file the commit deletes. Copy those files aside before fast-forwarding the main
+  checkout, and put them back after.
 
 ## Phase G: the orphan scripts
 

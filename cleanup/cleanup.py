@@ -9,9 +9,9 @@ Python port of cleanup.js (2026-11-27; the JS was deleted the same day).
 Usage:
   python cleanup/cleanup.py --target <name|all> [--dry-run] [--age-days N] [--only <path-substring>]
 
-  --target      schedule-tweets | video-creation | all   (required)
+  --target      schedule-tweets | video-creation | logs-and-temp | all   (required)
   --dry-run     show what would be recycled; move nothing
-  --age-days N  the age threshold of the video-creation target (default 30)
+  --age-days N  the age threshold of the video-creation target (default 30; logs-and-temp keeps its own 30 days)
   --only TEXT   only the paths that contain TEXT (forward slashes, any case), e.g.
                 --only remotion/out   (the Remotion repo's renders, beside this repo since 2026-12-09)
 
@@ -28,7 +28,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import lib  # noqa: E402
-from targets import schedule_tweets, video_creation  # noqa: E402
+from targets import logs_and_temp, schedule_tweets, video_creation  # noqa: E402
 sys.path.append(os.path.join(os.path.dirname(HERE), "scripts"))
 from sibling_repos import MissingToolkit, chatgpt_image_dir, remotion_dir  # noqa: E402  the toolkit, the Remotion repo
 
@@ -37,6 +37,7 @@ REPO_ROOT = os.path.dirname(HERE)
 TARGETS = {
     schedule_tweets.NAME: schedule_tweets,
     video_creation.NAME: video_creation,
+    logs_and_temp.NAME: logs_and_temp,      # run logs and tmp/ files older than 30 days (2026-12-10)
 }
 
 # The React files of finished livestream shorts live here; see run_comp_cleanup. Written the way --only sees paths:
@@ -231,13 +232,17 @@ def main(argv=None):
         print("[DRY RUN] No files will be moved.")
     names = list(TARGETS) if opts.target == "all" else [opts.target]
 
-    # What is eligible depends on batches.json status, so sync it first: ALWAYS, for every target. This used to
-    # run only when video-creation was among the targets, so a `--target schedule-tweets` run skipped the sync
+    # What is eligible depends on batches.json status, so sync it first, for every target that reads it. This used
+    # to run only when video-creation was among the targets, so a `--target schedule-tweets` run skipped the sync
     # and left batches stale-`active`. Stale-active is the dangerous direction: it shields a finished batch's
     # source artifacts for good (1.4 GB of livestream media hid behind it), and the drift cannot be seen,
     # because the reconcile table only prints on a run that happens to include video-creation.
     # (Mike 2026-07-28)
-    sync_batch_status(opts.dry_run)
+    # A target that does not need it says so with NEEDS_BATCH_SYNC = False; one that says nothing gets the sync.
+    # Only logs-and-temp says so (2026-12-10): a live sync rewrites batches.json, and a batch it would flip only
+    # keeps its logs longer. `--target all` still syncs, for the other two.
+    if any(getattr(TARGETS[n], "NEEDS_BATCH_SYNC", True) for n in names):
+        sync_batch_status(opts.dry_run)
 
     failed = False
     total_moved = total_bytes = 0

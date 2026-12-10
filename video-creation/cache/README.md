@@ -14,6 +14,10 @@ and can be deleted at any time: every tool recreates its folder on its next run.
 A temporary file that only lives while one command runs (render chunks, bundles) can use the OS temp folder (`%TEMP%`,
 on C:) and be cleaned up by that command.
 
+Cleanup's 30-day sweep of temp folders (`python cleanup/cleanup.py --target logs-and-temp`, 2026-12-10) leaves this
+folder alone: some of it is kept on purpose (the saved Soundstripe sign-in, the face-tracking model, fonts that
+thumbnail builders read).
+
 ## How tools find it
 
 - Python: `from cache_path import cache_path, cache_dir` (in `video-creation/skills/`)
