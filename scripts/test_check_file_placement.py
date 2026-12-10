@@ -1,0 +1,354 @@
+"""Tests for check-file-placement.py: a small clean stand-in repo per test, one planted file per rule, and the check
+must catch it (never run against the real repo: a test that plants files must not touch real folders).
+
+Run: python -m pytest -p no:cacheprovider scripts/test_check_file_placement.py
+(-p no:cacheprovider: without it pytest leaves a .pytest_cache folder in the repo root, which the root rule flags.)
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+CHECK = HERE / "check-file-placement.py"
+REAL_RULES = HERE.parent / ".claude" / "file-placement.json"
+
+
+def git(repo: Path, *args: str) -> None:
+    subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid", *args], cwd=repo,
+                   check=True, capture_output=True)
+
+
+def put(repo: Path, rel: str, text: str = "x\n") -> Path:
+    p = repo / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+    return p
+
+
+def write_rules(path: Path, modes: dict[str, str] | None = None, **scripts) -> None:
+    """The REAL rules file, with every rule set to enforce unless `modes` says otherwise."""
+    cfg = json.loads(REAL_RULES.read_text(encoding="utf-8"))
+    cfg["modes"] = {r: "enforce" for r in cfg["modes"]}
+    cfg["modes"].update(modes or {})
+    cfg["scripts"]["sibling_repos"] = []      # a stand-in has no repos beside it
+    cfg["scripts"].update(scripts)
+    path.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+
+
+@pytest.fixture
+def rules(tmp_path: Path) -> Path:
+    p = tmp_path / "rules.json"               # outside the stand-in, so the rules file's own text isn't scanned
+    write_rules(p)
+    return p
+
+
+@pytest.fixture
+def repo(tmp_path: Path, rules: Path) -> Path:
+    """A small, clean stand-in for social-media."""
+    r = tmp_path / "social-media"
+    r.mkdir()
+    git(r, "init", "-q")
+    put(r, ".gitignore", "*.log\n__pycache__/\nschedule-tweets/tmp/\nx-reply-guy/tmp/\n")
+    put(r, "video-creation/.gitignore", "cache/*\n!cache/README.md\n")
+    put(r, "CLAUDE.md", "Run `python scripts/tool.py` for the thing.\n")
+    put(r, "scripts/tool.py", "import helper\n")
+    put(r, "scripts/helper.py", "X = 1\n")
+    put(r, "repurpose/README.md", "# repurpose\n")
+    put(r, "repurpose/scripts/writer.py", "print('the playbook runs me')\n")
+    put(r, "playbooks/repurpose.md", "Step 1: `python repurpose/scripts/writer.py`.\n")
+    put(r, "x-reply-guy/requirements.txt", "playwright\n")
+    put(r, "schedule-tweets/index.html", "<html></html>\n")
+    put(r, "persona/persona.json", "{}\n")
+    put(r, "video-creation/SKILL.md", "# video\n")
+    put(r, "video-creation/cache/README.md", "the shared tool cache\n")
+    git(r, "add", "-A")
+    git(r, "commit", "-qm", "clean")
+    return r
+
+
+def run(repo: Path, *args: str, stdin: str | None = None) -> tuple[int, str]:
+    p = subprocess.run([sys.executable, str(CHECK), "--root", str(repo), "--config", str(repo.parent / "rules.json"),
+                        *args], capture_output=True, text=True, encoding="utf-8", errors="replace", input=stdin)
+    return p.returncode, p.stdout + p.stderr
+
+
+def test_the_clean_stand_in_passes(repo):
+    code, out = run(repo)
+    assert code == 0, out
+    assert "file placement: clean" in out and "Not enforced yet" not in out
+
+
+# ── area-top ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def test_code_at_the_top_of_an_area_is_caught(repo):
+    put(repo, "repurpose/lane3_batch.py")
+    code, out = run(repo)
+    assert code == 1 and "repurpose/lane3_batch.py  (code at the top of repurpose/)" in out
+    assert "area-top: The top of an area holds docs" in out          # the message names the fix
+
+
+def test_a_stray_file_at_the_top_of_an_area_is_caught(repo):
+    put(repo, "video-creation/NoteGPT_TRANSCRIPT.txt")
+    code, out = run(repo)
+    assert code == 1 and "video-creation/NoteGPT_TRANSCRIPT.txt  (not docs or a listed config file" in out
+
+
+def test_docs_and_listed_config_may_sit_at_the_top(repo):
+    put(repo, "x-reply-guy/notes.md")
+    put(repo, "schedule-tweets/evals.html")
+    put(repo, "video-creation/Chunk Possibilities.md")
+    code, out = run(repo)
+    assert code == 0, out
+
+
+# ── log-place ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def test_a_log_at_the_top_of_an_area_is_caught(repo):
+    put(repo, "x-reply-guy/_run_15a_autoscan.log")      # git ignores *.log: only the walk can see it
+    code, out = run(repo)
+    assert code == 1 and "x-reply-guy/_run_15a_autoscan.log  (a log at the top of x-reply-guy/)" in out
+
+
+def test_a_log_in_a_shared_folder_is_caught(repo):
+    put(repo, "schedule-tweets/data/dashboard-server.log")
+    code, out = run(repo)
+    assert code == 1 and "schedule-tweets/data/dashboard-server.log  (a log outside a log folder)" in out
+
+
+def test_logs_where_they_belong_pass(repo):
+    put(repo, "video-creation/shorts/evaa-ath/clip-1/_qa/build/render.log")
+    put(repo, "video-creation/livestream-repurpose/graph/data/batch-evaa.log")
+    put(repo, "schedule-tweets/tmp/run-0924/post.log")
+    put(repo, "video-creation/cache/envato-broll/run.log")
+    put(repo, "video-creation/skills/run-queue/state/logs/run-1.log")
+    code, out = run(repo)
+    assert code == 0, out
+
+
+def test_a_log_git_tracks_is_caught_even_in_its_video_folder(repo):
+    put(repo, "video-creation/shorts/evaa-ath/clip-1/render.log")
+    git(repo, "add", "-f", "video-creation/shorts/evaa-ath/clip-1/render.log")
+    code, out = run(repo)
+    assert code == 1 and "video-creation/shorts/evaa-ath/clip-1/render.log  (git tracks it)" in out
+
+
+# ── temp-folder ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def test_a_temp_folder_outside_the_area_tmp_is_caught(repo):
+    put(repo, "x-reply-guy/tmp-gif-debug/composer.png")
+    code, out = run(repo)
+    assert code == 1 and "x-reply-guy/tmp-gif-debug  (a temp folder outside x-reply-guy/tmp/)" in out
+
+
+def test_files_git_tracks_in_a_temp_folder_are_counted(repo):
+    put(repo, "x-reply-guy/tmp-image-debug/a.txt")
+    put(repo, "x-reply-guy/tmp-image-debug/b.txt")
+    git(repo, "add", "x-reply-guy/tmp-image-debug")
+    code, out = run(repo)
+    assert code == 1 and "x-reply-guy/tmp-image-debug  (a temp folder outside x-reply-guy/tmp/; git tracks 2 files" in out
+
+
+def test_an_area_tmp_git_does_not_ignore_is_caught(repo):
+    put(repo, "persona/tmp/scratch.txt")
+    code, out = run(repo)
+    assert code == 1 and "persona/tmp  (git doesn't ignore it)" in out
+
+
+def test_temp_output_where_it_belongs_passes(repo):
+    put(repo, "schedule-tweets/tmp/fb-debug/after.png")
+    put(repo, "video-creation/cache/envato-broll/shots/a.png")
+    put(repo, "video-creation/shorts/evaa-ath/clip-1/_debug/frame.png")
+    code, out = run(repo)
+    assert code == 0, out
+
+
+# ── orphan-script ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def test_a_script_nothing_names_is_an_orphan(repo):
+    put(repo, "scripts/build_v4_slides.py", "print(1)\n")
+    git(repo, "add", "-A")
+    code, out = run(repo)
+    assert code == 1 and "scripts/build_v4_slides.py  (nothing uses it)" in out
+
+
+def test_scripts_only_orphans_name_are_orphans_too(repo):
+    put(repo, "scripts/cut_topics_peachminute.py", "# copied from cut_topics_newbottom\n")
+    put(repo, "scripts/cut_topics_newbottom.py", "print(1)\n")
+    git(repo, "add", "-A")
+    code, out = run(repo)
+    assert "scripts/cut_topics_peachminute.py  (nothing uses it)" in out
+    assert "scripts/cut_topics_newbottom.py  (nothing uses it)" in out
+
+
+def test_a_mention_in_a_history_file_does_not_keep_a_script(repo):
+    put(repo, "video-creation/todo/PROJECT-LOG.md", "2026-05-24: ran gen_images_k3d.py\n")
+    put(repo, "video-creation/scripts/gen_images_k3d.py", "print(1)\n")
+    git(repo, "add", "-A")
+    code, out = run(repo)
+    assert "video-creation/scripts/gen_images_k3d.py  (nothing uses it)" in out
+
+
+def test_a_dotted_name_a_doc_mentions_is_used(repo):
+    put(repo, "video-creation/ai-engineering/skills/build/render.template.sh", "echo\n")
+    put(repo, "video-creation/ai-engineering/CLAUDE.md", "Copy `render.template.sh` into the project.\n")
+    git(repo, "add", "-A")
+    code, out = run(repo)
+    assert code == 0, out
+
+
+def test_tests_entry_points_and_one_offs_in_a_video_folder_are_not_orphans(repo, rules):
+    put(repo, "scripts/test_helper.py", "import helper\n")
+    put(repo, "scripts/by_hand.py", "print(1)\n")
+    put(repo, "video-creation/shorts/evaa-ath/fix_one_frame.py", "print(1)\n")
+    git(repo, "add", "-A")
+    write_rules(rules, entry_points=["scripts/by_hand.py"])
+    code, out = run(repo)
+    assert code == 0, out
+
+
+# ── dead-pointer ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def test_a_doc_naming_a_missing_script_is_caught(repo):
+    put(repo, "playbooks/reply-guy.md", "Intro\n\nRun `python x-reply-guy/post_replies.py --dry-run`.\n")
+    git(repo, "add", "-A")
+    code, out = run(repo)
+    assert code == 1
+    assert "playbooks/reply-guy.md:3  (names x-reply-guy/post_replies.py (line 3), which doesn't exist)" in out
+
+
+def test_a_path_in_code_to_a_missing_script_is_caught(repo):
+    put(repo, "playbooks/repurpose.md", "Step 1: `python repurpose/scripts/writer.py`. Then `scripts/cut_all.py`.\n")
+    put(repo, "scripts/cut_all.py", 'SCRIPT = r"C:\\Users\\nobody\\video-creation\\cut-silences.py"\n')
+    git(repo, "add", "-A")
+    code, out = run(repo)
+    assert code == 1 and "names C:/Users/nobody/video-creation/cut-silences.py" in out
+
+
+def test_a_pointer_by_folder_tail_or_shorthand_resolves(repo):
+    put(repo, "video-creation/livestream-repurpose/scripts/cut_topics.py", "print(1)\n")
+    put(repo, "video-creation/livestream-repurpose/skills/clip/SKILL.md",
+        "Validate with `scripts/cut_topics.py::validate_plan` (also `.../livestream-repurpose/scripts/cut_topics.py`).\n")
+    git(repo, "add", "-A")
+    code, out = run(repo)
+    assert code == 0, out
+
+
+def test_placeholders_plans_history_and_bare_names_in_code_are_not_pointers(repo):
+    put(repo, "playbooks/video.md", "One per batch: `cut_topics_<batch>.py`, or `{name}.py`. See https://x.dev/tool.py "
+                                    "and `scripts/foo.py`. Keeps -gen.cmd.txt.\n")
+    put(repo, "video-creation/todo/IDEA.md", "Later: write video-creation/chunk_transcript.py\n")
+    put(repo, "video-creation/todo/PROJECT-LOG.md", "2026-05-24: deleted old_tool.py\n")
+    put(repo, "scripts/tool.py", 'import helper\nTMP = "recycle.ps1"\nprint(args.cmd)\n')
+    git(repo, "add", "-A")
+    code, out = run(repo)
+    assert code == 0, out
+
+
+# ── modes, the commit hook and the Stop hook ─────────────────────────────────────────────────────────────────────────
+
+def test_report_mode_lists_but_never_blocks(repo, rules):
+    write_rules(rules, {"area-top": "report"})
+    put(repo, "repurpose/lane3_batch.py")
+    code, out = run(repo)
+    assert code == 0, out
+    assert "file placement: clean" in out and "Not enforced yet: 1 item(s)" in out
+    assert "repurpose/lane3_batch.py  (code at the top of repurpose/)" in out
+
+
+def test_the_first_four_rules_still_block(repo):
+    put(repo, "stray.txt")
+    put(repo, "video-creation/skills/envato-broll/item-debug.png")
+    put(repo, "x-reply-guy/UsersmnedeAppDataLocalGoogleChrome/Default/x")
+    put(repo, "video-creation/remotion/src/a.tsx")
+    code, out = run(repo)
+    assert code == 1
+    for p in ("stray.txt  (not allowed in the repo root)",
+              "video-creation/skills/envato-broll/item-debug.png  (media / log file inside a skill folder)",
+              "x-reply-guy/UsersmnedeAppDataLocalGoogleChrome  ('Users...AppData...' folder",
+              "video-creation/remotion  (the Remotion project moved"):
+        assert p in out
+
+
+def test_a_commit_is_blocked_by_an_enforced_rule(repo):
+    put(repo, "repurpose/stray.py")
+    put(repo, "x-reply-guy/post-step09.log")
+    put(repo, "schedule-tweets/tmp/fb-debug/a.png")
+    git(repo, "add", "-f", "repurpose/stray.py", "x-reply-guy/post-step09.log", "schedule-tweets/tmp/fb-debug/a.png")
+    code, out = run(repo, "--staged")
+    assert code == 1 and "COMMIT BLOCKED" in out
+    for p in ("repurpose/stray.py  (code at the top of repurpose/)", "x-reply-guy/post-step09.log  (a log: git must",
+              "schedule-tweets/tmp/fb-debug/a.png  (inside a temp folder"):
+        assert p in out
+
+
+def test_a_commit_is_not_blocked_by_a_report_only_rule(repo, rules):
+    write_rules(rules, {"area-top": "report"})
+    put(repo, "repurpose/stray.py")
+    git(repo, "add", "repurpose/stray.py")
+    code, out = run(repo, "--staged")
+    assert code == 0, out
+
+
+def test_the_stop_hook_reports_new_items_once_per_turn(repo):
+    put(repo, "stray.txt")
+    code, out = run(repo, "--hook", "stop", stdin="{}")
+    assert code == 2 and "stray.txt" in out
+    code, out = run(repo, "--hook", "stop", stdin='{"stop_hook_active": true}')
+    assert code == 0 and out == ""
+
+
+def test_the_stop_hook_ignores_report_only_rules(repo, rules):
+    write_rules(rules, {r: "report" for r in ("area-top", "log-place", "temp-folder", "orphan-script", "dead-pointer")})
+    put(repo, "repurpose/stray.py")
+    code, out = run(repo, "--hook", "stop", stdin="{}")
+    assert code == 0 and out == ""
+
+
+# ── a broken rules file fails loudly, never passes ───────────────────────────────────────────────────────────────────
+
+def test_a_missing_rules_file_fails_loudly(repo, rules):
+    rules.unlink()
+    for args in ((), ("--staged",), ("--paths", "a.txt")):
+        code, out = run(repo, *args)
+        assert code == 2 and "the rules file is missing" in out, args
+    code, out = run(repo, "--hook", "stop", stdin="{}")
+    assert code == 2 and "the rules file is missing" in out
+
+
+def test_a_bad_mode_or_a_missing_key_fails_loudly(repo, rules):
+    write_rules(rules, {"orphan-script": "sometimes"})
+    code, out = run(repo)
+    assert code == 2 and "'modes' must give each of" in out
+    cfg = json.loads(rules.read_text(encoding="utf-8"))
+    del cfg["temp"]["names"]
+    rules.write_text(json.dumps(cfg), encoding="utf-8")
+    code, out = run(repo)
+    assert code == 2 and "needs 'temp.names'" in out
+
+
+def test_an_unknown_argument_is_an_error_not_a_full_scan(repo):
+    code, out = run(repo, "--stagged")
+    assert code == 2 and "unknown argument" in out
+
+
+def test_the_real_rules_file_loads_and_its_areas_exist():
+    spec = importlib.util.spec_from_file_location("check_file_placement", CHECK)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    cfg = mod.load_rules(REAL_RULES)
+    for area in cfg["areas"]["list"]:
+        assert (HERE.parent / area).is_dir(), area
+
+
+def test_a_dotted_name_that_does_not_exist_is_a_dead_pointer(repo):
+    put(repo, "video-creation/ai-engineering/CLAUDE.md", "Copy `render.vertical.sh` into the project.\n")
+    git(repo, "add", "-A")
+    code, out = run(repo)
+    assert code == 1 and "names render.vertical.sh" in out

@@ -1,206 +1,744 @@
-"""check-file-placement.py: catch files left where they don't belong (Mike, 2026-11-09).
+"""check-file-placement.py: catch files left where they don't belong (Mike, 2026-11-09; the rules file and five more
+rules, 2026-12-10).
 
-The rule (root CLAUDE.md, global hard rules, "Where files go"):
-  1. A file that belongs to ONE video goes in that video's project folder.
-  2. Only what several projects share, or a tool's own throwaway diagnostics, goes in video-creation/cache/<tool>/
-     (git ignores it; video-creation/skills/cache_path.py builds the path).
-  3. Never the repo root, never inside a skills/ folder (code and docs only), never D:.
+The rules live in ONE file, .claude/file-placement.json (Mike, 2026-12-10: a check reads them, so nothing depends on
+an agent reading prose). This script is only the logic. Each rule has a mode there: "enforce" blocks a commit and is
+reported at the end of every Claude turn; "report" is listed by a full scan and never blocks.
 
-What it flags:
-  - anything in the repo root that isn't on ROOT_ALLOWED
-  - media, log and temp files, and _previews / _recon / _debug / shots / downloads folders, inside any skills/ folder
-  - a "Users...AppData..." folder anywhere: a Windows path whose backslashes a shell swallowed (typically a Chrome
-    --user-data-dir), which quietly creates a duplicate browser profile, login data included, inside the repo
+The rules (the names the rules file uses):
+  root           the repo root holds only what is on root_allowed
+  moved-out      a folder that moved to its own repo must not reappear here
+  path-bug       no "Users...AppData..." folder: a Windows path whose backslashes a shell swallowed (typically a Chrome
+                 --user-data-dir), which quietly creates a duplicate browser profile, login data included, in the repo
+  skills         no media, logs or working folders (_previews, _debug, shots, ...) inside a skills/ folder
+  area-top       the top of each area (repurpose/, x-reply-guy/, video-creation/, ...) holds docs and its listed
+                 config files only; code goes in the area's scripts/ (or the skills/ or graph/ folder it belongs to)
+  log-place      a log lives with the run it describes (a video's folder, a pipeline's graph/data/, a temp folder),
+                 never at the top of an area, and git never tracks one
+  temp-folder    throwaway output goes in the area's ONE temp folder (tmp/; cache/ in video-creation), which git
+                 ignores and cleanup empties; any other tmp / temp / debug folder is out of place
+  orphan-script  every script outside a video's folder is used: imported, called, or named by a doc, agent or config
+                 (mentions in history files such as PROJECT-LOG.md don't count), or listed as an entry point
+  dead-pointer   no doc, agent, config or script names a script file that doesn't exist
+
+A video's folder (one video, batch or project) may hold its own one-off scripts, logs and _qa / _previews / _debug
+folders: the rules file's video_folders, the same roots cleanup/ and cache-cleanup clean.
+
+Limits worth knowing. orphan-script matches by file name, so a dead script that a doc still mentions passes, and so
+does any script with a common name (run.py). dead-pointer sees literal names (some/folder/tool.py), not paths that code
+builds from parts. Both read tracked files only, and skip files over max_text_bytes (data, not docs).
 
 Usage:
-  python scripts/check-file-placement.py                report everything, exit 1 if anything is out of place
-  python scripts/check-file-placement.py --staged       git pre-commit (.githooks/pre-commit): only what's being added
-  python scripts/check-file-placement.py --hook stop    Claude Code Stop hook (.claude/settings.json): reports what
-                                                        appeared in the last 24 h and exits 2 so the session sees it,
-                                                        once per turn (stop_hook_active)
-  python scripts/check-file-placement.py --paths a b    check these repo-relative paths (testing)
+  python scripts/check-file-placement.py                full scan: the enforced rules (exit 1 if anything is out of
+                                                        place), then the report-only rules (listed; they never change
+                                                        the exit code)
+  python scripts/check-file-placement.py --staged       git pre-commit (.githooks/pre-commit): only what's being added,
+                                                        enforced rules only
+  python scripts/check-file-placement.py --hook stop    Claude Code Stop hook (.claude/settings.json): reports what the
+                                                        enforced rules find that appeared in the last 24 h and exits 2
+                                                        so the session sees it, once per turn (stop_hook_active)
+  python scripts/check-file-placement.py --paths a b    check these repo-relative paths as if they were being added
+                                                        (testing), enforced rules only
+  Any of them also takes:
+    --root DIR       check DIR instead of this repo (the tests' stand-in repos; a worktree checking the main checkout)
+    --config FILE    read the rules from FILE instead of <root>/.claude/file-placement.json
+Exit codes: 0 clean, 1 something out of place, 2 the Stop hook's report, or a missing or broken rules file.
+Tests: python -m pytest -p no:cacheprovider scripts/test_check_file_placement.py
 """
 
 from __future__ import annotations
 
-import fnmatch
+import bisect
 import json
 import os
 import re
 import subprocess
 import sys
 import time
+from collections import defaultdict
 from pathlib import Path
+from typing import NamedTuple
 
-ROOT = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent
+RULES_FILE = ".claude/file-placement.json"
 
-# What may sit in the repo root. Add an entry only with Mike's OK.
-ROOT_ALLOWED = {
-    ".claude", ".git", ".gitattributes", ".githooks", ".gitignore",
-    "CLAUDE.md", "README.md", "ORCHESTRATOR-PLAN.md",
-    "batches.json",
-    "cleanup", "persona", "playbooks", "repurpose", "schedule-tweets", "scripts", "video-creation", "x-reply-guy",
-}
+OLD_RULES = ("root", "moved-out", "path-bug", "skills")
+NEW_RULES = ("area-top", "log-place", "temp-folder", "orphan-script", "dead-pointer")
+RULES = OLD_RULES + NEW_RULES
+MODES = ("enforce", "report")
 
-# Folders that MOVED OUT of this repo. One that reappears is a stale copy, or a script or agent still writing to the old
-# place: its files never reach the real project. (A .gitignore line also keeps it from being committed.)
-MOVED_OUT = {
-    "video-creation/remotion": "the Remotion project moved to C:/Users/mnede/Documents/Claude/remotion on 2026-12-09 "
-                               "(its own repo): move the file there, and fix the script or doc that wrote it here",
-}
-
-# Files inside a skills/ folder that are allowed to be media or logs (fnmatch on the repo-relative posix path).
-SKILL_ALLOW = [
-    "video-creation/longform-edited/skills/container-reference/*",  # reference images the skill's docs point at
-    "video-creation/skills/run-queue/state/*",                      # the run queue's own live state + run logs
-]
-
-ARTIFACT_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".mp4", ".mov", ".webm", ".mkv", ".mp3", ".wav",
-                ".flac", ".m4a", ".aac", ".pdf", ".log", ".tmp"}
-WORK_DIRS = {"_previews", "_recon", "_debug", "shots", "downloads", "recon"}
 PATH_BUG = re.compile(r"^Users.*AppData", re.I)
-PRUNE = {".git", "node_modules", "__pycache__", "media", "out", "cache"}
+PRUNE = {".git", "node_modules", "__pycache__", "media", "out", "cache"}  # what the root / path-bug / skills walks skip
+SKIP_DIRS = {".git", "node_modules", "__pycache__"}
+BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico", ".svgz", ".mp4", ".mov", ".webm", ".mkv",
+              ".m4v", ".mp3", ".wav", ".flac", ".m4a", ".aac", ".aif", ".aiff", ".pdf", ".zip", ".gz", ".7z", ".rar",
+              ".sqlite", ".db", ".ttf", ".otf", ".woff", ".woff2", ".psd", ".ai", ".aep", ".prproj", ".exe", ".dll",
+              ".pyc", ".npy", ".pkl", ".parquet", ".bin", ".onnx", ".pt"}
+TOKEN = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_-]*")
+URL = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://\S+")
+WIN_ABS = re.compile(r"^[A-Za-z]:/")
 
-MESSAGE_FOOTER = (
+FOOTER = (
     "Move each into its video's project folder, or into video-creation/cache/<tool>/ if it's shared tool cache\n"
     "(video-creation/skills/cache_path.py builds the path). A 'Users...AppData...' folder is a\n"
     "Windows path that lost its backslashes: fix the command that made it, then delete the copy. If an item isn't\n"
     "yours (another session is mid-run), tell Mike instead of moving it. Something that truly belongs where it is\n"
-    "goes on the allowlist in scripts/check-file-placement.py, with Mike's OK."
+    "goes on an allowlist in .claude/file-placement.json, with Mike's OK."
 )
 
+FIX = {  # what to do about each rule's findings: every message names the fix
+    "root": "Only what root_allowed lists sits in the repo root: move it into the folder it belongs to.",
+    "moved-out": "Move it to the repo the folder moved to, and fix the script or doc that wrote it here.",
+    "path-bug": "A Windows path that lost its backslashes: fix the command that made it (quote the path), then "
+                "delete the copy.",
+    "skills": "A skills/ folder holds code and docs only: move it into its video's folder, or into "
+              "video-creation/cache/<tool>/ if it's shared tool cache.",
+    "area-top": "The top of an area holds docs (*.md) and the config files its entry in .claude/file-placement.json "
+                "lists. Code goes in the area's scripts/ (or the skills/ or graph/ folder it belongs to); a one-off "
+                "for one video goes in that video's folder, or is deleted.",
+    "log-place": "A log goes with the run it describes: the video's folder, the pipeline's graph/data/, or the area's "
+                 "tmp/ (cleanup empties it). An old log nobody needs is deleted. A log git tracks: "
+                 "git rm --cached <path>.",
+    "temp-folder": "Throwaway output goes in the area's one temp folder, <area>/tmp/ (in video-creation: "
+                   "cache/<tool>/, built with video-creation/skills/cache_path.py), which git ignores and cleanup "
+                   "empties. A temp file that lives only while one command runs may use %TEMP%.",
+    "orphan-script": "No import, call, doc, agent or config names it. Delete it (git history keeps it). If it is run "
+                     "by hand or from outside this repo, list it under scripts.entry_points in "
+                     ".claude/file-placement.json, with Mike's OK.",
+    "dead-pointer": "Fix the path to where the script is now, or remove the line if the script is gone on purpose.",
+}
 
-def rel(p: Path) -> str:
-    return p.relative_to(ROOT).as_posix()
+
+class Finding(NamedTuple):
+    path: str
+    why: str
+    mtime: float
+    rule: str
 
 
-def skill_roots() -> list[Path]:
+class RulesError(Exception):
+    """The rules file is missing or broken: the check can't run, and says so instead of passing."""
+
+
+# ── globs ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+_GLOBS: dict[str, re.Pattern] = {}
+
+
+def _glob_re(pat: str) -> re.Pattern:
+    """A path glob as a regex: ** spans folders (a trailing /** also matches the folder itself), * and ? stay inside
+    one folder, [...] as in fnmatch. Case-insensitive, like Windows."""
+    rx = _GLOBS.get(pat)
+    if rx is None:
+        out, i = [], 0
+        while i < len(pat):
+            if pat.startswith("**/", i):
+                out.append("(?:.*/)?")
+                i += 3
+            elif pat.startswith("/**", i) and i + 3 == len(pat):
+                out.append("(?:/.*)?")
+                i += 3
+            elif pat.startswith("**", i):
+                out.append(".*")
+                i += 2
+            elif pat[i] == "*":
+                out.append("[^/]*")
+                i += 1
+            elif pat[i] == "?":
+                out.append("[^/]")
+                i += 1
+            elif pat[i] == "[" and "]" in pat[i + 2:]:
+                j = pat.index("]", i + 2)
+                body = pat[i + 1:j]
+                out.append("[" + ("^" + body[1:] if body.startswith("!") else body) + "]")
+                i = j + 1
+            else:
+                out.append(re.escape(pat[i]))
+                i += 1
+        rx = _GLOBS[pat] = re.compile("".join(out) + r"\Z", re.I)
+    return rx
+
+
+def matches(path: str, globs: list[str]) -> bool:
+    """True when the repo-relative posix path matches a glob in the list and no "!glob" in the same list excludes it."""
+    hit = False
+    for g in globs:
+        if g.startswith("!"):
+            if _glob_re(g[1:]).match(path):
+                return False
+        elif not hit and _glob_re(g).match(path):
+            hit = True
+    return hit
+
+
+# ── the rules file ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+SHAPE = {  # every key the check reads, checked on load: a typo fails here, loudly, not halfway through a scan
+    ("modes",): dict, ("root_allowed",): list, ("moved_out",): dict, ("prune_paths",): list,
+    ("skills", "allow"): list, ("skills", "artifact_ext"): list, ("skills", "work_dirs"): list,
+    ("areas", "docs_and_config"): list, ("areas", "list"): dict,
+    ("video_folders", "globs"): list, ("logs", "allowed"): list,
+    ("temp", "folder"): str, ("temp", "per_area"): dict, ("temp", "names"): list, ("temp", "also_allowed"): list,
+    ("scripts", "ext"): list, ("scripts", "not_orphans"): list, ("scripts", "entry_points"): list,
+    ("scripts", "history"): list, ("scripts", "no_pointer_check"): list, ("scripts", "pointer_ignore"): list,
+    ("scripts", "max_text_bytes"): int, ("scripts", "sibling_repos"): list,
+}
+
+
+def load_rules(path: Path) -> dict:
+    try:
+        cfg = json.loads(Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise RulesError(f"the rules file is missing: {path}") from None
+    except (OSError, ValueError) as e:
+        raise RulesError(f"the rules file can't be read: {path}: {e}") from None
+    for keys, kind in SHAPE.items():
+        node = cfg
+        for k in keys:
+            node = node.get(k) if isinstance(node, dict) else None
+        if not isinstance(node, kind) or (kind is int and isinstance(node, bool)):
+            raise RulesError(f"the rules file {path} needs '{'.'.join(keys)}' ({kind.__name__})")
+    modes = cfg["modes"]
+    if set(modes) != set(RULES) or any(m not in MODES for m in modes.values()):
+        raise RulesError(f"the rules file {path}: 'modes' must give each of {', '.join(RULES)} "
+                         f"exactly one of {' / '.join(MODES)}")
+    return cfg
+
+
+# ── one run ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+class Ctx:
+    """One check run: the folder being checked, its rules, and what several rules share (git's file list, the file
+    texts, one walk of the tree), each worked out once."""
+
+    def __init__(self, root: Path, cfg: dict):
+        self.root, self.cfg = root, cfg
+        self._root_len = len(str(root)) + 1
+        self.areas: dict[str, list[str]] = cfg["areas"]["list"]
+        self.video: list[str] = cfg["video_folders"]["globs"]
+        self.skip: list[str] = cfg["prune_paths"]
+        self._tracked: list[str] | None = None
+        self._texts: dict[str, str] | None = None
+        self._loose: tuple[list[str], list[str]] | None = None
+
+    def rel(self, p: Path | str) -> str:
+        """The repo-relative posix path of a path under the root ("" for the root itself). String slicing: every path
+        here comes from walking the root, and pathlib's relative_to costs seconds over a whole-repo walk."""
+        return str(p)[self._root_len:].replace("\\", "/")
+
+    def mtime(self, rel: str) -> float:
+        try:
+            return (self.root / rel).stat().st_mtime
+        except OSError:
+            return 0.0
+
+    def git(self, *args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", *args], cwd=cwd or self.root, capture_output=True, text=True, encoding="utf-8",
+                              errors="replace")
+
+    @property
+    def tracked(self) -> list[str]:
+        if self._tracked is None:
+            self._tracked = [p for p in self.git("ls-files", "-z").stdout.split("\0") if p]
+        return self._tracked
+
+    def ignored(self, rel: str) -> bool:
+        return self.git("check-ignore", "-q", rel).returncode == 0
+
+    def temp_dir(self, area: str) -> str:
+        return self.cfg["temp"]["per_area"].get(area, self.cfg["temp"]["folder"])
+
+    def is_temp_name(self, name: str) -> bool:
+        return matches(name, self.cfg["temp"]["names"])
+
+    def siblings(self) -> list[Path]:
+        """The sibling repos' folders: beside the MAIN checkout, also when this run is in a worktree."""
+        common = self.git("rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()
+        if not common:
+            return []
+        base = Path(common).parent.parent
+        return [base / s for s in self.cfg["scripts"]["sibling_repos"] if (base / s / ".git").exists()]
+
+    @property
+    def texts(self) -> dict[str, str]:
+        """Every tracked text file, read once: not a history file, not binary, not bigger than max_text_bytes."""
+        if self._texts is None:
+            sc, out = self.cfg["scripts"], {}
+            for p in self.tracked:
+                if os.path.splitext(p)[1].lower() in BINARY_EXT or matches(p, sc["history"]):
+                    continue
+                f = self.root / p
+                try:
+                    if f.stat().st_size > sc["max_text_bytes"]:
+                        continue
+                    data = f.read_bytes()
+                except OSError:
+                    continue
+                if b"\0" not in data[:8192]:
+                    out[p] = data.decode("utf-8", errors="replace")
+            self._texts = out
+        return self._texts
+
+    @property
+    def loose(self) -> tuple[list[str], list[str]]:
+        """One walk for the log and temp rules: (log files, temp-named folders) outside the places they belong.
+        Never entered: video folders, log and temp places, skills/ folders (the skills rule's job), path-bug folders
+        (that rule's), other checkouts, and a temp-named folder once found. The root's own files are the root rule's."""
+        if self._loose is None:
+            temp_places = [f"{a}/{self.temp_dir(a)}/**" for a in self.areas] + self.cfg["temp"]["also_allowed"]
+            fine = (self.video, self.cfg["logs"]["allowed"], temp_places, self.skip)
+            logs: list[str] = []
+            temps: list[str] = []
+            for dirpath, dirs, files in os.walk(self.root):
+                here = self.rel(dirpath)
+                keep = []
+                for d in dirs:
+                    rd = f"{here}/{d}" if here else d
+                    if d in SKIP_DIRS or d == "skills" or PATH_BUG.match(d) or any(matches(rd, g) for g in fine):
+                        continue
+                    if self.is_temp_name(d):
+                        temps.append(rd)
+                        continue
+                    keep.append(d)
+                dirs[:] = keep
+                if here:
+                    logs += [f"{here}/{f}" for f in files if f.lower().endswith(".log")]
+            self._loose = (logs, temps)
+        return self._loose
+
+
+# ── the first four rules (root, moved-out, path-bug, skills): unchanged logic, their lists now in the rules file ──────
+
+def depth_of(ctx: Ctx, dirpath: str) -> int:
+    here = ctx.rel(dirpath)
+    return here.count("/") + 1 if here else 0
+
+
+def skill_roots(ctx: Ctx) -> list[Path]:
     roots = []
-    for dirpath, dirs, _ in os.walk(ROOT):
-        depth = Path(dirpath).relative_to(ROOT).parts
-        dirs[:] = [d for d in dirs if d not in PRUNE] if len(depth) < 3 else []
+    for dirpath, dirs, _ in os.walk(ctx.root):
+        dirs[:] = [d for d in dirs if d not in PRUNE and not matches(ctx.rel(os.path.join(dirpath, d)), ctx.skip)] \
+            if depth_of(ctx, dirpath) < 3 else []
         roots += [Path(dirpath) / d for d in dirs if d == "skills"]
     return roots
 
 
-def in_skill_violation(relpath: str, skill_root_rels: list[str]) -> str | None:
+def in_skill_violation(ctx: Ctx, relpath: str, skill_root_rels: list[str]) -> str | None:
     """Why this path (inside a skills/ folder) is out of place, or None."""
+    sk = ctx.cfg["skills"]
     owner = next((s for s in skill_root_rels if relpath.startswith(s + "/")), None)
-    if owner is None or any(fnmatch.fnmatch(relpath, pat) for pat in SKILL_ALLOW):
+    if owner is None or matches(relpath, sk["allow"]):
         return None
     parts = relpath[len(owner) + 1:].split("/")
-    if any(p in WORK_DIRS for p in parts[:-1]):
+    if any(p in sk["work_dirs"] for p in parts[:-1]):
         return "working folder inside a skill folder"
-    if Path(relpath).suffix.lower() in ARTIFACT_EXT:
+    if Path(relpath).suffix.lower() in sk["artifact_ext"]:
         return "media / log file inside a skill folder"
     return None
 
 
-def scan() -> list[tuple[str, str, float]]:
-    """Everything currently out of place: (repo-relative path, reason, mtime)."""
-    found: list[tuple[str, str, float]] = []
-    for moved, why in MOVED_OUT.items():
-        p = ROOT / moved
-        if p.exists():                       # the newest time anywhere inside, so a deep new file counts as new
-            newest = max([p.stat().st_mtime] + [Path(d).stat().st_mtime for d, _, _ in os.walk(p)])
-            found.append((moved, why, newest))
-    for entry in ROOT.iterdir():
-        if entry.name not in ROOT_ALLOWED:
-            found.append((entry.name, "not allowed in the repo root", entry.stat().st_mtime))
-    for dirpath, dirs, _ in os.walk(ROOT):
-        depth = len(Path(dirpath).relative_to(ROOT).parts)
-        dirs[:] = [d for d in dirs if d not in PRUNE] if depth < 6 else []
-        for d in list(dirs):
-            if PATH_BUG.match(d):
-                p = Path(dirpath) / d
-                found.append((rel(p), "'Users...AppData...' folder (a path that lost its backslashes)", p.stat().st_mtime))
-                dirs.remove(d)
-    roots = skill_roots()
-    root_rels = sorted((rel(r) for r in roots), key=len, reverse=True)
-    for sr in roots:
-        for dirpath, dirs, files in os.walk(sr):
-            dirs[:] = [d for d in dirs if d not in {"node_modules", "__pycache__", ".git"} and not PATH_BUG.match(d)]
-            for d in dirs:
-                p = Path(dirpath) / d
-                if d in WORK_DIRS and not any(fnmatch.fnmatch(rel(p) + "/x", pat) for pat in SKILL_ALLOW):
-                    found.append((rel(p), "working folder inside a skill folder", p.stat().st_mtime))
-            dirs[:] = [d for d in dirs if d not in WORK_DIRS]
-            for f in files:
-                p = Path(dirpath) / f
-                why = in_skill_violation(rel(p), root_rels)
-                if why:
-                    found.append((rel(p), why, p.stat().st_mtime))
+def scan_old(ctx: Ctx, rules: set[str]) -> list[Finding]:
+    root, cfg, found = ctx.root, ctx.cfg, []
+    if "moved-out" in rules:
+        for moved, why in cfg["moved_out"].items():
+            p = root / moved
+            if p.exists():                   # the newest time anywhere inside, so a deep new file counts as new
+                newest = max([p.stat().st_mtime] + [Path(d).stat().st_mtime for d, _, _ in os.walk(p)])
+                found.append(Finding(moved, why, newest, "moved-out"))
+    if "root" in rules:
+        for entry in root.iterdir():
+            if entry.name not in cfg["root_allowed"]:
+                found.append(Finding(entry.name, "not allowed in the repo root", entry.stat().st_mtime, "root"))
+    if "path-bug" in rules:
+        for dirpath, dirs, _ in os.walk(root):
+            dirs[:] = [d for d in dirs if d not in PRUNE and not matches(ctx.rel(os.path.join(dirpath, d)), ctx.skip)] \
+                if depth_of(ctx, dirpath) < 6 else []
+            for d in list(dirs):
+                if PATH_BUG.match(d):
+                    p = Path(dirpath) / d
+                    found.append(Finding(ctx.rel(p), "'Users...AppData...' folder (a path that lost its backslashes)",
+                                         p.stat().st_mtime, "path-bug"))
+                    dirs.remove(d)
+    if "skills" in rules:
+        sk = cfg["skills"]
+        roots = skill_roots(ctx)
+        root_rels = sorted((ctx.rel(r) for r in roots), key=len, reverse=True)
+        for sr in roots:
+            for dirpath, dirs, files in os.walk(sr):
+                dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not PATH_BUG.match(d)]
+                for d in dirs:
+                    p = Path(dirpath) / d
+                    if d in sk["work_dirs"] and not matches(ctx.rel(p) + "/x", sk["allow"]):
+                        found.append(Finding(ctx.rel(p), "working folder inside a skill folder", p.stat().st_mtime,
+                                             "skills"))
+                dirs[:] = [d for d in dirs if d not in sk["work_dirs"]]
+                for f in files:
+                    p = Path(dirpath) / f
+                    why = in_skill_violation(ctx, ctx.rel(p), root_rels)
+                    if why:
+                        found.append(Finding(ctx.rel(p), why, p.stat().st_mtime, "skills"))
     return found
 
 
-def check_paths(paths: list[str]) -> list[tuple[str, str, float]]:
+# ── the five new rules ───────────────────────────────────────────────────────────────────────────────────────────────
+
+def rule_area_top(ctx: Ctx) -> list[Finding]:
+    found = []
+    docs = ctx.cfg["areas"]["docs_and_config"]
+    exts = {e.lower() for e in ctx.cfg["scripts"]["ext"]}
+    for area, extra in ctx.areas.items():
+        d = ctx.root / area
+        if not d.is_dir():
+            continue
+        for entry in d.iterdir():
+            name = entry.name
+            if not entry.is_file() or name.lower().endswith(".log") or matches(name, docs + extra):
+                continue                     # a log at the top of an area is the log-place rule's
+            why = f"code at the top of {area}/" if entry.suffix.lower() in exts \
+                else f"not docs or a listed config file, at the top of {area}/"
+            found.append(Finding(f"{area}/{name}", why, entry.stat().st_mtime, "area-top"))
+    return found
+
+
+def rule_log_place(ctx: Ctx) -> list[Finding]:
+    reasons: dict[str, list[str]] = defaultdict(list)
+    logs, _ = ctx.loose
+    for p in logs:
+        parent = p.rsplit("/", 1)[0]
+        reasons[p].append(f"a log at the top of {parent}/" if parent in ctx.areas else "a log outside a log folder")
+    for p in ctx.tracked:
+        if p.lower().endswith(".log"):
+            reasons[p].append("git tracks it")
+    return [Finding(p, "; ".join(r), ctx.mtime(p), "log-place") for p, r in reasons.items()]
+
+
+def rule_temp_folder(ctx: Ctx) -> list[Finding]:
+    reasons: dict[str, list[str]] = defaultdict(list)
+    _, temps = ctx.loose
+    for d in temps:
+        area = d.split("/", 1)[0]
+        where = f"{area}/{ctx.temp_dir(area)}/" if area in ctx.areas else "its area's temp folder"
+        reasons[d].append(f"a temp folder outside {where}")
+    for area in ctx.areas:
+        t = f"{area}/{ctx.temp_dir(area)}"
+        if (ctx.root / t).is_dir() and not ctx.ignored(f"{t}/probe"):
+            reasons[t].append("git doesn't ignore it")
+    tracked_in: dict[str, int] = defaultdict(int)
+    for p in ctx.tracked:
+        parts = p.split("/")
+        if matches(p, ctx.video) or "skills" in parts[:-1]:
+            continue
+        for i, seg in enumerate(parts[:-1]):
+            if ctx.is_temp_name(seg):
+                tracked_in["/".join(parts[:i + 1])] += 1
+                break
+    for folder, n in tracked_in.items():
+        reasons[folder].append(f"git tracks {n} file{'' if n == 1 else 's'} in it")
+    return [Finding(p, "; ".join(r), ctx.mtime(p), "temp-folder") for p, r in reasons.items()]
+
+
+def rule_orphan_script(ctx: Ctx) -> list[Finding]:
+    sc = ctx.cfg["scripts"]
+    exts = {e.lower() for e in sc["ext"]}
+    scripts = [p for p in ctx.tracked if os.path.splitext(p)[1].lower() in exts]
+    judged = {p for p in scripts if not matches(p, ctx.video) and not matches(p, sc["not_orphans"])}
+    by_stem: dict[str, set[str]] = defaultdict(set)
+    for p in scripts:
+        by_stem[Path(p).stem.lower()].add(p)
+    dotted = [s for s in by_stem if "." in s]   # render.template.sh: a name a word token can't hold, so a text search
+    texts = ctx.texts
+
+    def named_by(src: str) -> set[str]:
+        text = texts[src].lower()
+        hits: set[str] = set()
+        for tok in set(TOKEN.findall(text)) & by_stem.keys():
+            hits |= by_stem[tok]
+        for stem in dotted:
+            if stem in text:
+                hits |= by_stem[stem]
+        hits.discard(src)
+        return hits
+
+    # Used = named by anything that isn't itself being judged (a doc, an agent, a config, a test, a video folder's
+    # one-off) or by a script already found used; an entry point is used by definition. What's left is the orphans,
+    # including scripts that only other orphans name.
+    used = {p for p in judged if matches(p, sc["entry_points"])}
+    todo = [s for s in texts if s not in judged] + sorted(used)
+    seen: set[str] = set()
+    while todo:
+        src = todo.pop()
+        if src in seen or src not in texts:
+            continue
+        seen.add(src)
+        for s in named_by(src):
+            if s in judged and s not in used:
+                used.add(s)
+                todo.append(s)
+    return [Finding(p, "nothing uses it", ctx.mtime(p), "orphan-script") for p in judged - used]
+
+
+class Known:
+    """Which script files exist: on disk (beside the naming file, from the repo root, or from the folder that holds
+    the sibling repos), or by path tail among this repo's and the sibling repos' tracked files."""
+
+    def __init__(self, ctx: Ctx):
+        self.root = ctx.root
+        sibs = ctx.siblings()
+        self.bases = sorted({s.parent for s in sibs})
+        self.by_name: dict[str, list[str]] = defaultdict(list)
+        lists = [ctx.tracked] + [[p for p in ctx.git("ls-files", "-z", cwd=s).stdout.split("\0") if p] for s in sibs]
+        for paths in lists:
+            for p in paths:
+                low = p.lower()
+                self.by_name[low.rsplit("/", 1)[-1]].append(low)
+
+    def exists(self, name: str, src: str) -> bool:
+        try:
+            if WIN_ABS.match(name):
+                return Path(name).exists()
+            if any((base / name).exists() for base in (self.root / Path(src).parent, self.root, *self.bases)):
+                return True
+        except (OSError, ValueError):
+            return False
+        parts = [s for s in name.lower().split("/") if s]
+        while parts and set(parts[0]) <= {"."}:   # ./x.py, ../x.py, and the ".../x.py" shorthand: match by the tail
+            parts.pop(0)
+        if not parts:
+            return False
+        here = self.by_name.get(parts[-1], [])
+        tail = "/".join(parts)
+        return bool(here) if len(parts) == 1 else any(p == tail or p.endswith("/" + tail) for p in here)
+
+
+CODE_EXT = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".htm", ".css", ".sh", ".ps1", ".bat", ".cmd"}
+
+
+def script_mentions(text: str, ext_hit: re.Pattern, whole: re.Pattern):
+    """Each literal script name in the text, as (offset, name). Found from the extension backwards (a pattern tried at
+    every character costs seconds over the repo): the run of path characters before ".py" is the name with its
+    folders, and it counts only if the whole run is one (a drive, folders, then a name of two characters at least
+    that starts with a letter, digit or _; render.template.sh counts). Not inside a placeholder (<batch>_x.py,
+    {name}.py, *.py), and not the start of a longer name (.pyc, gen.cmd.txt)."""
+    for m in ext_hit.finditer(text):
+        i = m.start()
+        while i > 0 and (text[i - 1].isalnum() or text[i - 1] in "_.\\/:-"):
+            i -= 1
+        if i > 0 and text[i - 1] in "<>{}*$%~@":
+            continue
+        name = text[i:m.end()]
+        if whole.match(name):
+            yield i, name
+
+
+def rule_dead_pointer(ctx: Ctx) -> list[Finding]:
+    sc = ctx.cfg["scripts"]
+    alt = "|".join(re.escape(e.lstrip(".")) for e in sc["ext"])
+    ext_hit = re.compile(r"\.(?:" + alt + r")(?![\w-]|\.\w)", re.I)
+    whole = re.compile(r"(?:[A-Za-z]:[\\/])?(?:[\w.-]+[\\/])*\w[\w.-]*[\w-]\.(?:" + alt + r")\Z", re.I)
+    known = Known(ctx)
+    found = []
+    for src, text in ctx.texts.items():
+        if matches(src, ctx.video) or matches(src, sc["no_pointer_check"]):
+            continue
+        code = os.path.splitext(src)[1].lower() in CODE_EXT   # in code, a bare name is a temp file or an attribute
+        text = URL.sub(lambda m: " " * len(m.group()), text)   # blanked, not removed: line numbers stay right
+        checked: dict[str, bool] = {}
+        missing: dict[str, list[int]] = {}
+        newlines: list[int] | None = None
+        for start, raw in script_mentions(text, ext_hit, whole):
+            name = raw.replace("\\", "/")
+            if code and "/" not in name:
+                continue
+            if name not in checked:
+                checked[name] = matches(name, sc["pointer_ignore"]) or known.exists(name, src)
+            if checked[name]:
+                continue
+            if newlines is None:
+                newlines = [i.start() for i in re.finditer("\n", text)]
+            missing.setdefault(name, []).append(bisect.bisect_left(newlines, start) + 1)
+        for name, lines in missing.items():
+            at = ", ".join(map(str, lines[:3])) + (", ..." if len(lines) > 3 else "")
+            found.append(Finding(f"{src}:{lines[0]}", f"names {name} (line {at}), which doesn't exist",
+                                 ctx.mtime(src), "dead-pointer"))
+    return found
+
+
+NEW_SCANS = {"area-top": rule_area_top, "log-place": rule_log_place, "temp-folder": rule_temp_folder,
+             "orphan-script": rule_orphan_script, "dead-pointer": rule_dead_pointer}
+
+
+def scan(ctx: Ctx, rules: set[str]) -> list[Finding]:
+    """Everything these rules find in the tree now. The first four in their old order; then each new rule, by path."""
+    found = scan_old(ctx, rules)
+    for name in NEW_RULES:
+        if name in rules:
+            found += sorted(NEW_SCANS[name](ctx))
+    return found
+
+
+def path_reason(ctx: Ctx, p: str, rules: set[str], skill_root_rels: list[str]) -> tuple[str, str] | None:
+    """The first rule a path that is about to be added breaks, and why; None if it breaks none."""
+    cfg, parts = ctx.cfg, p.split("/")
+    if "moved-out" in rules:
+        moved = next((m for m in cfg["moved_out"] if p == m or p.startswith(m + "/")), None)
+        if moved:
+            return "moved-out", cfg["moved_out"][moved]
+    if "root" in rules and parts[0] not in cfg["root_allowed"]:
+        return "root", "not allowed in the repo root"
+    if "path-bug" in rules and any(PATH_BUG.match(x) for x in parts):
+        return "path-bug", "'Users...AppData...' folder (a path that lost its backslashes)"
+    if "skills" in rules:
+        why = in_skill_violation(ctx, p, skill_root_rels)
+        if why:
+            return "skills", why
+    name = parts[-1]
+    if "area-top" in rules and len(parts) == 2 and parts[0] in ctx.areas and not name.lower().endswith(".log") \
+            and not matches(name, cfg["areas"]["docs_and_config"] + ctx.areas[parts[0]]):
+        exts = {e.lower() for e in cfg["scripts"]["ext"]}
+        return "area-top", (f"code at the top of {parts[0]}/" if Path(name).suffix.lower() in exts
+                            else f"not docs or a listed config file, at the top of {parts[0]}/")
+    if "log-place" in rules and name.lower().endswith(".log"):
+        return "log-place", "a log: git must not track it"
+    if "temp-folder" in rules and not matches(p, ctx.video) and "skills" not in parts[:-1] \
+            and any(ctx.is_temp_name(seg) for seg in parts[:-1]):
+        return "temp-folder", "inside a temp folder: git must not track temp output"
+    return None
+
+
+def check_paths(ctx: Ctx, paths: list[str], rules: set[str]) -> list[Finding]:
     """Check repo-relative paths that are about to exist (staged files, or --paths)."""
-    root_rels = sorted((rel(r) for r in skill_roots()), key=len, reverse=True)
+    root_rels = sorted((ctx.rel(r) for r in skill_roots(ctx)), key=len, reverse=True) if "skills" in rules else []
     found = []
     for p in paths:
         p = p.replace("\\", "/").strip("/")
         if not p:
             continue
-        parts = p.split("/")
-        moved = next((m for m in MOVED_OUT if p == m or p.startswith(m + "/")), None)
-        if moved:
-            found.append((p, MOVED_OUT[moved], 0.0))
-        elif parts[0] not in ROOT_ALLOWED:
-            found.append((p, "not allowed in the repo root", 0.0))
-        elif any(PATH_BUG.match(x) for x in parts):
-            found.append((p, "'Users...AppData...' folder (a path that lost its backslashes)", 0.0))
-        else:
-            why = in_skill_violation(p, root_rels)
-            if why:
-                found.append((p, why, 0.0))
+        hit = path_reason(ctx, p, rules, root_rels)
+        if hit:
+            found.append(Finding(p, hit[1], 0.0, hit[0]))
     return found
 
 
-def report(found, header: str, limit: int = 15) -> str:
+# ── output ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def report(found: list[Finding], header: str, limit: int = 15) -> str:
     lines = [header]
-    for path, why, _ in found[:limit]:
-        lines.append(f"  - {path}  ({why})")
+    for f in found[:limit]:
+        lines.append(f"  - {f.path}  ({f.why})")
     if len(found) > limit:
         lines.append(f"  ... and {len(found) - limit} more (run: python scripts/check-file-placement.py)")
-    lines.append(MESSAGE_FOOTER)
+    if any(f.rule in OLD_RULES for f in found):
+        lines.append(FOOTER)
+    lines += [f"{r}: {FIX[r]}" for r in NEW_RULES if any(f.rule == r for f in found)]
     return "\n".join(lines)
 
 
-def main() -> int:
-    args = [a.strip() for a in sys.argv[1:]]  # a CRLF-checked-out hook passes a trailing CR on --staged
-    if args[:2] == ["--hook", "stop"]:
-        try:
-            raw = sys.stdin.read() if not sys.stdin.isatty() else ""
-            data = json.loads(raw) if raw.strip() else {}
-            if data.get("stop_hook_active"):
-                return 0
-            cutoff = time.time() - 24 * 3600
-            found = [f for f in scan() if f[2] >= cutoff]
-        except Exception:  # a broken check must never break a session
+def report_only(found: list[Finding]) -> str:
+    lines = ["", f"Not enforced yet: {len(found)} item(s), listed only; they never change the exit code "
+                 f"(each rule's mode is in {RULES_FILE})."]
+    for rule in RULES:
+        items = [f for f in found if f.rule == rule]
+        if items:
+            lines += ["", f"[{rule}] {len(items)}. {FIX[rule]}"]
+            lines += [f"  - {f.path}  ({f.why})" for f in items]
+    return "\n".join(lines)
+
+
+# ── entry ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def parse_args(argv: list[str]) -> tuple[Path, Path, list[str]]:
+    args = [a.strip() for a in argv]  # a CRLF-checked-out hook passes a trailing CR on --staged
+    root, rules_file, rest = REPO, None, []
+    i = 0
+    while i < len(args):
+        if args[i] in ("--root", "--config"):
+            if i + 1 >= len(args):
+                raise ValueError(f"{args[i]} needs a value")
+            value = Path(args[i + 1]).resolve()
+            if args[i] == "--root":
+                root = value
+            else:
+                rules_file = value
+            i += 2
+        else:
+            rest.append(args[i])
+            i += 1
+    return root, rules_file or root / RULES_FILE, rest
+
+
+def stop_hook(root: Path, rules_file: Path) -> int:
+    try:
+        raw = sys.stdin.read() if not sys.stdin.isatty() else ""
+        data = json.loads(raw) if raw.strip() else {}
+        if data.get("stop_hook_active"):
             return 0
-        if found:
-            print(report(found, "FILE PLACEMENT: new files were left where they don't belong (rule: root CLAUDE.md):"),
-                  file=sys.stderr)
-            return 2
+    except Exception:  # a broken check must never break a session
         return 0
+    try:
+        cfg = load_rules(rules_file)
+    except RulesError as e:
+        print(f"FILE PLACEMENT: {e}. The check can't run until that is fixed.", file=sys.stderr)
+        return 2
+    try:
+        ctx = Ctx(root, cfg)
+        enforced = {r for r in RULES if cfg["modes"][r] == "enforce"}
+        cutoff = time.time() - 24 * 3600
+        found = [f for f in scan(ctx, enforced) if f.mtime >= cutoff]
+    except Exception:  # a broken check must never break a session
+        return 0
+    if found:
+        print(report(found, f"FILE PLACEMENT: new files were left where they don't belong (rules: {RULES_FILE}):"),
+              file=sys.stderr)
+        return 2
+    return 0
+
+
+def main() -> int:
+    for stream in (sys.stdout, sys.stderr):  # a file name the console can't encode must not crash the check
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    try:
+        root, rules_file, args = parse_args(sys.argv[1:])
+    except ValueError as e:
+        print(f"file placement: {e}", file=sys.stderr)
+        return 2
+    if args[:2] == ["--hook", "stop"]:
+        return stop_hook(root, rules_file)
+    if args and args[0] not in ("--staged", "--paths"):
+        print(f"file placement: unknown argument {args[0]!r} (usage: the docstring of scripts/check-file-placement.py)",
+              file=sys.stderr)
+        return 2
+    try:
+        cfg = load_rules(rules_file)
+    except RulesError as e:
+        print(f"FILE PLACEMENT: {e}", file=sys.stderr)
+        return 2
+    ctx = Ctx(root, cfg)
+    enforced = {r for r in RULES if cfg["modes"][r] == "enforce"}
     if args[:1] == ["--staged"]:
-        out = subprocess.run(["git", "diff", "--cached", "--name-only", "--diff-filter=ACR", "-z"], cwd=ROOT,
-                             capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
-        found = check_paths([p for p in out.split("\0") if p])
+        out = ctx.git("diff", "--cached", "--name-only", "--diff-filter=ACR", "-z").stdout
+        found = check_paths(ctx, [p for p in out.split("\0") if p], enforced)
         if found:
-            print(report(found, "COMMIT BLOCKED: these files don't belong where they're being added "
-                                "(rule: root CLAUDE.md):"), file=sys.stderr)
+            print(report(found, f"COMMIT BLOCKED: these files don't belong where they're being added "
+                                f"(rules: {RULES_FILE}):"), file=sys.stderr)
             return 1
         return 0
     if args[:1] == ["--paths"]:
-        found = check_paths(args[1:])
+        found = check_paths(ctx, args[1:], enforced)
     else:
-        found = scan()
+        found = scan(ctx, enforced)
     if found:
         print(report(found, f"{len(found)} item(s) out of place:", limit=200))
-        return 1
-    print("file placement: clean")
-    return 0
+    else:
+        print("file placement: clean")
+    if not args:
+        listed = set(RULES) - enforced
+        extra = scan(ctx, listed) if listed else []
+        if extra:
+            print(report_only(extra))
+    return 1 if found else 0
 
 
 if __name__ == "__main__":
