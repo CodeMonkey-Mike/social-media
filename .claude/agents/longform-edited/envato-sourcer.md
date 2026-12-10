@@ -1,12 +1,9 @@
 ---
 name: envato-sourcer
 description: >
-  Longform-edited executor. Sources a video's Envato VIDEO b-roll per the BROLL-PLAN worklist:
-  searches Envato Elements with the plan's queries, PICKS the best-matching clip per slot (literal-noun
-  + tone match, leading-motion when the plan says LEAD), downloads via the canonical envato-broll
-  tooling, transcodes/caps, strips audio, and QA-opens every clip. Consult when the b-roll worklist is
-  ready to license. Returns the file list + per-clip pick rationale + anything that found no clean
-  match (bench used or flagged). Never licenses a slot marked HOLD.
+  Sources a longform-edited video's Envato video b-roll: searches, picks the best clip per slot,
+  downloads and QA-opens each. Use when the b-roll worklist is ready. Never licenses a slot marked
+  HOLD.
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: opus
 effort: medium

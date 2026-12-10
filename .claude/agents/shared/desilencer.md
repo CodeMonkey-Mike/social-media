@@ -1,12 +1,8 @@
 ---
 name: desilencer
 description: >
-  Track-agnostic spine-prep (shared). The ONE canonical silence-removal tool for every
-  track: tightens pacing by cutting silence via a dual-threshold RMS detector (NEVER
-  single-threshold silencedetect). Run as the THIRD spine-prep step, on the already
-  defumbled (and cover-blacked) master. The caller MUST specify the silence definition
-  (min-silence duration) every time; this agent never guesses or defaults it. Follows the
-  canonical desilencer skill exactly. Returns the tightened spine + swallowed-speech QA.
+  Removes silence from a defumbled spine to tighten pacing, any track. Third spine-prep step. The
+  caller must give the silence definition (min-silence duration) every time.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: low

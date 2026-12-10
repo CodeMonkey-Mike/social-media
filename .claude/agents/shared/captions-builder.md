@@ -1,12 +1,8 @@
 ---
 name: captions-builder
 description: >
-  Builds a video's word/phrase-level CAPTIONS the ONE canonical way — never hand-rolled, never copied from
-  an old comp's inline caption block. Runs `skills/captions/build_captions.py` on the finished spine's Whisper
-  word-timings with the correct style + grouping, applies the brand mishear corrections, filters to the caller's
-  caption windows, and writes the ready-to-import `ZCAPTIONS` TS file. Also returns the exact render-style block
-  the comp must copy. Track-agnostic (longform-edited, shorts, presentation). Consult whenever a video needs
-  captions. Returns the written file path + the render style; it does not edit the comp.
+  Builds a video's word-level captions the one canonical way (build_captions.py) for any track and
+  writes the captions TS file. Use whenever a video needs captions. Does not edit the comp.
 tools: Read, Write, Grep, Glob, Bash
 model: opus
 effort: medium

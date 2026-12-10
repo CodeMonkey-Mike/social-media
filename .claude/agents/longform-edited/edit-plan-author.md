@@ -1,13 +1,9 @@
 ---
 name: edit-plan-author
 description: >
-  Longform-edited plan-stage executor. Authors a video's pre-build BLUEPRINT pair: EDIT-PLAN.md (the
-  time-ordered EVENT LOG, every spoken line interleaved with every layer event that lands on it) and
-  CUE-SHEET.md (the same cues grouped by layer as a watch-along), timecoded on the FINAL spine, from the
-  seed log the graph generates + COVER-PLAN + MUSIC-PLAN + AS-RECORDED + the built assets' state cues.
-  This is where the sub-point spotlight rows, the SFX layer (impacts and risers picked by MEASURED tail),
-  the light leaks and punch-ins are decided. Consult for the `edit_plan` node of the longform graph.
-  Writes exactly TWO files. Never touches audio, assets, or the comp.
+  Writes a longform-edited video's blueprint pair, EDIT-PLAN.md (the event log) and CUE-SHEET.md,
+  timecoded on the final spine. Use for the `edit_plan` node. Writes two files; touches no audio or
+  comp.
 tools: Read, Write, Edit, Grep, Glob, Bash
 model: opus
 effort: high

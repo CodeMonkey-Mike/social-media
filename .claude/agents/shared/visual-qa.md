@@ -1,12 +1,8 @@
 ---
 name: visual-qa
 description: >
-  The adversarial visual QA gate. After ANY subagent or step produces rendered visual assets — container/chart
-  PNGs, receipt/web captures, ChatGPT/AI images, or extracted video QA frames — this agent OPENS every single
-  one and checks it against the spec + the house style, hunting for the exact defects that keep shipping:
-  text cut off at the frame edge, wrong font, off-palette color drift, blank/white/failed captures, missing or
-  overflowing elements, caption style errors. Returns a per-asset PASS/FAIL with specific defects and a fix.
-  It looks at pixels, not code. Nothing a builder produces is "done" until this agent has cleared it.
+  The visual QA gate: opens every rendered asset (slides, charts, captures, AI images, video frames)
+  and checks it against the spec and house style. Use after any builder. Returns PASS/FAIL per asset.
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: high

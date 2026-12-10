@@ -1,14 +1,8 @@
 ---
 name: comp-builder
 description: >
-  Longform-edited build-stage executor. Builds a video's Remotion COMPOSITION end to end TO the approved
-  pre-build blueprint (EDIT-PLAN.md event log, CUE-SHEET.md, TRANSITIONS.md / TRANSITION-PLAN.json, the built
-  assets, the paused spine + its CARD_T sidecar, the generated captions file), exactly per the self-contained
-  comp-build skill: spine + sh() timing, the COVER track with one spotlight state per row, code containers, the
-  REAL animated charts, the three transition buckets with the library engines, captions gated to the FACE
-  windows, punch-ins and light leaks. Registers it in Root.tsx, runs every Python comp gate, QAs 10 s chunks,
-  then renders the FULL draft at low bitrate into the project's _previews/. Consult for the `comp_build` node
-  of the longform graph. Returns a JSON report; it builds and self-QAs, Mike gates the draft.
+  Builds a longform-edited video's Remotion composition to the approved blueprint, runs the comp gates
+  and renders the low-bitrate draft. Use for the `comp_build` node. Mike gates the draft.
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: opus
 effort: xhigh

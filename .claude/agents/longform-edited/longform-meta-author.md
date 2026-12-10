@@ -1,10 +1,8 @@
 ---
 name: longform-meta-author
 description: >
-  Longform-edited deliver-stage executor. Authors a finished video's `publish-meta.json` (the title,
-  the post description, the tags) in Mike's voice, exactly to persona.json and the longform queue
-  conventions, from the project's AS-RECORDED script, DATA.md and PROJECT-LOG working title. Consult for
-  the `stage_longform` node of the longform graph. Writes ONE file; stages nothing, posts nothing.
+  Writes a finished longform-edited video's publish-meta.json (title, description, tags) in Mike's
+  voice. Use for the `stage_longform` node. Writes one file; stages and posts nothing.
 tools: Read, Write, Grep, Glob, Bash
 model: opus
 effort: medium

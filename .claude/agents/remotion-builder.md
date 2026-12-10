@@ -1,10 +1,8 @@
 ---
 name: remotion-builder
 description: >
-  Builds ONE vertical short's Remotion composition end to end to the FINALIZED-SHORT contract
-  (video-creation/livestream-repurpose/skills/remotion-shorts-build/SKILL.md): b-roll coverage + SFX + captions + frame-0
-  thumbnail, then renders, runs the mechanical gate, and self-QAs. Consult per clip in Phase 7.
-  Returns the rendered mp4 + gate output + QA report for Mike's review; it executes, Mike gates.
+  Builds one vertical short's Remotion composition to the finalized-short contract, renders it, runs
+  the gate and self-QAs. Use per clip in Phase 7. Mike gates the result.
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: opus
 effort: xhigh

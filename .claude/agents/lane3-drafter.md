@@ -1,13 +1,9 @@
 ---
 name: lane3-drafter
 description: >
-  Drafts a livestream batch's ENTIRE Lane 3 (text + image) plan from its transcript: topic
-  selection, fact-check, every tweet / one-liner / IG companion / YT poll / X poll / YT post +
-  carousel slide prompts / thread, and every image prompt, then writes and VALIDATES
-  `repurpose/output/<batch>-lane3-plan.json` (the handoff artifact the Wave 6 repurpose graph
-  consumes). Consult for the Lane 3 judgment step of a livestream batch, or when the batch
-  orchestrator needs Lane 3 drafted headlessly. Writes exactly ONE file. Generates no images,
-  touches no queue, runs no graph.
+  Drafts a livestream batch's whole Lane 3 plan (posts, polls, threads, image prompts) from the
+  transcript and writes the validated lane3-plan.json. Use for the Lane 3 judgment step. Writes one
+  file.
 tools: Read, Write, Grep, Glob, Bash, WebSearch, WebFetch
 model: fable
 effort: max

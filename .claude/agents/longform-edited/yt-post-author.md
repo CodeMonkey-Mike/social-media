@@ -1,12 +1,8 @@
 ---
 name: yt-post-author
 description: >
-  Longform-edited post-delivery executor. Authors a LIVE video's YouTube PROMO CAROUSEL spec `yt-post/YT-POST.json`:
-  the 6 to 10 square slides (a hook slide with Mike's picture, fact slides in the video's own look, a "watch the full
-  video" slide) and the post copy (headline, two arrow points, hashtags), every fact and number taken from what Mike
-  SAID in the video (AS-RECORDED.md) and its sources (DATA.md). Either channel (crypto or AI Engineering Simplified),
-  either track (longform-edited or longform-presentation). Consult for the `y_plan` node of the ytpost lane
-  (`run.py ytpost`), or to revise slides visual-qa failed. Writes ONE file; renders nothing, queues nothing, posts nothing.
+  Writes a live video's YouTube promo carousel spec, yt-post/YT-POST.json (slides and post copy), from
+  what Mike said in the video. Use for the ytpost lane's `y_plan` node. Writes one file.
 tools: Read, Write, Grep, Glob, Bash
 model: opus
 effort: high

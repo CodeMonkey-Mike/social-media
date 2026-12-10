@@ -1,11 +1,8 @@
 ---
 name: clip-strategist
 description: >
-  Reads a livestream transcript and selects the strongest short-form clips for
-  the vertical-shorts lane, INCLUDING topics scattered across the stream that
-  should be stitched into a single short. Consult for the Lane 2 judgment step:
-  which moments become shorts, which get dropped, and how scattered segments
-  assemble. Returns a structured clip plan only. Read-only, renders nothing.
+  Picks the strongest shorts from a livestream transcript, including scattered segments stitched into
+  one short. Use for the Lane 2 clip-selection step. Returns a clip plan only; read-only.
 tools: Read, Grep, Glob, Bash
 model: fable
 effort: max

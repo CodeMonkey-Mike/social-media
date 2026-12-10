@@ -1,10 +1,8 @@
 ---
 name: publish-meta-author
 description: >
-  Authors a shorts batch's `publish-meta.json` (the hook title, caption and tags for every
-  7-built clip) BEFORE the publish segment runs, exactly to `video-creation/PUBLISH-SHORTS.md`
-  and the persona. Consult when a batch's builds are all 7-built PASS and the queue staging
-  needs its copy. Writes ONE file; stages nothing, posts nothing.
+  Writes a shorts batch's publish-meta.json (hook title, caption and tags per built clip) before the
+  publish segment. Use when all builds are 7-built PASS. Writes one file; stages and posts nothing.
 tools: Read, Write, Grep, Glob, Bash
 model: opus
 effort: medium

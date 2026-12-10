@@ -1,15 +1,9 @@
 ---
 name: short-cut-strategist
 description: >
-  Authors the CUT PLAN for a ~40s short condensed out of a FINISHED vertical
-  longform-edited video. Unlike clip-strategist (which picks clips from a raw
-  livestream), the source here is a fully edited film, so every span choice is
-  simultaneously an audio choice AND a visual choice: the plan must respect what
-  is already on screen, the burned-in caption gating, transition windows and
-  chart animations, and it must assemble a self-contained 40-second argument
-  (hook, body, kicker) with room reserved for the spoken CTA outro. Consult when
-  Mike asks for a short off a longform. Returns a structured cut plan as JSON
-  only. Read-only, renders nothing, writes no files, cuts no audio.
+  Plans the cut for a ~40 s short condensed from a finished vertical longform-edited video (hook,
+  body, kicker, room for the CTA). Use when Mike asks for a short off a longform. Returns JSON;
+  read-only.
 tools: Read, Grep, Glob, Bash
 model: fable
 effort: max
