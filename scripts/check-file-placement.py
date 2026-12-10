@@ -16,7 +16,10 @@ The rules (the names the rules file uses):
   log-place      a log lives with the run it describes (a video's folder, a pipeline's graph/data/, a temp folder),
                  never at the top of an area, and git never tracks one
   temp-folder    throwaway output goes in the area's ONE temp folder (tmp/; cache/ in video-creation), which git
-                 ignores and cleanup empties; any other tmp / temp / debug folder is out of place
+                 ignores; any other tmp / temp / debug folder is out of place
+  library        video-creation/assets/ is the shared library (Mike, 2026-12-10): library content only, so a folder
+                 there whose name starts with _ is a working folder (QA images, tests, A/B checks, rejects) unless the
+                 rules file lists it as one of the library's own kinds (_source, _waveforms, _demo)
   orphan-script  every script outside a video's folder is used: imported, called, or named by a doc, agent or config
                  (mentions in history files such as PROJECT-LOG.md don't count), or listed as an entry point
   dead-pointer   no doc, agent, config or script names a script file that doesn't exist
@@ -64,7 +67,7 @@ REPO = Path(__file__).resolve().parent.parent
 RULES_FILE = ".claude/file-placement.json"
 
 OLD_RULES = ("root", "moved-out", "path-bug", "skills")
-NEW_RULES = ("area-top", "log-place", "temp-folder", "orphan-script", "dead-pointer")
+NEW_RULES = ("area-top", "log-place", "temp-folder", "library", "orphan-script", "dead-pointer")
 RULES = OLD_RULES + NEW_RULES
 MODES = ("enforce", "report")
 
@@ -99,11 +102,15 @@ FIX = {  # what to do about each rule's findings: every message names the fix
                 "lists. Code goes in the area's scripts/ (or the skills/ or graph/ folder it belongs to); a one-off "
                 "for one video goes in that video's folder, or is deleted.",
     "log-place": "A log goes with the run it describes: the video's folder, the pipeline's graph/data/, or the area's "
-                 "tmp/ (cleanup empties it). An old log nobody needs is deleted. A log git tracks: "
+                 "tmp/ (git ignores it). An old log nobody needs is deleted. A log git tracks: "
                  "git rm --cached <path>.",
     "temp-folder": "Throwaway output goes in the area's one temp folder, <area>/tmp/ (in video-creation: "
-                   "cache/<tool>/, built with video-creation/skills/cache_path.py), which git ignores and cleanup "
-                   "empties. A temp file that lives only while one command runs may use %TEMP%.",
+                   "cache/<tool>/, built with video-creation/skills/cache_path.py), which git ignores. A temp file "
+                   "that lives only while one command runs may use %TEMP%.",
+    "library": "video-creation/assets/ is the shared library: library content only. Working output (QA images, tests, "
+               "A/B checks, rejects) goes in the video's own folder, or in video-creation/cache/<tool>/ (built with "
+               "video-creation/skills/cache_path.py), and is deleted when the work is done. A folder that IS a kind "
+               "of library content: list it under library.own_folders in .claude/file-placement.json, with Mike's OK.",
     "orphan-script": "No import, call, doc, agent or config names it. Delete it (git history keeps it). If it is run "
                      "by hand or from outside this repo, list it under scripts.entry_points in "
                      ".claude/file-placement.json, with Mike's OK.",
@@ -181,6 +188,7 @@ SHAPE = {  # every key the check reads, checked on load: a typo fails here, loud
     ("areas", "docs_and_config"): list, ("areas", "list"): dict,
     ("video_folders", "globs"): list, ("logs", "allowed"): list,
     ("temp", "folder"): str, ("temp", "per_area"): dict, ("temp", "names"): list, ("temp", "also_allowed"): list,
+    ("library", "folders"): list, ("library", "own_folders"): list,
     ("scripts", "ext"): list, ("scripts", "not_orphans"): list, ("scripts", "entry_points"): list,
     ("scripts", "history"): list, ("scripts", "no_pointer_check"): list, ("scripts", "pointer_ignore"): list,
     ("scripts", "max_text_bytes"): int, ("scripts", "sibling_repos"): list,
@@ -253,6 +261,13 @@ class Ctx:
     def is_temp_name(self, name: str) -> bool:
         return matches(name, self.cfg["temp"]["names"])
 
+    def library_work_dir(self, rel_dir: str, name: str) -> bool:
+        """A working folder inside the shared library: one whose name starts with _ that the library doesn't list
+        as its own kind."""
+        lib = self.cfg["library"]
+        return name.startswith("_") and name not in lib["own_folders"] \
+            and any(rel_dir.startswith(f + "/") for f in lib["folders"])
+
     def siblings(self) -> list[Path]:
         """The sibling repos' folders: beside the MAIN checkout, also when this run is in a worktree."""
         common = self.git("rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()
@@ -282,21 +297,26 @@ class Ctx:
         return self._texts
 
     @property
-    def loose(self) -> tuple[list[str], list[str]]:
-        """One walk for the log and temp rules: (log files, temp-named folders) outside the places they belong.
-        Never entered: video folders, log and temp places, skills/ folders (the skills rule's job), path-bug folders
-        (that rule's), other checkouts, and a temp-named folder once found. The root's own files are the root rule's."""
+    def loose(self) -> tuple[list[str], list[str], list[str]]:
+        """One walk for the log, temp and library rules: (log files, temp-named folders, the library's working
+        folders) outside the places they belong. Never entered: video folders, log and temp places, skills/ folders
+        (the skills rule's job), path-bug folders (that rule's), other checkouts, and a folder once it is reported, so
+        nothing is reported twice. The root's own files are the root rule's."""
         if self._loose is None:
             temp_places = [f"{a}/{self.temp_dir(a)}/**" for a in self.areas] + self.cfg["temp"]["also_allowed"]
             fine = (self.video, self.cfg["logs"]["allowed"], temp_places, self.skip)
             logs: list[str] = []
             temps: list[str] = []
+            library: list[str] = []
             for dirpath, dirs, files in os.walk(self.root):
                 here = self.rel(dirpath)
                 keep = []
                 for d in dirs:
                     rd = f"{here}/{d}" if here else d
                     if d in SKIP_DIRS or d == "skills" or PATH_BUG.match(d) or any(matches(rd, g) for g in fine):
+                        continue
+                    if self.library_work_dir(rd, d):
+                        library.append(rd)
                         continue
                     if self.is_temp_name(d):
                         temps.append(rd)
@@ -305,7 +325,7 @@ class Ctx:
                 dirs[:] = keep
                 if here:
                     logs += [f"{here}/{f}" for f in files if f.lower().endswith(".log")]
-            self._loose = (logs, temps)
+            self._loose = (logs, temps, library)
         return self._loose
 
 
@@ -404,7 +424,7 @@ def rule_area_top(ctx: Ctx) -> list[Finding]:
 
 def rule_log_place(ctx: Ctx) -> list[Finding]:
     reasons: dict[str, list[str]] = defaultdict(list)
-    logs, _ = ctx.loose
+    logs = ctx.loose[0]
     for p in logs:
         parent = p.rsplit("/", 1)[0]
         reasons[p].append(f"a log at the top of {parent}/" if parent in ctx.areas else "a log outside a log folder")
@@ -416,7 +436,7 @@ def rule_log_place(ctx: Ctx) -> list[Finding]:
 
 def rule_temp_folder(ctx: Ctx) -> list[Finding]:
     reasons: dict[str, list[str]] = defaultdict(list)
-    _, temps = ctx.loose
+    temps = ctx.loose[1]
     for d in temps:
         area = d.split("/", 1)[0]
         where = f"{area}/{ctx.temp_dir(area)}/" if area in ctx.areas else "its area's temp folder"
@@ -437,6 +457,10 @@ def rule_temp_folder(ctx: Ctx) -> list[Finding]:
     for folder, n in tracked_in.items():
         reasons[folder].append(f"git tracks {n} file{'' if n == 1 else 's'} in it")
     return [Finding(p, "; ".join(r), ctx.mtime(p), "temp-folder") for p, r in reasons.items()]
+
+
+def rule_library(ctx: Ctx) -> list[Finding]:
+    return [Finding(d, "a working folder in the shared library", ctx.mtime(d), "library") for d in ctx.loose[2]]
 
 
 def rule_orphan_script(ctx: Ctx) -> list[Finding]:
@@ -566,7 +590,7 @@ def rule_dead_pointer(ctx: Ctx) -> list[Finding]:
 
 
 NEW_SCANS = {"area-top": rule_area_top, "log-place": rule_log_place, "temp-folder": rule_temp_folder,
-             "orphan-script": rule_orphan_script, "dead-pointer": rule_dead_pointer}
+             "library": rule_library, "orphan-script": rule_orphan_script, "dead-pointer": rule_dead_pointer}
 
 
 def scan(ctx: Ctx, rules: set[str]) -> list[Finding]:
@@ -601,6 +625,9 @@ def path_reason(ctx: Ctx, p: str, rules: set[str], skill_root_rels: list[str]) -
                             else f"not docs or a listed config file, at the top of {parts[0]}/")
     if "log-place" in rules and name.lower().endswith(".log"):
         return "log-place", "a log: git must not track it"
+    if "library" in rules and any(ctx.library_work_dir("/".join(parts[:i + 1]), seg)
+                                  for i, seg in enumerate(parts[:-1])):
+        return "library", "inside a working folder of the shared library"
     if "temp-folder" in rules and not matches(p, ctx.video) and "skills" not in parts[:-1] \
             and any(ctx.is_temp_name(seg) for seg in parts[:-1]):
         return "temp-folder", "inside a temp folder: git must not track temp output"

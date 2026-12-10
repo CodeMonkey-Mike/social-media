@@ -305,7 +305,8 @@ def test_the_stop_hook_reports_new_items_once_per_turn(repo):
 
 
 def test_the_stop_hook_ignores_report_only_rules(repo, rules):
-    write_rules(rules, {r: "report" for r in ("area-top", "log-place", "temp-folder", "orphan-script", "dead-pointer")})
+    write_rules(rules, {r: "report" for r in ("area-top", "log-place", "temp-folder", "library", "orphan-script",
+                                              "dead-pointer")})
     put(repo, "repurpose/zz_stray.py")
     code, out = run(repo, "--hook", "stop", stdin="{}")
     assert code == 0 and out == ""
@@ -363,3 +364,30 @@ def test_a_note_in_a_video_folder_does_not_keep_a_script_but_a_one_off_there_doe
     code, out = run(repo)
     assert "scripts/zz_slides.py  (nothing uses it)" in out
     assert "zz_shared.py" not in out
+
+
+# ── library ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def test_a_working_folder_in_the_shared_library_is_caught_once(repo):
+    put(repo, "video-creation/assets/transitions/_qa/melt/_tmp/frame.png")
+    put(repo, "video-creation/assets/transitions/browse/SCARY/Stinger/_blend-ab/a.mp4")
+    code, out = run(repo)
+    assert code == 1
+    assert "video-creation/assets/transitions/_qa  (a working folder in the shared library)" in out
+    assert "video-creation/assets/transitions/browse/SCARY/Stinger/_blend-ab  (a working folder" in out
+    assert "_qa/melt/_tmp" not in out                 # the _qa folder is the finding, not each folder inside it
+
+
+def test_the_librarys_own_kinds_of_folder_pass(repo):
+    put(repo, "video-creation/assets/sfx/braams/_source/a.wav")
+    put(repo, "video-creation/assets/music/Common High Speeds/_waveforms/a.png")
+    put(repo, "video-creation/assets/effects/_demo/gallery.html")
+    code, out = run(repo)
+    assert code == 0, out
+
+
+def test_a_commit_into_a_working_folder_of_the_library_is_blocked(repo):
+    put(repo, "video-creation/assets/transitions/lib/_test/a.json")
+    git(repo, "add", "-f", "video-creation/assets/transitions/lib/_test/a.json")
+    code, out = run(repo, "--staged")
+    assert code == 1 and "inside a working folder of the shared library" in out
