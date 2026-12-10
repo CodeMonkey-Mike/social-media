@@ -42,7 +42,7 @@ from intake_graph import (  # noqa: E402
     REPO_ROOT, _fail, _read_json, _run_streaming,
 )
 
-LANE3 = REPO_ROOT / "repurpose" / "lane3_batch.py"
+LANE3 = REPO_ROOT / "repurpose" / "scripts" / "lane3_batch.py"
 PERSONA_LINT = REPO_ROOT / "scripts" / "persona-lint.py"
 
 IMG_RE = re.compile(r"^IMG (OK|SKIP|FAIL) purpose=(\S+) id=(\S+) slug=(\S+)")

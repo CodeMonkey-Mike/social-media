@@ -37,7 +37,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]        # repurpose/scripts/ -> the repo
 DATA_DIR_DEFAULT = REPO_ROOT / "schedule-tweets" / "data"
 IMAGES_BASE_DEFAULT = REPO_ROOT / "schedule-tweets" / "images"
 
@@ -192,7 +192,7 @@ def validate_lane3_plan(plan: dict, data_dir: Path = None,
     taken = existing_image_ids(data_dir, images_base, own_filenames, own_entry_keys)
     groups = {}
     for im in images:
-        # A Version 2 carousel slide is CODE-RENDERED (repurpose/render_carousel_v2.py, Mike 2026-11-11): it carries a
+        # A Version 2 carousel slide is CODE-RENDERED (repurpose/scripts/render_carousel_v2.py, Mike 2026-11-11): it carries a
         # `spec` instead of a `prompt`, and never a `ref` (no exemplar, no ChatGPT).
         code_v2 = im.get("render") == "code-v2"
         if im.get("render") not in (None, "code-v2"):

@@ -18,12 +18,12 @@ A lane 3 plan asks for it with an `images[]` item that carries `render: "code-v2
               "box_label": "THE STAT",
               "box": ["Bitcoin was built to be global cash.", "It processes 7 transactions per second."]}}
 
-`repurpose/lane3_batch.py --stage generate` renders those items (and only those) with `render_item`; everything
+`repurpose/scripts/lane3_batch.py --stage generate` renders those items (and only those) with `render_item`; everything
 else still goes to ChatGPT. `queue_writer.validate_lane3_plan` gates the spec (`validate_spec`).
 
 CLI:
-    python repurpose/render_carousel_v2.py --spec spec.json --out slide.png       # one slide
-    python repurpose/render_carousel_v2.py --plan repurpose/output/<batch>-lane3-plan.json [--images-base DIR]
+    python repurpose/scripts/render_carousel_v2.py --spec spec.json --out slide.png       # one slide
+    python repurpose/scripts/render_carousel_v2.py --plan repurpose/output/<batch>-lane3-plan.json [--images-base DIR]
                                                                                   # every code-v2 item of a plan
 
 Size 1254x1254, the size the exemplars (and every shipped V2 slide) have; the 1:1 verify gate in lane3_batch passes.
@@ -39,7 +39,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parents[1]  # repurpose/scripts/ -> the repo
 SIZE = 1254
 TEAL = "#19c9c0"
 
@@ -210,7 +210,7 @@ def main():
         sys.exit(0 if ok else 1)
     if a.plan:
         sys.path.insert(0, str(HERE))
-        sys.path.append(str(HERE.parent / "scripts"))
+        sys.path.append(str(ROOT / "scripts"))
         from sibling_repos import chatgpt_image_dir
         sys.path.append(str(chatgpt_image_dir()))   # gen_images: the chatgpt-image plugin (claude-toolkit)
         import queue_writer as qw

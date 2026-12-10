@@ -283,7 +283,7 @@ def queue_counts(batch: str) -> dict:
     `batch` counts too. The old `batch`-field-only match reported 0 for every Lane 3 queue
     (found on batch nvidia, 2026-11-24). An entry the repurpose graph held back is not in
     the queue, so it is not counted."""
-    sys.path.insert(0, str(REPO_ROOT / "repurpose"))
+    sys.path.insert(0, str(REPO_ROOT / "repurpose" / "scripts"))
     from queue_writer import QUEUE_FILES, _entry_key  # noqa: E402
     plan = _read_json(lane3_plan_path(batch), None)
     plan = plan if isinstance(plan, dict) else {}
@@ -1736,7 +1736,7 @@ def _plan_valid(batch: str) -> Optional[str]:
     p = lane3_plan_path(batch)
     if not p.is_file():
         return "plan file missing"
-    sys.path.insert(0, str(REPO_ROOT / "repurpose"))
+    sys.path.insert(0, str(REPO_ROOT / "repurpose" / "scripts"))
     from queue_writer import validate_lane3_plan  # noqa: E402
     try:
         plan = json.loads(p.read_text(encoding="utf-8"))

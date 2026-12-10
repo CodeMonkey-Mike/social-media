@@ -3,7 +3,7 @@
 # use the same CLI. Consumes the per-batch lane3-plan.json handoff artifact (drafting is
 # judgment and stays in the Claude session; this executes the plan mechanically).
 #
-#   python repurpose/lane3_batch.py --plan <lane3-plan.json>
+#   python repurpose/scripts/lane3_batch.py --plan <lane3-plan.json>
 #       --stage validate|generate|verify|queues|finalize|all
 #       [--data-dir DIR] [--images-base DIR] [--registry PATH]
 #       [--registry-root DIR] [--fake-gen] [--no-lock]
@@ -34,7 +34,7 @@ from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO_ROOT = HERE.parent
+REPO_ROOT = HERE.parents[1]                 # repurpose/scripts/ -> the repo
 sys.path.insert(0, str(HERE))
 sys.path.append(str(REPO_ROOT / "scripts"))
 from sibling_repos import chatgpt_image_dir  # noqa: E402
@@ -115,7 +115,7 @@ def stage_generate(plan, args) -> int:
     # purpose, no-ref items run FIRST and reference-attached items LAST — an attached
     # ref CONTAMINATES the chat's sibling generations (measured 2026-08-07).
     # CODE-RENDERED slides first (Mike, 2026-11-11): a Version 2 carousel slide (`render: "code-v2"`) is built from its
-    # spec by repurpose/render_carousel_v2.py, so it never touches ChatGPT, the chat pool, the stage lock or a reference.
+    # spec by repurpose/scripts/render_carousel_v2.py, so it never touches ChatGPT, the chat pool, the stage lock or a reference.
     base0 = Path(args.images_base) if args.images_base else qw.IMAGES_BASE_DEFAULT
     code_fails = _render_code_slides([i for i in images if i.get("render") == "code-v2"], base0, args)
     images = [i for i in images if i.get("render") != "code-v2"]

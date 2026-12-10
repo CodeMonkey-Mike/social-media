@@ -354,7 +354,7 @@ Decisions locked with Mike 2026-08-02; do not re-litigate:_
      ref-byte + sibling-dup rejection; in-page fetch bodies kept as literal JS). JS twins
      (`gen-images.js`/`chat-pool.js`/`chat-delete.js`) FROZEN as rollback;
      `generate-broll-reload.js`/`gen-batch-freshchat.js` stay JS with the Phase 7 builders.
-     NEW canonical `repurpose/queue_writer.py` (the queue-writer module: per-file schemas,
+     NEW canonical `repurpose/scripts/queue_writer.py` (the queue-writer module: per-file schemas,
      image-id uniqueness vs ALL queues+images dirs, em-dash/chart-emoji lint, IG-Kaspa-only +
      X-poll-topic HARD gates, 5-8 thread rule, indent-preserving emoji-safe appends, idempotent
      by id) + `lane3_batch.py` (stage runner; generate holds the `chatgpt` stage lock, one item
@@ -454,7 +454,7 @@ start" / "I don't want any problems like this happening again." Built the same d
 
 ### Same-day hardening from the kaspa live bless (2026-09-10)
 
-- **Partial-append is now Lane 3's default** (`repurpose/lane3_batch.py` verify/queues/finalize +
+- **Partial-append is now Lane 3's default** (`repurpose/scripts/lane3_batch.py` verify/queues/finalize +
   `graph/repurpose_graph.py`): a missing/invalid image holds back ONLY the entries that need it
   (recorded in `repurpose/output/<batch>-lane3-held.json`), everything else is appended, and
   `pipelines.repurpose` lands as `partial` (never `done`) until a re-run fills the gap. Trigger: two

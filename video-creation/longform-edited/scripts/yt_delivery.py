@@ -61,7 +61,7 @@ LIBRARY = HERE.parents[1] / "assets" / "music" / "library.json"
 SMALL = {"a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "the", "to", "vs", "via"}
 ACRONYMS = {"AI", "LLM", "LLMS", "RAG", "API", "APIS", "CI", "SDK", "UI", "UX", "GPU", "CPU", "AWS", "MCP", "ETF", "ETFS", "BTC",
             "ETH", "KAS", "DAG", "ZK", "L1", "L2", "NFT", "NFTS", "DEX", "CEX", "USD", "FAQ", "QA", "SQL", "JSON", "PR", "PRS"}
-# the same gate as repurpose/queue_writer.DAY_WORDS (persona avoid_in_drafts, Mike 2026-09-11)
+# the same gate as repurpose/scripts/queue_writer.DAY_WORDS (persona avoid_in_drafts, Mike 2026-09-11)
 DAY_WORDS = re.compile(r"\b(today|tonight|yesterday|tomorrow|this (morning|afternoon|evening)|last night)\b", re.I)
 DASHES = ("—", "–")
 TAG_BUDGET, TITLE_MAX = 500, 100
