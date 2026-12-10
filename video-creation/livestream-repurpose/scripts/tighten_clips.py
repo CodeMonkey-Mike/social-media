@@ -1,9 +1,9 @@
 """tighten_clips.py — CANONICAL Phase 5 tighten + 5B desilence (livestream-repurpose shorts, Wave 3).
 
 De-forks the per-batch `tighten_clips_<batch>.py` scripts (ORCHESTRATOR-PLAN.md
-§"Livestream-repurpose migration plan" wave 3). The per-batch forks are FROZEN as rollback
-reference — `tighten_clips_october_bottom.py` (modeled on the whatif1000x reference) is the
-blueprint this canonicalizes. New batches run this one script, parameterized by --batch,
+§"Livestream-repurpose migration plan" wave 3). The per-batch forks were deleted
+2026-12-10 (git history has them; the october_bottom fork was the blueprint this
+canonicalizes). Every batch runs this one script, parameterized by --batch,
 wrapped by the tighten segment of graph/shorts_graph.py (or invoked directly with --stage all).
 
 Reads shorts/<batch>/tighten-plan.json (the tighten-strategist's judgment artifact) plus
@@ -28,7 +28,7 @@ against the VERTICAL MASTER at absolute timestamps (never against a preview):
 ORDER IS LOAD-BEARING: raw cut -> tighten -> desilence. Silence removal only removes gaps;
 the tighten pass is what removes spoken content. 4b deletes never renumber survivors.
 
-5B note: the frozen forks called scripts/delete_silences.py (a thin wrapper that bakes the
+5B note: the per-batch forks called scripts/delete_silences.py (a thin wrapper that bakes the
 250 ms shorts default). The canonical script calls the same underlying tool the wrapper
 calls — skills/desilencer/scripts/desilence.py — directly, because the min-sil is Mike's
 per-batch call and must never be baked. delete_silences.py remains for hand runs.

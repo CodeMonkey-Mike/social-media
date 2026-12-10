@@ -107,7 +107,7 @@ That distinction matters enormously for automation, because **most of those thou
 
 | Technique | Automatable today? | How |
 |---|---|---|
-| Jump-cut VO, silence removal | ✅ Done | `cut-silences.py` already does this |
+| Jump-cut VO, silence removal | ✅ Done | the desilencer (`video-creation/skills/desilencer/`) already does this |
 | AI voiceover (cloned voice) | ✅ Done | ElevenLabs |
 | Word/phrase captions synced to VO | ✅ Trivial | Whisper word timestamps → Remotion captions (we already do this) |
 | Zoom punches / Ken Burns / drift on every asset | ✅ Trivial | Remotion interpolation w/ easing — this is Remotion's home turf |
@@ -156,7 +156,7 @@ The thing that's missing from your current toolchain isn't a renderer — you ha
  SCRIPT (yours / Claude-written)
         │
         ▼
- [1] VO  ── ElevenLabs (cloned voice) ──► [2] silence-cut (cut-silences.py)
+ [1] VO  ── ElevenLabs (cloned voice) ──► [2] silence-cut (the desilencer)
         │
         ▼
  [3] Whisper word timestamps  ──►  caption track

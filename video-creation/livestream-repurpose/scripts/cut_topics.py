@@ -1,8 +1,8 @@
 """cut_topics.py — CANONICAL Phase 4 clip cutter (livestream-repurpose shorts, Wave 2).
 
 De-forks the 17 per-batch `cut_topics_<batch>.py` scripts (ORCHESTRATOR-PLAN.md
-§"Livestream-repurpose migration plan" wave 2). The per-batch forks are FROZEN as rollback
-reference; new batches run this one script, parameterized by --batch, wrapped by the cut
+§"Livestream-repurpose migration plan" wave 2). The per-batch forks were deleted
+2026-12-10 (git history has them); every batch runs this one script, parameterized by --batch, wrapped by the cut
 segment of graph/shorts_graph.py (or invoked directly with --stage all).
 
 Reads shorts/<batch>/clip-plan.json (the clip-strategist's judgment artifact) and:

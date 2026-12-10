@@ -13,8 +13,8 @@
 #   any node:    -> (failed) -> END                  <- HALT route
 #
 # Wave 3 (2026-08-05): the TIGHTEN segment (Phase 5 exec + 5B desilence),
-# wrapping the canonical scripts/tighten_clips.py (de-forks the frozen
-# tighten_clips_<batch>.py hand-forks). Starts AFTER Mike's 4b verdicts have
+# wrapping the canonical scripts/tighten_clips.py (de-forks the
+# tighten_clips_<batch>.py hand-forks, deleted 2026-12-10). Starts AFTER Mike's 4b verdicts have
 # been applied to clip-plan.json AND the tighten-strategists' judgment lands
 # on disk (tighten-plan.json); the min-sil 5B knob travels IN the invocation
 # (Mike's per-batch call). ENDS at Mike's 2nd review of the tightened clips.

@@ -16,7 +16,7 @@ Tool: `desilencer/scripts/desilence.py`. Read this doc before running it.
 
 ## Why this skill exists (the divergence that caused it)
 
-Three longform scripts (`build_two_zone.py`, `desilence_audio.py`, `desilence_synced.py`) each
+Three longform scripts (`build_two_zone.py`, `desilence_audio` (since deleted), `desilence_synced.py`) each
 re-implemented silence detection with ffmpeg's single-threshold `silencedetect`, instead of reusing
 the validated dual-threshold RMS detector from the shorts tool. That divergence led to an off-protocol
 `-42 dB` pass that clipped words (silverscript, 2026-06-13). The longform-presentation copies were stubbed to redirect here, then recycled (2026-10-13); that track

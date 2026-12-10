@@ -145,7 +145,7 @@ render's own audio track: a render's audio runs 43 ms late against its picture f
 to about 90 ms late by the end of an 8-minute video (measured on golden-kitty, 2026-10-02); `mix_music.py` takes the
 spine's audio by default (`--vo` overrides) and the picture file's audio is only a fallback when no spine matches: `scripts/mix_music.py` resolves the same `MUSIC-PLAN.json` / EDIT-PLAN /
 TRANSITION-PLAN onto the vertical picture (this is the vertical graph's mix node; Python since 2026-09-28, the old per-project
-`audio/mix_draft.sh` is retired):
+`audio/mix_draft` shell script is retired):
 
 ```
 python video-creation/longform-edited/scripts/mix_music.py <media/<project>> --video <...>-VERTICAL-v1-video.mp4 --out <...>-VERTICAL-v1.mp4

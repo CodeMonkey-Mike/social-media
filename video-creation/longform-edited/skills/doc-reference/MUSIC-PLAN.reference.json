@@ -219,7 +219,7 @@
       "bed_D": -16
     },
     "range_note": "Targets sit at the house ~16-18 window (aggressive beds hottest at -16, teach floor deepest at -20). skills/music.md records Mike's standing call on the earlier kaspa video at ~22 dB under: ear-check the first QA chunk and, if he wants that deeper kaspa feel, shift ALL targets -4 dB preserving the relative shape.",
-    "duck_rule": "Any clip insert / receipt with its own audio gets the bed-duck expression derived mechanically (skills/bed-duck-expr.py), never hand-typed windows. No such inserts planned in this cut yet."
+    "duck_rule": "Any clip insert / receipt with its own audio gets the bed-duck expression derived mechanically (skills/comp-build/bed-duck-expr.py), never hand-typed windows. No such inserts planned in this cut yet."
   },
   "beds": [
     {

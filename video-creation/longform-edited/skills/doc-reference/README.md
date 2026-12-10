@@ -15,7 +15,7 @@ owner wins and the reference + lint get fixed the same turn (`feedback_persist_d
 | Document | Reference file | Format owner (rules live here) | Code gate (run by the graph node) |
 |---|---|---|---|
 | `SCREENPLAY.md` | `SCREENPLAY.reference.md` | `../../screenplay.md` (Convention 5 + no cold open) | `lint_screenplay.py` (node `screenplay`) |
-| `DATA.md` | `DATA.reference.md` | `../charts/charts.md` §1 (+ the do-not-air / snapshot sections the `data-researcher` agent owns) | `research` node checks (sections + sources); a `lint_data.py` is the Wave-B target |
+| `DATA.md` | `DATA.reference.md` | `../charts/charts.md` §1 (+ the do-not-air / snapshot sections the `data-researcher` agent owns) | `research` node checks (sections + sources); a DATA.md lint is the Wave-B target (not written yet) |
 | `PROJECT-LOG.md` | `PROJECT-LOG.reference.md` | free-form decision trail; the brief + constraints blocks are what `init_project.py` writes | `init_project` node (skeleton) |
 | `AS-RECORDED.md` | `AS-RECORDED.reference.md` | `../../screenplay.md` § "AS-RECORDED.md" (the as-BUILT variant) | `lint_as_recorded.py` (node `as_recorded`; sections, beat verdicts, timecodes within the spine, FACE budget) |
 | `COVER-PLAN.json` | `COVER-PLAN.reference.json` (harvested 2026-09-28 from kaspa 30bps; `_reference` field = its banner) | the JSON schema in `.claude/agents/longform-edited/coverage-strategist.md` § Output (title cards = zero-length `title` beats; every `chatgpt_list` row carries `reference`) | `coverage` node: schema + consecutive beats + every non-FACE second covered + budget |

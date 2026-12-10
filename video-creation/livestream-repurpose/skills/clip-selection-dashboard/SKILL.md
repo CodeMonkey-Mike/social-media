@@ -69,8 +69,8 @@ Premiere). No cropping needed — just timestamp cuts.
    treated as recyclable scratch and can be deleted. An unregistered batch is unprotected.
    Use the shared helper **`scripts/register_batch.py`** (`register_batch(batch=…, date=…,
    livestream_title=…, source_media=…, transcripts_dir=…, dashboard=…)`, or its CLI) — it
-   upserts by batch name (idempotent). The `cut_topics_<batch>.py` script that writes the
-   dashboard + `progress.json` calls it automatically (see `cut_topics_353x.py`), so a normal
+   upserts by batch name (idempotent). The cut segment's finalize step (`scripts/cut_topics.py`, run by
+   `graph/shorts_graph.py`) writes the dashboard + `progress.json` and calls it, so a normal
    batch build registers itself.
 
 ### Dashboard convention (canonical — one cell per short; confirmed by Mike 2026-07-08, DO NOT deviate)

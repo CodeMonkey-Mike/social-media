@@ -285,7 +285,7 @@ Decisions locked with Mike 2026-08-02; do not re-litigate:_
      Livestream tab (feeds: `graph/data/lane_runs.json` + `lane_progress.json`).
   2. **cut** (Ph 4 exec) — **BUILT + SANDBOX-BLESSED 2026-08-04**: canonical
      `livestream-repurpose/scripts/cut_topics.py` (de-forks the 17 `cut_topics_<batch>.py`,
-     which freeze as rollback) reads `clip-plan.json` and cuts/concats per assembly_order;
+     deleted 2026-12-10; git history has them) reads `clip-plan.json` and cuts/concats per assembly_order;
      graph `graph/shorts_graph.py` = cut → verify_cut → finalize (dashboard + register +
      progress.json) → verify_finalize, invoked as `run.py cut --batch <batch>` (same
      stub/sandbox/thread contract as intake; plan validation fails fast in the runner AND the
@@ -296,8 +296,8 @@ Decisions locked with Mike 2026-08-02; do not re-litigate:_
      684.5s, one green invocation; same stream also completed Wave 1's full all-nodes bless).
   3. **tighten** (Ph 5 exec + 5B desilence) — **BUILT + SANDBOX-BLESSED 2026-08-05**: canonical
      `livestream-repurpose/scripts/tighten_clips.py` (de-forks the 15 `tighten_clips_<batch>.py`,
-     frozen as rollback; the unsuffixed original renamed to `tighten_clips_best350x.py`; blueprint
-     was `tighten_clips_october_bottom.py`) reads `tighten-plan.json` + `clip-plan.json` (4b
+     deleted 2026-12-10, git history has them; the unsuffixed original had become the
+     best350x fork, and the blueprint was the october_bottom fork) reads `tighten-plan.json` + `clip-plan.json` (4b
      retitles included), applies boundary relocks (uncapped) + removals under the voiced-content
      ceiling MEASURED vs Whisper words (15% hard, computed never trusted), renders keep spans off
      the vertical master with 8 ms declicks, then 5B via the canonical desilencer at the CALLER'S
@@ -346,7 +346,7 @@ Decisions locked with Mike 2026-08-02; do not re-litigate:_
   7. **lane 3 (Wave 6)** — **BUILT + SANDBOX-BLESSED 2026-08-09** (Mike's "get through lane
      three, change any JavaScript to Python and put it into langgraph" overrode the browser-
      stack-ports-LAST ordering from 2026-08-02). The ChatGPT browser stack ported to Python:
-     `repurpose/chat_pool.py` (registry lib, byte-compatible with the shared
+     `chat_pool.py` (then in `repurpose/`, the toolkit's `chatgpt-image` plugin since 2026-12-09; registry lib, byte-compatible with the shared
      `chatgpt-image-chats.json` — the still-JS builder b-roll scripts keep working against it) ·
      `chat_delete.py` (title-deletion gate preserved EXACTLY: live title must start
      b-roll/social; every delete API-verified 404) · `gen_images.py` (pool-managed generator:

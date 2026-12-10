@@ -8,7 +8,7 @@
 #
 # Uploads one pending Rumble video from data/shorts.json. Uses rumblebot-profile
 # via launch_persistent_context with real Chrome. Adapted (like the JS twin)
-# from uploading/uploaders/rumble_upload.py.
+# from the old Rumble uploader in uploading/ (a folder since removed).
 #
 # KNOWN CRITICAL QUIRK preserved exactly: Rumble SHORTS live at
 # rumble.com/shorts/v<id>, a SEPARATE namespace that NEVER appears in the

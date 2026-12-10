@@ -871,8 +871,8 @@ PHRASE_CORRECTIONS = [
     # IT AS SPOKEN WORDS", with no caption hole allowed there. Re-measured on THIS spine at 50 ms
     # RMS: unbroken -17 to -20 dBFS from 48.85 s through 53 s, with one 40 ms trough at 49.20 (the
     # /p/ release of "crap"). Whisper transcribes NOTHING between 49.44 and 51.24, i.e. it silently
-    # omits 1.8 s of speech, so the word is re-onset to 49.25 in whisper-words-verified.json (see
-    # tut-94x-euphoria/_patch_words.py) and spelled with the sustain so the screen matches the ear.
+    # omits 1.8 s of speech, so the word is re-onset to 49.25 in whisper-words-verified.json (by
+    # that batch's own _patch_words.py, recycled with the batch) and spelled with the sustain so the screen matches the ear.
     # 5 -> 5 words, every timing preserved; keyed on the full run so no ordinary "oh man" matches.
     (("oh", "man", "i", "hope", "these"), ["ohhh", "man.", "i", "hope", "these"]),
     # --- tutorial batch, 2026-08-09 (binance-kaspa-catch22, clip 3, the FULL cut) ---
@@ -917,8 +917,8 @@ PHRASE_CORRECTIONS = [
     #    would it be"; the shipped pass reads "Casper to be", which the global correction turns into
     #    "kaspa to be" — the reading the clip plan and the master both carry.
     #  - the two "you know" fillers the tighten plan requires on screen are a MISSING-SPEECH problem,
-    #    not a mishear, so they are patched into whisper-words-verified.json (see
-    #    binance-kaspa-catch22/_patch_words.py) rather than being given a rule they could never match.
+    #    not a mishear, so they are patched into whisper-words-verified.json (by
+    #    that batch's own _patch_words.py, recycled with the batch) rather than being given a rule they could never match.
     # --- tutorial batch, 2026-08-10 (binance-kaspa-catch22-IMPACT, clip 7) ---
     # Clip 7 is a strict SUBSET OF CLIP 3'S AUDIO (its premise + contradiction segments, no hook and no
     # bull-run tail), so clip 3's rules above ALREADY COVER almost all of it and are REUSED as-is:

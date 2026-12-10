@@ -13,7 +13,7 @@ _Moved VERBATIM from `video-creation/SKILL.md` on 2026-07-08 (Mike: per-track sk
 3. **Group by topic** — merge windows sharing a topic into one entry with multiple timestamp ranges. This re-joins any topic split across a 90s boundary, so smaller-then-merge is strictly safer than larger chunks.
 4. **Output:** "here are N topics; topic X appears in M segments" — feeds straight into Phase 4 multi-snippet cutting.
 
-Background: `Chunk Possibilities.md`. After building the inventory, apply the short-worthiness criteria below to filter it. (A generated 90s-window transcript like `livestream-repurpose/transcript_chunks_90s.txt` is the working artifact for the tagging pass.)
+Background: `video-creation/todo/Chunk Possibilities.md`. After building the inventory, apply the short-worthiness criteria below to filter it. (A generated 90s-window transcript like `livestream-repurpose/transcript_chunks_90s.txt` is the working artifact for the tagging pass.)
 
 ### Read the whole transcript — via the chunks
 

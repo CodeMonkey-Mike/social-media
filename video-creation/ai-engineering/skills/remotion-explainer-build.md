@@ -81,7 +81,7 @@ A straight-through Remotion render **reliably dies partway** (headless-Chrome me
      visual-QA every PNG.
   3. **`remotion/src/<Name>Vertical.tsx`** (1080×1920) — reuse the SAME timeline + VO; only remap the visual
      path (`render-assets/` → `render-assets/vertical/`). Register in Root. Smoke-test one frame.
-  4. **`scripts/render-vertical.sh`** — segmented video-only @ the 16:9 bitrate, concat, then MUX THE 16:9
+  4. **`<project>/scripts/render-vertical.sh`** (each project writes its own) — segmented video-only @ the 16:9 bitrate, concat, then MUX THE 16:9
      FINAL's audio stream verbatim (`-map 0:v -map 1:a -c copy`) for guaranteed parity → `<name>-VERTICAL-v1.mp4`.
      (Comp is <14k frames so it's under the FFmpeg stitch ceiling; the fresh-Chrome segments still avoid the
      ~frame-3800 memory crash.)

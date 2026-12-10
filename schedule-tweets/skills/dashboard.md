@@ -26,6 +26,9 @@ task.** The background-task reaper kills it within a couple of minutes and the d
 goes dead mid-session (hit 2026-08-08). `Start-Process` spawns an independent process the reaper
 does not own. Same reason posting scripts run in the foreground.
 
+If you capture the server's output to a log, it goes in `schedule-tweets/tmp/` (git ignores it), never in `data/`
+or `scripts/`: three stray server logs were found there and deleted on 2026-12-10.
+
 Or run in the foreground (shows request logs):
 
 ```powershell

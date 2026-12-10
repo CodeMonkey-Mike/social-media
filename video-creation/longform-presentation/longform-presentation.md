@@ -205,7 +205,7 @@ bullets or stats (binance's talking points did both: do not copy that). **And th
 goes ON a slide as its own container; add slides for it (two or three more than planned is fine) rather than leave it in
 the notes. The notes keep only the small stuff: a few bullets per slide at most. Organize it by slide so he can glance at it
 while that slide is up; a slide with nothing to add gets no section. Built as a Word doc (he narrows by hand) from one
-`CONTENT` list in `build_notes.py` in the project folder, `.txt` beside it.
+`CONTENT` list in the project's own `<project>/build_notes.py`, `.txt` beside it.
 
 **`skills/card-overlays/card-overlays.md`** (canonical). Mike screen-shares the deck with his webcam PiP and talks
 freely from the slides + notes doc; the spine is made with the shared agents exactly as on longform-edited, minus the
@@ -230,7 +230,7 @@ not compute), desilence ~6 min, transcribe ~5 min, card render ~3.5 min.
 - Cutting: `video-creation/skills/defumbler/scripts/remove_spans.py` (explicit `--cut a-b` spans, `--crf 18` here);
   silence: `skills/desilence/`. The track's own copies (`remove_spans.py`, the three `silencedetect` scripts,
   `to_low_bps.py`) were recycled on 2026-06-14 / 2026-10-13; never recreate them.
-- `scripts/generate_narration.py` (the 2026-06 AI-narrated mode's ElevenLabs generator, zcash-only paths) was
+- The 2026-06 AI-narrated mode's ElevenLabs generator script (generate_narration, zcash-only paths) was
   recycled 2026-10-13 with that mode; the clone settings it encoded are kept below.
 
 ## Reference: Mike's ElevenLabs voice clone (from the retired AI-narrated mode, 2026-06-08)

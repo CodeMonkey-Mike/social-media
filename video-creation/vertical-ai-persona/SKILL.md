@@ -409,7 +409,7 @@ separate uploader dir). One queue entry → up to 7 platforms.
   ran end-to-end for crypto-promo (generate → edit → distribute). See §9 Editing and §10 Distribution.
 - **Open:** keep a separate timbre sample, or use Higgsfield **Voiceover** to pre-generate exact spoken
   lines and supply those as audio (untested).
-- **Open:** a `clip_gen.py` wrapper to turn storyboard `turns[]` into clips automatically (done
+- **Open:** a clip-generation wrapper (not written yet) to turn storyboard `turns[]` into clips automatically (done
   semi-manually this time; the §4 chaining steps are mechanical and scriptable).
 
 ---

@@ -61,8 +61,8 @@ tightened clips before delete_silences runs. Cut from the MASTER vertical at abs
 > for clips Mike has already reviewed. Every pass after the first review (tighten, silence removal, etc.)
 > **rebuilds the one existing `dashboard.html` in place** — Mike keeps that single URL open and refreshes
 > it. A parallel dashboard means he refreshes the old one and never sees the new clips. (Deviation logged
-> 2026-06-07.) Same rule for all batches; `tighten_clips_zombie.py` is the reference (it overwrites
-> `dashboard.html`).
+> 2026-06-07.) Same rule for all batches; `scripts/tighten_clips.py` does it (its finalize step
+> rebuilds `dashboard.html` in place).
 
 Per-batch script: `scripts/tighten_clips.py` (clip list = phrase anchors + optional asides; the filler
 set + declick render are shared logic). Model new batches on it like `cut_topics_<batch>.py`.

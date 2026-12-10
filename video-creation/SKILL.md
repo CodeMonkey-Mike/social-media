@@ -151,7 +151,7 @@ The fade forces every join to zero amplitude → no click. This is NOT padding (
 
 **Canonical implementation — the desilencer skill (ALL tracks):** `video-creation/skills/desilencer/desilencer.md`,
 tool `desilencer/scripts/desilence.py`. This is the ONE place silence detection lives; never write another
-silence script or use single-threshold `silencedetect`. `livestream-repurpose/delete_silences.py` still
+silence script or use single-threshold `silencedetect`. `livestream-repurpose/scripts/delete_silences.py` still
 works for shorts (`python delete_silences.py <clip.mp4>`, in-place, 250 ms) but is now a thin wrapper that
 routes to `desilence.py`. The word/phrase-cut mode (snap only outer boundaries, keep internal pauses) is not
 yet rebuilt — reconstruct it from the snap rules above when needed, and declick its boundaries the same way.
@@ -738,7 +738,6 @@ NEVER use `-c copy` when splicing segments from different timestamps of a source
 ffmpeg -ss START -i src.mp4 -t DURATION -c:v libx264 -preset fast -crf 20 -c:a aac -avoid_negative_ts make_zero seg.mp4
 ```
 Then concatenate the re-encoded segments with `-c copy` (safe because all segments have clean timestamps starting from 0).
-`cut-silences.py` is exempt — it uses the FFmpeg `select` filter (one-pass, no splicing), so it's sync-safe.
 
 ### Full-livestream clip pipeline (new — 2026-05-20)
 For a full vertical livestream (not just a single clip segment):
@@ -757,7 +756,7 @@ For a full vertical livestream (not just a single clip segment):
 
 4. **Editorial edits** (`edit_clips.py`): cherry-pick best sub-segments, concatenate with re-encode
 
-5. **Silence removal**: `cut-silences.py` on each clip. Typical removal: 20–40% of duration
+5. **Silence removal**: the desilencer (`video-creation/skills/desilencer/desilencer.md`) on each clip. Typical removal: 20–40% of duration
 
 6. **B-roll generation**: `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py --list <items> --prefix broll --batch <id>` (one Chrome session for all images)
 
@@ -877,16 +876,6 @@ In CSS: `bottom` values must be `≥ 240px`.
 python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py --list <items.json> --prefix broll --batch <id>
 ```
 `generate_asset.py` does a single image: `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/generate_asset.py --output "..." --prompt "..." [--reference-image "..."] [--chat-url "..."]`.
-
-### cut-silences.py
-Location: `C:\Users\mnede\Documents\Claude\social-media\video-creation\cut-silences.py`
-```powershell
-python cut-silences.py --input facecam.mp4 --output facecam-cut.mp4 "--noise=-32dB" --duration 0.35
-```
-Note: quote the noise arg as `"--noise=-32dB"` in PowerShell (negative number issue).
-Outputs a `.timemap.txt` for recalibrating b-roll cues.
-
-> **SUPERSEDED (2026-05-23):** This simple −32 dB single-threshold approach is NOT the canonical silence method. A word's decaying tail stays audible to ~−55 dB, so −32 dB chops tails. Use the validated **snap-to-silence dual-threshold detector in Phase 5B** instead (silence < −57 dBFS, audio > −52 dBFS, 250 ms min, NO pad; implemented in `livestream-repurpose/apply_silence_all.py`). Keep this entry only for legacy reference.
 
 ### watch.py (the /watch skill)
 For a specific section of a long video:

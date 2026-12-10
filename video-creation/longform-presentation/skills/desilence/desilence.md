@@ -97,7 +97,7 @@ folder or up to two above it) has `[FACE]` lines, the preset finds the full-came
 
 ## History
 
-- 2026-06-14: the three per-track silence scripts in `../../scripts/` (`desilence_audio.py`,
+- 2026-06-14: the three per-track silence scripts in `../../scripts/` (`desilence_audio`, since deleted,
   `desilence_synced.py`, `build_two_zone.py`, single-threshold `silencedetect`, which clipped words) were
   deprecated into redirect stubs when the canonical desilencer was factored out.
 - 2026-10-13: track revived for record-and-edit screen-share videos with no deck. The stubs were recycled,
