@@ -92,13 +92,14 @@
   },
 
   "scripts": {
-    "about": "Rules orphan-script and dead-pointer. ext = what counts as a script. not_orphans = files that are never orphans (tests, package files). entry_points = scripts that are run by hand or from outside this repo, so nothing here names them: add one only with Mike's OK. history = files whose mentions don't count either way (a log of what happened neither keeps a script alive nor needs its pointers to work). no_pointer_check = files that may name scripts that don't exist: tests plant fake ones, and plans and suggestions name scripts not written yet. pointer_ignore = names that are fine though no repo here has them: placeholders in examples, and other projects' files. Files bigger than max_text_bytes are data, not docs, and are not read. sibling_repos = the repos beside this one whose scripts a doc here may name.",
+    "about": "Rules orphan-script and dead-pointer. ext = what counts as a script. not_orphans = files that are never orphans (tests, package files). entry_points = scripts that are run by hand or from outside this repo, so nothing here names them: add one only with Mike's OK. history = files whose mentions don't count either way (a log of what happened neither keeps a script alive nor needs its pointers to work; plans and to-do notes in video-creation/todo/ too, 2026-12-10: a plan that lists the orphan scripts must not make them look used). no_pointer_check = files that may name scripts that don't exist: tests plant fake ones, and plans and suggestions name scripts not written yet. pointer_ignore = names that are fine though no repo here has them: placeholders in examples, and other projects' files. Files bigger than max_text_bytes are data, not docs, and are not read. sibling_repos = the repos beside this one whose scripts a doc here may name.",
     "ext": [".py", ".bat", ".cmd", ".ps1", ".sh"],
     "not_orphans": ["**/__init__.py", "**/__main__.py", "**/conftest.py", "**/test_*.py", "**/*_test.py"],
     "entry_points": [],
-    "history": ["**/PROJECT-LOG.md", "**/*.log", "**/*.jsonl", "video-creation/*/graph/data/**"],
+    "history": ["**/PROJECT-LOG.md", "**/*.log", "**/*.jsonl", "video-creation/*/graph/data/**",
+                "video-creation/todo/**"],
     "no_pointer_check": ["**/conftest.py", "**/test_*.py", "**/*_test.py",
-                         "video-creation/todo/**", "schedule-tweets/docs/retrofit-suggestions.md"],
+                         "schedule-tweets/docs/retrofit-suggestions.md"],
     "pointer_ignore": ["**/foo.*", "**/bar.*", "**/example.*", "whisper/transcribe.py"],
     "max_text_bytes": 2000000,
     "sibling_repos": ["claude-toolkit", "remotion", "linkedin-automation"]
