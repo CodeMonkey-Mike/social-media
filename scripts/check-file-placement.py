@@ -111,11 +111,13 @@ FIX = {  # what to do about each rule's findings: every message names the fix
                 "lists. Code goes in the area's scripts/ (or the skills/ or graph/ folder it belongs to); a one-off "
                 "for one video goes in that video's folder, or is deleted.",
     "log-place": "A log goes with the run it describes: the video's folder, the pipeline's graph/data/, or the area's "
-                 "tmp/ (git ignores it). An old log nobody needs is deleted. A log git tracks: "
-                 "git rm --cached <path>.",
+                 "tmp/ (git ignores it). Logs in graph/data/ and tmp/ are recycled after 30 days by "
+                 "python cleanup/cleanup.py --target logs-and-temp (a batch or project in progress keeps its logs); "
+                 "a video's logs go with its folder. A log git tracks: git rm --cached <path>.",
     "temp-folder": "Throwaway output goes in the area's one temp folder, <area>/tmp/ (in video-creation: "
-                   "cache/<tool>/, built with video-creation/skills/cache_path.py), which git ignores. A temp file "
-                   "that lives only while one command runs may use %TEMP%.",
+                   "cache/<tool>/, built with video-creation/skills/cache_path.py), which git ignores. Files in tmp/ "
+                   "older than 30 days are recycled by python cleanup/cleanup.py --target logs-and-temp; cache/ is not "
+                   "swept. A temp file that lives only while one command runs may use %TEMP%.",
     "library": "video-creation/assets/ is the shared library: library content only. Working output (QA images, tests, "
                "A/B checks, rejects) goes in the video's own folder, or in video-creation/cache/<tool>/ (built with "
                "video-creation/skills/cache_path.py), and is deleted when the work is done. A folder that IS a kind "

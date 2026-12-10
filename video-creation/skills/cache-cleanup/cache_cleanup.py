@@ -97,27 +97,51 @@ def project_dirs(cfg):
     return out
 
 
+def project_states(cfg):
+    """Each project folder and where it stands: "complete" (it carries the mark), "empty" (no work in it), "in progress"
+    (paused, at a gate or forgotten: all count) or "unreadable: <error>". The one definition of a finished project: the
+    blockers below and cleanup's logs-and-temp target (cleanup/targets/logs_and_temp.py) both read it."""
+    out = []
+    for d in project_dirs(cfg):
+        try:
+            if not any(d.iterdir()):
+                out.append((d, "empty"))
+            elif (d / MARK).is_file():
+                out.append((d, "complete"))
+            else:
+                out.append((d, "in progress"))
+        except OSError as e:
+            out.append((d, f"unreadable: {e}"))
+    return out
+
+
 def project_blockers(cfg):
     """A project is finished only when its folder carries the mark. Paused, at a gate or forgotten: all in progress. An empty
     folder holds no work and is skipped."""
     out = []
-    for d in project_dirs(cfg):
-        try:
-            if any(d.iterdir()) and not (d / MARK).is_file():
-                out.append(f"project in progress: {d.relative_to(cfg.video).as_posix()}")
-        except OSError as e:
-            out.append(f"project could not be read: {d} ({e})")
+    for d, state in project_states(cfg):
+        if state == "in progress":
+            out.append(f"project in progress: {d.relative_to(cfg.video).as_posix()}")
+        elif state.startswith("unreadable: "):
+            out.append(f"project could not be read: {d} ({state[len('unreadable: '):]})")
     return out
+
+
+def open_batches(cfg):
+    """Livestream repurposes in progress: anything not `completed` in batches.json, unless Mike declared it complete.
+    -> [(batch, status)]. It raises when batches.json or the marks cannot be read, and every caller fails closed. The one
+    definition: batch_blockers below and cleanup's logs-and-temp target both read it."""
+    data = json.loads(cfg.batches.read_text(encoding="utf-8"))
+    rows = data["batches"] if isinstance(data, dict) else data
+    marked = json.loads(cfg.batch_marks.read_text(encoding="utf-8")) if cfg.batch_marks.is_file() else {}
+    return [(b.get("batch"), b.get("status")) for b in rows
+            if b.get("status") != "completed" and b.get("batch") not in marked]
 
 
 def batch_blockers(cfg):
     """Livestream repurposes: anything not `completed` in batches.json is in progress, unless Mike declared it complete."""
     try:
-        data = json.loads(cfg.batches.read_text(encoding="utf-8"))
-        rows = data["batches"] if isinstance(data, dict) else data
-        marked = json.loads(cfg.batch_marks.read_text(encoding="utf-8")) if cfg.batch_marks.is_file() else {}
-        return [f"livestream batch in progress: {b.get('batch')} ({b.get('status')})" for b in rows
-                if b.get("status") != "completed" and b.get("batch") not in marked]
+        return [f"livestream batch in progress: {b} ({s})" for b, s in open_batches(cfg)]
     except Exception as e:  # noqa: BLE001 - fail closed
         return [f"batches.json could not be read ({e})"]
 
