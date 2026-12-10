@@ -59,7 +59,7 @@ reviewer and merges. Mike never has to create or merge one. He wants the numbers
 - **What the bot flags:** only what would block a merge (a failure, a wrong result, lost data, a security hole, a
   clear break of a CLAUDE.md rule), at most 5 findings a round, worst first, and always a verdict at the end. Its
   instructions are in the workflow file. If GitHub refuses its review, it posts the verdict as a comment that starts
-  `Claude review:`.
+  `Claude review:`. It runs Opus at high effort (Mike, 2026-12-10; `--model` and `--effort` in the workflow).
 - **The token:** the bot runs on Mike's Claude subscription (repo secret `CLAUDE_CODE_OAUTH_TOKEN`, made 2026-12-10;
   it lasts a year, so renew it before 2027-12-10): run `/install-github-app` again, or `claude setup-token` and
   `gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo CodeMonkey-Mike/social-media`.
