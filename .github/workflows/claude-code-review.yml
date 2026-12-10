@@ -32,7 +32,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6  # v4 ran on Node 20, which GitHub is retiring
         with:
           fetch-depth: 1
 
@@ -99,6 +99,9 @@ jobs:
               after that.
             - A finding that is neither fixed nor answered: do not post it again. It still counts as open.
             - New problems in the new commits: post them as above. The limit of 5 counts the open findings too.
+
+            You can read the code but not run it, so never write that tests or checks pass. When the description
+            reports checks, say "the author reports" them.
 
             The verdict is always your last step:
             - Nothing open: run `gh pr review <PR NUMBER> --approve --body "Claude review: approved at <first 8 characters of HEAD COMMIT>. <one sentence on what you checked>"`
