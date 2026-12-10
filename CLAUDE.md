@@ -92,6 +92,10 @@ Prefix every command with `cd C:\Users\mnede\Documents\Claude\social-media &&` (
 - **Never write anything to D: (Mike, 2026-11-08).** D: is a removable drive he often has unplugged. No scratch,
   renders, bundles, staging, backups or work dirs there; use C: (the project folder or `%TEMP%`) and free space on C:
   instead. Reading his own source assets from `D:\Dropbox\...` is fine only when he says it's plugged in.
+- **Every change reaches master through a pull request (Mike, 2026-12-10).** Branch in a worktree, review it
+  yourself, push, `gh pr create`; `claude[bot]` reviews it; fix or answer its findings; then the session merges and
+  fast-forwards the main checkout. Only pipeline output (queue data, run records) is committed straight to master.
+  Flow: `playbooks/pull-requests.md`; the counts: `python scripts/pr_stats.py`.
 - **Where files go (Mike, 2026-11-09).** (1) A file that belongs to ONE video (search results, picks, previews,
   downloads, QA stills, logs) goes in that video's project folder. (2) Only what several projects share, or a tool's
   own throwaway diagnostics (debug screenshots, recon dumps, session cookies), goes in `video-creation/cache/<tool>/`
