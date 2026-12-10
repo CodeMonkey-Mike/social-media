@@ -96,16 +96,11 @@ Prefix every command with `cd C:\Users\mnede\Documents\Claude\social-media &&` (
   yourself, push, `gh pr create`; `claude[bot]` reviews it; fix or answer its findings; then the session merges and
   fast-forwards the main checkout. Only pipeline output (queue data, run records) is committed straight to master.
   Flow: `playbooks/pull-requests.md`; the counts: `python scripts/pr_stats.py`.
-- **Where files go (Mike, 2026-11-09).** (1) A file that belongs to ONE video (search results, picks, previews,
-  downloads, QA stills, logs) goes in that video's project folder. (2) Only what several projects share, or a tool's
-  own throwaway diagnostics (debug screenshots, recon dumps, session cookies), goes in `video-creation/cache/<tool>/`
-  (gitignored; build the path with `video-creation/skills/cache_path.py`). (3) Never the repo root,
-  never inside a `skills/` folder (code and docs only), never D:. A temp file that lives only while one command runs
-  may use `%TEMP%`. A Chrome profile lives only in `%LOCALAPPDATA%\Google\Chrome\<name>-profile`: a folder named
-  `Users...AppData...` in the repo is that path with its backslashes lost in a shell, so quote Windows paths.
-  Enforced by `python scripts/check-file-placement.py`, run by a Stop hook (`.claude/settings.json`) at the end of every
-  turn and by `.githooks/pre-commit` (enable per clone: `git config core.hooksPath .githooks`). Detail:
-  `video-creation/cache/README.md`.
+- **Where files go (Mike, 2026-11-09).** One video's files go in its project folder; shared files and a tool's
+  throwaway diagnostics in `video-creation/cache/<tool>/` (the path: `video-creation/skills/cache_path.py`); never the
+  repo root, a `skills/` folder or D:. A Chrome profile lives only in `%LOCALAPPDATA%\Google\Chrome\<name>-profile`
+  (quote Windows paths). The rules: `.claude/file-placement.json`, enforced by `scripts/check-file-placement.py` at
+  every commit and turn end; detail in `video-creation/cache/README.md`.
 - **Sequential posting only** — never run two posting scripts in parallel, for any reason. (`schedule-tweets/skills/SKILL.md`)
 - **One attempt per posting script** — if it seems stuck, READ THE LOG; never relaunch (shared Chrome profiles collide and kill the in-flight post).
 - **YouTube Shorts are posted via the API ONLY** (`python -u scripts/post_yt_short_api.py`). There is **NO Playwright/browser fallback** — the old browser uploader was deleted 2026-11-22 and none may be rebuilt, do NOT re-encode to dodge an upload-size limit, do NOT improvise. If the API fails (e.g. `invalid_grant` = expired OAuth token, which needs Mike to re-auth), mark it failed and **report it at the end of the run.** A failed step is reported, never worked around. (`schedule-tweets/skills/yt-post-vertical.md`)
@@ -118,24 +113,18 @@ Prefix every command with `cd C:\Users\mnede\Documents\Claude\social-media &&` (
 - **Defumble ONLY via `video-creation/skills/defumbler/defumbler.md`** — never cut fumbles from a whole-file Whisper transcript or word timestamps (it HIDES retakes and DRIFTS → missed fumbles + clipped words; failed silverscript 3x). Always: chunk-map → cut only inside silence → get Mike's text cut-plan approved BEFORE rendering. `detect_fumbles.py`/`audit_coverage.py` are diagnosis only.
 - **Desilence ONLY via `video-creation/skills/desilencer/desilencer.md`** (the ONE tool, `desilence.py`, every track) — NEVER write a new silence script or use single-threshold `silencedetect` (it clips words / misses clean pauses). Detection is dual-threshold RMS (silence <−57 dB, audio >−52 dB) + 8 ms declick; those thresholds are the fixed method, the **min-silence duration is the only knob**. Defumble first (separate step), then desilence the master.
 - **Every longform Remotion render is CHUNKED + WATCHED, and every video run is QUEUED + SUPERVISED (Mike, 2026-10-27).**
-  Renders go through `video-creation/skills/chunked-render/` (1-minute resumable chunks, a watchdog that kills + retries a
-  stall, desktop notifications); never a direct `npx remotion render` (`python scripts/check-remotion-render.py` fails on
-  one; livestream shorts exempt). Video runs take the machine-wide turn (`video-creation/skills/run-queue/`) and a failed
-  render/build node is re-driven ONCE automatically, then Mike is notified: a failure is never left sitting unannounced.
-  Never hand-roll a "wait for the other session" launcher: the queue does it.
-- **The shared assets folder is NEVER a Remotion public folder (Mike, 2026-12-09).** Remotion copies the WHOLE
-  `--public-dir` into every bundle, render and still, and `video-creation/assets` is 18 GB (it filled C: on 2026-10-30).
-  Every Remotion command names the video's own small folder (its `assets/` or `render-assets/`); a folder inside the
-  assets tree is fine, the folder itself or one that contains it never. Two guards refuse it before anything is copied:
-  the Remotion repo's `remotion.config.ts` (every `npx remotion` command; with no `--public-dir` it uses its own empty
-  `public/`) and `scripts/sibling_repos.py` `check_public_dir` (the renderers the graphs call). Never remove or bypass them.
-  **The Remotion project is its own repo since 2026-12-09:** `C:\Users\mnede\Documents\Claude\remotion`, beside this
-  one (no longer `video-creation/remotion/`); code finds it with `remotion_dir()` in the same file.
-- **Livestream shorts render ONCE at full quality, no draft (Mike, 2026-10-05).** The low-bitrate draft render is a
-  longform-edited review proxy ONLY. A short is rendered via `render_short.py full` (crf 18 pinned in code, no draft
-  mode); a QA defect is fixed with `render_short.py splice --frames A-B` (re-render only that window and stitch it in)
-  or `render_short.py audio` (audio-only), never a second full render unless the defect is clip-wide.
-  (`video-creation/livestream-repurpose/skills/remotion-shorts-build/SKILL.md` row 7)
+  Renders go through `video-creation/skills/chunked-render/`, never a direct `npx remotion render`
+  (`scripts/check-remotion-render.py` fails on one; livestream shorts exempt). Runs take the machine-wide turn
+  (`video-creation/skills/run-queue/`, which re-drives a failed node once, then tells Mike); never hand-roll a "wait
+  for the other session" launcher.
+- **The shared assets folder is NEVER a Remotion public folder (Mike, 2026-12-09).** Remotion copies the whole
+  `--public-dir` into every render, and `video-creation/assets` is 18 GB: name the video's own small folder. Two guards
+  refuse it (`remotion.config.ts` in the Remotion repo, `check_public_dir` in `scripts/sibling_repos.py`): never remove
+  or bypass them. The Remotion repo: `C:\Users\mnede\Documents\Claude\remotion`, found with `remotion_dir()`.
+- **Livestream shorts render ONCE at full quality, no draft (Mike, 2026-10-05).** `render_short.py full` has no draft
+  mode (crf 18 pinned in code); a QA defect is fixed with `render_short.py splice --frames A-B` or `audio`, never a
+  second full render unless the defect is clip-wide
+  (`video-creation/livestream-repurpose/skills/remotion-shorts-build/SKILL.md` row 7).
 - **Foundation first, and written to be read cold (Mike, 2026-12-04).** Anything written for Mike to say out loud or to
   learn from (a script, a screenplay line, a system-design doc, an answer in chat) opens with the foundation: what the
   thing is, what the system HAS and HOW MANY (counted from the code or the record), and only then the detail. A spoken
@@ -198,15 +187,11 @@ The pipeline runs on an **advisor/executor split**, so any fresh checkout behave
   **`whiteboard-builder`** (Fable/max, 2026-10-31: designs + builds ONE whiteboard beat for either longform track);
   `longform-edited/` = the strategists + asset factory). When planning any phase, check the registry
   before doing the work inline — these agents exist so slices are NOT hand-rolled in the main loop.
-- **Fable allowance fallback is AUTOMATIC, for EVERY Fable agent (Mike, 2026-09-14; all spawners, Mike 2026-10-10):**
-  every headless spawner respawns an agent that dies on the CLI's Fable-limit message ONCE with `--model opus` (the CLI
-  flag beats the frontmatter; definitions are never edited): `batch_graph.spawn_agent` (livestream batch, Lane 2 + Lane 3),
-  the longform graph's `common.spawn_agent` / `spawn_agents_parallel` (longform, vertical and short lanes, every
-  strategist and the asset factory), all through the toolkit's ONE launcher, `claude-toolkit/plugins/headless-agent`
-  (2026-12-09; `find_jobs.py` in `linkedin-automation` uses it too). A NEW headless spawner must go through it
-  (`run_with_fallbacks`): **`python scripts/check-fable-fallback.py`** discovers every spawner and
-  proves the respawn against a fake CLI (run it after touching any spawner). The main loop does the same for Agent-tool
-  dispatches (`model: opus`) without asking. Never stall a run on the Fable quota. A failed batch run is re-driven with
-  a fresh `run.py batch --batch <b>` (nodes are redo-safe); `--resume` is for gates.
+- **Fable allowance fallback is AUTOMATIC, for EVERY Fable agent (Mike, 2026-09-14; all spawners, 2026-10-10):** an
+  agent that dies on the Fable-limit message is respawned ONCE with `--model opus` by the toolkit's one launcher
+  (`claude-toolkit/plugins/headless-agent`, `run_with_fallbacks`). Every headless spawner, new ones too, goes through
+  it; **`python scripts/check-fable-fallback.py`** proves it (run it after touching a spawner). The main loop does the
+  same for Agent-tool dispatches (`model: opus`) without asking. Never stall a run on the Fable quota. Re-drive a
+  failed batch with a fresh `run.py batch --batch <b>` (nodes are redo-safe); `--resume` is for gates.
 - These ARE allowed and versioned on purpose; they are NOT the deferred DAG automation (no auto-spawning
   fleet). Rule of thumb: judgment slice -> Fable/max advisor; intricate execution slice -> Opus/high executor.

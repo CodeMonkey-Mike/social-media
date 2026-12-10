@@ -18,9 +18,10 @@ on C:) and be cleaned up by that command.
 
 - Python: `from cache_path import cache_path, cache_dir` (in `video-creation/skills/`)
 
-`python scripts/check-file-placement.py` enforces the rule: it flags anything new in the repo root, files left inside a
-skill folder, and `Users...AppData...` folders (a Windows path whose backslashes were lost in a shell). It runs at the end
-of every Claude Code session turn and before every commit.
+The rules themselves are `.claude/file-placement.json`, and `python scripts/check-file-placement.py` enforces them: the
+repo root, skill folders, the top of each area, logs, temp folders, the shared library's working folders,
+`Users...AppData...` folders (a Windows path whose backslashes were lost in a shell), and docs that name a script that
+doesn't exist. It runs before every commit and at the end of every Claude Code turn.
 
 ## Current tools
 

@@ -3,7 +3,8 @@
 The rule: a file that belongs to ONE video (search results, picks, previews, downloads, QA stills, logs) goes in that
 video's project folder. Only a file several projects share, or a tool's own throwaway diagnostics (debug screenshots,
 recon dumps, session cookies), goes in video-creation/cache/<tool>/, which git ignores. Never the repo root, never
-inside a skill folder, never D:. scripts/check-file-placement.py enforces it.
+inside a skill folder, never D:. The rules are .claude/file-placement.json; scripts/check-file-placement.py enforces
+them.
 
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # from a script inside a skill folder
     from cache_path import cache_path
