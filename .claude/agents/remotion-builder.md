@@ -46,7 +46,7 @@ no SFX on the strength of a bad delegation. Never again.)
    composition without b-roll.
 3. The clip's prepared inputs: final `<slug>-<variant>.mp4`, `captions-*.txt`,
    `whisper-words-*.json`, `render-assets/thumbnail*.png`, and its `BROLL-PLAN.md` (author it per
-   the remotion-building skill if absent).
+   the remotion-shorts-build skill if absent).
 
 ## Build method (summary — the skill + Phase 7 win on detail)
 - Author/extend the composition + constants; register in `Root.tsx` (1080x1920, correct

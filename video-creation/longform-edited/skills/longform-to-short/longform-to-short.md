@@ -252,7 +252,7 @@ Budget the outro INSIDE the target length — a "40 second short" is 40 seconds 
 The last ~3s: a full-frame text card reading **"WATCH THE FULL VIDEO"** (house stylesheet, no em dashes)
 over the last frame or a held b-roll, with Mike's cloned voice saying the line.
 
-- **Generate the voice via `video-creation/skills/higgsfield-voice/SKILL.md`** — Higgsfield has NO TTS
+- **Generate the voice via the `higgsfield-voice` skill** (toolkit `higgsfield` plugin) — Higgsfield has NO TTS
   API, so this is the Playwright/CDP browser flow against the `hfbot-profile` Chrome on port 9333, Audio
   tab → Seed Speech → voice preset **MIKE-CLONE**. That skill owns every rule; do not hand-roll a driver.
 - **Apply its TTS markup rules**: ALL-CAPS only on content words of 5+ letters (short words clip), `...`

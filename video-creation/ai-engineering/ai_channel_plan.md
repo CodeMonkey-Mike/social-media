@@ -197,7 +197,7 @@ heavily-produced hype pieces, so the edit stays close to the raw cut.
 **Voice:** mostly still Mike's own recorded voice, same as longform-edited — but this channel leans on a
 **Higgsfield voice clone of Mike more than the main channel does**, for sections where a clean off-camera
 VO is faster than a full re-record (e.g. patching a line, narrating over a screen recording/build segment).
-Uses the existing `skills/higgsfield-voice/` clone-capture pipeline (chunked 2-3 sentences per generation
+Uses the existing `higgsfield-voice` clone-capture pipeline (the toolkit's `higgsfield` plugin since 2026-12-09) (chunked 2-3 sentences per generation
 to avoid hallucination) the same way the Yuli/Ana persona pipeline does, just applied to Mike's own cloned
 voice instead of a persona.
 

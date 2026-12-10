@@ -49,7 +49,7 @@ video is `media/faithful-crypto-intro/` (the first video through this folder's l
 - **Ana's voice = ElevenLabs v3 + the `ana-2` clone, CHEERFUL BY DEFAULT on every line (LOCKED, Mike 2026-10-18):**
   each TTS chunk starts with `[cheerfully]` (normal lines) or `[excited]` (greetings, welcomes, sign-offs), never a plain
   or `[warmly]`-only line, no atempo. Anything less reads robotic in her clone. Canonical detail + the floor/aim
-  reference: `ANA-SPEC.md` "Voice (LOCKED)". Driver `skills/higgsfield-voice/_gen_model.py "ElevenLabs v3"`.
+  reference: `ANA-SPEC.md` "Voice (LOCKED)". Driver `_gen_model.py "ElevenLabs v3"` (the `higgsfield-voice` skill, toolkit `higgsfield` plugin).
   Yuli stays on Seed Speech YULI-1 (natural at 1.0x; her VO lines 1.08x) except greeting lines, which go through v3
   `[cheerfully]` so Aurora has energy to animate (see below).
 - **Welcome / greeting faces want a big smile + excitement, BOTH personas (Mike, 2026-10-18)**: Aurora takes a guidance
@@ -59,7 +59,7 @@ video is `media/faithful-crypto-intro/` (the first video through this folder's l
   (`clips/chunk-NN-pad.mp3`) and the scene cuts right after the spoken words, before any invented tail.
 - Lip alignment in the comp: measure the clip's own speech onset (silencedetect) vs the clean track's onset and trim
   the clip start by the difference (`build_data.py`); Aurora previews are muted, their onset = the padded track's (0.25 s + the chunk's own onset, taken from `timeline.json`).
-- Voice = Higgsfield Seed Speech presets **YULI-1 / ANA-2** (`skills/higgsfield-voice`, see its 2026-10-17 notes:
+- Voice = Higgsfield Seed Speech presets **YULI-1 / ANA-2** (the `higgsfield-voice` skill, see its 2026-10-17 notes:
   History-card capture, `higgsfield generate list` shows the mp3 URLs). Canton must be spelled **Kanton** for ANA-2.
 - Both personas' lines are mixed into ONE clean VO master; unison lines = both tracks aligned at onset, played
   together with two side-by-side clips (one speaker per generation, never two).

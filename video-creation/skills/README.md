@@ -24,9 +24,6 @@ table or the track docs that reference them).
 | `elevenlabs-lipsync/` | `SKILL.md` | — | ElevenLabs lip-sync (UI-only; driven via Playwright). |
 | `envato-broll/` | `SKILL.md` | — | Source stock video b-roll from Envato Elements. |
 | `gaze/` | `SKILL.md` | — | Camera-look / gaze detection (mandatory refine step). |
-| `higgsfield-generate/` | `SKILL.md` | `/higgsfield-generate` | Generate images/videos via Higgsfield CLI (Seedance 2.0, Nano Banana 2/Pro, GPT Image 2, Soul, Marketing Studio, Virality Predictor). |
-| `higgsfield-soul-id/` | `SKILL.md` | `/higgsfield-soul-id` | Train a Soul Character (personalized face model) → `reference_id` used by higgsfield-generate via `--soul-id`. |
-| `higgsfield-voice/` | `SKILL.md` | — | Drive the Higgsfield Audio/Seed-Speech (voice) tab via Playwright/CDP — the voice feature has no API. Used for persona voice capture (Yuli y Ana). (A single-command wrapper is still TODO.) |
 | `cache-cleanup/` | `cache-cleanup.md` | `/clear-video-caches` | When Mike declares a project complete: clear the After Effects + Remotion caches, ONLY if no other video is in progress (queue, processes, unmarked project folders, open livestream batches; paused or gated counts). Blocked = nothing deleted. Never Claude conversations, never the pagefile. |
 | `usage-ledger/` | `usage-ledger.md` | — | VARIETY across videos: `usage_ledger.py` records the music + transitions every finished video used (`assets/usage-ledger.json`), reports what is fresh per pool / slot before a strategist picks, and gates a plan that repeats the previous video. Wired into the longform graph (`music_plan`, `transitions`, `stage_longform`). |
 | `music-sourcing/` | `SKILL.md` | — | Soundstripe music search + download + license-code minting. |
@@ -34,11 +31,15 @@ table or the track docs that reference them).
 | `sfx-library/` | `sfx-library.md` | — | THE SFX CATALOG (2026-10-20): every sound under `assets/sfx/` has a library row (per-type folder `library.json` = the hand-edited source; root `assets/sfx/library.json` `index` = generated, the one file a picker reads: `trigger`, `best_for`, `mood_class`, `attack_sec`, `tail_sec`). `sfx_catalog.py build \| check \| report`; `check` fails on an orphan file. |
 | `whiteboard-beat/` | `whiteboard-beat.md` | — | A WHITEBOARD BEAT inside a video (2026-10-31): 15 to 30 s of hand-drawn SVG (the rough.js kit of `../whiteboard/`) drawn on under Mike's voice, cued to his words, in place of b-roll or a deck card. The contract (canvas per track, pen, cues, clip rules) + the caller's checklist; built by the shared `whiteboard-builder` agent, rendered through chunked-render, composited by the track. Both longform tracks. |
 
-**External tooling** these wrap (CLI + login, not committed) — install per machine: see
-`../SKILLS-SETUP.md` (currently the `higgsfield` CLI for the higgsfield-* skills).
+**Not here since 2026-12-09:** the Higgsfield skills (`higgsfield-generate`, `higgsfield-soul-id`,
+`higgsfield-voice`) are the claude-toolkit repo's `higgsfield` plugin, switched on for this repo, and
+`remotion-building` (a pointer kept for one in-flight build in July) is deleted: its contract is
+`livestream-repurpose/skills/remotion-shorts-build/`. External tooling (CLIs, logins) is installed per machine:
+see `../SKILLS-SETUP.md`.
 
 Per-track skills stay in their own track folder, not here (e.g.
 `livestream-repurpose/skills/remotion-shorts-build/` — the finalized-short contract + gate for
 shorts cut from livestreams). Track *pipelines* (`longform-edited/`,
 `longform-presentation/`, `vertical-ai-persona/`, `livestream-repurpose/`) and infrastructure
-(`assets/`, `remotion/`, `shorts/`, `style-guide/`) live at the `video-creation/` root, not under `skills/`.
+(`assets/`, `shorts/`, `style-guide/`) live at the `video-creation/` root, not under `skills/`. Remotion is its own
+repo beside this one since 2026-12-09.

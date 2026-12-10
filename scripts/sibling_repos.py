@@ -5,7 +5,9 @@ video-creation/CLAUDE.md):
 
     claude-toolkit   C:\\Users\\mnede\\Documents\\Claude\\claude-toolkit (or wherever CLAUDE_TOOLKIT_DIR says)
                      the shared Claude Code plugins. The ChatGPT image tools are its chatgpt-image plugin:
-                     plugins/chatgpt-image/scripts/ (gen_images.py, gen_batch.py, delete_chats.py, ...)
+                     plugins/chatgpt-image/scripts/ (gen_images.py, gen_batch.py, delete_chats.py, ...). Every
+                     headless agent the graphs start goes through its headless-agent plugin:
+                     plugins/headless-agent/scripts/headless_agent.py (since 2026-12-09)
     remotion         C:\\Users\\mnede\\Documents\\Claude\\remotion (or wherever REMOTION_DIR says)
                      the TypeScript project that renders every video: src/ (the compositions, Root.tsx), out/
                      (livestream-short renders), node_modules/. It was video-creation/remotion/ in this repo until
@@ -74,6 +76,18 @@ def chatgpt_image_dir() -> Path:
         raise MissingToolkit(f"the chatgpt-image tools are not at {d}. Clone the claude-toolkit repo beside "
                              "social-media, or set CLAUDE_TOOLKIT_DIR (see video-creation/SKILLS-SETUP.md).")
     os.environ.setdefault("CHATGPT_IMAGE_SETTINGS", str(CHATGPT_IMAGE_SETTINGS))
+    return d
+
+
+def headless_agent_dir() -> Path:
+    """The headless-agent plugin's scripts folder (headless_agent.py): the ONE way this repo starts `claude -p
+    --agent` (the claude program, its environment, the 529 retry, the Opus rerun when the Fable allowance is out).
+    The longform graph's common.py and the livestream batch_graph.py import it; linkedin-automation's find_jobs.py
+    does too. Raises MissingToolkit when the toolkit is missing, so a graph stops at its start with the reason."""
+    d = toolkit_dir() / "plugins" / "headless-agent" / "scripts"
+    if not (d / "headless_agent.py").is_file():
+        raise MissingToolkit(f"the headless-agent launcher is not at {d}. Clone the claude-toolkit repo beside "
+                             "social-media, or set CLAUDE_TOOLKIT_DIR (see video-creation/SKILLS-SETUP.md).")
     return d
 
 
