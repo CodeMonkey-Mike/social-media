@@ -57,12 +57,12 @@ def repo(tmp_path: Path, rules: Path) -> Path:
     git(r, "init", "-q")
     put(r, ".gitignore", "*.log\n__pycache__/\nschedule-tweets/tmp/\nx-reply-guy/tmp/\n")
     put(r, "video-creation/.gitignore", "cache/*\n!cache/README.md\n")
-    put(r, "CLAUDE.md", "Run `python scripts/tool.py` for the thing.\n")
-    put(r, "scripts/tool.py", "import helper\n")
-    put(r, "scripts/helper.py", "X = 1\n")
+    put(r, "CLAUDE.md", "Run `python scripts/zz_tool.py` for the thing.\n")
+    put(r, "scripts/zz_tool.py", "import zz_helper\n")
+    put(r, "scripts/zz_helper.py", "X = 1\n")
     put(r, "repurpose/README.md", "# repurpose\n")
-    put(r, "repurpose/scripts/writer.py", "print('the playbook runs me')\n")
-    put(r, "playbooks/repurpose.md", "Step 1: `python repurpose/scripts/writer.py`.\n")
+    put(r, "repurpose/scripts/zz_writer.py", "print('the playbook runs me')\n")
+    put(r, "playbooks/repurpose.md", "Step 1: `python repurpose/scripts/zz_writer.py`.\n")
     put(r, "x-reply-guy/requirements.txt", "playwright\n")
     put(r, "schedule-tweets/index.html", "<html></html>\n")
     put(r, "persona/persona.json", "{}\n")
@@ -88,9 +88,9 @@ def test_the_clean_stand_in_passes(repo):
 # ── area-top ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def test_code_at_the_top_of_an_area_is_caught(repo):
-    put(repo, "repurpose/lane3_batch.py")
+    put(repo, "repurpose/zz_stray.py")
     code, out = run(repo)
-    assert code == 1 and "repurpose/lane3_batch.py  (code at the top of repurpose/)" in out
+    assert code == 1 and "repurpose/zz_stray.py  (code at the top of repurpose/)" in out
     assert "area-top: The top of an area holds docs" in out          # the message names the fix
 
 
@@ -172,43 +172,43 @@ def test_temp_output_where_it_belongs_passes(repo):
 # ── orphan-script ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def test_a_script_nothing_names_is_an_orphan(repo):
-    put(repo, "scripts/build_v4_slides.py", "print(1)\n")
+    put(repo, "scripts/zz_unused_tool.py", "print(1)\n")
     git(repo, "add", "-A")
     code, out = run(repo)
-    assert code == 1 and "scripts/build_v4_slides.py  (nothing uses it)" in out
+    assert code == 1 and "scripts/zz_unused_tool.py  (nothing uses it)" in out
 
 
 def test_scripts_only_orphans_name_are_orphans_too(repo):
-    put(repo, "scripts/cut_topics_peachminute.py", "# copied from cut_topics_newbottom\n")
-    put(repo, "scripts/cut_topics_newbottom.py", "print(1)\n")
+    put(repo, "scripts/zz_fork_a.py", "# copied from zz_fork_b\n")
+    put(repo, "scripts/zz_fork_b.py", "print(1)\n")
     git(repo, "add", "-A")
     code, out = run(repo)
-    assert "scripts/cut_topics_peachminute.py  (nothing uses it)" in out
-    assert "scripts/cut_topics_newbottom.py  (nothing uses it)" in out
+    assert "scripts/zz_fork_a.py  (nothing uses it)" in out
+    assert "scripts/zz_fork_b.py  (nothing uses it)" in out
 
 
 def test_a_mention_in_a_history_file_does_not_keep_a_script(repo):
-    put(repo, "video-creation/todo/PROJECT-LOG.md", "2026-05-24: ran gen_images_k3d.py\n")
-    put(repo, "video-creation/scripts/gen_images_k3d.py", "print(1)\n")
+    put(repo, "video-creation/todo/PROJECT-LOG.md", "2026-05-24: ran zz_ran_once.py\n")
+    put(repo, "video-creation/scripts/zz_ran_once.py", "print(1)\n")
     git(repo, "add", "-A")
     code, out = run(repo)
-    assert "video-creation/scripts/gen_images_k3d.py  (nothing uses it)" in out
+    assert "video-creation/scripts/zz_ran_once.py  (nothing uses it)" in out
 
 
 def test_a_dotted_name_a_doc_mentions_is_used(repo):
-    put(repo, "video-creation/ai-engineering/skills/build/render.template.sh", "echo\n")
-    put(repo, "video-creation/ai-engineering/CLAUDE.md", "Copy `render.template.sh` into the project.\n")
+    put(repo, "video-creation/ai-engineering/skills/build/zz.template.sh", "echo\n")
+    put(repo, "video-creation/ai-engineering/CLAUDE.md", "Copy `zz.template.sh` into the project.\n")
     git(repo, "add", "-A")
     code, out = run(repo)
     assert code == 0, out
 
 
 def test_tests_entry_points_and_one_offs_in_a_video_folder_are_not_orphans(repo, rules):
-    put(repo, "scripts/test_helper.py", "import helper\n")
-    put(repo, "scripts/by_hand.py", "print(1)\n")
-    put(repo, "video-creation/shorts/evaa-ath/fix_one_frame.py", "print(1)\n")
+    put(repo, "scripts/test_zz_helper.py", "import zz_helper\n")
+    put(repo, "scripts/zz_by_hand.py", "print(1)\n")
+    put(repo, "video-creation/shorts/evaa-ath/zz_fix_one_frame.py", "print(1)\n")
     git(repo, "add", "-A")
-    write_rules(rules, entry_points=["scripts/by_hand.py"])
+    write_rules(rules, entry_points=["scripts/zz_by_hand.py"])
     code, out = run(repo)
     assert code == 0, out
 
@@ -216,36 +216,36 @@ def test_tests_entry_points_and_one_offs_in_a_video_folder_are_not_orphans(repo,
 # ── dead-pointer ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def test_a_doc_naming_a_missing_script_is_caught(repo):
-    put(repo, "playbooks/reply-guy.md", "Intro\n\nRun `python x-reply-guy/post_replies.py --dry-run`.\n")
+    put(repo, "playbooks/reply-guy.md", "Intro\n\nRun `python x-reply-guy/zz_poster.py --dry-run`.\n")
     git(repo, "add", "-A")
     code, out = run(repo)
     assert code == 1
-    assert "playbooks/reply-guy.md:3  (names x-reply-guy/post_replies.py (line 3), which doesn't exist)" in out
+    assert "playbooks/reply-guy.md:3  (names x-reply-guy/zz_poster.py (line 3), which doesn't exist)" in out
 
 
 def test_a_path_in_code_to_a_missing_script_is_caught(repo):
-    put(repo, "playbooks/repurpose.md", "Step 1: `python repurpose/scripts/writer.py`. Then `scripts/cut_all.py`.\n")
-    put(repo, "scripts/cut_all.py", 'SCRIPT = r"C:\\Users\\nobody\\video-creation\\cut-silences.py"\n')
+    put(repo, "playbooks/repurpose.md", "Step 1: `python repurpose/scripts/zz_writer.py`. Then `scripts/zz_cut_all.py`.\n")
+    put(repo, "scripts/zz_cut_all.py", 'SCRIPT = r"C:\\Users\\nobody\\video-creation\\zz-cut-silences.py"\n')
     git(repo, "add", "-A")
     code, out = run(repo)
-    assert code == 1 and "names C:/Users/nobody/video-creation/cut-silences.py" in out
+    assert code == 1 and "names C:/Users/nobody/video-creation/zz-cut-silences.py" in out
 
 
 def test_a_pointer_by_folder_tail_or_shorthand_resolves(repo):
-    put(repo, "video-creation/livestream-repurpose/scripts/cut_topics.py", "print(1)\n")
+    put(repo, "video-creation/livestream-repurpose/scripts/zz_cutter.py", "print(1)\n")
     put(repo, "video-creation/livestream-repurpose/skills/clip/SKILL.md",
-        "Validate with `scripts/cut_topics.py::validate_plan` (also `.../livestream-repurpose/scripts/cut_topics.py`).\n")
+        "Validate with `scripts/zz_cutter.py::validate_plan` (also `.../livestream-repurpose/scripts/zz_cutter.py`).\n")
     git(repo, "add", "-A")
     code, out = run(repo)
     assert code == 0, out
 
 
 def test_placeholders_plans_history_and_bare_names_in_code_are_not_pointers(repo):
-    put(repo, "playbooks/video.md", "One per batch: `cut_topics_<batch>.py`, or `{name}.py`. See https://x.dev/tool.py "
+    put(repo, "playbooks/video.md", "One per batch: `zz_fork_<batch>.py`, or `{name}.py`. See https://x.dev/tool.py "
                                     "and `scripts/foo.py`. Keeps -gen.cmd.txt.\n")
     put(repo, "video-creation/todo/IDEA.md", "Later: write video-creation/chunk_transcript.py\n")
     put(repo, "video-creation/todo/PROJECT-LOG.md", "2026-05-24: deleted old_tool.py\n")
-    put(repo, "scripts/tool.py", 'import helper\nTMP = "recycle.ps1"\nprint(args.cmd)\n')
+    put(repo, "scripts/zz_tool.py", 'import zz_helper\nTMP = "recycle.ps1"\nprint(args.cmd)\n')
     git(repo, "add", "-A")
     code, out = run(repo)
     assert code == 0, out
@@ -255,11 +255,11 @@ def test_placeholders_plans_history_and_bare_names_in_code_are_not_pointers(repo
 
 def test_report_mode_lists_but_never_blocks(repo, rules):
     write_rules(rules, {"area-top": "report"})
-    put(repo, "repurpose/lane3_batch.py")
+    put(repo, "repurpose/zz_stray.py")
     code, out = run(repo)
     assert code == 0, out
     assert "file placement: clean" in out and "Not enforced yet: 1 item(s)" in out
-    assert "repurpose/lane3_batch.py  (code at the top of repurpose/)" in out
+    assert "repurpose/zz_stray.py  (code at the top of repurpose/)" in out
 
 
 def test_the_first_four_rules_still_block(repo):
@@ -277,21 +277,21 @@ def test_the_first_four_rules_still_block(repo):
 
 
 def test_a_commit_is_blocked_by_an_enforced_rule(repo):
-    put(repo, "repurpose/stray.py")
+    put(repo, "repurpose/zz_stray.py")
     put(repo, "x-reply-guy/post-step09.log")
     put(repo, "schedule-tweets/tmp/fb-debug/a.png")
-    git(repo, "add", "-f", "repurpose/stray.py", "x-reply-guy/post-step09.log", "schedule-tweets/tmp/fb-debug/a.png")
+    git(repo, "add", "-f", "repurpose/zz_stray.py", "x-reply-guy/post-step09.log", "schedule-tweets/tmp/fb-debug/a.png")
     code, out = run(repo, "--staged")
     assert code == 1 and "COMMIT BLOCKED" in out
-    for p in ("repurpose/stray.py  (code at the top of repurpose/)", "x-reply-guy/post-step09.log  (a log: git must",
+    for p in ("repurpose/zz_stray.py  (code at the top of repurpose/)", "x-reply-guy/post-step09.log  (a log: git must",
               "schedule-tweets/tmp/fb-debug/a.png  (inside a temp folder"):
         assert p in out
 
 
 def test_a_commit_is_not_blocked_by_a_report_only_rule(repo, rules):
     write_rules(rules, {"area-top": "report"})
-    put(repo, "repurpose/stray.py")
-    git(repo, "add", "repurpose/stray.py")
+    put(repo, "repurpose/zz_stray.py")
+    git(repo, "add", "repurpose/zz_stray.py")
     code, out = run(repo, "--staged")
     assert code == 0, out
 
@@ -306,7 +306,7 @@ def test_the_stop_hook_reports_new_items_once_per_turn(repo):
 
 def test_the_stop_hook_ignores_report_only_rules(repo, rules):
     write_rules(rules, {r: "report" for r in ("area-top", "log-place", "temp-folder", "orphan-script", "dead-pointer")})
-    put(repo, "repurpose/stray.py")
+    put(repo, "repurpose/zz_stray.py")
     code, out = run(repo, "--hook", "stop", stdin="{}")
     assert code == 0 and out == ""
 
@@ -348,7 +348,18 @@ def test_the_real_rules_file_loads_and_its_areas_exist():
 
 
 def test_a_dotted_name_that_does_not_exist_is_a_dead_pointer(repo):
-    put(repo, "video-creation/ai-engineering/CLAUDE.md", "Copy `render.vertical.sh` into the project.\n")
+    put(repo, "video-creation/ai-engineering/CLAUDE.md", "Copy `zz.vertical.sh` into the project.\n")
     git(repo, "add", "-A")
     code, out = run(repo)
-    assert code == 1 and "names render.vertical.sh" in out
+    assert code == 1 and "names zz.vertical.sh" in out
+
+
+def test_a_note_in_a_video_folder_does_not_keep_a_script_but_a_one_off_there_does(repo):
+    put(repo, "scripts/zz_slides.py", "print(1)\n")
+    put(repo, "repurpose/output/downtober-visual-qa.md", "Follow the plotting pattern in scripts/zz_slides.py.\n")
+    put(repo, "scripts/zz_shared.py", "X = 1\n")
+    put(repo, "video-creation/shorts/evaa-ath/zz_fix_frame.py", "import zz_shared\n")
+    git(repo, "add", "-A")
+    code, out = run(repo)
+    assert "scripts/zz_slides.py  (nothing uses it)" in out
+    assert "zz_shared.py" not in out

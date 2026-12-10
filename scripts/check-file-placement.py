@@ -25,8 +25,9 @@ A video's folder (one video, batch or project) may hold its own one-off scripts,
 folders: the rules file's video_folders, the same roots cleanup/ and cache-cleanup clean.
 
 Limits worth knowing. orphan-script matches by file name, so a dead script that a doc still mentions passes, and so
-does any script with a common name (run.py). dead-pointer sees literal names (some/folder/tool.py), not paths that code
-builds from parts. Both read tracked files only, and skip files over max_text_bytes (data, not docs).
+does any script with a common name (run.py). dead-pointer sees literal names (<folder>/<name>.py), not paths that code
+builds from parts. Both read tracked files only, and skip files over max_text_bytes (data, not docs). Inside a video
+folder, only code counts as a use: notes and QA reports there are records.
 
 Usage:
   python scripts/check-file-placement.py                full scan: the enforced rules (exit 1 if anything is out of
@@ -77,6 +78,7 @@ BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico", ".svgz",
 TOKEN = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_-]*")
 URL = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://\S+")
 WIN_ABS = re.compile(r"^[A-Za-z]:/")
+CODE_EXT = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".htm", ".css", ".sh", ".ps1", ".bat", ".cmd"}
 
 FOOTER = (
     "Move each into its video's project folder, or into video-creation/cache/<tool>/ if it's shared tool cache\n"
@@ -445,7 +447,7 @@ def rule_orphan_script(ctx: Ctx) -> list[Finding]:
     by_stem: dict[str, set[str]] = defaultdict(set)
     for p in scripts:
         by_stem[Path(p).stem.lower()].add(p)
-    dotted = [s for s in by_stem if "." in s]   # render.template.sh: a name a word token can't hold, so a text search
+    dotted = [s for s in by_stem if "." in s]   # <name>.template.sh: a name a word token can't hold, so a text search
     texts = ctx.texts
 
     def named_by(src: str) -> set[str]:
@@ -460,10 +462,13 @@ def rule_orphan_script(ctx: Ctx) -> list[Finding]:
         return hits
 
     # Used = named by anything that isn't itself being judged (a doc, an agent, a config, a test, a video folder's
-    # one-off) or by a script already found used; an entry point is used by definition. What's left is the orphans,
-    # including scripts that only other orphans name.
+    # one-off script) or by a script already found used; an entry point is used by definition. What's left is the
+    # orphans, including scripts that only other orphans name. Inside a video folder only code counts: its notes and
+    # QA reports are a record of what happened ("followed the pattern in <name>.py"), not a use. (Examples in this
+    # file are placeholders on purpose: a real script name here would count as a use and hide a real orphan.)
     used = {p for p in judged if matches(p, sc["entry_points"])}
-    todo = [s for s in texts if s not in judged] + sorted(used)
+    todo = [s for s in texts if s not in judged
+            and not (matches(s, ctx.video) and os.path.splitext(s)[1].lower() not in CODE_EXT)] + sorted(used)
     seen: set[str] = set()
     while todo:
         src = todo.pop()
@@ -510,14 +515,11 @@ class Known:
         return bool(here) if len(parts) == 1 else any(p == tail or p.endswith("/" + tail) for p in here)
 
 
-CODE_EXT = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".html", ".htm", ".css", ".sh", ".ps1", ".bat", ".cmd"}
-
-
 def script_mentions(text: str, ext_hit: re.Pattern, whole: re.Pattern):
     """Each literal script name in the text, as (offset, name). Found from the extension backwards (a pattern tried at
     every character costs seconds over the repo): the run of path characters before ".py" is the name with its
     folders, and it counts only if the whole run is one (a drive, folders, then a name of two characters at least
-    that starts with a letter, digit or _; render.template.sh counts). Not inside a placeholder (<batch>_x.py,
+    that starts with a letter, digit or _; <name>.template.sh counts). Not inside a placeholder (<batch>_x.py,
     {name}.py, *.py), and not the start of a longer name (.pyc, gen.cmd.txt)."""
     for m in ext_hit.finditer(text):
         i = m.start()
