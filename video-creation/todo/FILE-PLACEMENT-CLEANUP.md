@@ -128,7 +128,7 @@ phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md
 - **Git stopped tracking 140 run leftovers** in the two `graph/data/` folders (97 agent prompt briefs, 29 `.pid`
   files, 14 exit-code and error files) that came in through "sync" commits; ignore lines keep them out. The files
   stayed on disk.
-- **Tests:** `python -m pytest -p no:cacheprovider cleanup/test_logs_and_temp.py` (17, on a stand-in repo; seven
+- **Tests:** `python -m pytest -p no:cacheprovider cleanup/test_logs_and_temp.py` (18, on a stand-in repo; seven
   deliberate breaks of the code each made at least one fail).
 - **The dry run before the merge:** 998 files, 16.1 MB (65 temp files; 323 + 610 logs); kept: 70x's 20 logs (in
   progress), 339 newer logs, 34 newer temp files, 111 tracked files.
