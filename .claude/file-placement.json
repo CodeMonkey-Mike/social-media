@@ -17,7 +17,7 @@
 
   "root_allowed_about": "Rule root: what may sit in the repo root. Add an entry only with Mike's OK.",
   "root_allowed": [
-    ".claude", ".git", ".gitattributes", ".githooks", ".gitignore",
+    ".claude", ".git", ".gitattributes", ".github", ".githooks", ".gitignore",
     "CLAUDE.md", "README.md", "ORCHESTRATOR-PLAN.md",
     "batches.json",
     "cleanup", "persona", "playbooks", "repurpose", "schedule-tweets", "scripts", "video-creation", "x-reply-guy"
