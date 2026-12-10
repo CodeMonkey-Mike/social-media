@@ -54,6 +54,8 @@ Picks up the first short where `platforms.ig_reels.status === "pending"`, posts 
 
 Uses `igbot-profile`. Shared with `ig-post-single.md` and `ig-post-carousel.md` scripts — don't run two at once. **Chrome must be fully closed before running.**
 
+**Logged out? The poster stops at once (2026-12-10).** It waits up to 15 s for Instagram to draw, and when it sees the login form or the "Continue as <account>" screen it fails with "Not logged in" before any wait or click, so nothing is posted. (Before, only the login form counted: the "Continue as" screen passed as logged in and the run timed out at Create.) Sign in by hand with the launch line in `ig-post-single.md`, then reset the row's `ig_reels.status` to `pending`.
+
 ```powershell
 Stop-Process -Name chrome -Force -ErrorAction SilentlyContinue
 ```

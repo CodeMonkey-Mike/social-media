@@ -29,6 +29,8 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 import time
 from pathlib import Path
 
+from reply_verify import outcome, wait_for_sent
+
 try:
     from playwright.sync_api import TimeoutError as PWTimeout
 except ImportError:
@@ -179,27 +181,7 @@ def post_image_reply(page, entry: dict, dry_run: bool) -> str:
         #   (b) composer closed — the original signal. X sometimes keeps the
         #       composer mounted after a successful post, which is what caused
         #       the 2026-07-07 uncertain_image false-negatives.
-        toast_seen = False
-        composer_closed = False
-        deadline = time.time() + 12
-        while time.time() < deadline:
-            try:
-                state = page.evaluate("""
-                    () => {
-                        const toasts = Array.from(document.querySelectorAll('[data-testid="toast"]'));
-                        const toast = toasts.some(t => /post was sent|reply was sent/i.test(t.textContent || ''));
-                        const ta = document.querySelector('[data-testid="tweetTextarea_0"]');
-                        const open = !!ta && ta.offsetParent !== null;
-                        return { toast, open };
-                    }
-                """)
-                toast_seen = toast_seen or state["toast"]
-                composer_closed = composer_closed or not state["open"]
-                if toast_seen or composer_closed:
-                    break
-            except Exception:
-                pass
-            page.wait_for_timeout(400)
+        toast_seen, composer_closed = wait_for_sent(page, seconds=12)
         if toast_seen:
             print("  Toast confirmed: post was sent")
         if composer_closed:
@@ -221,7 +203,7 @@ def post_image_reply(page, entry: dict, dry_run: bool) -> str:
             except Exception:
                 return "posted"
 
-        return "posted" if composer_closed else "uncertain"
+        return outcome(toast_seen, composer_closed)   # the toast alone is proof (2026-12-10: it was ignored here)
 
     except Exception as e:
         print(f"  Error: {e}")

@@ -13,8 +13,8 @@ Scripts live in **`x-reply-guy/scripts/`** (NOT `schedule-tweets`) — prefix `c
 ## Hard rules
 - **NEVER auto-retry a "failed" reply** — the verify step false-negatives under throttle; the reply has very
   often already posted. Manually open the tweet on X first; retrying creates duplicates.
-- **GIF replies return `uncertain`** as normal behavior (composer stays open after Post) — treat as posted; do
-  NOT re-run `post_gif_reply.py` without checking the tweet.
+- **GIF and image replies verify by X's "post was sent" toast** (since 2026-12-10). An `uncertain` one still
+  almost always posted: check the tweet, and never re-run `post_gif_reply.py` without checking it.
 - **GIF entries** = `reaction_only: true` + `gif_search: "<query>"`. NEVER put `[GIF: ...]` in `reply_text`
   (it posts the literal string).
 - `--limit` is **advisory** (drains the queue) — pre-trim the queue file if precise batch sizing matters.

@@ -30,6 +30,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from reply_verify import outcome, wait_for_sent
+
 try:
     from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 except ImportError:
@@ -221,17 +223,20 @@ def post_gif_reply(page, entry: dict, dry_run: bool) -> str:
         if not tid:
             print("  No visible Post button found"); return "error"
         print(f"  Clicked Post ({tid})")
-        page.wait_for_timeout(4000)
+        page.wait_for_timeout(1000)
 
-        # Success signal: composer closed (textarea detached/hidden).
-        try:
-            page.locator('[data-testid="tweetTextarea_0"]').first.wait_for(state="hidden", timeout=8000)
-            print("  Composer closed ✓ (submission signal)")
-            return "posted"
-        except PWTimeout:
-            print("  Composer still open after Post — uncertain")
+        # Success: X's "post was sent" toast, or the composer closing (reply_verify.py). On the tweet page the inline
+        # reply box keeps a composer on screen after a good post, so closing alone made every GIF reply "uncertain".
+        toast_seen, composer_closed = wait_for_sent(page, seconds=12)
+        if toast_seen:
+            print("  Toast confirmed: post was sent")
+        if composer_closed:
+            print("  Composer closed (submission signal)")
+        result = outcome(toast_seen, composer_closed)
+        if result == "uncertain":
+            print("  No toast and composer still open after Post: uncertain")
             shot(page, "ERR_after_post")
-            return "uncertain"
+        return result
 
     except Exception as e:
         print(f"  Error: {e}")

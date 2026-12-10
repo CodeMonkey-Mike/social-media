@@ -74,7 +74,7 @@ entry:
 - The image is generated AFTER Mike queues the entry (see §4) — the dashboard shows the style
   exemplar as a preview, so the prompt must stand on its own.
 
-> ⛔ **GIF reactions:** NEVER put `"[GIF: standing ovation]"` in `reply_text` (it posts that literal string; happened 2026-05-25 → 2 broken replies). For a GIF reaction set `reaction_only: true` + `gif_search: "<query>"` and leave `reply_text` empty. **GIF, emoji, and text all share ONE queue (`data/replies_to_post.json`) and ONE poster (`post_replies.py`)** — `post_replies.py` detects the `gif_search` field and posts the GIF via X's native picker (using the helper in `post_gif_reply.py`). There is no separate GIF queue or GIF runner. Always dry-run first (`post_replies.py --dry-run` attaches + screenshots GIFs to `tmp-gif-debug/` without posting). `auto_reply_post.py` similarly handles GIF entries in `auto_reply_pending.json` natively.
+> ⛔ **GIF reactions:** NEVER put `"[GIF: standing ovation]"` in `reply_text` (it posts that literal string; happened 2026-05-25 → 2 broken replies). For a GIF reaction set `reaction_only: true` + `gif_search: "<query>"` and leave `reply_text` empty. **GIF, emoji, and text all share ONE queue (`data/replies_to_post.json`) and ONE poster (`post_replies.py`)** — `post_replies.py` detects the `gif_search` field and posts the GIF via X's native picker (using the helper in `post_gif_reply.py`). There is no separate GIF queue or GIF runner. Always dry-run first (`post_replies.py --dry-run` attaches + screenshots GIFs to `tmp/gif-debug/` without posting). `auto_reply_post.py` similarly handles GIF entries in `auto_reply_pending.json` natively.
 
 ### 3. User reviews and picks
 Present a numbered summary. User picks which replies to queue via the **Reply Opp tab** in the dashboard (http://localhost:8766) — clicking "Queue" on a card moves it to `data/replies_to_post.json` automatically. Or write picks directly to `data/replies_to_post.json`.
@@ -133,7 +133,8 @@ Two failure patterns that are *always* false-negatives and should never be retri
 - `Reply textarea not found` — script never opened the composer. **Almost always means the tweet is reply-restricted.** Verify on X; if you see "Only some accounts can reply" or "Only subscribers can reply," consider removing the author from the Reply Guy list since they'll never be reply-able.
 
 **Image replies verify via X's "Your post was sent" toast OR composer-closed** (`post_image_reply.py`
-polls both for 12s). Text-fingerprint verification doesn't exist for image replies — there's no
+polls both for 12s, through `scripts/reply_verify.py`; until 2026-12-10 a seen toast still came back
+`uncertain_image` whenever the composer stayed on screen, and now it counts as posted). Text-fingerprint verification doesn't exist for image replies — there's no
 reply text to substring-match on the tweet page, which is why the first image batch (2026-07-07)
 came back `uncertain_image` despite both replies posting fine. With the toast signal added,
 `uncertain_image` should now be rare; when it does appear it still almost always means it
@@ -141,7 +142,7 @@ posted — check the tweet manually, NEVER blind-retry (duplicate risk). An imag
 `image_path` empty) is **not** an attempt: the poster leaves it in the queue untouched and
 reports it, so run `python scripts/generate_reply_images.py` and post again.
 
-**GIF replies from `post_gif_reply.py` consistently return `uncertain` (`Composer still open after Post — uncertain`).** This is the normal behavior — X does not close the GIF composer immediately after posting, so the composer-closure verify always fails. The queue is cleared regardless. Treat every `uncertain` GIF reply as likely posted. Verify manually on the target tweet if concerned. Do NOT re-run `post_gif_reply.py` without first checking the tweet — duplicates will happen. **Established 2026-05-26 across @SpaceX, @CryptoHayes, and @blknoiz06 (3/3 GIF replies marked `uncertain`, all were live on X).**
+**GIF replies verify the same way since 2026-12-10** (`scripts/reply_verify.py`: the "post was sent" toast OR the composer closing). Before that, every GIF reply came back `uncertain` (`Composer still open after Post`): after posting, X shows the tweet page, whose inline "Post your reply" box keeps a composer on screen, so the closing check never passed (3/3 `uncertain` and all live on 2026-05-26 at @SpaceX, @CryptoHayes and @blknoiz06; again 2026-12-10 at @MustStopMurad, live 1 s after Post). An `uncertain` GIF still almost always posted: check the tweet manually, and never re-run `post_gif_reply.py` without checking first, or duplicates happen.
 
 ---
 

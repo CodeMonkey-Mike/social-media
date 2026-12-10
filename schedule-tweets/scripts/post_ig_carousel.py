@@ -85,6 +85,24 @@ def resolve_image_path(slide):
 
 # IG pops a "Turn on Notifications" (and sometimes "Save your login info?") modal
 # on load that traps focus and blocks the Create flow. Dismiss up to 2 with "Not Now".
+IG_LOGGED_OUT = 'input[name="username"], input[autocomplete="username"], a[href*="/accounts/emailsignup"]'
+IG_LOGGED_IN = 'a[href="/create/select-type/"], [aria-label="New post"], [aria-label="Create"], svg[aria-label="Home"]'
+
+
+def check_logged_in(page):
+    """Fail fast when Instagram is logged out, before any wait. Waits up to 15 s for either side to draw, then looks
+    for the logged-out markers: the login form, or the sign-up link on the "Continue as <account>" screen, which has
+    no username field (2026-12-10: the field-only check passed that screen as logged in, and the run timed out at
+    Create with a selector error after its waits)."""
+    try:
+        page.locator(f"{IG_LOGGED_OUT}, {IG_LOGGED_IN}").first.wait_for(state="attached", timeout=15000)
+    except Exception:
+        pass
+    if page.locator(IG_LOGGED_OUT).count() > 0:
+        raise RuntimeError("Not logged in: Instagram shows its login or 'Continue as' screen. "
+                           "Sign in to igbot-profile manually (nothing was posted).")
+
+
 def dismiss_blocking_dialogs(page):
     for _ in range(2):
         btn = page.get_by_role("button", name=re.compile(r"^Not Now$", re.IGNORECASE)).first
@@ -312,8 +330,7 @@ def main():
             except Exception:
                 pass
             page.wait_for_timeout(1500)
-            if page.locator('input[name="username"], input[autocomplete="username"]').count() > 0:
-                raise RuntimeError("Instagram login form detected — not logged in.")
+            check_logged_in(page)
             print("Instagram home loaded \u2713")
             dismiss_blocking_dialogs(page)
 
