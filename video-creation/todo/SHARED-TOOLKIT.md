@@ -5,13 +5,13 @@ project in `C:\Users\mnede\Documents\Claude\` could use (cryptorich-web, coin-re
 place every project can reach, instead of being buried in this repo. Same direction as the LinkedIn move (2026-12-05)
 and the planned Remotion move._
 
-## Status (2026-12-09): the toolkit repo exists, with three tools (phases 1 and 2 done)
+## Status (2026-12-09): all three phases done (the toolkit repo with three tools, and Remotion's own repo)
 
-_The full record of what was done, and the steps of the two phases still to do, are in
+_The full record of what was done, phase by phase, is in
 `C:\Users\mnede\Documents\Claude\workflow-enhancements\toolkit-split.md`. This file keeps the social-media side._
 
-- **Built:** `C:\Users\mnede\Documents\Claude\claude-toolkit`, a local plugin marketplace named `mike-tools`. Local
-  commits only: no GitHub remote yet (public or private is Mike's call).
+- **Built:** `C:\Users\mnede\Documents\Claude\claude-toolkit`, a local plugin marketplace named `mike-tools`. On
+  GitHub since 2026-12-09, public (Mike's call): https://github.com/CodeMonkey-Mike/claude-toolkit
 - **One change from the plan below:** not ONE plugin but one small plugin PER TOOL in the one repo, each off by default
   (`"defaultEnabled": false`). A project switches on only what it uses, in its `.claude/settings.json`. That is the
   "default off, opt in per project" rule of `workflow-enhancements/trim-the-harness.md`.
@@ -29,7 +29,8 @@ _The full record of what was done, and the steps of the two phases still to do, 
 - **Phase 3, done the same day:** Remotion is its own repo beside this one, `C:/Users/mnede/Documents/Claude/remotion`
   (not in the toolkit: a 1.7 GB project the pipelines run, not a skill), with its 63 commits. Code reaches it with
   `scripts/sibling_repos.py` `remotion_dir()`; `batches.json`'s old render paths are translated, not rewritten. The
-  shared assets folder can never be its public folder (Mike's hard rule, root CLAUDE.md).
+  shared assets folder can never be its public folder (Mike's hard rule, root CLAUDE.md). On GitHub since 2026-12-09,
+  public (Mike's call): https://github.com/CodeMonkey-Mike/remotion
 - **Next:** the audit of the other skills (section 0 below).
 - **Still open from the list below:** the audit of the other skills (section 0), and section 2.
 
@@ -81,16 +82,17 @@ how-to, the MCP holds the session. One server per job, never one big toolbox ser
       local marketplace, installed at user scope.
 - [ ] Move the approved toolkit skills into it (with their scripts). Their docs must not assume the social-media
       folder layout (paths, `cache_path.py`, the "Where files go" rule): each tool takes its output folder as an input.
-- [ ] Decide its GitHub remote (public like social-media, or private like linkedin-automation). Watch for secrets and
-      profile names in the moved files.
+- [x] Decide its GitHub remote (public like social-media, or private like linkedin-automation). Watch for secrets and
+      profile names in the moved files. **Done 2026-12-09:** public, like social-media (Mike's call). No secrets in its
+      history, and every commit uses the GitHub no-reply email.
 
 ### 2. Domain workflows stay here
 - [ ] Publish-shorts, the livestream-repurpose lanes, reply-guy, posting and the persona stay in social-media; they
       only make sense here. They call the toolkit skills by their new namespaced names.
 
 ### 3. Remotion becomes its own repo with a clean CLI
-- [ ] Already planned (see "Repo housekeeping" in `PROJECT-LOG.md`: 371 tracked files, 100 files outside it name its
-      path, 15 of them Python).
+- [x] Already planned (see "Repo housekeeping" in `PROJECT-LOG.md`: 371 tracked files, 100 files outside it name its
+      path, 15 of them Python). **Done 2026-12-09** (phase 3): its own repo beside this one, public on GitHub.
 - [ ] Give it ONE clean entry point, e.g. `render <composition> --props file.json`, so social-media and cryptorich-web
       call it the same way. The toolkit's `remotion-building` skill points at that repo.
 - [ ] Keep the existing rules working through the move: chunked + watched renders (`chunked-render`), the run queue,
