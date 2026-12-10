@@ -21,9 +21,9 @@ phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md
 - **The rules** live in one file, `.claude/file-placement.json`; each rule's mode is `enforce` (blocks a commit, and
   is reported at the end of every Claude turn) or `report` (listed by a full scan only).
 - **The check** is `scripts/check-file-placement.py`, run by `.githooks/pre-commit`, by the Stop hook in
-  `.claude/settings.json`, and by hand. Tests: `python -m pytest -p no:cacheprovider scripts/test_check_file_placement.py` (36).
-- **Enforced:** root, moved-out, path-bug, skills. **Report only until Phase E:** area-top, log-place, temp-folder,
-  library, orphan-script, dead-pointer.
+  `.claude/settings.json`, and by hand. Tests: `python -m pytest -p no:cacheprovider scripts/test_check_file_placement.py` (42).
+- **Enforced (Phase E):** every rule but orphan-script, which stays report-only until Phase G. dead-pointer is
+  checked at commit and by the full scan, not by the end-of-turn hook.
 - **Phase B:** the 35 per-batch `cut_topics_*` / `tighten_clips_*` copies, the one-off scripts, 5 tracked post-step
   logs and `cut-silences.py` deleted; one `overlay-alpha` tool replaced six copies; 19 dead doc pointers fixed;
   1.28 GB recycled (the transitions `_qa` folder, `lib/_test` and `_blend-ab` from the shared library, and 16 stray
@@ -85,17 +85,25 @@ phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md
   agent ran `python -c "...sys.path.insert(0,'repurpose')..."`, which would have failed after the move with "No
   module named queue_writer". Search for the folder name in quotes too, not only `<folder>/<name>.py`.
 
-## Phase E: turn the rules on (next)
+## Phase E: turn the rules on (the check: done 2026-12-10, PR #6; the 5% CLAUDE.md trim: next)
 
-1. Set area-top, log-place, temp-folder, library and dead-pointer to `enforce` (orphan-script waits for Phase G).
-2. Add a full-repo scan that prints a warning at commit time: git ignores logs, so the staged check never sees one.
-3. Shorten "Where files go" in the root `CLAUDE.md` to about 5 lines that point at the check. The same rule is
-   restated in `video-creation/CLAUDE.md`, `video-creation/cache/README.md`, `video-creation/skills/cache_path.py`
-   and `.githooks/pre-commit`.
-4. Run the full check on master: it must come back clean.
-
-Check the Stop hook's speed after turning rules on (0.6 s today): the orphan and dead-pointer rules read every tracked
-file (about 6 s for a full scan), so at the end of a turn they should judge only recently changed files.
+- **On:** area-top, log-place, temp-folder, library and dead-pointer block a commit; orphan-script waits for Phase G.
+  Nothing on master tripped them: the full check was already clean for all five.
+- **dead-pointer at commit:** the files being committed must not name a missing script, and a commit that deletes or
+  renames a script is blocked while any tracked file still names its old path (Phase D's risk). It is not in the
+  end-of-turn hook: even the files changed in the last day cost ~0.6 s every turn, and a pointer matters only once
+  it is committed.
+- **A warning at commit** for logs, temp folders and the library's working folders out of place anywhere: git ignores
+  them, so no commit would show them. It never blocks.
+- **Speed:** the end-of-turn hook went from 0.54 s to 0.8 s on the main checkout; a full scan takes ~4 s. Three
+  speed-ups leave every result unchanged (old and new compared on the real repo: 4,257 script names, 130,656 glob
+  answers): one `git check-ignore` call for all temp folders, each glob list compiled once, and the sibling repos'
+  file lists read only when a name is not found here.
+- **Tests:** 42 (6 new; the 4 commit-time ones fail on the old check).
+- **Next, approved by Mike:** trim the root `CLAUDE.md` by ~5% (about 1,900 of 38,828 characters), only from rules a
+  check or guard enforces: "Where files go", the assets folder as a Remotion public folder, the Fable fallback, and
+  the chunked render. Its own PR, which lists every removed sentence and where it lives now. The full trim waits for
+  Mike's review after these phases.
 
 ## Phase F: retention in cleanup
 

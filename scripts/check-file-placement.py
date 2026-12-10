@@ -3,7 +3,8 @@ rules, 2026-12-10).
 
 The rules live in ONE file, .claude/file-placement.json (Mike, 2026-12-10: a check reads them, so nothing depends on
 an agent reading prose). This script is only the logic. Each rule has a mode there: "enforce" blocks a commit and is
-reported at the end of every Claude turn; "report" is listed by a full scan and never blocks.
+reported at the end of every Claude turn (dead-pointer at commit only); "report" is listed by a full scan and never
+blocks.
 
 The rules (the names the rules file uses):
   root           the repo root holds only what is on root_allowed
@@ -29,18 +30,26 @@ folders: the rules file's video_folders, the same roots cleanup/ and cache-clean
 
 Limits worth knowing. orphan-script matches by file name, so a dead script that a doc still mentions passes, and so
 does any script with a common name (run.py). dead-pointer sees literal names (<folder>/<name>.py), not paths that code
-builds from parts. Both read tracked files only, and skip files over max_text_bytes (data, not docs). Inside a video
-folder, only code counts as a use: notes and QA reports there are records.
+builds from parts (Phase D found an agent's `sys.path.insert(0,'repurpose')` that way, by a search for the folder
+name). Both read tracked files only, and skip files over max_text_bytes (data, not docs). Inside a video folder, only
+code counts as a use: notes and QA reports there are records.
 
 Usage:
   python scripts/check-file-placement.py                full scan: the enforced rules (exit 1 if anything is out of
                                                         place), then the report-only rules (listed; they never change
                                                         the exit code)
-  python scripts/check-file-placement.py --staged       git pre-commit (.githooks/pre-commit): only what's being added,
-                                                        enforced rules only
+  python scripts/check-file-placement.py --staged       git pre-commit (.githooks/pre-commit): what's being added, by
+                                                        the enforced rules. dead-pointer judges the files being
+                                                        committed, and blocks a commit that deletes or renames a script
+                                                        while any tracked file still names its old path. Logs, temp
+                                                        folders and the library's working folders out of place anywhere
+                                                        get a warning that never blocks: git ignores them, so no commit
+                                                        would show them
   python scripts/check-file-placement.py --hook stop    Claude Code Stop hook (.claude/settings.json): reports what the
                                                         enforced rules find that appeared in the last 24 h and exits 2
-                                                        so the session sees it, once per turn (stop_hook_active)
+                                                        so the session sees it, once per turn (stop_hook_active).
+                                                        dead-pointer is left to the commit check: a pointer matters
+                                                        once committed, and reading files costs ~0.6 s every turn
   python scripts/check-file-placement.py --paths a b    check these repo-relative paths as if they were being added
                                                         (testing), enforced rules only
   Any of them also takes:
@@ -61,7 +70,7 @@ import sys
 import time
 from collections import defaultdict
 from pathlib import Path
-from typing import NamedTuple
+from typing import Iterable, NamedTuple
 
 REPO = Path(__file__).resolve().parent.parent
 RULES_FILE = ".claude/file-placement.json"
@@ -168,16 +177,24 @@ def _glob_re(pat: str) -> re.Pattern:
     return rx
 
 
+_LISTS: dict[tuple[str, ...], tuple[re.Pattern | None, re.Pattern | None]] = {}
+
+
 def matches(path: str, globs: list[str]) -> bool:
-    """True when the repo-relative posix path matches a glob in the list and no "!glob" in the same list excludes it."""
-    hit = False
-    for g in globs:
-        if g.startswith("!"):
-            if _glob_re(g[1:]).match(path):
-                return False
-        elif not hit and _glob_re(g).match(path):
-            hit = True
-    return hit
+    """True when the repo-relative posix path matches a glob in the list and no "!glob" in the same list excludes it.
+    Each list is compiled once into one pattern for its globs and one for its "!globs": the Stop hook asks ~28,000
+    times a turn (Phase E, 2026-12-10)."""
+    key = tuple(globs)
+    rx = _LISTS.get(key)
+    if rx is None:
+        def one(gs: list[str]) -> re.Pattern | None:
+            return re.compile("|".join(f"(?:{_glob_re(g).pattern})" for g in gs), re.I) if gs else None
+        rx = _LISTS[key] = (one([g for g in globs if not g.startswith("!")]),
+                            one([g[1:] for g in globs if g.startswith("!")]))
+    yes, no = rx
+    if no is not None and no.match(path):
+        return False
+    return yes is not None and yes.match(path) is not None
 
 
 # ── the rules file ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -252,8 +269,13 @@ class Ctx:
             self._tracked = [p for p in self.git("ls-files", "-z").stdout.split("\0") if p]
         return self._tracked
 
-    def ignored(self, rel: str) -> bool:
-        return self.git("check-ignore", "-q", rel).returncode == 0
+    def ignored_all(self, rels: list[str]) -> set[str]:
+        """Which of these paths git ignores, in one git call: one call per path costs ~25 ms each, every turn."""
+        if not rels:
+            return set()
+        p = subprocess.run(["git", "check-ignore", "--stdin", "-z"], cwd=self.root, input="\0".join(rels) + "\0",
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        return {x for x in p.stdout.split("\0") if x}
 
     def temp_dir(self, area: str) -> str:
         return self.cfg["temp"]["per_area"].get(area, self.cfg["temp"]["folder"])
@@ -280,21 +302,28 @@ class Ctx:
     def texts(self) -> dict[str, str]:
         """Every tracked text file, read once: not a history file, not binary, not bigger than max_text_bytes."""
         if self._texts is None:
-            sc, out = self.cfg["scripts"], {}
-            for p in self.tracked:
-                if os.path.splitext(p)[1].lower() in BINARY_EXT or matches(p, sc["history"]):
-                    continue
-                f = self.root / p
-                try:
-                    if f.stat().st_size > sc["max_text_bytes"]:
-                        continue
-                    data = f.read_bytes()
-                except OSError:
-                    continue
-                if b"\0" not in data[:8192]:
-                    out[p] = data.decode("utf-8", errors="replace")
-            self._texts = out
+            self._texts = self.texts_of(self.tracked)
         return self._texts
+
+    def texts_of(self, paths: Iterable[str]) -> dict[str, str]:
+        """The texts of these files only, by the same test as texts: the commit check judges a few files, and reading
+        the whole repo costs about a second."""
+        if self._texts is not None:
+            return {p: self._texts[p] for p in paths if p in self._texts}
+        sc, out = self.cfg["scripts"], {}
+        for p in paths:
+            if os.path.splitext(p)[1].lower() in BINARY_EXT or matches(p, sc["history"]):
+                continue
+            f = self.root / p
+            try:
+                if f.stat().st_size > sc["max_text_bytes"]:
+                    continue
+                data = f.read_bytes()
+            except OSError:
+                continue
+            if b"\0" not in data[:8192]:
+                out[p] = data.decode("utf-8", errors="replace")
+        return out
 
     @property
     def loose(self) -> tuple[list[str], list[str], list[str]]:
@@ -441,9 +470,10 @@ def rule_temp_folder(ctx: Ctx) -> list[Finding]:
         area = d.split("/", 1)[0]
         where = f"{area}/{ctx.temp_dir(area)}/" if area in ctx.areas else "its area's temp folder"
         reasons[d].append(f"a temp folder outside {where}")
-    for area in ctx.areas:
-        t = f"{area}/{ctx.temp_dir(area)}"
-        if (ctx.root / t).is_dir() and not ctx.ignored(f"{t}/probe"):
+    tmps = [t for t in (f"{a}/{ctx.temp_dir(a)}" for a in ctx.areas) if (ctx.root / t).is_dir()]
+    ignored = ctx.ignored_all([f"{t}/probe" for t in tmps])
+    for t in tmps:
+        if f"{t}/probe" not in ignored:
             reasons[t].append("git doesn't ignore it")
     tracked_in: dict[str, int] = defaultdict(int)
     for p in ctx.tracked:
@@ -508,24 +538,50 @@ def rule_orphan_script(ctx: Ctx) -> list[Finding]:
 
 class Known:
     """Which script files exist: on disk (beside the naming file, from the repo root, or from the folder that holds
-    the sibling repos), or by path tail among this repo's and the sibling repos' tracked files."""
+    the sibling repos), or by path tail among this repo's and the sibling repos' tracked files. The commit check runs
+    this at every commit (Phase E), so the sibling repos' file lists are read only when a name is not found in this
+    repo, and what doesn't depend on the naming file is worked out once per name."""
 
     def __init__(self, ctx: Ctx):
-        self.root = ctx.root
-        sibs = ctx.siblings()
-        self.bases = sorted({s.parent for s in sibs})
-        self.by_name: dict[str, list[str]] = defaultdict(list)
-        lists = [ctx.tracked] + [[p for p in ctx.git("ls-files", "-z", cwd=s).stdout.split("\0") if p] for s in sibs]
+        self.root, self.ctx = ctx.root, ctx
+        self.sibs = ctx.siblings()
+        self.bases = sorted({s.parent for s in self.sibs})
+        self.here = self._index([ctx.tracked])
+        self._there: dict[str, list[str]] | None = None
+        self._names: dict[str, bool] = {}
+
+    @staticmethod
+    def _index(lists: list[list[str]]) -> dict[str, list[str]]:
+        by_name: dict[str, list[str]] = defaultdict(list)
         for paths in lists:
             for p in paths:
                 low = p.lower()
-                self.by_name[low.rsplit("/", 1)[-1]].append(low)
+                by_name[low.rsplit("/", 1)[-1]].append(low)
+        return by_name
+
+    @staticmethod
+    def _by_tail(index: dict[str, list[str]], parts: list[str]) -> bool:
+        here = index.get(parts[-1], [])
+        tail = "/".join(parts)
+        return bool(here) if len(parts) == 1 else any(p == tail or p.endswith("/" + tail) for p in here)
 
     def exists(self, name: str, src: str) -> bool:
         try:
             if WIN_ABS.match(name):
                 return Path(name).exists()
-            if any((base / name).exists() for base in (self.root / Path(src).parent, self.root, *self.bases)):
+            if (self.root / Path(src).parent / name).exists():
+                return True
+        except (OSError, ValueError):
+            return False
+        if name not in self._names:
+            self._names[name] = self._known(name)
+        return self._names[name]
+
+    def _known(self, name: str) -> bool:
+        """The part that doesn't depend on the naming file: on disk from the root or the sibling repos' folder, else
+        by tail among the tracked files, this repo's first."""
+        try:
+            if any((base / name).exists() for base in (self.root, *self.bases)):
                 return True
         except (OSError, ValueError):
             return False
@@ -534,9 +590,12 @@ class Known:
             parts.pop(0)
         if not parts:
             return False
-        here = self.by_name.get(parts[-1], [])
-        tail = "/".join(parts)
-        return bool(here) if len(parts) == 1 else any(p == tail or p.endswith("/" + tail) for p in here)
+        if self._by_tail(self.here, parts):
+            return True
+        if self._there is None:
+            self._there = self._index([[p for p in self.ctx.git("ls-files", "-z", cwd=s).stdout.split("\0") if p]
+                                       for s in self.sibs])
+        return self._by_tail(self._there, parts)
 
 
 def script_mentions(text: str, ext_hit: re.Pattern, whole: re.Pattern):
@@ -556,16 +615,20 @@ def script_mentions(text: str, ext_hit: re.Pattern, whole: re.Pattern):
             yield i, name
 
 
-def rule_dead_pointer(ctx: Ctx) -> list[Finding]:
+def dead_pointers(ctx: Ctx, sources: Iterable[str] | None = None, only: set[str] | None = None) -> list[Finding]:
+    """The dead-pointer rule over these files (None: every tracked text file). only: report just the names whose file
+    name, lower case, is in this set (a commit that removes scripts asks about those, in every file)."""
     sc = ctx.cfg["scripts"]
+    texts = ctx.texts if sources is None else ctx.texts_of(sources)
+    texts = {s: t for s, t in texts.items() if not matches(s, ctx.video) and not matches(s, sc["no_pointer_check"])}
+    if not texts:
+        return []
     alt = "|".join(re.escape(e.lstrip(".")) for e in sc["ext"])
     ext_hit = re.compile(r"\.(?:" + alt + r")(?![\w-]|\.\w)", re.I)
     whole = re.compile(r"(?:[A-Za-z]:[\\/])?(?:[\w.-]+[\\/])*\w[\w.-]*[\w-]\.(?:" + alt + r")\Z", re.I)
     known = Known(ctx)
     found = []
-    for src, text in ctx.texts.items():
-        if matches(src, ctx.video) or matches(src, sc["no_pointer_check"]):
-            continue
+    for src, text in texts.items():
         code = os.path.splitext(src)[1].lower() in CODE_EXT   # in code, a bare name is a temp file or an attribute
         text = URL.sub(lambda m: " " * len(m.group()), text)   # blanked, not removed: line numbers stay right
         checked: dict[str, bool] = {}
@@ -574,6 +637,8 @@ def rule_dead_pointer(ctx: Ctx) -> list[Finding]:
         for start, raw in script_mentions(text, ext_hit, whole):
             name = raw.replace("\\", "/")
             if code and "/" not in name:
+                continue
+            if only is not None and name.lower().rsplit("/", 1)[-1] not in only:
                 continue
             if name not in checked:
                 checked[name] = matches(name, sc["pointer_ignore"]) or known.exists(name, src)
@@ -587,6 +652,37 @@ def rule_dead_pointer(ctx: Ctx) -> list[Finding]:
             found.append(Finding(f"{src}:{lines[0]}", f"names {name} (line {at}), which doesn't exist",
                                  ctx.mtime(src), "dead-pointer"))
     return found
+
+
+def rule_dead_pointer(ctx: Ctx) -> list[Finding]:
+    return dead_pointers(ctx)
+
+
+def staged_dead_pointers(ctx: Ctx, staged: list[str]) -> list[Finding]:
+    """The dead-pointer rule at commit time, in two parts. The files being committed must not name a script that
+    doesn't exist. And a commit that deletes or renames a script must not leave any tracked file naming its old path:
+    after a move, the files that still name the old path are ones the commit never touched (Phase D, 2026-12-10)."""
+    found = dead_pointers(ctx, staged)
+    out = ctx.git("diff", "--cached", "--name-status", "-z", "--diff-filter=DR").stdout.split("\0")
+    gone, i = [], 0
+    while i + 1 < len(out) and out[i]:
+        gone.append(out[i + 1])                        # D: the path. R: the old path, then the new one.
+        i += 3 if out[i].startswith("R") else 2
+    exts = {e.lower() for e in ctx.cfg["scripts"]["ext"]}
+    names = {p.lower().rsplit("/", 1)[-1] for p in gone if os.path.splitext(p)[1].lower() in exts}
+    if names:
+        seen = {f.path for f in found}
+        found += [f for f in dead_pointers(ctx, only=names) if f.path not in seen]
+    return found
+
+
+UNSTAGED = ("log-place", "temp-folder", "library")   # what git ignores, so no commit ever stages it
+
+
+def unstaged_findings(ctx: Ctx, enforced: set[str]) -> list[Finding]:
+    """Logs, temp folders and the library's working folders out of place anywhere on disk. Git ignores them, so the
+    commit check never sees them: a commit only warns about them (one may be another session's, mid-run)."""
+    return [f for r in UNSTAGED if r in enforced for f in sorted(NEW_SCANS[r](ctx))]
 
 
 NEW_SCANS = {"area-top": rule_area_top, "log-place": rule_log_place, "temp-folder": rule_temp_folder,
@@ -712,7 +808,9 @@ def stop_hook(root: Path, rules_file: Path) -> int:
         ctx = Ctx(root, cfg)
         enforced = {r for r in RULES if cfg["modes"][r] == "enforce"}
         cutoff = time.time() - 24 * 3600
-        found = [f for f in scan(ctx, enforced) if f.mtime >= cutoff]
+        # dead-pointer is left to the commit check: a pointer matters once it is committed, and judging even the files
+        # changed in the last day costs ~0.6 s every turn of every session (measured 2026-12-10).
+        found = [f for f in scan(ctx, enforced - {"dead-pointer"}) if f.mtime >= cutoff]
     except Exception:  # a broken check must never break a session
         return 0
     if found:
@@ -748,10 +846,17 @@ def main() -> int:
     enforced = {r for r in RULES if cfg["modes"][r] == "enforce"}
     if args[:1] == ["--staged"]:
         out = ctx.git("diff", "--cached", "--name-only", "--diff-filter=ACR", "-z").stdout
-        found = check_paths(ctx, [p for p in out.split("\0") if p], enforced)
+        staged = [p for p in out.split("\0") if p]
+        found = check_paths(ctx, staged, enforced)
+        if "dead-pointer" in enforced:
+            found += staged_dead_pointers(ctx, staged)
+        loose = unstaged_findings(ctx, enforced)
+        if loose:
+            print(report(loose, "file placement, a warning (it does not block this commit): git ignores these, so no "
+                                "commit shows them, but they are out of place:"), file=sys.stderr)
         if found:
-            print(report(found, f"COMMIT BLOCKED: these files don't belong where they're being added "
-                                f"(rules: {RULES_FILE}):"), file=sys.stderr)
+            print(report(found, f"COMMIT BLOCKED: these files don't belong where they're being added, or name a "
+                                f"script that doesn't exist (rules: {RULES_FILE}):"), file=sys.stderr)
             return 1
         return 0
     if args[:1] == ["--paths"]:
