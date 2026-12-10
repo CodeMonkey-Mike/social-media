@@ -391,3 +391,55 @@ def test_a_commit_into_a_working_folder_of_the_library_is_blocked(repo):
     git(repo, "add", "-f", "video-creation/assets/transitions/lib/_test/a.json")
     code, out = run(repo, "--staged")
     assert code == 1 and "inside a working folder of the shared library" in out
+
+
+# ── Phase E (2026-12-10): dead-pointer at commit time and in the Stop hook, and the commit's warning ─────────────────
+
+def test_the_real_rules_file_enforces_every_rule_but_orphan_script():
+    modes = json.loads(REAL_RULES.read_text(encoding="utf-8"))["modes"]
+    assert {r for r, m in modes.items() if m == "report"} == {"orphan-script"}   # it follows after Phase G
+
+
+def test_a_commit_naming_a_missing_script_is_blocked(repo):
+    put(repo, "playbooks/reply-guy.md", "Run `python x-reply-guy/scripts/zz_poster.py`.\n")
+    git(repo, "add", "playbooks/reply-guy.md")
+    code, out = run(repo, "--staged")
+    assert code == 1 and "COMMIT BLOCKED" in out
+    assert "playbooks/reply-guy.md:1  (names x-reply-guy/scripts/zz_poster.py (line 1), which doesn't exist)" in out
+
+
+def test_a_commit_that_moves_a_script_is_blocked_while_a_file_names_the_old_path(repo):
+    (repo / "scripts" / "tools").mkdir()
+    git(repo, "mv", "scripts/zz_tool.py", "scripts/tools/zz_tool.py")     # CLAUDE.md, not in the commit, names it
+    code, out = run(repo, "--staged")
+    assert code == 1 and "CLAUDE.md:1  (names scripts/zz_tool.py (line 1), which doesn't exist)" in out
+    put(repo, "CLAUDE.md", "Run `python scripts/tools/zz_tool.py` for the thing.\n")
+    git(repo, "add", "CLAUDE.md")
+    code, out = run(repo, "--staged")
+    assert code == 0, out
+
+
+def test_a_commit_that_deletes_a_script_still_named_somewhere_is_blocked(repo):
+    git(repo, "rm", "-q", "repurpose/scripts/zz_writer.py")
+    code, out = run(repo, "--staged")
+    assert code == 1
+    assert "playbooks/repurpose.md:1  (names repurpose/scripts/zz_writer.py (line 1), which doesn't exist)" in out
+
+
+def test_the_stop_hook_leaves_pointers_to_the_commit_check(repo):
+    put(repo, "playbooks/new.md", "Run `python scripts/zz_gone.py`.\n")
+    git(repo, "add", "playbooks/new.md")
+    code, out = run(repo, "--hook", "stop", stdin="{}")
+    assert code == 0 and out == "", out              # a pointer matters once committed; ~0.6 s a turn saved
+    code, out = run(repo, "--staged")
+    assert code == 1 and "playbooks/new.md:1  (names scripts/zz_gone.py (line 1), which doesn't exist)" in out
+
+
+def test_a_commit_warns_about_an_ignored_log_but_is_not_blocked(repo):
+    put(repo, "x-reply-guy/run.log")                 # *.log is git-ignored: no commit will ever stage it
+    put(repo, "playbooks/posting.md", "# posting\n")
+    git(repo, "add", "playbooks/posting.md")
+    code, out = run(repo, "--staged")
+    assert code == 0, out
+    assert "a warning (it does not block this commit)" in out
+    assert "x-reply-guy/run.log  (a log at the top of x-reply-guy/)" in out
