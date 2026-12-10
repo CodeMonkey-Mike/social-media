@@ -14,7 +14,7 @@ real content into it; the root `SKILL.md` is the only source of truth.
 
 **A skill lives in ONE place, never two (reworded 2026-12-09).** A skill only this repo uses lives in this repo. A
 skill several projects use lives ONLY in the shared toolkit, `C:\Users\mnede\Documents\Claude\claude-toolkit` (a plugin
-repo beside this one; `/watch` and `excalidraw-diagram` since 2026-12-09), and is switched on per project in
+repo beside this one; `/watch`, `excalidraw-diagram`, `chatgpt-image` and the Higgsfield skills since 2026-12-09), and is switched on per project in
 `.claude/settings.json`. Never keep a second copy of a toolkit skill here, and never put one in `~/.claude/skills/`: a
 home-dir copy (`~/.claude/skills/create-short/`) once silently diverged and caused lost work; it was deleted on
 2026-05-25.
@@ -23,10 +23,10 @@ home-dir copy (`~/.claude/skills/create-short/`) once silently diverged and caus
 
 **ALL reusable, cross-cutting video-creation skills live in `skills/`** (canonical copies committed to
 the repo so they travel with a checkout; `skills/README.md` is the index): `captions`, `defumbler`,
-`desilencer`, `elevenlabs-lipsync`, `envato-broll`, `gaze`, `higgsfield-generate`, `higgsfield-soul-id`,
-`higgsfield-voice`, `coin-research` (the one standard for researching any coin, every track), `music-sourcing`, `sfx-library` (every SFX picked from `assets/sfx/library.json`, never by listening), `usage-ledger`. Skills with a `/command` (`/defumbler`, `/higgsfield-generate`,
-`/higgsfield-soul-id`) have a 3-line pointer under `.claude/skills/<name>/SKILL.md` that points back to
-`skills/`; the rest are read directly via this routing table or the track docs.
+`desilencer`, `elevenlabs-lipsync`, `envato-broll`, `gaze`, `coin-research` (the one standard for researching any coin, every track), `music-sourcing`, `sfx-library` (every SFX picked from `assets/sfx/library.json`, never by listening), `usage-ledger`. A skill with a `/command` (`/defumbler`) has a 3-line pointer under
+`.claude/skills/<name>/SKILL.md` that points back to `skills/`; the rest are read directly via this routing table or
+the track docs. **The Higgsfield skills (`higgsfield-generate`, `higgsfield-soul-id`, `higgsfield-voice`) are the
+toolkit's `higgsfield` plugin since 2026-12-09**, switched on here; their scripts are in its folder.
 
 Some wrap **external tooling not in the repo** (e.g. the `higgsfield` CLI + login). On a fresh machine,
 install it first — see **`SKILLS-SETUP.md`** (this folder's root).

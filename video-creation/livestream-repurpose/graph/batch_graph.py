@@ -80,6 +80,15 @@ SHORTS = REPO_ROOT / "video-creation" / "shorts"
 BATCHES = REPO_ROOT / "batches.json"
 sys.path.append(str(REPO_ROOT / "scripts"))
 from sibling_repos import chatgpt_image_dir  # noqa: E402  gen_batch.py: the chatgpt-image plugin (claude-toolkit)
+from sibling_repos import headless_agent_dir  # noqa: E402  the ONE headless-agent launcher (claude-toolkit)
+if str(headless_agent_dir()) not in sys.path:
+    sys.path.insert(0, str(headless_agent_dir()))
+# claude program + environment + retry rules (529: once more after a minute; Fable allowance out: once more on Opus).
+# This file, the longform graph's common.py and linkedin-automation's find_jobs.py each kept a copy until 2026-12-09.
+# FABLE_LIMIT_RE / FABLE_FALLBACK_MODEL stay readable as batch_graph.<name> (clip_evals.py reads them).
+from headless_agent import (  # noqa: E402,F401
+    API_OVERLOAD_RE, API_OVERLOAD_WAIT_S, FABLE_FALLBACK_MODEL, FABLE_LIMIT_RE, agent_cmd, claude_cmd, headless_env,
+    needs_one_line, one_line, run_with_fallbacks)
 LANE3_OUT = REPO_ROOT / "repurpose" / "output"
 SHORTS_QUEUE = REPO_ROOT / "schedule-tweets" / "data" / "shorts.json"
 LANE_BATCH = 9          # supervisor lane number on the dashboard
@@ -320,92 +329,32 @@ def run_segment(state: BatchState, node: str, args: List[str]):
     return ig._run_streaming(cmd, lane=LANE_BATCH, node=node)
 
 
-def _claude_exe_fallback() -> Optional[str]:
-    """The real claude.exe when `claude` is not on PATH (2026-10-22: an npm self-update with sessions open left its
-    launchers as `.claude-XXXX` temp files, so every headless spawner died with FileNotFoundError; a Git Bash alias
-    does not reach a Python subprocess). Keep IDENTICAL in common.py, batch_graph.py and find_jobs.py."""
-    home = Path(os.environ.get("USERPROFILE") or Path.home())
-    for p in (Path(os.environ.get("APPDATA") or home / "AppData" / "Roaming") / "npm" / "node_modules" / "@anthropic-ai" / "claude-code" / "bin" / "claude.exe",
-              home / ".local" / "bin" / "claude.exe"):
-        if p.is_file():
-            return str(p)
-    return None
-
-
-def claude_cmd() -> List[str]:
-    exe = shutil.which("claude") or _claude_exe_fallback() or "claude"
-    if exe.lower().endswith((".cmd", ".bat")):
-        # npm's claude.CMD shim runs under cmd.exe, and cmd.exe CUTS a multi-line argument at its first newline:
-        # every headless agent received only LINE ONE of its prompt (found 2026-10-01 on the longform graph, when
-        # the desilencer never got its --min-sil). Call the real executable the shim wraps whenever it exists.
-        real = Path(exe).parent / "node_modules" / "@anthropic-ai" / "claude-code" / "bin" / "claude.exe"
-        if real.is_file():
-            return [str(real)]
-        return ["cmd.exe", "/c", exe]
-    return [exe]
-
-
-def headless_env() -> dict:
-    env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"}
-    # A Claude Code session refuses to nest unless these are cleared (verified 2026-09-10).
-    for k in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"):
-        env.pop(k, None)
-    return env
-
-
 def spawn_agent(state: BatchState, node: str, agent: str, prompt: str, log_name: str,
                 marker: Optional[Path] = None):
     """Spawn a headless Claude agent (`claude -p --agent <name>`) like any other tool,
     tee its output to graph/data/<log_name>, and return (rc, output). The CALLER verifies
     the agent's artifact from disk; nothing here trusts the chat text. `marker` = a file
     that holds the agent's pid while it runs (a resumed supervisor reads it to avoid
-    double-spawning the same work); removed on exit."""
+    double-spawning the same work); removed on exit.
+
+    The toolkit's retry rules (headless_agent.run_with_fallbacks): API OVERLOAD (Mike, 2026-10-27, after batch
+    `best-time` clip 3's remotion-builder died 3 min in on "API Error: 529 Overloaded" and sat unbuilt for an hour)
+    = wait a minute and run once more on the same model; FABLE ALLOWANCE (Mike, 2026-08-09; in code 2026-09-14 after
+    both Lane 2 + 3 advisors of batch `perpspad` died in 6s) = run once more with --model opus (the CLI flag beats the
+    agent frontmatter; the definitions are never edited)."""
     if state.get("stub"):
         return (0 if state["stub"] == "ok" else 1), f"STUB agent {agent}"
-    rc, out = _spawn_agent_once(state, node, agent, prompt, log_name, marker, model=None)
-    # API OVERLOAD RETRY (Mike, 2026-10-27, after batch `best-time` clip 3's remotion-builder died
-    # 3 min in on "API Error: 529 Overloaded" and sat unbuilt for an hour while its sibling built):
-    # a 529 is transient server load, so wait a minute and respawn ONCE with the same model.
-    if rc != 0 and API_OVERLOAD_RE.search(out or ""):
-        print(f"[batch] {node}: API overloaded (529), respawning {agent} once in "
-              f"{API_OVERLOAD_WAIT_S}s", flush=True)
-        time.sleep(API_OVERLOAD_WAIT_S)
-        rc, out = _spawn_agent_once(state, node, agent, prompt, log_name, marker, model=None)
-    # FABLE ALLOWANCE FALLBACK (Mike, 2026-08-09; put in code 2026-09-14 after both Lane 2 + 3
-    # advisors of batch `perpspad` died in 6s): a `model: fable` agent has no automatic fallback,
-    # so when the weekly Fable allowance is out, respawn ONCE with an explicit Opus override
-    # (CLI --model beats the agent frontmatter; the definitions are never edited).
-    if rc != 0 and FABLE_LIMIT_RE.search(out or ""):
-        print(f"[batch] {node}: Fable allowance exhausted — respawning {agent} with "
-              f"--model {FABLE_FALLBACK_MODEL}", flush=True)
-        rc, out = _spawn_agent_once(state, node, agent, prompt, log_name, marker,
-                                    model=FABLE_FALLBACK_MODEL)
-    return rc, out
-
-
-# The CLI's message when the weekly Fable allowance is out (seen live 2026-09-14, batch perpspad):
-#   "You've reached your Fable limit. Switch to another model, or manage usage credits at claude.ai/settings/usage..."
-# Matched loosely ("Fable" and "limit" on one line, either order) so a CLI rewording ("weekly limit for Fable",
-# "Fable usage limit reached") still triggers the ONE Opus respawn; only checked when the agent exited non-zero.
-# Keep this pattern IDENTICAL in every headless spawner (longform common.py, batch_graph.py, find_jobs.py).
-FABLE_LIMIT_RE = re.compile(r"\bFable\b[^\n]{0,40}\blimit\b|\blimit\b[^\n]{0,40}\bFable\b", re.I)
-FABLE_FALLBACK_MODEL = "opus"
-
-# The CLI's message when the API is overloaded (seen live 2026-10-27, batch best-time):
-#   "API Error: 529 Overloaded. This is a server-side issue, usually temporary — try again in a moment."
-# Keep IDENTICAL in common.py, batch_graph.py and find_jobs.py.
-API_OVERLOAD_RE = re.compile(r"API Error:\s*529\b|\b529 Overloaded\b|overloaded_error", re.I)
-API_OVERLOAD_WAIT_S = 60
+    return run_with_fallbacks(lambda model: _spawn_agent_once(state, node, agent, prompt, log_name, marker, model=model),
+                              agent=agent, say=lambda m: print(f"[batch] {node}: {m}", flush=True))
 
 
 def _spawn_agent_once(state: BatchState, node: str, agent: str, prompt: str, log_name: str,
                       marker: Optional[Path], model: Optional[str]):
     base = claude_cmd()
-    if base[0].lower() == "cmd.exe":
+    if needs_one_line(base):
         # Only the cmd.exe shim is available: it would cut the prompt at its first newline, so flatten it to one line.
-        prompt = " ".join(x.strip() for x in prompt.splitlines() if x.strip())
-    cmd = [*base, "-p", "--agent", agent, "--dangerously-skip-permissions",
-           "--output-format", "text", *(["--model", model] if model else []), prompt]
+        prompt = one_line(prompt)
+    cmd = agent_cmd(base, agent, prompt, model=model)
     print(f"[batch] {node}: spawning headless agent {agent}"
           f"{f' (--model {model})' if model else ''} (log {log_name})", flush=True)
     started = time.monotonic()

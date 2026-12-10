@@ -29,4 +29,4 @@ of every Claude Code session turn and before every commit.
 | `music-sourcing/` | `candidates.json` + `board.html` (last search + audition board), `downloads/` (staging), `recon/` (playlist dumps, screenshots, **session cookies**) |
 | `envato-broll/shots/` | debug screenshots from the search and download tools |
 | `elevenlabs-lipsync/shots/` | screenshots from the lip-sync browser scripts |
-| `higgsfield-voice/shots/` | screenshots from the voice browser scripts |
+| `higgsfield-voice/shots/` | old screenshots only: the voice scripts moved to the toolkit on 2026-12-09 and save them in `%TEMP%\higgsfield-voice\shots\` |

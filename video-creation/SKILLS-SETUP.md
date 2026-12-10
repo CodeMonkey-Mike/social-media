@@ -4,17 +4,18 @@ The shared skills under `video-creation/skills/` are committed to the repo, so t
 checkout. But they call **external tooling that is NOT in the repo** and must be installed once per
 machine. This file is that install list.
 
-## The shared toolkit (`/watch`, `excalidraw-diagram`, `chatgpt-image`)
+## The shared toolkit (`/watch`, `excalidraw-diagram`, `chatgpt-image`, `higgsfield`, the agent launcher)
 
 Skills that several projects use are NOT in this repo. They live in the toolkit repo beside it,
 `C:\Users\mnede\Documents\Claude\claude-toolkit` (one small plugin per tool, each off by default).
 
 1. Clone it beside this repo, with that folder name.
 2. `claude plugin marketplace add "C:\Users\mnede\Documents\Claude\claude-toolkit"`
-3. `claude plugin install <name>@mike-tools` for `watch`, `excalidraw-diagram`, `chatgpt-image` and `harness-check`
+3. `claude plugin install <name>@mike-tools` for `watch`, `excalidraw-diagram`, `chatgpt-image`, `harness-check` and
+   `higgsfield`
 4. `watch` is switched on for every project in `~/.claude/settings.json`
-   (`"enabledPlugins": {"watch@mike-tools": true}`). `excalidraw-diagram`, `chatgpt-image` and `harness-check` are
-   switched on for this repo by `.claude/settings.json`, which is committed.
+   (`"enabledPlugins": {"watch@mike-tools": true}`). `excalidraw-diagram`, `chatgpt-image`, `harness-check` and
+   `higgsfield` are switched on for this repo by `.claude/settings.json`, which is committed.
    `harness-check` has no skill: it is a hook plus the check that `.githooks/pre-commit` runs through
    `scripts/check-harness.py` (agent descriptions of 200 characters at most, CLAUDE.md size; this repo's limits are
    in `.claude/harness-check.json`).
@@ -26,6 +27,10 @@ Skills that several projects use are NOT in this repo. They live in the toolkit 
    `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/setup_chatgpt.py` (sign in, close the window). The
    chat registry is created beside the profile on the first run
    (`%LOCALAPPDATA%\Google\Chrome\chatgpt-image-chats.json`); to move machines, copy it along with the profile.
+7. **The agent launcher.** Both graphs (longform and the livestream batch) start every headless agent through the
+   toolkit's `headless-agent` code (`plugins/headless-agent/scripts/headless_agent.py`: the claude program, the 529
+   retry, the Opus rerun when the Fable allowance is out). Nothing to install or switch on, but without the toolkit
+   beside this repo (or `CLAUDE_TOOLKIT_DIR`) the graphs stop at their start and say why.
 
 ## The Remotion repo (renders every video)
 
@@ -38,16 +43,18 @@ Remotion is its own repo beside this one since 2026-12-09, `C:\Users\mnede\Docum
 3. It reads the shared JSON catalogs from `../social-media/video-creation/assets` (`VIDEO_ASSETS_DIR` names another
    place). That folder is never its public dir; see its README.
 
-## Higgsfield (`/higgsfield-generate`, `/higgsfield-soul-id`)
+## Higgsfield (the toolkit's `higgsfield` plugin)
 
-The skills wrap the **Higgsfield CLI**. The skill *content* is in the repo
-(`video-creation/skills/higgsfield-*/`), but the CLI binary + your login are per-machine.
+The three Higgsfield skills (`higgsfield-generate`, `higgsfield-soul-id`, `higgsfield-voice`) are the toolkit's
+`higgsfield` plugin since 2026-12-09 (they were `video-creation/skills/higgsfield-*/` here). Install the plugin as in
+step 3 above; `.claude/settings.json` switches it on for this repo. The skills wrap the **Higgsfield CLI**, and the
+voice skill drives a logged-in Chrome: both are per machine.
 
 1. **Install the CLI** (global npm package):
    ```bash
    npm install -g @higgsfield/cli
    ```
-   (Verify: `higgsfield --version` — this repo was validated on `0.1.40`.)
+   (Verify: `higgsfield --version`. Validated on `0.1.40`; `1.1.26` on 2026-12-09.)
 
 2. **Log in** (interactive, opens a browser):
    ```bash
@@ -55,21 +62,17 @@ The skills wrap the **Higgsfield CLI**. The skill *content* is in the repo
    ```
    Confirm with `higgsfield account status` (should print your email + plan + credits).
 
-3. That's it — the vendored skills under `skills/` then work. If `/higgsfield-generate` isn't offered
-   as a command, the repo pointers at `video-creation/.claude/skills/higgsfield-*/SKILL.md` make it
-   discoverable; otherwise read `skills/higgsfield-generate/SKILL.md` directly.
+3. **For the voice skill:** Python with `playwright`, and the `hfbot-profile` Chrome
+   (`%LOCALAPPDATA%\Google\Chrome\hfbot-profile`) logged in to Higgsfield once (the skill's "Launching" section).
 
 ### Notes / gotchas
-- **No voice/TTS API.** Higgsfield has no API for the Audio/voice tab; voice work is driven through
-  the web UI (see the per-project Playwright scaffolding, e.g. `higgsfield-voice/`).
-- **Credits cost real money.** Honor the project hard rules — e.g. **Seedance = 480p ONLY** (root
-  `CLAUDE.md`); Remotion upscales 480p for free.
-- **Single source of truth.** The repo copy under `skills/` is the ONLY copy — there is no global
-  duplicate (the old `~/.agents/skills/` / `~/.claude/skills/` copies were removed 2026-06-19 to avoid
-  the diverged-skill lost-work trap of 2026-05-25). `/higgsfield-*` is enabled by the committed pointer
-  at `.claude/skills/<name>/SKILL.md` and works automatically whenever you're inside this repo. Edit the
-  skill only under `skills/`. (If you ever want the command available OUTSIDE this repo, add a symlink
-  `~/.claude/skills/<name>` → this repo's `skills/<name>` — a pointer, never a second copy.)
+- **No voice/TTS API.** Higgsfield has no API for the Audio/voice tab; the `higgsfield-voice` skill drives the web UI
+  (Playwright over CDP). Its scripts are in the toolkit:
+  `C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/higgsfield/skills/higgsfield-voice/`.
+- **Credits cost real money.** Honor the project hard rules: **Seedance = 480p ONLY** (root `CLAUDE.md`, and the top
+  of the `higgsfield-generate` skill); Remotion upscales 480p for free.
+- **Single source of truth.** The toolkit's copy is the ONLY copy: never a second one here or in `~/.claude/skills/`
+  (the diverged-skill lost-work trap of 2026-05-25). Edit the skills in the toolkit.
 
 ## Why skills live in `video-creation/skills/`
 These are general-purpose video-creation tools (used by vertical-ai-persona, longform-edited, and

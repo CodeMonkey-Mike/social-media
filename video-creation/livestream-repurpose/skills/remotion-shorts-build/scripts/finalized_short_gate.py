@@ -1,7 +1,7 @@
 """finalized_short_gate.py — mechanical definition-of-done for a Remotion short.
 
 A build may only be reported "done" if this prints PASS (exit 0). It scans the composition +
-constants source for the finalized-short contract (video-creation/skills/remotion-building/SKILL.md):
+constants source for the finalized-short contract (../SKILL.md, remotion-shorts-build):
   - a frame-0 thumbnail asset reference
   - a non-trivial B-ROLL layer: >= max(3, duration/15) distinct broll asset refs
   - SFX: >= 2 distinct sfx audio refs

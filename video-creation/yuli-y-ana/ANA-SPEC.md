@@ -63,7 +63,7 @@ Single source of truth for generating Ana. Read before any generation. Everythin
 
 ## Voice (LOCKED — Mike, 2026-10-18): ElevenLabs v3 + the `ana-2` clone, ALWAYS CHEERFUL
 - **Engine:** ElevenLabs v3 on the Higgsfield Audio page with the `ana-2` custom voice
-  (`skills/higgsfield-voice/_gen_model.py "ElevenLabs v3" <chunks.json> <outDir>`), **never time-stretched** (no atempo).
+  (`_gen_model.py "ElevenLabs v3" <chunks.json> <outDir>` in the `higgsfield-voice` skill, toolkit `higgsfield` plugin), **never time-stretched** (no atempo).
   Seed Speech ANA-2 is retired for her spoken lines: flat and robotic, and the 1.2-1.3x stretch it needed made it worse
   ("a robot from a movie 30 years ago", faithful-crypto-intro v4).
 - **Delivery = CHEERFUL BY DEFAULT, every line.** Each chunk's TTS text starts with a cheer tag: `[cheerfully]` for normal

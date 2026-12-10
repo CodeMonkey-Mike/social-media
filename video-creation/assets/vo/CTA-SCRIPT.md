@@ -2,9 +2,9 @@
 
 The one spoken line that closes every short condensed out of this project's longform.
 Canonical text lives HERE; `tts-chunks.json` is derived from it and gated against it by
-`video-creation/skills/higgsfield-voice/verify_tts.py` before any credits are spent.
+the `higgsfield-voice` skill's `verify_tts.py` (toolkit `higgsfield` plugin) before any credits are spent.
 
-Markup per `higgsfield-voice/SKILL.md`: ALL-CAPS only on content words of 5+ letters ("WATCH"
+Markup per the `higgsfield-voice` skill: ALL-CAPS only on content words of 5+ letters ("WATCH"
 qualifies). Voice preset: MIKE-CLONE.
 
 ⛔ **NO trailing `!` on this line.** `!` lifts the END of the line, so the stress landed on "video"

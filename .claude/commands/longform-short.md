@@ -61,8 +61,8 @@ what is on screen during each, the silence gaps at every boundary, the assembled
 
 ## Phase 2 — the CTA voice (`higgsfield-voice`)
 
-Generate the outro line in **MIKE-CLONE** via
-`video-creation/skills/higgsfield-voice/SKILL.md` — the Playwright/CDP flow against the `hfbot-profile`
+Generate the outro line in **MIKE-CLONE** via the
+`higgsfield-voice` skill (the toolkit's `higgsfield` plugin) — the Playwright/CDP flow against the `hfbot-profile`
 Chrome on port 9333 (Higgsfield has NO TTS API; do not hand-roll a driver). Apply that skill's markup
 rules (ALL-CAPS only on content words of 5+ letters) and **QA the take with local whisper** before it
 goes in the mix. It costs credits, so it needs Mike's OK.

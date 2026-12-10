@@ -16,7 +16,7 @@ one is an EDIT of that image, never a fresh generation: the face stays a likenes
    tile) -> print-function (printer-icon tile, "10 Uses of the Python print Function") -> comments (`zaZ0DGfgzqQ`,
    "#" speech-bubble tile, "Python Has No Comment Blocks") -> variables (2026-11-09, open-box-with-x tile,
    "How to Use Variables in Python"; the rejected icons were `x = 5` and a label tag). Every episode's icon differs.
-2. **Three takes in parallel** with Higgsfield `nano_banana_2` (`video-creation/skills/higgsfield-generate/`),
+2. **Three takes in parallel** with Higgsfield `nano_banana_2` (the `higgsfield-generate` skill, toolkit `higgsfield` plugin),
    `--image <reference> --aspect_ratio 16:9 --resolution 2k --wait --json > takes/take-<x>.json`; the full-res PNG is
    the `result_url` in that JSON (`min_result_url` is a webp preview). About 2752x1536 each, ~1 min.
 3. **Prompt shape** (the print-function prompt, verbatim, as the template): *"Edit this YouTube thumbnail. Keep

@@ -5,9 +5,15 @@ Opus." When the weekly Fable allowance is out, the claude CLI refuses a `model: 
 "You've reached your Fable limit. ..." and exits 1. Every spawner must then respawn that agent ONCE with
 `--model opus` (the CLI flag beats the agent frontmatter; the definitions are never edited).
 
+Since 2026-12-09 the pattern and the respawn live in ONE place, the toolkit's launcher
+(claude-toolkit/plugins/headless-agent/scripts/headless_agent.py, `run_with_fallbacks`), which this repo's two graphs
+and linkedin-automation's find_jobs.py import. Before that each spawner kept its own copy.
+
 What this checks:
-  1. DISCOVERY: every Python file in the repo that spawns a headless agent (`claude -p --agent ...`) carries the
-     canonical FABLE_LIMIT_RE and an opus respawn. A NEW spawner without them FAILS here.
+  1. DISCOVERY: every Python file in the repo that spawns a headless agent (it builds `claude -p --agent ...` itself,
+     or calls the launcher's agent_cmd) runs it through the launcher's run_with_fallbacks. A NEW spawner that builds
+     its own command, or keeps its own copy of the rules, FAILS here. The launcher's pattern must still be the
+     canonical one, match the CLI's real message and ignore ordinary output.
   2. LIVE PROOF: the REAL spawn functions of the longform graph (longform, vertical and short lanes, incl. the
      parallel asset factory) and the livestream batch orchestrator (Lane 2 + Lane 3) are run against a fake claude
      CLI that answers like the exhausted-allowance CLI unless called with --model opus. Each Fable agent must be
@@ -56,7 +62,11 @@ def py_files():
 
 
 # 1. discovery ---------------------------------------------------------------------------------------------------
-print("== 1. every headless spawner carries the fallback")
+print("== 1. every headless spawner goes through the toolkit's launcher")
+sys.path.insert(0, str(ROOT / "scripts"))
+from sibling_repos import headless_agent_dir  # noqa: E402
+sys.path.insert(0, str(headless_agent_dir()))
+import headless_agent as HA  # noqa: E402
 spawners = []
 for p in py_files():
     if p.resolve() == Path(__file__).resolve():
@@ -65,14 +75,16 @@ for p in py_files():
         t = p.read_text(encoding="utf-8")
     except Exception:
         continue
-    if re.search(r"""["']--agent["']""", t) and re.search(r"""["']-p["']""", t):
+    own_cmd = bool(re.search(r"""["']--agent["']""", t) and re.search(r"""["']-p["']""", t))
+    if own_cmd or re.search(r"\bagent_cmd\(", t):
         spawners.append(p)
-        m = re.search(r'^FABLE_LIMIT_RE = re\.compile\(r"(.*?)", re\.I\)$', t, re.M)
-        has_pat = bool(m and m.group(1) == CANON)
-        has_opus = bool(re.search(r"""FABLE_FALLBACK_MODEL|model\s*=\s*["']opus["']""", t))
-        report(has_pat and has_opus, f"{p.relative_to(ROOT).as_posix()}: canonical pattern {has_pat}, opus respawn {has_opus}")
+        launcher = bool(re.search(r"^from headless_agent import", t, re.M) and re.search(r"\brun_with_fallbacks\(", t))
+        report(launcher and not own_cmd, f"{p.relative_to(ROOT).as_posix()}: uses the launcher's run_with_fallbacks "
+               f"{launcher}, builds its own claude command {own_cmd}")
 report(bool(spawners), f"{len(spawners)} spawner file(s) found")
-pat = re.compile(CANON, re.I)
+pat = HA.FABLE_LIMIT_RE
+report(pat.pattern == CANON and pat.flags & re.I and HA.FABLE_FALLBACK_MODEL == "opus",
+       f"the launcher ({HA.__file__}) carries the canonical pattern and falls back to opus")
 report(bool(pat.search(REAL_MESSAGE)), "the canonical pattern matches the CLI's real limit message")
 report(not pat.search("coverage plan written") and not pat.search("rate limit on Envato, retrying"),
        "the canonical pattern ignores ordinary output")

@@ -35,7 +35,7 @@ lane 3 was needlessly serialized behind lane 2 and burned wall-clock.)
 | Post pending queued content to a platform | `schedule-tweets/skills/SKILL.md` | `playbooks/posting.md` |
 | Make/render a vertical short or AI-persona video (Mike's likeness) | `video-creation/SKILL.md` · `video-creation/vertical-ai-persona/SKILL.md` | `playbooks/video.md` |
 | Make a **Yuli y Ana** video (AI face + AI voice of two people who are NOT Mike; vertical OR longform) | `video-creation/yuli-y-ana/CLAUDE.md` (channel router: persona bible + which track each format inherits; longform runs the longform graph BY PATH, `--project video-creation/yuli-y-ana/media/<project>`) | `playbooks/video.md` |
-| Make an **AI VOICE-OVER explainer** video (the `ai-engineering` track: Mike's CLONED voice reads the script over full-frame deck containers, no camera, nothing for him to record. That was the intention of this track, Mike 2026-11-27; used for the channel's first three videos so far. A video he records himself is NOT this track, even for the AI Engineering Simplified channel) | `video-creation/ai-engineering/CLAUDE.md` (track router + the channel's brief, title bank and series backlog; Remotion build `skills/remotion-explainer-build.md`; voice `video-creation/skills/higgsfield-voice/SKILL.md`) | `playbooks/video.md` |
+| Make an **AI VOICE-OVER explainer** video (the `ai-engineering` track: Mike's CLONED voice reads the script over full-frame deck containers, no camera, nothing for him to record. That was the intention of this track, Mike 2026-11-27; used for the channel's first three videos so far. A video he records himself is NOT this track, even for the AI Engineering Simplified channel) | `video-creation/ai-engineering/CLAUDE.md` (track router + the channel's brief, title bank and series backlog; Remotion build `skills/remotion-explainer-build.md`; voice: the `higgsfield-voice` skill, toolkit `higgsfield` plugin) | `playbooks/video.md` |
 | Source stock video b-roll (Envato Elements) | `video-creation/skills/envato-broll/SKILL.md` | `playbooks/video.md` |
 | **Research a COIN** for any video, session or post (market snapshot, tokenomics + unlocks, on-chain, derivatives, peers, risks, and the PRODUCT'S OWN live usage numbers from its home page / `/v1/stats`; every track, same standard; a "NOT FOUND" needs a checked-list, a "not public" claim needs proof) | `video-creation/skills/coin-research/coin-research.md` (called by the `data-researcher` agent, longform-presentation `RESEARCH.md`, longform-discussion Flow B, `lane3-drafter`) | `playbooks/video.md` |
 | Keep music + transitions VARIED across videos (what did the last videos use? what is fresh?) | `video-creation/skills/usage-ledger/usage-ledger.md` (`usage_ledger.py report`; the longform graph gates + records it) | `playbooks/video.md` |
@@ -198,9 +198,9 @@ The pipeline runs on an **advisor/executor split**, so any fresh checkout behave
   every headless spawner respawns an agent that dies on the CLI's Fable-limit message ONCE with `--model opus` (the CLI
   flag beats the frontmatter; definitions are never edited): `batch_graph.spawn_agent` (livestream batch, Lane 2 + Lane 3),
   the longform graph's `common.spawn_agent` / `spawn_agents_parallel` (longform, vertical and short lanes, every
-  strategist and the asset factory), all on ONE identical `FABLE_LIMIT_RE` (`find_jobs.py`'s reviewer carries the same
-  pattern in the `linkedin-automation` repo, outside this check since 2026-12-05). A NEW headless
-  spawner must carry the same pattern + respawn: **`python scripts/check-fable-fallback.py`** discovers every spawner and
+  strategist and the asset factory), all through the toolkit's ONE launcher, `claude-toolkit/plugins/headless-agent`
+  (2026-12-09; `find_jobs.py` in `linkedin-automation` uses it too). A NEW headless spawner must go through it
+  (`run_with_fallbacks`): **`python scripts/check-fable-fallback.py`** discovers every spawner and
   proves the respawn against a fake CLI (run it after touching any spawner). The main loop does the same for Agent-tool
   dispatches (`model: opus`) without asking. Never stall a run on the Fable quota. A failed batch run is re-driven with
   a fresh `run.py batch --batch <b>` (nodes are redo-safe); `--resume` is for gates.

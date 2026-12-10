@@ -56,14 +56,16 @@ what-carries-over / what's-dialed-back is in `ai_channel_plan.md` § "Production
 | Assembling the explainer VIDEO (Remotion: containers + VO → mp4) | **`skills/remotion-explainer-build.md`** (this folder — SELF-CONTAINED; comp + timeline/stitch + segmented render + music mux; copyable templates in `skills/remotion-explainer-build/`). ⛔ Do NOT copy the method from another `media/<project>/`. |
 | Styling a data chart / graph | `../longform-edited/skills/charts/charts.md` (+ `presentation.md` for the HTML look) |
 | Writing/outlining a video's script | `../longform-edited/screenplay.md` |
-| Capturing the MIKE-CLONE voice | `../skills/higgsfield-voice/` — see the **Voice capture flow** below (batch driver already exists; don't hand-roll it) |
+| Capturing the MIKE-CLONE voice | the `higgsfield-voice` skill (toolkit `higgsfield` plugin) — see the **Voice capture flow** below (batch driver already exists; don't hand-roll it) |
 | Rendering QA | `../longform-edited/skills/video-qa/video-qa.md` |
 
 ## Voice capture flow (MIKE-CLONE, Seed Speech) — the batch driver ALREADY EXISTS
 
 These videos are pure MIKE-CLONE VO. Higgsfield has **no TTS API** — the Audio tab is UI-only, driven with
 Playwright over CDP. **The batch generator is already built — use it, do not hand-roll per-chunk clicking.**
-Canonical skill: `../skills/higgsfield-voice/SKILL.md`. Steps:
+Canonical skill: `higgsfield-voice`, in the toolkit's `higgsfield` plugin; its scripts are in
+`C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/higgsfield/skills/higgsfield-voice/`
+(`<voice>` below). Steps:
 
 1. **Build `media/<video>/tts-chunks.json` STRICTLY from the final `SCRIPT.md`.** ⛔ **Never hand-author or
    copy chunk text from memory / an earlier draft** — extract each chunk's spoken lines verbatim from the
@@ -71,7 +73,7 @@ Canonical skill: `../skills/higgsfield-voice/SKILL.md`. Steps:
    spellings + the caps rule (short-word ALL-CAPS clips; see the skill's pronunciation map). Format: a JSON
    array of `{ "file": "chunk-NN.mp3", "text": "..." }`. **(2026-07-16: authoring from a stale draft voiced
    10 chunks with wrong text and burned credits — the gate in step 4 now blocks that.)**
-1b. **GATE — prove it matches before generating:** `python video-creation/skills/higgsfield-voice/verify_tts.py
+1b. **GATE — prove it matches before generating:** `python <voice>/verify_tts.py
    media/<video>/SCRIPT.md media/<video>/tts-chunks.json` must print `ALL N chunks MATCH` (exit 0). This is
    also run automatically inside the batch driver when you pass `SCRIPT.md` (step 4) — do that; it aborts
    before spending any credits on a mismatch.
@@ -79,9 +81,9 @@ Canonical skill: `../skills/higgsfield-voice/SKILL.md`. Steps:
    it does not launch): `chrome.exe --user-data-dir="C:\Users\mnede\AppData\Local\Google\Chrome\hfbot-profile"
    --remote-debugging-port=9333 https://higgsfield.ai/`. The profile stays logged in; only re-auth once if it
    shows logged out.
-3. **In the Audio UI: model = Seed Speech, voice preset = MIKE-CLONE** (helper, run in
-   `skills/higgsfield-voice/`: `python _pick_voice.py "MIKE-CLONE"`; `_open_preset.py` lists the voices). The batch driver **aborts if the selected voice isn't MIKE-CLONE**.
-4. **Run the batch WITH the SCRIPT.md gate arg:** `python video-creation/skills/higgsfield-voice/_batch_generate.py
+3. **In the Audio UI: model = Seed Speech, voice preset = MIKE-CLONE** (helper:
+   `python <voice>/_pick_voice.py "MIKE-CLONE"`; `<voice>/_open_preset.py` lists the voices). The batch driver **aborts if the selected voice isn't MIKE-CLONE**.
+4. **Run the batch WITH the SCRIPT.md gate arg:** `python <voice>/_batch_generate.py
    <tts-chunks.json> <audioDir> <SCRIPT.md>` — the 3rd arg makes the driver re-run the verify gate and
    **abort before touching the browser if any chunk drifts from the script** (no wasted credits). It then
    fills + GENERATEs each chunk, writes `<audioDir>/_manifest.json` incrementally (`[{file, ok, url}]`), and
@@ -136,6 +138,6 @@ is finished, move its final `SCRIPT.md` into `covered-topics/` before its folder
   QA every rendered PNG with the `visual-qa` agent before it's used.
 - **Defumble / desilence only via the canonical shared skills** (`../skills/defumbler/`, `../skills/desilencer/`).
 - **Higgsfield MIKE-CLONE voice:** ALL-CAPS emphasis only on 5+ letter content words (short-word caps clip —
-  see `../skills/higgsfield-voice/`).
+  see the `higgsfield-voice` skill).
 
 - **Title bank:** unused open-loop titles Mike liked, by topic, in `TITLE-BANK.md` (check it before titling a video on a covered topic).
