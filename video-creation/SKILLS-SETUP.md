@@ -11,10 +11,13 @@ Skills that several projects use are NOT in this repo. They live in the toolkit 
 
 1. Clone it beside this repo, with that folder name.
 2. `claude plugin marketplace add "C:\Users\mnede\Documents\Claude\claude-toolkit"`
-3. `claude plugin install <name>@mike-tools` for `watch`, `excalidraw-diagram` and `chatgpt-image`
+3. `claude plugin install <name>@mike-tools` for `watch`, `excalidraw-diagram`, `chatgpt-image` and `harness-check`
 4. `watch` is switched on for every project in `~/.claude/settings.json`
-   (`"enabledPlugins": {"watch@mike-tools": true}`). `excalidraw-diagram` and `chatgpt-image` are switched on for
-   this repo by `.claude/settings.json`, which is committed.
+   (`"enabledPlugins": {"watch@mike-tools": true}`). `excalidraw-diagram`, `chatgpt-image` and `harness-check` are
+   switched on for this repo by `.claude/settings.json`, which is committed.
+   `harness-check` has no skill: it is a hook plus the check that `.githooks/pre-commit` runs through
+   `scripts/check-harness.py` (agent descriptions of 200 characters at most, CLAUDE.md size; this repo's limits are
+   in `.claude/harness-check.json`).
 5. `/watch` needs `ffmpeg`, `yt-dlp` and a local `whisper`. The toolkit's `README.md` has the rest.
 6. **`chatgpt-image` is this repo's image path** (every livestream batch, every longform video, the reply-guy
    images). The code finds it beside this repo (`scripts/sibling_repos.py`; `CLAUDE_TOOLKIT_DIR` names another
