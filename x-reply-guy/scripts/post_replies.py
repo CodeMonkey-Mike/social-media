@@ -249,7 +249,7 @@ def main():
             return
         print(f"\n[DRY RUN] launching browser to attach {len(gif_entries)} GIF(s) + "
               f"{len(image_entries)} image(s) for verification (will NOT post). "
-              f"Review tmp-gif-debug/ and tmp-image-debug/ screenshots.")
+              f"Review x-reply-guy/tmp/gif-debug/ and tmp/image-debug/ screenshots.")
         from post_gif_reply import post_gif_reply as _post_gif
         from post_image_reply import post_image_reply as _post_image
         with sync_playwright() as pw:
@@ -268,7 +268,7 @@ def main():
             for r in image_entries:
                 print(f"\n--- DRY RUN IMAGE: {r.get('author','?')} [{r.get('image_style','?')}] ---")
                 _post_image(page, r, dry_run=True)
-            print(f"\nBrowser closing in {CLOSE_WAIT}s — review tmp-gif-debug/ + tmp-image-debug/ screenshots.")
+            print(f"\nBrowser closing in {CLOSE_WAIT}s — review x-reply-guy/tmp/gif-debug/ + tmp/image-debug/ screenshots.")
             time.sleep(CLOSE_WAIT)
             ctx.close()
         return
