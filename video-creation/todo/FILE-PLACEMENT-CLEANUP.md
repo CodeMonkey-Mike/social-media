@@ -10,11 +10,11 @@ phase. Update it at the end of every phase (status, the worklist, anything learn
    `git fetch origin`, then `git -C .claude/worktrees/file-placement-rules switch -c file-placement-<phase> origin/master`.
    If the folder is gone: `git worktree add .claude/worktrees/file-placement-rules -b file-placement-<phase> origin/master`.
 3. See the worklist: `python scripts/check-file-placement.py` (from the repo root, about 6 s).
-4. Show Mike the next phase's plan (Phase E below) before changing anything.
+4. Show Mike the next phase's plan (Phase F below) before changing anything.
 
 ## Where it stands (2026-12-10)
 
-Phases A to D are done, merged into master and pushed (2026-12-10). From Phase D on, every change goes through a
+Phases A to E are done, merged into master and pushed (2026-12-10). From Phase D on, every change goes through a
 pull request that `claude[bot]` reviews (roadmap K22, set up the same day before Phase D). The roadmap tracks the
 phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md`): tick each one as it merges.
 
@@ -85,7 +85,7 @@ phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md
   agent ran `python -c "...sys.path.insert(0,'repurpose')..."`, which would have failed after the move with "No
   module named queue_writer". Search for the folder name in quotes too, not only `<folder>/<name>.py`.
 
-## Phase E: turn the rules on (the check: done 2026-12-10, PR #6; the 5% CLAUDE.md trim: next)
+## Phase E: turn the rules on (done 2026-12-10: the check, PR #6; the CLAUDE.md trim, PR #7)
 
 - **On:** area-top, log-place, temp-folder, library and dead-pointer block a commit; orphan-script waits for Phase G.
   Nothing on master tripped them: the full check was already clean for all five.
@@ -100,12 +100,13 @@ phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md
   answers): one `git check-ignore` call for all temp folders, each glob list compiled once, and the sibling repos'
   file lists read only when a name is not found here.
 - **Tests:** 42 (6 new; the 4 commit-time ones fail on the old check).
-- **Next, approved by Mike:** trim the root `CLAUDE.md` by ~5% (about 1,900 of 38,828 characters), only from rules a
-  check or guard enforces: "Where files go", the assets folder as a Remotion public folder, the Fable fallback, and
-  the chunked render. Its own PR, which lists every removed sentence and where it lives now. The full trim waits for
-  Mike's review after these phases.
+- **The CLAUDE.md trim (PR #7, Mike's OK):** 1,797 of 38,828 characters (4.6%), only from the five rules a check, a
+  guard or the code enforces: "Where files go", the chunked render, the assets folder as a Remotion public folder,
+  the one-render shorts rule, and the Fable fallback. Every removed detail already lived in the doc or code the rule
+  points to. The last 0.4% would have meant cutting a rule that needs judgment: that waits for Mike's own review
+  after these phases. The four restatements of "Where files go" point at the rules file now.
 
-## Phase F: retention in cleanup
+## Phase F: retention in cleanup (next)
 
 1. Find out whether a pipeline resume reads its old run logs (`video-creation/*/graph/data/`).
 2. Add a cleanup target that skips the batch-status sync.

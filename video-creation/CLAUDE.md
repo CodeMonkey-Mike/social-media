@@ -39,8 +39,8 @@ compositions, `Root.tsx`, the renders in `out/`). Code finds it with `scripts/si
 
 **Skill folders hold code and docs only (Mike, 2026-11-09).** A tool's working files go in the video's project
 folder, or in `cache/<tool>/` when they're shared or throwaway diagnostics (`skills/cache_path.py` builds the path;
-`cache/README.md` explains it). Root `CLAUDE.md` "Where files go" is the rule,
-and `scripts/check-file-placement.py` flags anything left in a skill folder.
+`cache/README.md` explains it). The rules are `.claude/file-placement.json` (summed up in root `CLAUDE.md`,
+"Where files go"), and `scripts/check-file-placement.py` blocks a commit that breaks one.
 
 ## Track folders are split by HOW THE SPINE IS PRODUCED (Mike, 2026-10-17)
 
