@@ -6,15 +6,16 @@ phase. Update it at the end of every phase (status, the worklist, anything learn
 ## How to resume
 
 1. Read this file, then the docstring of `scripts/check-file-placement.py` (what each rule means).
-2. Bring the worktree up to date: `git -C .claude/worktrees/file-placement-rules merge --ff-only master` (branch
-   `file-placement-rules`). If the folder is gone: `git worktree add .claude/worktrees/file-placement-rules file-placement-rules`
-   (if the branch is gone too: `git worktree add -b file-placement-rules .claude/worktrees/file-placement-rules master`).
+2. Start the phase's own branch from GitHub's master (each phase is one pull request, `playbooks/pull-requests.md`):
+   `git fetch origin`, then `git -C .claude/worktrees/file-placement-rules switch -c file-placement-<phase> origin/master`.
+   If the folder is gone: `git worktree add .claude/worktrees/file-placement-rules -b file-placement-<phase> origin/master`.
 3. See the worklist: `python scripts/check-file-placement.py` (from the repo root, about 6 s).
 4. Show Mike the next phase's plan (Phase D below) before changing anything.
 
 ## Where it stands (2026-12-10)
 
-Phases A, B and C are done and merged into master (not pushed).
+Phases A, B and C are done, merged into master and pushed (2026-12-10). From Phase D on, every change goes through a
+pull request that `claude[bot]` reviews (roadmap K22, set up the same day before Phase D).
 
 - **The rules** live in one file, `.claude/file-placement.json`; each rule's mode is `enforce` (blocks a commit, and
   is reported at the end of every Claude turn) or `report` (listed by a full scan only).
@@ -44,16 +45,21 @@ Phases A, B and C are done and merged into master (not pushed).
 - `video-creation/assets/` is a shared library: no working folders (`_qa`, `_tmp`, `_test`, A/B checks, rejects);
   the library's own kinds of folder are `_source`, `_waveforms` and `_demo`.
 - The 103 x-reply-guy screenshots were taken out of git; git history was not rewritten.
-- Nothing is pushed until Mike says so.
+- Every change reaches master through a pull request: the session opens it, fixes or answers `claude[bot]`'s review,
+  and merges (2026-12-10; until then nothing was pushed).
+- Slimming the root `CLAUDE.md` (`video-creation/todo/SLIM-CLAUDE-MD.md`) comes after these phases, not before.
 
 ## Every phase works the same way
 
-1. Work in the worktree and commit there (the pre-commit hook runs the checks).
-2. Before merging, confirm: the run queue is empty (`video-creation/skills/run-queue/state/queue.json`); no posting,
+1. Work on the phase's branch in the worktree and commit there (the pre-commit hook runs the checks).
+2. Push it and open the pull request; fix or answer `claude[bot]`'s findings until it approves
+   (`playbooks/pull-requests.md`).
+3. Before merging, confirm: the run queue is empty (`video-creation/skills/run-queue/state/queue.json`); no posting,
    pipeline or image-generation script is running; no file the merge touches has local changes in the main checkout
    (another session often works there).
-3. `git -C <main checkout> merge --ff-only file-placement-rules`, then run the check in main.
-4. Update this file.
+4. `gh pr merge <n> --merge`, fast-forward the main checkout (`git merge --ff-only origin/master`), then run the check
+   in main.
+5. Update this file (in the phase's own pull request, before it merges).
 
 ## Phase D: the repurpose scripts (next)
 
