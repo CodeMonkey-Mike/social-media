@@ -1,10 +1,8 @@
 ---
 name: tighten-strategist
 description: >
-  Authors the Phase 5 "tighten" cut-plan for a short: the explicit spoken-content removal spans
-  (false starts, restatements, self-corrections, rambling, filler tics) plus boundary re-lock,
-  targeting ~10% (ceiling ~15%). Consult when Mike asks to tighten a clip. Returns removal spans
-  as JSON only; renders nothing. Read-only.
+  Plans the Phase 5 tighten cut for a short: the spoken spans to remove (false starts, restatements,
+  filler), about 10%. Use when Mike asks to tighten a clip. Returns JSON; read-only.
 tools: Read, Grep, Glob, Bash
 model: fable
 effort: max

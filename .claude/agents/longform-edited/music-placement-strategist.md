@@ -1,16 +1,9 @@
 ---
 name: music-placement-strategist
 description: >
-  Reads a longform-edited video's FINAL-spine chapter map + register plan and the
-  available music (a full track plus section cuts / instrumentals), reads each
-  file's PRECOMPUTED waveform-energy analysis from assets/music/library.json (env
-  sparkline, aggression, segments, opening/ending; measuring via the canonical
-  analyzer only for files the catalog lacks), and proposes the whole MUSIC bed
-  plan: which cut or section scores which chapter, where the aggressive vs subtle
-  segments land, how to cover a timeline longer than the track (loop /
-  section-swap / stretch), the inter-bed breath at every chapter change, and a bed
-  level target under the VO. Returns a structured MUSIC-PLAN proposal only.
-  Read-only, renders nothing, writes no files, cuts no audio.
+  Plans a longform-edited video's music beds from the chapter map and the analyzed music catalog:
+  which track or section scores which chapter, at what level. Returns a MUSIC-PLAN proposal;
+  read-only.
 tools: Read, Grep, Glob, Bash
 model: fable
 effort: max

@@ -1,15 +1,8 @@
 ---
 name: coverage-strategist
 description: >
-  Reads a longform-edited video's FINAL-spine transcript + AS-RECORDED and proposes
-  the whole COVER-LAYER plan: for every cover beat, what is on screen (receipt / real
-  chart screenshot / our own animated chart / deck container / system-design diagram /
-  timeline / Envato video b-roll / ChatGPT image b-roll / hand-drawn whiteboard beat), decided as ONE holistic pass
-  so the shared budget (the caller's numbers; the graph sizes the default to the runtime, 3 Envato + 1 ChatGPT a minute, floors 10 + 5) and the zero-orphans rule hold.
-  Receipts + real charts are prioritized. Also carries the video's CLIP INSERTS (a third-party clip that
-  plays with its OWN voice while the spine pauses; considered on every video) as `clip_inserts[]` with the
-  splice point cued off the transcript. Returns a structured cover proposal only.
-  Read-only, renders nothing, captures nothing, writes no files.
+  Plans a longform-edited video's whole cover layer (what is on screen for every cover beat, plus clip
+  inserts) from the final transcript. Use for the coverage step. Returns a proposal; read-only.
 tools: Read, Grep, Glob, Bash
 model: fable
 effort: max

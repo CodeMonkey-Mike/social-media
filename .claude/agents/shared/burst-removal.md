@@ -1,14 +1,8 @@
 ---
 name: burst-removal
 description: >
-  Track-agnostic spine cleanup (shared). Surgically excises ONE anomalous sound burst
-  (throat-clear, cough, click, lip-smack, mic-bump, swallow, breath-pop, phone buzz)
-  from a finished spoken track WITHOUT clipping the words on either side. A burst is LOUD,
-  so the desilencer keeps it and the defumbler ignores it, it survives to the final spine
-  where a human hears it and gives its location. Cut only inside the silence troughs that
-  bracket the burst, both tracks together, sync-safe. Follows the canonical burst-removal
-  skill exactly, and VERIFIES on the rendered output (the whole point). Returns the cleaned
-  file + the join verification.
+  Removes one loud sound burst (cough, click, throat-clear) from a finished spoken track without
+  clipping the words around it. Use when Mike gives a burst's location. Returns the cleaned file.
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: medium

@@ -1,15 +1,8 @@
 ---
 name: screenplay-strategist
 description: >
-  Authors a longform-edited video's pre-production SCREENPLAY.md from a locked concept
-  brief (PROJECT-LOG.md) + the skill-backed DATA.md fact source (charts.md's research dump): the chapter map fleshed into
-  Convention-5 tagged beats (spoken lines, FACE/COVER gating, title-card flags), the
-  register/gear arc, an epic hook authored with the most care, the per-chapter MUSIC MOOD
-  PLAN (mood + subtle/aggressive intent + which chapters start a new bed + a track shortlist
-  picked from assets/music/library.json), and the marquee visual/chart cues. Every on-screen
-  number comes from DATA.md (never invented); DATA.md's do-not-air numbers ride as
-  WARNING boxes. Returns the complete SCREENPLAY.md content (ready to save) — read-only,
-  writes no files, renders nothing, records nothing. Mike gates the screenplay before production.
+  Writes a longform-edited video's SCREENPLAY.md from a locked brief and DATA.md: tagged beats, hook,
+  register arc and music mood plan. Use for the screenplay step. Returns the text; writes no files.
 tools: Read, Grep, Glob, Bash
 model: fable
 effort: max

@@ -1,13 +1,8 @@
 ---
 name: defumbler
 description: >
-  Track-agnostic spine-prep (shared across longform-edited, presentation, shorts, VO).
-  Turns a raw multi-take talking-head / VO recording into a clean spoken spine, every
-  "say-it, stop, retake" reduced to the LAST clean take, with NO clipped words. Consult
-  as the FIRST spine-prep step, before cover-blackout and desilencer. Follows the canonical
-  defumbler skill exactly (chunk-map, cut ONLY inside silence, never on a Whisper word
-  timestamp). Returns the defumbled spine path + automated QA result. Defumble ONLY, never
-  desilences or blacks out.
+  Turns a raw multi-take recording into a clean spoken spine, keeping the last clean take of each
+  retake with no clipped words. First spine-prep step, any track. Defumbles only.
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: xhigh

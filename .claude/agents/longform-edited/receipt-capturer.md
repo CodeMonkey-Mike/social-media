@@ -1,15 +1,9 @@
 ---
 name: receipt-capturer
 description: >
-  Longform-edited executor. Captures a video's RECEIPTS: real-site screenshots and short screen
-  recordings (news articles, explorers, GitHub pages, aggregator panels) per the BROLL-PLAN
-  receipts worklist. Mechanical work with one hard discipline: every capture is OPENED and
-  verified before it is returned — bot walls, cookie banners, paywalls, and blank pages are the
-  known silent failure mode. Consult when the receipts worklist is ready to capture. Returns the
-  file list + a per-receipt verification note + flags for anything that would not verify. Also captures
-  the video's CLIP INSERTS (third-party clips pulled WITH their audio, the context caption burned, the
-  words verified by Whisper) via the canonical clip-inserts tool. Captures only; never fabricates, never
-  redraws a receipt, never substitutes an AI image, never mutes a clip insert.
+  Captures a longform-edited video's receipts (real-site screenshots and recordings) and its clip
+  inserts, opening and verifying every capture. Use when the receipts worklist is ready. Never
+  fabricates.
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: sonnet
 effort: xhigh

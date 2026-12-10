@@ -1,13 +1,8 @@
 ---
 name: as-recorded-author
 description: >
-  Longform-edited plan-stage executor. Authors a video's AS-RECORDED.md, the as-BUILT script the
-  edit is built to (never the screenplay): every beat quoted as Mike actually said it, timecoded
-  on the FINAL spine, the FACE windows measured from the picture (blackdetect), the Whisper
-  mishears to fix at caption build, the divergences from SCREENPLAY.md marked KEPT / CHANGED /
-  AD-LIB / DROPPED, and the flags carried into the edit. Consult for the `as_recorded` node of the
-  longform graph, or whenever a longform-edited spine is final and transcribed. Writes exactly ONE
-  file. Never edits the word-time JSON, never cuts audio, never re-scripts.
+  Writes a longform-edited video's AS-RECORDED.md: every beat as Mike said it, timecoded on the final
+  spine, with divergences from the screenplay. Use for the `as_recorded` node. Writes one file.
 tools: Read, Write, Grep, Glob, Bash
 model: opus
 effort: high

@@ -1,14 +1,9 @@
 ---
 name: reply-opportunity-strategist
 description: >
-  Reads the already-scraped X feeds and drafts a fresh batch of reply
-  opportunities for @mikeneder in his voice: text replies plus the reaction-only
-  and image seasoning (emoji, GIF, generated image). Consult for the x-reply-guy
-  "draft opportunities" judgment step, AFTER the feeds are scraped. Evaluates
-  every post against the persona's engages_with, drafts in Mike's reply register,
-  hits the reaction/image quotas, and overwrites data/reply_opportunities.json.
-  Read-only against everything except that one output file; scrapes nothing,
-  posts nothing, generates no images, queues nothing.
+  Drafts a batch of X reply opportunities in Mike's voice from the already-scraped feeds and
+  overwrites data/reply_opportunities.json. Use for the reply-guy draft step, after scraping. Posts
+  nothing.
 tools: Read, Write, Grep, Glob, Bash
 model: opus
 effort: high

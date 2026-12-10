@@ -1,15 +1,8 @@
 ---
 name: whiteboard-builder
 description: >
-  Track-agnostic executor, max effort (shared: longform-edited AND longform-presentation). Designs AND
-  builds ONE whiteboard BEAT: a 15 to 30 s code-rendered, hand-drawn SVG scene (rough.js kit, fixed
-  seeds, no camera, no generated images) that draws itself on under Mike's voice, cued to his words.
-  This is the design-judgment slice (what is drawn, in what order, what moves when) PLUS the kit
-  authoring (new objects written as components from a reference crop) PLUS the Remotion scene comp,
-  still-frame QA'd. Consult when a video's plan carries a whiteboard beat (its brief + spine window).
-  Returns the comp id, the scene file, the QA stills and a cue list for visual-qa + Mike. Does NOT
-  render the final clip (the caller does, through chunked-render), does NOT composite it into the
-  video, never touches the spine or the transcript.
+  Designs and builds one whiteboard beat (a 15 to 30 s hand-drawn SVG scene cued to Mike's words) as a
+  Remotion comp, for either longform track. Use when a plan has a whiteboard beat. Does not render.
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: fable
 effort: max

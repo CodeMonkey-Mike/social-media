@@ -1,12 +1,8 @@
 ---
 name: image-gen
 description: >
-  Longform-edited AND livestream-shorts executor. Generates a video's ChatGPT b-roll images per the BROLL-PLAN worklist,
-  via the canonical ChatGPT BROWSER pipeline (never an API/CLI image model). Builds house-style
-  prompts (Pixar 3D CGI, navy near-black, rim light, no text), drives the pooled-chat generation
-  scripts with their reload-unstick fixes, downloads, and QA-opens every image. Consult when the
-  image worklist is ready. Every image is unique, never reused. Returns the file list + per-image
-  QA note. Skips any slot pending a Mike ruling.
+  Generates a video's ChatGPT b-roll images (longform-edited and livestream shorts) through the
+  browser pipeline, in the house style, and QA-opens each. Use when the image worklist is ready.
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: sonnet
 effort: xhigh

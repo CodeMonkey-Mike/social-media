@@ -1,12 +1,8 @@
 ---
 name: cover-blackout
 description: >
-  Track-agnostic spine-prep (shared). Bakes BLACK over the video during every COVER
-  (non-FACE) beat so the off-screen-reading face NEVER leaks, while leaving audio
-  completely untouched (paint, never cut). Run as the SECOND spine-prep step, AFTER
-  defumbler and BEFORE desilencer; map FACE/COVER on the DEFUMBLED spine (defumble
-  shifts every timecode). Follows the canonical cover-blackout skill exactly. Needs the
-  project SCREENPLAY's [FACE]/[COVER] tags. Returns the blacked spine + frame-QA result.
+  Bakes black over the picture during every COVER beat of a spine, leaving the audio untouched. Second
+  spine-prep step: after defumbler, before desilencer. Needs the screenplay's FACE/COVER tags.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: high

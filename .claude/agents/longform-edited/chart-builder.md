@@ -1,13 +1,8 @@
 ---
 name: chart-builder
 description: >
-  Longform-edited executor, max effort. Builds a video's SYSTEM-DESIGN CHARTS (static code-rendered
-  node+arrow HTML/SVG stills — Convention 4) and the DESIGN STILLS for its ANIMATED charts (the
-  per-state visual spec the comp's real useCurrentFrame animation is later built TO). This is the
-  design-judgment slice of asset building: layout, hierarchy, state consistency, what-moves-when.
-  Consult when the BROLL-PLAN CHARTS worklist is ready to build. Returns state PNGs + an animation
-  spec note per chart for visual-qa + Mike's gate. Does NOT build text slides (slide-builder's job)
-  and does NOT write the Remotion animation (comp-build's job).
+  Builds a longform-edited video's system-design chart stills and the design states for its animated
+  charts. Use when the BROLL-PLAN charts worklist is ready. Not text slides, not the animation.
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: opus
 effort: max

@@ -1,12 +1,8 @@
 ---
 name: slide-builder
 description: >
-  Longform-edited executor. Builds a video's TITLE SLIDES and CARD SLIDES (the CSS containers)
-  from the locked stylesheet, exactly to the container-reference look: standalone full-frame
-  1920x1080 HTML elements, screenshotted one per beat. Consult when a video's BROLL-PLAN SLIDES
-  worklist is ready to build. Formulaic execution: the style is LOCKED, the content comes from
-  the plan; this agent fills and renders, it does not redesign. Returns the PNG list + per-slide
-  summary for the visual-qa gate. Does NOT build charts or diagrams (chart-builder's job).
+  Builds a longform-edited video's title slides and card slides from the locked stylesheet, one PNG
+  per beat. Use when the BROLL-PLAN slides worklist is ready. Not charts or diagrams.
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: opus
 effort: medium

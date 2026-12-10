@@ -1,15 +1,8 @@
 ---
 name: transition-strategist
 description: >
-  Authors a longform-edited video's whole TRANSITIONS.md plan from the finished CUE-SHEET /
-  EDIT-PLAN placement (every scene change: chapter cards, FACE cut-ins, b-roll & container
-  ingress, diagram/chart reveals, AI-still hits) + the transition library meta
-  (assets/transitions/library.json). Assigns each cut the RIGHT move across the three canonical
-  buckets, AND strategically reserves the library's MELT (liquid reform) and SPIN (3D turn)
-  families for the marquee DIAGRAM / CHART moments so they read as motion-designed, not flat
-  cross-fades, while text containers stay quiet. Honors the never-run-the-spine-through-
-  TransitionSeries hard rule. Returns a structured transition plan (source-tagged rmn/lib/hand)
-  only. Read-only, renders nothing, writes no files. Mike gates the plan before the comp build.
+  Plans a longform-edited video's TRANSITIONS.md: the right move for every scene change across the
+  three buckets, with melt and spin kept for marquee charts. Returns a plan only; read-only.
 tools: Read, Grep, Glob, Bash
 model: fable
 effort: max

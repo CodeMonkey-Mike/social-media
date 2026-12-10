@@ -1,13 +1,8 @@
 ---
 name: transcriber
 description: >
-  Track-agnostic spine cleanup (shared). Produces the canonical WORD-LEVEL transcript of a
-  finished spoken spine (Whisper medium, GPU) AND a human-review segment/beat breakdown, with
-  the persona STT mishears corrected (tau->TAO, Casper->Kaspa, the KRC20 glossary, moving-average
-  spellings) plus any caller-given project mishears. The word-time JSON is the cue source for the
-  CUE-SHEET/comp; the breakdown is for Mike to eyeball. Run it after the spine is FINAL (defumble ->
-  cover-blackout -> desilence -> burst-removal). Returns the JSON path, the breakdown path, total
-  duration, and the key boundary timecodes (chapter openers + any FACE window).
+  Makes the word-level transcript of a final spine (Whisper medium, mishears corrected) plus a beat
+  breakdown for Mike. Use once the spine is final. Returns the JSON and breakdown paths.
 tools: Read, Write, Grep, Glob, Bash
 model: opus
 effort: medium
