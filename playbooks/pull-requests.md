@@ -40,8 +40,10 @@ reviewer and merges. Mike never has to create or merge one. He wants the numbers
      only, nothing was pushed, so start the review again by hand: `gh run rerun <run id>` (`gh pr checks <n>` shows
      the run).
 6. **At most 3 rounds.** If the bot still asks for changes after its third verdict, stop and ask Mike.
-7. **Merge:** `gh pr merge <n> --repo CodeMonkey-Mike/social-media --merge` (a merge commit; GitHub deletes the
-   branch). Then bring the main checkout up to date: `git -C C:\Users\mnede\Documents\Claude\social-media fetch origin`,
+7. **Merge:** `gh pr merge <n> --repo CodeMonkey-Mike/social-media --merge --author-email
+   8772268+CodeMonkey-Mike@users.noreply.github.com` (a merge commit; GitHub deletes the branch). Always pass that
+   address: a commit GitHub makes itself (a merge, an API commit) otherwise carries Mike's personal email, and this
+   repo is public (PR #1's merge did, 2026-12-10). Then bring the main checkout up to date: `git -C C:\Users\mnede\Documents\Claude\social-media fetch origin`,
    confirm that no file the merge touches has local changes there (another session often works there), and run
    `git -C C:\Users\mnede\Documents\Claude\social-media merge --ff-only origin/master`. Remove the worktree and the
    local branch.
