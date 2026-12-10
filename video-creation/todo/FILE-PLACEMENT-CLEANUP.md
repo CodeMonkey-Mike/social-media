@@ -10,12 +10,13 @@ phase. Update it at the end of every phase (status, the worklist, anything learn
    `git fetch origin`, then `git -C .claude/worktrees/file-placement-rules switch -c file-placement-<phase> origin/master`.
    If the folder is gone: `git worktree add .claude/worktrees/file-placement-rules -b file-placement-<phase> origin/master`.
 3. See the worklist: `python scripts/check-file-placement.py` (from the repo root, about 6 s).
-4. Show Mike the next phase's plan (Phase D below) before changing anything.
+4. Show Mike the next phase's plan (Phase E below) before changing anything.
 
 ## Where it stands (2026-12-10)
 
-Phases A, B and C are done, merged into master and pushed (2026-12-10). From Phase D on, every change goes through a
-pull request that `claude[bot]` reviews (roadmap K22, set up the same day before Phase D).
+Phases A to D are done, merged into master and pushed (2026-12-10). From Phase D on, every change goes through a
+pull request that `claude[bot]` reviews (roadmap K22, set up the same day before Phase D). The roadmap tracks the
+phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md`): tick each one as it merges.
 
 - **The rules** live in one file, `.claude/file-placement.json`; each rule's mode is `enforce` (blocks a commit, and
   is reported at the end of every Claude turn) or `report` (listed by a full scan only).
@@ -34,8 +35,9 @@ pull request that `claude[bot]` reviews (roadmap K22, set up the same day before
 - **To-do notes count as history (added with this file):** a mention in `video-creation/todo/` no longer makes a
   script look used, so the list in this file can't hide an orphan. That turned up one more,
   `_caption_transcribe.py`.
-- **Worklist: 26 items** = 3 area-top (the repurpose scripts, Phase D) + 23 orphan scripts (Phase G). Logs, temp
-  folders, the shared library and dead pointers: 0.
+- **Phase D (PR #4):** the three repurpose scripts are in `repurpose/scripts/`; see the Phase D section.
+- **Worklist: 23 items**, all orphan scripts (Phase G). Code at the top of an area, logs, temp folders, the shared
+  library and dead pointers: 0.
 
 ## Mike's decisions
 
@@ -61,55 +63,29 @@ pull request that `claude[bot]` reviews (roadmap K22, set up the same day before
    in main.
 5. Update this file (in the phase's own pull request, before it merges).
 
-## Phase D: the repurpose scripts (next)
+## Phase D: the repurpose scripts (done 2026-12-10, PR #4)
 
-Move `lane3_batch.py`, `queue_writer.py` and `render_carousel_v2.py` from `repurpose/` into `repurpose/scripts/`.
-Nothing else in `repurpose/` moves (`SKILL.md`, `output/`).
+`lane3_batch.py`, `queue_writer.py` and `render_carousel_v2.py` moved from `repurpose/` into `repurpose/scripts/`;
+`SKILL.md` and `output/` stayed.
 
-**The risk is silent.** Each script works out the repo root from its own location, and after a move a wrong root
-still runs: it reads and writes the wrong files instead of failing.
-- `queue_writer.py:40`: `REPO_ROOT = Path(__file__).resolve().parents[1]` must become `parents[2]`. It sets where
-  the queues and the images are (`DATA_DIR_DEFAULT`, `IMAGES_BASE_DEFAULT`, lines 41-42).
-- `lane3_batch.py:37`: `REPO_ROOT = HERE.parent` must become `HERE.parents[1]`. It also sets the repo `scripts/` on
-  `sys.path` (`:39`), the stage lock (`:50`), the folder a subprocess runs in (`:74`) and the `batches.json`
-  registry (`:361`).
-- `render_carousel_v2.py:42`: `ROOT = HERE.parent` must become `HERE.parents[1]`, and `:213`
-  `HERE.parent / "scripts"` must become `ROOT / "scripts"` (after the move, `HERE.parent` is `repurpose/`).
-- `HERE` (the script's own folder) stays: `lane3_batch.py:38`, `queue_writer.py:208` and `render_carousel_v2.py:212`
-  use it to import each other, which keeps working because the three move together.
+- **What changed:** each script's repo root (`queue_writer.py` `parents[2]`; `lane3_batch.py` and
+  `render_carousel_v2.py` `HERE.parents[1]`, and `render_carousel_v2.py` adds `ROOT / "scripts"` to `sys.path`, no
+  longer `HERE.parent / "scripts"`); the four graph lines that load them (`repurpose_graph.py:45`,
+  `batch_graph.py:286` and `:1739`, `run.py:1073`); 21 paths in docs and usage lines (`repurpose/SKILL.md`, the
+  lane3-drafter agent, `ORCHESTRATOR-PLAN.md`, the dashboard's `langgraph.html`, `persona/persona.json`, a comment in
+  `yt_delivery.py`, and the three scripts' own lines).
+- **How it was proved:** the record of every path the three work out (the repo root, the queues, the images, the
+  stage lock, the `sys.path` additions, the toolkit plugin) came out identical apart from their own folder. The
+  graph's sandbox run on the `70x` plan passed end to end inside a temp folder: 13 images (6 of them code-drawn
+  slides), 13 queue entries, lint clean, finalize. `render_carousel_v2.py --plan` drew the six slides. The agent's
+  two validate commands and `batch_graph.queue_counts` / `_plan_valid` ran against the real queues, read only.
+- **Learned:** (1) the sandbox's other writes (the checkpoint database, `lane_runs.json`, `lane_progress.json`) go
+  to `graph/data/` next to the script, so a sandbox run from the worktree lands in the worktree: undo them there
+  before committing, and the main checkout is never touched. (2) The check cannot see a path built from parts: the
+  agent ran `python -c "...sys.path.insert(0,'repurpose')..."`, which would have failed after the move with "No
+  module named queue_writer". Search for the folder name in quotes too, not only `<folder>/<name>.py`.
 
-**Code that loads them:**
-- `video-creation/livestream-repurpose/graph/repurpose_graph.py:45`: `LANE3 = REPO_ROOT / "repurpose" / "lane3_batch.py"`.
-- `video-creation/livestream-repurpose/graph/batch_graph.py:286` and `:1739`, and `run.py:1073`: put
-  `REPO_ROOT / "repurpose"` on `sys.path` to import `queue_writer`.
-- `repurpose/output/` stays where it is (`batch_graph.py:92`, `run.py:1116`).
-- Leave alone: `repurpose/output/_build_bb_plan.py` (a finished batch's one-off) and comments that only name a script.
-- No test loads them.
-
-**Docs:** paths or commands in `repurpose/SKILL.md` (3), `.claude/agents/lane3-drafter.md` (2),
-`ORCHESTRATOR-PLAN.md` (2), `schedule-tweets/langgraph.html` (3), `persona/persona.json` (1), and the usage lines
-inside the three scripts. The dead-pointer rule catches a path; also read every bare-name mention (the same files plus
-`playbooks/livestream-repurpose.md`) and search for `python <name>.py` by hand (Phase C missed two printed hints).
-
-**Steps:**
-1. Record every path the three scripts work out: load each one without running its main code, its own folder first
-   on `sys.path`, and save the roots, the queue and image folders, the stage lock and the `sys.path` additions (the
-   Phase C probe did exactly this).
-2. `git mv` the three into `repurpose/scripts/` and fix their roots.
-3. Fix the four lines in the graph files.
-4. Fix the docs, the agent, the dashboard page and the usage lines.
-5. Test:
-   - the path record comes out identical;
-   - the graph's sandbox run on a past plan: `python video-creation/livestream-repurpose/graph/run.py repurpose
-     --batch <b> --plan repurpose/output/<b>-lane3-plan.json --test-sandbox <temp folder>`. It sends the queues,
-     images, chat registry and `batches.json` to the temp folder and makes placeholder images (no browser). Read the
-     code first to confirm nothing else is written (its checkpoint database, the dashboard's run list);
-   - `render_carousel_v2.py --plan <a plan with code-v2 slides> --images-base <temp folder>` (the `70x`,
-     `evaa-again` and `evaa-ath` plans have them): this path imports from the repo `scripts/` folder;
-   - the check shows 0 dead pointers and no repurpose item.
-6. Before merging, also confirm no livestream batch is running: the graph loads these scripts by path.
-
-## Phase E: turn the rules on
+## Phase E: turn the rules on (next)
 
 1. Set area-top, log-place, temp-folder, library and dead-pointer to `enforce` (orphan-script waits for Phase G).
 2. Add a full-repo scan that prints a warning at commit time: git ignores logs, so the staged check never sees one.

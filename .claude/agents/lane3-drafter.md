@@ -32,7 +32,7 @@ Repo root: `C:\Users\mnede\Documents\Claude\social-media` (run every command fro
    poll / thread sections. `repurpose/VIRAL-TWEET-STANDARDS.md` for hook patterns.
 4. The schema exemplar: the most recent validated plan in `repurpose/output/*-lane3-plan.json`
    (pick by mtime; `biggest-bullrun-lane3-plan.json` is a known-good one). Match its shape
-   field-for-field. The validator that must pass is `repurpose/queue_writer.py`
+   field-for-field. The validator that must pass is `repurpose/scripts/queue_writer.py`
    `validate_lane3_plan` (read it: it is the hard-gate list).
 5. `schedule-tweets/images/reference/` (logos, faces, topic photos) and
    `schedule-tweets/images/reference/carousels/version{1,4}/` (carousel style exemplars; V2 needs none, it is code-rendered).
@@ -86,7 +86,7 @@ Produce, in this order, shuffling topics:
 
 - **Mint ids:** `python -c "import secrets;print(secrets.token_hex(4))"` per image (8 hex).
   Before writing the plan, check every id against
-  `python -c "import sys;sys.path.insert(0,'repurpose');from queue_writer import existing_image_ids;print(len(existing_image_ids(__import__('pathlib').Path('schedule-tweets/data'),__import__('pathlib').Path('schedule-tweets/images'))))"`
+  `python -c "import sys;sys.path.insert(0,'repurpose/scripts');from queue_writer import existing_image_ids;print(len(existing_image_ids(__import__('pathlib').Path('schedule-tweets/data'),__import__('pathlib').Path('schedule-tweets/images'))))"`
   style lookups (or simply re-mint on collision after validation). Every image is unique.
 - **X tweet images (1:1, `purpose: "x-tweets"`):** house style = Pixar-style 3D animated CGI
   illustration, film-quality, deep navy near-black background, dramatic cinematic lighting,
@@ -132,7 +132,7 @@ Produce, in this order, shuffling topics:
   CODE-RENDERED (Mike, 2026-11-11), never generated: write the image item with `"render": "code-v2"` and a `"spec"`
   (`label` "N OF TOTAL", `title`, `accent`, `box_label`, `box` = 1 to 5 text lines) and NO `prompt` and NO `ref`; use a
   fresh 8-hex `image_id` per slide like any image. The spec shape, limits and the renderer are in `repurpose/SKILL.md`
-  ("Version 2") and `repurpose/render_carousel_v2.py` (`validate_spec` is what the plan validator runs). Every word
+  ("Version 2") and `repurpose/scripts/render_carousel_v2.py` (`validate_spec` is what the plan validator runs). Every word
   on the slide is the spec text, so put the verified numbers in it exactly as the fact_check ledger has them. No exemplar
   is needed, so a V2 carousel never lands in `missing_references`.**
   V1 is pinned to `version1/yt-posts-828eee71-01-hook.png` for every slide (library
@@ -177,7 +177,7 @@ top-level: `batch`, `date`, `source_transcript` (repo-relative plain transcript 
 Then run, from the repo root:
 
 ```
-python -c "import sys,json;sys.path.insert(0,'repurpose');from queue_writer import validate_lane3_plan;p=json.load(open('repurpose/output/<batch>-lane3-plan.json',encoding='utf-8'));ims=validate_lane3_plan(p);print('VALID',len(ims),'images')"
+python -c "import sys,json;sys.path.insert(0,'repurpose/scripts');from queue_writer import validate_lane3_plan;p=json.load(open('repurpose/output/<batch>-lane3-plan.json',encoding='utf-8'));ims=validate_lane3_plan(p);print('VALID',len(ims),'images')"
 ```
 
 It must print `VALID`. If it dies, fix the plan and re-run until it passes. Do not stop on a

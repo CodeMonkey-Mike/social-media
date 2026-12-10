@@ -9,7 +9,7 @@ description: Turns long-form content (livestream transcripts, podcast episodes, 
 > LangGraph invocation.** Drafting stays exactly as this skill describes (topics, fact-check, every
 > word of copy, image prompts — all judgment, all in the session), but for a livestream batch the
 > approved drafts land in **`repurpose/output/<batch>-lane3-plan.json`** (schema:
-> `repurpose/queue_writer.py → validate_lane3_plan`) instead of being hand-appended, and then
+> `repurpose/scripts/queue_writer.py → validate_lane3_plan`) instead of being hand-appended, and then
 > **`python video-creation/livestream-repurpose/graph/run.py repurpose --batch <batch>`** executes
 > the plan: image generation via the **Python** browser stack (`gen_images.py` +
 > `chat_pool.py`/`chat_delete.py`, the `chatgpt-image` plugin in claude-toolkit — pool-managed chats, `chatgpt` stage lock, ONE item per
@@ -1081,7 +1081,7 @@ Bold crypto news graphic, near-black background, dramatic lighting, bold all-cap
 **Version 2 — Tom Bilyeu carousel** (**CODE-RENDERED since 2026-11-11: no ChatGPT, no reference exemplar**)
 
 > **⛔ A Version 2 slide is RENDERED, never generated (Mike, 2026-11-11, after the longform YT-post lane proved a carousel can be built in code).**
-> The look is a fixed template, so `repurpose/render_carousel_v2.py` builds it from a spec (HTML + Playwright, Anton + Inter, 1254x1254,
+> The look is a fixed template, so `repurpose/scripts/render_carousel_v2.py` builds it from a spec (HTML + Playwright, Anton + Inter, 1254x1254,
 > the exemplars' size and look). In a lane 3 plan a V2 slide is an `images[]` item with `render: "code-v2"` and a `spec`, with NO `prompt`
 > and NO `ref`; `lane3_batch.py --stage generate` renders it without opening ChatGPT, taking the chat pool or the stage lock, and the
 > validator (`queue_writer.validate_lane3_plan` -> `validate_spec`) gates it (counter `N OF TOTAL`, no dashes, 1 to 5 box lines, title
@@ -1097,7 +1097,7 @@ Kaspa: 5,700.","accent":"The payment gap is 800x, and it is not closing.",
 > `
 ` in `title` forces a line break; otherwise it wraps. The renderer auto-fits the title (largest size that clears the box) and FAILS
 > on a font that did not load, text past the frame, a title under 150 px, or an accent line that wraps past 2 lines: shorten the copy,
-> never loosen the gate. One slide by hand: `python repurpose/render_carousel_v2.py --spec spec.json --out slide.png`; a whole plan:
+> never loosen the gate. One slide by hand: `python repurpose/scripts/render_carousel_v2.py --spec spec.json --out slide.png`; a whole plan:
 > `--plan repurpose/output/<batch>-lane3-plan.json`. The text-only template below is kept for reference only; do not send it to ChatGPT.
 
 Very dark near-black background, clean editorial layout. Small teal all-caps slide counter label top-left (e.g. "1 OF 6"), large bold white title in sentence case, teal accent line for the key insight, dark rounded content box at the bottom with a teal label and white body text. Premium, educational feel.

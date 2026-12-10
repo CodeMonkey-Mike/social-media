@@ -1070,7 +1070,7 @@ def report_repurpose(final) -> int:
 
 
 def main_repurpose():
-    sys.path.insert(0, str(REPO_ROOT / "repurpose"))
+    sys.path.insert(0, str(REPO_ROOT / "repurpose" / "scripts"))
     from queue_writer import (  # noqa: E402  (one source of truth)
         QUEUE_FILES, validate_lane3_plan,
     )
