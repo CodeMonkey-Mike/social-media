@@ -39,6 +39,8 @@ schedule-tweets/images/yt/
 # Every poster's DEBUG_DIR lives under schedule-tweets/tmp/ (fb-debug,
 # fb-longform-debug, ig-diag, tiktok-debug) — one rule covers new ones too.
 schedule-tweets/tmp/
+# The reply-guy posters' dry-run screenshots (gif-debug/, image-debug/), since 2026-12-10.
+x-reply-guy/tmp/
 schedule-tweets/*.png
 schedule-tweets/*.jpg
 

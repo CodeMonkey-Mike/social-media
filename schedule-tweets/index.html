@@ -605,7 +605,7 @@ function renderReplies(items) {
       const base = generated ? generated.replace(/\\/g, '/').split('/').pop() : '';
       const media = generated
         ? `<img src="/x-reply-guy/data/reply-images/${encodeURIComponent(base)}" alt="reply image" style="max-width:300px;width:100%;border-radius:10px;margin-top:8px;display:block">`
-        : `<span style="background:#fdecea;color:#c0392b;font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px">awaiting generation — python generate_reply_images.py</span>`;
+        : `<span style="background:#fdecea;color:#c0392b;font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px">awaiting generation — python x-reply-guy/scripts/generate_reply_images.py</span>`;
       body = `<div style="display:flex;align-items:center;gap:10px;margin-top:4px">
         <span style="background:#e8f5ee;color:#1a7f4e;font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.04em">Image</span>
         <span style="font-size:13px;color:#444">${esc(r.image_style || '')}</span>

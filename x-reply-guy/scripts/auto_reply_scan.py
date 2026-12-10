@@ -20,7 +20,7 @@ Guardrails applied here (so blocked tweets never reach the drafting step):
 Writes qualifying candidates, freshest-first, to data/auto_reply_candidates.json.
 Always exits 0. An empty array means nothing fresh — the skill no-ops.
 
-Usage:  python auto_reply_scan.py
+Usage:  python scripts/auto_reply_scan.py
 Chrome (xbot-profile) must be fully closed before running.
 """
 
@@ -41,9 +41,9 @@ CHROME_PROFILE  = r"C:\Users\mnede\AppData\Local\Google\Chrome\xbot-profile"
 MAX_AGE_SECONDS = 3600  # look back up to 1 hour; Claude picks the best reply-worthy tweet from the pool
 TOP_N           = 25   # top-of-feed articles to inspect (no scroll; covers ~1h at current list activity)
 
-HERE            = Path(__file__).parent
-POSTED_FILE     = HERE / "data" / "posted_replies.json"
-CANDIDATES_FILE = HERE / "data" / "auto_reply_candidates.json"
+ROOT            = Path(__file__).resolve().parent.parent  # x-reply-guy/ (the scripts live in x-reply-guy/scripts/)
+POSTED_FILE     = ROOT / "data" / "posted_replies.json"
+CANDIDATES_FILE = ROOT / "data" / "auto_reply_candidates.json"
 
 # Scam / ragebait blocklist — case-insensitive substring match. Edit freely.
 BLOCKLIST = [

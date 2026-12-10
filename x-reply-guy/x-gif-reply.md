@@ -34,16 +34,16 @@ Uses `xbot-profile` — same as `post_replies.py`, `scrape_feed.py`, and the sch
 
 ```powershell
 cd C:\Users\mnede\Documents\Claude\social-media\x-reply-guy
-python post_replies.py --dry-run
+python scripts/post_replies.py --dry-run
 ```
 
-For GIF entries this launches the browser, attaches each GIF, and screenshots the composer to `tmp-gif-debug/` **without posting**. Review the screenshots to confirm a GIF actually appeared. If a screenshot shows the picker opened but no GIF attached, the selectors need fixing before a real run. (Text/emoji-only queues need no browser — dry-run just previews them.)
+For GIF entries this launches the browser, attaches each GIF, and screenshots the composer to `tmp/gif-debug/` **without posting**. Review the screenshots to confirm a GIF actually appeared. If a screenshot shows the picker opened but no GIF attached, the selectors need fixing before a real run. (Text/emoji-only queues need no browser — dry-run just previews them.)
 
 ### Step 2 — post for real
 
 ```powershell
 cd C:\Users\mnede\Documents\Claude\social-media\x-reply-guy
-python post_replies.py
+python scripts/post_replies.py
 ```
 
 ## What happens for a GIF entry
@@ -56,7 +56,7 @@ python post_replies.py
 4. Clicks the GIF button (`[data-testid="gifSearchButton"]` or `button[aria-label="GIF"]`).
 5. Types `gif_search` into the picker's search input and waits for results.
 6. Clicks the first result tile.
-7. Verifies a media attachment appears in the composer (screenshot saved to `tmp-gif-debug/`).
+7. Verifies a media attachment appears in the composer (screenshot saved to `tmp/gif-debug/`).
 8. If dry-run: stops here. Otherwise clicks Post (`tweetButtonInline` / `tweetButton` via JS).
 9. Waits for the composer to close as the submission signal.
 
@@ -69,7 +69,7 @@ python post_replies.py
 | `posted` | Composer closed → GIF reply likely live |
 | `uncertain` | Post clicked but composer didn't close within timeout — check tweet on X manually |
 | `dry_run` | Dry-run mode — GIF attached, not posted |
-| `error` | Script failed before posting (screenshot in `tmp-gif-debug/`) |
+| `error` | Script failed before posting (screenshot in `tmp/gif-debug/`) |
 
 `uncertain` is the same X-throttle false-negative pattern as text replies — the reply has very likely already posted. **Never re-run on an `uncertain` entry without manually checking the tweet first.**
 
@@ -78,7 +78,7 @@ python post_replies.py
 When reviewing `reply_opportunities.json` or the dashboard and an entry has `reaction_only: true` + `gif_search: "..."`:
 
 1. Queue it into `data/replies_to_post.json` (the dashboard "Queue" button does this, carrying `gif_search` through) — the same queue as text/emoji replies.
-2. Post with `python post_replies.py` (dry-run first).
+2. Post with `python scripts/post_replies.py` (dry-run first).
 
 ## Adding GIF entries from the auto-reply flow
 

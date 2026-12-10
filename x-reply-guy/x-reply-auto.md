@@ -33,7 +33,7 @@ data/auto_reply_pending.json  →  auto_reply_post.py  →  posts + archives to 
 ### Step 1 — Scan for a fresh tweet
 
 ```
-python auto_reply_scan.py
+python scripts/auto_reply_scan.py
 ```
 
 - Loads the **Reply Guy list** ONLY, top-of-feed only (no scrolling — reverse-chron, so a ≤2-min tweet is at the top if it exists).
@@ -68,7 +68,7 @@ Never put `"[GIF: ...]"` in `reply_text` — it posts that literal string (happe
 Then:
 
 ```
-python auto_reply_post.py
+python scripts/auto_reply_post.py
 ```
 
 It posts via `post_reply()` (text) or `post_gif_reply()` (GIF), archives the outcome (`posted` / `posted_gif` / `uncertain` / `already_posted` / `failed`) to `data/posted_replies.json`, and deletes the pending file. It does **not** touch `reply_opportunities.json` or `replies_to_post.json`.
@@ -86,8 +86,8 @@ It posts via `post_reply()` (text) or `post_gif_reply()` (GIF), archives the out
 
 | File | Role |
 |---|---|
-| `auto_reply_scan.py` | Fast top-of-feed scan → candidates JSON |
-| `auto_reply_post.py` | Posts one reply, archives, enforces never-retry |
+| `scripts/auto_reply_scan.py` | Fast top-of-feed scan → candidates JSON |
+| `scripts/auto_reply_post.py` | Posts one reply, archives, enforces never-retry |
 | `data/auto_reply_candidates.json` | Scanner output (freshest-first; `[]` = no-op) |
 | `data/auto_reply_pending.json` | Transient: the one reply about to fire (consumed by the poster) |
 | `data/posted_replies.json` | Permanent archive (shared with the curated flow; auto entries flagged `auto_reply: true`) |

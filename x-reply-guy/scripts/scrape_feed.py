@@ -4,7 +4,7 @@ scrape_feed.py — Scrape the Reply Guy list feed and surface top posts.
 Outputs a numbered list for Claude to present to the user.
 
 Usage:
-    python scrape_feed.py
+    python scripts/scrape_feed.py
 """
 
 import io
@@ -31,10 +31,10 @@ MAX_SCROLLS     = 12
 SCROLL_PAUSE    = 2000
 TOP_N           = 20   # top N per source
 
-HERE               = Path(__file__).parent
-FEED_FILE           = HERE / "data" / "feed.json"
-FOLLOWING_FEED_FILE = HERE / "data" / "following_feed.json"
-FORYOU_FEED_FILE    = HERE / "data" / "foryou_feed.json"
+ROOT               = Path(__file__).resolve().parent.parent  # x-reply-guy/ (the scripts live in x-reply-guy/scripts/)
+FEED_FILE           = ROOT / "data" / "feed.json"
+FOLLOWING_FEED_FILE = ROOT / "data" / "following_feed.json"
+FORYOU_FEED_FILE    = ROOT / "data" / "foryou_feed.json"
 
 
 def parse_count(text: str) -> int:

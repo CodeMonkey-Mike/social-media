@@ -349,7 +349,7 @@ Symptom: all three IG image/video scripts (`post-ig-single.js`, `post-ig-reel.js
 `python -u scripts/post_yt_short_api.py | findstr ...` breaks: when findstr exits, the poster's next "uploaded X MB" progress write hits a closed pipe and it dies mid-upload (seen with the old Node poster as EPIPE), leaving the row stuck `posting` with nothing on YouTube. Run it plain (or `run_in_background`) and `Grep` the output FILE afterward for the `Posted ✓` line. Reset the stuck `posting` row before re-running.
 
 ### GIF replies need `gif_search`, never `[GIF: ...]` in reply_text
-`post_replies.py` ONLY types `reply_text` as text. NEVER put `"[GIF: standing ovation]"` in `reply_text` — it posts that literal string (happened twice 2026-05-25 → 2 broken replies). The correct shape is `reaction_only: true` + `gif_search: "<query>"`. Post via `x-reply-guy/post_gif_reply.py` (the `x-gif-reply` skill) — dry-run first. `auto_reply_post.py` also routes GIF entries natively when `gif_search` + `reaction_only: true` are set in `auto_reply_pending.json`.
+`post_replies.py` ONLY types `reply_text` as text. NEVER put `"[GIF: standing ovation]"` in `reply_text` — it posts that literal string (happened twice 2026-05-25 → 2 broken replies). The correct shape is `reaction_only: true` + `gif_search: "<query>"`. Post via `x-reply-guy/scripts/post_gif_reply.py` (the `x-gif-reply` skill) — dry-run first. `auto_reply_post.py` also routes GIF entries natively when `gif_search` + `reaction_only: true` are set in `auto_reply_pending.json`.
 
 ---
 

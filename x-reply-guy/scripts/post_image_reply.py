@@ -39,8 +39,8 @@ ACTION_MIN = float(os.environ.get("IMGR_ACTION_MIN", 4))          # seconds betw
 ACTION_MAX = float(os.environ.get("IMGR_ACTION_MAX", 7))
 CHAR_DELAY_MIN, CHAR_DELAY_MAX = 60, 150
 
-HERE      = Path(__file__).parent
-DEBUG_DIR = HERE / "tmp-image-debug"   # dry-run composer screenshots
+ROOT      = Path(__file__).resolve().parent.parent  # x-reply-guy/ (the scripts live in x-reply-guy/scripts/)
+DEBUG_DIR = ROOT / "tmp" / "image-debug"   # dry-run composer screenshots (git ignores x-reply-guy/tmp/)
 
 
 def human_pause(label=""):
@@ -58,7 +58,7 @@ def mouse_click(page, locator):
 
 
 def shot(page, name):
-    DEBUG_DIR.mkdir(exist_ok=True)
+    DEBUG_DIR.mkdir(parents=True, exist_ok=True)
     path = DEBUG_DIR / f"{name}.png"
     try:
         page.screenshot(path=str(path))
@@ -233,8 +233,8 @@ if __name__ == "__main__":
     print("post_image_reply.py is not a standalone runner.")
     print("Image replies are part of the single queue: data/replies_to_post.json")
     print()
-    print("  1. python generate_reply_images.py        # fills image_path")
+    print("  1. python scripts/generate_reply_images.py        # fills image_path")
     print("  2. QA every image in data/reply-images/")
-    print("  3. python post_replies.py --dry-run     # attaches + screenshots")
-    print("  4. python post_replies.py               # posts")
+    print("  3. python scripts/post_replies.py --dry-run     # attaches + screenshots")
+    print("  4. python scripts/post_replies.py               # posts")
     print("=" * 60)

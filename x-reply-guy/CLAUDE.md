@@ -8,9 +8,11 @@ Full context in `reply_guy_project_handoff.md`. Voice/style rules: see the proje
 
 ## Workflow (per session)
 
+The scripts live in `scripts/` (moved there 2026-12-10). Run every command below from this folder, `x-reply-guy/`.
+
 ### 1. Scrape feed
 ```
-python scrape_feed.py
+python scripts/scrape_feed.py
 ```
 Writes top posts to `data/feed.json`, `data/following_feed.json`, and `data/foryou_feed.json` (scored by recency + engagement, 1 post per author).
 
@@ -81,8 +83,8 @@ Present a numbered summary. User picks which replies to queue via the **Reply Op
 
 **If the queue contains image replies, generate their images first:**
 ```
-python generate_reply_images.py            # ChatGPT-generates each queued image reply (ref = style exemplar), fills image_path
-python generate_reply_images.py --dry-run  # preview what would generate
+python scripts/generate_reply_images.py            # ChatGPT-generates each queued image reply (ref = style exemplar), fills image_path
+python scripts/generate_reply_images.py --dry-run  # preview what would generate
 ```
 Then **QA every file in `data/reply-images/` — read every word in the image** (AI text garbles;
 a misspelled image is worse than none). Entries whose image_path is still empty are skipped by
@@ -96,9 +98,9 @@ unless he has already told you to generate AND post in one go. Generation uses t
 ChatGPT automation at a time, and never while another session is generating images.
 
 ```
-python post_replies.py              # posts all queued replies (text + emoji + GIF + image)
-python post_replies.py --limit 5    # posts only the first 5, leaves the rest queued
-python post_replies.py --dry-run    # attaches + screenshots GIFs/images (tmp-gif-debug/, tmp-image-debug/), never posts
+python scripts/post_replies.py              # posts all queued replies (text + emoji + GIF + image)
+python scripts/post_replies.py --limit 5    # posts only the first 5, leaves the rest queued
+python scripts/post_replies.py --dry-run    # attaches + screenshots GIFs/images (tmp/gif-debug/, tmp/image-debug/), never posts
 ```
 
 `post_replies.py` will:
@@ -137,7 +139,7 @@ came back `uncertain_image` despite both replies posting fine. With the toast si
 `uncertain_image` should now be rare; when it does appear it still almost always means it
 posted — check the tweet manually, NEVER blind-retry (duplicate risk). An image reply that was never generated (`image_prompt` set,
 `image_path` empty) is **not** an attempt: the poster leaves it in the queue untouched and
-reports it, so run `python generate_reply_images.py` and post again.
+reports it, so run `python scripts/generate_reply_images.py` and post again.
 
 **GIF replies from `post_gif_reply.py` consistently return `uncertain` (`Composer still open after Post — uncertain`).** This is the normal behavior — X does not close the GIF composer immediately after posting, so the composer-closure verify always fails. The queue is cleared regardless. Treat every `uncertain` GIF reply as likely posted. Verify manually on the target tweet if concerned. Do NOT re-run `post_gif_reply.py` without first checking the tweet — duplicates will happen. **Established 2026-05-26 across @SpaceX, @CryptoHayes, and @blknoiz06 (3/3 GIF replies marked `uncertain`, all were live on X).**
 
@@ -154,8 +156,8 @@ reports it, so run `python generate_reply_images.py` and post again.
 | `data/replies_to_post.json` | The **single** active queue of **approved/pending** replies — text, emoji, AND GIF (GIF entries carry a `gif_search` field). `post_replies.py` posts all three types. Entries are removed one at a time as they are processed; use `--limit N` to post a subset across sessions |
 | `data/posted_replies.json` | Permanent archive of all posted replies |
 | `example-images/library.json` | **Canonical image-reply style index** (32 styles, when-to-use signals, prompt skeletons, exemplar files). Human overview: `image-reply-styles.md` |
-| `generate_reply_images.py` | Generates images for queued image replies via `gen_batch.py --fresh` (the `chatgpt-image` plugin in claude-toolkit since 2026-12-09; `gen-batch-freshchat.js` was deleted 2026-11-27); writes `image_path` back into the queue. Python since 2026-12-05 (the JS driver is deleted); an unknown flag stops the run instead of generating for real |
-| `post_image_reply.py` | Image-attach helper used by `post_replies.py` (not standalone) |
+| `scripts/generate_reply_images.py` | Generates images for queued image replies via `gen_batch.py --fresh` (the `chatgpt-image` plugin in claude-toolkit since 2026-12-09; `gen-batch-freshchat.js` was deleted 2026-11-27); writes `image_path` back into the queue. Python since 2026-12-05 (the JS driver is deleted); an unknown flag stops the run instead of generating for real |
+| `scripts/post_image_reply.py` | Image-attach helper used by `post_replies.py` (not standalone) |
 | `data/reply-images/` | Generated reply images (`reply-<id>-<style>.png`) |
 | `../persona/persona.json` | Mike's full voice, style, and terminology rules (project-wide single source of truth — no longer in this folder's `config/`) |
 

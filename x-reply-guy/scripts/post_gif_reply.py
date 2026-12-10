@@ -13,8 +13,8 @@ GIF picker instead. post_gif_reply() does that on an already-open page:
 GIF button -> search gif_search -> click the first result tile -> Post.
 
 To post (or dry-run) replies, run the one poster:
-    python post_replies.py --dry-run    # attaches + screenshots GIFs, does NOT post
-    python post_replies.py              # posts text + emoji + GIF
+    python scripts/post_replies.py --dry-run    # attaches + screenshots GIFs, does NOT post
+    python scripts/post_replies.py              # posts text + emoji + GIF
 
 A GIF queue entry is just a normal reply object with a gif_search field:
     { "author": "@handle", "tweet_url": "...", "gif_search": "standing ovation",
@@ -39,8 +39,8 @@ except ImportError:
 ACTION_MIN = float(os.environ.get("GIF_ACTION_MIN", 4))          # seconds between UI actions
 ACTION_MAX = float(os.environ.get("GIF_ACTION_MAX", 7))
 
-HERE      = Path(__file__).parent
-DEBUG_DIR = HERE / "tmp-gif-debug"     # dry-run composer screenshots
+ROOT      = Path(__file__).resolve().parent.parent  # x-reply-guy/ (the scripts live in x-reply-guy/scripts/)
+DEBUG_DIR = ROOT / "tmp" / "gif-debug"     # dry-run composer screenshots (git ignores x-reply-guy/tmp/)
 
 
 def human_pause(label=""):
@@ -64,7 +64,7 @@ def mouse_click(page, locator):
 
 
 def shot(page, name):
-    DEBUG_DIR.mkdir(exist_ok=True)
+    DEBUG_DIR.mkdir(parents=True, exist_ok=True)
     path = DEBUG_DIR / f"{name}.png"
     try:
         page.screenshot(path=str(path))
@@ -251,10 +251,10 @@ def main():
     print("GIF replies are part of the single queue: data/replies_to_post.json")
     print()
     print("  Dry-run (attaches + screenshots GIFs, does NOT post):")
-    print("    python post_replies.py --dry-run")
+    print("    python scripts/post_replies.py --dry-run")
     print()
     print("  Post everything in the queue (text + emoji + GIF):")
-    print("    python post_replies.py")
+    print("    python scripts/post_replies.py")
     print("=" * 60)
 
 

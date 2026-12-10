@@ -14,7 +14,7 @@ throttle; a reply marked "failed" has very often already posted. Re-running this
 the same entry would duplicate-post. The pending file is consumed (deleted) at the
 start of every run regardless of outcome, so an accidental re-run is a safe no-op.
 
-Usage:  python auto_reply_post.py
+Usage:  python scripts/auto_reply_post.py
 Chrome (xbot-profile) must be fully closed before running.
 """
 
@@ -31,9 +31,9 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="repla
 from playwright.sync_api import sync_playwright
 from post_replies import post_reply, already_replied, CHROME_PROFILE
 
-HERE         = Path(__file__).parent
-PENDING_FILE = HERE / "data" / "auto_reply_pending.json"
-POSTED_FILE  = HERE / "data" / "posted_replies.json"
+ROOT         = Path(__file__).resolve().parent.parent  # x-reply-guy/ (the scripts live in x-reply-guy/scripts/)
+PENDING_FILE = ROOT / "data" / "auto_reply_pending.json"
+POSTED_FILE  = ROOT / "data" / "posted_replies.json"
 
 
 def archive(entry: dict):

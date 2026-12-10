@@ -1,6 +1,6 @@
 # Auto-Reply (x-reply-auto) — Design Notes (parked for later)
 
-Status: **BUILT 2026-05-23.** Skill `x-reply-auto.md` + `auto_reply_scan.py` + `auto_reply_post.py` are in `x-reply-guy/`. All four open decisions resolved as the recommended defaults (source: both feeds freshest-wins; volume: one per invocation; all four guardrails on; ≤2min = discovery filter). Not yet live-tested end-to-end (no auto-reply has been fired). This doc is kept as the rationale record.
+Status: **BUILT 2026-05-23.** Skill `x-reply-auto.md` + `auto_reply_scan.py` + `auto_reply_post.py` are in `x-reply-guy/` (the two scripts in `x-reply-guy/scripts/` since 2026-12-10). All four open decisions resolved as the recommended defaults (source: both feeds freshest-wins; volume: one per invocation; all four guardrails on; ≤2min = discovery filter). Not yet live-tested end-to-end (no auto-reply has been fired). This doc is kept as the rationale record.
 
 **Chosen skill name: `x-reply-auto`.** Named for the user-facing behavior — replies fire automatically, without Mike reviewing or authorizing. Pairs against `x-reply-curated` (the existing review-first flow). The `x-reply-*` prefix keeps it in the reply family. (The Claude-in-loop drafting is an internal detail; from Mike's seat it's automatic.)
 

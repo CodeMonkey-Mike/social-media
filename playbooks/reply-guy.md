@@ -1,14 +1,14 @@
 # Playbook: X reply-guy
 
 **Canonical detail:** `x-reply-guy/CLAUDE.md` (full per-session workflow + the failure-handling rules).
-Scripts live in **`x-reply-guy/`** (NOT `schedule-tweets`) — prefix `cd C:\Users\mnede\Documents\Claude\social-media\x-reply-guy &&`.
+Scripts live in **`x-reply-guy/scripts/`** (NOT `schedule-tweets`) — prefix `cd C:\Users\mnede\Documents\Claude\social-media\x-reply-guy &&`.
 
 ## Loop
-1. **Scrape:** `python scrape_feed.py` → `feed.json` + `following_feed.json`.
+1. **Scrape:** `python scripts/scrape_feed.py` → `feed.json` + `following_feed.json`.
 2. **Draft:** read the feeds, evaluate vs `persona.json` `engages_with`, write `reply_opportunities.json`
    (overwrite fresh each session — don't append old entries).
 3. **Mike picks:** via the dashboard Reply Opp tab (Queue button → `replies_to_post.json`), or write picks directly.
-4. **Post:** `python post_replies.py [--limit N] [--dry-run]` — archives every outcome to `posted_replies.json`.
+4. **Post:** `python scripts/post_replies.py [--limit N] [--dry-run]` — archives every outcome to `posted_replies.json`.
 
 ## Hard rules
 - **NEVER auto-retry a "failed" reply** — the verify step false-negatives under throttle; the reply has very

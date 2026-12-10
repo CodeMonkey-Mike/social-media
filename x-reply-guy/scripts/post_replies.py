@@ -7,9 +7,9 @@ Reads replies_to_post.json, posts each one with human-like typing,
 then archives to posted_replies.json and clears the queue.
 
 Usage:
-    python post_replies.py              # post everything in queue
-    python post_replies.py --limit 5    # post only the first 5, leave the rest queued
-    python post_replies.py --dry-run    # preview without posting
+    python scripts/post_replies.py              # post everything in queue
+    python scripts/post_replies.py --limit 5    # post only the first 5, leave the rest queued
+    python scripts/post_replies.py --dry-run    # preview without posting
 """
 
 import json
@@ -48,10 +48,10 @@ START_JITTER_MIN = int(os.environ.get("RP_START_JITTER_MIN", 10))   # seconds be
 START_JITTER_MAX = int(os.environ.get("RP_START_JITTER_MAX", 45))
 CLOSE_WAIT       = int(os.environ.get("RP_CLOSE_WAIT", 30))         # seconds to hold browser open at the end
 
-HERE               = Path(__file__).parent
-REPLIES_FILE       = HERE / "data" / "replies_to_post.json"
-POSTED_FILE        = HERE / "data" / "posted_replies.json"
-OPPORTUNITIES_FILE = HERE / "data" / "reply_opportunities.json"
+ROOT               = Path(__file__).resolve().parent.parent  # x-reply-guy/ (the scripts live in x-reply-guy/scripts/)
+REPLIES_FILE       = ROOT / "data" / "replies_to_post.json"
+POSTED_FILE        = ROOT / "data" / "posted_replies.json"
+OPPORTUNITIES_FILE = ROOT / "data" / "reply_opportunities.json"
 
 
 def human_pause(label=""):
@@ -243,7 +243,7 @@ def main():
                          if (r.get("image_prompt") or "").strip() and not (r.get("image_path") or "").strip()]
         if ungenerated:
             print(f"\n[DRY RUN] {len(ungenerated)} image repl(y/ies) have no image yet — "
-                  f"run `python generate_reply_images.py` first.")
+                  f"run `python scripts/generate_reply_images.py` first.")
         if not gif_entries and not image_entries:
             print("\n[DRY RUN] nothing to attach — nothing posted.")
             return
@@ -309,7 +309,7 @@ def main():
             if is_image and not image_path:
                 # Not ready — never attempted, so it STAYS in the queue (the
                 # remove-after-processing rule only applies to attempts).
-                print("  Image not generated yet — run `python generate_reply_images.py` first. LEFT IN QUEUE.")
+                print("  Image not generated yet — run `python scripts/generate_reply_images.py` first. LEFT IN QUEUE.")
                 r["result"] = "skipped_ungenerated"
                 continue
 
@@ -390,7 +390,7 @@ def main():
     summary += f", {failed_count} failed (archived, NOT requeued — see posted_replies.json)."
     if skipped_count:
         summary += (f"\n{skipped_count} image repl(y/ies) left in queue awaiting generation — "
-                    f"run `python generate_reply_images.py`.")
+                    f"run `python scripts/generate_reply_images.py`.")
     print(summary)
 
 

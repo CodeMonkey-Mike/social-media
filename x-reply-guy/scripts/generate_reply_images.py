@@ -9,10 +9,10 @@ Higgsfield), then writes each
 generated file's absolute path back into the queue entry as image_path.
 
 Usage (from x-reply-guy/):
-  python generate_reply_images.py            # generate + record image_path
-  python generate_reply_images.py --dry-run  # show what would generate, touch nothing
+  python scripts/generate_reply_images.py            # generate + record image_path
+  python scripts/generate_reply_images.py --dry-run  # show what would generate, touch nothing
 
-After a run: QA EVERY generated image (open it, read every word) BEFORE python post_replies.py. A misspelled
+After a run: QA EVERY generated image (open it, read every word) BEFORE python scripts/post_replies.py. A misspelled
 image is worse than no image.
 
 Only one ChatGPT automation may run at a time: the chatgpt-profile Chrome is single-user. If another session
@@ -35,12 +35,12 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-HERE = Path(__file__).resolve().parent
-QUEUE = HERE / "data" / "replies_to_post.json"
-LIB = HERE / "example-images" / "library.json"
-EXEMPLARS = HERE / "example-images"
-OUTDIR = HERE / "data" / "reply-images"
-sys.path.append(str(HERE.parent / "scripts"))
+ROOT = Path(__file__).resolve().parent.parent  # x-reply-guy/ (the scripts live in x-reply-guy/scripts/)
+QUEUE = ROOT / "data" / "replies_to_post.json"
+LIB = ROOT / "example-images" / "library.json"
+EXEMPLARS = ROOT / "example-images"
+OUTDIR = ROOT / "data" / "reply-images"
+sys.path.append(str(ROOT.parent / "scripts"))  # the repo's scripts/ (sibling_repos)
 from sibling_repos import chatgpt_image_dir  # noqa: E402  gen_batch.py: the chatgpt-image plugin (claude-toolkit)
 PREFIX = "reply"
 
@@ -142,7 +142,7 @@ def main() -> int:
            "--outdir", str(OUTDIR), "--purpose", "reply-images", "--fresh"]
     sys.stdout.flush()
     try:
-        code = subprocess.run(cmd, cwd=HERE.parent).returncode
+        code = subprocess.run(cmd, cwd=ROOT.parent).returncode
     except OSError as err:
         code = None
         print(f"\ncould not start python ({err}) — nothing generated.", file=sys.stderr)
@@ -167,8 +167,8 @@ def main() -> int:
     if missing:
         print(f"Still missing (re-run to retry): {', '.join(missing)}")
     print("\nNEXT: QA every image in data/reply-images/ (read every word), then:")
-    print("  python post_replies.py --dry-run   # attaches + screenshots, does not post")
-    print("  python post_replies.py             # posts")
+    print("  python scripts/post_replies.py --dry-run   # attaches + screenshots, does not post")
+    print("  python scripts/post_replies.py             # posts")
     return 0
 
 
