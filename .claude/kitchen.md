@@ -10,6 +10,9 @@ switched on here 2026-12-10 for the pilot). Each agent reads this file before it
   queue data and media are theirs. The chef never edits, commits, stashes or switches branches in it; it only fetches
   and fast-forwards after a merge (see Merge).
 - **Read first:** `playbooks/pull-requests.md`, the PR flow every change here follows.
+- **Worktree setup:** none. The checks need only Python and the claude-toolkit repo, which a worktree under
+  `.claude/worktrees/` finds by walking up to the main checkout's parent folder (`scripts/sibling_repos.py`). The
+  first order ran with no setup.
 
 ## The ledger
 
@@ -61,12 +64,16 @@ switched on here 2026-12-10 for the pilot). Each agent reads this file before it
 - **Merge:** `gh pr merge <n> --repo CodeMonkey-Mike/social-media --merge --author-email 8772268+CodeMonkey-Mike@users.noreply.github.com`.
   Always that address. If GitHub refuses it, stop and put it on the Waiting line.
 - **After merging:**
-  1. `git -C C:/Users/mnede/Documents/Claude/social-media fetch origin`.
-  2. Check that no file the PR touched has local changes there: `git -C <main> status --short -- <files>` prints
+  1. `git -C C:/Users/mnede/Documents/Claude/social-media branch --show-current` must print `master`. If it prints
+     anything else, someone is working on that branch: don't fast-forward (it would drag their branch along).
+     Record it with `decision` and skip steps 2 to 4.
+  2. `git -C C:/Users/mnede/Documents/Claude/social-media fetch origin`.
+  3. Check that no file the PR touched has local changes there: `git -C <main> status --short -- <files>` prints
      nothing.
-  3. `git -C C:/Users/mnede/Documents/Claude/social-media merge --ff-only origin/master`.
+  4. `git -C C:/Users/mnede/Documents/Claude/social-media merge --ff-only origin/master`.
 
-  If the fast-forward is refused, leave the main checkout alone and record it with `decision`.
+  If step 3 finds local changes, or the fast-forward is refused, leave the main checkout alone and record it with
+  `decision`.
 
 ## One-way doors: nobody in the kitchen does these
 
