@@ -99,8 +99,9 @@ Prefix every command with `cd C:\Users\mnede\Documents\Claude\social-media &&` (
 - **Where files go (Mike, 2026-11-09).** One video's files go in its project folder; shared files and a tool's
   throwaway diagnostics in `video-creation/cache/<tool>/` (the path: `video-creation/skills/cache_path.py`); never the
   repo root, a `skills/` folder or D:. A Chrome profile lives only in `%LOCALAPPDATA%\Google\Chrome\<name>-profile`
-  (quote Windows paths). The rules: `.claude/file-placement.json`, enforced by `scripts/check-file-placement.py` at
-  every commit and turn end; detail in `video-creation/cache/README.md`.
+  (quote Windows paths). The rules: `.claude/file-placement.json`, enforced at every commit and turn end by the
+  toolkit's `file-placement` plugin (`scripts/check-file-placement.py` runs it); detail in
+  `video-creation/cache/README.md`.
 - **Sequential posting only** — never run two posting scripts in parallel, for any reason. (`schedule-tweets/skills/SKILL.md`)
 - **One attempt per posting script** — if it seems stuck, READ THE LOG; never relaunch (shared Chrome profiles collide and kill the in-flight post).
 - **YouTube Shorts are posted via the API ONLY** (`python -u scripts/post_yt_short_api.py`). There is **NO Playwright/browser fallback** — the old browser uploader was deleted 2026-11-22 and none may be rebuilt, do NOT re-encode to dodge an upload-size limit, do NOT improvise. If the API fails (e.g. `invalid_grant` = expired OAuth token, which needs Mike to re-auth), mark it failed and **report it at the end of the run.** A failed step is reported, never worked around. (`schedule-tweets/skills/yt-post-vertical.md`)

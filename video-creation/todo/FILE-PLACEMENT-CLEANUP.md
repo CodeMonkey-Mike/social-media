@@ -5,7 +5,8 @@ phase. Update it at the end of every phase (status, the worklist, anything learn
 
 ## How to resume
 
-1. Read this file, then the docstring of `scripts/check-file-placement.py` (what each rule means).
+1. Read this file, then the docstring of the check (what each rule means): the toolkit's
+   `plugins/file-placement/scripts/check_file_placement.py` since Phase H.
 2. Start the phase's own branch from GitHub's master (each phase is one pull request, `playbooks/pull-requests.md`):
    `git fetch origin`, then `git -C .claude/worktrees/file-placement-rules switch -c file-placement-<phase> origin/master`.
    If the folder is gone: `git worktree add .claude/worktrees/file-placement-rules -b file-placement-<phase> origin/master`.
@@ -20,8 +21,10 @@ phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md
 
 - **The rules** live in one file, `.claude/file-placement.json`; each rule's mode is `enforce` (blocks a commit, and
   is reported at the end of every Claude turn) or `report` (listed by a full scan only).
-- **The check** is `scripts/check-file-placement.py`, run by `.githooks/pre-commit`, by the Stop hook in
-  `.claude/settings.json`, and by hand. Tests: `python -m pytest -p no:cacheprovider scripts/test_check_file_placement.py` (49).
+- **The check** is the claude-toolkit's `file-placement` plugin since Phase H. Here `scripts/check-file-placement.py`
+  runs it, from `.githooks/pre-commit` and by hand, and the plugin's own Stop hook runs it at the end of each turn
+  (switched on in `.claude/settings.json`). Tests: the check's 58 in the toolkit (`plugins/file-placement/tests`);
+  this repo's rules file in `scripts/test_check_file_placement.py` (4).
 - **Enforced:** every rule (the last, orphan-script, in Phase G). dead-pointer and orphan-script are checked at
   commit and by the full scan, not by the end-of-turn hook.
 - **Phase B:** the 35 per-batch `cut_topics_*` / `tighten_clips_*` copies, the one-off scripts, 5 tracked post-step
@@ -174,14 +177,25 @@ keeps them).
   (2) A line that names an old script, even to call it stale, counts as a use. (3) Session transcripts reach back
   only as far as Claude Code keeps them, so "not run" means not run since the oldest one.
 
-## Phase H: the rule set in every repo (added by Mike, 2026-12-10)
+## Phase H: the rule set in every repo (added by Mike, 2026-12-10; in progress)
 
-1. Move the check, its tests and its hooks into claude-toolkit as the `file-placement` plugin (the same shape as
-   `harness-check`), with a starter rules file and a short "add it to a repo" doc.
-2. social-media switches to the plugin and keeps its own `.claude/file-placement.json`; the results must be the same
-   before and after.
-3. cryptorich-web and claude-toolkit get their own rules files; cryptorich-web also gets `knip` for orphan files
-   (roadmap K4).
+1. **Done in claude-toolkit PR #1:** the `file-placement` plugin (the check, its Stop hook, a starter rules file, a
+   guide, 58 tests). It works in any repo: a rule a repo doesn't use is `off` and its settings may be left out; the
+   messages are generic, and a repo keeps its own wording in its rules file (`fix`, `fix_footer`). Three bugs fixed
+   on the way, all in the old check too: inside a commit hook, git's `GIT_DIR` / `GIT_INDEX_FILE` leaked into the
+   lookup in a sibling repo (a doc naming another repo's script blocked a commit); the commit check listed its orphans
+   in a random order; and at commit, dead-pointer read only added files, so an edit naming a missing script passed
+   every commit since Phase E (only the full check saw it). The toolkit runs it on itself (step 3 for claude-toolkit).
+2. **This step, social-media switches:** `scripts/check-file-placement.py` is a wrapper that finds the toolkit
+   (`sibling_repos.toolkit_dir()`) and runs the plugin on this repo; its own wording of the fixes moved into
+   `.claude/file-placement.json`; the end-of-turn check is the plugin's hook. Proved the same: on a stand-in breaking
+   every rule (all four modes) and on this repo itself (full check, paths, end of turn), the old and the new check
+   print the same thing and exit the same way. Merge it only after the toolkit PR, once the plugin is installed
+   (`claude plugin install file-placement@mike-tools`, off at user level, on here).
+3. **Next, cryptorich-web:** its own rules file and commit hook, `knip` at commit when a commit touches the code
+   (Mike, 2026-12-10), the `knip` list for Mike's yes or no, and the `.dockeringore` typo fixed (Docker reads only
+   `.dockerignore`, so `.env.local`, `.git` and the local certificates go into a build). Changes there are checked
+   with `next build` and a page check in a hidden browser.
 4. Record it in the roadmap under K4 and H5.
 
 ## Lessons from 2026-12-10
