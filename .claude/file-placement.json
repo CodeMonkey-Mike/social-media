@@ -105,6 +105,17 @@
     "sibling_repos": ["claude-toolkit", "remotion", "linkedin-automation"]
   },
 
+  "fix_about": "This repo's own wording of the fixes the check prints (the plugin's are generic): fix = a rule's message, fix_footer = the note under the first four rules' findings.",
+  "fix": {
+    "skills": "A skills/ folder holds code and docs only: move it into its video's folder, or into video-creation/cache/<tool>/ if it's shared tool cache.",
+    "area-top": "The top of an area holds docs (*.md) and the config files its entry in .claude/file-placement.json lists. Code goes in the area's scripts/ (or the skills/ or graph/ folder it belongs to); a one-off for one video goes in that video's folder, or is deleted.",
+    "log-place": "A log goes with the run it describes: the video's folder, the pipeline's graph/data/, or the area's tmp/ (git ignores it). Logs in graph/data/ and tmp/ are recycled after 30 days by python cleanup/cleanup.py --target logs-and-temp (a batch or project in progress keeps its logs); a video's logs go with its folder. A log git tracks: git rm --cached <path>.",
+    "temp-folder": "Throwaway output goes in the area's one temp folder, <area>/tmp/ (in video-creation: cache/<tool>/, built with video-creation/skills/cache_path.py), which git ignores. Files in tmp/ older than 30 days are recycled by python cleanup/cleanup.py --target logs-and-temp; cache/ is not swept. A temp file that lives only while one command runs may use %TEMP%.",
+    "library": "video-creation/assets/ is the shared library: library content only. Working output (QA images, tests, A/B checks, rejects) goes in the video's own folder, or in video-creation/cache/<tool>/ (built with video-creation/skills/cache_path.py), and is deleted when the work is done. A folder that IS a kind of library content: list it under library.own_folders in .claude/file-placement.json, with Mike's OK.",
+    "orphan-script": "No import, call, doc, agent or config names it. Delete it (git history keeps it). If it is a tool still in use, name it in the doc of the step it belongs to; if it is run from outside this repo, list it under scripts.entry_points in .claude/file-placement.json, with Mike's OK."
+  },
+  "fix_footer": "Move each into its video's project folder, or into video-creation/cache/<tool>/ if it's shared tool cache\n(video-creation/skills/cache_path.py builds the path). A 'Users...AppData...' folder is a\nWindows path that lost its backslashes: fix the command that made it, then delete the copy. If an item isn't\nyours (another session is mid-run), tell Mike instead of moving it. Something that truly belongs where it is\ngoes on an allowlist in .claude/file-placement.json, with Mike's OK.",
+
   "prune_paths_about": "Never walked: another checkout of this repo (a git worktree) is checked by its own copy of this check.",
   "prune_paths": [".claude/worktrees/**"]
 }
