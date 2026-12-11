@@ -95,6 +95,11 @@ Each wizard step saves to `tmp/fb-debug/stepN_state.{json,png}`. On failure: `tm
 
 ## Resetting a stuck short
 
+First check whether the short went out anyway: `python scripts/_diag_fb_recent_videos.py` lists the page's recent videos
+and reels (read-only: it opens the `fbbot-profile` Chrome, posts nothing and writes no queue file; never run it while
+another Facebook script is running, they share that profile). If the short is there, record its URL (the id check above)
+instead of resetting it, or the next run posts it twice.
+
 ```
 python -X utf8 -c "
 import json, pathlib

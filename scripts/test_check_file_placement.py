@@ -289,7 +289,7 @@ def test_a_commit_is_blocked_by_an_enforced_rule(repo):
 
 
 def test_a_commit_is_not_blocked_by_a_report_only_rule(repo, rules):
-    write_rules(rules, {"area-top": "report"})
+    write_rules(rules, {"area-top": "report", "orphan-script": "report"})   # the stray script names nothing
     put(repo, "repurpose/zz_stray.py")
     git(repo, "add", "repurpose/zz_stray.py")
     code, out = run(repo, "--staged")
@@ -395,9 +395,9 @@ def test_a_commit_into_a_working_folder_of_the_library_is_blocked(repo):
 
 # ── Phase E (2026-12-10): dead-pointer at commit time and in the Stop hook, and the commit's warning ─────────────────
 
-def test_the_real_rules_file_enforces_every_rule_but_orphan_script():
+def test_the_real_rules_file_enforces_every_rule():
     modes = json.loads(REAL_RULES.read_text(encoding="utf-8"))["modes"]
-    assert {r for r, m in modes.items() if m == "report"} == {"orphan-script"}   # it follows after Phase G
+    assert set(modes.values()) == {"enforce"}          # orphan-script was the last, after Phase G
 
 
 def test_a_commit_naming_a_missing_script_is_blocked(repo):
@@ -443,3 +443,69 @@ def test_a_commit_warns_about_an_ignored_log_but_is_not_blocked(repo):
     assert code == 0, out
     assert "a warning (it does not block this commit)" in out
     assert "x-reply-guy/run.log  (a log at the top of x-reply-guy/)" in out
+
+
+# ── Phase G (2026-12-10): orphan-script at commit time ───────────────────────────────────────────────────────────────
+
+def commit_an_old_orphan(repo):
+    put(repo, "scripts/zz_old_orphan.py", "print(1)\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "an orphan from before")
+
+
+def test_a_commit_adding_a_script_nothing_names_is_blocked_until_a_doc_names_it(repo):
+    put(repo, "scripts/zz_new_tool.py", "print(1)\n")
+    git(repo, "add", "scripts/zz_new_tool.py")
+    code, out = run(repo, "--staged")
+    assert code == 1 and "COMMIT BLOCKED" in out and "scripts/zz_new_tool.py  (nothing uses it)" in out
+    put(repo, "playbooks/repurpose.md", "Step 1: `python repurpose/scripts/zz_writer.py`.\n"
+                                        "Step 2: `python scripts/zz_new_tool.py`.\n")
+    git(repo, "add", "playbooks/repurpose.md")
+    code, out = run(repo, "--staged")
+    assert code == 0, out
+
+
+def test_a_commit_taking_away_the_only_mention_of_a_script_is_blocked(repo):
+    put(repo, "playbooks/repurpose.md", "Step 1: done by hand now.\n")      # the only file naming zz_writer.py
+    git(repo, "add", "playbooks/repurpose.md")
+    code, out = run(repo, "--staged")
+    assert code == 1 and "repurpose/scripts/zz_writer.py  (nothing uses it)" in out
+
+
+def test_a_commit_deleting_the_only_file_that_names_a_script_is_blocked(repo):
+    git(repo, "rm", "-q", "playbooks/repurpose.md")
+    code, out = run(repo, "--staged")
+    assert code == 1 and "repurpose/scripts/zz_writer.py  (nothing uses it)" in out
+
+
+def test_an_orphan_from_before_the_commit_only_warns(repo):
+    commit_an_old_orphan(repo)
+    put(repo, "scripts/zz_new_tool.py", "print(2)\n")                     # a new script: the scan runs
+    put(repo, "CLAUDE.md", "Run `python scripts/zz_tool.py`, then `python scripts/zz_new_tool.py`.\n")
+    git(repo, "add", "-A")
+    code, out = run(repo, "--staged")
+    assert code == 0, out
+    assert "already orphans before it" in out and "scripts/zz_old_orphan.py  (nothing uses it)" in out
+
+
+def test_a_commit_that_cannot_make_an_orphan_skips_the_scan(repo):
+    commit_an_old_orphan(repo)
+    put(repo, "persona/persona.json", '{"voice": "plain"}\n')             # no script added, no mention taken away
+    git(repo, "add", "persona/persona.json")
+    code, out = run(repo, "--staged")
+    assert code == 0 and out == "", out                                    # no scan, so no warning either
+
+
+def test_a_commit_that_changes_the_rules_must_leave_no_orphan(repo):
+    commit_an_old_orphan(repo)
+    put(repo, ".claude/file-placement.json", "{}\n")                       # stands for an entry point dropped
+    git(repo, "add", ".claude/file-placement.json")
+    code, out = run(repo, "--staged")
+    assert code == 1 and "scripts/zz_old_orphan.py  (nothing uses it)" in out
+
+
+def test_the_stop_hook_leaves_orphans_to_the_commit_check(repo):
+    put(repo, "scripts/zz_new_tool.py", "print(1)\n")
+    git(repo, "add", "scripts/zz_new_tool.py")
+    code, out = run(repo, "--hook", "stop", stdin="{}")
+    assert code == 0 and out == "", out                                    # ~3 s a turn saved; the commit catches it

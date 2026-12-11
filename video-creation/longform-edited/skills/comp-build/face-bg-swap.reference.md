@@ -45,6 +45,12 @@ Output per window: `assets/face-swap/F<n>-higgsfield-bg-swap.mp4` (864x496, upsc
 `F<n>-higgsfield-bg-swap.json` naming `window_starts_at_clip_s` and `window_s`. The comp lays it over the face window from
 `window_starts_at_clip_s`, full-frame, spine audio kept, the comp's own punch-in subtle or off on a swapped window.
 
+**Many windows in one run:** `python scripts/face_swap_batch.py <media/<project>> --windows <windows.json> --backdrop <img>
+--prompt-file <txt> [--prep-only | --dry-run] [--only F2,F3] [--parallel 3]` runs steps 1, 2, 4 and 5 for every window in
+the list (it works out `--approx-src` from the spine maps on disk); `--prep-only` builds the sources and voice references
+and stops before any credit is spent. The windows file format and the split rule for a window longer than about 8 s
+(join the halves with step 6) are in its docstring. plan-to-make-millions used it for its eight scenes (2026-11-24).
+
 ## Backdrop reference (the image reference the model copies the room from)
 Make it FROM A CROPPED FRAME of the source clip so the framing matches, with Nano Banana Pro, and keep it EMPTY (no person):
 ```

@@ -1,8 +1,7 @@
 """Word-level Whisper transcription for a batch's FINAL clip spines (Phase 6 caption source).
 
-GENERIC, batch-driven — supersedes the stale hardcoded one-offs in this folder
-(`_transcribe_batch.py` = a 2026-05 Weekend Red list, `_caption_transcribe_tightened.py` = a
-best-coin-to-buy list). Reads the clip list from `shorts/<batch>/progress.json`, transcribes each
+GENERIC, batch-driven — it replaced the hardcoded one-clip and one-batch scripts this folder used to hold
+(deleted 2026-12-10). Reads the clip list from `shorts/<batch>/progress.json`, transcribes each
 clip's CURRENT final spine, and writes `<clip>/whisper-words.json` (the caption source the
 remotion-builder consumes). Skips clips whose json already exists, so it is safe to re-run.
 
