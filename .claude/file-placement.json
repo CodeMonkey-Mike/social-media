@@ -1,7 +1,7 @@
 {
   "about": "Where files may live in social-media (Mike, 2026-12-10: the rules live in this one file, and a check reads it, so nothing depends on an agent reading prose). scripts/check-file-placement.py reads it at every commit (.githooks/pre-commit), at the end of every Claude turn (the Stop hook in .claude/settings.json) and by hand (python scripts/check-file-placement.py). Change it only with Mike's OK. What each rule means, and the fix it asks for, is in the check's docstring and messages.",
 
-  "modes_about": "enforce = blocks a commit and is reported at the end of every Claude turn (dead-pointer only at commit: a pointer matters once it is committed, and reading files every turn costs time). report = listed by a full scan only; never blocks. The last six rules started as report (2026-12-10); five moved to enforce in Phase E the same day, once the repo was clean, and orphan-script follows after Phase G (Mike decides on each orphan first).",
+  "modes_about": "enforce = blocks a commit and is reported at the end of every Claude turn (dead-pointer and orphan-script only at commit: both judge committed files, and reading files every turn costs time). report = listed by a full scan only; never blocks. The last six rules started as report (2026-12-10); five moved to enforce in Phase E the same day, once the repo was clean, and orphan-script in Phase G, after Mike decided on each orphan.",
   "modes": {
     "root": "enforce",
     "moved-out": "enforce",
@@ -11,7 +11,7 @@
     "log-place": "enforce",
     "temp-folder": "enforce",
     "library": "enforce",
-    "orphan-script": "report",
+    "orphan-script": "enforce",
     "dead-pointer": "enforce"
   },
 

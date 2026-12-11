@@ -3,8 +3,8 @@ rules, 2026-12-10).
 
 The rules live in ONE file, .claude/file-placement.json (Mike, 2026-12-10: a check reads them, so nothing depends on
 an agent reading prose). This script is only the logic. Each rule has a mode there: "enforce" blocks a commit and is
-reported at the end of every Claude turn (dead-pointer at commit only); "report" is listed by a full scan and never
-blocks.
+reported at the end of every Claude turn (dead-pointer and orphan-script at commit only); "report" is listed by a full
+scan and never blocks.
 
 The rules (the names the rules file uses):
   root           the repo root holds only what is on root_allowed
@@ -41,15 +41,21 @@ Usage:
   python scripts/check-file-placement.py --staged       git pre-commit (.githooks/pre-commit): what's being added, by
                                                         the enforced rules. dead-pointer judges the files being
                                                         committed, and blocks a commit that deletes or renames a script
-                                                        while any tracked file still names its old path. Logs, temp
+                                                        while any tracked file still names its old path.
+                                                        orphan-script blocks a commit that leaves a script nothing uses:
+                                                        one it adds, or one that only a file it changes or deletes
+                                                        named; an orphan from before the commit gets a warning. A
+                                                        commit that can't make one (no script added, no mention taken
+                                                        away, the rules unchanged) skips that scan (~3 s). Logs, temp
                                                         folders and the library's working folders out of place anywhere
                                                         get a warning that never blocks: git ignores them, so no commit
                                                         would show them
   python scripts/check-file-placement.py --hook stop    Claude Code Stop hook (.claude/settings.json): reports what the
                                                         enforced rules find that appeared in the last 24 h and exits 2
                                                         so the session sees it, once per turn (stop_hook_active).
-                                                        dead-pointer is left to the commit check: a pointer matters
-                                                        once committed, and reading files costs ~0.6 s every turn
+                                                        dead-pointer and orphan-script are left to the commit check:
+                                                        both judge committed files only, and reading the files costs
+                                                        ~0.6 s (pointers) and ~3 s (orphans) every turn
   python scripts/check-file-placement.py --paths a b    check these repo-relative paths as if they were being added
                                                         (testing), enforced rules only
   Any of them also takes:
@@ -122,9 +128,9 @@ FIX = {  # what to do about each rule's findings: every message names the fix
                "A/B checks, rejects) goes in the video's own folder, or in video-creation/cache/<tool>/ (built with "
                "video-creation/skills/cache_path.py), and is deleted when the work is done. A folder that IS a kind "
                "of library content: list it under library.own_folders in .claude/file-placement.json, with Mike's OK.",
-    "orphan-script": "No import, call, doc, agent or config names it. Delete it (git history keeps it). If it is run "
-                     "by hand or from outside this repo, list it under scripts.entry_points in "
-                     ".claude/file-placement.json, with Mike's OK.",
+    "orphan-script": "No import, call, doc, agent or config names it. Delete it (git history keeps it). If it is a "
+                     "tool still in use, name it in the doc of the step it belongs to; if it is run from outside this "
+                     "repo, list it under scripts.entry_points in .claude/file-placement.json, with Mike's OK.",
     "dead-pointer": "Fix the path to where the script is now, or remove the line if the script is gone on purpose.",
 }
 
@@ -678,6 +684,68 @@ def staged_dead_pointers(ctx: Ctx, staged: list[str]) -> list[Finding]:
     return found
 
 
+def head_texts(ctx: Ctx, paths: list[str]) -> dict[str, str]:
+    """HEAD's version of each of these files that the text rules read (the same test as Ctx.texts_of), in one git
+    call."""
+    sc = ctx.cfg["scripts"]
+    want = [p for p in paths if os.path.splitext(p)[1].lower() not in BINARY_EXT and not matches(p, sc["history"])]
+    if not want:
+        return {}
+    r = subprocess.run(["git", "cat-file", "--batch"], cwd=ctx.root, capture_output=True,
+                       input="".join(f"HEAD:{p}\n" for p in want).encode("utf-8"))
+    out, data, i = {}, r.stdout, 0
+    for p in want:
+        nl = data.find(b"\n", i)
+        if nl < 0:
+            break
+        head = data[i:nl].split()
+        i = nl + 1
+        if len(head) == 3 and head[2].isdigit():   # "<sha> <type> <size>", then the content and a newline
+            size = int(head[2])
+            blob = data[i:i + size]
+            i += size + 1
+            if head[1] == b"blob" and size <= sc["max_text_bytes"] and b"\0" not in blob[:8192]:
+                out[p] = blob.decode("utf-8", errors="replace")
+        # else "<name> missing": nothing follows
+    return out
+
+
+def mentioned(text: str, stems: set[str]) -> set[str]:
+    """Which of these script names (stems, lower case) the text names: as a word, or, for a dotted name, anywhere."""
+    low = text.lower()
+    return (set(TOKEN.findall(low)) & stems) | {s for s in stems if "." in s and s in low}
+
+
+def staged_orphans(ctx: Ctx) -> tuple[list[Finding], list[Finding]]:
+    """The orphan-script rule at commit time (Phase G, 2026-12-10). -> (orphans this commit makes: they block; orphans
+    from before it: a warning, so an unrelated commit is never held up; the full scan lists them).
+
+    A commit can only make an orphan by adding a script, by taking away a file's mention of one (an edit, or deleting
+    the file), or by changing the rules (an entry point or a video folder dropped). Any other commit skips the scan,
+    which reads every file (~3 s). A commit that changes the rules must leave no orphan at all."""
+    exts = {e.lower() for e in ctx.cfg["scripts"]["ext"]}
+    changed = [p for p in ctx.git("diff", "--cached", "--name-only", "-z", "--no-renames").stdout.split("\0") if p]
+    if not changed:
+        return [], []
+    in_head = {p for p in ctx.git("ls-tree", "-r", "-z", "--name-only", "HEAD").stdout.split("\0") if p}
+    tracked = set(ctx.tracked)
+    added = {p for p in changed if p in tracked and p not in in_head and os.path.splitext(p)[1].lower() in exts}
+    rules_changed = RULES_FILE in changed
+    stems = {Path(p).stem.lower() for p in tracked if os.path.splitext(p)[1].lower() in exts}
+    before = head_texts(ctx, [p for p in changed if p in in_head])
+    after = ctx.texts_of([p for p in changed if p in tracked])
+    lost: set[str] = set()
+    for p, text in before.items():
+        if matches(p, ctx.video) and os.path.splitext(p)[1].lower() not in CODE_EXT:
+            continue                                   # a video folder's notes never counted as a use (see the rule)
+        lost |= mentioned(text, stems) - mentioned(after.get(p, ""), stems)
+    if not (added or lost or rules_changed):
+        return [], []
+    found = rule_orphan_script(ctx)
+    made = [f for f in found if rules_changed or f.path in added or Path(f.path).stem.lower() in lost]
+    return made, [f for f in found if f not in made]
+
+
 UNSTAGED = ("log-place", "temp-folder", "library")   # what git ignores, so no commit ever stages it
 
 
@@ -810,9 +878,9 @@ def stop_hook(root: Path, rules_file: Path) -> int:
         ctx = Ctx(root, cfg)
         enforced = {r for r in RULES if cfg["modes"][r] == "enforce"}
         cutoff = time.time() - 24 * 3600
-        # dead-pointer is left to the commit check: a pointer matters once it is committed, and judging even the files
-        # changed in the last day costs ~0.6 s every turn of every session (measured 2026-12-10).
-        found = [f for f in scan(ctx, enforced - {"dead-pointer"}) if f.mtime >= cutoff]
+        # dead-pointer and orphan-script are left to the commit check: both judge committed files only, and they would
+        # cost ~0.6 s and ~3 s every turn of every session (measured 2026-12-10).
+        found = [f for f in scan(ctx, enforced - {"dead-pointer", "orphan-script"}) if f.mtime >= cutoff]
     except Exception:  # a broken check must never break a session
         return 0
     if found:
@@ -852,13 +920,20 @@ def main() -> int:
         found = check_paths(ctx, staged, enforced)
         if "dead-pointer" in enforced:
             found += staged_dead_pointers(ctx, staged)
+        if "orphan-script" in enforced:
+            made, older = staged_orphans(ctx)
+            found += made
+            if older:
+                print(report(older, "file placement, a warning (it does not block this commit): these scripts were "
+                                    "already orphans before it:"), file=sys.stderr)
         loose = unstaged_findings(ctx, enforced)
         if loose:
             print(report(loose, "file placement, a warning (it does not block this commit): git ignores these, so no "
                                 "commit shows them, but they are out of place:"), file=sys.stderr)
         if found:
-            print(report(found, f"COMMIT BLOCKED: these files don't belong where they're being added, or name a "
-                                f"script that doesn't exist (rules: {RULES_FILE}):"), file=sys.stderr)
+            print(report(found, f"COMMIT BLOCKED: these files don't belong where they're being added, name a script "
+                                f"that doesn't exist, or leave a script nothing uses (rules: {RULES_FILE}):"),
+                  file=sys.stderr)
             return 1
         return 0
     if args[:1] == ["--paths"]:

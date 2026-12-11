@@ -10,20 +10,20 @@ phase. Update it at the end of every phase (status, the worklist, anything learn
    `git fetch origin`, then `git -C .claude/worktrees/file-placement-rules switch -c file-placement-<phase> origin/master`.
    If the folder is gone: `git worktree add .claude/worktrees/file-placement-rules -b file-placement-<phase> origin/master`.
 3. See the worklist: `python scripts/check-file-placement.py` (from the repo root, about 6 s).
-4. Show Mike the next phase's plan (Phase G below) before changing anything.
+4. Show Mike the next phase's plan (Phase H below) before changing anything.
 
 ## Where it stands (2026-12-10)
 
-Phases A to F are done, merged into master and pushed (2026-12-10). From Phase D on, every change goes through a
+Phases A to G are done, merged into master and pushed (2026-12-10). From Phase D on, every change goes through a
 pull request that `claude[bot]` reviews (roadmap K22, set up the same day before Phase D). The roadmap tracks the
 phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md`): tick each one as it merges.
 
 - **The rules** live in one file, `.claude/file-placement.json`; each rule's mode is `enforce` (blocks a commit, and
   is reported at the end of every Claude turn) or `report` (listed by a full scan only).
 - **The check** is `scripts/check-file-placement.py`, run by `.githooks/pre-commit`, by the Stop hook in
-  `.claude/settings.json`, and by hand. Tests: `python -m pytest -p no:cacheprovider scripts/test_check_file_placement.py` (42).
-- **Enforced (Phase E):** every rule but orphan-script, which stays report-only until Phase G. dead-pointer is
-  checked at commit and by the full scan, not by the end-of-turn hook.
+  `.claude/settings.json`, and by hand. Tests: `python -m pytest -p no:cacheprovider scripts/test_check_file_placement.py` (49).
+- **Enforced:** every rule (the last, orphan-script, in Phase G). dead-pointer and orphan-script are checked at
+  commit and by the full scan, not by the end-of-turn hook.
 - **Phase B:** the 35 per-batch `cut_topics_*` / `tighten_clips_*` copies, the one-off scripts, 5 tracked post-step
   logs and `cut-silences.py` deleted; one `overlay-alpha` tool replaced six copies; 19 dead doc pointers fixed;
   1.28 GB recycled (the transitions `_qa` folder, `lib/_test` and `_blend-ab` from the shared library, and 16 stray
@@ -38,13 +38,15 @@ phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md
 - **Phase D (PR #4):** the three repurpose scripts are in `repurpose/scripts/`; see the Phase D section.
 - **Phase F (PR #8):** `python cleanup/cleanup.py --target logs-and-temp` recycles run logs and `tmp/` files older
   than 30 days; see the Phase F section.
-- **Worklist: 23 items**, all orphan scripts (Phase G). Code at the top of an area, logs, temp folders, the shared
-  library and dead pointers: 0.
+- **Phase G (PR #9):** the orphan scripts are gone (23 deleted, 2 tools named in their guides), and a commit that
+  leaves a script nothing uses is blocked; see the Phase G section.
+- **Worklist: 0.** The full check is clean on every rule.
 
 ## Mike's decisions
 
 - One-off scripts are deleted (git history keeps them).
-- Run logs are kept 30 days, and so are the files in each area's `tmp/` (built in Phase F).
+- Run logs are kept 30 days, and so are the files in each area's `tmp/` (built in Phase F). No schedule: the sweep
+  runs when Mike triggers his regular cleanup (`--target all` includes it).
 - Each area has one git-ignored `tmp/`; video-creation keeps its `cache/<tool>/`.
 - `video-creation/assets/` is a shared library: no working folders (`_qa`, `_tmp`, `_test`, A/B checks, rejects);
   the library's own kinds of folder are `_source`, `_waveforms` and `_demo`.
@@ -132,45 +134,45 @@ phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md
   deliberate breaks of the code each made at least one fail).
 - **The dry run before the merge:** 998 files, 16.1 MB (65 temp files; 323 + 610 logs); kept: 70x's 20 logs (in
   progress), 339 newer logs, 34 newer temp files, 111 tracked files.
-- **The first live run** waits for Mike's OK on the list. It also recycles the 25 MB checkpoint backup from
-  2026-10-15 (`graph_checkpoints.sqlite.bak-20261015`), which Mike said can go. Record the result here in Phase G's
-  pull request.
+- **The first live run** (2026-12-10, on Mike's OK to the list): 1,078 items (17.1 MB) went to the Recycle Bin, with
+  the 25 MB checkpoint backup from 2026-10-15 (`graph_checkpoints.sqlite.bak-20261015`), which Mike said can go. The
+  two log folders went from 1,441 entries to 428, and a dry run afterwards found nothing left. The list had grown
+  from 998 after the merge: the 140 files git stopped tracking joined it.
 - **Learned:** a file taken out of git (`git rm --cached`) is deleted from every other checkout that pulls the commit,
   because git removes a tracked file the commit deletes. Copy those files aside before fast-forwarding the main
   checkout, and put them back after.
 
-## Phase G: the orphan scripts
+## Phase G: the orphan scripts (done 2026-12-10, PR #9)
 
-1. Show Mike the 23 orphan scripts below for a yes or no each. Delete the yeses; list each no under
-   `scripts.entry_points` in `.claude/file-placement.json` with the reason.
-2. Set orphan-script to `enforce`.
-3. Add a line to the roadmap log in `C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md` (item K4).
+Mike's answer: delete every one-off whose job is done or that a newer tool replaced (his standing rule; git history
+keeps them).
 
-The 23 (2026-12-10). Nothing names them, except where noted:
-- `schedule-tweets/data/_append_meme_coins.py`
-- `schedule-tweets/scripts/_diag_fb_recent_videos.py`
-- `schedule-tweets/scripts/remove-time-guards.ps1`
-- `schedule-tweets/scripts/serve_images.py` (may be a tool run by hand: ask)
-- `video-creation/livestream-repurpose/scripts/_find_phrase.py`
-- `video-creation/livestream-repurpose/scripts/apply_silence.py`
-- `video-creation/livestream-repurpose/scripts/apply_silence_all.py` (only the superseded cut-silences section named it)
-- `video-creation/livestream-repurpose/scripts/longform_desilence_bestcoin.py`
-- `video-creation/livestream-repurpose/scripts/redo_silence_124.py`
-- `video-creation/livestream-repurpose/scripts/search_phrases.py`
-- `video-creation/livestream-repurpose/scripts/trim_video5.py`
-- `video-creation/longform-edited/scripts/face_swap_batch.py` (named only in one project's PROJECT-LOG)
-- `video-creation/longform-edited/skills/container-reference/_light-mode-experiment/_build_light.py`
-- `video-creation/shorts/_tooling/_build_captions_meme.py`
-- `video-creation/shorts/_tooling/_caption_transcribe.py` (named only in `SHARED-TOOLKIT.md` B5, the plan to merge the
-  transcription scripts: decide there)
-- `video-creation/vertical-ai-persona/kaspa-wise-man/prototype-fl-07/_build_captions_fl07.py`
-- `video-creation/vertical-ai-persona/kaspa-wise-man/prototype-fl-07/_white-1x1/matte_video.py`
-- `video-creation/vertical-ai-persona/scripts/_fix_keyframe_names.py`
-- `video-creation/yuli-y-ana/_build/training-set-yuli-v2/_gen-bodies.sh`
-- `video-creation/yuli-y-ana/_build/training-set-yuli-v2/_gen-faces.sh`
-- `video-creation/yuli-y-ana/studio/_gen-angles-pink.sh`
-- `video-creation/yuli-y-ana/studio/_gen-angles.sh`
-- `video-creation/yuli-y-ana/studio/_gen-bare-walls.sh`
+- **Deleted, 23.** 14 of the 23 listed: `_append_meme_coins.py`, `remove-time-guards.ps1` (its OneDrive targets no
+  longer had the section), `serve_images.py` (the dashboard server does it), `_find_phrase.py`, `apply_silence.py` and
+  `apply_silence_all.py` (the desilencer is the one silence tool), `longform_desilence_bestcoin.py`,
+  `redo_silence_124.py`, `search_phrases.py`, `trim_video5.py`, `_build_light.py`, `_build_captions_meme.py`,
+  `_caption_transcribe.py`, `_fix_keyframe_names.py`. The 7 persona build scripts, done one-offs: Yuli's
+  `_build/training-set-yuli-v2/` and `studio/` generators, and the Kaspa Wise Man prototype fl-07's captions and matte
+  scripts. And 2 the check could not see, `_transcribe_batch.py` and `_caption_transcribe_tightened.py`: only
+  `transcribe_clips.py`'s docstring named them, to call them stale, and that mention counted as a use.
+- **Kept, 2 tools still in use, now named in their guides:** `longform-edited/scripts/face_swap_batch.py` (the face
+  background swap for many windows in one run; run 8 times on 2026-11-24 for plan-to-make-millions) in
+  `skills/comp-build/face-bg-swap.reference.md`, and `schedule-tweets/scripts/_diag_fb_recent_videos.py` (lists the
+  page's recent videos, read-only, so a short stuck at `posting` is not posted twice; last run 2026-11-20) in
+  `schedule-tweets/skills/fb-post-vertical.md`.
+- **Searched before deleting:** all 7 git repos in the Claude folder, the 12 folders there that are not repos, the
+  memory notes, and the 872 session transcripts (2026-11-06 to 2026-12-10, as far back as they go). Only the two kept
+  tools had been run in that time.
+- **orphan-script is enforced.** At commit time it blocks an orphan the commit makes: a script it adds that nothing
+  names, or a script that only a file it changes or deletes named; a commit that changes the rules must leave none.
+  An orphan from before the commit gets a warning. A commit that can't make one (no script added, no mention taken
+  away, the rules unchanged) skips the scan, which costs about 3 s. Like dead-pointer it stays out of the
+  end-of-turn hook: it judges committed files only.
+- **Tests:** 49 (7 new: 6 fail on the old check; the seventh proves an ordinary commit skips the scan).
+- **Learned:** (1) switching a rule to enforce did nothing at commit time, again: the commit check had no orphan
+  logic, as it had no dead-pointer logic in Phase E. Check what a rule does in each mode before switching it on.
+  (2) A line that names an old script, even to call it stale, counts as a use. (3) Session transcripts reach back
+  only as far as Claude Code keeps them, so "not run" means not run since the oldest one.
 
 ## Phase H: the rule set in every repo (added by Mike, 2026-12-10)
 
@@ -188,7 +190,8 @@ The 23 (2026-12-10). Nothing names them, except where noted:
 - A folder that becomes two levels deep needs `mkdir(parents=True)` (the GIF screenshots would have crashed).
 - After a move or rename, search messages, hints and usage lines too, not only paths.
 - A planted name in a test, an example in the check, or a list in a plan must not be a real script's name, or the
-  mention keeps a real orphan "alive". That is why `video-creation/todo/` counts as history in the rules file.
+  mention keeps a real orphan "alive". That is why `video-creation/todo/` counts as history in the rules file. The
+  same goes for a docstring that names the scripts it replaced: write "the one-off scripts this replaced" instead.
 - Posting while another session is active: one attempt per script, in the foreground, under 10 minutes (with 2 to 6
   minutes between replies, `post_replies.py --limit 2` fits). An "uncertain" reply is checked by evidence (the
   screenshot, the toast), never retried.
@@ -203,4 +206,4 @@ The 23 (2026-12-10). Nothing names them, except where noted:
 - The posting data from 2026-12-10 (queues, reply archive, feeds, the poster image) is uncommitted in the main
   checkout, as after every posting run.
 - The dashboard server may still be running on port 8766.
-- The Recycle Bin holds the 1.28 GB recycled in Phase B until it is emptied.
+- The Recycle Bin holds what Phases B and F recycled (1.28 GB, and about 42 MB) until it is emptied.
