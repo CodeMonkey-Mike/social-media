@@ -54,6 +54,10 @@ reviewer and merges. Mike never has to create or merge one. He wants the numbers
    local branch.
 
 ## Good to know
+- **The kitchen** (roadmap K12, the claude-toolkit `kitchen` plugin, on here since 2026-12-10): for an order of
+  several PRs, `claude --agent chef` plans the tickets, cooks build each in its own worktree and a taster checks
+  each before this flow's PR. The repo's rules for it: `.claude/kitchen.md`; orders: `.claude/kitchen/orders/`;
+  its ledger, `.claude/kitchen/ledger.md`, says what it needs from Mike.
 - **A PR that changes the review workflow itself gets no bot review.** The action skips while its workflow file
   differs from master's copy (seen on PR #1), so a PR can never rewrite its own review. The session's review is the
   only one: say so in the PR, and merge on it.

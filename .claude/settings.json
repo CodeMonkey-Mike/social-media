@@ -4,7 +4,8 @@
     "chatgpt-image@mike-tools": true,
     "harness-check@mike-tools": true,
     "higgsfield@mike-tools": true,
-    "file-placement@mike-tools": true
+    "file-placement@mike-tools": true,
+    "kitchen@mike-tools": true
   },
   "skillOverrides": {
     "anthropic-skills:docx": "on"
