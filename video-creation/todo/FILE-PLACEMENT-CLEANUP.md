@@ -15,9 +15,9 @@ phase. Update it at the end of every phase (status, the worklist, anything learn
 
 ## Where it stands (2026-12-10)
 
-Phases A to G are done, merged into master and pushed (2026-12-10). From Phase D on, every change goes through a
-pull request that `claude[bot]` reviews (roadmap K22, set up the same day before Phase D). The roadmap tracks the
-phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md`): tick each one as it merges.
+Phases A to H are done, merged and pushed (2026-12-10): the whole plan. From Phase D on, every change went through a
+pull request that `claude[bot]` reviews (roadmap K22, set up the same day before Phase D). The roadmap tracked the
+phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md`), now ticked.
 
 - **The rules** live in one file, `.claude/file-placement.json`; each rule's mode is `enforce` (blocks a commit, and
   is reported at the end of every Claude turn) or `report` (listed by a full scan only).
@@ -43,6 +43,9 @@ phases as S18 (`C:\Users\mnede\Documents\Claude\workflow-enhancements\ROADMAP.md
   than 30 days; see the Phase F section.
 - **Phase G (PR #9):** the orphan scripts are gone (23 deleted, 2 tools named in their guides), and a commit that
   leaves a script nothing uses is blocked; see the Phase G section.
+- **Phase H (toolkit PR #1, this repo's PR #11, cryptorich-web PR #46):** the check is the claude-toolkit plugin
+  `file-placement`, and the toolkit, this repo and cryptorich-web each run it with their own rules file; see the
+  Phase H section.
 - **Worklist: 0.** The full check is clean on every rule.
 
 ## Mike's decisions
@@ -177,7 +180,7 @@ keeps them).
   (2) A line that names an old script, even to call it stale, counts as a use. (3) Session transcripts reach back
   only as far as Claude Code keeps them, so "not run" means not run since the oldest one.
 
-## Phase H: the rule set in every repo (added by Mike, 2026-12-10; in progress)
+## Phase H: the rule set in every repo (added by Mike, 2026-12-10; done)
 
 1. **Done in claude-toolkit PR #1:** the `file-placement` plugin (the check, its Stop hook, a starter rules file, a
    guide, 58 tests). It works in any repo: a rule a repo doesn't use is `off` and its settings may be left out; the
@@ -192,11 +195,14 @@ keeps them).
    every rule (all four modes) and on this repo itself (full check, paths, end of turn), the old and the new check
    print the same thing and exit the same way. Merge it only after the toolkit PR, once the plugin is installed
    (`claude plugin install file-placement@mike-tools`, off at user level, on here).
-3. **Next, cryptorich-web:** its own rules file and commit hook, `knip` at commit when a commit touches the code
-   (Mike, 2026-12-10), the `knip` list for Mike's yes or no, and the `.dockeringore` typo fixed (Docker reads only
-   `.dockerignore`, so `.env.local`, `.git` and the local certificates go into a build). Changes there are checked
-   with `next build` and a page check in a hidden browser.
-4. Record it in the roadmap under K4 and H5.
+3. **Done in cryptorich-web PR #46** (approved by `claude[bot]`, which PR #47 set up there; merged on Mike's OK):
+   its own rules file and commit hook (`git config core.hooksPath .githooks`, set in Mike's clone), `knip` at
+   commit when a commit touches the code (Mike, 2026-12-10), the 7 unused files and 9 unused packages removed on
+   Mike's yes, and `.dockeringore` renamed `.dockerignore`. Proved with `next build` (the same compiled code, only
+   webpack ids renumbered), all 13 pages pixel-identical in a hidden browser, and the production Docker image
+   built before and after. Next.js copies `.env` into its standalone output, so the typo had put the server's
+   `.env` into every image; `OPENAI_MODEL` and `WHOP_SANDBOX` now come through `docker-compose.yml`.
+4. Recorded in the roadmap: S18 and its Phase H ticked; K4, K22 and H5 updated.
 
 ## Lessons from 2026-12-10
 
