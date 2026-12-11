@@ -1,7 +1,7 @@
 """Tests of social-media's own file-placement rules (.claude/file-placement.json) and of the wrapper that runs the check.
 
 The check itself and its tests are the file-placement plugin in the claude-toolkit repo since Phase H (2026-12-10):
-python -m pytest -p no:cacheprovider plugins/file-placement/tests, from the toolkit's root (57 there).
+python -m pytest -p no:cacheprovider plugins/file-placement/tests, from the toolkit's root (58 there).
 
 Run: python -m pytest -p no:cacheprovider scripts/test_check_file_placement.py
 (-p no:cacheprovider: without it pytest leaves a .pytest_cache folder in the repo root, which the root rule flags.)
