@@ -331,6 +331,17 @@ def detach(label: str, attach: bool = True):
         sys.exit(0)
 
 
+def write_rc(rc_path, rc) -> None:
+    """Write a run's exit code so that no reader ever sees the file empty. The launcher (detach) reads it the moment it
+    exists, and an empty read counts as exit 1, so a run that succeeded looked failed. A plain write_text creates the
+    file first and fills it a moment later; under load test_detach caught it in that gap (2026-12-11). So the code goes
+    into a temp file beside it, which is then renamed into place in one step (os.replace)."""
+    p = Path(rc_path)
+    tmp = p.with_name(p.name + ".tmp")
+    tmp.write_text(str(rc))
+    os.replace(tmp, p)
+
+
 def _guard(label, rc_path, argv, log=None):
     """Run the real run as a child; if it ends without having sent its own notification, send one."""
     import subprocess
@@ -342,7 +353,7 @@ def _guard(label, rc_path, argv, log=None):
     if not reported:
         notify(label, f"STOPPED without reporting (exit {rc}): it never reached a gate, done or a failure report. "
                       "Nothing is running for it now; check its log in run-queue/state/logs and start it again.")
-    Path(rc_path).write_text(str(rc))
+    write_rc(rc_path, rc)
     return rc
 
 
