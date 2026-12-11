@@ -93,3 +93,6 @@ video-creation/longform-edited/graph/data/*.tmp
 video-creation/longform-edited/graph/data/*.log
 video-creation/longform-edited/graph/data/*.log.*
 video-creation/longform-edited/graph/data/*.pid
+
+# the kitchen ledger (claude-toolkit plugins/kitchen): working state, rewritten as the chef works; the orders are tracked
+.claude/kitchen/ledger*
