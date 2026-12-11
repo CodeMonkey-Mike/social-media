@@ -12,8 +12,8 @@ EDIT-PLAN.md
   3. Every event line is `M:SS.s  [LAYER] text` or `M:SS.s  SAY:  "..."` (continuation lines are indented);
      timecodes non-decreasing inside a chapter and at or below --duration
   4. SAY coverage: at least --say-min (default 0.8) of the transcript segments appear as SAY lines
-  5. ZERO ORPHANS: every asset id on disk (assets/vid, img, receipts, charts, diagrams, title-slides,
-     card-slides) appears in the log, or the log marks it BENCH / REJECTED
+  5. ZERO ORPHANS: every asset id on disk (assets/vid, img, receipts, clip-inserts, charts, diagrams,
+     title-slides, card-slides, whiteboard: ASSET_DIRS) appears in the log, or the log marks it BENCH / REJECTED
   6. Every MUSIC-PLAN hard hit has an [IMPACT] / [RISER...] / [MUSIC] / [DUCK] event within +-0.6 s, and
      every chapter card ON (AS-RECORDED header) has a [CARD] event carrying an [IMPACT]
   6b. Every COVER-PLAN clip insert (`clip_inserts[]`, skills/clip-inserts) has an [INSERT] event carrying its
