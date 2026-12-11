@@ -9,7 +9,7 @@ Python port of cleanup.js (2026-11-27; the JS was deleted the same day).
 Usage:
   python cleanup/cleanup.py --target <name|all> [--dry-run] [--age-days N] [--only <path-substring>]
 
-  --target      schedule-tweets | video-creation | logs-and-temp | all   (required)
+  --target      schedule-tweets | video-creation | logs-and-temp | claude-sessions | all   (required)
   --dry-run     show what would be recycled; move nothing
   --age-days N  the age threshold of the video-creation target (default 30; logs-and-temp keeps its own 30 days)
   --only TEXT   only the paths that contain TEXT (forward slashes, any case), e.g.
@@ -28,7 +28,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import lib  # noqa: E402
-from targets import logs_and_temp, schedule_tweets, video_creation  # noqa: E402
+from targets import claude_sessions, logs_and_temp, schedule_tweets, video_creation  # noqa: E402
 sys.path.append(os.path.join(os.path.dirname(HERE), "scripts"))
 from sibling_repos import MissingToolkit, chatgpt_image_dir, remotion_dir  # noqa: E402  the toolkit, the Remotion repo
 
@@ -38,6 +38,7 @@ TARGETS = {
     schedule_tweets.NAME: schedule_tweets,
     video_creation.NAME: video_creation,
     logs_and_temp.NAME: logs_and_temp,      # run logs and tmp/ files older than 30 days (2026-12-10)
+    claude_sessions.NAME: claude_sessions,  # Claude Code sessions not used for 14 days (2026-12-10)
 }
 
 # The React files of finished livestream shorts live here; see run_comp_cleanup. Written the way --only sees paths:
@@ -46,16 +47,19 @@ COMP_SRC = lib.rel_path(str(remotion_dir() / "src"), REPO_ROOT).replace("\\", "/
 
 
 def protected_roots():
-    """NEVER RECYCLED, whatever a target plans: the eval record of the livestream clip-strategist (every keep
-    and kill at a gate, the transcripts kept for replays, the replays and scores). It is permanent by design
-    (video-creation/livestream-repurpose/skills/clip-evals/clip-evals.md). No target touches it today; this
-    guard makes sure a later change to a target, or an empty-folder prune of a parent, never does."""
-    return [os.path.join(REPO_ROOT, "video-creation", "livestream-repurpose", "evals")]
+    """NEVER RECYCLED, whatever a target plans:
+    - the eval record of the livestream clip-strategist (every keep and kill at a gate, the transcripts kept for
+      replays, the replays and scores). It is permanent by design
+      (video-creation/livestream-repurpose/skills/clip-evals/clip-evals.md). No target touches it today.
+    - the Claude Code memory notes of every project (~/.claude/projects/<project>/memory/) and the git repo that
+      versions them (~/.claude/.git): the claude-sessions target works beside them (2026-12-10).
+    This guard makes sure a later change to a target, or an empty-folder prune of a parent, never touches them."""
+    return [os.path.join(REPO_ROOT, "video-creation", "livestream-repurpose", "evals")] + claude_sessions.protected_roots()
 
 
-def is_protected(path):
+def is_protected(path, roots=None):
     a = os.path.abspath(path).lower()
-    for root in protected_roots():
+    for root in (protected_roots() if roots is None else roots):
         b = root.lower()
         if a == b or a.startswith(b + os.sep) or b.startswith(a + os.sep):     # inside it, or a parent of it
             return True
@@ -168,10 +172,12 @@ def run_target(name, opts):
         for d in empty_dirs:
             recycle.append({"path": d, "reason": "empty folder (no files remain after cleanup)"})
 
-    blocked = [e for e in recycle if is_protected(e["path"])]
+    roots = protected_roots()
+    blocked = [e for e in recycle if is_protected(e["path"], roots)]
     if blocked:
-        recycle = [e for e in recycle if not is_protected(e["path"])]
-        print(f"  PROTECTED: kept {len(blocked)} path(s) that hold the eval record (never recycled):")
+        recycle = [e for e in recycle if not is_protected(e["path"], roots)]
+        print(f"  PROTECTED: kept {len(blocked)} path(s) that hold the eval record or the memory notes "
+              f"(never recycled):")
         for e in blocked:
             print(f"    {lib.rel_path(e['path'], REPO_ROOT)}")
 

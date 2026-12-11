@@ -1,6 +1,6 @@
 ---
 name: cleanup
-description: Move no-longer-needed assets to the Windows Recycle Bin across the social-media monorepo. Multi-target — schedule-tweets (posted images), video-creation (renders, b-roll, source media, transcripts, finished shorts' Remotion comps) and logs-and-temp (run logs and tmp/ files older than 30 days). Never hard-deletes; always dry-run first.
+description: Move no-longer-needed assets to the Windows Recycle Bin across the social-media monorepo. Multi-target — schedule-tweets (posted images), video-creation (renders, b-roll, source media, transcripts, finished shorts' Remotion comps) logs-and-temp (run logs and tmp/ files older than 30 days) and claude-sessions (Claude Code sessions not used for 14 days). Never hard-deletes; always dry-run first.
 ---
 
 ## What this skill does
@@ -12,12 +12,13 @@ hard-deleted in the ChatGPT UI — they're disposable by design (every image is 
 generation time), and the sidebar clutter was the problem being solved.
 
 ```
-python cleanup/cleanup.py --target <schedule-tweets|video-creation|logs-and-temp|all> [--dry-run] [--age-days N] [--only <text>]
+python cleanup/cleanup.py --target <schedule-tweets|video-creation|logs-and-temp|claude-sessions|all> [--dry-run] [--age-days N] [--only <text>]
 ```
 
 - `--target` (required): which folder's policy to run, or `all`.
 - `--dry-run`: print what would be recycled, move nothing. **Always run this first.**
-- `--age-days N`: age threshold for the video-creation target (default 30). logs-and-temp keeps its own fixed 30 days.
+- `--age-days N`: age threshold for the video-creation target (default 30). logs-and-temp keeps its own fixed 30
+  days, and claude-sessions its 14.
 - `--only <path-substring>`: restrict the run to paths matching a substring (forward-slash, case-insensitive), e.g. `--only remotion/out` to clean just the Remotion repo's render folders (paths are matched relative to this repo, so that folder is `../remotion/out/`). Great for going folder-by-folder.
 - A flag the tool does not know is an **error and nothing runs** (exit 2), so a mistyped `--dry-run` can never turn into a live run.
 - Exit code: 0 = done, 1 = a step failed (the Recycle Bin move, or the comp cleanup), 2 = bad arguments.
@@ -26,7 +27,8 @@ python cleanup/cleanup.py --target <schedule-tweets|video-creation|logs-and-temp
 2026-07-28; both read batch status, and `all` includes them), cleanup first invokes `cleanup/reconcile_batch_status.py`
 (in `--dry-run` mode when cleanup is a dry run) so eligibility is computed from current batch lifecycle status — a
 batch that finished publishing but was never reconciled can't stay wrongly protected. You never have to remember to
-reconcile before cleaning. `--target logs-and-temp` alone skips it (see its section). A target that does not need the
+reconcile before cleaning. `--target logs-and-temp` or `--target claude-sessions` alone skips it (see their
+sections). A target that does not need the
 sync says so with `NEEDS_BATCH_SYNC = False`; one that says nothing gets it.
 
 **This means a live cleanup run can CHANGE batch status before it scans**, so the eligible set may
@@ -208,6 +210,27 @@ cleared either. The 30 days are fixed (`KEEP_DAYS` in `targets/logs_and_temp.py`
   person to read. The clip-evals backfill (`seed_verdicts.py`) read the strategist logs once, on 2026-11-13; a re-run
   skips what is already on record.
 
+### `claude-sessions` — Claude Code sessions not used for 14 days (2026-12-10)
+
+Mike's rule: "Anything inactive for more than 2 weeks, I always say delete." A session started long ago but used
+recently stays. Claude Code keeps every session under `~/.claude` (or `CLAUDE_CONFIG_DIR` when that is set): the
+transcript `projects/<project>/<session-id>.jsonl`, a folder beside it (its helper agents' transcripts and saved tool
+results) and `file-history/<session-id>/` (the snapshots `/rewind` uses). This target recycles all three together once
+the session has gone 14 days (`KEEP_DAYS` in `targets/claude_sessions.py`) without a write to any of them. It works
+across every project folder, the pipelines' background agent runs included.
+
+- **Last use, not age:** the newest write to the transcript or to anything in its folder. A helper agent appending to
+  its own transcript doesn't change the folders' dates, so the target looks at the files inside.
+- **Never recycled:** the memory notes (`projects/<project>/memory/`, even an empty one, with the project folder that
+  holds it) and their git repo (`~/.claude/.git`); `cleanup.py`'s guard (`protected_roots`) stops both, whatever a
+  target plans. Every other file in `~/.claude` (settings, credentials, history, plugins, skills) is never listed. A
+  session whose files can't be read is kept.
+- **Why not Claude Code's own `cleanupPeriodDays`:** it stays at 365 in `~/.claude/settings.json` on purpose. Its docs
+  say only that files "older than" the period are deleted, and in Mike's experience it cleared sessions he was still
+  using. It also deletes outright; this target goes to the Recycle Bin.
+- **No batch-status sync** when it runs alone.
+- **The first count** (2026-12-10, before the first run): 546 sessions (8.9 GB) not used for 14 days, 180 kept.
+
 ## Empty-folder pruning (all targets)
 
 After the planned files are recycled, the engine prunes any directory left **empty** (no files
@@ -216,7 +239,8 @@ never lingers as an empty shell. It's computed against the planned recycle set, 
 lists the folders that *would* be left empty and the live run removes them in the same single
 move. The managed roots are declared per target (`pruneRoots`): `longform/` and `shorts/` for
 schedule-tweets; `shorts/`, `remotion/out/`, `livestream-repurpose/{media,transcripts}`,
-and `longform-{presentation,edited}/media/` for video-creation; each area's `tmp/` for logs-and-temp. `assets/` is deliberately NOT a
+and `longform-{presentation,edited}/media/` for video-creation; each area's `tmp/` for logs-and-temp; and
+`~/.claude/projects/` for claude-sessions (its memory folders are never pruned). `assets/` is deliberately NOT a
 prune root — the whole tree is protected, so an empty shared-library folder is left alone, and the
 root folders themselves are kept — only their empty contents are removed.
 
@@ -234,6 +258,9 @@ python cleanup/cleanup.py --target schedule-tweets
 
 # Run logs and tmp/ files older than 30 days only (no batch-status sync):
 python cleanup/cleanup.py --target logs-and-temp --dry-run
+
+# Claude Code sessions not used for 14 days only:
+python cleanup/cleanup.py --target claude-sessions --dry-run
 ```
 
 ## When to invoke
@@ -251,6 +278,7 @@ preview matters more here than for the image cleaner.
 | `targets/schedule_tweets.py` | the `schedule-tweets` policy |
 | `targets/video_creation.py` | the `video-creation` policy |
 | `targets/logs_and_temp.py` | the `logs-and-temp` policy (tests: `python -m pytest -p no:cacheprovider cleanup/test_logs_and_temp.py`, on a stand-in repo) |
+| `targets/claude_sessions.py` | the `claude-sessions` policy (tests: `python -m pytest -p no:cacheprovider cleanup/test_claude_sessions.py`, on a stand-in Claude folder) |
 | `remotion_comps.py` | the shorts-comp tier (its own section above) |
 
 ## Python since 2026-11-27 (what changed from the JS)

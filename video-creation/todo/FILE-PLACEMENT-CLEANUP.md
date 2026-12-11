@@ -206,4 +206,5 @@ keeps them).
 - The posting data from 2026-12-10 (queues, reply archive, feeds, the poster image) is uncommitted in the main
   checkout, as after every posting run.
 - The dashboard server may still be running on port 8766.
-- The Recycle Bin holds what Phases B and F recycled (1.28 GB, and about 42 MB) until it is emptied.
+- The Recycle Bin holds what Phase F recycled (about 42 MB) until it is emptied; Phase B's 1.28 GB had already gone
+  from it by the evening of 2026-12-10.
