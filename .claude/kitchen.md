@@ -46,8 +46,8 @@ switched on here 2026-12-10 for the pilot). Each agent reads this file before it
   the body on stdin (a heredoc), so no file is written: the chef has no Write tool. The body's last line is
   `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 - **Reviews:** `claude[bot]` reviews every PR by itself, in about 3 to 10 minutes. Read the verdict with
-  `gh pr view <n> --repo CodeMonkey-Mike/social-media --json reviews --jq '.reviews[-1] | "\(.state) \(.body)"'`;
-  its last review is APPROVED or CHANGES_REQUESTED.
+  `gh pr view <n> --repo CodeMonkey-Mike/social-media --json reviews --jq '.reviews[-1] | "\(.state) \(.body)"' 2>/dev/null`;
+  its last review is APPROVED or CHANGES_REQUESTED. Keep gh's stderr out of the answer: it carries hints (kitchen 0.1.4).
 - **Findings:** `gh api repos/CodeMonkey-Mike/social-media/pulls/<n>/comments`
 - **Reply in a thread:** `gh api repos/CodeMonkey-Mike/social-media/pulls/<n>/comments/<id>/replies -f body="..."`
 - **Start a review again** after a round of replies only: `gh run rerun <run id>` (`gh pr checks <n>` shows the run).
