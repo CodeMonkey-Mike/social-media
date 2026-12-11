@@ -22,8 +22,9 @@ reviewer and merges. Mike never has to create or merge one. He wants the numbers
 1. **Branch.** `git fetch origin`, then work in a worktree on a new branch from GitHub's master:
    `git worktree add .claude/worktrees/<name> -b <name> origin/master`. Commit there; the pre-commit hook runs the
    checks.
-2. **Review it yourself** and fix what you find: read the whole diff, run the tests and checks it touches
-   (`python scripts/check-file-placement.py`, the area's own tests).
+2. **Review it yourself** and fix what you find: read the whole diff, and run `python scripts/check.py` (every test
+   file and the repo-wide checks, in parallel, about 2 minutes; `--quick` leaves out the slow ones, `--only <text>`
+   runs a few).
 3. **Open the PR.** `git push -u origin <name>`, then
    `gh pr create --base master --title "<what changed>" --body-file <file>`. The body says what changed, why (Mike's
    words or the roadmap item) and which checks ran, and ends with
