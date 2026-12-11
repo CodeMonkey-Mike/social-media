@@ -38,9 +38,9 @@ switched on here 2026-12-10 for the pilot). Each agent reads this file before it
 
 - **Push:** `git -c http.version=HTTP/1.1 push -u origin <branch>`. Plain `git push` stalls here.
 - **Commit trailer:** `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
-- **gh:** `gh`. If it isn't on the PATH, use `"C:\Program Files\GitHub CLI\gh.exe"`.
-- **Open a PR:** `gh pr create --repo CodeMonkey-Mike/social-media --base master --title "..." --body-file <file>`.
-  Write the body file in the system temp folder. Its last line is
+- **gh:** `"C:\Program Files\GitHub CLI\gh.exe"`. An agent's shell often has no `gh` on its PATH (the pilot's didn't).
+- **Open a PR:** `gh pr create --repo CodeMonkey-Mike/social-media --base master --title "..." --body-file -`, with
+  the body on stdin (a heredoc), so no file is written: the chef has no Write tool. The body's last line is
   `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 - **Reviews:** `claude[bot]` reviews every PR by itself, in about 3 to 10 minutes. Read the verdict with
   `gh pr view <n> --repo CodeMonkey-Mike/social-media --json reviews --jq '.reviews[-1] | "\(.state) \(.body)"'`;
