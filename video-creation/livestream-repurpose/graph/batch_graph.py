@@ -115,6 +115,7 @@ class BatchState(TypedDict, total=False):
     min_sil: float               # Lane 1 longform desilence knob (canonical 0.5)
     shorts_min_sil: float        # Lane 2 5B knob (canonical 0.25)
     skip_longform: bool
+    skip_shorts: bool            # --skip-shorts: no Lane 2 at all (Mike's per-run ask; persisted as pipelines.shorts=skip)
     publish_date: str
     until: str
     approve: List[str]
@@ -570,7 +571,8 @@ def register(state: BatchState) -> BatchState:
             "transcript_plain": rel(mp["plain"]),
             "transcripts_dir": rel(mp["tdir"]),
             "dashboard": None, "directories": [f"video-creation/shorts/{batch}"],
-            "pipelines": {"shorts": "active", "repurpose": "pending",
+            "pipelines": {"shorts": "skip" if state.get("skip_shorts") else "active",
+                          "repurpose": "pending",
                           "longform": "skip" if state.get("skip_longform") else "done"},
             "note": f"registered by the batch orchestrator {date.today()}",
         }
@@ -587,6 +589,9 @@ def register(state: BatchState) -> BatchState:
     e.setdefault("pipelines", {})
     if "repurpose" not in e["pipelines"]:
         e["pipelines"]["repurpose"] = "pending"
+        changed = True
+    if state.get("skip_shorts") and e["pipelines"].get("shorts") != "skip":
+        e["pipelines"]["shorts"] = "skip"
         changed = True
     # Mike's per-run briefs travel IN the invocation and persist on the registry entry so
     # every later resume (and the headless agents) read the same words.
@@ -1657,14 +1662,15 @@ def verify_batch(state: BatchState) -> BatchState:
         "batch": batch,
         "lane1_longform": "queued" if longs_has(batch) else
                           ("skipped" if state.get("skip_longform") else "MISSING"),
-        "lane2_shorts": lane2_stage, "lane2_clips": len(clips),
+        "lane2_shorts": "skipped" if (_shorts_skipped(state) and not clips) else lane2_stage,
+        "lane2_clips": len(clips),
         "lane3_repurpose": pipelines(batch).get("repurpose", "MISSING"),
         "lane3_queued": queue_counts(batch),
         "until": state.get("until") or "",
     }
     lane3_ok = summary["lane3_repurpose"] == "done"
     lane1_ok = summary["lane1_longform"] in ("queued", "skipped")
-    lane2_ok = (summary["lane2_shorts"] == "published") or bool(state.get("until"))
+    lane2_ok = (summary["lane2_shorts"] in ("published", "skipped")) or bool(state.get("until"))
     if lane3_ok and lane1_ok and lane2_ok:
         return {"status": "done", "summary": summary, "steps": _step(state, node, "ran")}
     err = f"batch NOT complete: {json.dumps(summary)}"
@@ -1673,6 +1679,20 @@ def verify_batch(state: BatchState) -> BatchState:
 
 
 # ── routing ──────────────────────────────────────────────────────────────────
+
+def _shorts_skipped(state: BatchState) -> bool:
+    """--skip-shorts (Mike's "no clips at all", 2026-12-12). The flag, or the registry marker it leaves
+    (pipelines.shorts == "skip"), so a later re-drive without the flag still skips Lane 2."""
+    if state.get("skip_shorts"):
+        return True
+    return ((reg_entry(state["batch"]) or {}).get("pipelines") or {}).get("shorts") == "skip"
+
+
+def _after_launch_lane3(state: BatchState) -> str:
+    if state.get("status") == "failed":
+        return END
+    return "join_lane3" if _shorts_skipped(state) else "lane2_select"
+
 
 def _after(node: str, next_node: str, until_key: Optional[str] = None):
     def route(state: BatchState) -> str:
@@ -1698,7 +1718,7 @@ def build_batch_graph(checkpointer=None):
     g.add_edge(START, "intake")
     g.add_conditional_edges("intake", _after("intake", "register"))
     g.add_conditional_edges("register", _after("register", "launch_lane3"))
-    g.add_conditional_edges("launch_lane3", _after("launch_lane3", "lane2_select"))
+    g.add_conditional_edges("launch_lane3", _after_launch_lane3)
     g.add_conditional_edges("lane2_select", _after("lane2_select", "lane2_cut"))
     g.add_conditional_edges("lane2_cut", _after("lane2_cut", "gate_4b", until_key="4b"))
     g.add_conditional_edges("gate_4b", _after("gate_4b", "lane2_tighten_plan"))
@@ -1863,6 +1883,8 @@ def lanes_status(batch: str) -> dict:
         l2 = "cut, 4b review " + ("approved" if "4b" in gates else "PENDING (HITL)")
     elif clip_plan_path(batch).is_file():
         l2 = "clip-plan on disk, cut PENDING"
+    elif (e.get("pipelines") or {}).get("shorts") == "skip":
+        l2 = "skipped"
     elif e:
         l2 = "PENDING (no clip-plan)"
     else:

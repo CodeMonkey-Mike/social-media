@@ -1519,7 +1519,7 @@ def main_post():
 # refuses DONE while any lane is pending. See batch_graph.py for the topology.
 #
 #   python run.py batch --source "<recording>" [--min-sil 0.5] [--shorts-min-sil 0.25]
-#       [--skip-longform] [--until 4b|2nd|finish|build|publish] [--approve 4b,2nd]
+#       [--skip-longform] [--skip-shorts] [--until 4b|2nd|finish|build|publish] [--approve 4b,2nd]
 #       [--delete N,N] [--lane3-brief "..."] [--clip-brief "..."] [--publish-date D]
 #       [--max-builders 2] [--max-prep 4] [--thread ID] [--resume] [--stub ok|fail]
 #   python run.py batch --batch <b> --resume --approve 4b [--delete 2,5]   (after a gate)
@@ -1587,6 +1587,8 @@ def main_batch():
     ap.add_argument("--shorts-min-sil", type=float, default=0.25,
                     help="Lane 2 5B desilence knob (canonical 0.25)")
     ap.add_argument("--skip-longform", action="store_true")
+    ap.add_argument("--skip-shorts", action="store_true",
+                    help="no Lane 2 at all: no clip-strategist, no cut, no gates (persisted on the batches.json entry)")
     ap.add_argument("--until", choices=["", "4b", "2nd", "finish", "build", "publish"],
                     default="", help="stop Lane 2 at this stage (Lane 3 still runs to done)")
     ap.add_argument("--approve", default="", help="pre-approve gates: 4b,2nd")
@@ -1653,7 +1655,8 @@ def main_batch():
         init = {
             "batch": batch, "source": source, "media_dir": media_dir,
             "min_sil": args.min_sil, "shorts_min_sil": args.shorts_min_sil,
-            "skip_longform": args.skip_longform, "publish_date": args.publish_date,
+            "skip_longform": args.skip_longform, "skip_shorts": args.skip_shorts,
+            "publish_date": args.publish_date,
             "until": args.until, "approve": approve, "delete_4b": delete_4b,
             "delete_2nd": delete_2nd, "missed": args.missed, "missed_gate": missed_gate,
             "max_builders": args.max_builders,
@@ -1665,6 +1668,7 @@ def main_batch():
         thread = args.thread or f"batch-{batch}"
         print(f"Batch orchestrator | {batch} | thread {thread}"
               + (f" | --until {args.until}" if args.until else "")
+              + (" | NO SHORTS (--skip-shorts)" if args.skip_shorts else "")
               + (f" | approve {approve}" if approve else ""))
         set_current_batch(batch)
 
