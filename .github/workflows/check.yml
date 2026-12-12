@@ -1,0 +1,43 @@
+name: Check
+
+# The one check, scripts/check.py, on every pull request and on master (roadmap K1, 2026-12-12): every test file, the
+# repo-wide checks, Ruff, strict types and the code limits. Windows, like the machine the pipelines run on; this repo
+# is public, so the minutes cost nothing. The toolkit is checked out beside this repo, as on this machine (file
+# placement and code limits run from it). GitHub requires it to pass before a merge.
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+concurrency:  # a newer push replaces a check still running on an older commit
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: social-media
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: social-media
+      - uses: actions/checkout@v6
+        with:
+          repository: CodeMonkey-Mike/claude-toolkit
+          path: claude-toolkit
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: social-media/scripts/requirements-check.txt
+      - run: python -m pip install -r scripts/requirements-check.txt
+      - run: |
+          git config --global user.name "check"
+          git config --global user.email "check@localhost"
+      - run: python scripts/check.py

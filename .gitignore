@@ -96,3 +96,8 @@ video-creation/longform-edited/graph/data/*.pid
 
 # the kitchen ledger (claude-toolkit plugins/kitchen): working state, rewritten as the chef works; the orders are tracked
 .claude/kitchen/ledger*
+
+# the Python checks (roadmap K4, 2026-12-12): the bare environment the type checker reads (scripts/check.py makes
+# it), and the lint's cache when it runs without --no-cache
+/.venv-check/
+.ruff_cache/
