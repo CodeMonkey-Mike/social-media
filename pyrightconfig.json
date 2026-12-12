@@ -1,0 +1,943 @@
+{
+  "include": [
+    "."
+  ],
+  "exclude": [
+    "**/__pycache__",
+    "**/node_modules",
+    ".claude",
+    ".venv-check"
+  ],
+  "venvPath": ".",
+  "venv": ".venv-check",
+  "pythonVersion": "3.12",
+  "pythonPlatform": "Windows",
+  "typeCheckingMode": "strict",
+  "reportUnknownMemberType": false,
+  "reportUnknownArgumentType": false,
+  "reportUnknownVariableType": false,
+  "reportMissingTypeStubs": false,
+  "reportMissingImports": false,
+  "reportMissingModuleSource": false,
+  "baselineFile": ".claude/basedpyright-baseline.json",
+  "executionEnvironments": [
+    {
+      "root": "video-creation/longform-presentation/media/standard/additional-nodes/assets/card-sources/charts",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/additional-nodes/assets/card-sources/charts"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/additional-nodes/assets/card-sources/text",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/additional-nodes/assets/card-sources/text"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/livestream-aws/assets/card-sources/charts",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/livestream-aws/assets/card-sources/charts"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/livestream-aws/assets/card-sources/text",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/livestream-aws/assets/card-sources/text"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/media/plan-to-make-millions/_previews/qa/charts",
+      "extraPaths": [
+        "video-creation/longform-edited/media/plan-to-make-millions/_previews/qa/charts"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/media/plan-to-make-millions/assets/face-swap/look",
+      "extraPaths": [
+        "video-creation/longform-edited/media/plan-to-make-millions/assets/face-swap/look"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/media/plan-to-make-millions/assets/short/vertical-cards",
+      "extraPaths": [
+        "video-creation/longform-edited/media/plan-to-make-millions/assets/short/vertical-cards"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/additional-nodes/assets/paint",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/additional-nodes/assets/paint"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/livestream-aws/assets/paint",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/livestream-aws/assets/paint"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/longest-bear/_qa/charts-retime",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/longest-bear/_qa/charts-retime"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/longest-bear/_qa/vertical-charts",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/longest-bear/_qa/vertical-charts"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/longest-bear/assets/card-sources",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/longest-bear/assets/card-sources"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/longest-bear/assets/charts",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/longest-bear/assets/charts"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/media/plan-to-make-millions/_previews/comp-build",
+      "extraPaths": [
+        "video-creation/longform-edited/media/plan-to-make-millions/_previews/comp-build"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/media/plan-to-make-millions/_previews/receipt-capture",
+      "extraPaths": [
+        "video-creation/longform-edited/media/plan-to-make-millions/_previews/receipt-capture"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/media/plan-to-make-millions/assets/charts",
+      "extraPaths": [
+        "video-creation/longform-edited/media/plan-to-make-millions/assets/charts"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/media/plan-to-make-millions/assets/slide-sources",
+      "extraPaths": [
+        "video-creation/longform-edited/media/plan-to-make-millions/assets/slide-sources"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/media/plan-to-make-millions/spine/_restore",
+      "extraPaths": [
+        "video-creation/longform-edited/media/plan-to-make-millions/spine/_restore"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/media/plan-to-make-millions/thumbnail/build",
+      "extraPaths": [
+        "video-creation/longform-edited/media/plan-to-make-millions/thumbnail/build"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/additional-nodes/thumbnail",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/additional-nodes/thumbnail"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/livestream-aws/thumbnail",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/livestream-aws/thumbnail"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/longest-bear/_previews",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/longest-bear/_previews"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/longest-bear/research",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/longest-bear/research"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/longest-bear/thumbnail",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/longest-bear/thumbnail"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/media/standard/longest-bear/vertical-intro",
+      "extraPaths": [
+        "video-creation/longform-presentation/media/standard/longest-bear/vertical-intro"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/70x/evaa-70x-major-lambo-territory/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/70x/evaa-70x-major-lambo-territory/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/70x/lab-20x-call-did-353x/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/70x/lab-20x-call-did-353x/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/70x/paychecks-go-away-ownership-wins/_qa/build",
+      "extraPaths": [
+        "video-creation/shorts/70x/paychecks-go-away-ownership-wins/_qa/build"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/70x/paychecks-go-away-ownership-wins/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/70x/paychecks-go-away-ownership-wins/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-again/ai-compute-ski-slope-to-rocket-ship/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/evaa-again/ai-compute-ski-slope-to-rocket-ship/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-again/evaa-8-dollars-lab-kept-going/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/evaa-again/evaa-8-dollars-lab-kept-going/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-again/evaa-still-pumping-into-the-billions/_qa/build",
+      "extraPaths": [
+        "video-creation/shorts/evaa-again/evaa-still-pumping-into-the-billions/_qa/build"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-again/evaa-still-pumping-into-the-billions/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/evaa-again/evaa-still-pumping-into-the-billions/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-again/insider-plays-kols-exit-liquidity/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/evaa-again/insider-plays-kols-exit-liquidity/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-again/one-in-ten-rugs-who-cares/_qa/build",
+      "extraPaths": [
+        "video-creation/shorts/evaa-again/one-in-ten-rugs-who-cares/_qa/build"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59-impact/_qa/build",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59-impact/_qa/build"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59-impact/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59-impact/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59/_qa/build",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59/_qa/build"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59/_qa/plan",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59/_qa/plan"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/evaa-run-two-weeks-old-keep-a-moon-bag-impact/_qa/build",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/evaa-run-two-weeks-old-keep-a-moon-bag-impact/_qa/build"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/evaa-run-two-weeks-old-keep-a-moon-bag-impact/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/evaa-run-two-weeks-old-keep-a-moon-bag-impact/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/evaa-run-two-weeks-old-keep-a-moon-bag/_qa/build",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/evaa-run-two-weeks-old-keep-a-moon-bag/_qa/build"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/evaa-run-two-weeks-old-keep-a-moon-bag/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/evaa-run-two-weeks-old-keep-a-moon-bag/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/kaspa-no-binance-in-a-bear-market/_qa/build",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/kaspa-no-binance-in-a-bear-market/_qa/build"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/kaspa-no-binance-in-a-bear-market/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/kaspa-no-binance-in-a-bear-market/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/pengu-powerhouse-20-billion/_qa/build",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/pengu-powerhouse-20-billion/_qa/build"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/pengu-powerhouse-20-billion/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/pengu-powerhouse-20-billion/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/small-bets-compound-into-the-millions/_qa/build",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/small-bets-compound-into-the-millions/_qa/build"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/small-bets-compound-into-the-millions/_qa/whisper",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/small-bets-compound-into-the-millions/_qa/whisper"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/skills/remotion-shorts-build/scripts",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/skills/remotion-shorts-build/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/longform-discussion/media/2026-11-05-qnt-kaspa/slides",
+      "extraPaths": [
+        "video-creation/longform-discussion/media/2026-11-05-qnt-kaspa/slides"
+      ]
+    },
+    {
+      "root": "video-creation/longform-discussion/media/bitcoin-update/slides",
+      "extraPaths": [
+        "video-creation/longform-discussion/media/bitcoin-update/slides"
+      ]
+    },
+    {
+      "root": "video-creation/longform-discussion/media/bitcoin-update/thumbnail",
+      "extraPaths": [
+        "video-creation/longform-discussion/media/bitcoin-update/thumbnail"
+      ]
+    },
+    {
+      "root": "video-creation/longform-discussion/media/langgraph-updates/slides",
+      "extraPaths": [
+        "video-creation/longform-discussion/media/langgraph-updates/slides"
+      ]
+    },
+    {
+      "root": "video-creation/longform-discussion/media/langgraph-updates/thumbnail",
+      "extraPaths": [
+        "video-creation/longform-discussion/media/langgraph-updates/thumbnail"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/70x/paychecks-go-away-ownership-wins/_qa",
+      "extraPaths": [
+        "video-creation/shorts/70x/paychecks-go-away-ownership-wins/_qa"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-again/evaa-8-dollars-lab-kept-going/_qa",
+      "extraPaths": [
+        "video-creation/shorts/evaa-again/evaa-8-dollars-lab-kept-going/_qa"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-again/evaa-still-pumping-into-the-billions/_qa",
+      "extraPaths": [
+        "video-creation/shorts/evaa-again/evaa-still-pumping-into-the-billions/_qa"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-again/insider-plays-kols-exit-liquidity/_qa",
+      "extraPaths": [
+        "video-creation/shorts/evaa-again/insider-plays-kols-exit-liquidity/_qa"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59-impact/_qa",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59-impact/_qa"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59/_qa",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/evaa-45-cents-to-18-59/_qa"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/evaa-run-two-weeks-old-keep-a-moon-bag-impact/_qa",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/evaa-run-two-weeks-old-keep-a-moon-bag-impact/_qa"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/evaa-run-two-weeks-old-keep-a-moon-bag/_qa",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/evaa-run-two-weeks-old-keep-a-moon-bag/_qa"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/kaspa-no-binance-in-a-bear-market/_qa",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/kaspa-no-binance-in-a-bear-market/_qa"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/pengu-powerhouse-20-billion/_qa",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/pengu-powerhouse-20-billion/_qa"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/evaa-ath/small-bets-compound-into-the-millions/_qa",
+      "extraPaths": [
+        "video-creation/shorts/evaa-ath/small-bets-compound-into-the-millions/_qa"
+      ]
+    },
+    {
+      "root": "video-creation/vertical-ai-persona/kaspa-wise-man/prototype-fl-07/_white-1x1",
+      "extraPaths": [
+        "video-creation/vertical-ai-persona/kaspa-wise-man/prototype-fl-07/_white-1x1"
+      ]
+    },
+    {
+      "root": "repurpose/output/archie-promo-vqa/inpaint",
+      "extraPaths": [
+        "repurpose/output/archie-promo-vqa/inpaint"
+      ]
+    },
+    {
+      "root": "video-creation/ai-engineering/skills/deck-and-containers",
+      "extraPaths": [
+        "video-creation/ai-engineering/skills/deck-and-containers"
+      ]
+    },
+    {
+      "root": "video-creation/ai-engineering/skills/remotion-explainer-build",
+      "extraPaths": [
+        "video-creation/ai-engineering/skills/remotion-explainer-build"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/skills/clip-evals",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/skills/clip-evals"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-10-23-best-time-to-buy",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-10-23-best-time-to-buy"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-10-26-30x-tao",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-10-26-30x-tao"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-11-04-bull-run-back",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-11-04-bull-run-back"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-11-07-300-to-333k",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-11-07-300-to-333k"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-11-09-my-100x-plays",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-11-09-my-100x-plays"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-11-18-plays-ripping",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-11-18-plays-ripping"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-11-19-token-reveal",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-11-19-token-reveal"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-11-21-39x-while-everyone-cries",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-11-21-39x-while-everyone-cries"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-11-22-awesome-buys",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-11-22-awesome-buys"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-11-29-39x-2nd-time",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-11-29-39x-2nd-time"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-11-30-112x-bear-market",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-11-30-112x-bear-market"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-12-01-alt-coins",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-12-01-alt-coins"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-12-02-my-next-70x",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-12-02-my-next-70x"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/2026-12-06-best-time-to-buy",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/2026-12-06-best-time-to-buy"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail/peach",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail/peach"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/skills/clip-inserts",
+      "extraPaths": [
+        "video-creation/longform-edited/skills/clip-inserts"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/skills/comp-build",
+      "extraPaths": [
+        "video-creation/longform-edited/skills/comp-build"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/skills/doc-reference",
+      "extraPaths": [
+        "video-creation/longform-edited/skills/doc-reference"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/skills/edit-plan-and-cue-sheet",
+      "extraPaths": [
+        "video-creation/longform-edited/skills/edit-plan-and-cue-sheet"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/skills/longform-to-short",
+      "extraPaths": [
+        "video-creation/longform-edited/skills/longform-to-short"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/skills/video-qa",
+      "extraPaths": [
+        "video-creation/longform-edited/skills/video-qa"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/skills/yt-post",
+      "extraPaths": [
+        "video-creation/longform-edited/skills/yt-post"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/skills/card-overlays",
+      "extraPaths": [
+        "video-creation/longform-presentation/skills/card-overlays"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/skills/clip-insert",
+      "extraPaths": [
+        "video-creation/longform-presentation/skills/clip-insert"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/skills/code-zoom",
+      "extraPaths": [
+        "video-creation/longform-presentation/skills/code-zoom"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/skills/desilence",
+      "extraPaths": [
+        "video-creation/longform-presentation/skills/desilence"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/skills/music-bed",
+      "extraPaths": [
+        "video-creation/longform-presentation/skills/music-bed"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/skills/script",
+      "extraPaths": [
+        "video-creation/longform-presentation/skills/script"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/skills/spotlight",
+      "extraPaths": [
+        "video-creation/longform-presentation/skills/spotlight"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/skills/thumbnail",
+      "extraPaths": [
+        "video-creation/longform-presentation/skills/thumbnail"
+      ]
+    },
+    {
+      "root": "video-creation/skills/burst-removal/scripts",
+      "extraPaths": [
+        "video-creation/skills/burst-removal/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/skills/cover-blackout/scripts",
+      "extraPaths": [
+        "video-creation/skills/cover-blackout/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/skills/defumbler/scripts",
+      "extraPaths": [
+        "video-creation/skills/defumbler/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/skills/desilencer/scripts",
+      "extraPaths": [
+        "video-creation/skills/desilencer/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/skills/effects-library/scripts",
+      "extraPaths": [
+        "video-creation/skills/effects-library/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/skills/filler-removal/scripts",
+      "extraPaths": [
+        "video-creation/skills/filler-removal/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/skills/music-sourcing/scripts",
+      "extraPaths": [
+        "video-creation/skills/music-sourcing/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/skills/sfx-library/scripts",
+      "extraPaths": [
+        "video-creation/skills/sfx-library/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/vertical-ai-persona/kaspa-wise-man/prototype-intro",
+      "extraPaths": [
+        "video-creation/vertical-ai-persona/kaspa-wise-man/prototype-intro"
+      ]
+    },
+    {
+      "root": "video-creation/yuli-y-ana/media/faithful-crypto-intro",
+      "extraPaths": [
+        "video-creation/yuli-y-ana/media/faithful-crypto-intro"
+      ]
+    },
+    {
+      "root": "repurpose/output/archie-promo-vqa",
+      "extraPaths": [
+        "repurpose/output/archie-promo-vqa"
+      ]
+    },
+    {
+      "root": "repurpose/output/golden-kitty-dominance-lane3-fix",
+      "extraPaths": [
+        "repurpose/output/golden-kitty-dominance-lane3-fix"
+      ]
+    },
+    {
+      "root": "repurpose/output/golden-kitty-vert",
+      "extraPaths": [
+        "repurpose/output/golden-kitty-vert"
+      ]
+    },
+    {
+      "root": "repurpose/output/kaspa-lane3-fix",
+      "extraPaths": [
+        "repurpose/output/kaspa-lane3-fix"
+      ]
+    },
+    {
+      "root": "repurpose/output/silver-lane3-fix",
+      "extraPaths": [
+        "repurpose/output/silver-lane3-fix"
+      ]
+    },
+    {
+      "root": "repurpose/output/spon-lane3-fix",
+      "extraPaths": [
+        "repurpose/output/spon-lane3-fix"
+      ]
+    },
+    {
+      "root": "repurpose/output/uptober-lane3-fix",
+      "extraPaths": [
+        "repurpose/output/uptober-lane3-fix"
+      ]
+    },
+    {
+      "root": "schedule-tweets/scripts/lib",
+      "extraPaths": [
+        "schedule-tweets/scripts/lib"
+      ]
+    },
+    {
+      "root": "video-creation/assets/transitions",
+      "extraPaths": [
+        "video-creation/assets/transitions"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/graph",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/graph"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/scripts",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/livestream-repurpose/thumbnail",
+      "extraPaths": [
+        "video-creation/livestream-repurpose/thumbnail"
+      ]
+    },
+    {
+      "root": "video-creation/longform-discussion/scripts",
+      "extraPaths": [
+        "video-creation/longform-discussion/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/graph",
+      "extraPaths": [
+        "video-creation/longform-edited/graph"
+      ]
+    },
+    {
+      "root": "video-creation/longform-edited/scripts",
+      "extraPaths": [
+        "video-creation/longform-edited/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/longform-presentation/scripts",
+      "extraPaths": [
+        "video-creation/longform-presentation/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/shorts/_tooling",
+      "extraPaths": [
+        "video-creation/shorts/_tooling"
+      ]
+    },
+    {
+      "root": "video-creation/skills/cache-cleanup",
+      "extraPaths": [
+        "video-creation/skills/cache-cleanup"
+      ]
+    },
+    {
+      "root": "video-creation/skills/captions",
+      "extraPaths": [
+        "video-creation/skills/captions"
+      ]
+    },
+    {
+      "root": "video-creation/skills/chunked-render",
+      "extraPaths": [
+        "video-creation/skills/chunked-render"
+      ]
+    },
+    {
+      "root": "video-creation/skills/elevenlabs-lipsync",
+      "extraPaths": [
+        "video-creation/skills/elevenlabs-lipsync"
+      ]
+    },
+    {
+      "root": "video-creation/skills/envato-broll",
+      "extraPaths": [
+        "video-creation/skills/envato-broll"
+      ]
+    },
+    {
+      "root": "video-creation/skills/linkedin-cut",
+      "extraPaths": [
+        "video-creation/skills/linkedin-cut"
+      ]
+    },
+    {
+      "root": "video-creation/skills/overlay-alpha",
+      "extraPaths": [
+        "video-creation/skills/overlay-alpha"
+      ]
+    },
+    {
+      "root": "video-creation/skills/receipt-capture",
+      "extraPaths": [
+        "video-creation/skills/receipt-capture"
+      ]
+    },
+    {
+      "root": "video-creation/skills/run-queue",
+      "extraPaths": [
+        "video-creation/skills/run-queue"
+      ]
+    },
+    {
+      "root": "video-creation/skills/usage-ledger",
+      "extraPaths": [
+        "video-creation/skills/usage-ledger"
+      ]
+    },
+    {
+      "root": "video-creation/vertical-ai-persona/kaspa-wise-man",
+      "extraPaths": [
+        "video-creation/vertical-ai-persona/kaspa-wise-man"
+      ]
+    },
+    {
+      "root": "video-creation/vertical-ai-persona/scripts",
+      "extraPaths": [
+        "video-creation/vertical-ai-persona/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/watch/hyperedit-analysis",
+      "extraPaths": [
+        "video-creation/watch/hyperedit-analysis"
+      ]
+    },
+    {
+      "root": "video-creation/whiteboard/scripts",
+      "extraPaths": [
+        "video-creation/whiteboard/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/yuli-y-ana/channel",
+      "extraPaths": [
+        "video-creation/yuli-y-ana/channel"
+      ]
+    },
+    {
+      "root": "cleanup/targets",
+      "extraPaths": [
+        "cleanup/targets"
+      ]
+    },
+    {
+      "root": "repurpose/output",
+      "extraPaths": [
+        "repurpose/output"
+      ]
+    },
+    {
+      "root": "repurpose/scripts",
+      "extraPaths": [
+        "repurpose/scripts"
+      ]
+    },
+    {
+      "root": "schedule-tweets/scripts",
+      "extraPaths": [
+        "schedule-tweets/scripts"
+      ]
+    },
+    {
+      "root": "video-creation/skills",
+      "extraPaths": [
+        "video-creation/skills"
+      ]
+    },
+    {
+      "root": "video-creation/topic-radar",
+      "extraPaths": [
+        "video-creation/topic-radar"
+      ]
+    },
+    {
+      "root": "x-reply-guy/scripts",
+      "extraPaths": [
+        "x-reply-guy/scripts"
+      ]
+    },
+    {
+      "root": "cleanup",
+      "extraPaths": [
+        "cleanup"
+      ]
+    },
+    {
+      "root": "scripts",
+      "extraPaths": [
+        "scripts"
+      ]
+    }
+  ]
+}

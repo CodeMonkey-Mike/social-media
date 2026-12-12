@@ -13,6 +13,19 @@ What it runs:
   run side by side.
 - **The repo-wide checks** (CHECKS below): file placement (the full scan), the harness limits, the Fable fallback, the
   chunked-render rule and the queue-data persona lint.
+- **The code checks of roadmap K4 (2026-12-12):**
+  - **Ruff** (`ruff.toml`): undefined names, unused imports and variables, pycodestyle's errors. What each file broke
+    on 2026-12-12 is listed per file in `ruff.toml`; a file comes off that list when it is cleaned up.
+  - **Types:** basedpyright in strict mode for our own code (`pyrightconfig.json`), against `.venv-check`, a bare
+    Python environment this script makes, so this machine and CI see the same (no) libraries. The errors that
+    existed on 2026-12-12 are recorded in `.claude/basedpyright-baseline.json`; only new ones fail.
+  - **Code limits:** the toolkit's code-limits plugin with `.claude/code-limits.json`. What was over a limit on
+    2026-12-12 is in `.claude/code-limits-baseline.json` at its size, and may not grow.
+  The lists and baselines only shrink: never add to one, rewrite one or raise a limit to make a check pass.
+
+`python scripts/check.py --files a.py b.py` runs only Ruff, types and code limits on those files: what the Stop hook
+runs (`.claude/stop-check.json`, the toolkit's stop-check plugin) on the Python files an agent edited. What it needs
+beyond Python: `python -m pip install --user -r scripts/requirements-check.txt` (CI installs the same).
 
 A pull request runs it before it opens (playbooks/pull-requests.md, step 2). A new test file joins by itself; a new
 repo-wide check is one line in CHECKS. It never fixes anything and never loosens a check: a red line is reported, and
@@ -22,24 +35,52 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
 TIMEOUT_S = 600
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+from sibling_repos import toolkit_dir  # noqa: E402
+
+CODE_LIMITS = str(toolkit_dir() / "plugins" / "code-limits" / "scripts" / "code_limits.py")
+TYPES_VENV = REPO_ROOT / ".venv-check"
+
+
+def placement_args() -> list[str]:
+    """On GitHub's runner the sibling repos aren't there, so the dead-pointer rule would call every name of theirs
+    dead. CI runs the scan with that one rule off; on this machine it runs in full (here, at commit, at turn end)."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return []
+    rules = json.loads((REPO_ROOT / ".claude" / "file-placement.json").read_text(encoding="utf-8"))
+    rules["modes"]["dead-pointer"] = "off"
+    copy = Path(tempfile.gettempdir()) / "file-placement-ci.json"
+    copy.write_text(json.dumps(rules), encoding="utf-8")
+    return ["--config", str(copy)]
+
+
+def ensure_types_venv() -> None:
+    """The type checker reads libraries from .venv-check only (pyrightconfig.json): a bare environment, made once."""
+    if not (TYPES_VENV / "pyvenv.cfg").is_file():
+        subprocess.run([PY, "-m", "venv", "--without-pip", str(TYPES_VENV)], check=True, capture_output=True)
 
 # Repo-wide checks: (name, command, run from). Each exits 0 when clean.
 CHECKS = [
-    ("file placement (full scan)", [PY, "scripts/check-file-placement.py"], "."),
+    ("file placement (full scan)", [PY, "scripts/check-file-placement.py", *placement_args()], "."),
     ("harness limits", [PY, "scripts/check-harness.py"], "."),
     ("Fable fallback in every spawner", [PY, "scripts/check-fable-fallback.py"], "."),
     ("Remotion renders go through chunked-render", [PY, "scripts/check-remotion-render.py"], "."),
     ("queue data persona lint", [PY, "scripts/persona-lint.py"], "."),
+    ("Ruff", [PY, "-m", "ruff", "check", "--no-cache", "--quiet", "."], "."),
+    ("types (basedpyright, strict)", [PY, "-m", "basedpyright"], "."),
+    ("code limits", [PY, CODE_LIMITS], "."),
 ]
 
 # Left out by --quick: each takes over a minute (measured 2026-12-10).
@@ -91,12 +132,29 @@ def run_one(item: tuple[str, list[str], str]) -> tuple[str, int, float, str]:
     return name, code, time.monotonic() - start, out
 
 
+def check_files(files: list[str]) -> int:
+    """The fast checks on a few Python files, one after another (what .claude/stop-check.json runs)."""
+    failed = 0
+    for name, cmd in (("Ruff", [PY, "-m", "ruff", "check", "--no-cache", "--quiet", "--force-exclude", *files]),
+                      ("types (basedpyright, strict)", [PY, "-m", "basedpyright", *files]),
+                      ("code limits", [PY, CODE_LIMITS, *files])):
+        _, code, _, out = run_one((name, cmd, "."))
+        if code != 0:
+            failed += 1
+            print(f"--- {name}\n{out.strip()}\n")
+    return 1 if failed else 0
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="social-media's one check command (exit 0 = every check passed).")
     ap.add_argument("--quick", action="store_true", help="leave out the slow tests (over a minute each)")
     ap.add_argument("--only", help="run only the items whose name contains this text")
     ap.add_argument("--list", action="store_true", help="print what would run, and how, without running it")
+    ap.add_argument("--files", nargs="+", help="only Ruff, types and code limits, on these Python files (the Stop hook)")
     args = ap.parse_args(argv)
+    ensure_types_venv()
+    if args.files:
+        return check_files(args.files)
 
     items = plan(args.quick, args.only)
     if not items:

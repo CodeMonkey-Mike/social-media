@@ -20,6 +20,7 @@
     ".claude", ".git", ".gitattributes", ".github", ".githooks", ".gitignore",
     "CLAUDE.md", "README.md", "ORCHESTRATOR-PLAN.md",
     "batches.json",
+    "pyrightconfig.json", "ruff.toml", ".ruff_cache", ".venv-check",
     "cleanup", "persona", "playbooks", "repurpose", "schedule-tweets", "scripts", "video-creation", "x-reply-guy"
   ],
 

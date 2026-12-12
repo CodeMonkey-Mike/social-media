@@ -95,7 +95,7 @@ def main():
     # scenes, never the Remotion-synthetic glow; a hold with no interior join gets no punch and no leak)
     joins_p = proj / "spine" / "jumpcuts-final.json"
     if not joins_p.is_file():
-        subprocess.run([sys.executable, str(Path(__file__).resolve().parents[2] / "scripts" / "list_face_joins.py"), str(proj), "--scope", scope],
+        subprocess.run([sys.executable, str(Path(__file__).resolve().parents[2] / "scripts" / "list_face_joins.py"), str(proj), "--scope", a.scope],
                        check=False)
     # the per-video FACE transition style (graph/common.py FACE_STYLES, `run.py --face-style`, GRAPH-PROGRESS.json settings)
     try:

@@ -1,0 +1,6 @@
+# What scripts/check.py's code checks need beyond Python 3.12, pinned (roadmap K1 and K4, 2026-12-12). CI installs
+# exactly this; on this machine: python -m pip install --user -r scripts/requirements-check.txt
+# The type checker never reads these from here: it checks against .venv-check, a bare environment (pyrightconfig.json).
+pytest==9.1.1
+ruff==0.17.6
+basedpyright==1.40.2
