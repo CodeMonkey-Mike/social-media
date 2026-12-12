@@ -127,3 +127,8 @@ logs have no clip numbers. The old prompt versions could not be recovered, so al
     Claude the wrong thing. Working title: "I had AI grade how I prompt it, across 1,000 sessions." Not ranked yet;
     the build plan is idea 18 in `demos/ideas.md` (private). Pairs with token tracking (3): fewer wasted turns is a
     cost number.
+11. **The harness updates** (added 2026-12-12, Mike's idea, not ranked yet). What we built around the agents in
+    four repos in a week: a trimmed session, a shared toolkit, a second reviewer on every PR, checks an agent can't
+    skip, and a lean CLAUDE.md. Detail and counts: `HARNESS-AND-KITCHEN-VIDEOS.md`.
+12. **The kitchen** (added 2026-12-12, Mike's idea, not ranked yet). A chef, cooks and a taster that turn one order
+    into reviewed, merged PRs while Mike is away: 14 orders, 28 PRs in two days. Same file.
