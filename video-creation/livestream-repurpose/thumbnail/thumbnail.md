@@ -29,7 +29,8 @@ thumbnail/
   `cut_person` (isnet-general-use; the human-seg model dragged in a door) and set on the right with
   `place_person(scale, dx)`, measured so his hair clears the headline and the coins (a shoulder going
   off-frame is fine). Never his face from an AI render or a stream frame: they are soft, and
-  upscaling them does not fix it.
+  upscaling them does not fix it. The one exception is a thumbnail where Mike asks for an
+  EXAGGERATED or hyperreal version of himself: see "Mike made hyperreal" below.
 - **Canvas** 1920x1080. (`clean_left` remains for a one-off that keeps a source's own background.)
 - **Headline** top left, ONE idea per line ("Best Time" / "To Buy"), as big as fits (`headline`):
   Impact, smooth gold gradient (top 250,222,120 -> mid 247,205,80 -> bottom 250,180,8, sampled from
@@ -160,6 +161,35 @@ kit layout, the stream's `build.py` does the edit. Reuse `2026-11-09-my-100x-pla
   by colour, edge colours pushed out from inside, tone-matched by the smooth difference where both show the same
   background. The foreground dirt differs between thumbnails, so the old coin's spot and the dirt in front of the new
   coin's buried bottom (a band under its lowest pixel per column, faded) come from the sibling too.
+
+### Mike made hyperreal: a ChatGPT edit of only him (2026-12-12, `2026-12-12-mic-hell/build.py`)
+
+Use this when Mike asks to look exaggerated: fiercer, angrier, sweating, a different shirt, more vivid skin.
+Mike approved the result ("This one actually looks very good").
+- **What failed first.** A code-only grade of the stream frame (`look.py`, kept for comparison) failed on every count:
+  - the sweat looked like "balls of pearls" and the drips looked like scratches
+  - the clarity made the skin crunchy
+  - a recoloured shirt leaked green onto his neck and hands
+  - fixing the cheek's colour cast left a blocky patch
+  - his rim light read as an outline behind his hair
+- **What worked.** A ChatGPT image edit of only him, through the `chatgpt-image` plugin's `generate_asset.py`:
+  - Pass the best frame as `--reference-image`, with `--purpose thumbnail-edit`.
+  - Hold the `chatgpt` stage lock (`video-creation/shorts/_tooling/stage_lock.py acquire|release chatgpt`).
+  - The prompt is `ai-prompt.txt`.
+  - Everything else stays in code: the layout, headline, icons and background.
+- **The prompt says:**
+  - 16:9, same framing, pose and camera angle
+  - keep his exact face, identity, curly hair, the gap in his teeth and his expression
+  - the changes, numbered: hyperreal detail and stronger anger (veins, frown lines); flushed red skin with the webcam's
+    teal cast removed; photographic sweat sheen and trickles, "not cartoon droplets"; the new shirt; keep the mic and
+    his fists
+  - a **plain flat grey background**, so `cut_person` gives a clean edge with no halo
+- **Write the prompt on ONE line.** With line breaks, the composer only took the first 200-300 characters and nothing
+  was sent.
+- **Place the take with its own scale, dx and dy** (`AI_PLACE`). The edit comes back at a different size (1672x941).
+  Lower it until his arm runs off the bottom edge with no hard diagonal cut.
+- **Check the likeness before handing it over.** The model can age or roughen his skin. Tell Mike to judge whether it
+  still looks like him.
 
 ## Steps
 
