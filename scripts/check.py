@@ -86,6 +86,12 @@ CHECKS = [
 # Left out by --quick: each takes over a minute (measured 2026-12-10).
 SLOW = {"video-creation/skills/chunked-render/test_chunked_render.py"}
 
+# Left out on GitHub's runner only, each with the reason. Everywhere else they run.
+THIS_MACHINE_ONLY = {
+    "video-creation/skills/chunked-render/test_chunked_render.py":
+        "it renders with Remotion, which lives in the Remotion repo beside this one, with its Node packages",
+}
+
 MAIN_BLOCK = re.compile(r"^if __name__ == [\"']__main__[\"']\s*:", re.M)
 PYTEST_TEST = re.compile(r"^\s*(def test_\w+|class \w+\(.*TestCase.*\)\s*:)", re.M)
 
@@ -107,8 +113,12 @@ def how_to_run(rel: str) -> tuple[list[str], str, str]:
 
 def plan(quick: bool, only: str | None) -> list[tuple[str, list[str], str]]:
     items = []
+    on_ci = os.environ.get("GITHUB_ACTIONS") == "true"
     for rel in test_files():
         if quick and rel in SLOW:
+            continue
+        if on_ci and rel in THIS_MACHINE_ONLY:
+            print(f"SKIP on CI  {rel}: {THIS_MACHINE_ONLY[rel]}")
             continue
         cmd, cwd, kind = how_to_run(rel)
         items.append((f"{rel} ({kind})", cmd, cwd))

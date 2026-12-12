@@ -4,3 +4,7 @@
 pytest==9.1.1
 ruff==0.17.6
 basedpyright==1.40.2
+# Imported by test files (test_asset_qa_retry, test_clip_evals, the Fable-fallback check: LangGraph; overlay-alpha:
+# Pillow), at this machine's versions.
+langgraph==1.2.10
+pillow==12.2.0
