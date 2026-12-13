@@ -1,0 +1,55 @@
+/* ============================================================================
+   accents/solana.css: the SOLANA ACCENT (Mike, 2026-12-13, the `solana` video: "make the color theme of this video the
+   dark theme, with a little bit of the Solana colors, like the purplish colors").
+   A per-video THIRD stylesheet, loaded after container-canonical.css (run.py --container-theme dark --container-accent
+   solana; GRAPH-PROGRESS.json settings.container_accent). It re-maps ONLY the page / card / text / accent tokens to
+   solana.com's own look (measured on the live site 2026-12-13 in headless Chrome: a screenshot, the computed styles,
+   the site's CSS and the logo's SVG gradient): a pure black page (#000000; #121212 below the fold, one section fades
+   #000000 to a violet-black #14001D) with a purple glow top-right and a faint green-teal glow low on the hero, white
+   headlines, grey body text #ABABBA, secondary grey #848895, the brand purple #9945FF (--violet) and the brand green
+   #14F195 (--green), the logo gradient #9945FF > #8752F3 > #5497D5 > #43B4CA > #28E0B9 > #19FB9B, a lavender #CA9FF5
+   and an orchid #D884F0 as the supporting tints. MOSTLY BLACK: purple is the one main accent, green is the second (good /
+   positive / the lit wire), the logo gradient only on the divider and the opt-in .hl.grad hero word. Anatomy, type,
+   sizes and every rule of the locked stylesheet stay untouched.
+   Contrast on the black page: white ~ 20:1, body grey #ABABBA ~ 9:1, muted #848895 ~ 5.8:1, green #14F195 ~ 13.7:1,
+   lavender numbers #CA9FF5 ~ 9.5:1, orchid #D884F0 ~ 8.3:1, red #FF5C7A ~ 6.9:1. The raw brand purple #9945FF is only
+   ~ 4.5:1, so purple TEXT is lifted to #B47EFF (~ 7.2:1); the raw #9945FF stays for strokes, fills and glows (>= 3:1).
+   ============================================================================ */
+:root{
+  --bg-deep:#050409; --bg-card:#0E0C14; --bg-card-hover:#16121F;
+  /* the ONE accent: Solana purple (key word, neutral supporting, brand); green is the second (good / positive / lit) */
+  --accent-cyan:#9945FF; --accent-purple:#B47EFF;
+  --accent-green:#14F195; --accent-teal:#14F195;
+  --accent-gold:#D884F0;                 /* special / warning: the site's orchid, so it stays in the purple family */
+  --accent-red:#FF5C7A;
+  --accent-text:#B47EFF;                 /* lifted Solana purple for highlighted headline words (7.2:1 vs #9945FF 4.5:1) */
+  --text-primary:#FFFFFF; --text-secondary:#ABABBA; --text-muted:#848895;
+  --border:#2E2350;
+  --grid:#17121F; --axis:#5E5A72; --wire:#14F195; --ink:#FFFFFF;
+}
+body{background:#000000}
+/* the page (Mike, 2026-12-13: "the dark theme, with a little bit of the Solana colors"): solana.com's black as the base,
+   ONE purple glow from the top-right (the hero's #9945FF / #6E1FCE haze) and a much fainter green-teal glow lower-left,
+   so the two brand ends sit at opposite corners of the frame */
+.frame{--acc-rgb:153,69,255;
+  background:
+    radial-gradient(ellipse 58% 62% at 92% 6%, rgba(110,31,206,.34) 0%, rgba(153,69,255,.12) 42%, rgba(153,69,255,0) 74%),
+    radial-gradient(ellipse 40% 36% at 6% 96%, rgba(20,241,149,.07) 0%, rgba(40,224,185,.03) 46%, rgba(40,224,185,0) 76%),
+    #050409}
+/* numbers in the site's lavender (the purple family, readable at 9.5:1); a .mono inside a highlight keeps its colour,
+   and so does one inside the eyebrow (the eyebrow is muted, NEVER coloured: the locked stylesheet's anatomy) */
+.mono{color:#CA9FF5}
+.hl .mono,.accent-word .mono,.g .mono,.go .mono,.ey .mono{color:inherit}
+/* cards: near-black glass with the thin purple outline of the site's cards */
+.card,.col,.panel,.ecard,.nd,.node,.box{background:rgba(14,12,20,.80);border-color:#2E2350;
+  box-shadow:0 0 0 1px rgba(153,69,255,.16),0 18px 40px rgba(0,0,0,.55)}
+/* headline highlight word: lifted Solana purple (solana.com's headlines are white; the purple is the video's one accent) */
+.hl,.accent-word,em.hl{color:var(--accent-text);font-style:normal}
+/* opt-in HERO touch, at most one word per video (the title card): the key word filled with the logo gradient */
+.hl.grad{background:linear-gradient(90deg,#B47EFF 0%,#9945FF 18%,#5497D5 52%,#28E0B9 74%,#19FB9B 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.divider{background:linear-gradient(90deg,#9945FF,#8752F3 22%,#5497D5 50%,#28E0B9 72%,#14F195)}
+/* diagrams / charts: GREEN lit wires and nodes on black, dim purple resting wires; one series = green, a second = purple */
+svg .wire,svg line.wire,svg path.wire{stroke:var(--wire)}
+svg .wire.rest{stroke:#3D2E66}
+svg .series-2{stroke:#9945FF;fill:#9945FF}
