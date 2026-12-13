@@ -147,7 +147,7 @@ QUOTED = re.compile(r"(`[^`]*`|\"[^\"]*\"|“[^”]*”)")   # code spans and ve
 
 
 # 14: phrases Mike doesn't say on a spoken line (persona spoken_voice.word_choice_rules), each a FAIL with its swap
-BANNED_SPOKEN = ((re.compile(r"\bhonest(?:ly)?\b", re.I), "an 'honest' lead-in on a spoken line (Mike reads it as deceitful); say \"Here's the thing\" (persona word_choice_rules)"),
+BANNED_SPOKEN = ((re.compile(r"\bhonest(?:ly)?\b", re.I), "an 'honest' lead-in on a spoken line (Mike reads it as deceitful); use a caveat lead-in that rotates, like \"But just remember\" (persona word_choice_rules.caveat_lead_ins)"),
                  (re.compile(r"\bin the back\b(?!\s+of\b)", re.I), "'in the back' for the company doing the unseen work (it sounds like a back room); say 'behind the scenes' (persona word_choice_rules)"))
 
 
