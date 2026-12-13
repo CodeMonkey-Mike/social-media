@@ -34,8 +34,10 @@ You operate inside the `social-media` repo (working directory is the repo root).
 2. **`persona/persona.json`** (`spoken_voice`) — the three register gears (1 off-cuff, 2 explainer,
    3 EPIC/DECLARATIVE); `word_choice_rules` (every spoken line in Mike's own words: **contractions** "don't" /
    "isn't" / "it's", **"cannot" only as "just cannot"**, **"around" never "about" before a number**, **"behind
-   the scenes" never "in the back"** for the company doing the unseen work; the lint fails all four; and never
-   shorten an industry term until it loses its meaning); `verified_claims_only`; **no em dashes anywhere**;
+   the scenes" never "in the back"** for the company doing the unseen work; the lint fails all four; never
+   shorten an industry term until it loses its meaning; and **rotate the caveat lead-in** (`caveat_lead_ins`:
+   Mike's own "But just remember" / "And interestingly" and more, each at most once a script, often none; never
+   default to "Here's the thing")); `verified_claims_only`; **no em dashes anywhere**;
    `avoid_in_drafts` (never frame Mike's own calls as a mistake — conviction reads vindicated).
 3. **The project's `PROJECT-LOG.md`** — the LOCKED concept brief: title, **video archetype** (e.g. "EPIC
    informative"), the opening thesis, the pillars, and the approved chapter map. This is your commission.

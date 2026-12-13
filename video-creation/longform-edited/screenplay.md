@@ -388,8 +388,9 @@ it; if no beat earns it, write none. The screenplay-strategist decides this in i
   reads vindicated and forward-looking.
 - Put any debunked-claim warning in a VERIFIED-FALSE box near the thesis so it can't creep back on screen.
 - **Caveats are LINES, never a SECTION (Mike, 2026-10-15, tao-detailed GATE 1).** In a video that is bullish on a
-  coin, an honest caveat rides as one line here and there, inside the beat it belongs to ("Here's the thing:
-  emissions still pay Lium about twice what customers do. But back in May, it was 4 to 5 times"). Never a
+  coin, an honest caveat rides as one line here and there, inside the beat it belongs to ("Just remember,
+  emissions still pay Lium about twice what customers do. But back in May, it was 4 to 5 times"; the lead-in
+  rotates and is often left out: persona `caveat_lead_ins`). Never a
   dedicated caveats / risks / bear-case beat or chapter, never a numbered list of negatives, never a summary line
   that stacks them up: a whole section of downside reads as Mike talking his own coin down. His words: "I'm okay
   with a few lines here and there that have brutal honesty, but not an entire section dedicated to it." (persona
