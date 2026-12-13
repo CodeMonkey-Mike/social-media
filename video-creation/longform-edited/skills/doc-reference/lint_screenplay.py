@@ -38,9 +38,9 @@ no-cold-open rule; the format owner wins on conflict):
      a `## CLIP-INSERTS` section is REQUIRED, holding `| CLIP-<n> | ...` rows (each with a status) or the
      word NONE with the reason. The 🎞️ `[INSERT]` tag (a third-party clip with its OWN voice while the
      spine pauses) is a direction line that names its CLIP-<n>.
- 14. NO 'HONEST' LEAD-IN on a spoken line ('the honest side', 'to be honest', 'honestly'): Mike reads it
-     as deceitful (persona spoken_voice.word_choice_rules.no_honest_side_say_heres_the_thing, 2026-10-10);
-     his lead-in is "Here's the thing".
+ 14. PHRASES MIKE DOESN'T SAY on a spoken line (persona spoken_voice.word_choice_rules; the BANNED_SPOKEN table):
+     an 'honest' lead-in ('to be honest', 'honestly'), which he reads as deceitful (2026-10-10; his lead-in is "Here's
+     the thing"), and 'in the back' for the company doing the unseen work (2026-12-13; say 'behind the scenes').
  13. INSERT CROSS-CHECK: every `[INSERT]` line names a CLIP-<n> that the section lists; every listed row
      that is not REJECTED / HELD / DROPPED lands as an `[INSERT]` line in a chapter; a NONE section has
      no `[INSERT]` lines. WARN when the spoken line before an insert does not end its sentence (the
@@ -144,6 +144,15 @@ POS_CONTRACT = {("it", "is"): "it's", ("that", "is"): "that's", ("there", "is"):
                 ("i", "am"): "I'm", ("we", "are"): "we're", ("you", "are"): "you're", ("they", "are"): "they're"}
 POS_RE = re.compile(r"\b(" + "|".join(rf"{a}\s+{b}" for a, b in POS_CONTRACT) + r")\b(?=\s+[A-Za-z0-9])", re.I)
 QUOTED = re.compile(r"(`[^`]*`|\"[^\"]*\"|“[^”]*”)")   # code spans and verbatim quotes keep their own words
+
+
+# 14: phrases Mike doesn't say on a spoken line (persona spoken_voice.word_choice_rules), each a FAIL with its swap
+BANNED_SPOKEN = ((re.compile(r"\bhonest(?:ly)?\b", re.I), "an 'honest' lead-in on a spoken line (Mike reads it as deceitful); say \"Here's the thing\" (persona word_choice_rules)"),
+                 (re.compile(r"\bin the back\b(?!\s+of\b)", re.I), "'in the back' for the company doing the unseen work (it sounds like a back room); say 'behind the scenes' (persona word_choice_rules)"))
+
+
+def banned_spoken(text: str) -> list[str]:
+    return [why for rx, why in BANNED_SPOKEN if rx.search(text)]
 
 
 def _case(src: str, repl: str) -> str:
@@ -342,8 +351,8 @@ def lint(text: str, face_max=None, voice_clone=False, recorded=False, ear_rule=N
                 fails.append(f"line {i + 1}: a number spelled out as words ('{m11.group(0)}'); numbers are digits on a line Mike reads (persona whole_number_format)")
             if (set(tags) & SPOKEN) and SPELLED_YEAR.search(rest) and not voice_clone:    # 9
                 fails.append(f"line {i + 1}: a year spelled out as words ('{SPELLED_YEAR.search(rest).group(0)}'); years and dates are digits (persona year_and_date_format)")
-            if (set(tags) & SPOKEN) and re.search(r"\bhonest(?:ly)?\b", spoken_text, re.I):   # 14
-                fails.append(f"line {i + 1}: an 'honest' lead-in on a spoken line (Mike reads it as deceitful); say \"Here's the thing\" (persona word_choice_rules)")
+            if set(tags) & SPOKEN:                                    # 14
+                fails.extend(f"line {i + 1}: {why}" for why in banned_spoken(spoken_text))
             if set(tags) & SPOKEN:                                    # 18 + 19
                 found = diction(spoken_text)[1]
                 if found:
