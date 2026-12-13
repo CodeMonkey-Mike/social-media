@@ -36,7 +36,7 @@
 <body>
 <header>
   <h1>Whiteboard style picker</h1>
-  <p>Two separate decisions. <b>A. Drawing vocabulary</b>: HOW things are drawn (bodies, faces, objects), 7 candidates on one identical scene. <b>B. Pen</b>: ink, wobble, fills and fonts, 14 candidates, each shown on a simple scene and on richer drawings. Every candidate stays as an option (a multi-chapter video may want a dark pen in one chapter and a light one in another); the badge marks the current pick. Star, leave notes, Export, paste the JSON to Claude. Frames: <code>video-creation/whiteboard/samples/</code></p>
+  <p>Two separate decisions. <b>A. Drawing vocabulary</b>: HOW things are drawn (bodies, faces, objects), 7 candidates on one identical scene. <b>B. Pen</b>: ink, wobble, fills and fonts, 16 candidates, each shown on a simple scene and on richer drawings. Every candidate stays as an option (a multi-chapter video may want a dark pen in one chapter and a light one in another); the badge marks the current pick. Star, leave notes, Export, paste the JSON to Claude. Frames: <code>video-creation/whiteboard/samples/</code></p>
   <button id="exp">Export picks</button>
 </header>
 <h1 class="sec">A. Drawing vocabularies</h1>
@@ -240,6 +240,23 @@
       <textarea class="notes" placeholder="notes for Claude: what to keep, what to change"></textarea>
     </div>
   </section>
+  <section class="card" data-id="pen:neon-canton">
+    <a href="samples/neon-canton.png" target="_blank"><img src="samples/neon-canton.png" alt="Neon & Canton"></a>
+    <div class="lbl">the pen on the simple scene</div>
+    
+    <div class="meta">
+      <div class="head"><h2>Neon & Canton <code>neon-canton</code><span class="badge note">Mike, 2026-11-10: proposed for the canton video (dark mode, Canton yellow + purples). Every other pen stays an option.</span></h2><button class="fav" title="favorite">☆</button></div>
+      <p class="blurb">Neon ink re-coloured for the canton video (Mike, 2026-11-10: 'can we specify certain colors in that whiteboarding style, maybe to match Canton's color a little bit'). canton.foundation's own colours, measured on the live site: the black page #030206, headings in the brand yellow #F3FF97 (the site's yellow headline words and buttons), purples for numbers and systems. The role palette keeps its names: gold = money / the key thing (Canton yellow), blue = networks, banks, machines (violet #9D7BFF, the site's #875CFF lifted for glow), red = the hot / highlighted thing (magenta purple #D15CFF, from the site's #A92ECD), green = good (light purple #D5A5E3, the site's lilac), brown = people (warm peach), grey = ghosted (dark purple #4A3C9A). Same fonts, glow and wobble as neon-ink.</p>
+      <div class="sw"><i title="bg" style="background:#030206;outline:1px solid #555"></i><i title="ink" style="background:#ffffff;outline:1px solid #555"></i><i title="blue" style="background:#9D7BFF"></i><i title="gold" style="background:#F3FF97"></i><i title="red" style="background:#D15CFF"></i><i title="green" style="background:#D5A5E3"></i><i title="brown" style="background:#FFB98A"></i><i title="grey" style="background:#4A3C9A"></i></div>
+      <table>
+        <tr><td>mode</td><td>rough</td><td>fill</td><td>none</td></tr>
+        <tr><td>roughness</td><td>1.0</td><td>bowing</td><td>0.8</td></tr>
+        <tr><td>ink width</td><td>2.0</td><td>caps</td><td>yes</td></tr>
+        <tr><td>heading font</td><td>Rock Salt</td><td>label font</td><td>Handlee</td></tr>
+      </table>
+      <textarea class="notes" placeholder="notes for Claude: what to keep, what to change"></textarea>
+    </div>
+  </section>
   <section class="card" data-id="pen:marker-white">
     <a href="samples/marker-white.png" target="_blank"><img src="samples/marker-white.png" alt="Marker white"></a>
     <div class="lbl">the pen on the simple scene</div>
@@ -265,6 +282,23 @@
       <div class="head"><h2>Mograph black <code>mograph-black</code></h2><button class="fav" title="favorite">☆</button></div>
       <p class="blurb">The FireHustle direction: black, glossy rounded tiles with outer glow, a ring chart, coin discs, bold caps labels with glow. No hand-drawn strokes anywhere.</p>
       <div class="sw"><i title="bg" style="background:#000000;outline:1px solid #555"></i><i title="ink" style="background:#ffffff;outline:1px solid #555"></i><i title="blue" style="background:#4f8cff"></i><i title="gold" style="background:#ffd400"></i><i title="red" style="background:#ff3b3b"></i><i title="green" style="background:#76b900"></i><i title="brown" style="background:#c9a24a"></i><i title="grey" style="background:#2a2a2e"></i></div>
+      <table>
+        <tr><td>mode</td><td>mograph</td><td>fill</td><td>solid</td></tr>
+        <tr><td>roughness</td><td>0</td><td>bowing</td><td>0</td></tr>
+        <tr><td>ink width</td><td>0</td><td>caps</td><td>yes</td></tr>
+        <tr><td>heading font</td><td>Poppins</td><td>label font</td><td>Poppins</td></tr>
+      </table>
+      <textarea class="notes" placeholder="notes for Claude: what to keep, what to change"></textarea>
+    </div>
+  </section>
+  <section class="card" data-id="pen:mograph-solana">
+    <a href="samples/mograph-solana.png" target="_blank"><img src="samples/mograph-solana.png" alt="Mograph & Solana"></a>
+    <div class="lbl">the pen on the simple scene</div>
+    <a href="samples/vocab-mograph-solana.png" target="_blank"><img src="samples/vocab-mograph-solana.png" alt="Mograph & Solana on richer drawings"></a><div class="lbl">the same pen on richer drawings (horse, people with hair, hay, tree)</div>
+    <div class="meta">
+      <div class="head"><h2>Mograph & Solana <code>mograph-solana</code><span class="badge note">Mike, 2026-12-13: proposed for the solana video (MoGraph black in Solana purple and green, for the animated charts and system-design charts). Every other pen stays an option.</span></h2><button class="fav" title="favorite">☆</button></div>
+      <p class="blurb">Mograph black re-coloured for the solana video (Mike, 2026-12-13: 'typically we do the neon ink style. This time I would like to try the MoGraph black style, except a little bit more with the Solana colors ... especially with the animated charts and systems design charts. A lot of animation.'). solana.com's own colours, measured on the live site 2026-12-13 (headless Chrome: its computed styles, its CSS and the logo's SVG gradient #9945FF to #19FB9B): the black page #000000, headings in Solana purple lifted for text (#B47EFF, from the brand #9945FF, 7.4:1 on black). The role palette keeps its names: gold = money / the key thing (the brand purple, the site's --violet #9945FF, lifted to #A764FF so the dark labels on it, the 20% pill and the coin glyphs, hold 5.6:1 instead of 4.4:1), blue = networks, machines (#5497D5, the middle stop of the logo gradient), red = the hot / highlighted thing (pink-lilac #F087FF, the bright end of the site's purple stat-card gradient #F087FF to #6E1FCE), green = good (the brand green #14F195, the site's --green), brown = people (lavender #CA9FF5, the site's lavender), grey = ghosted (dark violet #2E2350, the border of the solana container accent). Same mode, fonts, glow and shape language as mograph-black: black, glossy rounded tiles with outer glow, a ring chart, coin discs, bold caps labels with glow, no hand-drawn strokes. Pairs with the container accent accents/solana.css (longform-edited container-reference).</p>
+      <div class="sw"><i title="bg" style="background:#000000;outline:1px solid #555"></i><i title="ink" style="background:#ffffff;outline:1px solid #555"></i><i title="blue" style="background:#5497D5"></i><i title="gold" style="background:#A764FF"></i><i title="red" style="background:#F087FF"></i><i title="green" style="background:#14F195"></i><i title="brown" style="background:#CA9FF5"></i><i title="grey" style="background:#2E2350"></i></div>
       <table>
         <tr><td>mode</td><td>mograph</td><td>fill</td><td>solid</td></tr>
         <tr><td>roughness</td><td>0</td><td>bowing</td><td>0</td></tr>
