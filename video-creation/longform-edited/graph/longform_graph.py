@@ -1933,9 +1933,7 @@ def _qa_feedback(prev: dict, todo: list) -> str:
 def _container_theme_prompt(proj: Path) -> str:
     """The per-video CONTAINER THEME clause for the builders and visual-qa (GRAPH-PROGRESS.json settings.container_theme)."""
     if C.container_theme(proj) != "light":
-        # a DARK video can still carry an accent (canton, solana): the builders must hear about it too (2026-12-13, solana:
-        # the early return used to drop the accent clause, so a dark video's accent file was saved but never used)
-        return _container_accent_prompt(proj)
+        return _container_accent_prompt(proj)   # a DARK video's accent (canton, solana) reaches the builders too (2026-12-13)
     return ("CONTAINER THEME = LIGHT (Mike's per-video ruling, GRAPH-PROGRESS.json settings.container_theme; README section "
             "'LIGHT THEME'): every CSS container, system-design diagram and animated-chart state is built on the locked "
             "stylesheet PLUS `video-creation/longform-edited/skills/container-reference/container-canonical-light.css` loaded "
@@ -1952,10 +1950,8 @@ def _container_accent_prompt(proj: Path) -> str:
     css = C.container_accent_css(proj)
     if not css:
         return ""
-    after = ("the light file (container-canonical-light.css)" if C.container_theme(proj) == "light"
-             else "the locked dark stylesheet (container-canonical.css)")
     return (f"CONTAINER ACCENT = `{C.container_accent(proj)}` (Mike's per-video ruling, GRAPH-PROGRESS.json settings.container_accent): "
-            f"load `{css}` right after {after}. It re-maps ONLY the page / card / text / accent tokens "
+            f"load `{css}` right after {'the light file' if C.container_theme(proj) == 'light' else 'container-canonical.css (dark)'}. It re-maps ONLY the page / card / text / accent tokens "
             "(read the file: the page and the accent colours, the --acc-rgb ring tint, the chart accent); every other rule, the "
             "anatomy, the type and the sizes stay the locked stylesheet's. Palette drift is judged against THAT file's tokens.\n")
 
