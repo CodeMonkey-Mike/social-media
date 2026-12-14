@@ -45,6 +45,17 @@ def words_in_span(words: list[dict[str, Any]], a: float, b: float) -> list[dict[
     return out
 
 
+def _span_segments(full: dict[str, Any], a: float, b: float) -> list[dict[str, Any]]:
+    """The transcript's segments cut down to the words span [a, b) keeps (words_in_span); segments left empty are dropped."""
+    segs: list[dict[str, Any]] = []
+    for sg in full.get("segments", []):
+        ws = words_in_span(list(sg.get("words", [])), a, b)
+        if ws:
+            segs.append({**sg, "words": ws, "text": " ".join(str(w["word"]).strip() for w in ws),
+                         "start": ws[0]["start"], "end": ws[-1]["end"]})
+    return segs
+
+
 def caption_rows(builder: Path, full: dict[str, Any], spans: list[dict[str, Any]],
                  work: Path) -> tuple[list[Row], list[tuple[float, float]], Optional["subprocess.CompletedProcess[str]"]]:
     """Run `builder` (build_captions.py, montserrat 2/4) on each spoken span's words on its own. Returns the groups as
@@ -56,12 +67,7 @@ def caption_rows(builder: Path, full: dict[str, Any], spans: list[dict[str, Any]
     spoken = [s for s in spans if not s.get("silent")]
     for k, s in enumerate(spoken, 1):
         a, b = float(s["src_start"]), float(s["src_end"])
-        segs: list[dict[str, Any]] = []
-        for sg in full.get("segments", []):
-            ws = words_in_span(list(sg.get("words", [])), a, b)
-            if ws:
-                segs.append({**sg, "words": ws, "text": " ".join(str(w["word"]).strip() for w in ws),
-                             "start": ws[0]["start"], "end": ws[-1]["end"]})
+        segs = _span_segments(full, a, b)
         if not segs:
             continue
         wl += [(float(w["start"]), float(w.get("end", w["start"]))) for sg in segs for w in sg["words"]]
@@ -86,29 +92,38 @@ def _window(t: float, windows: list[list[float]]) -> int:
     return next((i for i, (x, y) in enumerate(windows) if x - 0.01 <= t < y), -1)
 
 
-def merge_groups(kept: list[Group], windows: list[list[float]]) -> list[Group]:
-    """The final groups (short seconds), cleaned in two passes:
-    1. a FLASH (on screen under FLASH_S) joins the group before it when that one runs straight into it ('group.' for 4 frames);
-    2. a LONE mid-sentence word ('12', no sentence end) joins the NEXT group when that starts within LONE_GAP_S in the SAME
-       caption window and the result still fits the 2/4 rule ('12 2026, it'; solana 2026-12-14)."""
-    flashed: list[Group] = []
+def _merge_flashes(kept: list[Group]) -> list[Group]:
+    """A FLASH (on screen under FLASH_S) joins the group before it when that one runs straight into it ('group.' for 4 frames,
+    quant 2026-11-06); that group then holds until the flash's word ends."""
+    out: list[Group] = []
     for i, (t, h, e) in enumerate(kept):
         nxt = kept[i + 1][0] if i + 1 < len(kept) else float("inf")
-        if flashed and min(nxt, e) - t < FLASH_S and t - flashed[-1][2] < 0.1:
-            flashed[-1] = (flashed[-1][0], f"{flashed[-1][1]} {h}", max(flashed[-1][2], e))
+        if out and min(nxt, e) - t < FLASH_S and t - out[-1][2] < 0.1:
+            out[-1] = (out[-1][0], f"{out[-1][1]} {h}", max(out[-1][2], e))
         else:
-            flashed.append((t, h, e))
+            out.append((t, h, e))
+    return out
+
+
+def _joins_next(g: Group, nxt: Group, windows: list[list[float]]) -> bool:
+    """A LONE mid-sentence word (one word, no sentence end) joins the next group when that starts within LONE_GAP_S in the SAME
+    caption window and the result still fits the 2/4 rule ('12' + '2026, it'; solana 2026-12-14)."""
+    (t, h, e), (t2, h2, _) = g, nxt
+    lone = len(h.split()) == 1 and not SENT_END.search(h)
+    return bool(lone and t2 - e < LONE_GAP_S and _window(t, windows) == _window(t2, windows) >= 0 and _fits_2_4(f"{h} {h2}"))
+
+
+def merge_groups(kept: list[Group], windows: list[list[float]]) -> list[Group]:
+    """The final groups (short seconds), cleaned in two passes: the flashes (_merge_flashes), then the lone words (_joins_next)."""
+    groups = _merge_flashes(kept)
     out: list[Group] = []
     i = 0
-    while i < len(flashed):
-        t, h, e = flashed[i]
-        if i + 1 < len(flashed):
-            t2, h2, e2 = flashed[i + 1]
-            lone = len(h.split()) == 1 and not SENT_END.search(h)
-            if lone and t2 - e < LONE_GAP_S and _window(t, windows) == _window(t2, windows) >= 0 and _fits_2_4(f"{h} {h2}"):
-                out.append((t, f"{h} {h2}", max(e, e2)))
-                i += 2
-                continue
-        out.append((t, h, e))
-        i += 1
+    while i < len(groups):
+        if i + 1 < len(groups) and _joins_next(groups[i], groups[i + 1], windows):
+            (t, h, e), (_, h2, e2) = groups[i], groups[i + 1]
+            out.append((t, f"{h} {h2}", max(e, e2)))
+            i += 2
+        else:
+            out.append(groups[i])
+            i += 1
     return out
