@@ -3541,8 +3541,8 @@ def definition_of_done(state: LongformState) -> LongformState:
     rc, out = C.run_streaming([sys.executable, "-u", str(YT_DELIVERY), str(proj)], state, node)
     if rc != 0:
         return C._fail(state, node, "YT-DELIVERY FAIL: write yt-delivery.json at the project root (the title, a two-sentence "
-                                    "description whose first sentence is an open loop, 2-3 hashtags, names for the uncarded chapters, "
-                                    "exactly 10 keyword phrases + their common misspellings; scripts/yt_delivery.py docstring), "
+                                    "description whose first sentence is an open loop, 2-3 hashtags, names for the uncarded chapters, the channel "
+                                    "+ its channel keywords, exactly 10 keyword phrases + their common misspellings; scripts/yt_delivery.py docstring), "
                                     "re-drive, then hand Mike the block", out)
     return {"steps": C._step(state, node, "ran", f"promoted {mixed.name} -> {dest.name} ({dest.stat().st_size / 1e6:.0f} MB); "
                                                  "YT-DELIVERY.md written (hand Mike the whole YouTube metadata block as printed)")}

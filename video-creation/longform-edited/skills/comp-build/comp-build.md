@@ -696,13 +696,16 @@ the root of the project directory?"*) — so run it unprompted, as the last acti
    finished project (Mike, 2026-10-20, evals; extended 2026-11-01, lets-get-rich):** the TITLE; a two-sentence
    DESCRIPTION whose FIRST sentence is an OPEN LOOP, then 2-3 HASHTAGS on their own line; the chapters with their
    timestamps on the FINAL cut; the music Content-ID codes on ONE line delimited by `|` with nothing else on it
-   (e.g. `5WH8X4RII7CDAU05|BPXNBEIFIYKU8G88|...`); and the YouTube tags field: 10 keyword phrases + their COMMON
-   MISSPELLINGS ("warren buffet", "crypto bare market", "bit coin"), inside YouTube's 500-character tag budget.
+   (e.g. `5WH8X4RII7CDAU05|BPXNBEIFIYKU8G88|...`); and the YouTube tags field: the CHANNEL KEYWORDS first (the channel's
+   name alone + 1 or 2 "<channel name> <topic>" drill-downs, e.g. "ai engineering simplified", "ai engineering simplified
+   langgraph"; Mike, 2026-12-14), then 10 keyword phrases + their COMMON MISSPELLINGS ("warren buffet", "crypto bare
+   market", "bit coin"), inside YouTube's 500-character tag budget.
    `scripts/yt_delivery.py <media/<project>>` computes it (chapter times from the paused-spine sidecar, codes from
    `assets/music/library.json` `yt_license_code`) and writes `YT-DELIVERY.md`; the graph's `definition_of_done` node
    runs it and FAILS without it. The JUDGMENT half is `yt-delivery.json` at the project root, written by the main loop
    before finalize: `{"title", "description": [open loop, second sentence], "hashtags": [2-3], "chapters": {"CH1":
-   "...", "CH6": "..."}, "keywords": [exactly 10], "misspellings": [3+]}` (the field rules and the open-loop example
+   "...", "CH6": "..."}, "channel": "<name>", "channel_keywords": [name, 1-2 drill-downs], "keywords": [exactly 10],
+   "misspellings": [3+]}` (the field rules and the open-loop example
    live in the script's docstring; it FAILS on a missing field, a dash, a day-relative word, a link or an over-budget
    tags field). Name the UNCARDED chapters (the hook and the close) from what Mike actually says there (carded chapters
    take the card label); keywords are search phrases a viewer would type, no hashtags, no em dashes. Paste the printed

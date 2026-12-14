@@ -7,8 +7,9 @@ paste order:
   DESCRIPTION  exactly TWO sentences, the FIRST an OPEN LOOP, then 2-3 hashtags on their own line
   CHAPTERS     their timestamps on the FINAL cut
   MUSIC CODES  the Content-ID codes delimited by `|`, nothing else on that line (YouTube only, never another platform)
-  KEYWORDS     the YouTube tags field: exactly 10 keyword phrases + their COMMON MISSPELLINGS, comma-separated, inside
-               YouTube's 500-character tag budget
+  KEYWORDS     the YouTube tags field: the CHANNEL keywords first (the channel's name + 1 or 2 "<channel name> <topic>"
+               phrases), then exactly 10 keyword phrases + their COMMON MISSPELLINGS, comma-separated, inside YouTube's
+               500-character tag budget
 
     python scripts/yt_delivery.py <media/<project>> [--scope ALL]
 
@@ -19,6 +20,9 @@ definition_of_done runs this and FAILS on a gap), or when Mike asks for the meta
    "description": ["<open loop>", "<second sentence>"],
    "hashtags": ["#a", "#b", "#c"],            2-3, letters/digits only; YouTube shows the first three above the title
    "chapters": {"CH1": "...", "CH6": "..."},  names for the uncarded chapters (the hook, the close)
+   "channel": "AI Engineering Simplified",    optional when SCRIPT.md's header has the `| channel | <name> |` row
+   "channel_keywords": ["ai engineering simplified", "ai engineering simplified langgraph"],
+                                              the channel's name, then 1 or 2 drill-down phrases: the name + a topic word
    "keywords": [exactly 10],                  search phrases a viewer would type
    "misspellings": [3 or more]}               how viewers actually mistype THOSE phrases
 
@@ -26,6 +30,11 @@ definition_of_done runs this and FAILS on a gap), or when Mike asks for the meta
   it away (lets-get-rich: "Warren Buffett's best deals came when everyone else was terrified, and there is one kind of coin
   my community is buying in this crash for exactly that reason."). The second sentence says what the video walks through,
   with its hardest numbers, and still does not close the loop. Every number comes from AS-RECORDED / DATA.md.
+- CHANNEL KEYWORDS (Mike, 2026-12-14, cost-alert-system: "make a habit of a keyword of the channel name, plus maybe a
+  single keyword or perhaps two (just so somebody can type in 'AI Engineering Simplified' and then another keyword to help
+  them drill down to finding the video)"): EVERY block, every channel. The first is the channel's name alone, lower case;
+  each of the other 1 or 2 is the name + the video's main topic ("ai engineering simplified langgraph"). They come on top
+  of the 10 keywords and lead the tags field. The channel is `channel` in yt-delivery.json, else SCRIPT.md's header row.
 - MISSPELLINGS: the misspellings people really type, never invented typos: the names they get wrong ("warren buffet"),
   homophones ("crypto bare market"), split forms ("bit coin", "alt coin"), common coin / brand slips ("bitcon", "cripto").
 - Copy rules (persona.json; checked here): no em or en dashes; no day-relative words (today, tonight, yesterday, tomorrow,
@@ -47,13 +56,15 @@ A project with NO MUSIC-PLAN.json (a longform-presentation format) names its cha
 A project that HAS a MUSIC-PLAN but writes `chapter_stamps` (a presentation drone bed under the whole video) takes its
 chapters from the stamps and its music codes from the plan.
 Writes `YT-DELIVERY.md` at the project root and prints the block; hand it to Mike exactly as printed.
-Machine line: YT-DELIVERY ok|FAIL title=0|1 description=N hashtags=N chapters=N codes=N keywords=N misspellings=N tag_chars=N
+Machine line: YT-DELIVERY ok|FAIL title=0|1 description=N hashtags=N chapters=N codes=N channel_keywords=N keywords=N
+misspellings=N tag_chars=N
 """
 import argparse
 import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = Path(__file__).resolve().parent
@@ -94,6 +105,75 @@ def unstamp(s: str) -> float:
 def tag_chars(tags) -> int:
     """YouTube's count for the tags field: every character, +2 for the quotes it adds around a tag with a space, +1 per comma."""
     return sum(len(t) + (2 if " " in t else 0) for t in tags) + max(0, len(tags) - 1)
+
+
+def channel_of(P: Path, judg: dict[str, Any]) -> str:
+    """The YouTube channel the video goes out on: yt-delivery.json `channel`, else SCRIPT.md's `| channel | <name> |` row."""
+    name = str(judg.get("channel") or "").strip()
+    sp = P / "SCRIPT.md"
+    if not name and sp.is_file():
+        m = re.search(r"^\|\s*channel\s*\|\s*([^|]+?)\s*\|", sp.read_text(encoding="utf-8"), re.M | re.I)
+        name = m.group(1).strip() if m else ""
+    return name
+
+
+def channel_kw_fails(channel: str, ch_kws: list[str]) -> list[str]:
+    """The channel keywords (Mike, 2026-12-14): the channel's name alone, then 1 or 2 '<name> <topic>' drill-downs."""
+    if not channel:
+        return ["no channel: write `channel` in yt-delivery.json (the YouTube channel's name, e.g. \"AI Engineering Simplified\")"]
+    name = channel.lower()
+    out: list[str] = []
+    if not 2 <= len(ch_kws) <= 3:
+        out.append(f"`channel_keywords` needs the channel's name + 1 or 2 drill-down phrases (2 or 3 in all), it has {len(ch_kws)}")
+    if ch_kws and ch_kws[0].lower() != name:
+        out.append(f"`channel_keywords` must start with the channel's name alone: '{name}'")
+    for k in ch_kws[1:]:
+        kl = k.lower()
+        if not kl.startswith(name + " ") or not kl[len(name):].strip():
+            out.append(f"channel keyword '{k}' must be the channel's name + a topic word ('{name} <topic>')")
+    if len({k.lower() for k in ch_kws}) != len(ch_kws):
+        out.append("`channel_keywords` carry a duplicate")
+    return out
+
+
+def _phrases(judg: dict[str, Any], key: str) -> list[str]:
+    return [str(k).strip() for k in judg.get(key) or [] if str(k).strip()]
+
+
+def overlap_fails(ch_kws: list[str], keywords: list[str], misspellings: list[str]) -> list[str]:
+    """No phrase twice across the tags field: a keyword repeating a channel keyword, a misspelling repeating either."""
+    out: list[str] = []
+    ch_low = {c.lower() for c in ch_kws}
+    twice = [k for k in keywords if k.lower() in ch_low]
+    if twice:
+        out.append(f"keywords repeat a channel keyword: {twice}")
+    kw_low = {k.lower() for k in keywords} | ch_low
+    same = [m for m in misspellings if m.lower() in kw_low]
+    if same:
+        out.append(f"misspellings repeat a keyword: {same}")
+    if len({m.lower() for m in misspellings}) != len(misspellings):
+        out.append("misspellings carry a duplicate")
+    return out
+
+
+def tag_fields(P: Path, judg: dict[str, Any], jname: str) -> tuple[list[str], list[str], list[str], list[str], int, list[str]]:
+    """The YouTube tags field: channel keywords, then the 10 keywords, then their misspellings. Returns
+    (channel keywords, keywords, misspellings, tags, tag characters, fails)."""
+    fails: list[str] = []
+    keywords, misspellings, ch_kws = _phrases(judg, "keywords"), _phrases(judg, "misspellings"), _phrases(judg, "channel_keywords")
+    if len(keywords) != 10:
+        fails.append(f"{jname} needs exactly 10 keyword phrases, it has {len(keywords)} (the main loop writes them)")
+    if len(misspellings) < 3:
+        fails.append(f"{jname} `misspellings` needs 3 or more common misspellings of the keywords, it has {len(misspellings)}")
+    fails += channel_kw_fails(channel_of(P, judg), ch_kws) + overlap_fails(ch_kws, keywords, misspellings)
+    tags = ch_kws + keywords + misspellings
+    n_chars = tag_chars(tags)
+    if n_chars > TAG_BUDGET:
+        fails.append(f"keywords + misspellings are {n_chars} tag characters (YouTube maximum {TAG_BUDGET}): drop the rarest misspellings")
+    if any("#" in t for t in tags):
+        fails.append("keywords / misspellings carry a '#' (hashtags go in `hashtags`)")
+    fails += copy_fails("keywords", ", ".join(tags))
+    return ch_kws, keywords, misspellings, tags, n_chars, fails
 
 
 def copy_fails(label: str, text: str) -> list:
@@ -150,26 +230,9 @@ def main():
     if bad:
         fails.append(f"hashtags must be # + letters/digits only, no spaces: {bad}")
 
-    # KEYWORDS + their COMMON MISSPELLINGS = the YouTube tags field
-    keywords = [str(k).strip() for k in judg.get("keywords") or [] if str(k).strip()]
-    if len(keywords) != 10:
-        fails.append(f"{jp.name} needs exactly 10 keyword phrases, it has {len(keywords)} (the main loop writes them)")
-    misspellings = [str(m).strip() for m in judg.get("misspellings") or [] if str(m).strip()]
-    if len(misspellings) < 3:
-        fails.append(f"{jp.name} `misspellings` needs 3 or more common misspellings of the keywords, it has {len(misspellings)}")
-    kw_low = {k.lower() for k in keywords}
-    same = [m for m in misspellings if m.lower() in kw_low]
-    if same:
-        fails.append(f"misspellings repeat a keyword: {same}")
-    if len({m.lower() for m in misspellings}) != len(misspellings):
-        fails.append("misspellings carry a duplicate")
-    tags = keywords + misspellings
-    n_chars = tag_chars(tags)
-    if n_chars > TAG_BUDGET:
-        fails.append(f"keywords + misspellings are {n_chars} tag characters (YouTube maximum {TAG_BUDGET}): drop the rarest misspellings")
-    if any("#" in t for t in tags):
-        fails.append("keywords / misspellings carry a '#' (hashtags go in `hashtags`)")
-    fails += copy_fails("keywords", ", ".join(tags))
+    # CHANNEL KEYWORDS + KEYWORDS + their COMMON MISSPELLINGS = the YouTube tags field
+    ch_kws, keywords, misspellings, tags, n_chars, kw_fails = tag_fields(P, judg, jp.name)
+    fails += kw_fails
 
     # CHAPTERS
     over = judg.get("chapters") or {}
@@ -262,14 +325,14 @@ def main():
     chap_txt = "\n".join(f"{stamp(t)} {n}" for t, n, _ in chapters) or "(none: no chapter map)"
     code_txt = "|".join(codes) or "(none: no licensed music)"
     kw_txt = ", ".join(tags)
-    kw_head = f"KEYWORDS ({len(keywords)} keywords + {len(misspellings)} common misspellings, {n_chars} of {TAG_BUDGET} tag characters)"
+    kw_head = f"KEYWORDS ({len(ch_kws)} channel + {len(keywords)} keywords + {len(misspellings)} common misspellings, {n_chars} of {TAG_BUDGET} tag characters)"
     fence = "```"
     md = (f"# {P.name} - YouTube metadata\n\n_Written by `scripts/yt_delivery.py` (at finalize, and whenever Mike asks for the "
           f"metadata). The judgment half is `yt-delivery.json`; the spec is the script's docstring._\n\n"
           f"## Title\n{fence}\n{title}\n{fence}\n\n"
           f"## Description (two sentences, the first an open loop) + hashtags\n{fence}\n{desc_txt}\n\n{hash_txt}\n{fence}\n\n"
           f"## Chapters\n{fence}\n{chap_txt}\n{fence}\n\n## Music codes (YouTube only)\n{fence}\n{code_txt}\n{fence}\n\n"
-          f"## Keywords: the tags field ({len(keywords)} + {len(misspellings)} common misspellings, {n_chars} of {TAG_BUDGET} "
+          f"## Keywords: the tags field ({len(ch_kws)} channel + {len(keywords)} + {len(misspellings)} common misspellings, {n_chars} of {TAG_BUDGET} "
           f"characters)\n{fence}\n{kw_txt}\n{fence}\n")
     (P / "YT-DELIVERY.md").write_text(md, encoding="utf-8")
     print(f"TITLE\n{title}\n\nDESCRIPTION\n{desc_txt}\n\n{hash_txt}\n\nCHAPTERS\n{chap_txt}\n\nYT MUSIC CODES\n{code_txt}\n\n"
@@ -277,7 +340,8 @@ def main():
     for f in fails:
         print(f"  FAIL  {f}")
     print(f"YT-DELIVERY {'FAIL' if fails else 'ok'} title={1 if title else 0} description={len(desc)} hashtags={len(hashtags)} "
-          f"chapters={len(chapters)} codes={len(codes)} keywords={len(keywords)} misspellings={len(misspellings)} tag_chars={n_chars}")
+          f"chapters={len(chapters)} codes={len(codes)} channel_keywords={len(ch_kws)} keywords={len(keywords)} "
+          f"misspellings={len(misspellings)} tag_chars={n_chars}")
     sys.exit(1 if fails else 0)
 
 
