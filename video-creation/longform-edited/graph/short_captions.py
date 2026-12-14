@@ -1,0 +1,114 @@
+"""short_captions.py: how the short lane picks and groups its caption words (s_captions in short_graph.py calls these).
+
+Kept out of short_graph.py because that file and s_captions are at their code-limits size. Two jobs:
+
+caption_rows(): the caption groups, built by build_captions.py ONCE PER SPAN, so a group never crosses a span seam, from the
+words each span keeps (words_in_span: a word's MIDPOINT inside the span, minus the CUT SENTENCE'S TAIL at the in-point).
+merge_groups(): two clean-ups on the final groups: a FLASH joins the group before it, a LONE mid-sentence word joins the next.
+
+Why (solana short, 2026-12-14, final visual-qa): the hook caption read 'even go live. it.' The 'it.' is the last word of the
+CUT line 'building on it.' (Whisper 4.92 to 5.10 against span 2's in-point 5.00, midpoint 5.01), never heard: the in-point
+sits in silence. One builder run over every span's words grouped it with span 1's last words across the seam. And '12'
+showed alone mid-sentence ('on november' / '12' / '2026, it').
+"""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any, Optional
+
+Row = tuple[float, str]                   # (final-time t, group text)
+Group = tuple[float, str, float]          # (short t, group text, short e)
+
+SENT_END = re.compile(r"[.!?][\"')\]]*$")
+RAW_ROW = re.compile(r"\{\s*t:\s*([\d.]+)\s*,\s*h:\s*'((?:[^'\\]|\\.)*)'\s*\}")
+EARLY_S = 0.05      # Whisper onsets run early: a span's first word may be stamped just before the in-point ('Inflation', reset)
+TAIL_S = 0.12       # a word that runs less than this past the in-point is the cut sentence's tail, not the span's first word
+FLASH_S = 0.3       # a group on screen under this reads as a flash (quant 2026-11-06)
+LONE_GAP_S = 0.7    # a lone mid-sentence word joins the next group when that starts within this
+
+
+def words_in_span(words: list[dict[str, Any]], a: float, b: float) -> list[dict[str, Any]]:
+    """The words span [a, b) says. A word belongs when its MIDPOINT lies in [a - EARLY_S, b): an onset test welded a span's last
+    word to the next sentence's early-stamped 'I' (every-job 2026-10-08, 'fast i'). At the IN-POINT, a word whose onset is
+    before `a` is dropped when it ends a sentence or runs less than TAIL_S past `a`: that is the cut line's tail ('it.')."""
+    out: list[dict[str, Any]] = []
+    for w in words:
+        s = float(w["start"])
+        e = float(w.get("end", w["start"]))
+        if not a - EARLY_S <= (s + e) / 2 < b:
+            continue
+        if s < a and (SENT_END.search(str(w["word"]).strip()) or e - a < TAIL_S):
+            continue
+        out.append(w)
+    return out
+
+
+def caption_rows(builder: Path, full: dict[str, Any], spans: list[dict[str, Any]],
+                 work: Path) -> tuple[list[Row], list[tuple[float, float]], Optional["subprocess.CompletedProcess[str]"]]:
+    """Run `builder` (build_captions.py, montserrat 2/4) on each spoken span's words on its own. Returns the groups as
+    (final-time t, text) rows, sorted, and every kept word's (start, end) (the group END is its last word's end).
+    A SILENT span (a held still; its VO is generated silence) says nothing and gets no run. The third value is the FAILED
+    builder run (the caller reports it), else None."""
+    rows: list[Row] = []
+    wl: list[tuple[float, float]] = []
+    spoken = [s for s in spans if not s.get("silent")]
+    for k, s in enumerate(spoken, 1):
+        a, b = float(s["src_start"]), float(s["src_end"])
+        segs: list[dict[str, Any]] = []
+        for sg in full.get("segments", []):
+            ws = words_in_span(list(sg.get("words", [])), a, b)
+            if ws:
+                segs.append({**sg, "words": ws, "text": " ".join(str(w["word"]).strip() for w in ws),
+                             "start": ws[0]["start"], "end": ws[-1]["end"]})
+        if not segs:
+            continue
+        wl += [(float(w["start"]), float(w.get("end", w["start"]))) for sg in segs for w in sg["words"]]
+        src, raw = work / f"FINAL-TIME-words.span-{k:02d}.json", work / f"captions.raw.span-{k:02d}.ts"
+        src.write_text(json.dumps({**full, "segments": segs}, ensure_ascii=False), encoding="utf-8")
+        r = subprocess.run([sys.executable, str(builder), "--words", str(src), "--style", "montserrat", "--max-words", "2",
+                            "--max-short", "4", "--var", "ZCAPTIONS", "--out", str(raw)], capture_output=True, text=True)
+        if r.returncode != 0 or not raw.is_file():
+            return sorted(rows), sorted(wl), r
+        # the captured h is still JS-escaped (they\'re): unescape it, or the re-escape at write time doubles it (growth-vs-product)
+        rows += [(float(t), re.sub(r"\\(.)", r"\1", h)) for t, h in RAW_ROW.findall(raw.read_text(encoding="utf-8"))]
+    return sorted(rows), sorted(wl), None
+
+
+def _fits_2_4(text: str) -> bool:
+    """The house 2/4 rule: at most 2 words, or up to 4 when every word is 4 characters or fewer (punctuation aside)."""
+    words = text.split()
+    return len(words) <= 2 or (len(words) <= 4 and all(len(re.sub(r"[^\w$%]", "", w)) <= 4 for w in words))
+
+
+def _window(t: float, windows: list[list[float]]) -> int:
+    return next((i for i, (x, y) in enumerate(windows) if x - 0.01 <= t < y), -1)
+
+
+def merge_groups(kept: list[Group], windows: list[list[float]]) -> list[Group]:
+    """The final groups (short seconds), cleaned in two passes:
+    1. a FLASH (on screen under FLASH_S) joins the group before it when that one runs straight into it ('group.' for 4 frames);
+    2. a LONE mid-sentence word ('12', no sentence end) joins the NEXT group when that starts within LONE_GAP_S in the SAME
+       caption window and the result still fits the 2/4 rule ('12 2026, it'; solana 2026-12-14)."""
+    flashed: list[Group] = []
+    for i, (t, h, e) in enumerate(kept):
+        nxt = kept[i + 1][0] if i + 1 < len(kept) else float("inf")
+        if flashed and min(nxt, e) - t < FLASH_S and t - flashed[-1][2] < 0.1:
+            flashed[-1] = (flashed[-1][0], f"{flashed[-1][1]} {h}", max(flashed[-1][2], e))
+        else:
+            flashed.append((t, h, e))
+    out: list[Group] = []
+    i = 0
+    while i < len(flashed):
+        t, h, e = flashed[i]
+        if i + 1 < len(flashed):
+            t2, h2, e2 = flashed[i + 1]
+            lone = len(h.split()) == 1 and not SENT_END.search(h)
+            if lone and t2 - e < LONE_GAP_S and _window(t, windows) == _window(t2, windows) >= 0 and _fits_2_4(f"{h} {h2}"):
+                out.append((t, f"{h} {h2}", max(e, e2)))
+                i += 2
+                continue
+        out.append((t, h, e))
+        i += 1
+    return out
