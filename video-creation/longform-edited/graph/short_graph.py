@@ -31,6 +31,7 @@ from langgraph.graph import StateGraph, START, END
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
+import short_captions as SC  # noqa: E402
 import longform_graph as G  # noqa: E402
 import vertical_graph as V  # noqa: E402
 
@@ -961,33 +962,14 @@ def s_captions(state: ShortState) -> ShortState:
     if pres and dest.is_file() and dest.stat().st_mtime >= (work / "spans.json").stat().st_mtime and not _redo(state, node):
         return {"steps": C._step(state, node, "skipped", f"{name} present (newer than spans.json); --redo s_captions regenerates it")}
     faces = _burned_final(proj, scope)            # the frames that already carry burned captions (not every FACE window)
-    raw = work / "captions.raw.ts"
-    # Group ONLY the words the short keeps: the builder groups 2 words at a time, and a group formed on the full transcript can
-    # weld a span's last word to the longform's NEXT word, which the short never says ("fast i" at a span end, every-job
-    # 2026-10-08: "coming fast" + "I think we're only..."). So the words JSON handed to the builder holds just the words whose
-    # onset lies inside a span; groups then end where the span ends.
+    # Group ONLY the words the short keeps, and build the groups ONE SPAN AT A TIME so a group never crosses a seam: one run over
+    # every span welded a span's last word to words the short never says ('fast i', every-job 2026-10-08; 'even go live. it.',
+    # solana 2026-12-14). Which words a span keeps, and why, is short_captions.words_in_span.
     full = json.loads((proj / "spine" / "FINAL-TIME-words.json").read_text(encoding="utf-8"))
-    # a SILENT span (a held still; its VO is generated silence) says nothing, so it gets no words and no caption window
-    keep_ranges = [(float(s["src_start"]) - 0.05, float(s["src_end"])) for s in table["spans"] if not s.get("silent")]
-    segs = []
-    for sg in full.get("segments", []):
-        # a word belongs to a span when its MIDPOINT lies inside it: Whisper onsets run early (the next sentence's "I" was
-        # stamped 65 ms before the snapped span end), so an onset test still welded "fast" + "i"
-        ws = [w for w in sg.get("words", []) if any(a <= (float(w["start"]) + float(w.get("end", w["start"]))) / 2 < b for a, b in keep_ranges)]
-        if ws:
-            segs.append({**sg, "words": ws, "text": " ".join(w["word"].strip() for w in ws), "start": ws[0]["start"], "end": ws[-1]["end"]})
-    # every kept word (final time): a group's END is its last word's end, so the comp holds the caption while that word is still
-    # being said (a 2.4 s "353x" cleared mid-word under the comp's flat 1.3 s hold cap, lets-get-rich 2026-11-01)
-    wl = sorted((float(w["start"]), float(w.get("end", w["start"]))) for sg in segs for w in sg["words"])
-    span_words = work / "FINAL-TIME-words.spans.json"
-    span_words.write_text(json.dumps({**full, "segments": segs}, ensure_ascii=False), encoding="utf-8")
-    r = subprocess.run([sys.executable, str(BUILD_CAPTIONS), "--words", str(span_words), "--style", "montserrat",
-                        "--max-words", "2", "--max-short", "4", "--var", "ZCAPTIONS", "--out", str(raw)], capture_output=True, text=True)
-    if r.returncode != 0 or not raw.is_file():
+    # wl = every kept word (final time): a group's END is its last word's end (the '353x' hold, lets-get-rich 2026-11-01)
+    rows, wl, r = SC.caption_rows(BUILD_CAPTIONS, full, table["spans"], work)   # r = a FAILED builder run, else None
+    if r is not None:
         return C._fail(state, node, "build_captions.py failed on the FINAL-TIME words", (r.stderr or r.stdout)[-600:])
-    # the captured h is still JS-escaped (they\'re): unescape it, or the re-escape at write time doubles it and the short
-    # shows a literal backslash (growth-vs-product 2026-10-23)
-    rows = sorted((float(t), re.sub(r"\\(.)", r"\1", h)) for t, h in re.findall(r"\{\s*t:\s*([\d.]+)\s*,\s*h:\s*'((?:[^'\\]|\\.)*)'\s*\}", raw.read_text(encoding="utf-8")))
     fixes = _mishear_fixes(_mishear_source(proj), _sh_fn(proj, scope)[0])
     fps = float(table.get("fps") or 30)
     band = _pres_caption_band(proj) if pres else None
@@ -1046,17 +1028,7 @@ def s_captions(state: ShortState) -> ShortState:
                         # whole words only: a bare substring turned "accountABle" into "accounta/ble" via "AB" -> "A/B"
                         h = re.sub(r"(?<!\w)" + re.escape(w) + r"(?!\w)", lambda m, rr=rr: rr, h, flags=re.I)
                     kept.append((round(o + (t - a), 3), h.lower(), min(round(o + (e - a), 3), _fsec(fv, fps))))
-    kept.sort()
-    # a group on screen under 0.3 s reads as a flash ('group.' for 4 frames, quant 2026-11-06, final visual-qa): when the group before it
-    # runs straight into it, the word joins that group, which then holds until this word ends
-    merged = []
-    for i, (t, h, e) in enumerate(kept):
-        nxt = kept[i + 1][0] if i + 1 < len(kept) else float("inf")
-        if merged and min(nxt, e) - t < 0.3 and t - merged[-1][2] < 0.1:
-            merged[-1] = (merged[-1][0], f"{merged[-1][1]} {h}", max(merged[-1][2], e))
-        else:
-            merged.append((t, h, e))
-    kept = merged
+    kept = SC.merge_groups(sorted(kept), windows)   # a flash joins the group before it, a lone mid-sentence word the next
     body = [f"// {name}: GENERATED by the longform graph's short lane (build_captions.py montserrat 2/4 on FINAL-TIME words, COVER-sourced frames only). NEVER hand-edit.",
             "// Times are SHORT seconds (already remapped through the span table).",
             "// Window edges are whole frames written as seconds rounded DOWN (so `t < end` in seconds stops on the seam frame);",
