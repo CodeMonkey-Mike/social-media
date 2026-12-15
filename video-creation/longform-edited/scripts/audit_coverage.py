@@ -17,15 +17,16 @@ Usage:
         [--energy a-b]      # fine energy map (-38dB d=0.2) of a window, for take boundaries
 """
 import argparse, json, os, re, subprocess, sys
+from typing import Any
 
 
-def detect_silences(src, noise, d):
+def detect_silences(src: str, noise: str, d: float) -> list[tuple[float, float]]:
     r = subprocess.run(["ffmpeg", "-i", src, "-af",
                         f"silencedetect=noise={noise}:d={d}", "-f", "null", "-"],
                        capture_output=True, text=True)
     starts = [float(x) for x in re.findall(r"silence_start:\s*([\d.]+)", r.stderr)]
     ends = [float(x) for x in re.findall(r"silence_end:\s*([\d.]+)", r.stderr)]
-    spans = []
+    spans: list[tuple[float, float]] = []
     for s in starts:
         e = next((e for e in ends if e > s), None)
         if e is not None:
@@ -33,13 +34,13 @@ def detect_silences(src, noise, d):
     return spans
 
 
-def duration(src):
+def duration(src: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "csv=p=0", src]).decode().strip())
 
 
-def load_words(path):
+def load_words(path: str) -> list[dict[str, Any]]:
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     if isinstance(data, dict) and "segments" in data:
@@ -47,7 +48,7 @@ def load_words(path):
     return data["words"] if isinstance(data, dict) else data
 
 
-def transcribe_span(src, a, b, model):
+def transcribe_span(src: str, a: float, b: float, model: Any) -> list[tuple[float, float, str]]:
     import tempfile
     wav = os.path.join(tempfile.gettempdir(), "audit_span.wav")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(a), "-to", str(b),
@@ -58,7 +59,7 @@ def transcribe_span(src, a, b, model):
     return out
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("--words")
