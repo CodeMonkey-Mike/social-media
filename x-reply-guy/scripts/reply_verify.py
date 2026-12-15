@@ -13,6 +13,7 @@ came back "uncertain" although it had posted (2026-12-10: the @MustStopMurad GIF
 from __future__ import annotations
 
 import time
+from typing import Any
 
 SENT_JS = """
 () => {
@@ -25,7 +26,7 @@ SENT_JS = """
 """
 
 
-def wait_for_sent(page, seconds: float = 12.0, poll_ms: int = 400) -> tuple[bool, bool]:
+def wait_for_sent(page: Any, seconds: float = 12.0, poll_ms: int = 400) -> tuple[bool, bool]:
     """Poll until X shows the sent toast or the composer closes, or `seconds` pass.
     Returns (toast_seen, composer_closed)."""
     toast_seen = composer_closed = False
