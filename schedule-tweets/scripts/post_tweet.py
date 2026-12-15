@@ -18,6 +18,7 @@
 #     "skipped-too-long" returns, which the JS itself treats as distinct non-error
 #     exits with no such signal).
 
+import io
 import json
 import math
 import os
@@ -27,9 +28,12 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 TWEETS_JSON = SCRIPT_DIR.parent / "data" / "x-tweets.json"
@@ -40,7 +44,7 @@ CHAR_DELAY_MIN = 60
 CHAR_DELAY_MAX = 150
 
 
-def env_int(name, default):
+def env_int(name: str, default: int) -> int:
     v = os.environ.get(name)
     return int(v) if v else default
 
@@ -53,31 +57,31 @@ PRE_POST_MIN = env_int("XT_PRE_POST_MIN", 5000)
 PRE_POST_MAX = env_int("XT_PRE_POST_MAX", 180000)
 
 
-def js_round(x):
+def js_round(x: float) -> int:
     return math.floor(x + 0.5)
 
 
-def now_iso_z():
+def now_iso_z() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def random_between(a, b):
+def random_between(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = random_between(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {ms / 1000:.1f}s pause{f' ({label})' if label else ''}", flush=True)
     page.wait_for_timeout(ms)
 
 
-def long_wait(page, min_ms, max_ms, label=""):
+def long_wait(page: Any, min_ms: int, max_ms: int, label: str = "") -> None:
     ms = random_between(min_ms, max_ms)
     print(f"  waiting {js_round(ms / 1000)}s{f' ({label})' if label else ''}...", flush=True)
     page.wait_for_timeout(ms)
 
 
-def mouse_click(page, locator):
+def mouse_click(page: Any, locator: Any) -> None:
     bbox = locator.bounding_box()
     if bbox and bbox["width"] > 0:
         page.mouse.click(bbox["x"] + bbox["width"] / 2, bbox["y"] + bbox["height"] / 2)
@@ -85,21 +89,21 @@ def mouse_click(page, locator):
         locator.click()
 
 
-def texts_match(a, b):
-    def normalize(s):
+def texts_match(a: str, b: str) -> bool:
+    def normalize(s: str) -> str:
         s = re.sub(r"\n{3,}", "\n\n", s)
         s = re.sub(r"\n+$", "", s)
         return s.strip()
     return normalize(a) == normalize(b)
 
 
-def type_human(page, text):
+def type_human(page: Any, text: str) -> None:
     for ch in text:
         page.keyboard.type(ch)
         page.wait_for_timeout(random_between(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
-def wait_for_home_or_login(page, timeout_ms=30000):
+def wait_for_home_or_login(page: Any, timeout_ms: int = 30000) -> str:
     # Sync-API stand-in for the JS `Promise.race` between two waitForSelector calls:
     # there is no direct sync-API equivalent, so this polls both selectors for
     # visibility (matching waitForSelector's default 'visible' state) until one
@@ -115,7 +119,7 @@ def wait_for_home_or_login(page, timeout_ms=30000):
         page.wait_for_timeout(250)
 
 
-def resolve_image_path(tweet):
+def resolve_image_path(tweet: dict[str, Any]) -> str | None:
     image_id = tweet.get("image_id")
     if not image_id:
         return None
@@ -140,7 +144,7 @@ def resolve_image_path(tweet):
     return None
 
 
-def attach_image(page, image_path):
+def attach_image(page: Any, image_path: str) -> bool:
     print(f"  Attaching image: {image_path}")
 
     # X's composer has a hidden file input; Playwright can target it directly
@@ -167,7 +171,7 @@ def attach_image(page, image_path):
     return False
 
 
-def main():
+def main() -> None:
     data = json.loads(TWEETS_JSON.read_text(encoding="utf-8"))
     tweet = next((t for t in data["tweets"] if t.get("tweet") and t.get("status") == "pending"), None)
 

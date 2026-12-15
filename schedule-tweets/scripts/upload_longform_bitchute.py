@@ -8,17 +8,21 @@
 # search-terms filter, same three click strategies + 30s retry loop, same
 # upload_code URL capture, same title-keyed longs.json write-back.
 # Documented divergences ONLY: machine lines (POST OK/FAIL) + 60s post-run hold.
+import io
 import os
 import random
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from longform_queue import pick_next_longform, record_longform_post, strip_music_credits  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 REJECTED_THUMBNAIL_EXTS = {".webp"}
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\bitchutebot-profile"
@@ -31,17 +35,17 @@ ACTION_MIN = int(os.environ.get("LFBC_ACTION_MIN") or 3000)
 ACTION_MAX = int(os.environ.get("LFBC_ACTION_MAX") or 6000)
 
 
-def rnd(a, b):
+def rnd(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = rnd(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {ms / 1000:.1f}s{' (' + label + ')' if label else ''}", flush=True)
     page.wait_for_timeout(ms)
 
 
-def type_human(page, locator, text):
+def type_human(page: Any, locator: Any, text: str) -> None:
     locator.click()
     page.wait_for_timeout(rnd(200, 500))
     for ch in text:
@@ -49,7 +53,7 @@ def type_human(page, locator, text):
         page.wait_for_timeout(rnd(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
-def grab_thumbnail(page):
+def grab_thumbnail(page: Any) -> bool:
     """BitChute REQUIRES a thumbnail (see the JS twin's 2026-08-07 verification)."""
     try:
         video_el = page.locator("video").first
@@ -66,7 +70,7 @@ def grab_thumbnail(page):
         return False
 
 
-def close_drawer(page):
+def close_drawer(page: Any) -> None:
     try:
         backdrop = page.locator(".q-drawer__backdrop").first
         if backdrop.is_visible():
@@ -79,7 +83,7 @@ def close_drawer(page):
         pass
 
 
-def main():
+def main() -> None:
     job = pick_next_longform("bitchute")
     if not job:
         print("No pending BitChute longform in longs.json (every entry already posted/skipped).",
