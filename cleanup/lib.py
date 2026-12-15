@@ -76,7 +76,7 @@ def walk_files(folder, skip_dirs=frozenset(), on_dir=None):
     return out
 
 
-def find_empty_dirs(roots, skip_dirs=frozenset(), removed=frozenset()):
+def find_empty_dirs(roots, skip_dirs=frozenset(), removed: set[str] | frozenset[str] = frozenset()):
     """The folders under `roots` that will hold no file anywhere below them once `removed` is gone, so a
     recycle pass does not leave an empty folder behind.
 
@@ -88,7 +88,7 @@ def find_empty_dirs(roots, skip_dirs=frozenset(), removed=frozenset()):
     """
     result = []
 
-    def visit(folder, is_root):
+    def visit(folder, is_root) -> float:
         """The number of files that survive under `folder` (infinite when it holds a skip_dir)."""
         if not os.path.isdir(folder):
             return 0

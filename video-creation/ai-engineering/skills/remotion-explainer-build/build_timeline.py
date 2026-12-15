@@ -21,6 +21,7 @@ edited there (MODULE, PREFIX); this is the one shared copy and the project suppl
 writes is the same character for character, apart from the script's name on the first line.
 """
 import argparse
+import io
 import json
 import math
 import re
@@ -28,9 +29,12 @@ import subprocess
 import sys
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
+from typing import TypedDict
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 GAP = 0.35    # seconds of silence between chunks; stitch_narration.py imports this one
 TAIL = 1.6    # seconds the last container holds after the voice ends
@@ -45,6 +49,13 @@ DIGITS_RE = re.compile(r"[0-9]+")
 LEADING_NUMBER_RE = re.compile(r"\s*([0-9]+\.?[0-9]*(?:[eE][-+]?[0-9]+)?|\.[0-9]+(?:[eE][-+]?[0-9]+)?)")
 # What JavaScript's \s matches, so the word count of an estimate is the one the JS made.
 JS_SPACE_RE = re.compile("[\t\n\v\f\r    -     　﻿]+")
+
+
+class Row(TypedDict):
+    """One chunk on the timeline: its start in seconds, its mp3 and its container PNG."""
+    start: float
+    audio: str
+    visual: str
 
 
 def to_fixed3(x: float) -> float:
@@ -63,7 +74,7 @@ def js_num(x: float) -> str:
     return str(int(x)) if x == int(x) else repr(float(x))
 
 
-def probe(mp3: Path):
+def probe(mp3: Path) -> float | None:
     """The file's duration in seconds, or None when ffprobe cannot give a positive number."""
     try:
         out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
@@ -75,7 +86,7 @@ def probe(mp3: Path):
     return d if math.isfinite(d) and d > 0 else None
 
 
-def build(chunks: list, audio: Path) -> tuple:
+def build(chunks: list[dict[str, str]], audio: Path) -> tuple[list[Row], float, int, int, list[str]]:
     """-> (rows, vo_end, duration_frames, estimated, unreadable files)."""
     durations, estimated, unreadable = [], 0, []
     for c in chunks:
@@ -101,7 +112,7 @@ def build(chunks: list, audio: Path) -> tuple:
     return rows, vo_end, js_round((vo_end + TAIL) * FPS), estimated, unreadable
 
 
-def render(prefix: str, rows: list, vo_end: float, duration_frames: int, estimated: int) -> str:
+def render(prefix: str, rows: list[Row], vo_end: float, duration_frames: int, estimated: int) -> str:
     note = f"{estimated} ESTIMATED (mp3 missing)." if estimated else "all durations measured from real mp3s."
     lines = "\n".join(f"  {{ start: {js_num(r['start'])}, audio: '{r['audio']}', visual: '{r['visual']}' }},"
                       for r in rows)

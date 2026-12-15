@@ -18,6 +18,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 from PIL import Image
 
@@ -25,7 +26,7 @@ PAGE_NOTE = re.compile(r"\[NOTE\].*?page:\s*([A-Za-z0-9_-]+)")
 MIN_HOLD = 20.0      # his rule: a page changes every 20 s or so, not more often
 
 
-def pages_by_line(script_text):
+def pages_by_line(script_text: str) -> dict[int, str]:
     """{script line number: page id} for each [SCREENSHARE] line with a `page:` note above it."""
     out, pending = {}, None
     for n, raw in enumerate(script_text.splitlines(), 1):
@@ -39,7 +40,7 @@ def pages_by_line(script_text):
     return out
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("script")
     ap.add_argument("--region", default="0,0,1370,1080", help="the deck area, x,y,w,h in spine pixels")
@@ -105,7 +106,7 @@ def main():
     for c in cards:
         print(f"  {c['id']:34s} {c['in']:8.2f} - {c['out']:8.2f}  ({c['out'] - c['in']:5.1f} s)  {c['say'][:50]}")
     path = proj / "overlays" / a.cards
-    spec = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"cards": []}
+    spec: dict[str, Any] = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"cards": []}
     others = [c for c in spec.get("cards", []) if not str(c.get("id", "")).startswith(("share-", "cover-"))]
     for e in extra:
         for o in others:

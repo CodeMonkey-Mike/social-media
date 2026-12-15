@@ -11,7 +11,7 @@ Usage:
   python finalized_short_gate.py --constants <constants.ts> [--comp <Comp.tsx>] \
       --public-dir <render-assets dir> --duration <seconds>
 """
-import argparse, math, os, re, sys
+import argparse, os, re, sys
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--constants", required=True)

@@ -20,6 +20,7 @@ Exit: 0 = every requested series refreshed, 1 = at least one failed (a stale cac
 """
 import argparse
 import csv
+import io
 import json
 import sys
 import time
@@ -28,12 +29,15 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 CACHE = HERE.parent / "circumstances" / "data"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+Rows = list[tuple[str, float]]   # [(YYYY-MM-DD, value), ...]
 
 SERIES = {
     # id: (source, symbol, description)
@@ -59,13 +63,13 @@ SERIES = {
 }
 
 
-def _get(url: str, timeout: int = 45, headers=None) -> bytes:
+def _get(url: str, timeout: int = 45, headers: dict[str, str] | None = None) -> bytes:
     req = urllib.request.Request(url, headers=headers or UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
 
-def _pull_yahoo(symbol: str):
+def _pull_yahoo(symbol: str) -> Rows:
     """Whole history, one close per exchange-local date."""
     now = int(time.time()) + 86400
     url = ("https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(symbol, safe="")
@@ -84,7 +88,7 @@ def _pull_yahoo(symbol: str):
     return sorted(dict(rows).items())
 
 
-def _pull_fred(symbol: str):
+def _pull_fred(symbol: str) -> Rows:
     # FRED drops the connection on a browser User-Agent and answers a plain client (measured 2026-11-05)
     text = _get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={symbol}", headers={"User-Agent": "curl/8.0"}).decode("utf-8")
     rows = []
@@ -94,7 +98,7 @@ def _pull_fred(symbol: str):
     return rows
 
 
-def refresh(sid: str):
+def refresh(sid: str) -> Rows:
     source, symbol, _ = SERIES[sid]
     rows = _pull_yahoo(symbol) if source == "yahoo" else _pull_fred(symbol)
     if not rows:
@@ -107,7 +111,7 @@ def refresh(sid: str):
     return rows
 
 
-def load(sid: str, max_age_h: float = 6.0):
+def load(sid: str, max_age_h: float = 6.0) -> Rows:
     """[(YYYY-MM-DD, float), ...] ascending. Refreshes a stale cache; a failed refresh with an old cache RAISES."""
     p = CACHE / f"{sid}.csv"
     fresh = p.is_file() and (time.time() - p.stat().st_mtime) < max_age_h * 3600
@@ -117,7 +121,7 @@ def load(sid: str, max_age_h: float = 6.0):
     return refresh(sid)
 
 
-def on_or_before(rows, day: str):
+def on_or_before(rows: Rows, day: str) -> tuple[str, float] | None:
     """The last (date, value) at or before day, or None."""
     found = None
     for d, v in rows:
@@ -127,7 +131,7 @@ def on_or_before(rows, day: str):
     return found
 
 
-def nth_after(rows, day: str, n: int = 1):
+def nth_after(rows: Rows, day: str, n: int = 1) -> tuple[str, float] | None:
     """The nth session strictly after day, or None."""
     later = [(d, v) for d, v in rows if d > day]
     return later[n - 1] if len(later) >= n else None
@@ -137,7 +141,7 @@ def add_days(day: str, n: int) -> str:
     return (datetime.strptime(day, "%Y-%m-%d") + timedelta(days=n)).strftime("%Y-%m-%d")
 
 
-def main():
+def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("ids", nargs="*", help="series ids (default: all)")
     ap.add_argument("--list", action="store_true")
