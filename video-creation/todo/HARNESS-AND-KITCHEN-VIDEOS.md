@@ -1,6 +1,7 @@
-# Two video ideas: the harness updates, and the kitchen
+# Video ideas from the harness work: the harness, the kitchen, the feature map, blast radius, the ontology
 
-_Added 2026-12-12 at Mike's request. Both are for the AI Engineering Simplified channel. Counts are as of 2026-12-12:
+_Ideas 1 and 2 added 2026-12-12, 3 to 5 on 2026-12-15, each at Mike's request. All are for the AI Engineering
+Simplified channel. Counts are as of 2026-12-12:
 re-count before scripting (the commands are below each idea). Not started: no format or track chosen yet._
 
 ## 1. The harness updates
@@ -23,8 +24,8 @@ rebuilt it across four repos (social-media, claude-toolkit, coin-research, crypt
 - **Proof of what a user sees** (K5, K13): in cryptorich-web an agent starts its own copy of the site and uses it,
   with screenshots.
 - **A lean CLAUDE.md** (K2): three repos, each under 100 lines, with a proof table, a glossary and five plain rules.
-- **Next, one-way doors** (K3, planned): turn "never do X" sentences into hard blocks. Already measured: the blocks
-  hold even when an agent runs with permissions skipped.
+- **Blast radius** (K3, built 2026-12-13, renamed from "one-way doors"): "never do X" sentences became hard blocks.
+  Its own video idea: 4 below.
 
 **The angle:** an agent is only as good as the rails around it. Each step is one rail, with the thing it caught (the
 check that found a crash in `gen_editplan.py`; the file clean-up that found the server's whole `.env` riding inside
@@ -32,7 +33,7 @@ every cryptorich-web Docker image, because of a misspelled `.dockerignore`).
 
 **Where the facts are:** `workflow-enhancements/ROADMAP.md` (the K items and the dated log),
 `workflow-enhancements/trim-the-harness.md`, `workflow-enhancements/k1-k4-checks-plan.md`,
-`workflow-enhancements/k3-one-way-doors-plan.md` (all in `C:\Users\mnede\Documents\Claude\workflow-enhancements\`).
+`workflow-enhancements/k3-blast-radius-plan.md` (all in `C:\Users\mnede\Documents\Claude\workflow-enhancements\`).
 PR counts: `python scripts/pr_stats.py` here, or `gh pr list --state merged` per repo.
 
 ## 2. The kitchen
@@ -72,8 +73,70 @@ order's log, git-ignored); `claude-toolkit/plugins/kitchen/README.md` (the desig
 `workflow-enhancements/kitchen-rollout.md`. Kitchen PR count per repo:
 `gh pr list --repo CodeMonkey-Mike/<repo> --state merged --limit 300 --json headRefName --jq '[.[] | select(.headRefName | startswith("kitchen/"))] | length'`.
 
+## 3. The feature map
+
+**What it is:** a map of every part of a site a user can reach, written from the user's side, so an agent knows how
+to get to a feature, how to drive it, and what counts as proof that it works. One file per area, four sections each:
+Sub-features, How to get to it (what a user clicks), Driving it (the route, the test login, the labels, the GraphQL
+calls the page sends), Gotchas. A README holds the shared rules: the starting state, how to drive the site, how to
+report proof and what was skipped, and a full sweep in the map's order. The rule that keeps it true: a change to
+something a user sees updates its feature file in the same PR.
+
+**What happened:** built for cryptorich-web by kitchen order W4 (2026-12-13, PRs #66 and #67): 12 pages, 4 cook
+rounds, 2 taster fails. Each taster started its own copy of the site and followed three paths from the files, with
+screenshots; a path that didn't work as written was a fail. The local backend has no showcase coins or power law
+data, so those parts say "from the code, not driven". Mike read it and approved it as it is on 2026-12-15.
+
+**The angle:** the idea is Lauren Tan's (her `sidebar.md`, video 06 in `workflow-enhancements/video-notes/`). An agent
+that has to rediscover the site every time guesses; one that reads the map drives it, and the map says what proof
+looks like.
+
+**Where the facts are:** `cryptorich-web/.claude/skills/verify-web/features/` (README and the area files),
+`cryptorich-web/.claude/kitchen/orders/w4-feature-map.md`, roadmap K6 in `workflow-enhancements/ROADMAP.md`.
+
+## 4. Blast radius
+
+**What it is:** blast radius is how much damage an action does if the agent got it wrong (the name is from video 03;
+Mike chose it over "one-way doors"). Each repo lists what can't be undone: deploys, force pushes, secrets, payments
+and login code, the check settings themselves. A hook in the toolkit (the `blast-radius` plugin) refuses those
+actions before they run, so a rule is enforced, not just written in a sentence.
+
+**Moments worth showing:**
+- It's on in claude-toolkit (Mike's 12 rules plus 6) and cryptorich-web (Mike's 16 plus 4). A replay of 1,346 real
+  kitchen calls through the cryptorich-web rules found one wrong refusal.
+- The rules protect themselves: the rules file and the settings are blocked too, so no agent can loosen a rule or
+  switch the guard off.
+- A taster found a hole: with permission prompts off, as the kitchen runs, Claude Code obeys the hook's "ask" for
+  files outside `.claude/` but not inside it. The fix: with prompts off, every "ask" is a refusal.
+- Knowing when to stop: following a `cd` through a command failed its tasting twice, each time on a new way the shell
+  changes folders. It had caused 6 false alarms in about 2,600 calls, so Mike dropped it.
+
+**Where the facts are:** `claude-toolkit/plugins/blast-radius/`, each repo's `.claude/blast-radius.json`,
+`workflow-enhancements/k3-blast-radius-plan.md`, roadmap K3.
+
+## 5. The ontology
+
+**What it is:** a machine-checked map of what a site's words mean (regular membership, premium, the Chatbot, the
+Trade Assister), how they connect and where each lives in the code. Agents draft it, Mike certifies each term, and it
+is built with the industry's standard tools: RDF (every fact a triple, one ID per real thing), OWL rules and a reasoner
+(what depends on what, worked out, not written), SHACL (checks at the gate on every PR), SPARQL (asking the graph),
+PROV (where each fact came from). Then agents ask it before they code, over MCP (GraphRAG).
+
+**Status (2026-12-15):** planned and started. Roadmap K23 (the ontology) and K24 (agents ask it). Toolkit order T12
+builds the plugin; cryptorich-web's `ontology.yaml` follows. Film it once it's built and has caught something real.
+
+**The angle:** Mike's line: "I built a machine-checked ontology: agents draft it, I certify it, it compiles to RDF,
+SHACL checks it on every PR, an OWL reasoner works out dependencies, and agents query it over MCP." The demo from
+video 17: the same model and the same question, wrong without the graph and right with it, traced to the fact. It
+also pays off ideas 3 and 4: the feature map says how to get to things, the ontology says what they are, and the
+reasoner answers the blast-radius question ("what breaks if this changes?") the standard way.
+
+**Where the facts are:** roadmap K23 and K24, `workflow-enhancements/video-notes/15-nvidia-auto-ontology-syed-humair.md`
+and `17-ontology-explained-syed-humair.md`, `claude-toolkit/plugins/ontology/` once built.
+
 ## Open for Mike
 
 - Which track for each: a video he records over the screen (longform-presentation), or the AI voice-over explainer
   (ai-engineering).
 - One video or two. The kitchen runs on the harness, so the harness video can end where the kitchen video starts.
+- Ideas 3 to 5 can stand alone or be one series: the feature map, blast radius, then the ontology that ties them.
