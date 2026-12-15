@@ -1,6 +1,6 @@
 {
   "about": "What the stop-check plugin runs on the Python files an agent edited, before it may finish (roadmap K1, 2026-12-12): Ruff, types, code limits and the edited-files rule (scripts/check.py --files). The full set is python scripts/check.py.",
   "checks": [
-    {"name": "Ruff, types, code limits and edited files", "files": ["**/*.py"], "exclude": [".claude/**", "video-creation/*/media/**", "video-creation/livestream-repurpose/thumbnail/*/**", "video-creation/shorts/*/*/**", "repurpose/output/**"], "run": ["python", "scripts/check.py", "--files", "{files}"]}
+    {"name": "Ruff, types, code limits and edited files", "files": ["**/*.py"], "exclude": [".claude/**", "video-creation/*/media/**", "video-creation/livestream-repurpose/thumbnail/*/**", "video-creation/shorts/*/*/**", "repurpose/output/**", "video-creation/cache/**", "video-creation/todo/demos/**"], "run": ["python", "scripts/check.py", "--files", "{files}"]}
   ]
 }

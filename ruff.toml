@@ -4,8 +4,10 @@ target-version = "py312"
 # A one-off video's own scripts are not checked (Mike, 2026-12-15): a video is made once, then its folder is
 # cleaned up. These are a video's project folder (media), a stream's thumbnail folder, a short's folder inside a
 # batch (the shared shorts/_tooling scripts sit directly in _tooling/ and stay checked), and repurpose output.
-# The same four globs are in pyrightconfig.json, .claude/code-limits.json and .claude/stop-check.json.
-extend-exclude = [".claude/worktrees", ".venv-check", "video-creation/*/media/**", "video-creation/livestream-repurpose/thumbnail/*/**", "video-creation/shorts/*/*/**", "repurpose/output/**"]
+# Nor are the throwaway scripts in the two git-ignored scratch folders, video-creation/cache and
+# video-creation/todo/demos (Mike, 2026-12-15): git and GitHub never see them, only this machine's checks did.
+# The same six globs are in pyrightconfig.json, .claude/code-limits.json and .claude/stop-check.json.
+extend-exclude = [".claude/worktrees", ".venv-check", "video-creation/*/media/**", "video-creation/livestream-repurpose/thumbnail/*/**", "video-creation/shorts/*/*/**", "repurpose/output/**", "video-creation/cache/**", "video-creation/todo/demos/**"]
 
 [lint]
 # Ruff's default set: Pyflakes (undefined names, unused imports and variables) and pycodestyle's errors.

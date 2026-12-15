@@ -10,7 +10,9 @@
     "video-creation/*/media",
     "video-creation/livestream-repurpose/thumbnail/*/*",
     "video-creation/shorts/*/*/*",
-    "repurpose/output"
+    "repurpose/output",
+    "video-creation/cache",
+    "video-creation/todo/demos"
   ],
   "venvPath": ".",
   "venv": ".venv-check",
