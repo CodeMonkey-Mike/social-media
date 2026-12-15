@@ -11,6 +11,7 @@ Usage: python check_card_words.py <media/<project>> --paused <spine/ALL.<x>.paus
 Machine line: CARD-WORDS PASS|FAIL cards=N fails=M
 """
 import argparse
+import io
 import json
 import re
 import subprocess
@@ -18,7 +19,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 WHISPER = Path.home() / "AppData/Local/Programs/Python/Python312/Scripts/whisper"
 HEADER_RE = re.compile(r"^###\s+(CH\s*\d+)\s*[-:]\s*([^(\n]+?)\s*\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)([^\n]*)", re.M)
 ROW_RE = re.compile(r'^\|\s*\d+(?:\.\d+)?\s*\|\s*"([^"]+)"', re.M)
@@ -34,9 +36,9 @@ def first_sound(word: str) -> str:
     return SOUND.get(w[:1], w[:1]) if w else ""
 
 
-def chapter_first_words(asr: str):
+def chapter_first_words(asr: str) -> dict[str, tuple[str, str]]:
     """{card label: (chapter id, first word)} for every chapter with a card ON."""
-    out = {}
+    out: dict[str, tuple[str, str]] = {}
     heads = list(HEADER_RE.finditer(asr))
     for i, m in enumerate(heads):
         lab = re.search(r'card\s+ON\s*"([^"]+)"', m.group(5))
@@ -63,7 +65,7 @@ def heard_first_word(paused: Path, start: float, length: float, tmp: Path, tag: 
     return words[0] if words else ""
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project_dir")
     ap.add_argument("--paused", required=True)
