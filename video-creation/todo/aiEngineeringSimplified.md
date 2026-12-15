@@ -132,3 +132,10 @@ logs have no clip numbers. The old prompt versions could not be recovered, so al
     skip, and a lean CLAUDE.md. Detail and counts: `HARNESS-AND-KITCHEN-VIDEOS.md`.
 12. **The kitchen** (added 2026-12-12, Mike's idea, not ranked yet). A chef, cooks and a taster that turn one order
     into reviewed, merged PRs while Mike is away: 14 orders, 28 PRs in two days. Same file.
+13. **The feature map** (added 2026-12-15, Mike's idea, not ranked yet). A map of every part of the site written from
+    the user's side, so an agent knows how to reach a feature, drive it and prove it works. Built for cryptorich-web,
+    approved by Mike 2026-12-15. Same file.
+14. **Blast radius** (added 2026-12-15, Mike's idea, not ranked yet). "Never do X" turned into hard blocks that hold
+    even with permissions skipped, rules that protect themselves, and the hole a taster found. Same file.
+15. **The ontology** (added 2026-12-15, Mike's idea, not ranked yet; film after it's built). A machine-checked map of
+    what the site's words mean, built with RDF, OWL, SHACL, SPARQL and PROV, and asked by agents over MCP. Same file.
