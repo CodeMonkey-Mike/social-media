@@ -21,7 +21,9 @@ import argparse
 import json
 import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -31,8 +33,10 @@ except ImportError:  # pragma: no cover
     print("FATAL: opencv-python is required", file=sys.stderr)
     sys.exit(2)
 
+Arr = Any   # a numpy array (numpy is not in the type checker's environment, so its types are unknown there)
 
-def frames(path: Path, fps: float, mw: int):
+
+def frames(path: Path, fps: float, mw: int) -> Iterator[tuple[float, Arr]]:
     """Yield (t, strips): only the two side strips (mw px each, hstacked), so every frame can be checked cheaply."""
     w, h = 2 * mw, 1920
     vf = (f"fps={fps},scale=1080:1920,split[a][b];[a]crop={mw}:1920:0:0[l];[b]crop={mw}:1920:{1080 - mw}:0[r];[l][r]hstack")
@@ -40,6 +44,7 @@ def frames(path: Path, fps: float, mw: int):
                           "-pix_fmt", "gray", "-"], stdout=subprocess.PIPE)
     n = w * h
     i = 0
+    assert p.stdout is not None   # stdout=PIPE above
     while True:
         buf = p.stdout.read(n)
         if len(buf) < n:
@@ -49,7 +54,7 @@ def frames(path: Path, fps: float, mw: int):
     p.wait()
 
 
-def strip_score(strip: np.ndarray):
+def strip_score(strip: Arr) -> tuple[int, int]:
     bright = (strip >= 225).astype(np.uint8)
     dark = (strip <= 40).astype(np.uint8)
     near_dark = cv2.dilate(dark, np.ones((9, 9), np.uint8))
@@ -57,7 +62,7 @@ def strip_score(strip: np.ndarray):
     return int(m.sum()), int(m.any(axis=1).sum())
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
     ap.add_argument("--fps", type=float, default=30.0, help="default EVERY frame: a 4-frame cropped-card flash slipped between 2 fps samples (reset 2026-10-30)")
@@ -69,6 +74,7 @@ def main():
     a = ap.parse_args()
     skips = [tuple(float(x) for x in w.split("-")) for w in a.skip.split(",") if w.strip()]
     mw = max(4, int(round(1080 * a.margin)))
+    rows: list[dict[str, float]]
     rows, bad = [], []
     for t, g in frames(Path(a.video), a.fps, mw):
         if any(x <= t < y for x, y in skips):
