@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system chart, 9:16: whole-system (all, alert, self-service, first-pass, agents)</title>
+<!--
+  The 9:16 cut of whole-system.html (the 16:9 source beside this file, untouched): the same 4 layers, the same 12 parts
+  in the same words, the same 5 states and the same lit parts, re-composed NATIVE for a 1080x1920 phone frame.
+    all          every layer lit, the parts bright but neutral, the rail lit
+    alert        THE ALERT lit, the rest dims           (run-01, after four-layers, before alert-flow)
+    self-service SELF-SERVICE lit, the rest dims        (run-02, before self-service)
+    first-pass   THE FIRST INVESTIGATION lit            (run-02, before first-pass.report)
+    agents       AGENTS AND A PERSON lit
+  THE LAYOUT (flows-v.js FV.ws, shared with ../../vertical/charts/four-layers.html, whose end state IS the `all` frame):
+  the 4 layers STACKED top to bottom, each a zone with its name on its top border; its 3 parts are rows, the arrows of
+  its own flow between them, top to bottom as in 16:9; the numbered rail runs down the left, badge to badge, a plain
+  line (the layers are numbered in the order they are built, not a data flow, as on the 16:9 rail). PLAIN CODE (layer
+  3's tag) sits on the same border as its name. Gold = a person's decision (the approval, the person who reviews).
+  Phone sizes: the 12 parts at 40px (every one fits on one line at 40px; the AI agents row carries its second line),
+  layer names 36px capitals, badges 30px; nothing above y 120 or below y 1450 (FV.qa fails the shot otherwise).
+  Styles: the vertical kit, ../../vertical/charts/ (flows-chart.css, flows-group1.css, flows-anim.css: the 16:9 kit
+  copied unchanged; flows-v.css: the vertical look), the same stack the animated pages load.
+  Facts: RESEARCH.md section 2, as the 16:9 card.
+  Shoot (from this folder): python shoot.py whole-system-vertical.html --out ../../vertical/diagrams --size 1080x1920
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../vertical/charts/flows-chart.css">
+<link rel="stylesheet" href="../../vertical/charts/flows-group1.css">
+<link rel="stylesheet" href="../../vertical/charts/flows-anim.css">
+<link rel="stylesheet" href="../../vertical/charts/flows-v.css">
+</head>
+<body>
+<template id="chart"></template>
+<script src="chart.js"></script>
+<script src="group1.js"></script>
+<script src="flows.js"></script>
+<script src="../../vertical/charts/flows-v.js"></script>
+<script>
+(function () {
+  addHiMarker();
+  var G = FV.ws, h = [];
+  h.push('<div class="stage">');
+  h.push(FV.orbs("green"));
+  h.push(FV.head("The cost alert system"));
+
+  // the rail, badge to badge (no heads: the build order), UNDER the badges
+  var rail = [];
+  for (var i = 0; i < 3; i++) rail.push(WIRE("flow", G.rail(i), "nohead"));
+  h.push('<svg class="wires" width="1080" height="1920" viewBox="0 0 1080 1920">' + rail.join("") + "</svg>");
+
+  // each layer: its badge, its zone with the name on the border, PLAIN CODE on layer 3's border
+  G.layers.forEach(function (l, n) {
+    var k = "L" + l.n;
+    h.push('<div class="lbadge" data-k="' + k + ' z" style="' + G.badgeStyle(n) + '">' + l.n + "</div>");
+    h.push(G.zoneNamed(n, "", 'data-k="' + k + ' z"'));
+    if (l.pill) h.push('<div class="ztab" data-k="' + k + ' z" style="' + G.tabStyle() + '">' + G.tabInner() + "</div>");
+  });
+  // the arrows of each layer's own flow, between its rows (over the zone, so they read at this small size)
+  var w = [];
+  G.layers.forEach(function (l, n) { for (var j = 0; j < 2; j++) w.push(WIRE("L" + l.n + " w", G.arrow(n, j))); });
+  h.push('<svg class="wires" width="1080" height="1920" viewBox="0 0 1080 1920">' + w.join("") + "</svg>");
+  // the parts
+  G.layers.forEach(function (l, n) {
+    l.parts.forEach(function (p, j) {
+      var b = G.row(n, j);
+      h.push(NODE({ k: "L" + l.n + " n", cls: G.partCls(p), x: b[0], y: b[1], w: b[2], h: b[3], inner: G.partInner(p) }));
+    });
+  });
+  h.push("</div>");
+  document.getElementById("chart").innerHTML = h.join("");
+
+  function one(n) {
+    var cls = {};
+    for (var m = 1; m <= 4; m++) if (m !== n) cls["L" + m] = "dim";
+    return { on: ["L" + n], cls: cls };
+  }
+  buildChart({
+    "whole-system-all":          { on: ["z", "flow"], cls: { n: "hi", w: "hi" } },
+    "whole-system-alert":        one(1),
+    "whole-system-self-service": one(2),
+    "whole-system-first-pass":   one(3),
+    "whole-system-agents":       one(4)
+  }, { portrait: true });
+  FV.checkStills();
+})();
+</script>
+</body>
+</html>

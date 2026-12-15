@@ -1,0 +1,1088 @@
+{
+  "spine": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-edited/media/solana/spine/ALL.d.enhanced.mp4",
+  "transcript_json": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-edited/media/solana/spine/ALL.d.enhanced.medium-words.json",
+  "face_windows": [
+    [
+      0.0,
+      5.0
+    ],
+    [
+      32.7,
+      38.033
+    ],
+    [
+      107.4,
+      112.033
+    ],
+    [
+      258.3,
+      263.233
+    ],
+    [
+      279.5,
+      281.467
+    ]
+  ],
+  "budget": {
+    "envato_video_max": 15,
+    "chatgpt_image_max": 5,
+    "envato_used": 8,
+    "chatgpt_used": 2
+  },
+  "image_style": "dark photoreal cinematic, near-black, Solana purple and teal rim light, text-free (the approved screenplay's Chapter themes for CH1; not the Pixar house look)",
+  "cover_beats": [
+    {
+      "chapter": "CH1",
+      "tIn": 5.0,
+      "tOut": 7.7,
+      "spoken": "DTCC is the company that holds",
+      "cover_type": "envato-video",
+      "asset": "BR-1",
+      "what": "BR-1: a Wall Street street sign and lower Manhattan financial district towers, low angle, 2.7 s. LINE-CAPTION overlay (device 3, the only one in the video): 'DTCC IS THE COMPANY THAT HOLDS', so the acronym is read the first time it is heard.",
+      "source": "Envato query: wall street street sign new york financial district low angle",
+      "priority": "med",
+      "verify": false,
+      "bench": "C3 opens at 5.00 on the word DTCC alone, then counts up (the screenplay's plain version)",
+      "notes": "Literal-noun punch out of the hook face (rule 2). Not the exchange facade as the hero: DTCC is not the exchange. Under 4 s."
+    },
+    {
+      "chapter": "CH1",
+      "tIn": 7.7,
+      "tOut": 13.0,
+      "spoken": "holds 114 trillion dollars of Wall Street's assets.",
+      "cover_type": "animated-chart",
+      "asset": "C3",
+      "what": "C3 state A (ours, animated count-up tile, dark, purple glow): 'DTCC' holds, then '114T IN CUSTODY' counts up on the spoken number (8.28 to 10.82); sub-label 'WALL STREET'S ASSETS' on 11.56.",
+      "source": "DATA.md T2 (DTCC release boilerplate: 114 trillion in custody). A number we state = our own code chart (charts.md).",
+      "priority": "high",
+      "verify": false,
+      "bench": "static tile 'DTCC · 114T IN CUSTODY' (must still be code)",
+      "notes": "5.3 s. The figure sits next to DTCC only: never next to Solana, never COMING TO SOLANA (guard 2). No currency sign on screen."
+    },
+    {
+      "chapter": "CH1",
+      "tIn": 13.0,
+      "tOut": 18.55,
+      "spoken": "On November 12, 2026, it announced plans to connect to Solana.",
+      "cover_type": "receipt",
+      "asset": "C9",
+      "what": "C9: the real DTCC press release, headline 'DTCC Tokenization Service to Connect with Solana' with its sub-headline highlighted ('DTC-tokenized assets expected to be available on Solana in the second half of 2027.'). Date chip 'NOVEMBER 12, 2026' lands on 13.24; the highlight wipes on 'announced plans' 16.18.",
+      "source": "https://www.dtcc.com/press-releases/2026/dtcc-tokenization-service-to-connect-with-solana (the headline block at the top of the page)",
+      "priority": "high",
+      "verify": false,
+      "bench": "The Block or CoinDesk headline of 2026-11-12 (DATA.md pillar 1, corroboration only)",
+      "notes": "Receipts-first on the dated claim. 5.55 s, R(article), treatment highlight. The ONLY use of C9: the screenplay's second flash in CH2 goes to C11 (no asset twice)."
+    },
+    {
+      "chapter": "CH1",
+      "tIn": 18.55,
+      "tOut": 24.55,
+      "spoken": "Then there's Zelle, the payment network owned by seven of America's biggest banks.",
+      "cover_type": "animated-chart",
+      "asset": "C4",
+      "what": "C4 state A (ours, animated): 'ZELLE' lands in the centre on 19.58; the ring of 7 owner-bank name discs lights one by one from 'owned by seven' 21.46 (text only, in the release's order: Bank of America, Capital One, JPMorgan Chase, PNC Bank, Truist, U.S. Bank, Wells Fargo).",
+      "source": "DATA.md T5 (Early Warning release, 2026-06-11).",
+      "priority": "high",
+      "verify": false,
+      "bench": "type card 'ZELLE · OWNED BY 7 OF AMERICA'S BIGGEST BANKS'",
+      "notes": "6.0 s. No logo is redrawn: bank names as text."
+    },
+    {
+      "chapter": "CH1",
+      "tIn": 24.55,
+      "tOut": 29.2,
+      "spoken": "Four days later, it stood on Solana's stage and it said",
+      "cover_type": "receipt",
+      "asset": "C13",
+      "what": "C13: a real WIDE frame of the stage video 'Breakpoint 2026: Zelle Goes Global' (Alexandra Lang on Solana's stage). The kinetic pop '4 DAYS LATER' on 24.58 and the date chip 'NOVEMBER 16, 2026' ride on it (overlays, the EDIT-PLAN's lane).",
+      "source": "https://www.youtube.com/watch?v=-1Hi3KdfY28 (a wide stage frame OUTSIDE the CLIP-1 window 4:27.6 to 4:32.6, for example her introduction near 1:18; no demo slide with an amount on it)",
+      "priority": "high",
+      "verify": true,
+      "bench": "Envato: a conference keynote stage in a dark hall, purple lights, no logos",
+      "notes": "4.65 s, R(other), treatment push. Never THE SAME WEEK on screen (guard 4). The frame must differ from CLIP-1's first frame, which is the lead-in still in CH3. No frame showing the test balance or any demo amount (guard 3)."
+    },
+    {
+      "chapter": "CH1",
+      "tIn": 29.2,
+      "tOut": 32.7,
+      "spoken": "it's building this digital dollar on Solana.",
+      "cover_type": "chatgpt-image",
+      "asset": "IMG-1",
+      "what": "IMG-1: dark photoreal cinematic still. A single metallic coin with an embossed dollar sign, half built: one side still assembling from small glowing purple and green blocks of light. Near-black, purple and teal rim light, no text, no logo. 3.5 s.",
+      "source": "ChatGPT image concept, CH1 image style (screenplay Chapter themes).",
+      "priority": "med",
+      "verify": false,
+      "bench": "C13 holds to 32.70 with a slow push",
+      "notes": "Atmosphere for 'building this digital dollar': no text, so no claim rides on it (never LIVE, guard 1). A generic coin: no Solana mark is drawn (no reference image exists). Ends on the FACE cut at 32.70."
+    },
+    {
+      "chapter": "CH1",
+      "tIn": 38.03,
+      "tOut": 43.3,
+      "spoken": "And with that said, I believe it is set to explode in the coming years.",
+      "cover_type": "animated-chart",
+      "asset": "H0",
+      "what": "H0 (ours, full-frame MoGraph motion card): two coin discs 'DTCC' and 'ZELLE' drop onto a glowing Solana-gradient tile (38.20 and 39.02); 'BEFORE THE PRODUCTS GO LIVE' types on under it from 39.84. Text only, no numbers.",
+      "source": "SCREENPLAY CH1 Beat 3 SHOW (H0).",
+      "priority": "high",
+      "verify": false,
+      "bench": "type-only card 'BEFORE THE PRODUCTS GO LIVE'",
+      "notes": "5.27 s. No number, price or target rides with 'set to explode' (guard 7). The card does not quote the locked line, so the added 'And with that said' changes nothing on screen. The same two discs open C5 in CH4."
+    },
+    {
+      "chapter": "CH1",
+      "tIn": 43.3,
+      "tOut": 46.05,
+      "spoken": "So let's see how this all fits together.",
+      "cover_type": "chatgpt-image",
+      "asset": "IMG-2",
+      "what": "IMG-2: dark photoreal cinematic still. Glowing glass blocks sliding together into one solid shape, the last block a breath from locking in, purple and teal rim light, near-black, no text. 2.75 s punch into the CH2 card.",
+      "source": "ChatGPT image concept, CH1 image style (screenplay Chapter themes).",
+      "priority": "med",
+      "verify": false,
+      "bench": "Envato: puzzle pieces coming together, dark background, close up",
+      "notes": "Literal for 'fits together'. The CH2 title card pauses the spine right after it, at 46.05."
+    },
+    {
+      "chapter": "CH2",
+      "tIn": 46.05,
+      "tOut": 46.05,
+      "spoken": "(no spoken line: the card sits in the 300 ms gap between 'together.' 45.90 and 'So' 46.20)",
+      "cover_type": "title",
+      "asset": "title-card-ch2",
+      "what": "TITLE CARD: WALL STREET'S PLUMBING (dark title slide, Solana purple accent). Zero spine time: the card pause of about 1.5 s is an edit-time insert.",
+      "source": "SCREENPLAY chapter map (Bed B starts here, so the card is ON).",
+      "priority": "high",
+      "verify": false,
+      "bench": "no card: CH2 flows in on 'So what is DTCC?'",
+      "notes": "The only title card (cards land only where a new bed starts). Trough dry-run: 45.89 to 46.34, the baker snaps to about 46.16."
+    },
+    {
+      "chapter": "CH2",
+      "tIn": 46.05,
+      "tOut": 56.2,
+      "spoken": "So what is DTCC? When a stock trades on Wall Street, DTCC is the company behind the scenes that settles the trade and holds the asset.",
+      "cover_type": "diagram",
+      "asset": "C1",
+      "what": "C1 state 1 (THE system-design diagram, ours, animated, dark glow tiles), opening on its first node only and filling the frame: the big tile 'DTCC' on 46.20; 'BUYER' and 'SELLER' on 48.28 and a trade packet leaves the buyer on 'trades' 48.88; the tile lights as the packet passes through it (50.16); 'CLEARING, SETTLEMENT, CUSTODY' types on from 52.42, SETTLEMENT lit on 53.76, CUSTODY on 55.00.",
+      "source": "DATA.md pillar 1 (DTCC release boilerplate: clearing, settlement, custody).",
+      "priority": "high",
+      "verify": false,
+      "bench": "none needed (the committed centerpiece)",
+      "notes": "10.15 s, the chapter's anchor diagram (THE BALANCE): it GROWS one node per spoken line across 4 slots and is seen whole only once (slot 3). Declare DIAGRAM_REFS and justify the scatter WARN as a progressive build."
+    },
+    {
+      "chapter": "CH2",
+      "tIn": 56.2,
+      "tOut": 58.2,
+      "spoken": "And in 2025 alone,",
+      "cover_type": "envato-video",
+      "asset": "BR-2",
+      "what": "BR-2: a wall of market data screens in a dark trading room, 2.0 s.",
+      "source": "Envato query: stock market trading screens data wall dark",
+      "priority": "low",
+      "verify": false,
+      "bench": "C3 state B starts at 56.20",
+      "notes": "A short texture break between the diagram and the count-up, in its own slot (rule 13). No exchange or broker logo as the hero."
+    },
+    {
+      "chapter": "CH2",
+      "tIn": 58.2,
+      "tOut": 63.6,
+      "spoken": "it processed 4.7 quadrillion dollars of transactions.",
+      "cover_type": "animated-chart",
+      "asset": "C3",
+      "what": "C3 state B (ours, count-up tile): '4.7 QUADRILLION' counts up on 58.88 to 61.60, 'PROCESSED IN 2025' under it; '114T IN CUSTODY' held small beside it.",
+      "source": "DATA.md T2 (DTCC release boilerplate).",
+      "priority": "high",
+      "verify": false,
+      "bench": "static tile with both figures (must still be code)",
+      "notes": "5.4 s. Second and last state of C3. Money as Mike types it: no currency sign."
+    },
+    {
+      "chapter": "CH2",
+      "tIn": 63.6,
+      "tOut": 78.95,
+      "spoken": "On October 28, 2026, DTCC switched on a service that can turn those assets into tokens. A token is a digital version of an asset that can move on a blockchain around the clock. It started on two networks.",
+      "cover_type": "diagram",
+      "asset": "C1",
+      "what": "C1 state 2: date chip 'OCTOBER 28, 2026' on 63.98; the node 'DTC · 114T IN CUSTODY' feeds the tile 'DTCC TOKENIZATION SERVICE · LIVE OCTOBER 28, 2026', lit on 'switched on' 67.54; a share certificate icon passes through and comes out as a glowing token disc on 'into tokens' 70.36; the disc moves along a chain path on 74.86; label '24/7 BETWEEN REGISTERED WALLETS' on 'around the clock' 75.98; then the network row starts: arrows to 'CANTON · LIVE' and 'DTCC PRIVATE NETWORK · LIVE' (green LIVE chips, packets moving) on 'two networks' 78.14.",
+      "source": "DATA.md pillar 1 (go-live release 2026-10-28; the one-page PDF: 24/7 transfers between DTC-registered wallets).",
+      "priority": "high",
+      "verify": false,
+      "bench": "none needed (the committed centerpiece)",
+      "notes": "15.35 s, actively explained, one sub-spotlight per spoken clause. CAN stays true on screen: no count of securities, nothing that reads as all 114T moving (guard 2)."
+    },
+    {
+      "chapter": "CH2",
+      "tIn": 78.95,
+      "tOut": 83.3,
+      "spoken": "Then on November 12, DTCC announced plans",
+      "cover_type": "receipt",
+      "asset": "C11",
+      "what": "C11: Solana Foundation's own post 'DTCC Tokenization Service to Connect with Solana', dated November 12, 2026, its line 'The DTCC Tokenization Service will connect with Solana in the second half of 2027.' highlighted.",
+      "source": "https://solana.com/news/dtcc-tokenization-service-to-connect-with-solana (headline, date and the line under 'Here is what the integration involves'; solana.com returns 429 to automation: capture in a real browser; a saved copy sits in research/)",
+      "priority": "high",
+      "verify": true,
+      "bench": "no flash: C1 holds from 63.60 to 97.00 (33.4 s, under the 35 s hold warn)",
+      "notes": "4.35 s, R(article), treatment highlight. Receipts-first on 'announced plans', where the screenplay flashed C9 a second time; C9 already played in CH1, so the other side's page proves it here (rule 12). Sequenced, not stacked: C1 yields its time and returns for the Solana tile."
+    },
+    {
+      "chapter": "CH2",
+      "tIn": 83.3,
+      "tOut": 97.0,
+      "spoken": "to bring it to Solana in the second half of 2027. So far, DTCC has named just five networks and Solana is one of them. And 20 firms have already signed up for that service,",
+      "cover_type": "diagram",
+      "asset": "C1",
+      "what": "C1 state 3, the marquee: the Solana tile lights LAST, in the purple to green gradient, on 'to Solana' 84.20, with the chip 'PLANNED · SECOND HALF OF 2027' on 84.92 and a DASHED path, no packets; 'STELLAR · 2027' and 'ARC · 2027' fade in dimmed and the counter '5 NETWORKS NAMED' lands on 'five' 90.16; the Solana tile pulses on 'Solana is one of them' 91.50; the side panel ring '20 FIRMS SIGNED' fills to 20 on 93.70 to 96.66, sub-label 'FOR THE TOKENIZATION SERVICE'.",
+      "source": "DATA.md pillar 1 (the network table; the 20 DTC Participants in the go-live release).",
+      "priority": "high",
+      "verify": false,
+      "bench": "none needed (the committed centerpiece)",
+      "notes": "13.7 s, the one time the whole diagram is on screen. Never a LIVE chip on Solana (guard 1); Solana is one of five, never the only or the first (guard 2); the 20 signed up for the service, not for Solana. Stellar reads 2027 only. The marquee reveal for the transition-strategist."
+    },
+    {
+      "chapter": "CH2",
+      "tIn": 97.0,
+      "tOut": 101.8,
+      "spoken": "including Bank of America, Citi, JPMorgan, Morgan Stanley, and Fidelity.",
+      "cover_type": "receipt",
+      "asset": "C15",
+      "what": "C15: the real paragraph of the DTCC go-live release listing the 20 DTC Participants; the five spoken names take a highlighter wipe on the word: Bank of America 97.16, Citi 98.56, J.P. Morgan 99.06, Morgan Stanley 99.96, Fidelity Investments 101.10.",
+      "source": "https://www.dtcc.com/press-releases/2026/dtcc-tokenization-service-goes-live (the paragraph 'To date, 20 DTC Participants (clients) have signed agreements to access DTS including ...')",
+      "priority": "high",
+      "verify": false,
+      "bench": "five name chips popping beside the C1 ring (the screenplay's side panel)",
+      "notes": "4.8 s, R(article), treatment highlight. The page spells it J.P. Morgan; any text of ours spells JPMorgan."
+    },
+    {
+      "chapter": "CH2",
+      "tIn": 101.8,
+      "tOut": 107.4,
+      "spoken": "Now this isn't just retail trading. These tokens move between registered institutions and",
+      "cover_type": "diagram",
+      "asset": "C1",
+      "what": "C1 final state: token discs move between two tiles marked 'REGISTERED WALLET' on 'These tokens move' 104.50; label 'SAME PROTECTIONS AS THE REAL SHARES' on 105.90.",
+      "source": "DATA.md pillar 1 (PDF: transfers between DTC-registered wallets; Brian Steele's quote in the release).",
+      "priority": "high",
+      "verify": false,
+      "bench": "none needed (the committed centerpiece)",
+      "notes": "5.6 s, runs to the FACE cut at 107.40. Fact-framing trap: he says 'isn't JUST retail trading', so this state shows NO retail or consumer tile at all."
+    },
+    {
+      "chapter": "CH3",
+      "tIn": 112.03,
+      "tOut": 115.3,
+      "spoken": "Now Zelle is the payment network built into",
+      "cover_type": "envato-video",
+      "asset": "BR-3",
+      "what": "BR-3: close on hands sending money in a banking app on a phone, 3.27 s.",
+      "source": "Envato query: sending money mobile banking app phone hands close up",
+      "priority": "med",
+      "verify": false,
+      "bench": "C4 state B starts at 112.03",
+      "notes": "Literal for 'the payment network', out of the CH2 face landing. No third-party payment brand readable on the phone."
+    },
+    {
+      "chapter": "CH3",
+      "tIn": 115.3,
+      "tOut": 125.6,
+      "spoken": "more than 2,400 US banks and credit unions and seven of the biggest banks own it. In 2025, Zelle moved more than 1.2 trillion dollars",
+      "cover_type": "animated-chart",
+      "asset": "C4",
+      "what": "C4 state B (ours, animated, green glow): '2,400+ BANKS AND CREDIT UNIONS' as a field of small dots filling in on 115.84; the ring of 7 owner-bank names closes and glows on 'seven of the biggest banks own it' 118.94; then the count-up '1.2T+ SENT IN 2025' on 123.92 to 125.46.",
+      "source": "DATA.md T5 and pillar 2 (Lang on stage: over 2,400; Early Warning release 2026-02-11: 1.2 trillion plus).",
+      "priority": "high",
+      "verify": false,
+      "bench": "three stat cards, one per number",
+      "notes": "10.3 s, three sub-spotlights, one per number."
+    },
+    {
+      "chapter": "CH3",
+      "tIn": 125.6,
+      "tOut": 129.75,
+      "spoken": "and 100 million accounts use it in a single month.",
+      "cover_type": "receipt",
+      "asset": "C14",
+      "what": "C14: the real Early Warning release on Zelle's 2025 results (February 11, 2026), its stat bullets on screen; the bullet 'A record 100 million bank and credit union accounts used Zelle in December' is highlighted on 126.58, the 1.2 trillion bullet readable above it.",
+      "source": "https://www.earlywarning.com/press-release/zelle-posts-20-growth-12-trillion-sent-far-outpacing-consumer-spending-and-cementing (the stat bullets)",
+      "priority": "high",
+      "verify": false,
+      "bench": "C4 count-up '100M ACCOUNTS IN ONE MONTH · DECEMBER 2025'",
+      "notes": "4.15 s, R(article), treatment highlight. The page says ACCOUNTS, the airable word (guard 3: never users). One readable receipt in place of the screenplay's second count-up plus a 2 s flash."
+    },
+    {
+      "chapter": "CH3",
+      "tIn": 129.75,
+      "tOut": 136.1,
+      "spoken": "Then on November 16, 2026, Zelle's Alex Lang walked into Solana's",
+      "cover_type": "receipt",
+      "asset": "C12",
+      "what": "C12: Solana Foundation's Breakpoint Day 1 recap, its headline plus the Zelle paragraph, the words 'It is now building ZelleUSD ... on Solana' highlighted; date chip 'NOVEMBER 16, 2026 · BREAKPOINT, LONDON' on 130.70.",
+      "source": "https://solana.com/news/day-1-at-breakpoint-2026-mainnet-1-0-zelle-and-londons-crypto-moment (the body paragraph that starts 'Owned by seven of the largest US banks'; 429 to automation: capture in a real browser)",
+      "priority": "high",
+      "verify": true,
+      "bench": "the Day 1 Highlights bullet, with the highlight held to 'confirmed ZelleUSD will launch on Solana for international payments'",
+      "notes": "6.35 s, R(article), treatment highlight. Crop so the Highlights bullet that carries the 1.25 million figure and 'first live confidential transfer' is OUT of frame (guard 3)."
+    },
+    {
+      "chapter": "CH3",
+      "tIn": 136.1,
+      "tOut": 139.48,
+      "spoken": "main stage in London. Here's what she said.",
+      "cover_type": "envato-video",
+      "asset": "BR-4",
+      "what": "BR-4: the London skyline, an aerial over the Thames at dusk, 3.38 s. Under 'Here's what she said.' (138.48 to 139.48) the comp's lead-in takes over: CLIP-1's FIRST frame held as a still.",
+      "source": "Envato query: london skyline aerial thames dusk",
+      "priority": "med",
+      "verify": false,
+      "bench": "C12 holds to 139.48",
+      "notes": "Establishing shot on 'main stage in London', about 2.4 s visible before the lead-in still. Ends exactly at the splice point."
+    },
+    {
+      "chapter": "CH3",
+      "tIn": 139.48,
+      "tOut": 139.48,
+      "spoken": "(spine pause in the breath after 'Here's what she said.')",
+      "cover_type": "clip-insert",
+      "asset": "CLIP-1",
+      "what": "CLIP-1 full frame with ITS OWN voice, 5.0 s: Alexandra Lang of Zelle on stage at Breakpoint 2026: 'Solana is a partner we chose because we're here to deliver payments at scale.' Burned context caption.",
+      "source": "clip_inserts CLIP-1",
+      "priority": "high",
+      "verify": true,
+      "bench": "the 10.3 s cut from 4:22.3 (the screenplay's option b); never a muted cover",
+      "notes": "The spine pauses; Bed B ducks on its own (rule 14). Trough dry-run: 139.34 to 139.74, the baker snaps to about 139.43. Mike never reads her words."
+    },
+    {
+      "chapter": "CH3",
+      "tIn": 139.48,
+      "tOut": 144.8,
+      "spoken": "That isn't a crypto company talking. It's the payment network of America's biggest banks.",
+      "cover_type": "animated-chart",
+      "asset": "C4",
+      "what": "C4 state C, the callback: the closed ring of 7 owner-bank names returns and takes ONE pulse on 'America's biggest banks' 143.10, then out. Under 'That isn't a crypto company talking.' (139.64 to 141.62) the comp's lead-out holds CLIP-1's LAST frame as a still.",
+      "source": "SCREENPLAY CH3 Beat 2 SHOW (back to the C4 ring); DATA.md T5.",
+      "priority": "med",
+      "verify": false,
+      "bench": "Envato: glass bank headquarters towers, low angle (a fresh asset in place of the third C4 state)",
+      "notes": "5.32 s, about 3.1 s of ring after the lead-out. Third and last appearance of C4, a deliberate callback from the approved screenplay (justify the scatter WARN)."
+    },
+    {
+      "chapter": "CH3",
+      "tIn": 144.8,
+      "tOut": 152.5,
+      "spoken": "So here's what they're building. Zelle has its own digital dollar called ZelleUSD backed one to one by real dollars.",
+      "cover_type": "animated-chart",
+      "asset": "ZLUSD-CARD",
+      "what": "ZLUSD coin-disc card (ours, animated, dark, green glow): one disc marked 'ZLUSD' spins up on 'digital dollar' 147.52; labels land on the words: 'ZELLEUSD' 148.94, '1 TO 1 WITH US DOLLARS' 150.64, then 'ISSUED BY ANCHORAGE DIGITAL BANK' and 'UNVEILED JUNE 11, 2026'. Text only.",
+      "source": "DATA.md pillar 2 (Early Warning release 2026-06-11; anchorage.com: redeemable 1:1, issued by Anchorage Digital Bank, N.A.).",
+      "priority": "high",
+      "verify": false,
+      "bench": "static card with the same four labels",
+      "notes": "7.7 s. Sets up WB1, which opens blank at 152.50. No supply figure and no chain named on the coin."
+    },
+    {
+      "chapter": "CH3",
+      "tIn": 152.5,
+      "tOut": 173.7,
+      "spoken": "Picture a dollar sitting in a US bank. The plan is it becomes ZelleUSD. It travels across Solana and it lands in another country. And on stage, they tested a private transfer. The public can't see the amount, but the bank and Zelle's network operator still can. But just remember, this is still being built and tested. There's no launch date yet.",
+      "cover_type": "whiteboard",
+      "asset": "WB1",
+      "what": "WB1, the Zelle money flow, full frame, pen mograph-solana on black: the dollar becomes ZLUSD and crosses Solana; the private transfer with the amount hidden; the badge IN TESTING, NO LAUNCH DATE. It ends on the finished scene.",
+      "source": "whiteboard: DATA.md C2 and pillar 2 (Lang on stage; Solana Foundation recap)",
+      "priority": "high",
+      "verify": false,
+      "bench": "C2 as a Type 2 system-design diagram with the same labels",
+      "notes": "21.2 s, the only whiteboard beat. One continuous row: no FACE window, no title pause and no clip insert inside it (CLIP-1 is 13 s earlier). Bed B sits at its lowest here."
+    },
+    {
+      "chapter": "CH4",
+      "tIn": 173.7,
+      "tOut": 177.65,
+      "spoken": "And they're not alone. Four more chips already on the table.",
+      "cover_type": "envato-video",
+      "asset": "BR-5",
+      "what": "BR-5: stacks of poker chips pushed onto a dark felt table, close up, 3.95 s.",
+      "source": "Envato query: poker chips pushed all in dark table close up",
+      "priority": "med",
+      "verify": false,
+      "bench": "C5 opens at 173.70 on the empty table",
+      "notes": "The video's image made literal ('chips on the table') and a texture change out of the whiteboard. Under 4 s."
+    },
+    {
+      "chapter": "CH4",
+      "tIn": 177.65,
+      "tOut": 186.4,
+      "spoken": "First, ETFs. More than 1.3 billion dollars has gone into US spot Solana funds since they launched.",
+      "cover_type": "animated-chart",
+      "asset": "C5",
+      "what": "C5 (ours, animated chips table, dark): the table-top with the 'DTCC' and 'ZELLE' discs from H0 already down and 4 glowing slots numbered 1 to 4; tile 1 drops into slot 1 on 'First' 177.96: a ring fill plus the count-up '1.38B NET INFLOW' on 180.28 to 181.74, then 'US SPOT SOL FUNDS · SINCE LAUNCH' on 182.98, dated 'THROUGH DECEMBER 11, 2026'. Small gloss: 'ETF = a fund you buy in a brokerage account'.",
+      "source": "DATA.md pillar 3A (Farside, 7 US funds, cumulative net flow 1,384M through 2026-12-11). VERIFY at render.",
+      "priority": "high",
+      "verify": true,
+      "bench": "static tile with the same labels (must still be code)",
+      "notes": "8.75 s. Never RECORD, never POURING IN (guard 5). He says 'more than 1.3 billion'; the tile shows 1.38B while the total stays above 1.3B."
+    },
+    {
+      "chapter": "CH4",
+      "tIn": 186.4,
+      "tOut": 190.2,
+      "spoken": "And Morgan Stanley launched its own in July of 2026.",
+      "cover_type": "receipt",
+      "asset": "C17",
+      "what": "C17: the real Farside SOL fund flow table, the Total row highlighted (1,384) with the MSOL column in frame; a code chip 'MORGAN STANLEY SOLANA TRUST (MSOL) · JULY 28, 2026' lands on 186.84.",
+      "source": "https://farside.co.uk/sol/ (the foot of the table with the Total row, cropped so the fund tickers and the total read large)",
+      "priority": "high",
+      "verify": true,
+      "bench": "the Morgan Stanley chip on C5 tile 1, no receipt",
+      "notes": "3.8 s, R(other), treatment push. It proves the number he just said and shows Morgan Stanley's own fund in the real table. Never 'the first US bank'; only Bitwise and Morgan Stanley are named by us (the other issuer names are unverified). Re-pull on capture day: the total must still read above 1,300."
+    },
+    {
+      "chapter": "CH4",
+      "tIn": 190.2,
+      "tOut": 215.3,
+      "spoken": "Second, 24 public companies now hold SOL on their balance sheet. Around 18.8 million SOL in total. Third, Western Union. Its digital dollar has been live on Solana since May of 2026. Issued by Anchorage Digital, the same bank behind Zelle's. And fourth, more than 1.1 million holders already hold tokenized real world assets on Solana.",
+      "cover_type": "animated-chart",
+      "asset": "C5",
+      "what": "C5 continues, one tile per spoken chip, each spotlighted large as it fills: tile 2 drops on 'Second' 190.26: 24 small discs fan out on 191.58, count-up '24 PUBLIC COMPANIES', then '18.8M SOL' on 195.56, dated 'DECEMBER 13, 2026'; tile 3 on 'Third' 198.70 with a green LIVE chip: 'WESTERN UNION · USDPT · LIVE ON SOLANA SINCE MAY 4, 2026' (LIVE on 202.22) and a thin line to the ZELLE disc, 'SAME ISSUER: ANCHORAGE DIGITAL BANK', on 205.26; tile 4 on 'fourth' 209.54: count-up '1.1M+ HOLDERS · REAL-WORLD ASSETS ON SOLANA' on 210.68; pull back to the full table, 6 chips down, on 214.52.",
+      "source": "DATA.md pillar 3B (CoinGecko treasury feed: 24 companies, 18,822,495 SOL), 3C (Western Union IR release: USDPT 2026-05-04, Anchorage Digital Bank N.A.), 3D (rwa.xyz: 1,142,428 holders). VERIFY at render.",
+      "priority": "high",
+      "verify": true,
+      "bench": "a b-roll punch at 198.60 (a money transfer counter, about 2 s) if the hold reads long in the draft",
+      "notes": "25.1 s, a new tile about every 8 s (under the 35 s hold warn). The numbers shown are the ones he SAID, dated, even if a render-day pull drifts. LIVE is true of Western Union only. Holders, never the dollar value as a record (guard 5)."
+    },
+    {
+      "chapter": "CH4",
+      "tIn": 215.3,
+      "tOut": 218.0,
+      "spoken": "And the network itself just got",
+      "cover_type": "envato-video",
+      "asset": "BR-6",
+      "what": "BR-6: a slow dolly down a dark data center corridor, purple light, 2.7 s.",
+      "source": "Envato query: data center server corridor dolly dark purple",
+      "priority": "low",
+      "verify": false,
+      "bench": "C18 starts at 215.30",
+      "notes": "Turns the page from the chips to the network itself."
+    },
+    {
+      "chapter": "CH4",
+      "tIn": 218.0,
+      "tOut": 220.4,
+      "spoken": "an upgrade called Alpenglow.",
+      "cover_type": "receipt",
+      "asset": "C18",
+      "what": "C18: the real solana.com Alpenglow page header: 'Alpenglow', 'Live on Mainnet' and the '~150ms Target finality' stat.",
+      "source": "https://solana.com/upgrades/alpenglow (the page header; 429 to automation: capture in a real browser)",
+      "priority": "high",
+      "verify": true,
+      "bench": "the chip 'ALPENGLOW · LIVE ON MAINNET OCTOBER 21, 2026' opening C7 at 218.00",
+      "notes": "2.4 s flash, R(other), treatment push. The page's own word is Target (guard 6)."
+    },
+    {
+      "chapter": "CH4",
+      "tIn": 220.4,
+      "tOut": 227.15,
+      "spoken": "A transaction used to take around 13 seconds to become final. The new target is around 150 milliseconds.",
+      "cover_type": "animated-chart",
+      "asset": "C7",
+      "what": "C7 (ours, animated before and after bars, purple to green): a long purple bar 'AROUND 12.8 S' grows on 'around 13 seconds' 221.74; it shrinks to a sliver of green 'AROUND 150 MS · TARGET' on 'The new target' 224.48; chip 'ALPENGLOW · LIVE ON MAINNET OCTOBER 21, 2026'.",
+      "source": "DATA.md pillar 4 (solana.com/upgrades/alpenglow: about 12.8 seconds; targets roughly 150 milliseconds).",
+      "priority": "high",
+      "verify": false,
+      "bench": "static before and after card (must still be code)",
+      "notes": "6.75 s. TARGET stays on the bar, never a measured 150 MS FINALITY (guard 6). AROUND stays on both bars."
+    },
+    {
+      "chapter": "CH5",
+      "tIn": 227.15,
+      "tOut": 239.6,
+      "spoken": "So line it all up. The funds are live. Western Union's dollar is live. The upgrade is live. Zelle is building. And DTCC is planned for the second half of 2027.",
+      "cover_type": "timeline",
+      "asset": "C6",
+      "what": "C6 (ours, animated timeline, dark): rungs land one per sentence. SOLID green with a LIVE chip: 'OCTOBER 28, 2025 · BITWISE BSOL STARTS TRADING' and 'JULY 28, 2026 · MORGAN STANLEY SOLANA TRUST' on 'The funds are live' 228.90; 'MAY 4, 2026 · WESTERN UNION USDPT' on 230.46; 'OCTOBER 21, 2026 · ALPENGLOW' on 232.58. OUTLINED purple: 'ZELLEUSD ON SOLANA · BUILDING · NO DATE' on 234.22; 'DTCC ON SOLANA · PLANNED · SECOND HALF OF 2027' on 235.62. A glowing packet travels the line and stops at the first outlined rung.",
+      "source": "DATA.md pillar 5 (the dated timeline + the shipped vs planned ledger).",
+      "priority": "high",
+      "verify": false,
+      "bench": "none needed (committed)",
+      "notes": "12.45 s. Solid = shipped, outlined = planned: LIVE never touches Zelle or DTCC (guard 1). No date for ZelleUSD, no India. The first rung is reworded from the screenplay's FIRST US SPOT SOL FUND (open question 3)."
+    },
+    {
+      "chapter": "CH5",
+      "tIn": 239.6,
+      "tOut": 246.1,
+      "spoken": "And interestingly, SOL is actually trading lower than the day DTCC made its announcement.",
+      "cover_type": "real-chart",
+      "asset": "C19",
+      "what": "C19: a REAL-SITE capture of the SOL price chart, never restyled, about 3 months wide, with one marker on November 12, 2026 and one on the capture day.",
+      "source": "https://www.coingecko.com/en/coins/solana (price chart, 90 day view) or TradingView SOLUSD daily; the two markers are our overlay, the chart pixels are the site's",
+      "priority": "high",
+      "verify": true,
+      "bench": "TradingView SOLUSD daily chart with the same two markers",
+      "notes": "6.5 s, the must-have real chart. LOAD-BEARING: SOL must still be under its 2026-11-12 price (83.24; it was 57.45 on 2026-12-13) on capture day, or Mike rules on the line. He says no number: the chart carries it (guard 7). Cue off 'interestingly' 240.10 or 'is' 241.68, never off the collapsed word SOL."
+    },
+    {
+      "chapter": "CH5",
+      "tIn": 246.1,
+      "tOut": 247.6,
+      "spoken": "The whole market is down.",
+      "cover_type": "real-chart",
+      "asset": "C19B",
+      "what": "C19B: a real-site capture showing Bitcoin and Ethereum down over the same 30 days (a market view coloured by 1 month performance, with BTC, ETH and SOL readable).",
+      "source": "TradingView crypto coins heatmap set to 1 month performance (https://www.tradingview.com/heatmap/crypto/), or the 30d cells of CoinGecko's Bitcoin and Ethereum pages",
+      "priority": "high",
+      "verify": true,
+      "bench": "C19 holds to 247.60",
+      "notes": "1.5 s flash, one glance of red (treatment push). Not in DATA.md's index yet: the screenplay asks for it without an ID (open question 5). LIVE-DRIFT: at the read Bitcoin was minus 30.8% and Ethereum minus 24.4% in 30 days."
+    },
+    {
+      "chapter": "CH5",
+      "tIn": 247.6,
+      "tOut": 250.45,
+      "spoken": "And that's exactly when smart money builds.",
+      "cover_type": "animated-chart",
+      "asset": "C5",
+      "what": "C5 callback: the full chips table, all 6 chips down, a slow push in.",
+      "source": "SCREENPLAY CH5 Beat 2 SHOW (back to the C5 table).",
+      "priority": "med",
+      "verify": false,
+      "bench": "C5 push-in holds to 254.30 (the screenplay's version, no b-roll)",
+      "notes": "2.85 s, nothing new to read. Never POURING IN (guard 5): the chips are builders and listed products."
+    },
+    {
+      "chapter": "CH5",
+      "tIn": 250.45,
+      "tOut": 254.3,
+      "spoken": "When the price is down and nobody is paying attention.",
+      "cover_type": "envato-video",
+      "asset": "BR-7",
+      "what": "BR-7: a construction site at night, cranes working under floodlights, nobody watching, 3.85 s.",
+      "source": "Envato query: construction site night crane floodlights timelapse",
+      "priority": "med",
+      "verify": false,
+      "bench": "the C5 push-in holds to 254.30",
+      "notes": "Literal for building while nobody is paying attention. No on-screen text: a price line never gets a graphic of ours."
+    },
+    {
+      "chapter": "CH5",
+      "tIn": 254.3,
+      "tOut": 258.3,
+      "spoken": "The chips are being put down. Everything is being put in place.",
+      "cover_type": "timeline",
+      "asset": "C6",
+      "what": "C6 final state: the whole timeline with every rung lit (the planned rungs stay OUTLINED, now glowing), the packet resting at the DTCC rung.",
+      "source": "SCREENPLAY CH5 Beat 3 SHOW (the locked line over the C6 timeline).",
+      "priority": "high",
+      "verify": false,
+      "bench": "none needed (committed)",
+      "notes": "4.0 s under the locked line, straight into the conviction FACE at 258.30. Bed B's step up lands at 254.46. No text quotes the line, so 'The chips' against 'All the chips' stays off screen."
+    },
+    {
+      "chapter": "CH5",
+      "tIn": 263.23,
+      "tOut": 268.9,
+      "spoken": "So click that like button and comment below. And tell me where you think Solana goes from here.",
+      "cover_type": "container",
+      "asset": "CTA-LIKE-COMMENT",
+      "what": "CTA card A (dark, Solana gradient edge): a like icon pops on 'like button' 264.08, a comment icon on 265.28, and the question 'WHERE DOES SOLANA GO FROM HERE?' types on from 266.38.",
+      "source": "SCREENPLAY CH5 Beat 4 (the standard close).",
+      "priority": "med",
+      "verify": false,
+      "bench": "End card B from 263.23",
+      "notes": "5.67 s. No price and no target in the question (guard 7)."
+    },
+    {
+      "chapter": "CH5",
+      "tIn": 268.9,
+      "tOut": 276.15,
+      "spoken": "And click that link in the description if you want to get involved with one of the most successful by many metrics,",
+      "cover_type": "container",
+      "asset": "END-CARD-COMMUNITY",
+      "what": "End card B (dark, Solana gradient edge): 'JOIN THE COMMUNITY' with the lower-third 'LINK IN THE DESCRIPTION' on 'click that link' 269.36.",
+      "source": "SCREENPLAY CH5 Beat 4 SHOW (the end card).",
+      "priority": "med",
+      "verify": false,
+      "bench": "the card holds to 279.50",
+      "notes": "7.25 s. No superlative printed (he says 'one of the most successful', the card does not), no price, no membership tier."
+    },
+    {
+      "chapter": "CH5",
+      "tIn": 276.15,
+      "tOut": 279.5,
+      "spoken": "one of the most successful crypto communities ever.",
+      "cover_type": "envato-video",
+      "asset": "BR-8",
+      "what": "BR-8: a cheering crowd at an event, hands up, warm stage light, 3.35 s; the 'LINK IN THE DESCRIPTION' lower-third may ride on it (an overlay).",
+      "source": "Envato query: crowd cheering hands up event audience celebration",
+      "priority": "low",
+      "verify": false,
+      "bench": "End card B holds to 279.50",
+      "notes": "Community energy into the sign-off FACE at 279.50. Bed B's ending hit lands on the last word, 'later'."
+    }
+  ],
+  "receipts": [
+    {
+      "id": "C9",
+      "type": "R(article)",
+      "claim": "On November 12, 2026 DTCC announced plans to connect its Tokenization Service to Solana, expected in the second half of 2027",
+      "capture": "https://www.dtcc.com/press-releases/2026/dtcc-tokenization-service-to-connect-with-solana, the headline and sub-headline block, cropped so both read large",
+      "beats": [
+        "CH1@13.00-18.55"
+      ],
+      "verify": false
+    },
+    {
+      "id": "C13",
+      "type": "R(other)",
+      "claim": "Zelle's executive stood on Solana's Breakpoint stage in London on November 16, 2026",
+      "capture": "https://www.youtube.com/watch?v=-1Hi3KdfY28, ONE wide stage frame of Alexandra Lang, taken outside 4:27.6 to 4:32.6 (the CLIP-1 window), with no demo amount on the screen behind her",
+      "beats": [
+        "CH1@24.55-29.20"
+      ],
+      "verify": true
+    },
+    {
+      "id": "C11",
+      "type": "R(article)",
+      "claim": "Solana Foundation's own post of the same date: the DTCC service will connect with Solana in the second half of 2027",
+      "capture": "https://solana.com/news/dtcc-tokenization-service-to-connect-with-solana, headline + date + the line 'The DTCC Tokenization Service will connect with Solana in the second half of 2027.'; real browser (429 to automation)",
+      "beats": [
+        "CH2@78.95-83.30"
+      ],
+      "verify": true
+    },
+    {
+      "id": "C15",
+      "type": "R(article)",
+      "claim": "20 DTC Participants signed up for the service, including Bank of America, Citi, J.P. Morgan, Morgan Stanley and Fidelity Investments",
+      "capture": "https://www.dtcc.com/press-releases/2026/dtcc-tokenization-service-goes-live, the paragraph that lists the 20 firms, cropped to the paragraph",
+      "beats": [
+        "CH2@97.00-101.80"
+      ],
+      "verify": false
+    },
+    {
+      "id": "C14",
+      "type": "R(article)",
+      "claim": "Zelle in 2025: more than 1.2 trillion sent, and a record 100 million accounts used it in December",
+      "capture": "https://www.earlywarning.com/press-release/zelle-posts-20-growth-12-trillion-sent-far-outpacing-consumer-spending-and-cementing, the stat bullets, cropped so the 100 million accounts bullet reads large",
+      "beats": [
+        "CH3@125.60-129.75"
+      ],
+      "verify": false
+    },
+    {
+      "id": "C12",
+      "type": "R(article)",
+      "claim": "Solana Foundation's recap of November 16, 2026: Zelle is now building ZelleUSD on Solana",
+      "capture": "https://solana.com/news/day-1-at-breakpoint-2026-mainnet-1-0-zelle-and-londons-crypto-moment, headline + the body paragraph starting 'Owned by seven of the largest US banks'; keep the Highlights bullet with the 1.25 million figure out of frame; real browser (429 to automation)",
+      "beats": [
+        "CH3@129.75-136.10"
+      ],
+      "verify": true
+    },
+    {
+      "id": "C17",
+      "type": "R(other)",
+      "claim": "US spot SOL funds: 1,384M cumulative net flow through 2026-12-11, with Morgan Stanley's MSOL among the 7 funds",
+      "capture": "https://farside.co.uk/sol/, the foot of the flow table with the Total row and the fund ticker header in frame",
+      "beats": [
+        "CH4@186.40-190.20"
+      ],
+      "verify": true
+    },
+    {
+      "id": "C18",
+      "type": "R(other)",
+      "claim": "Alpenglow is live on mainnet; the page's own stat reads ~150ms Target finality, down from 12.8 seconds",
+      "capture": "https://solana.com/upgrades/alpenglow, the page header with 'Live on Mainnet' and the target finality stat; real browser (429 to automation)",
+      "beats": [
+        "CH4@218.00-220.40"
+      ],
+      "verify": true
+    },
+    {
+      "id": "C19",
+      "type": "R(other)",
+      "claim": "SOL trades lower than on November 12, 2026, the day of the DTCC news (83.24 then, 57.45 on 2026-12-13)",
+      "capture": "https://www.coingecko.com/en/coins/solana price chart, 90 day view (or TradingView SOLUSD daily), cropped to the chart, never restyled; the two date markers are added in the comp",
+      "beats": [
+        "CH5@239.60-246.10"
+      ],
+      "verify": true
+    },
+    {
+      "id": "C19B",
+      "type": "R(other)",
+      "claim": "The whole market is down over the same 30 days (Bitcoin minus 30.8%, Ethereum minus 24.4% at the read)",
+      "capture": "TradingView crypto coins heatmap coloured by 1 month performance, https://www.tradingview.com/heatmap/crypto/, with BTC, ETH and SOL readable; or the 30d cells of CoinGecko's Bitcoin and Ethereum pages",
+      "beats": [
+        "CH5@246.10-247.60"
+      ],
+      "verify": true
+    }
+  ],
+  "clip_inserts": [
+    {
+      "id": "CLIP-1",
+      "who": "Alexandra Lang, Zelle (VP of Digital Asset Partnerships and Strategy)",
+      "says": "Solana is a partner we chose because we're here to deliver payments at scale.",
+      "source": "https://www.youtube.com/watch?v=-1Hi3KdfY28",
+      "start": "4:27.6",
+      "end": "4:32.6",
+      "seconds": 5.0,
+      "splice_at": 139.48,
+      "after_words": "Here's what she said.",
+      "caption": "Alexandra Lang, Zelle · Solana Breakpoint, London · November 16, 2026 · announcing what Zelle is building, no launch date",
+      "expect": "partner we chose",
+      "verify": true,
+      "beats": [
+        "CH3@139.48"
+      ],
+      "notes": "AS-RECORDED: KEPT, INSERT CLIP-1. The window is the YouTube clock within about half a second: snap it to the silence at capture, and never trim it into a different meaning. If the source frame carries its own lower-third, burn the caption band at the TOP. This is the published stage video on Solana's channel, not the withdrawn Leonhard video."
+    }
+  ],
+  "clip_inserts_note": "",
+  "chapter_themes": {
+    "CH1": {
+      "accent": "#9945FF",
+      "accent_name": "Solana purple, green pops on the hot words",
+      "image_style": "dark photoreal cinematic, near-black, purple and teal rim light, text-free",
+      "note": "Bed A, the energetic look; kinetic keyword pops from the Energetic theme, re-coloured for the dark palette"
+    },
+    "CH2": {
+      "accent": "#9945FF",
+      "accent_name": "Solana purple",
+      "image_style": "no generated images: the diagram carries it",
+      "note": "Bed B starts, the calm MoGraph look. Purple = Solana and anything PLANNED; the green LIVE chip marks what already runs"
+    },
+    "CH3": {
+      "accent": "#14F195",
+      "accent_name": "Solana green",
+      "image_style": "no generated images: tiles, the clip, the whiteboard",
+      "note": "Green = money moving; WB1 brings the mograph-solana pen"
+    },
+    "CH4": {
+      "accent": "#14F195",
+      "accent_name": "Solana green",
+      "image_style": "no generated images: animated tiles",
+      "note": "Every chip here is live or counted, so green leads; C7 runs purple to green"
+    },
+    "CH5": {
+      "accent": "#9945FF",
+      "accent_name": "the purple to green gradient (#9945FF to #14F195)",
+      "image_style": "dark photoreal cinematic, for the end card edge only",
+      "note": "The timeline: SOLID green = shipped, OUTLINED purple = planned"
+    }
+  },
+  "envato_list": [
+    {
+      "n": 1,
+      "query": "wall street street sign new york financial district low angle",
+      "beat": "CH1@5.00-7.70",
+      "seconds": 2.7,
+      "why": "literal for Wall Street as DTCC is named; carries the one LINE-CAPTION overlay 'DTCC IS THE COMPANY THAT HOLDS'"
+    },
+    {
+      "n": 2,
+      "query": "stock market trading screens data wall dark",
+      "beat": "CH2@56.20-58.20",
+      "seconds": 2.0,
+      "why": "texture break between the C1 diagram and the 4.7 quadrillion count-up"
+    },
+    {
+      "n": 3,
+      "query": "sending money mobile banking app phone hands close up",
+      "beat": "CH3@112.03-115.30",
+      "seconds": 3.27,
+      "why": "literal for 'the payment network'; no third-party payment brand readable"
+    },
+    {
+      "n": 4,
+      "query": "london skyline aerial thames dusk",
+      "beat": "CH3@136.10-139.48",
+      "seconds": 3.38,
+      "why": "establishing shot on 'main stage in London', into the CLIP-1 lead-in still"
+    },
+    {
+      "n": 5,
+      "query": "poker chips pushed all in dark table close up",
+      "beat": "CH4@173.70-177.65",
+      "seconds": 3.95,
+      "why": "'Four more chips already on the table', the video's image made literal"
+    },
+    {
+      "n": 6,
+      "query": "data center server corridor dolly dark purple",
+      "beat": "CH4@215.30-218.00",
+      "seconds": 2.7,
+      "why": "'the network itself', the turn from the chips to the upgrade"
+    },
+    {
+      "n": 7,
+      "query": "construction site night crane floodlights timelapse",
+      "beat": "CH5@250.45-254.30",
+      "seconds": 3.85,
+      "why": "building while 'nobody is paying attention'"
+    },
+    {
+      "n": 8,
+      "query": "crowd cheering hands up event audience celebration",
+      "beat": "CH5@276.15-279.50",
+      "seconds": 3.35,
+      "why": "the community line of the CTA, into the sign-off face"
+    }
+  ],
+  "chatgpt_list": [
+    {
+      "n": 1,
+      "prompt_concept": "Dark photoreal cinematic, 16:9. A single metallic coin with an embossed dollar sign, half built: one side still assembling from small glowing purple and green blocks of light. Near-black background, purple and teal rim light. No text, no logo, no other symbol.",
+      "beat": "CH1@29.20-32.70",
+      "why": "'building this digital dollar': atmosphere only, a generic coin (never a Solana mark, never a ZLUSD label)",
+      "reference": "none exists (generic approved)"
+    },
+    {
+      "n": 2,
+      "prompt_concept": "Dark photoreal cinematic, 16:9. Glowing glass blocks sliding together into one solid shape, the last block a breath from locking in. Near-black background, purple and teal rim light. No text, no logo.",
+      "beat": "CH1@43.30-46.05",
+      "why": "'how this all fits together', the punch into the CH2 title card",
+      "reference": "none exists (generic approved)"
+    }
+  ],
+  "containers": [
+    {
+      "id": "H0",
+      "kind": "animated-chart",
+      "shows": "Full-frame MoGraph motion card: two coin discs 'DTCC' and 'ZELLE' drop onto a glowing Solana-gradient tile; 'BEFORE THE PRODUCTS GO LIVE' types on. Text only, no numbers. The same two discs open C5.",
+      "source": "SCREENPLAY CH1 Beat 3",
+      "beats": [
+        "CH1@38.03-43.30"
+      ]
+    },
+    {
+      "id": "C3",
+      "kind": "animated-chart",
+      "shows": "DTCC scale count-up tile, two states: A 'DTCC · 114T IN CUSTODY' counting up, sub-label 'WALL STREET'S ASSETS'; B '4.7 QUADRILLION · PROCESSED IN 2025' counting up with '114T IN CUSTODY' held small. No currency sign.",
+      "source": "DATA.md T2",
+      "beats": [
+        "CH1@7.70-13.00",
+        "CH2@58.20-63.60"
+      ]
+    },
+    {
+      "id": "C4",
+      "kind": "animated-chart",
+      "shows": "Zelle scale tiles, three states: A 'ZELLE' with the ring of 7 owner-bank name discs lighting one by one (Bank of America, Capital One, JPMorgan Chase, PNC Bank, Truist, U.S. Bank, Wells Fargo; text only); B '2,400+ BANKS AND CREDIT UNIONS' dot field, the ring closed and glowing, then the count-up '1.2T+ SENT IN 2025'; C the closed ring with one pulse (the callback after CLIP-1). Accounts never users; the 100M figure rides on receipt C14.",
+      "source": "DATA.md T5 + pillar 2",
+      "beats": [
+        "CH1@18.55-24.55",
+        "CH3@115.30-125.60",
+        "CH3@139.48-144.80"
+      ]
+    },
+    {
+      "id": "C1",
+      "kind": "diagram",
+      "shows": "THE animated system-design diagram, 4 progressive states: 1 a trade packet BUYER to SELLER through the tile 'DTCC · CLEARING, SETTLEMENT, CUSTODY'; 2 'DTC · 114T IN CUSTODY' feeding 'DTCC TOKENIZATION SERVICE · LIVE OCTOBER 28, 2026', certificate to token disc, '24/7 BETWEEN REGISTERED WALLETS', then 'CANTON · LIVE' and 'DTCC PRIVATE NETWORK · LIVE' with packets; 3 the Solana tile lights LAST in the gradient, chip 'PLANNED · SECOND HALF OF 2027', dashed path, no packets, then 'STELLAR · 2027' and 'ARC · 2027' dimmed, counter '5 NETWORKS NAMED', side panel ring '20 FIRMS SIGNED · FOR THE TOKENIZATION SERVICE'; 4 token discs between two 'REGISTERED WALLET' tiles, 'SAME PROTECTIONS AS THE REAL SHARES'. Never a LIVE chip on Solana, never a retail tile, no count of securities.",
+      "source": "DATA.md pillar 1 (C1)",
+      "beats": [
+        "CH2@46.05-56.20",
+        "CH2@63.60-78.95",
+        "CH2@83.30-97.00",
+        "CH2@101.80-107.40"
+      ]
+    },
+    {
+      "id": "ZLUSD-CARD",
+      "kind": "animated-chart",
+      "shows": "Dark coin-disc card: one disc marked 'ZLUSD' spins up; labels 'ZELLEUSD', '1 TO 1 WITH US DOLLARS', 'ISSUED BY ANCHORAGE DIGITAL BANK', 'UNVEILED JUNE 11, 2026'. Text only.",
+      "source": "DATA.md pillar 2",
+      "beats": [
+        "CH3@144.80-152.50"
+      ]
+    },
+    {
+      "id": "C5",
+      "kind": "animated-chart",
+      "shows": "The chips table: 'DTCC' and 'ZELLE' discs down, 4 numbered slots; tile 1 ring fill + count-up '1.38B NET INFLOW · US SPOT SOL FUNDS · SINCE LAUNCH' (through December 11, 2026) with the chip 'MORGAN STANLEY SOLANA TRUST · JULY 28, 2026' and the gloss 'ETF = a fund you buy in a brokerage account'; tile 2 '24 PUBLIC COMPANIES · 18.8M SOL' (December 13, 2026); tile 3 'WESTERN UNION · USDPT · LIVE ON SOLANA SINCE MAY 4, 2026' with the line 'SAME ISSUER: ANCHORAGE DIGITAL BANK' to the ZELLE disc; tile 4 '1.1M+ HOLDERS · REAL-WORLD ASSETS ON SOLANA'; final state all 6 chips down (the CH5 callback, slow push in). Never RECORD, never POURING IN.",
+      "source": "DATA.md pillar 3 (C5); VERIFY every number at render",
+      "beats": [
+        "CH4@177.65-186.40",
+        "CH4@190.20-215.30",
+        "CH5@247.60-250.45"
+      ]
+    },
+    {
+      "id": "C7",
+      "kind": "animated-chart",
+      "shows": "Before and after bars: a long purple bar 'AROUND 12.8 S' shrinks to a sliver of green 'AROUND 150 MS · TARGET'; chip 'ALPENGLOW · LIVE ON MAINNET OCTOBER 21, 2026'. The word TARGET stays on the bar.",
+      "source": "DATA.md pillar 4 (C7)",
+      "beats": [
+        "CH4@220.40-227.15"
+      ]
+    },
+    {
+      "id": "C6",
+      "kind": "timeline",
+      "shows": "The animated timeline, two states: A rungs land one per sentence: SOLID green + LIVE chip 'OCTOBER 28, 2025 · BITWISE BSOL STARTS TRADING', 'MAY 4, 2026 · WESTERN UNION USDPT', 'JULY 28, 2026 · MORGAN STANLEY SOLANA TRUST', 'OCTOBER 21, 2026 · ALPENGLOW'; OUTLINED purple 'ZELLEUSD ON SOLANA · BUILDING · NO DATE', 'DTCC ON SOLANA · PLANNED · SECOND HALF OF 2027'; a packet travels and stops at the first outlined rung; B every rung lit (the planned rungs still outlined). No India, no ZelleUSD date.",
+      "source": "DATA.md pillar 5 (C6)",
+      "beats": [
+        "CH5@227.15-239.60",
+        "CH5@254.30-258.30"
+      ]
+    },
+    {
+      "id": "CTA-LIKE-COMMENT",
+      "kind": "card",
+      "shows": "CTA card A, dark with the Solana gradient edge: like icon, comment icon, the question 'WHERE DOES SOLANA GO FROM HERE?'. No price, no target.",
+      "source": "SCREENPLAY CH5 Beat 4",
+      "beats": [
+        "CH5@263.23-268.90"
+      ]
+    },
+    {
+      "id": "END-CARD-COMMUNITY",
+      "kind": "card",
+      "shows": "End card B, dark with the Solana gradient edge: 'JOIN THE COMMUNITY' + the lower-third 'LINK IN THE DESCRIPTION'. No superlative, no price, no membership tier.",
+      "source": "SCREENPLAY CH5 Beat 4",
+      "beats": [
+        "CH5@268.90-276.15"
+      ]
+    },
+    {
+      "id": "title-card-ch2",
+      "kind": "title",
+      "shows": "'WALL STREET'S PLUMBING' chapter card (dark, Solana purple accent)",
+      "source": "SCREENPLAY chapter map",
+      "beats": [
+        "CH2@46.05"
+      ]
+    }
+  ],
+  "whiteboards": [
+    {
+      "id": "WB1",
+      "chapter": "CH3",
+      "tIn": 152.5,
+      "tOut": 173.7,
+      "words": "Picture a dollar sitting in a US bank. The plan is it becomes ZelleUSD. It travels across Solana and it lands in another country. And on stage, they tested a private transfer. The public can't see the amount, but the bank and Zelle's network operator still can. But just remember, this is still being built and tested. There's no launch day yet.",
+      "scene": "Black frame, MoGraph style: glossy rounded tiles with outer glow, coin discs, bold caps labels, no hand-drawn strokes. STATE 1, the flow, built left to right as he names each step: a dollar coin disc pops, then the tile US BANK ACCOUNT lights under it; a small tag THE PLAN; the coin slides to a tile ZELLE NETWORK and flips to a disc marked ZLUSD; a glowing purple to green path labelled SOLANA draws on and the coin rides it; it lands on a tile ANOTHER COUNTRY. STATE 2, the private transfer: a second coin crosses the same path with a plate reading HIDDEN where its amount would be, tag PUBLIC VIEW; two small tiles above the path, THE BANK and ZELLE NETWORK OPERATOR, each show an eye icon and the word VISIBLE. STATE 3, the payoff: a badge stamps on in two lines, IN TESTING, then NO LAUNCH DATE. It ends on the finished scene.",
+      "cues": [
+        {
+          "t": 153.06,
+          "word": "dollar",
+          "draws": "a dollar coin disc pops in at the left"
+        },
+        {
+          "t": 153.94,
+          "word": "US bank",
+          "draws": "tile US BANK ACCOUNT lights under the coin"
+        },
+        {
+          "t": 155.26,
+          "word": "The plan is",
+          "draws": "small tag THE PLAN above the route"
+        },
+        {
+          "t": 156.28,
+          "word": "becomes",
+          "draws": "tile ZELLE NETWORK lights; the coin slides to it and flips"
+        },
+        {
+          "t": 156.68,
+          "word": "ZelleUSD",
+          "draws": "the flipped disc now reads ZLUSD"
+        },
+        {
+          "t": 158.18,
+          "word": "travels",
+          "draws": "the purple to green path draws on; the coin rides it"
+        },
+        {
+          "t": 158.9,
+          "word": "Solana",
+          "draws": "label SOLANA on the path"
+        },
+        {
+          "t": 159.9,
+          "word": "lands",
+          "draws": "the coin lands at the right"
+        },
+        {
+          "t": 160.32,
+          "word": "another country",
+          "draws": "tile ANOTHER COUNTRY lights under it"
+        },
+        {
+          "t": 162.5,
+          "word": "tested",
+          "draws": "a second coin appears on the bank tile"
+        },
+        {
+          "t": 163.0,
+          "word": "private transfer",
+          "draws": "tag PRIVATE TRANSFER; the second coin starts across the path"
+        },
+        {
+          "t": 164.42,
+          "word": "public",
+          "draws": "tag PUBLIC VIEW on the path"
+        },
+        {
+          "t": 165.52,
+          "word": "amount",
+          "draws": "the plate on the coin reads HIDDEN, with a lock icon"
+        },
+        {
+          "t": 166.46,
+          "word": "bank",
+          "draws": "small tile THE BANK above the path: eye icon, VISIBLE"
+        },
+        {
+          "t": 167.02,
+          "word": "network operator",
+          "draws": "small tile ZELLE NETWORK OPERATOR: eye icon, VISIBLE"
+        },
+        {
+          "t": 168.26,
+          "word": "still can",
+          "draws": "both eye icons pulse once"
+        },
+        {
+          "t": 170.68,
+          "word": "is still",
+          "draws": "badge line 1 stamps on: IN TESTING (complete by 171.60)"
+        },
+        {
+          "t": 172.32,
+          "word": "no launch",
+          "draws": "badge line 2 stamps on: NO LAUNCH DATE, complete by 172.75; the finished scene holds about 0.65 s before the fade starts at 173.40"
+        }
+      ],
+      "numbers": [],
+      "do_not_draw": "Any amount or dollar figure (no 1.25 million, no 5 million; the first coin may carry a dollar sign, never a number). The words MAINNET, DEVNET, LIVE or LAUNCHED. India, or any country name, flag or map outline: the tile reads ANOTHER COUNTRY. Any launch date. USERS or any user count. Any bank name or logo; the Solana logo redrawn (SOLANA is a text label on the path). Speed, cost or uptime claims. Denise Leonhard. The badge reads NO LAUNCH DATE even though Whisper heard 'day' (a probable mishear of 'date').",
+      "pen": "mograph-solana",
+      "canvas": "1920x1080",
+      "comp": "SolanaWB1",
+      "out": "assets/whiteboard/WB1.mp4",
+      "screenplay": "WHITEBOARD WB1 (C2, the Zelle money flow; CH3 Beat 4)"
+    }
+  ],
+  "whiteboard_check": "1 beat (WB1), 21.2 s on screen = 7.4% of the estimated delivered runtime 287.97 s (281.47 s spine + 5.0 s of CLIP-1 + 1 title pause of 1.5 s); target 6% to 12% = 15.8 to 33.1 s; inside the 15 to 30 s beat limit. The window is the three lines he recorded (152.72 to 173.48) plus the breaths either side.",
+  "face_body": [],
+  "budget_check": "Envato 8/15 (2.0 to 3.95 s each, none over 4 s, none needs the leading-motion exception; 25.2 s in all). ChatGPT 2/5 (3.5 s and 2.75 s, both in CH1, both generic, so reference = none exists). Budget-exempt: 10 real-site captures (8 receipts + the real charts C19 and C19B), 1 clip insert, 1 whiteboard beat, 11 code assets (C1, C3, C4, C5, C6, C7, H0, the ZLUSD card, 2 CTA cards, the title card). Zero orphans: the 4 non-FACE spans are fully partitioned by butt-joined slots: 5.00-32.70 (6 slots), 38.03-107.40 (10 slots + the title pause), 112.03-258.30 (21 slots + the clip pause), 263.23-279.50 (3 slots) = 40 timed cover rows over all 259.6 cover seconds of the 281.47 s spine, no gap, no black, nothing after 279.50 but the sign-off face. No Envato clip, image or receipt appears twice; C1 (4 slots), C4 (3), C5 (3), C3 (2) and C6 (2) are the screenplay's by-design states of ONE code asset each, a new state every time. Every slot is sequenced (rule 13): no container is held under b-roll. Every number on screen is code-rendered from DATA.md or a real-site capture; no image carries a number or a word.",
+  "open_questions": [
+    "1. B-roll is deliberately under the cap (Envato 8/15, ChatGPT 2/5): your ruling makes the animated charts and the diagram the main cover, and the screenplay's Chapter themes rule out generated images in CH2, CH3 and CH4. If you want more, the bench has ready slots: bank towers after the clip (141.70), a money transfer counter at 'Third, Western Union' (198.60), a conference stage in CH1.",
+    "2. C9 plays ONCE (CH1). The screenplay flashed it again in CH2 on 'announced plans'; to keep every asset single-use that flash is now C11, Solana Foundation's own post of the same date (its text does say 'will connect with Solana in the second half of 2027'). The screenplay listed C11 as not used. OK, or let the C1 diagram hold through with no flash?",
+    "3. C6's first rung: the screenplay reads 'OCTOBER 28, 2025 · FIRST US SPOT SOL FUND'. DATA.md only supports 'the first US spot SOL staking fund' (Bitwise's own wording is narrower still). The plan prints 'BITWISE BSOL STARTS TRADING' instead. Confirm, or rule the wording.",
+    "4. C12 crop: the recap's Day 1 Highlights bullet on Zelle carries the 1.25 million figure and 'first live confidential transfer', both on the do-not-air list. The plan captures the body paragraph instead ('It is now building ZelleUSD ... on Solana'), with that bullet out of frame.",
+    "5. The price beat is load-bearing: C19 is captured on the capture day, and SOL must still sit under 83.24 with Bitcoin and Ethereum still down over 30 days, or the line needs your ruling. C19B (the market flash for 'The whole market is down', 1.5 s) has no row in DATA.md's index yet; it is added on approval, or C19 simply holds to 247.60.",
+    "6. WB1 runs 21.2 s (7.4%), inside the target but under its middle, because the three lines came in at 20.8 s. It could open at 144.80 instead and draw the ZLUSD coin itself (28.9 s, 10.0%), replacing the ZLUSD coin card. Planned as the screenplay has it.",
+    "7. C7 prints 'AROUND 12.8 S' (solana.com's figure, and what the C18 receipt shows) while you say 'around 13 seconds'. Both are sourced. Keep 12.8, or print 'AROUND 13 S'?",
+    "8. CLIP-1 still reads PROPOSED in the screenplay's CLIP-INSERTS table; AS-RECORDED marks it KEPT and you said the set-up line, so it is planned (5.0 s, splice 139.48, trough checked). Approving this plan approves the clip.",
+    "9. C13 is a wide stage frame from the same video as CLIP-1; the capturer must pick a frame outside the clip window and without the demo balance on the screen behind her. If none is clean, the bench is a generic keynote stage clip.",
+    "10. Two changes from the screenplay's SHOW lines, both to avoid slivers: the 100 million accounts figure rides on the real Early Warning bullets (C14, 4.15 s) instead of a count-up plus a 2 s flash, and the five firm names are highlighted in the real DTCC paragraph (C15) instead of popping as chips.",
+    "11. The locked-line differences AS-RECORDED carries to this gate (38.20 'And with that said', 258.34 'year' singular, 254.46 'The chips') touch no cover: nothing on screen quotes those lines.",
+    "12. lint_covers will raise CONTAINER SCATTER on C1 (4 slots), C4 (3) and C5 (3): each is the screenplay's progressive build or callback, a new state per slot, to be declared and justified in the comp."
+  ]
+}

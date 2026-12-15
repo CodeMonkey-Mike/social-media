@@ -1,0 +1,138 @@
+{
+ "src": "video-creation/longform-edited/media/solana/spine/ALL.a.defumbled.mp4",
+ "blackout": [
+  [
+   27.821,
+   83.628
+  ],
+  [
+   102.799,
+   220.266
+  ],
+  [
+   230.854,
+   570.589
+  ],
+  [
+   579.191,
+   600.886
+  ]
+ ],
+ "total": 611.366667,
+ "rect": null,
+ "face": [
+  {
+   "kind": "face",
+   "start": 0.0,
+   "end": 27.821,
+   "chunks": [
+    0,
+    1
+   ],
+   "speech": [
+    14.101,
+    19.066
+   ],
+   "screenplay": "CH1 beat 1: the locked hook",
+   "text": "So Wall Street isn't talking about Solana anymore. It's building on it."
+  },
+  {
+   "kind": "face",
+   "start": 83.628,
+   "end": 102.799,
+   "chunks": [
+    11,
+    12
+   ],
+   "speech": [
+    93.463,
+    98.823
+   ],
+   "screenplay": "CH1 beat 3: the locked thesis, first line",
+   "text": "So my money is putting this chips down on Solana. before the products even go live."
+  },
+  {
+   "kind": "face",
+   "start": 220.266,
+   "end": 230.854,
+   "chunks": [
+    29,
+    29
+   ],
+   "speech": [
+    224.541,
+    229.142
+   ],
+   "screenplay": "CH2 beat 3: the landing",
+   "text": "And the company that holds Wall Street's assets just put Solana on its roadmap."
+  },
+  {
+   "kind": "face",
+   "start": 570.589,
+   "end": 579.191,
+   "chunks": [
+    77,
+    78
+   ],
+   "speech": [
+    572.092,
+    576.962
+   ],
+   "screenplay": "CH5 beat 3: the locked conviction line",
+   "text": "And I believe Solana is set to explode. in the coming year."
+  },
+  {
+   "kind": "face",
+   "start": 600.886,
+   "end": 611.367,
+   "chunks": [
+    82,
+    82
+   ],
+   "speech": [
+    601.869,
+    603.814
+   ],
+   "screenplay": "CH5 beat 4: the sign-off",
+   "text": "and I'm gonna catch you guys later."
+  }
+ ],
+ "cover": [
+  {
+   "kind": "cover",
+   "start": 27.821,
+   "end": 83.628,
+   "chunks": [
+    2,
+    10
+   ]
+  },
+  {
+   "kind": "cover",
+   "start": 102.799,
+   "end": 220.266,
+   "chunks": [
+    13,
+    28
+   ]
+  },
+  {
+   "kind": "cover",
+   "start": 230.854,
+   "end": 570.589,
+   "chunks": [
+    30,
+    76
+   ]
+  },
+  {
+   "kind": "cover",
+   "start": 579.191,
+   "end": 600.886,
+   "chunks": [
+    79,
+    81
+   ]
+  }
+ ]
+}

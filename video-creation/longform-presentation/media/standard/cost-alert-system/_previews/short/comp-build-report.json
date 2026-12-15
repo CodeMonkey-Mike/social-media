@@ -1,0 +1,78 @@
+{
+ "project": "cost-alert-system",
+ "comp_id": "CostAlertSystemShort",
+ "comp_file": "C:/Users/mnede/Documents/Claude/remotion/src/CostAlertSystemShort.tsx",
+ "extra_files": [
+  "C:/Users/mnede/Documents/Claude/remotion/src/CostAlertSystemShortCaptions.ts (REGENERATED 2026-12-13 by the lane's own s_captions, called directly with redo after the SCRIPT.md mishear fix below; never hand-edited. Diff vs the 20:13 file: exactly 2 groups, 'right.' -> 'why.' and 'explanation. so' -> 'explanation.  ')",
+  "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/cost-alert-system/SCRIPT.md (2 TIMECODED lines added to its existing `## Whisper mishears` section: `166.76 \"right\" -> \"why\"` and `518.18 \"so\" -> \" \"`; only short_graph.py reads that section)",
+  "C:/Users/mnede/Documents/Claude/remotion/src/Root.tsx (registration already in place: line 103 import, line 478 <Composition id=\"CostAlertSystemShort\"> 1080x1920, fps 30, durationInFrames = DUR = 900; unchanged)"
+ ],
+ "public_dir": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/cost-alert-system/_previews/short/work",
+ "source": "VERTICAL-v2 (the newest `cost-alert-system VERTICAL-vN.mp4`). s_extract re-cut the 4 intermediates at 20:13 on the unchanged span table; each probed h264 1080x1920 30/1, video only, 102 / 371 / 51 / 269 frames = spans.json.",
+ "card_t": [],
+ "pause_s": null,
+ "spine_secs": 26.433,
+ "dur_frames": 900,
+ "spans": [
+  {"i": 1, "file": "span-01.mp4", "frames": "0-101", "kind": "face (hook)"},
+  {"i": 2, "file": "span-02.mp4", "frames": "102-472", "kind": "card: alert-message.before -> four-questions.all"},
+  {"i": 3, "file": "span-03.mp4", "frames": "473-523", "kind": "card: four-questions.all (settled)"},
+  {"i": 4, "file": "span-04.mp4", "frames": "524-792", "kind": "face (kicker)"}
+ ],
+ "outro": {
+  "frames": "793-899",
+  "seconds": 3.567,
+  "text": "WATCH THE FULL VIDEO",
+  "look": "the video's own card tokens (card-sources base.css: --bg-deep #0a0c10, cyan #00c2ff, green #00e68a, text #e8eaf0, the cyan orb top right, 3% grain), portrait reflow: Playfair 900 146 px, FULL VIDEO in cyan, green-to-cyan divider, a downward arrow glyph with a 0.9 Hz bob; enters with fade + 0.97 -> 1 over 11 f over span-04's held last frame (a real Freeze in a zero-offset Sequence). No em dash, no audio."
+ },
+ "covers": 0,
+ "transitions_wired": [
+  {"tc": "frame 102 (3.400 s)", "id": "hand:xfade-scale-in", "what": "face -> alert card, 9 f (0.3 s): the card fades + scales 0.97 -> 1 over span-01's frozen last frame"},
+  {"tc": "frame 473 (15.767 s)", "id": "hand:cut", "what": "plain cut, four-questions.all on both sides (two settled card states)"},
+  {"tc": "frame 524 (17.467 s)", "id": "hand:xfade-scale-out", "what": "card -> face, 9 f: span-03's frozen last frame fades out (ease-out) + pushes 1 -> 1.03 over the live face"}
+ ],
+ "captions_groups": 35,
+ "captions_placement": {
+  "card spans (2, 3)": "SAFE ZONE block: bottom pad 320 (block bottom y 1600), maxWidth 860, clear of the card text (ends near y 1000 / 1250)",
+  "face spans (1, 4)": "block centred on y 540, on the clear wall above his head (the bottom block would sit on his mouth)",
+  "CAPTION_BAND_F / CAPTION_QUIET_F": "implemented (one line in the band y 686-871 with the pop about the band centre / no caption at all); both empty in this short",
+  "seam hits": "no caption in the first 6 frames of each 0.3 s hit: 'so one day, the' from frame 108, 'so plain' from 530",
+  "timing": "every comparison in whole frames (Math.round(s * 30) and CAPTION_WINDOWS_F); a module-load assert checks the seconds and frame windows agree; a group holds until min(next, max(t + 1.3 s, e), its window end). Caption text is trimmed and collapsed; an empty group draws nothing. Simulated on the regenerated file (qa/v3/sim_captions.py): 35/35 groups shown, none crosses a seam, none under 9 frames; 'why.' frames 457-472, 'explanation.' 772-792"
+ },
+ "gates": {
+  "COMP-IMPORTS-LINT": "COMP-IMPORTS-LINT PASS files=2 fails=0",
+  "COVERS-LINT": "COVERS-LINT PASS covers=0 fails=0 warns=0",
+  "TSC": "npx tsc --noEmit --strict on the comp: exit 0",
+  "DECK-CONTAINERS": "n/a (SHORT mode: no deck containers; the spans are the delivered vertical)",
+  "SLIDE-BALANCE-LINT": "n/a (SHORT mode)",
+  "ANIMATED-CHARTS-LINT": "n/a (SHORT mode)",
+  "TRANSITION-ASSETS-LINT": "n/a (SHORT mode: hand-rolled seam hits only, no library engine)",
+  "SPINE-FPS": "n/a (no spine; the 4 intermediates probed h264 1080x1920 30/1 at 102/371/51/269 frames, matching spans.json)",
+  "HOOK-FACE": "37.8% at 1.0 s (frame 30), the lane's measure_face_crop.face_centre_pct (band 35-65)"
+ },
+ "chunks_qa": [
+  {"frames": "30, 45", "what": "hook face + 'bill can get out' on the wall above his head", "verdict": "ok (hook face 37.8%)"},
+  {"frames": "101/102", "what": "seam 1->2: the frame before the hit vs its first frame", "verdict": "ok: pixel-identical (mean diff 0.000)"},
+  {"frames": "106, 108", "what": "seam 1->2 hit: alert card fading in over the frozen face; 'so one day, the' pops on 108 in the safe zone", "verdict": "ok"},
+  {"frames": "200", "what": "span 2 alert card + 'this budget'", "verdict": "ok: safe zone, clear of card text"},
+  {"frames": "465, 472", "what": "THE FIX: span 2's last group over the 4 questions card", "verdict": "fixed: reads 'why.' (was 'right.')"},
+  {"frames": "472/473", "what": "seam 2->3 plain cut on the same settled card; 'why.' clears on 473 (window end)", "verdict": "ok: masked mean diff 0.8, encoder noise only (same as v2)"},
+  {"frames": "495", "what": "span 3 four-questions + 'that's work'", "verdict": "ok"},
+  {"frames": "523/524, 530", "what": "seam 3->4: before vs first hit frame; the card dissolving over the live face, 'so plain' pops on 530", "verdict": "ok: 523 vs 524 identical outside the caption zones; on 530 the outgoing card is at ~4% (the dissolve's tail, gone by 533)"},
+  {"frames": "600", "what": "span 4 face + 'that never' above the head", "verdict": "ok"},
+  {"frames": "780, 792", "what": "THE FIX: the kicker's last caption", "verdict": "fixed: reads 'explanation.' (was 'explanation. so')"},
+  {"frames": "792/793", "what": "outro start: kicker's last frame vs the held freeze under the card at opacity 0", "verdict": "ok: identical outside the caption zone (mean 0.000), the Freeze clamp trap avoided"},
+  {"frames": "804, 899", "what": "outro card in + hold", "verdict": "ok: reads exactly WATCH THE FULL VIDEO, downward arrow, the cards' own look, all inside the frame"}
+ ],
+ "qa_dir": "C:/Users/mnede/Documents/Claude/social-media/video-creation/longform-presentation/media/standard/cost-alert-system/_previews/short/qa/v3 (stills/ f030-f899, sheet-1..3 contact sheets, f530-top.png, sim_captions.py, the pre-fix captions file)",
+ "draft": null,
+ "needs_review": [
+  "Both final visual-qa defects (2026-12-13) are fixed at their SOURCE, not in the comp: two TIMECODED lines in SCRIPT.md `## Whisper mishears` (166.76 \"right\" -> \"why\": script line 97, Whisper's 'right.' was at 0.08 confidence; 518.18 \"so\" -> \" \": the next sentence's 'So', which Whisper stamped 518.18-518.46 but the audio says at 518.55, after span 4 ends at 518.36; span-04.wav measures about -81 dB from 518.24 to the end). The captions file was then regenerated by the lane's own s_captions (called directly, redo), so it stays generated. Each fix touches only the group said at its timecode.",
+  "The 'so' fix is a data workaround: the mishear syntax cannot delete a word, so a blank replacement plus the comp's trim drops it. The durable fix belongs in the lane (s_captions: drop a span's last word whose audio lies past the span end, or assign words by measured onset, not the Whisper midpoint). That is a short_graph.py change and needs its own PR.",
+  "Face-span caption placement is the comp's call (unchanged): the lane rule covers cards (safe zone) and screen shares (band), not a full-face span on this track; the bottom block would sit on his mouth, so face-span captions sit centred on y 540 above his head. The final visual-qa passed it, noting only that the caption position changes between face and card spans."
+ ],
+ "deviations": [
+  "No full or draft render, by the brief (draft: null); the graph's s_render renders it with --public-dir = the work folder.",
+  "Outside the comp file itself: SCRIPT.md (2 mishear lines) and the generated captions file (regenerated by the lane's s_captions) changed, so the caption defects that failed the last final visual-qa do not ship again."
+ ]
+}

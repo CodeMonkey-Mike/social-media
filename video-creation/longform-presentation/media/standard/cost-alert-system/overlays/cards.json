@@ -1,0 +1,100 @@
+{
+ "deck": "../cost-alert-system.html",
+ "spine": "../spine/cost-alert-system EDIT.enhanced+deck.mp4",
+ "out": "../cost-alert-system FINAL-v1.mp4",
+ "face_reframe": {
+  "crop": {
+   "x": 572,
+   "y": 402,
+   "w": 1200,
+   "h": 674
+  },
+  "windows": [
+   [
+    0.033,
+    124.4
+   ],
+   [
+    509.366,
+    518.433
+   ]
+  ]
+ },
+ "cards": [
+  {
+   "id": "run-01",
+   "in": 34.38,
+   "out": 124.34,
+   "say": "We automate almost everything with AI now, and that can help us find m ... ment, and Google Cloud is budget and cost billing.",
+   "kind": "clip",
+   "src": "runs/run-01.mp4",
+   "cover_cards": [
+    "trajectory",
+    "four-layers",
+    "whole-system.alert",
+    "alert-flow",
+    "three-clouds"
+   ]
+  },
+  {
+   "id": "run-02",
+   "in": 131.9,
+   "out": 236.24,
+   "say": "So I'd make it self-service, in three steps. A form, an approval, and  ... going to the servers, and it started two days ago.",
+   "kind": "clip",
+   "src": "runs/run-02.mp4",
+   "cover_cards": [
+    "whole-system.self-service",
+    "self-service",
+    "alert-message.before",
+    "four-questions.all",
+    "whole-system.first-pass",
+    "first-pass.report",
+    "four-questions.three",
+    "first-pass.athena",
+    "first-pass-run",
+    "alert-message.after"
+   ]
+  },
+  {
+   "id": "run-03",
+   "in": 245.32,
+   "out": 417.08,
+   "say": "So in layer four, I'd bring in the agents. An agent is an AR model run ...  it. That's what people mean by human in the loop.",
+   "kind": "clip",
+   "src": "runs/run-03.mp4",
+   "cover_cards": [
+    "agent-loop",
+    "graph.all",
+    "graph-parallel",
+    "three-agents.cost",
+    "three-agents.change",
+    "three-agents.owner",
+    "guardrails.all",
+    "guardrails.tools",
+    "guardrails.numbers",
+    "guardrails.cap",
+    "graph.verdict",
+    "verdict-example",
+    "graph.gate"
+   ]
+  },
+  {
+   "id": "run-04",
+   "in": 426.7,
+   "out": 509.366,
+   "say": "If the verdict is expected, a plain code node sends a verdict as one m ... ool coil, so I can find the stuff that went wrong.",
+   "kind": "clip",
+   "src": "runs/run-04.mp4",
+   "cover_cards": [
+    "conditional-edge",
+    "interrupt-checkpointer",
+    "graph.ticket",
+    "graph.record",
+    "eval-score",
+    "score.trace"
+   ],
+   "fade_out": false
+  }
+ ]
+}

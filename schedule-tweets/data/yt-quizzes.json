@@ -2262,9 +2262,9 @@
       "capture_results_after_days": 14,
       "source_transcript": "video-creation/livestream-repurpose/transcripts/70x LOW BPS VERTICAL/70x LOW BPS VERTICAL_plain.txt",
       "created_at": "2026-12-03T00:28:11",
-      "status": "pending",
-      "posted_at": null,
-      "post_url": null,
+      "status": "posted",
+      "posted_at": "2026-12-10T16:11:31.397Z",
+      "post_url": "https://www.youtube.com/post/UgkxniKdRxkdUkg33QZ9mc4EVt9u0uweIOjS",
       "total_votes": null,
       "results": null,
       "results_captured_at": null,
@@ -2280,6 +2280,54 @@
       ],
       "correct_option_index": 2,
       "explanation": "Paradigm led a $225 million round in April 2024. A bad chart with that kind of funding is a different story than a bad meme chart."
+    },
+    {
+      "source_post": null,
+      "capture_results_after_days": 14,
+      "source_transcript": "video-creation/livestream-repurpose/transcripts/blinders LOW BPS VERTICAL/blinders LOW BPS VERTICAL_plain.txt",
+      "created_at": "2026-12-12T11:22:52",
+      "status": "posted",
+      "posted_at": "2026-12-13T13:51:36.592Z",
+      "post_url": "https://www.youtube.com/post/Ugkxzw_CILncaGe_HQZHh2oWDSEE6-guwhaO",
+      "total_votes": null,
+      "results": null,
+      "results_captured_at": null,
+      "id": "yt-quiz-2026-12-12-nsa-advisory-mentions-bitcoin",
+      "topic": "The NSA quantum advisory never mentions Bitcoin",
+      "question_text": "On stream I said the quantum scare has nothing to do with crypto. Big tech backed an NSA advisory on December 2, and Bitcoin went under $50,000 for the first time since August 2024.\n\nHow many times does that NSA advisory mention Bitcoin?",
+      "hook": "How many times does the NSA advisory mention Bitcoin?",
+      "options": [
+        "Zero",
+        "Once, as an example",
+        "Several times",
+        "It's mostly about Bitcoin"
+      ],
+      "correct_option_index": 0,
+      "explanation": "Zero. It tells national security systems to move to post-quantum encryption faster. Crypto heard 'quantum' and sold anyway."
+    },
+    {
+      "source_post": null,
+      "capture_results_after_days": 14,
+      "source_transcript": "video-creation/livestream-repurpose/transcripts/blinders LOW BPS VERTICAL/blinders LOW BPS VERTICAL_plain.txt",
+      "created_at": "2026-12-12T11:22:52",
+      "status": "pending",
+      "posted_at": null,
+      "post_url": null,
+      "total_votes": null,
+      "results": null,
+      "results_captured_at": null,
+      "id": "yt-quiz-2026-12-12-kaspa-premine",
+      "topic": "Kaspa: no premine, fair launch",
+      "question_text": "On stream I said that when ETH finally flips Bitcoin, I'm hoping a lot of Bitcoin maxis flip over to Kaspa.\n\nHow much of Kaspa's supply was premined at launch?",
+      "hook": "How much of Kaspa was premined?",
+      "options": [
+        "None",
+        "About 10%",
+        "About 25%",
+        "About half"
+      ],
+      "correct_option_index": 0,
+      "explanation": "None. Kaspa launched in November 2021 with no premine. Proof of work, fair launch, every coin mined. That's what a Bitcoin maxi wants."
     }
   ]
 }

@@ -6,7 +6,11 @@
     "**/__pycache__",
     "**/node_modules",
     ".claude",
-    ".venv-check"
+    ".venv-check",
+    "video-creation/*/media",
+    "video-creation/livestream-repurpose/thumbnail/*/*",
+    "video-creation/shorts/*/*/*",
+    "repurpose/output"
   ],
   "venvPath": ".",
   "venv": ".venv-check",

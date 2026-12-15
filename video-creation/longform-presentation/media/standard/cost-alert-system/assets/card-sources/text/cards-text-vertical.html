@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system: text cover cards, VERTICAL (1080x1920)</title>
+<!-- The vertical twin of cards-text.html (same ids, same words, numbers, states and lit style), re-composed for a
+     tall frame. base.css is linked read-only; every vertical change lives in the <style> below.
+     python shoot.py cards-text-vertical.html --out ../../vertical/cards --size 1080x1920
+     Rules: assets/vertical/VERTICAL-BRIEF.md (top 120 px and everything under y 1500 kept clear of text,
+     body text 40 px or more). STATES: a state only adds or removes a lit class or toggles visibility of a slot that
+     is always laid out, so every state of one card is pixel-stable for the 6-frame cross-fade. -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="base.css" rel="stylesheet">
+<style>
+body{display:flex;flex-direction:column;gap:40px;align-items:flex-start}
+/* the tall frame: text lives between y 120 and y 1500, centred in that band */
+.frame{width:1080px;height:1920px;padding:120px 72px 420px;justify-content:center}
+.frame>*{flex-shrink:0}
+.ey{font-size:34px;margin-bottom:26px}
+h1{font-size:104px;line-height:1.06;max-width:none;font-variant-numeric:lining-nums}
+.divider{width:84px;height:5px;margin:38px 0}
+.nw{white-space:nowrap}
+.hide{visibility:hidden}
+.sub{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:40px;letter-spacing:.04em;color:var(--text-secondary);margin-top:26px;line-height:1.35}
+.lbl{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:40px;letter-spacing:.06em;color:var(--text-secondary);margin-bottom:26px;line-height:1.3}
+.take,.warn{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:42px;letter-spacing:.04em;line-height:1.35;
+  margin-top:52px;padding-left:26px;border-left:5px solid}
+.take{color:var(--accent-cyan);border-color:var(--accent-cyan)}
+.warn{color:var(--accent-gold);border-color:var(--accent-gold)}
+
+/* ---- numbered rows (base .nrow), phone sizes ---- */
+.nrows{gap:22px;max-width:none}
+.nrow{grid-template-columns:70px 1fr;column-gap:22px;padding:30px 34px}
+.nrow-n{font-size:58px}
+.nrow-t{font-size:44px;letter-spacing:.03em}
+.nrow-d{font-size:42px;line-height:1.3;margin-top:10px}
+
+/* ---- trajectory: label | arrow | word ---- */
+.tj{display:flex;flex-direction:column;gap:22px;width:100%}
+.tj-row{display:grid;grid-template-columns:280px 90px 1fr;column-gap:24px;align-items:center;padding:40px 36px;border-radius:18px;
+  background:rgba(255,255,255,.02);border:1px solid var(--border);position:relative}
+.tj-row::before{content:"";position:absolute;left:-1px;top:16px;bottom:16px;width:6px;border-radius:3px;background:transparent}
+.tj-k{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:44px;letter-spacing:.04em;color:var(--text-secondary)}
+.tj-a svg{display:block;width:84px;height:84px}
+.tj-v{font-family:'DM Sans';font-weight:700;font-size:54px;line-height:1.1;color:var(--text-primary)}
+.tj-row.lit{background:rgba(0,194,255,.08);border-color:rgba(0,194,255,.45);box-shadow:0 0 44px rgba(0,194,255,.10)}
+.tj-row.lit::before{background:var(--accent-cyan)}
+.tj-row.lit .tj-k{color:var(--accent-cyan)}
+
+/* ---- three-clouds: label on top, name, plain description ---- */
+.ar{display:flex;flex-direction:column;gap:22px;width:100%}
+.ar-row{padding:32px 38px;border-radius:18px;background:rgba(255,255,255,.02);border:1px solid var(--border)}
+.ar-k{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:40px;letter-spacing:.06em;color:var(--text-secondary);margin-bottom:12px}
+.ar-n{font-family:'DM Sans';font-weight:700;font-size:52px;line-height:1.15;color:var(--text-primary)}
+.ar-d{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:40px;letter-spacing:.02em;line-height:1.3;color:var(--text-secondary);margin-top:12px}
+
+/* ---- alert-message: the email, the follow-up threaded under it ---- */
+.mail{width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;overflow:hidden;position:relative}
+.mail::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--accent-red)}
+.mail-h{display:flex;flex-direction:column;gap:10px;padding:30px 40px 24px;border-bottom:1px solid var(--border)}
+.mail-f{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:40px;letter-spacing:.06em;color:var(--text-muted)}
+.mail-f b{color:var(--text-secondary);font-weight:600;margin-left:18px}
+.mail-b{display:flex;flex-direction:column;align-items:flex-start;gap:22px;padding:32px 40px 38px}
+.mail-tag{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:40px;letter-spacing:.08em;color:var(--accent-red);
+  border:2px solid rgba(255,64,96,.55);border-radius:10px;padding:6px 18px}
+.mail-t{font-family:'DM Sans';font-weight:600;font-size:54px;line-height:1.2;color:var(--text-primary)}
+.mail-t .mono{color:var(--text-primary);font-size:.9em;letter-spacing:-.04em}
+.fu{display:flex;width:100%}
+.fu-rail{flex:none;width:76px;position:relative}
+.fu-rail::before{content:"";position:absolute;left:38px;top:0;height:70px;width:4px;background:var(--accent-cyan)}
+.fu-rail::after{content:"";position:absolute;left:38px;top:66px;width:38px;height:4px;background:var(--accent-cyan)}
+.fu-card{flex:1;margin-top:30px;background:rgba(0,194,255,.06);border:1px solid rgba(0,194,255,.45);border-radius:20px;padding:26px 34px 22px}
+.fu-k{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:40px;letter-spacing:.06em;line-height:1.3;color:var(--accent-cyan);margin-bottom:8px}
+.fu-r{display:grid;grid-template-columns:46px 1fr;align-items:baseline;padding:16px 0;border-top:1px solid var(--border)}
+.fu-n{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:40px;color:var(--accent-cyan)}
+.fu-t{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:42px;letter-spacing:.02em;line-height:1.3;color:var(--text-primary)}
+.fu-t .c{font-weight:700}
+
+/* ---- four-questions: rows + the FIXED QUERIES bracket beside rows 1 to 3 ---- */
+.fq{display:grid;grid-template-columns:1fr 200px;width:100%}
+.fq .nrow{align-items:center;padding:30px 30px}
+.fq .nrow-t{font-size:44px}
+.brk{position:relative}
+.brk-line{position:absolute;left:10px;width:28px;border:5px solid var(--accent-cyan);border-left:none;border-radius:0 14px 14px 0}
+.brk-l{position:absolute;left:50px;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:38px;
+  letter-spacing:.02em;line-height:1.25;color:var(--accent-cyan)}
+
+/* ---- verdict-example: label on top of each evidence row ---- */
+#verdict-example h1 .re{color:var(--accent-red)}
+.ev{display:flex;flex-direction:column;gap:22px;width:100%}
+.ev-row{padding:30px 38px;border-radius:18px;background:rgba(255,255,255,.02);border:1px solid var(--border)}
+.ev-k{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:40px;letter-spacing:.06em;color:var(--text-secondary);margin-bottom:10px}
+.ev-t{font-family:'DM Sans';font-weight:600;font-size:46px;line-height:1.25;color:var(--text-primary)}
+
+/* ---- score: the 2-verdict table, narrowed for the tall frame ---- */
+.sc{width:100%}
+.sc .tbl{max-width:none}
+.sc .tbl th{font-size:30px;letter-spacing:.04em;padding:0 14px 18px;line-height:1.25}
+.sc .tbl td{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:40px;letter-spacing:0;padding:26px 14px}
+.sc .tbl td.al,.sc .tbl th:first-child{white-space:nowrap;padding-right:30px}
+.sc .tbl td.al{color:var(--text-primary)}
+.sc .tbl th.mk,.sc .tbl td.mk{text-align:center;width:120px}
+.sc .tbl td.mk svg{display:inline-block;vertical-align:middle;width:48px;height:48px}
+.sc .tbl tr.lit-re td.em{color:var(--accent-red)}
+.foot{margin-top:44px;display:flex;flex-direction:column;gap:24px}
+.fl{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:40px;letter-spacing:.03em;line-height:1.3;
+  padding-left:26px;border-left:5px solid var(--text-muted);color:var(--text-secondary)}
+.fl.c{color:var(--accent-cyan);border-left-color:var(--accent-cyan)}
+.fl.re{color:var(--text-primary);border-left-color:var(--accent-red)}
+.fl.re .k{color:var(--accent-red)}
+
+/* ---- guardrails ---- */
+.gr .nrow{align-items:center}
+.gr:not(.spot) .nrow-t{color:var(--text-primary)}
+.gr:not(.spot) .nrow-n{color:var(--accent-cyan)}
+/* guardrails states tools / numbers / cap: the row he is on lit, the other 2 dimmed (base .nrow = dim) */
+</style>
+</head>
+<body>
+<div style="position:absolute;left:-9999px;top:0" aria-hidden="true"><span style="font-family:'Playfair Display'">Aa</span><span style="font-family:'DM Sans'">Aa</span><span style="font-family:'JetBrains Mono'">Aa</span></div>
+
+<!-- shared arrow glyphs -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="up" viewBox="0 0 76 76"><path d="M38 66 V14 M16 34 L38 12 L60 34" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="down" viewBox="0 0 76 76"><path d="M38 10 V62 M16 42 L38 64 L60 42" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="tick" viewBox="0 0 38 38"><path d="M7 20 L15 28 L31 10" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="cross" viewBox="0 0 38 38"><path d="M10 10 L28 28 M28 10 L10 28" fill="none" stroke-width="5" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- trajectory -->
+<section class="frame" id="trajectory">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-240px;right:-220px"></div>
+  <div class="ey">THE COMPANY</div>
+  <h1>The <span class="c">trajectory</span></h1>
+  <div class="divider"></div>
+  <div class="tj">
+    <div class="tj-row"><div class="tj-k">REVENUE</div><div class="tj-a"><svg style="stroke:var(--accent-green)"><use href="#up"/></svg></div><div class="tj-v">Growing</div></div>
+    <div class="tj-row lit"><div class="tj-k">EXPENSES</div><div class="tj-a"><svg style="stroke:var(--accent-cyan)"><use href="#down"/></svg></div><div class="tj-v">Shrinking</div></div>
+    <div class="tj-row"><div class="tj-k">PROFIT</div><div class="tj-a"><svg style="stroke:var(--accent-green)"><use href="#up"/></svg></div><div class="tj-v">More of it</div></div>
+  </div>
+  <div class="take">A COST ALERT SYSTEM WORKS ON THE EXPENSES SIDE</div>
+</section>
+
+<!-- three-clouds -->
+<section class="frame" id="three-clouds">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-240px;right:-220px"></div>
+  <div class="ey">EVERY BIG CLOUD HAS IT</div>
+  <h1>The same alert on <span class="c nw">3 clouds</span></h1>
+  <div class="divider"></div>
+  <div class="ar">
+    <div class="ar-row"><div class="ar-k">AWS</div><div class="ar-n">AWS Budgets</div><div class="ar-d">THE OLDER WAY: A CLOUDWATCH BILLING ALARM</div></div>
+    <div class="ar-row"><div class="ar-k">AZURE</div><div class="ar-n">Budgets in Microsoft Cost Management</div></div>
+    <div class="ar-row"><div class="ar-k">GOOGLE CLOUD</div><div class="ar-n">Cloud Billing budgets</div></div>
+  </div>
+  <div class="warn">ON ALL <span class="mono">3</span>, AN ALERT DOESN'T STOP THE SPENDING</div>
+</section>
+
+<!-- alert-message: before (the follow-up is laid out but hidden, so after = only the follow-up appearing) -->
+<section class="frame" id="alert-message-before">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-240px;right:-220px"></div>
+  <div class="ey">THE EXAMPLE</div>
+  <h1>The alert, <span class="c nw">as it arrives</span></h1>
+  <div class="divider"></div>
+  <div class="mail">
+    <div class="mail-h"><div class="mail-f">FROM<b>SNS</b></div><div class="mail-f">TO<b>THE FINOPS TEAM</b></div></div>
+    <div class="mail-b"><div class="mail-tag">BUDGET ALERT</div><div class="mail-t"><span class="mono">shared-dev</span> passed its <span class="mono">5,000</span> dollar budget</div></div>
+  </div>
+  <div class="fu hide">
+    <div class="fu-rail"></div>
+    <div class="fu-card">
+      <div class="fu-k">A FOLLOW-UP: <span class="mono">3</span> ANSWERS</div>
+      <div class="fu-r"><div class="fu-n">1</div><div class="fu-t">SPEND IS UP <span class="c">38%</span> FROM LAST WEEK</div></div>
+      <div class="fu-r"><div class="fu-n">2</div><div class="fu-t">ALMOST ALL OF IT: <span class="c">SERVERS</span></div></div>
+      <div class="fu-r"><div class="fu-n">3</div><div class="fu-t">IT STARTED <span class="c">2 DAYS AGO</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- alert-message: after -->
+<section class="frame" id="alert-message-after">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-240px;right:-220px"></div>
+  <div class="ey">THE EXAMPLE</div>
+  <h1>The alert, <span class="c nw">as it arrives</span></h1>
+  <div class="divider"></div>
+  <div class="mail">
+    <div class="mail-h"><div class="mail-f">FROM<b>SNS</b></div><div class="mail-f">TO<b>THE FINOPS TEAM</b></div></div>
+    <div class="mail-b"><div class="mail-tag">BUDGET ALERT</div><div class="mail-t"><span class="mono">shared-dev</span> passed its <span class="mono">5,000</span> dollar budget</div></div>
+  </div>
+  <div class="fu">
+    <div class="fu-rail"></div>
+    <div class="fu-card">
+      <div class="fu-k">A FOLLOW-UP: <span class="mono">3</span> ANSWERS</div>
+      <div class="fu-r"><div class="fu-n">1</div><div class="fu-t">SPEND IS UP <span class="c">38%</span> FROM LAST WEEK</div></div>
+      <div class="fu-r"><div class="fu-n">2</div><div class="fu-t">ALMOST ALL OF IT: <span class="c">SERVERS</span></div></div>
+      <div class="fu-r"><div class="fu-n">3</div><div class="fu-t">IT STARTED <span class="c">2 DAYS AGO</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- four-questions: all -->
+<section class="frame" id="four-questions-all">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-240px;right:-220px"></div>
+  <div class="ey">AFTER EVERY ALERT</div>
+  <h1><span class="c">4</span> questions</h1>
+  <div class="divider"></div>
+  <div class="fq">
+    <div class="nrows">
+      <div class="nrow lit"><div class="nrow-n">1</div><div class="nrow-b"><div class="nrow-t">How big is the increase?</div></div></div>
+      <div class="nrow lit"><div class="nrow-n">2</div><div class="nrow-b"><div class="nrow-t">Which cloud service?</div></div></div>
+      <div class="nrow lit"><div class="nrow-n">3</div><div class="nrow-b"><div class="nrow-t">When did it start?</div></div></div>
+      <div class="nrow lit"><div class="nrow-n">4</div><div class="nrow-b"><div class="nrow-t">Is it expected?</div></div></div>
+    </div>
+    <div class="brk hide"><div class="brk-line"></div><div class="brk-l">FIXED<br>QUERIES</div></div>
+  </div>
+</section>
+
+<!-- four-questions: three -->
+<section class="frame" id="four-questions-three">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-240px;right:-220px"></div>
+  <div class="ey">AFTER EVERY ALERT</div>
+  <h1><span class="c">4</span> questions</h1>
+  <div class="divider"></div>
+  <div class="fq">
+    <div class="nrows">
+      <div class="nrow lit"><div class="nrow-n">1</div><div class="nrow-b"><div class="nrow-t">How big is the increase?</div></div></div>
+      <div class="nrow lit"><div class="nrow-n">2</div><div class="nrow-b"><div class="nrow-t">Which cloud service?</div></div></div>
+      <div class="nrow lit"><div class="nrow-n">3</div><div class="nrow-b"><div class="nrow-t">When did it start?</div></div></div>
+      <div class="nrow"><div class="nrow-n">4</div><div class="nrow-b"><div class="nrow-t">Is it expected?</div></div></div>
+    </div>
+    <div class="brk"><div class="brk-line"></div><div class="brk-l">FIXED<br>QUERIES</div></div>
+  </div>
+</section>
+
+<!-- verdict-example -->
+<section class="frame" id="verdict-example">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-red);top:-240px;right:-220px"></div>
+  <div class="ey">THE EXAMPLE</div>
+  <h1>The verdict: <span class="re">unexpected</span></h1>
+  <div class="divider"></div>
+  <div class="lbl">THE EVIDENCE, FROM <span class="mono">3</span> AGENTS</div>
+  <div class="ev">
+    <div class="ev-row"><div class="ev-k">COST</div><div class="ev-t">One large server type is most of the increase</div></div>
+    <div class="ev-row"><div class="ev-k">CHANGE</div><div class="ev-t">A code change <span class="mono">2</span> days ago moved the search application to it, and a load test is still running</div></div>
+    <div class="ev-row"><div class="ev-k">OWNER</div><div class="ev-t">The search team</div></div>
+  </div>
+</section>
+
+<!-- score: trace (row C lit, the trace line visible) -->
+<section class="frame" id="score-trace">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-240px;right:-220px"></div>
+  <div class="ey">THE RECORD</div>
+  <h1><span class="c">2 verdicts</span> per alert</h1>
+  <div class="divider"></div>
+  <div class="sc">
+    <table class="tbl">
+      <thead><tr><th>THE ALERT</th><th>THE VERDICT NODE</th><th>THE REVIEWER</th><th class="mk">AGREE</th></tr></thead>
+      <tbody>
+        <tr><td class="al">ALERT A</td><td>EXPECTED</td><td>EXPECTED</td><td class="mk"><svg style="stroke:var(--accent-green)"><use href="#tick"/></svg></td></tr>
+        <tr><td class="al">ALERT B</td><td>UNEXPECTED</td><td>UNEXPECTED</td><td class="mk"><svg style="stroke:var(--accent-green)"><use href="#tick"/></svg></td></tr>
+        <tr class="lit-re"><td class="al">ALERT C</td><td class="em">UNCLEAR</td><td class="em">EXPECTED</td><td class="mk"><svg style="stroke:var(--accent-red)"><use href="#cross"/></svg></td></tr>
+        <tr><td class="al">ALERT D</td><td>EXPECTED</td><td>EXPECTED</td><td class="mk"><svg style="stroke:var(--accent-green)"><use href="#tick"/></svg></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot">
+    <div class="fl">THE SCORE: HOW OFTEN THEY AGREE</div>
+    <div class="fl re"><span class="k">THE TRACE OF THAT RUN:</span> EVERY MODEL CALL AND EVERY TOOL CALL, IN ORDER</div>
+  </div>
+</section>
+
+<!-- guardrails: all -->
+<section class="frame" id="guardrails-all">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-240px;right:-220px"></div>
+  <div class="ey">ON THE AGENTS</div>
+  <h1><span class="c">3</span> guardrails</h1>
+  <div class="sub">A CHECK AROUND THE MODEL, BEFORE A BAD ACTION OR A BAD ANSWER DOES DAMAGE</div>
+  <div class="divider"></div>
+  <div class="nrows gr">
+    <div class="nrow"><div class="nrow-n">1</div><div class="nrow-b"><div class="nrow-t">Read-only tools</div><div class="nrow-d">An agent can look, it can't change anything</div></div></div>
+    <div class="nrow"><div class="nrow-n">2</div><div class="nrow-b"><div class="nrow-t">Every number is checked</div><div class="nrow-d">Against the query results</div></div></div>
+    <div class="nrow"><div class="nrow-n">3</div><div class="nrow-b"><div class="nrow-t">A cap on model calls</div><div class="nrow-d">The investigation can't run up the bill</div></div></div>
+  </div>
+</section>
+
+<!-- guardrails: tools -->
+<section class="frame" id="guardrails-tools">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-240px;right:-220px"></div>
+  <div class="ey">ON THE AGENTS</div>
+  <h1><span class="c">3</span> guardrails</h1>
+  <div class="sub">A CHECK AROUND THE MODEL, BEFORE A BAD ACTION OR A BAD ANSWER DOES DAMAGE</div>
+  <div class="divider"></div>
+  <div class="nrows gr spot">
+    <div class="nrow lit"><div class="nrow-n">1</div><div class="nrow-b"><div class="nrow-t">Read-only tools</div><div class="nrow-d">An agent can look, it can't change anything</div></div></div>
+    <div class="nrow"><div class="nrow-n">2</div><div class="nrow-b"><div class="nrow-t">Every number is checked</div><div class="nrow-d">Against the query results</div></div></div>
+    <div class="nrow"><div class="nrow-n">3</div><div class="nrow-b"><div class="nrow-t">A cap on model calls</div><div class="nrow-d">The investigation can't run up the bill</div></div></div>
+  </div>
+</section>
+
+<!-- guardrails: numbers -->
+<section class="frame" id="guardrails-numbers">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-240px;right:-220px"></div>
+  <div class="ey">ON THE AGENTS</div>
+  <h1><span class="c">3</span> guardrails</h1>
+  <div class="sub">A CHECK AROUND THE MODEL, BEFORE A BAD ACTION OR A BAD ANSWER DOES DAMAGE</div>
+  <div class="divider"></div>
+  <div class="nrows gr spot">
+    <div class="nrow"><div class="nrow-n">1</div><div class="nrow-b"><div class="nrow-t">Read-only tools</div><div class="nrow-d">An agent can look, it can't change anything</div></div></div>
+    <div class="nrow lit"><div class="nrow-n">2</div><div class="nrow-b"><div class="nrow-t">Every number is checked</div><div class="nrow-d">Against the query results</div></div></div>
+    <div class="nrow"><div class="nrow-n">3</div><div class="nrow-b"><div class="nrow-t">A cap on model calls</div><div class="nrow-d">The investigation can't run up the bill</div></div></div>
+  </div>
+</section>
+
+<!-- guardrails: cap -->
+<section class="frame" id="guardrails-cap">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-240px;right:-220px"></div>
+  <div class="ey">ON THE AGENTS</div>
+  <h1><span class="c">3</span> guardrails</h1>
+  <div class="sub">A CHECK AROUND THE MODEL, BEFORE A BAD ACTION OR A BAD ANSWER DOES DAMAGE</div>
+  <div class="divider"></div>
+  <div class="nrows gr spot">
+    <div class="nrow"><div class="nrow-n">1</div><div class="nrow-b"><div class="nrow-t">Read-only tools</div><div class="nrow-d">An agent can look, it can't change anything</div></div></div>
+    <div class="nrow"><div class="nrow-n">2</div><div class="nrow-b"><div class="nrow-t">Every number is checked</div><div class="nrow-d">Against the query results</div></div></div>
+    <div class="nrow lit"><div class="nrow-n">3</div><div class="nrow-b"><div class="nrow-t">A cap on model calls</div><div class="nrow-d">The investigation can't run up the bill</div></div></div>
+  </div>
+</section>
+
+<script>
+/* place the FIXED QUERIES bracket against rows 1 to 3 of each four-questions frame (measured, same in both states) */
+document.querySelectorAll('.fq').forEach(fq => {
+  const rows = fq.querySelectorAll('.nrow');
+  const top = rows[0].offsetTop, bot = rows[2].offsetTop + rows[2].offsetHeight;
+  const line = fq.querySelector('.brk-line'), lab = fq.querySelector('.brk-l');
+  line.style.top = top + 'px'; line.style.height = (bot - top) + 'px';
+  lab.style.top = ((top + bot) / 2) + 'px';
+});
+/* QA: report any frame whose content runs past y 1500 or above y 120 (printed in the page console) */
+document.querySelectorAll('section.frame').forEach(f => {
+  const fr = f.getBoundingClientRect();
+  let lo = 1e9, hi = 0;
+  f.querySelectorAll(':scope > :not(.orb)').forEach(c => {
+    const r = c.getBoundingClientRect();
+    lo = Math.min(lo, r.top - fr.top); hi = Math.max(hi, r.bottom - fr.top);
+  });
+  f.dataset.span = Math.round(lo) + '-' + Math.round(hi);
+});
+</script>
+</body>
+</html>

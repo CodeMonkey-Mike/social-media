@@ -1,0 +1,52 @@
+{
+  "verdict": "PASS",
+  "defects": [],
+  "short": "solana-SHORT-30s-v4.mp4:21780990",
+  "checked": {
+    "sheet_frames": 62,
+    "full_size_frames": 28,
+    "seam_frames": 34,
+    "edge_text_frames_flagged": "0 of 834 (outro skipped by the gate)",
+    "black_frames": "none (blackdetect d=0.03, pix_th=0.10, whole file)",
+    "last_frame": "30.733 s = WATCH THE FULL VIDEO card, intact"
+  },
+  "per_span": [
+    {
+      "t": "0.00-5.33",
+      "what": "F2 hook face",
+      "result": "clean: frame 0 is the clean face (no burn), face centred at 55.6 pct, eye line ~45 pct, one caption only, no 16:9 caption remnant"
+    },
+    {
+      "t": "5.33-13.33",
+      "what": "C3 DTCC count-up, native 1080x1920",
+      "result": "clean: Playfair headline, accent DTCC #B47EFF, JetBrains Mono 114T, ink >= 80 px inside both edges, caption in the gap above the source line"
+    },
+    {
+      "t": "13.33-18.83",
+      "what": "C9 DTCC press-release receipt, mobile view",
+      "result": "clean: real content (not a blank page), text 40+ px inside both edges, caption on its dark plate in the white gap between the highlight and the body text, never on page text"
+    },
+    {
+      "t": "18.83-22.83",
+      "what": "C6 what is live / what is coming timeline, native vertical",
+      "result": "clean: every label whole, caption between the rail arrow and the legend"
+    },
+    {
+      "t": "22.83-27.77",
+      "what": "F4 kicker face (tracked crop)",
+      "result": "clean framing: face never cut, eye line 35-45 pct, one caption only"
+    },
+    {
+      "t": "27.77-30.77",
+      "what": "outro",
+      "result": "clean: slide-in over the burn, then WATCH THE FULL VIDEO, FULL in #14F195, arrow, no em dash, held to the last frame"
+    }
+  ],
+  "notes": [
+    "ADVISORY, not a defect: the F4 kicker (22.83-27.77) is visibly softer than the hook and shows a blue spot on the nose and a dark red tint under the viewer-left eye. All of it is in the SOURCE: the same artifacts are in solana-FINAL.mp4 at 266.27 s and 267.57 s (blue-lit webcam take), and the 608 px crop upscaled 1.78x only makes the softness more visible. Fixing it means picking another kicker span; it is Mike's call, not a QA fail.",
+    "Deliberate: on C9 (white receipt) the caption sits on a dark plate (SolanaShort.tsx line 281, added after visual-qa v3); every other span uses the plain Montserrat stroke.",
+    "Single-word groups 'assets.' and 'year.' end a sentence or a span, where the 2/4 grouping cannot pull in the next word; every other group has 2-4 words.",
+    "C3 shows only the ring from 5.5 to 8.2 s; the count-up starts on 'holds 114', the same cue as the longform (8.28 s on its clock). This is the animation's start state, not dead space.",
+    "Palette = the video's own accents/solana.css (#B47EFF purple text, #14F195 green, the logo-gradient divider), set in GRAPH-PROGRESS settings.container_accent = solana. No drift."
+  ]
+}

@@ -1,0 +1,55 @@
+# Animated chart `self-service` (cost-alert-system)
+
+- Kind: `animated-chart` (SCRIPT.md CARDS row `self-service` = what it shows; its `[SHOW]` line = the beats). Base layout: the `self-service` still you built (`assets/diagrams/self-service-*.png`): reuse that exact layout and style so it matches the stills around it.
+- Window on the final spine: in **138.64s**, out **154.66s** = 16.02s = **481 frames** at 30 fps. Full frame 1920x1080.
+- Deliver a TIME-DRIVEN page `assets/charts/self-service.html` (+ its own js/css if needed): `window.setT(t)` sets the whole picture as a pure function of t (seconds, 0 = the window's in), no CSS transitions/animations/rAF (`html_clip.py` refuses those). Rules: `video-creation/longform-presentation/skills/card-overlays/card-overlays.md` kind `clip`, and the exemplar `video-creation/longform-presentation/media/standard/additional-nodes/assets/charts/crash.html` + `anim.js`/`anim.css`.
+- Each element appears / moves ON the word that names it (local seconds below), never before. Starts on the base layout dimmed or empty (your call), ends on the finished state held >= 1 s. Motion = things travelling along arrows (dots, a token, an email), nodes lighting, a meter filling; keep labels static once drawn.
+- QA stills at a handful of t values into `assets/charts/_qa/self-service-tNN.NN.png`; open them. You may render a check clip with `python video-creation/longform-presentation/skills/card-overlays/html_clip.py "assets/charts/self-service.html" --frames 481 --out "overlays/self-service.mp4" --size 1920x1080`.
+- Facts: RESEARCH.md; made-up example; never a real company, never "Backstage"; no em dashes.
+
+## Words in the window (LOCAL seconds; Whisper medium, slightly off at times)
+-   0.30s  The
+-   0.44s  form
+-   0.68s  lives
+-   1.02s  in
+-   1.22s  the
+-   1.38s  company's
+-   1.88s  internal
+-   2.16s  portal.
+-   3.14s  You
+-   3.32s  pick
+-   3.54s  your
+-   3.80s  account,
+-   4.54s  and
+-   4.68s  you're
+-   4.96s  typing
+-   5.18s  a
+-   5.44s  budget.
+-   6.04s  The
+-   6.24s  FNOPs
+-   6.68s  team
+-   6.88s  approves
+-   7.32s  each
+-   7.64s  one,
+-   8.32s  so
+-   8.48s  every
+-   8.82s  budget
+-   9.18s  gets
+-   9.44s  a
+-   9.64s  second
+-   9.90s  look.
+-  10.54s  Once
+-  10.76s  it's
+-  11.16s  approved,
+-  12.04s  code
+-  12.28s  creates
+-  12.66s  that
+-  12.94s  budget
+-  13.26s  in
+-  13.48s  AWS
+-  13.80s  Budgets.
+-  14.78s  Nobody
+-  15.02s  types
+-  15.36s  it
+-  15.54s  by
+-  15.74s  hand.

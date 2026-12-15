@@ -1,0 +1,60 @@
+# Animated chart `first-pass-run` (cost-alert-system)
+
+- Kind: `animated-chart` (SCRIPT.md CARDS row `first-pass-run` = what it shows; its `[SHOW]` line = the beats). Base layout: the `first-pass` still you built (`assets/diagrams/first-pass-*.png`): reuse that exact layout and style so it matches the stills around it.
+- Window on the final spine: in **213.00s**, out **227.72s** = 14.72s = **442 frames** at 30 fps. Full frame 1920x1080.
+- Deliver a TIME-DRIVEN page `assets/charts/first-pass-run.html` (+ its own js/css if needed): `window.setT(t)` sets the whole picture as a pure function of t (seconds, 0 = the window's in), no CSS transitions/animations/rAF (`html_clip.py` refuses those). Rules: `video-creation/longform-presentation/skills/card-overlays/card-overlays.md` kind `clip`, and the exemplar `video-creation/longform-presentation/media/standard/additional-nodes/assets/charts/crash.html` + `anim.js`/`anim.css`.
+- Each element appears / moves ON the word that names it (local seconds below), never before. Starts on the base layout dimmed or empty (your call), ends on the finished state held >= 1 s. Motion = things travelling along arrows (dots, a token, an email), nodes lighting, a meter filling; keep labels static once drawn.
+- QA stills at a handful of t values into `assets/charts/_qa/first-pass-run-tNN.NN.png`; open them. You may render a check clip with `python video-creation/longform-presentation/skills/card-overlays/html_clip.py "assets/charts/first-pass-run.html" --frames 442 --out "overlays/first-pass-run.mp4" --size 1920x1080`.
+- Facts: RESEARCH.md; made-up example; never a real company, never "Backstage"; no em dashes.
+
+## Words in the window (LOCAL seconds; Whisper medium, slightly off at times)
+-   0.24s  When
+-   0.54s  SNS
+-   0.96s  sends
+-   1.20s  out
+-   1.44s  the
+-   1.66s  alert,
+-   2.14s  it
+-   2.32s  also
+-   2.64s  starts
+-   2.92s  a
+-   3.10s  lambda
+-   3.38s  function.
+-   3.84s  A
+-   4.64s  lambda
+-   4.86s  function
+-   5.20s  is
+-   5.40s  a
+-   5.48s  small
+-   5.72s  piece
+-   5.96s  of
+-   6.16s  code
+-   6.46s  that
+-   6.70s  AWS
+-   7.10s  runs,
+-   8.00s  only
+-   8.24s  when
+-   8.42s  something
+-   8.66s  calls
+-   9.06s  it.
+-   9.52s  The
+-   9.62s  function
+-   9.96s  runs
+-  10.26s  the
+-  10.50s  three
+-  10.66s  queries
+-  11.00s  and
+-  11.22s  sends
+-  11.46s  the
+-  11.68s  answers
+-  12.00s  to
+-  12.20s  the
+-  12.34s  FNOPs
+-  12.70s  team
+-  13.00s  as
+-  13.34s  a
+-  13.58s  follow
+-  13.88s  -up
+-  14.10s  to
+-  14.30s  the
+-  14.54s  alert.

@@ -1,0 +1,726 @@
+{
+  "assets": [
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\img\\IMG-1-half-built-dollar-coin.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Metallic coin with an embossed dollar sign, the right half still assembling from glowing purple and green glass blocks, near-black ground, purple and teal rim light; no text, no logo, no other symbol. Native 1672x941, a ~15% upscale to 1080p."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\img\\IMG-2-glass-blocks-locking.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Glass blocks stacked into one solid cube, the last block flying in a breath from its empty slot (motion streaks); purple and teal rim light on near-black; no text, no logo."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\receipts\\C9-dtcc-solana-headline.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Real dtcc.com capture: PRESS RELEASE, the headline naming Solana, Nov 12, 2026, and the italic sub-headline \"DTC-tokenized assets expected to be available on Solana in the second half of 2027.\" Nothing clipped. Minor: an empty white band (~18% of the height) sits between the grey header and the sub-headline; the image is width-limited in 16:9 so it does not shrink the text. White page is the source page, not a failed capture."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\receipts\\C13-breakpoint-stage-wide.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Wide BP26 stage frame: Alexandra Lang on stage, her name card (VP, Digital Assets Partnerships and Strategy, Zelle) on the big screen, the Zelle sign, the \"Hello, world.\" slide; no demo amount anywhere on the screens. A different camera layout from the CLIP-1 split screen; the capture timestamp is not recorded anywhere, so \"outside 4:27.6-4:32.6\" is inferred from the shot, not proven."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\receipts\\C15-dtcc-20-firms.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Cropped to the one paragraph: 20 DTC Participants, with Bank of America, Citi, J.P. Morgan, Morgan Stanley and Fidelity Investments all named; no text clipped. It is an 8.3:1 strip, so the comp must set it large on a card."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\receipts\\C14-ews-zelle-stats.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "$1.2+ trillion in payments and \"A record 100 million bank and credit union accounts used Zelle in December\" read large; nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\receipts\\C12-headline.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "solana.com recap headline \"Day 1 at Breakpoint 2026: Mainnet 1.0, Zelle, and London’s Crypto Moment\" with its hero photo of the Zelle-branded stage; no Highlights bullet, no 1.25 million in frame. Note: the post date on the page reads November 18, 2026 (the recap is OF Day 1, November 16), so no comp label should call this page November 16. Square-ish crop, about two thirds of it the hero photo."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\receipts\\C12-paragraph.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "The paragraph \"...Owned by seven of the largest US banks... It is now building ZelleUSD... on Solana\" complete, no clipping, no 1.25 million figure."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\receipts\\C17-farside-sol-total.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Fund ticker header (BSOL VSOL FSOL TSOL SOEZ MSOL GSOL, 7 funds, MSOL present) and the Total row 1,384 through 11 Dec 2026 both in frame; nothing clipped (the Total band runs tight to the bottom edge, text whole). Table type is small at a 16:9 fit (about 19 px rows): the comp should push in on the Total row."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\receipts\\C18-alpenglow-live.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "\"Live on Mainnet\" chip, Alpenglow, and \"~150ms Target finality, down from 12.8 seconds\" all read; dark page, nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\receipts\\C19-coingecko-sol-3m.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Real CoinGecko 3M chart, cropped to the chart, not restyled; SOL clearly below its early-November level. Notes: the live badge reads $57.86 (DATA.md has 57.45 for 2026-12-13); the VO says no number, so only a comp label printing 57.45 would conflict. The badge hides the $60.00 axis label (the site’s own rendering); a text-free sliver of the range navigator shows on the bottom edge, trimming ~15 px would tidy it."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\receipts\\C19B-tradingview-heatmap-1m.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "TradingView crypto heatmap, Performance 1M: Bitcoin -32.76%, Ethereum -26.78%, Solana -29.06%, all readable; no cookie banner or bot wall. At the read the figures differ from DATA.md (BTC -30.8%, ETH -24.4%); the VO says no number, so it still proves \"the whole market is down\" with no on-screen conflict."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\assets\\CLIP-1-lang-zelle-solana.mid.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Mid frame: Alexandra Lang at left, the Solana | Zelle logo screen at right; the burned caption band reads exactly \"Alexandra Lang, Zelle · Solana Breakpoint, London · November 16, 2026 / announcing what Zelle is building, no launch date\" in white bold Montserrat on an opaque black band, two lines, inside safe margins, covering no source chyron."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\H0-dtcc.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "MoGraph motion card on the Solana accent page: DTCC and ZELLE discs on the gradient-edged SOLANA tile, \"BEFORE THE PRODUCTS GO LIVE\" with GO LIVE in green; no numbers; muted eyebrow THE SMART MONEY; nothing clipped. Start/dtcc/zelle are its build states."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\H0-payoff.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "MoGraph motion card on the Solana accent page: DTCC and ZELLE discs on the gradient-edged SOLANA tile, \"BEFORE THE PRODUCTS GO LIVE\" with GO LIVE in green; no numbers; muted eyebrow THE SMART MONEY; nothing clipped. Start/dtcc/zelle are its build states."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\H0-start.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "MoGraph motion card on the Solana accent page: DTCC and ZELLE discs on the gradient-edged SOLANA tile, \"BEFORE THE PRODUCTS GO LIVE\" with GO LIVE in green; no numbers; muted eyebrow THE SMART MONEY; nothing clipped. Start/dtcc/zelle are its build states."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\H0-zelle.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "MoGraph motion card on the Solana accent page: DTCC and ZELLE discs on the gradient-edged SOLANA tile, \"BEFORE THE PRODUCTS GO LIVE\" with GO LIVE in green; no numbers; muted eyebrow THE SMART MONEY; nothing clipped. Start/dtcc/zelle are its build states."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C3-a-mid.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Playfair \"The scale of DTCC\" (DTCC lifted purple), muted eyebrow, gradient divider; 114T IN CUSTODY + WALL STREET’S ASSETS, then 4.7 QUADRILLION PROCESSED IN 2025 with 114T held small; JetBrains Mono numbers (checked in C3.html), no currency sign, source line present. Start states are the count-up’s first frame (b-start shows its label before the number lands)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C3-a-payoff.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Playfair \"The scale of DTCC\" (DTCC lifted purple), muted eyebrow, gradient divider; 114T IN CUSTODY + WALL STREET’S ASSETS, then 4.7 QUADRILLION PROCESSED IN 2025 with 114T held small; JetBrains Mono numbers (checked in C3.html), no currency sign, source line present. Start states are the count-up’s first frame (b-start shows its label before the number lands)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C3-a-start.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Playfair \"The scale of DTCC\" (DTCC lifted purple), muted eyebrow, gradient divider; 114T IN CUSTODY + WALL STREET’S ASSETS, then 4.7 QUADRILLION PROCESSED IN 2025 with 114T held small; JetBrains Mono numbers (checked in C3.html), no currency sign, source line present. Start states are the count-up’s first frame (b-start shows its label before the number lands)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C3-b-payoff.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Playfair \"The scale of DTCC\" (DTCC lifted purple), muted eyebrow, gradient divider; 114T IN CUSTODY + WALL STREET’S ASSETS, then 4.7 QUADRILLION PROCESSED IN 2025 with 114T held small; JetBrains Mono numbers (checked in C3.html), no currency sign, source line present. Start states are the count-up’s first frame (b-start shows its label before the number lands)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C3-b-start.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Playfair \"The scale of DTCC\" (DTCC lifted purple), muted eyebrow, gradient divider; 114T IN CUSTODY + WALL STREET’S ASSETS, then 4.7 QUADRILLION PROCESSED IN 2025 with 114T held small; JetBrains Mono numbers (checked in C3.html), no currency sign, source line present. Start states are the count-up’s first frame (b-start shows its label before the number lands)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C4-a-payoff.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "All 7 discs lit and filled, spokes to ZELLE, \"7 OWNER BANKS\"; the orbit is hidden behind the filled discs. JPMORGAN sits tight to the inner ring but inside it."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C4-b-field.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CH3 state: headline accent green per the BROLL-PLAN chapter accent (CH3 = #14F195), not drift. Discs filled, so the orbit stays hidden; 2,400+ BANKS AND CREDIT UNIONS dot field, closed glowing ring, 1.2T+ SENT IN 2025; accounts never users; no 100M figure; nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C4-b-payoff.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CH3 state: headline accent green per the BROLL-PLAN chapter accent (CH3 = #14F195), not drift. Discs filled, so the orbit stays hidden; 2,400+ BANKS AND CREDIT UNIONS dot field, closed glowing ring, 1.2T+ SENT IN 2025; accounts never users; no 100M figure; nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C4-b-ring.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CH3 state: headline accent green per the BROLL-PLAN chapter accent (CH3 = #14F195), not drift. Discs filled, so the orbit stays hidden; 2,400+ BANKS AND CREDIT UNIONS dot field, closed glowing ring, 1.2T+ SENT IN 2025; accounts never users; no 100M figure; nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C4-b-start.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CH3 state: headline accent green per the BROLL-PLAN chapter accent (CH3 = #14F195), not drift. Discs filled, so the orbit stays hidden; 2,400+ BANKS AND CREDIT UNIONS dot field, closed glowing ring, 1.2T+ SENT IN 2025; accounts never users; no 100M figure; nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C4-c-pulse.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Callback state: closed green ring with its pulse, the counts dimmed; same CH3 green accent per plan; nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C4-c-ring.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Callback state: closed green ring with its pulse, the counts dimmed; same CH3 green accent per plan; nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s1a.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s1b.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s1c-motion.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s1c.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s1d.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s1e.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s1f.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s2a.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s2b.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s2c-motion.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s2c.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s2d.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s2e-motion.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s2e.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s3a.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s3b.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s3c.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s3d.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s3e.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s3f.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s3f0.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s4a.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s4b-motion.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s4b.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C1-s4c.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "THE system-design diagram on the Solana accent: BUYER/DTCC/SELLER with CLEARING, SETTLEMENT, CUSTODY; DTC 114T IN CUSTODY into DTCC TOKENIZATION SERVICE, LIVE OCTOBER 28, 2026, 24/7 BETWEEN REGISTERED WALLETS; CANTON and DTCC PRIVATE NETWORK with green LIVE chips and packets; SOLANA lit last in the gradient with PLANNED · SECOND HALF OF 2027 on a dashed path, no packets; STELLAR and ARC 2027 dimmed; 5 NETWORKS NAMED; 20 FIRMS SIGNED ring; REGISTERED WALLET pair with SAME PROTECTIONS AS THE REAL SHARES. Never a LIVE chip on Solana, no retail tile, no count of securities; everything inside safe margins. Progressive states leave the right of the frame empty until the network row lands, by design."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\ZLUSD-CARD-coin.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CH3 card (green accent per plan): \"What Zelle is building\", ZLUSD disc, ZELLEUSD, 1 TO 1 WITH US DOLLARS, ISSUED BY ANCHORAGE DIGITAL BANK, UNVEILED JUNE 11, 2026; text only, nothing clipped. Start = headline + empty dashed ring, the spin-up’s first frame."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\ZLUSD-CARD-name.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CH3 card (green accent per plan): \"What Zelle is building\", ZLUSD disc, ZELLEUSD, 1 TO 1 WITH US DOLLARS, ISSUED BY ANCHORAGE DIGITAL BANK, UNVEILED JUNE 11, 2026; text only, nothing clipped. Start = headline + empty dashed ring, the spin-up’s first frame."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\ZLUSD-CARD-payoff.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CH3 card (green accent per plan): \"What Zelle is building\", ZLUSD disc, ZELLEUSD, 1 TO 1 WITH US DOLLARS, ISSUED BY ANCHORAGE DIGITAL BANK, UNVEILED JUNE 11, 2026; text only, nothing clipped. Start = headline + empty dashed ring, the spin-up’s first frame."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\ZLUSD-CARD-peg.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CH3 card (green accent per plan): \"What Zelle is building\", ZLUSD disc, ZELLEUSD, 1 TO 1 WITH US DOLLARS, ISSUED BY ANCHORAGE DIGITAL BANK, UNVEILED JUNE 11, 2026; text only, nothing clipped. Start = headline + empty dashed ring, the spin-up’s first frame."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\ZLUSD-CARD-start.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CH3 card (green accent per plan): \"What Zelle is building\", ZLUSD disc, ZELLEUSD, 1 TO 1 WITH US DOLLARS, ISSUED BY ANCHORAGE DIGITAL BANK, UNVEILED JUNE 11, 2026; text only, nothing clipped. Start = headline + empty dashed ring, the spin-up’s first frame."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-callback.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-full.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-s0-table.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-s1-count.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-s1-drop.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-s1-payoff.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-s2-count.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-s2-drop.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-s2-payoff.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-s3-drop.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-s3-issuer.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-s3-live.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-s4-drop.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C5-s4-payoff.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Chips table on the accent page: DTCC PLANNED / ZELLE BUILDING discs in purple (never green), slots 1-4: 1.38B NET INFLOW, US SPOT SOL FUNDS · SINCE LAUNCH, THROUGH DECEMBER 11, 2026, MORGAN STANLEY SOLANA TRUST · JULY 28, 2026, the ETF gloss; 24 PUBLIC COMPANIES (24 discs counted) + 18.8M SOL, DECEMBER 13, 2026; WESTERN UNION USDPT with the only LIVE chip, SAME ISSUER: ANCHORAGE DIGITAL BANK linked to ZELLE; 1.1M+ HOLDERS, REAL-WORLD ASSETS ON SOLANA; full/callback with ANNOUNCED vs ALREADY ON THE TABLE and the gradient edge. No RECORD, no POURING IN; per-tile source lines; nothing clipped. s0-table’s empty panel holds only 0.31 s (C5.spec.md)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C7-before.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "\"Time until a transaction is final\": purple AROUND 12.8 S bar shrinks to a to-scale green sliver (about 18 px of 1500) AROUND 150 MS · TARGET, TARGET kept on the bar; chip ALPENGLOW · LIVE ON MAINNET OCTOBER 21, 2026; BARS DRAWN TO SCALE; numbers JetBrains Mono (C7.html); nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C7-payoff.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "\"Time until a transaction is final\": purple AROUND 12.8 S bar shrinks to a to-scale green sliver (about 18 px of 1500) AROUND 150 MS · TARGET, TARGET kept on the bar; chip ALPENGLOW · LIVE ON MAINNET OCTOBER 21, 2026; BARS DRAWN TO SCALE; numbers JetBrains Mono (C7.html); nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C7-start.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "\"Time until a transaction is final\": purple AROUND 12.8 S bar shrinks to a to-scale green sliver (about 18 px of 1500) AROUND 150 MS · TARGET, TARGET kept on the bar; chip ALPENGLOW · LIVE ON MAINNET OCTOBER 21, 2026; BARS DRAWN TO SCALE; numbers JetBrains Mono (C7.html); nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C6-alpenglow.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Timeline \"What is live, what is coming\": solid green rungs with LIVE chips (BITWISE BSOL OCTOBER 28, 2025; WESTERN UNION USDPT MAY 4, 2026; MORGAN STANLEY SOLANA TRUST JULY 28, 2026; ALPENGLOW OCTOBER 21, 2026), outlined purple ZELLEUSD ON SOLANA · BUILDING · NO DATE and DTCC ON SOLANA · PLANNED · SECOND HALF OF 2027, packet stops at the first outlined rung, lit state keeps the planned rungs outlined; legend + sources; no India, no ZelleUSD date; rightmost label ends inside the margin."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C6-dtcc-motion.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Timeline \"What is live, what is coming\": solid green rungs with LIVE chips (BITWISE BSOL OCTOBER 28, 2025; WESTERN UNION USDPT MAY 4, 2026; MORGAN STANLEY SOLANA TRUST JULY 28, 2026; ALPENGLOW OCTOBER 21, 2026), outlined purple ZELLEUSD ON SOLANA · BUILDING · NO DATE and DTCC ON SOLANA · PLANNED · SECOND HALF OF 2027, packet stops at the first outlined rung, lit state keeps the planned rungs outlined; legend + sources; no India, no ZelleUSD date; rightmost label ends inside the margin."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C6-dtcc.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Timeline \"What is live, what is coming\": solid green rungs with LIVE chips (BITWISE BSOL OCTOBER 28, 2025; WESTERN UNION USDPT MAY 4, 2026; MORGAN STANLEY SOLANA TRUST JULY 28, 2026; ALPENGLOW OCTOBER 21, 2026), outlined purple ZELLEUSD ON SOLANA · BUILDING · NO DATE and DTCC ON SOLANA · PLANNED · SECOND HALF OF 2027, packet stops at the first outlined rung, lit state keeps the planned rungs outlined; legend + sources; no India, no ZelleUSD date; rightmost label ends inside the margin."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C6-funds.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Timeline \"What is live, what is coming\": solid green rungs with LIVE chips (BITWISE BSOL OCTOBER 28, 2025; WESTERN UNION USDPT MAY 4, 2026; MORGAN STANLEY SOLANA TRUST JULY 28, 2026; ALPENGLOW OCTOBER 21, 2026), outlined purple ZELLEUSD ON SOLANA · BUILDING · NO DATE and DTCC ON SOLANA · PLANNED · SECOND HALF OF 2027, packet stops at the first outlined rung, lit state keeps the planned rungs outlined; legend + sources; no India, no ZelleUSD date; rightmost label ends inside the margin."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C6-lit-motion.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Timeline \"What is live, what is coming\": solid green rungs with LIVE chips (BITWISE BSOL OCTOBER 28, 2025; WESTERN UNION USDPT MAY 4, 2026; MORGAN STANLEY SOLANA TRUST JULY 28, 2026; ALPENGLOW OCTOBER 21, 2026), outlined purple ZELLEUSD ON SOLANA · BUILDING · NO DATE and DTCC ON SOLANA · PLANNED · SECOND HALF OF 2027, packet stops at the first outlined rung, lit state keeps the planned rungs outlined; legend + sources; no India, no ZelleUSD date; rightmost label ends inside the margin."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C6-lit.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Timeline \"What is live, what is coming\": solid green rungs with LIVE chips (BITWISE BSOL OCTOBER 28, 2025; WESTERN UNION USDPT MAY 4, 2026; MORGAN STANLEY SOLANA TRUST JULY 28, 2026; ALPENGLOW OCTOBER 21, 2026), outlined purple ZELLEUSD ON SOLANA · BUILDING · NO DATE and DTCC ON SOLANA · PLANNED · SECOND HALF OF 2027, packet stops at the first outlined rung, lit state keeps the planned rungs outlined; legend + sources; no India, no ZelleUSD date; rightmost label ends inside the margin."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C6-rail.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Timeline \"What is live, what is coming\": solid green rungs with LIVE chips (BITWISE BSOL OCTOBER 28, 2025; WESTERN UNION USDPT MAY 4, 2026; MORGAN STANLEY SOLANA TRUST JULY 28, 2026; ALPENGLOW OCTOBER 21, 2026), outlined purple ZELLEUSD ON SOLANA · BUILDING · NO DATE and DTCC ON SOLANA · PLANNED · SECOND HALF OF 2027, packet stops at the first outlined rung, lit state keeps the planned rungs outlined; legend + sources; no India, no ZelleUSD date; rightmost label ends inside the margin."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C6-start.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Timeline \"What is live, what is coming\": solid green rungs with LIVE chips (BITWISE BSOL OCTOBER 28, 2025; WESTERN UNION USDPT MAY 4, 2026; MORGAN STANLEY SOLANA TRUST JULY 28, 2026; ALPENGLOW OCTOBER 21, 2026), outlined purple ZELLEUSD ON SOLANA · BUILDING · NO DATE and DTCC ON SOLANA · PLANNED · SECOND HALF OF 2027, packet stops at the first outlined rung, lit state keeps the planned rungs outlined; legend + sources; no India, no ZelleUSD date; rightmost label ends inside the margin."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C6-wu.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Timeline \"What is live, what is coming\": solid green rungs with LIVE chips (BITWISE BSOL OCTOBER 28, 2025; WESTERN UNION USDPT MAY 4, 2026; MORGAN STANLEY SOLANA TRUST JULY 28, 2026; ALPENGLOW OCTOBER 21, 2026), outlined purple ZELLEUSD ON SOLANA · BUILDING · NO DATE and DTCC ON SOLANA · PLANNED · SECOND HALF OF 2027, packet stops at the first outlined rung, lit state keeps the planned rungs outlined; legend + sources; no India, no ZelleUSD date; rightmost label ends inside the margin."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\diagrams\\C6-zelle.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Timeline \"What is live, what is coming\": solid green rungs with LIVE chips (BITWISE BSOL OCTOBER 28, 2025; WESTERN UNION USDPT MAY 4, 2026; MORGAN STANLEY SOLANA TRUST JULY 28, 2026; ALPENGLOW OCTOBER 21, 2026), outlined purple ZELLEUSD ON SOLANA · BUILDING · NO DATE and DTCC ON SOLANA · PLANNED · SECOND HALF OF 2027, packet stops at the first outlined rung, lit state keeps the planned rungs outlined; legend + sources; no India, no ZelleUSD date; rightmost label ends inside the margin."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\card-slides\\CTA-LIKE-COMMENT-s1.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CTA card A with the purple-to-green gradient edge: YOUR TURN, LIKE and COMMENT pills lighting in turn, then \"Where does Solana go from here?\" (Playfair, Solana in lifted purple); no price, no target; nothing clipped. Its order (chips, divider, question) is the CTA reveal, not the explainer anatomy."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\card-slides\\CTA-LIKE-COMMENT-s2.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CTA card A with the purple-to-green gradient edge: YOUR TURN, LIKE and COMMENT pills lighting in turn, then \"Where does Solana go from here?\" (Playfair, Solana in lifted purple); no price, no target; nothing clipped. Its order (chips, divider, question) is the CTA reveal, not the explainer anatomy."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\card-slides\\CTA-LIKE-COMMENT-s3.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CTA card A with the purple-to-green gradient edge: YOUR TURN, LIKE and COMMENT pills lighting in turn, then \"Where does Solana go from here?\" (Playfair, Solana in lifted purple); no price, no target; nothing clipped. Its order (chips, divider, question) is the CTA reveal, not the explainer anatomy."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\card-slides\\CTA-LIKE-COMMENT-s4.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CTA card A with the purple-to-green gradient edge: YOUR TURN, LIKE and COMMENT pills lighting in turn, then \"Where does Solana go from here?\" (Playfair, Solana in lifted purple); no price, no target; nothing clipped. Its order (chips, divider, question) is the CTA reveal, not the explainer anatomy."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\card-slides\\CTA-LIKE-COMMENT.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CTA card A with the purple-to-green gradient edge: YOUR TURN, LIKE and COMMENT pills lighting in turn, then \"Where does Solana go from here?\" (Playfair, Solana in lifted purple); no price, no target; nothing clipped. Its order (chips, divider, question) is the CTA reveal, not the explainer anatomy."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\card-slides\\END-CARD-COMMUNITY-lower-third.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Transparent RGBA overlay (alpha checked; the viewer’s white is transparency, not a blank page): LINK IN THE DESCRIPTION pill with the gradient left bar, composited clean over grey and over the dark card."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\card-slides\\END-CARD-COMMUNITY-s1.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "End card B with the gradient edge: GET INVOLVED, \"Join the community\", community icon, and the LINK IN THE DESCRIPTION lower-third; no superlative, no price, no tier; nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\card-slides\\END-CARD-COMMUNITY-s2.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "End card B with the gradient edge: GET INVOLVED, \"Join the community\", community icon, and the LINK IN THE DESCRIPTION lower-third; no superlative, no price, no tier; nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\card-slides\\END-CARD-COMMUNITY.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "End card B with the gradient edge: GET INVOLVED, \"Join the community\", community icon, and the LINK IN THE DESCRIPTION lower-third; no superlative, no price, no tier; nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\title-slides\\title-card-ch2.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "CHAPTER 02 eyebrow (muted), Playfair \"Wall Street’s Plumbing\" with Plumbing in lifted purple, gradient divider, left-aligned on the accent page; nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\assets\\WB1.mid.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "Mid frame (local ~10.6 s), mograph-solana pen: glossy tiles US BANK ACCOUNT / ZELLE NETWORK / ANOTHER COUNTRY, $ coin, ZLUSD coin landed, purple-to-green arc labelled SOLANA, THE PLAN tag; no numbers, no country name, no hand-drawn strokes, nothing clipped or overlapping. The empty pill under THE PLAN is the PRIVATE TRANSFER tag mid-pop (cue 11 at 10.50 s); its text is in by frame 335 (checked)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\receipts\\C11-bullets.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "2076x1132 (1.83:1, close to 16:9). The real solana.com bullet box under 'Here is what the integration involves:'. Bullet 1 reads exactly 'The DTCC Tokenization Service will connect with Solana in the second half of 2027.', so the claim is verified on the capture. The full card border is inside the frame on all four sides (margins 70 L, 40 R, 54 B). Edge strips are pure black, no text touches an edge. No cookie banner, bot wall or blank page. The visible double space in 'connect  with' is in the source page itself: authentic, leave it. This crop has no Solana branding on its own, so it must run paired with C11-headline (the fix the earlier C11-solana-dtcc-post FAIL asked for). The comp adds the highlight on bullet 1."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\receipts\\C11-headline.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "3292x1852 (16:9). Real solana.com post: 'FINANCE  November 12, 2026  by Solana Foundation' + the headline 'DTCC Tokenization Service to Connect with Solana' + the hero art. The date matches DTCC's Nov 12, 2026 release (DATA.md T1), so 'same date' holds. Zoomed the meta row and the bottom band: nothing is clipped, and the hero art ends at its own edge with page background below it (the earlier tall-strip crop cut through a paragraph; this one does not). No nav bar, cookie banner or 429 wall. The dark page with a purple and teal tint sits naturally in the dark video. Not a defect: the date line will render about 22 px tall at 1080p, so the comp's highlight or zoom should land on the date and headline."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C4-a-mid.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "The earlier FAIL is FIXED. Zoomed all 7 discs: the 3 unlit discs (TRUIST, U.S. BANK, WELLS FARGO) now have an opaque #0E0C14 body, and the dotted guide ring stops at their rims and no longer crosses a label. Four discs are lit in spec order (BANK OF AMERICA, CAPITAL ONE, JPMORGAN CHASE, PNC BANK), clockwise, each with a spoke from ZELLE, matching the spec's 'C4-a-mid (4 lit)' still. Anatomy and palette match the locked stylesheet + solana.css: muted DM Sans eyebrow, Playfair headline with 'biggest banks' in the lifted purple #B47EFF, purple-to-green gradient divider, near-black page with the purple glow top-right and the faint green glow bottom-left. The bank labels are DM Sans and the source line is JetBrains Mono. The purple lit wires break solana.css's 'green lit wire' comment, but they are not drift: the BROLL-PLAN chapter-accent column puts C4 / CH1 on #9945FF, C4.spec.md says state A = CH1 purple, and solana.css keeps raw #9945FF for strokes and glows. Spelling is right, no logos, no 'users', no 100M, no em dash, nothing clipped."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C4-a-start.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "The earlier FAIL is FIXED. Zoomed all 7 ghost discs: each has an opaque dark body and a dashed #3D2E66 rim, and the dotted guide ring runs only between discs, never through a bank name. This is the frame-in still (18.55): header + 7 ghost discs with names dimmed. The empty ring centre is intended, ZELLE enters at 19.58. All 7 owner banks spelled right in the spec's clockwise order from BANK OF AMERICA. Same header, divider, palette and source line as the other A states. Nothing touches an edge (edge strips at background level only). Not a defect: the 17 px mono source line sits about 38 px from the bottom edge, inside the frame but under a strict 5% title-safe band. It is consistent with the already-passed C4 states."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\charts\\C4-a-zelle.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "The earlier FAIL is FIXED. Zoomed all 7 unlit discs: opaque bodies, and the guide ring no longer crosses any label. The ZELLE centre disc is in (purple rim + glow, glossy body, white DM Sans 'ZELLE') and all 7 banks are still ghost, matching the spec's 19.58 'Zelle,' still. The header, divider, palette and source line are identical to the other A states and match the solana accent tokens. The source line matches DATA.md: Early Warning release of June 11, 2026, owned by seven of the nation's leading financial institutions. Nothing clipped, no em dash."
+    }
+  ],
+  "summary": {
+    "checked": 102,
+    "passed": 102,
+    "failed": 0,
+    "carried_over": 97,
+    "fresh": 5
+  },
+  "must_fix": []
+}

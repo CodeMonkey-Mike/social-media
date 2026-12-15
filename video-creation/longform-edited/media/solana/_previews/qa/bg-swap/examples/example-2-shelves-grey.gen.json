@@ -1,0 +1,30 @@
+[
+  {
+    "created_at": "2026-12-13T18:50:01.020488Z",
+    "display_name": "Nano Banana Pro",
+    "id": "76d2a4c3-f450-4ce3-b1a8-4b0794c6c3fb",
+    "job_type": "nano_banana_pro",
+    "min_result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/hf_20261213_185001_76d2a4c3-f450-4ce3-b1a8-4b0794c6c3fb_min.webp",
+    "params": {
+      "application": null,
+      "aspect_ratio": "16:9",
+      "batch_size": 1,
+      "height": 1536,
+      "input_image": null,
+      "input_images": [
+        {
+          "id": "f64d6afc-ebd4-42cf-9657-911693411a41",
+          "type": "media_input",
+          "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/f64d6afc-ebd4-42cf-9657-911693411a41.png"
+        }
+      ],
+      "prompt": "Edit this photo. Keep the man exactly as he is: the same face, the same green eyes, the same dark curly shoulder-length hair, the same expression, head angle and mouth shape, the same framing and camera distance. Keep the black microphone with its round foam windscreen at the lower centre exactly where it is. Photoreal, the same lens and grain as the photo. Replace ONLY the room behind him (remove the door, the doorway, the wall plate and every object on the wall) with a dark, modern crypto studio at night: a matte black wall; on the upper left, away from his head, a glowing backlit sign of the Solana logo mark, three slanted parallel bars with a gradient from purple (#9945FF) to green (#14F195); on the right, floating dark shelves holding neat stacks of shiny coins with a purple and green emblem, a few small plants, soft purple and teal LED strip light under each shelf. The background is slightly out of focus, like a shallow depth of field. Soft purple rim light on his hair and shoulders from the left, a faint green rim from the right, his face lit softly and naturally. No words, no letters, no text anywhere. Change ONLY his sweater to a light heather-grey crew-neck sweatshirt, the same fit and neckline, so it stands out from the dark background.",
+      "resolution": "2k",
+      "surface": null,
+      "width": 2752
+    },
+    "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/hf_20261213_185001_76d2a4c3-f450-4ce3-b1a8-4b0794c6c3fb.png",
+    "status": "completed"
+  }
+]
+

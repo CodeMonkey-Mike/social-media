@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system chart, 9:16: three-agents (cost, change, owner)</title>
+<!--
+  The 9:16 cut of three-agents.html (beside this file): the same 3 agents, jobs, tools, findings, numbers, states and lit
+  parts, re-composed NATIVE for a 1080x1920 phone frame (../../vertical/VERTICAL-BRIEF.md). The 16:9 rows (agent -> its
+  tools -> what it found, left to right) become 3 blocks stacked top to bottom; in each block the agent card is on the
+  left, the arrow goes right to its tool, and what it found sits under the tool:
+    COST    keeps digging into the bill  -> Read-only queries -> FOUND: one large server type is most of the increase
+    CHANGE  what changed when the spend started -> (2 tools, a fork) Recent code changes + CloudTrail (THE LOG OF WHO
+            CHANGED WHAT) -> (they join under the tools, as COST and CHANGE join into OWNER in `graph`) -> FOUND: a move
+            to that server type 2 days ago; a load test still running
+    OWNER   whose spend is it, RUNS AFTER THE OTHER 2 -> The internal portal (WHO OWNS EACH APPLICATION) -> FOUND: the
+            search team
+  Each agent is a flow, never a table row. Every value is the made-up example of RESEARCH.md section 2; never a real
+  company, team, account or portal name (the portal is "the internal portal"). Numbers printed: 3 (the title), 2 (2 days
+  ago; runs after the other 2).
+  States (the 16:9 page's): three-agents-cost / -change / -owner, one agent's whole flow lit, the others at rest.
+  Phone rules: words in sentence case 40px+, capitals 34px+, nothing above y 120 or below y 1450, 72px sides (the kit's
+  portrait check + GRAPHV.qa). Kit: graph-chart.css/js + graph-parts.css/js (the 16:9 files, unchanged, read only) +
+  ../../vertical/charts/graph-v.css (the graph family's phone sizes, shared with graph-vertical.html).
+  Shoot (from this folder): python graph-shoot.py three-agents-vertical.html --out ../../vertical/diagrams --size 1080x1920
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="graph-chart.css">
+<link rel="stylesheet" href="graph-parts.css">
+<link rel="stylesheet" href="../../vertical/charts/graph-v.css">
+<style>
+/* the agent: the graph chart's AI node, plus its job (three-agents.html's look, phone sizes) */
+.portrait .node.gn.ag{gap:0;padding:12px 12px;justify-content:flex-start}
+.portrait .gn.ag .nm{font-size:42px;line-height:1.05}
+.portrait .gn.ag .who{margin-top:4px}
+.job{font-family:'DM Sans';font-weight:500;font-size:40px;line-height:1.15;color:var(--rest-sub);text-wrap:balance;margin-top:8px}
+.on .job{color:var(--lit-sub)}
+/* the owner's order: a pill inside its node, on 2 lines */
+.order{display:flex;align-items:center;justify-content:center;text-align:center;margin-top:12px;padding:6px 16px;border-radius:20px;
+  border:1.5px solid var(--rest-edge);font-family:'DM Sans';font-weight:700;font-size:34px;line-height:1.1;letter-spacing:.10em;
+  text-transform:uppercase;color:var(--text-secondary);background:rgba(10,12,16,.6)}
+.order .mono{letter-spacing:0;font-size:35px}
+.on .order{border-color:rgba(0,194,255,.70);color:var(--accent-cyan);background:rgba(0,194,255,.08)}
+/* a tool: icon, then its name (and its plain description) */
+.node.tool{display:flex;align-items:center;gap:14px;padding:12px 18px}
+.tool .ico{color:var(--text-secondary);opacity:.9}
+.tool.on .ico{color:var(--accent-cyan);opacity:1}
+.tool .tx{display:flex;flex-direction:column;align-items:flex-start}
+.tn{font-family:'DM Sans';font-weight:700;font-size:40px;line-height:1.15;white-space:nowrap}
+.portrait .tool .sd{font-size:34px;line-height:1.1;letter-spacing:.06em;text-align:left;margin-top:2px}
+/* what it found: a result card */
+.node.found{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:12px 26px}
+.fe{font-family:'DM Sans';font-weight:700;font-size:34px;line-height:1.1;letter-spacing:.14em;text-transform:uppercase;color:var(--text-secondary)}
+.on .fe{color:var(--accent-cyan)}
+.ft{font-family:'DM Sans';font-weight:600;font-size:40px;line-height:1.2;color:var(--rest-title);text-wrap:balance}
+.on .ft{color:var(--text-primary)}
+.fl{display:flex;align-items:flex-start;gap:14px;font-family:'DM Sans';font-weight:600;font-size:40px;line-height:1.2;color:var(--rest-title)}
+.on .fl{color:var(--text-primary)}
+.fl .mono{font-size:39px}
+.bul{width:12px;height:12px;border-radius:50%;background:var(--text-secondary);flex:0 0 auto;margin-top:18px}
+.on .bul{background:var(--accent-cyan);box-shadow:0 0 10px rgba(0,194,255,.6)}
+</style>
+</head>
+<body>
+<template id="chart"></template>
+<script src="graph-chart.js"></script>
+<script src="graph-parts.js"></script>
+<script src="../../vertical/charts/graph-v-geo.js"></script>
+<script>
+(function () {
+  // ---- the geometry (explicit px) ----
+  var A = [72, 432], T = [480, 1008];           // columns: the agent; its tools and what it found
+  var xS = 456;                                 // the change agent's fork to its 2 tools
+  var T2R = 904;                                // the second change tool is narrower: the first tool's way down passes it
+  var xJ = (T[0] + T[1]) / 2;                   // where the 2 change tools join, over the found card's middle (744)
+  var x1 = 956, x2 = (T[0] + T2R) / 2;           // the 2 change tools' ways down (the first right of the second tool)
+  var TH = 80, TD = 151, TG = 14;               // a tool on one line; a tool with a description; the gap between 2 tools
+  var GAP = 28, BG = 40;                        // a tool -> what it found; one agent's block -> the next
+  var R = 14;
+  function vh(x0, y0, x1_, y1) {
+    var sy = y1 > y0 ? 1 : -1, sx = x1_ > x0 ? 1 : -1;
+    return "M" + x0 + "," + y0 + " L" + x0 + "," + (y1 - sy * R) + " Q" + x0 + "," + y1 + " " + (x0 + sx * R) + "," + y1 + " L" + x1_ + "," + y1;
+  }
+  var AGENT = '<div class="who">' + ICO("star", 30, "", 2) + '<span>Agent</span></div>';
+
+  var h = [], w = [];
+  h.push('<div class="stage">');
+  h.push('<div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);opacity:.12;left:-320px;top:-320px"></div>');
+  h.push('<div class="orb" style="width:600px;height:600px;background:var(--accent-cyan);opacity:.05;left:620px;top:1060px"></div>');
+  h.push('<div class="head"><h1>The 3 agents</h1><div class="divider"></div></div>');
+
+  function agent(k, y, hgt, name, job, extra) {
+    h.push(BOX("node gn ai ag", k, { x: A[0], y: y, w: A[1] - A[0], h: hgt },
+      '<div class="nm">' + name + '</div>' + AGENT + '<div class="job">' + job + '</div>' + (extra || "")));
+  }
+  function tool(k, x1_, y, hgt, icon, name, desc) {
+    h.push(BOX("node tool", k, { x: T[0], y: y, w: x1_ - T[0], h: hgt },
+      ICO(icon, 34, "", 2) + '<div class="tx"><div class="tn">' + name + '</div>' + (desc ? '<div class="sd">' + desc + '</div>' : "") + '</div>'));
+  }
+  function found(k, y, hgt, inner) {
+    h.push(BOX("node found", k, { x: T[0], y: y, w: T[1] - T[0], h: hgt }, '<div class="fe">Found</div>' + inner));
+  }
+
+  // ---- COST: keeps digging into the bill ----
+  var B0 = 244, F0h = 171;
+  w.push(HW("cost", A[1], T[0], B0 + TH / 2));
+  w.push(VW("cost", xJ, B0 + TH, B0 + TH + GAP));
+  agent("cost", B0, 213, "Cost", "keeps digging into the bill");
+  tool("cost", T[1], B0, TH, "search", "Read-only queries");
+  found("cost", B0 + TH + GAP, F0h, '<div class="ft">One large server type is most of the increase</div>');
+  var B0e = B0 + TH + GAP + F0h;
+
+  // ---- CHANGE: what changed when the spend started; 2 tools, a fork and a join ----
+  var B1 = B0e + BG;
+  var t1 = B1 + TH / 2, t2 = B1 + TH + TG + TD / 2, ym = (t1 + t2) / 2;
+  var yT2b = B1 + TH + TG + TD, yJ = yT2b + 26, F1y = yJ + 28, F1h = 219;
+  w.push(WIRE("change", "M" + (A[1] + 3) + "," + ym + " L" + xS + "," + ym, "nohead"));
+  w.push(WIRE("change", vh(xS, ym, T[0] - 5, t1)));
+  w.push(WIRE("change", vh(xS, ym, T[0] - 5, t2)));
+  w.push(WIRE("change", vh(x1, B1 + TH + 3, xJ, yJ), "nohead"));
+  w.push(WIRE("change", vh(x2, yT2b + 3, xJ, yJ), "nohead"));
+  w.push(VW("change", xJ, yJ - 3, F1y));
+  w.push(DOT("change", xS, ym));
+  w.push(DOT("change", xJ, yJ));
+  agent("change", B1, 259, "Change", "what changed when the spend started");
+  tool("change", T[1], B1, TH, "branch", "Recent code changes");
+  tool("change", T2R, B1 + TH + TG, TD, "log", "CloudTrail", "The log of who changed what");
+  found("change", F1y, F1h,
+    '<div class="fl"><span class="bul"></span><span>A move to that server type <span class="mono">2</span> days ago</span></div>' +
+    '<div class="fl"><span class="bul"></span><span>A load test still running</span></div>');
+  var B1e = F1y + F1h;
+
+  // ---- OWNER: runs after the other 2; whose spend is it ----
+  var B2 = B1e + BG, F2y = B2 + TD + GAP, F2h = 121;
+  w.push(HW("owner", A[1], T[0], B2 + TD / 2));
+  w.push(VW("owner", xJ, B2 + TD, F2y));
+  agent("owner", B2, 270, "Owner", "whose spend is it",
+    '<div class="order"><span>Runs after the other <span class="mono">2</span></span></div>');
+  tool("owner", T[1], B2, TD, "browser", "The internal portal", "Who owns each application");
+  found("owner", F2y, F2h, '<div class="ft">The search team</div>');
+
+  h.push('<svg class="wires" width="1080" height="1920" viewBox="0 0 1080 1920">' + w.join("") + '</svg>');
+  h.push('</div>');
+  document.getElementById("chart").innerHTML = h.join("");
+
+  buildChart({
+    "three-agents-cost":   { on: ["cost"] },
+    "three-agents-change": { on: ["change"] },
+    "three-agents-owner":  { on: ["owner"] }
+  }, { portrait: true });
+
+  // the phone tiers (the kit checks 28px and y 1450; this video's brief asks 40px words, 34px capitals)
+  document.fonts.ready.then(function () {
+    setTimeout(function () {
+      var errs = [];
+      document.querySelectorAll("section.frame.chart").forEach(function (sec) {
+        GRAPHV.qa(sec).forEach(function (e) { errs.push(sec.id + ": " + e); });
+      });
+      window.__tierQA = errs;
+      if (errs.length) throw new Error("TIER QA: " + errs.slice(0, 12).join(" | "));
+    }, 0);
+  });
+})();
+</script>
+</body>
+</html>

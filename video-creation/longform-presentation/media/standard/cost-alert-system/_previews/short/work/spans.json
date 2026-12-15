@@ -1,0 +1,58 @@
+{
+ "fps": 30.0,
+ "spans_total_seconds": 26.433,
+ "spans": [
+  {
+   "i": 1,
+   "file": "span-01.mp4",
+   "wav": "span-01.wav",
+   "src_start": 0.4,
+   "src_end": 3.8,
+   "out_start": 0.0,
+   "frames": 102,
+   "role": "hook",
+   "sourced": "FACE",
+   "says": "A cloud bill can get out of hand fast,",
+   "silent": false
+  },
+  {
+   "i": 2,
+   "file": "span-02.mp4",
+   "wav": "span-02.wav",
+   "src_start": 154.93,
+   "src_end": 167.3,
+   "out_start": 3.4,
+   "frames": 371,
+   "role": "body",
+   "sourced": "COVER",
+   "says": "So one day, the shared dev account passes this budget, and the alert goes out. All it says is that the account passed $5,000. An alert doesn't stop the spending, and it doesn't say right.",
+   "silent": false
+  },
+  {
+   "i": 3,
+   "file": "span-03.mp4",
+   "wav": "span-03.wav",
+   "src_start": 185.4,
+   "src_end": 187.1,
+   "out_start": 15.7667,
+   "frames": 51,
+   "role": "body",
+   "sourced": "COVER",
+   "says": "That's work I'd automate.",
+   "silent": false
+  },
+  {
+   "i": 4,
+   "file": "span-04.mp4",
+   "wav": "span-04.wav",
+   "src_start": 509.4,
+   "src_end": 518.36,
+   "out_start": 17.4667,
+   "frames": 269,
+   "role": "kicker",
+   "sourced": "FACE",
+   "says": "So plain code handles the steps that never change. The agents handle the ones that do. And that's what turns an alert into an explanation.",
+   "silent": false
+  }
+ ]
+}

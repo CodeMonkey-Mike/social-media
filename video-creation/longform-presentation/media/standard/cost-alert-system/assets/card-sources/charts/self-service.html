@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system chart: self-service (form, approval, budget)</title>
+<!--
+  SYSTEM-DESIGN CHART, full-frame cover, 1920x1080, 3 states. SCRIPT.md CARDS row `self-service`, CH3, left to right:
+  an engineer -> 1 a form in the internal portal (pick your account, type a budget) -> 2 an approval by the FinOps team
+  -> 3 code creates the budget in AWS Budgets -> one budget per account.
+    form     "The form lives in the company's internal portal, the website where engineers go for internal tools. You
+             pick your account and type in a budget."            -> the engineer and the form in the internal portal, lit
+    approval "The FinOps team approves each one, so every budget gets a second look."
+                                                                 -> the approval step, gold (a person's decision)
+    budget   "Once it's approved, code creates that budget in AWS Budgets. Nobody types it in by hand."
+                                                                 -> the code step, AWS Budgets and ONE BUDGET PER ACCOUNT, lit
+  The form is drawn as a page of the internal portal (a website, as the line says), with its 2 fields. The steps carry
+  the family's number badges. AWS Budgets carries its one-line description and the same ONE BUDGET PER ACCOUNT pill as
+  on alert-flow (one budget per account is where self-service ends and the alert starts). No product name for the
+  portal, ever (RESEARCH.md section 1).
+  Facts: RESEARCH.md section 2 (3 steps: a form in the internal portal; an approval by the FinOps team; code that
+  creates the budget in AWS Budgets) and 3 (CreateBudget: code can create a budget; one budget per account).
+  Shoot (from this folder): python shoot.py self-service.html --out ../../diagrams
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chart.css">
+<link rel="stylesheet" href="group1.css">
+<link rel="stylesheet" href="flows.css">
+<style>
+/* the form, drawn as a page of the internal portal */
+.page{display:block;padding:0}
+.page .bar{position:absolute;left:0;right:0;top:0;height:48px;border-bottom:2px solid var(--rest-edge);
+  display:flex;align-items:center;gap:14px;padding:0 18px 0 72px}
+.page .dots{display:flex;gap:7px}
+.page .dots i{display:block;width:9px;height:9px;border-radius:50%;background:rgba(136,146,164,.5)}
+.page .site{font-family:'DM Sans';font-weight:600;font-size:23px;color:var(--rest-sub);white-space:nowrap}
+.page .pbody{position:absolute;left:24px;right:24px;top:62px;bottom:16px;display:flex;flex-direction:column;align-items:stretch;gap:11px}
+.page .pbody .tn{text-align:center;margin-bottom:2px}
+.fld{height:46px;border-radius:10px;border:1.5px solid var(--rest-edge);background:rgba(10,12,16,.6);
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 16px;
+  font-family:'DM Sans';font-weight:500;font-size:23px;color:var(--rest-sub);white-space:nowrap}
+.fld .ico{color:var(--text-secondary)}
+.fld .caret{width:2px;height:24px;border-radius:1px;background:var(--text-secondary)}
+.page.on .bar{border-bottom-color:rgba(0,194,255,.45)}
+.page.on .dots i{background:rgba(0,194,255,.75)}
+.page.on .site{color:var(--accent-cyan)}
+.page.on .fld{border-color:rgba(0,194,255,.55);color:var(--text-primary)}
+.page.on .fld .ico{color:var(--accent-cyan)}
+.page.on .fld .caret{background:var(--accent-cyan)}
+</style>
+</head>
+<body>
+<template id="chart"></template>
+<script src="chart.js"></script>
+<script src="group1.js"></script>
+<script src="flows.js"></script>
+<script>
+(function () {
+  var C = [[120, 310], [388, 748], [826, 1096], [1173, 1443], [1520, 1800]];   // engineer, 1 form, 2 approval, 3 code, AWS Budgets
+  var T = 410, NH = 240, MID = T + NH / 2;
+  var h = [];
+  h.push('<div class="stage">');
+  h.push('<div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);opacity:.12;left:-300px;top:-320px"></div>');
+  h.push('<div class="orb" style="width:620px;height:620px;background:var(--accent-gold);opacity:.05;left:1520px;top:760px"></div>');
+  h.push('<div class="head"><h1>Self-service in 3 steps</h1><div class="divider"></div></div>');
+
+  var w = [];
+  function hw(k, i, cls) { w.push(WIRE(k, 'M' + (C[i][1] + 3) + ',' + MID + ' L' + (C[i + 1][0] - 5) + ',' + MID, cls)); }
+  hw("form", 0); hw("approval", 1, "gold"); hw("budget", 2); hw("budget", 3);
+  var bx = (C[4][0] + C[4][1]) / 2;
+  w.push(WIRE("budget", 'M' + bx + ',' + (T + NH + 3) + ' L' + bx + ',' + (T + NH + 31), "nohead"));
+  h.push('<svg class="wires" width="1920" height="1080" viewBox="0 0 1920 1080">' + w.join('') + '</svg>');
+
+  function box(k, i, cls, inner) { h.push(NODE({ k: k, cls: cls, x: C[i][0], y: T, w: C[i][1] - C[i][0], h: NH, inner: inner })); }
+  function badge(n) { return '<div class="badge">' + n + '</div>'; }
+
+  box("form", 0, "ev", ICO("person", 44) + '<div class="tn">an engineer</div>');
+  box("form", 1, "page", badge(1) +
+    '<div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="site">the internal portal</div></div>' +
+    '<div class="pbody"><div class="tn">a form</div>' +
+    '<div class="fld">pick your account' + ICOX("chev", 24, "", 2.4) + '</div>' +
+    '<div class="fld">type a budget<span class="caret"></span></div></div>');
+  box("approval", 2, "ev gate", badge(2) + ICO("person", 44) + '<div class="tn">an approval</div><div class="ts">by the FinOps team</div>');
+  box("budget", 3, "ev", badge(3) + ICO("terminal", 44) + '<div class="tn">code creates the budget</div><div class="ts">nobody types it in by hand</div>');
+  h.push(SVC({ k: "budget", x: C[4][0], y: T, w: C[4][1] - C[4][0], h: NH, name: "AWS Budgets", desc: "tracks spend against a budget" }));
+  // the end of self-service: one budget per account (its right edge on the chart's right margin)
+  h.push('<div data-own style="left:' + (C[4][1] - 600) + 'px;width:600px;top:' + (T + NH + 34) + 'px;display:flex;justify-content:flex-end">' +
+    '<div class="fact" data-k="budget">' + ICOX("stack", 24, "", 2.1) + 'one budget per account</div></div>');
+  h.push('</div>');
+  document.getElementById("chart").innerHTML = h.join("");
+
+  buildChart({
+    "self-service-form":     { on: ["form"] },
+    "self-service-approval": { on: ["approval"] },
+    "self-service-budget":   { on: ["budget"] }
+  });
+})();
+</script>
+</body>
+</html>

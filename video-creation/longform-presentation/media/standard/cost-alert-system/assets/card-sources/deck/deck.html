@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system: the 4 deck slides painted under the webcam on the [SCREENSHARE] lines</title>
+<!-- Same look as the cover cards (../text/base.css = container-canonical.css verbatim + components).
+     The webcam rectangle x 1371-1919, y 400-1079 is cut to alpha 0 AFTER the shot by cut_hole.py; content stays in
+     x 140-1330 (the .dk box), the top band may run wider. Build:
+       python ../text/shoot.py deck.html --out ../../deck
+       python cut_hole.py ../../deck
+     Words: SCRIPT.md [NOTE] slide names + the [SCREENSHARE] lines. No em dashes. -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="../text/base.css" rel="stylesheet">
+<style>
+body{display:flex;flex-direction:column;gap:40px;align-items:flex-start}
+.frame>*{flex-shrink:0}
+.frame{justify-content:flex-start;padding-top:250px}
+.dk{max-width:1190px}
+.dk h1{font-size:112px;line-height:1.04;max-width:1190px;text-wrap:balance}
+.dk p{font-size:40px;line-height:1.4;max-width:1150px;color:var(--text-secondary)}
+.go2{color:var(--accent-gold)}
+.cta{display:flex;align-items:center;gap:22px;margin-top:46px;font-family:'JetBrains Mono',monospace;font-weight:700;
+  font-size:30px;letter-spacing:.1em;color:var(--text-primary)}
+.cta .btn{font-family:'DM Sans';font-weight:700;font-size:28px;letter-spacing:.04em;color:#fff;background:var(--accent-red);
+  border-radius:10px;padding:10px 24px}
+</style>
+</head>
+<body>
+<div style="position:absolute;left:-9999px;top:0" aria-hidden="true"><span style="font-family:'Playfair Display'">Aa</span><span style="font-family:'DM Sans'">Aa</span><span style="font-family:'JetBrains Mono'">Aa</span></div>
+
+<section class="frame" id="deck-budgets">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-300px;left:-240px"></div>
+  <div class="dk">
+    <div class="ey">LAYER 2: SELF-SERVICE</div>
+    <h1>Who Sets The <span class="c">Budgets</span>?</h1>
+    <div class="divider"></div>
+    <p>The FinOps team can't type in every one by hand.</p>
+  </div>
+</section>
+
+<section class="frame" id="deck-expected">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-300px;left:-240px"></div>
+  <div class="dk">
+    <div class="ey">THE 4TH QUESTION</div>
+    <h1>Is It <span class="c">Expected</span>?</h1>
+    <div class="divider"></div>
+    <p>A fixed query can't answer that. What you check next depends on what you just found.</p>
+  </div>
+</section>
+
+<section class="frame" id="deck-person">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-gold);top:-300px;left:-240px;opacity:.18"></div>
+  <div class="dk">
+    <div class="ey">THE HUMAN GATE</div>
+    <h1>A <span class="go2">Person</span> Before It Goes Out</h1>
+    <div class="divider"></div>
+    <p>The next step is a ticket telling another team it overspent.</p>
+  </div>
+</section>
+
+<section class="frame" id="deck-end" style="padding-top:170px">
+  <div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);top:-300px;left:-240px"></div>
+  <div class="dk">
+    <div class="ey">YOUR TURN</div>
+    <h1>How Would <span class="c">You</span> Design It?</h1>
+    <div class="divider"></div>
+    <p>Tell me in the comments.</p>
+    <div class="cta"><span class="btn">SUBSCRIBE</span>AI ENGINEERING SIMPLIFIED</div>
+  </div>
+</section>
+</body>
+</html>

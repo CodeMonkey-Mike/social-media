@@ -1,0 +1,91 @@
+{
+  "verdict": "PASS",
+  "assets": [
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\yt-post\\slides\\01.png",
+      "verdict": "PASS",
+      "defects": [],
+      "notes": "Hook. Real frame, face right of centre (centre x about 655), forehead and both eyes in frame, hair crop at the top is expected. Headline Playfair 900 in 2 lines, second line is the 2-word highlight (no orphan), it starts about 65 px below the mouth on the chin, which fades into the vignette: eyes, nose and mouth are clear. FINOPS label top-left (video.json has no logo, same as additional-nodes, which passed). Progress bar 1 of 10 lit, link + Swipe aligned to the 64 px margin. The picture is soft because the webcam still is soft; it is shown at its native 1080 px height, not upscaled.",
+      "fix": ""
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\yt-post\\slides\\02.png",
+      "verdict": "PASS",
+      "defects": [],
+      "notes": "Headline A system in 4 layers, highlight 4 layers. Crop removes the source title only; all 4 columns, the numbered rail and every box sit inside the image box, which the crop fills with no black bars (ratio 1.93). Caption matches the spec word for word. Header 2/10 in JetBrains Mono, progress 2 of 10. Advisory only: box labels are about 14 px on the 1080 slide, small on a phone, but larger than additional-nodes 2/10, which passed; the 4-column structure and the yellow approval/person boxes read at phone size.",
+      "fix": ""
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\yt-post\\slides\\03.png",
+      "verdict": "PASS",
+      "defects": [],
+      "notes": "Headline and highlight say why match. 4 rows match the spec, highlight on row 4 (Agents / Is it expected?) as spec index 3. No wrap, card clear of the footer. Header 3/10, progress 3 of 10.",
+      "fix": ""
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\yt-post\\slides\\04.png",
+      "verdict": "PASS",
+      "defects": [],
+      "notes": "Headline Layer 3: plain code. The card crop keeps the eyebrow, headline, alert box and the 3-answer follow-up with about 11 px inside the box border on every side; nothing is clipped. Money is the word (5,000 dollar budget), no dollar sign. Caption matches the spec, and the 3 is JetBrains Mono 600 (computed style checked in the page, 0.6 em advance). Advisory: the card brings its own eyebrow and Playfair headline (The alert, as it arrives) under the slide headline, so the slide has 2 headlines; it reads as a framed screenshot, but cropping from about y 0.28 (as additional-nodes 5/10 did) would leave only the slide headline.",
+      "fix": ""
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\yt-post\\slides\\05.png",
+      "verdict": "PASS",
+      "defects": [],
+      "notes": "Headline Layer 4: the agents, highlight correct. Body matches the spec word for word (DM Sans 500), 4 lines, top-anchored with empty space below, the same layout as the text slides that passed before. Header 5/10, progress 5 of 10.",
+      "fix": ""
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\yt-post\\slides\\06.png",
+      "verdict": "PASS",
+      "defects": [],
+      "notes": "Headline One graph, 8 nodes; the diagram shows exactly 8 nodes (cost, change, owner, verdict, send a follow-up, review, save a record, open a ticket), so headline and caption (3 + 1 + 1 + 3) agree. Crop keeps the runtime box and the DynamoDB checkpointer whole. The incoming arrow at the left edge starts at the left edge of the source diagram (an incoming edge), so the crop cut nothing. Both 3s in the caption are mono. Advisory: small edge labels (the 3 answers, expected, PLAIN CODE) are about 12 px, but the node names read at phone size, and the density matches the precedent that passed.",
+      "fix": ""
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\yt-post\\slides\\07.png",
+      "verdict": "PASS",
+      "defects": [],
+      "notes": "Headline The verdict: unexpected. Rows match the spec; highlight on Change agent (index 1). Only that value wraps to 2 lines (allowed, at most 2), card ends about 80 px above the progress bar. One of 3 fixed choices: the 3 is JetBrains Mono (0.6 em, computed). The label in the highlighted row sits 1 to 2 px right of the others (border width), which you cannot see.",
+      "fix": ""
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\yt-post\\slides\\08.png",
+      "verdict": "PASS",
+      "defects": [],
+      "notes": "Headline One human gate. Rows match the spec; highlight on Any other (index 1). CHECKPOINTER fits the 230 px label column. No wraps. Header 8/10, progress 8 of 10.",
+      "fix": ""
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\yt-post\\slides\\09.png",
+      "verdict": "PASS",
+      "defects": [],
+      "notes": "Headline The record is an eval, highlight an eval. Body matches the spec; the 2 is mono (computed). Top-anchored text layout, the same as earlier passed carousels. Header 9/10, progress 9 of 10.",
+      "fix": ""
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\yt-post\\slides\\10.png",
+      "verdict": "PASS",
+      "defects": [],
+      "notes": "CTA. Face centred, forehead and eyes in frame, mouth clear of text (headline starts about 45 px below it, on the faded chin). Red play badge top-left at the 64 px margin, headline Watch the full video with full video highlighted on one line, title matches the published title exactly, Link in the post pill, channel link. No progress bar (correct for the CTA). The brown shape at the right edge is the wall plaque in the real frame, not a defect.",
+      "fix": ""
+    }
+  ],
+  "summary": {
+    "checked": 10,
+    "passed": 10,
+    "failed": 0
+  },
+  "must_fix": [],
+  "checks_run": [
+    "Opened every slide at full size; zoomed on chin/headline on 1 and 10, on the diagram edges, and on every digit",
+    "Progress bar measured: slide n lights exactly n of 10 segments, x 64 to 1015 on 1 to 9, none on 10",
+    "Content bounding box on 2 to 9: x 62 to 1017, y 52 to 1021 (inside the 64 px margin, nothing clipped)",
+    "Image crops checked against the source PNGs (whole-system-all, graph-all, alert-message-after): no content cut, box filled",
+    "Mono {N} spans: computed font JetBrains Mono 600 in the rendered page, advance 0.6 em",
+    "Text vs YT-POST.json: every headline, highlight, row, caption, body, sub and button matches; no em dash, no dollar sign"
+  ],
+  "stamp": "01.png:1098365;02.png:844427;03.png:490199;04.png:822237;05.png:479760;06.png:832288;07.png:520760;08.png:476603;09.png:463396;10.png:1072678",
+  "round": 1
+}

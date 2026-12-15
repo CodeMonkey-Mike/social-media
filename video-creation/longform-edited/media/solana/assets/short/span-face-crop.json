@@ -1,0 +1,46 @@
+{
+ "method": "haar frontal face on the rendered 16:9 span, median of sampled frames",
+ "spans": [
+  {
+   "span": 1,
+   "start": 32.7,
+   "end": 38.035,
+   "samples_pct": [
+    58.02,
+    59.01,
+    57.08,
+    53.02,
+    52.53,
+    51.8,
+    54.43,
+    56.28,
+    59.32
+   ],
+   "crop_pct": 56.28,
+   "spread_pct": 7.52
+  },
+  {
+   "span": 4,
+   "start": 264.8,
+   "end": 269.735,
+   "samples_pct": [
+    55.49,
+    54.04,
+    50.31,
+    48.83,
+    46.04,
+    48.98,
+    52.21,
+    59.3,
+    58.88
+   ],
+   "crop_pct": 52.21,
+   "spread_pct": 13.26,
+   "tracked": true,
+   "track_frames": 148,
+   "track_detected": 146,
+   "track_min_pct": 47.39,
+   "track_max_pct": 60.05
+  }
+ ]
+}

@@ -1,178 +1,5 @@
 [
   {
-    "run_id": "lane3-kaspa@2026-09-10T08:55:04",
-    "lane": 8,
-    "lane_name": "lane3",
-    "thread": "lane3-kaspa",
-    "started_at": "2026-09-10T08:55:04",
-    "ended_at": "2026-09-10T09:51:30",
-    "duration_s": 3385.8,
-    "status": "failed",
-    "stub": "",
-    "dry_run": false,
-    "requested": {
-      "batch": "kaspa",
-      "resume": true
-    },
-    "summary": {
-      "batch": "kaspa",
-      "steps": {
-        "draft": {
-          "status": "skipped",
-          "detail": "valid plan on disk",
-          "at": "2026-09-10T08:55:04"
-        },
-        "repurpose": {
-          "status": "failed",
-          "detail": "repurpose graph exit 1; pipelines.repurpose='pending'; tail:\n image in live DOM (hung) -> reloading to capture 02-the-comeback-list\nFAIL (timeout) 02-the-comeback-list\n   retry once...\n   >80s no new image in live DOM (hung) -> reloading to capture 02-the-comeback-list\nFAIL (timeout) 02-the-comeback-list\nIMG FAIL purpose=yt-posts id=aa13fcdf slug=02-the-comeback-list reason=no-capture\nPROGRESS 100%\n\nDone: 0/1 | yt-posts chat now 12/25\nGEN DONE ok=0 skip=0 fail=1\nPROGRESS 88% (batch item 24/27)\n\n── item 25/27: yt-posts b5817cef 03-bitcoin-obituaries [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=12\nSKIP (exists) 03-bitcoin-obituaries\nIMG SKIP purpose=yt-posts id=b5817cef slug=03-bitcoin-obituaries (exists)\n\nDone: 1/1 | yt-posts chat now 12/25\nGEN DONE ok=0 skip=1 fail=0\nPROGRESS 92% (batch item 25/27)\n\n── item 26/27: yt-posts b67f1969 04-not-all-of-them [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=12\nSKIP (exists) 04-not-all-of-them\nIMG SKIP purpose=yt-posts id=b67f1969 slug=04-not-all-of-them (exists)\n\nDone: 1/1 | yt-posts chat now 12/25\nGEN DONE ok=0 skip=1 fail=0\nPROGRESS 96% (batch item 26/27)\n\n── item 27/27: yt-posts bb0825a0 05-question [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=12\nSKIP (exists) 05-question\nIMG SKIP purpose=yt-posts id=bb0825a0 slug=05-question (exists)\n\nDone: 1/1 | yt-posts chat now 12/25\nGEN DONE ok=0 skip=1 fail=0\nPROGRESS 100% (batch item 27/27)\nreleased 'chatgpt' slot 0 (lane3-kaspa)\nSTAGE-DONE generate (fails=2)\n\n",
-          "at": "2026-09-10T09:51:30"
-        }
-      }
-    },
-    "error": "repurpose graph exit 1; pipelines.repurpose='pending'; tail:\n image in live DOM (hung) -> reloading to capture 02-the-comeback-list\nFAIL (timeout) 02-the-comeback-list\n   retry once...\n   >80s no new image in live DOM (hung) -> reloading to capture 02-the-comeback-list\nFAIL (timeout) 02-the-comeback-list\nIMG FAIL purpose=yt-posts id=aa13fcdf slug=02-the-comeback-list reason=no-capture\nPROGRESS 100%\n\nDone: 0/1 | yt-posts chat now 12/25\nGEN DONE ok=0 skip=0 fail=1\nPROGRESS 88% (batch item 24/27)\n\n── item 25/27: yt-posts b5817cef 03-bitcoin-obituaries [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=12\nSKIP (exists) 03-bitcoin-obituaries\nIMG SKIP purpose=yt-posts id=b5817cef slug=03-bitcoin-obituaries (exists)\n\nDone: 1/1 | yt-posts chat now 12/25\nGEN DONE ok=0 skip=1 fail=0\nPROGRESS 92% (batch item 25/27)\n\n── item 26/27: yt-posts b67f1969 04-not-all-of-them [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=12\nSKIP (exists) 04-not-all-of-them\nIMG SKIP purpose=yt-posts id=b67f1969 slug=04-not-all-of-them (exists)\n\nDone: 1/1 | yt-posts chat now 12/25\nGEN DONE ok=0 skip=1 fail=0\nPROGRESS 96% (batch item 26/27)\n\n── item 27/27: yt-posts bb0825a0 05-question [+ref] ──\ngen_images: 1 images | purpose=\"yt-posts\" | cap=25 | current count=12\nSKIP (exists) 05-question\nIMG SKIP purpose=yt-posts id=bb0825a0 slug=05-question (exists)\n\nDone: 1/1 | yt-posts chat now 12/25\nGEN DONE ok=0 skip=1 fail=0\nPROGRESS 100% (batch item 27/27)\nreleased 'chatgpt' slot 0 (lane3-kaspa)\nSTAGE-DONE generate (fails=2)\n\n"
-  },
-  {
-    "run_id": "publish-kaspa-20260910@2026-09-10T09:56:02",
-    "lane": 5,
-    "lane_name": "publish",
-    "thread": "publish-kaspa-20260910",
-    "started_at": "2026-09-10T09:56:02",
-    "ended_at": "2026-09-10T09:56:03",
-    "duration_s": 1.0,
-    "status": "done",
-    "stub": "",
-    "dry_run": false,
-    "requested": "kaspa",
-    "summary": {
-      "batch": "kaspa",
-      "sandbox": false,
-      "date": "2026-09-10",
-      "clips": 1,
-      "added": 1,
-      "skipped": 0,
-      "dest_dir": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\shorts\\kaspa-2026-09-10",
-      "queue_total": 213,
-      "lint": "clean"
-    },
-    "error": null
-  },
-  {
-    "run_id": "batch-stub-20260910-095631@2026-09-10T09:56:31",
-    "lane": 9,
-    "lane_name": "batch",
-    "thread": "batch-stub-20260910-095631",
-    "started_at": "2026-09-10T09:56:31",
-    "ended_at": "2026-09-10T09:56:31",
-    "duration_s": 0.1,
-    "status": "done",
-    "stub": "ok",
-    "dry_run": false,
-    "requested": {
-      "batch": "stub-batch",
-      "until": "",
-      "approve": [],
-      "resume": false
-    },
-    "summary": {
-      "batch": "stub-batch",
-      "steps": {
-        "intake": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        },
-        "register": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        },
-        "launch_lane3": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        },
-        "lane2_select": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        },
-        "lane2_cut": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        },
-        "gate_4b": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        },
-        "lane2_tighten_plan": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        },
-        "lane2_tighten": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        },
-        "gate_2nd": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        },
-        "lane2_finish": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        },
-        "lane2_build": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        },
-        "lane2_publish": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        },
-        "join_lane3": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        },
-        "verify_batch": {
-          "status": "stub",
-          "detail": "",
-          "at": "2026-09-10T09:56:31"
-        }
-      },
-      "summary": {
-        "stub": true
-      }
-    },
-    "error": null
-  },
-  {
-    "run_id": "repurpose-stub-20260910-095835@2026-09-10T09:58:35",
-    "lane": 6,
-    "lane_name": "repurpose",
-    "thread": "repurpose-stub-20260910-095835",
-    "started_at": "2026-09-10T09:58:35",
-    "ended_at": "2026-09-10T09:58:36",
-    "duration_s": 0.5,
-    "status": "done",
-    "stub": "ok",
-    "dry_run": false,
-    "requested": "stub",
-    "summary": {
-      "batch": "stub-batch",
-      "stub": true,
-      "images_ok": 1
-    },
-    "error": null
-  },
-  {
     "run_id": "lane3-stub-20260910-095838@2026-09-10T09:58:38",
     "lane": 8,
     "lane_name": "lane3",
@@ -20956,6 +20783,195 @@
           "ig-single-image": 1
         },
         "until": ""
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "intake-blinders-20261212@2026-12-12T09:41:09",
+    "lane": 1,
+    "lane_name": "intake",
+    "thread": "intake-blinders-20261212",
+    "started_at": "2026-12-12T09:41:09",
+    "ended_at": "2026-12-12T09:59:36",
+    "duration_s": 1106.5,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "blinders",
+    "summary": {
+      "slug": "blinders",
+      "sandbox": false,
+      "master_duration_s": 3777.966667,
+      "master_mbps": 0.66,
+      "longform": "skipped",
+      "vertical": {
+        "geometry": "1080x1920 SAR 1:1",
+        "duration_s": 3778.0
+      },
+      "words": 5929,
+      "segments": 454,
+      "glossary": "Kaspa:2",
+      "flags": []
+    },
+    "error": null
+  },
+  {
+    "run_id": "repurpose-blinders-20261212@2026-12-12T10:13:44",
+    "lane": 6,
+    "lane_name": "repurpose",
+    "thread": "repurpose-blinders-20261212",
+    "started_at": "2026-12-12T10:13:44",
+    "ended_at": "2026-12-12T11:07:02",
+    "duration_s": 3198.0,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": "blinders",
+    "summary": {
+      "batch": "blinders",
+      "sandbox": false,
+      "fake_gen": false,
+      "date": "2026-12-12",
+      "images": {
+        "planned": 19,
+        "generated": 19,
+        "skipped": 0,
+        "verified": 19
+      },
+      "entries_added": 15,
+      "entries_skipped": 0,
+      "queues": {
+        "x-tweets.json": {
+          "planned": 6,
+          "queue_total": 579
+        },
+        "x-threads.json": {
+          "planned": 2,
+          "queue_total": 144
+        },
+        "x-polls.json": {
+          "planned": 1,
+          "queue_total": 117
+        },
+        "yt-posts.json": {
+          "planned": 2,
+          "queue_total": 279
+        },
+        "yt-text-polls.json": {
+          "planned": 2,
+          "queue_total": 174
+        },
+        "ig-single-image.json": {
+          "planned": 2,
+          "queue_total": 199
+        }
+      },
+      "lint": "clean",
+      "registered": "blinders",
+      "partial": false,
+      "held": null
+    },
+    "error": null
+  },
+  {
+    "run_id": "batch-blinders@2026-12-12T09:41:06",
+    "lane": 9,
+    "lane_name": "batch",
+    "thread": "batch-blinders",
+    "started_at": "2026-12-12T09:41:06",
+    "ended_at": "2026-12-12T11:07:25",
+    "duration_s": 5178.2,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "blinders",
+      "until": "",
+      "approve": [],
+      "resume": false
+    },
+    "summary": {
+      "batch": "blinders",
+      "steps": {
+        "intake": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-12-12T09:59:36"
+        },
+        "register": {
+          "status": "ran",
+          "detail": "batches.json entry created (+briefs)",
+          "at": "2026-12-12T09:59:36"
+        },
+        "launch_lane3": {
+          "status": "ran",
+          "detail": "pid 40340",
+          "at": "2026-12-12T09:59:36"
+        },
+        "join_lane3": {
+          "status": "ran",
+          "detail": "lane 3 done (waited 66 min)",
+          "at": "2026-12-12T11:07:22"
+        },
+        "verify_batch": {
+          "status": "ran",
+          "detail": "",
+          "at": "2026-12-12T11:07:22"
+        }
+      },
+      "summary": {
+        "batch": "blinders",
+        "lane1_longform": "skipped",
+        "lane2_shorts": "skipped",
+        "lane2_clips": 0,
+        "lane3_repurpose": "done",
+        "lane3_queued": {
+          "x-tweets": 6,
+          "x-threads": 2,
+          "x-polls": 1,
+          "yt-posts": 2,
+          "yt-text-polls": 2,
+          "ig-single-image": 2
+        },
+        "until": ""
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "lane3-blinders@2026-12-12T09:59:39",
+    "lane": 8,
+    "lane_name": "lane3",
+    "thread": "lane3-blinders",
+    "started_at": "2026-12-12T09:59:39",
+    "ended_at": "2026-12-12T11:09:32",
+    "duration_s": 4192.8,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "batch": "blinders",
+      "resume": true
+    },
+    "summary": {
+      "batch": "blinders",
+      "steps": {
+        "draft": {
+          "status": "ran",
+          "detail": "plan validated",
+          "at": "2026-12-12T10:13:40"
+        },
+        "repurpose": {
+          "status": "ran",
+          "detail": "{\"x-tweets\": 6, \"x-threads\": 2, \"x-polls\": 1, \"yt-posts\": 2, \"yt-text-polls\": 2, \"ig-single-image\": 2}",
+          "at": "2026-12-12T11:07:03"
+        },
+        "visual_qa": {
+          "status": "ran",
+          "detail": "report written",
+          "at": "2026-12-12T11:09:32"
+        }
       }
     },
     "error": null

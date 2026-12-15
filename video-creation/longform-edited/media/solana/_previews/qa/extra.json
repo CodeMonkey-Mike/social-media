@@ -1,0 +1,63 @@
+{
+ "chunks_qa": [
+  {
+   "frames": "stills x75",
+   "what": "one still per state of every cover, chart, diagram, receipt, card, face window, burn peak (bundle + npx remotion still)",
+   "verdict": "fixed: C9 / C17 / C12 chips relocated off the text (C12's rode inside the orbit, now outside the camera move); C11 / C14 / C12-paragraph / C17 / C15 push framing; ZLUSD coin mirrored text mid-spin (abs(cos)); C19 marker labels moved into the empty plot area"
+  },
+  {
+   "frames": "100-1460",
+   "what": "F1 swap + hook captions + BUILDING pop, F1-out film burn, C3 A count, C9 highlight, C4 A banks, C13 + 4 DAYS LATER pop, lib:blocks-short-1, F2 swap + captions + burns, H0 drops/type-on, lib:blocks-medium-2, rmn:slide card over held IMG-2, C1 xfade over the card",
+   "verdict": "fixed: chart header/grain z-index pierced the film burn and the engine layers (frame 150 / 1731); every chart frame and cover slot now isolates its stacking context. Frames just before / just inside both glitch windows identical except the effect. Chunk audio RMS -24.985 dB vs spine -24.978 dB: no doubled VO"
+  },
+  {
+   "frames": "1690-2580",
+   "what": "lib:melt-rgb-short-3 (C1 s1f -> C3 B), C3 B orbit + count, C1 slot 2 overlays (certificate, token, live packets), C11 MOTION pan, C11 highlight (done before the spin), lib:spin-corner-ease-short-lt into the C1 marquee",
+   "verdict": "ok: before/inside pairs of the melt (1723/1725) and the spin (2536/2538) match except the effect"
+  },
+  {
+   "frames": "4180-4800",
+   "what": "CLIP-1 lead-in (first frame) xfade, hand:fade insert-in, the clip full frame muted, hand:fade insert-out over the last-frame lead-out, C4 C pulse, ZLUSD spin, WB1 paper sheet in",
+   "verdict": "fixed: WB1's sheet faded in over black (no tail under a sheet ingress); ZLUSD now stays under it for 11 frames"
+  },
+  {
+   "frames": "6790-7040",
+   "what": "C18 MOTION pan, lib:melt-rgb-short-4 into C7, C7 bars to scale, lib:spin-corner-ease-short-lb into C6, rail draw",
+   "verdict": "ok: melt pair 6799/6801 matches except the effect"
+  },
+  {
+   "frames": "7900-8638",
+   "what": "C6 lit + resting packet, F4 burns, CTA pills + type-on, end card lower-third + push, F5 burn, last frame",
+   "verdict": "fixed: DUR 8640 left the last chunk's audio 43 ms short (the paused spine's audio ends at 287.956 s) and the chunked renderer failed it 3x; DUR = the section-2 formula 8639 (287.967 s)"
+  },
+  {
+   "frames": "4770-5410 + 7545 stills",
+   "what": "WB1 sheet in over ZLUSD, WB1 sheet out to black, C5 scale-in, C19 labels",
+   "verdict": "ok after the fixes"
+  },
+  {
+   "frames": "face reframe",
+   "what": "F3 (frame 3345), F4 (7995), F5 (8610) through FACE_REFRAME; F1 / F2 as the pre-framed bg-swap clips (no reframe)",
+   "verdict": "ok: face centred, eye line ~40%, no bars"
+  }
+ ],
+ "needs_review": [
+  "F3 airs AS FILMED (blue room): its Higgsfield swap was not generated before this build (queued, run-queue id 65833e). F1 + F2 air as the swap clips. The post-draft fix round swaps F3 in (comp: one more SWAPS row).",
+  "Envato is still benched (8 BR slots, PROJECT-LOG 2026-12-13 ~15:45): the draft runs each slot's own bench. Restore after Mike signs in: the comp needs 8 'vid' rows + the BR-2 vs 56.2 melt ruling (TRANSITION-PLAN open question).",
+  "F1 hook captions start on 'So' (Whisper p 0.29, the EDIT-PLAN asked for one listen) and the builder dropped 'it's building' (0.30 s before the 4.18 cut), so the BUILDING pop replaces it.",
+  "Film burn (hand:film-burn) peaks as a full-frame warm wash for ~2 frames on every face edge; judge the intensity on the 8 face cuts.",
+  "The two MELT/RGB marquees (56.2, 220.4) split the frame hard for 13 frames (library recipe short-3 / short-4); TRANSITION-PLAN says drop the 220.4 melt first if C7's bracket reads busy.",
+  "MOTION pans (C11 pan-1-right, C12 orbit-2-right-up, C18 pan-2-left) are strong 3D poses; the engine's wrap tiles show a second copy of the page at the frame edge on C18. C11's capture itself repeats the headline (the post's hero art).",
+  "DM Sans loads from @remotion/google-fonts at its default optical size (the chart HTML used the opsz axis), so chart labels run ~5% wider than the spec stills; no overflow seen in QA.",
+  "Highlights on the two DARK receipts (C11 bullets, C12 paragraph) use #ffe14d with mix-blend 'difference' (multiply is invisible on black): reads as a yellow marker with dark text.",
+  "Mix note: bed-duck-expr.py only ducks inserts longer than 5.0 s and CLIP-1 is exactly 5.0 s; mix_music.py ducks from the sidecar's `clip` field (comp-build section 3d), so use mix_music, not the legacy expression."
+ ],
+ "deviations": [
+  "Timings follow the BAKED pauses, not the planned ones: C1 slot 1 starts at the card pause point 46.16 (plan 46.2), IMG-2 runs to 46.16 under the card; the CLIP-1 lead-in runs 138.48 -> 139.43 (the splice snapped to 139.43, plan 139.48) and the lead-out 139.43 -> 141.62.",
+  "SolanaCaptions.ts regenerated with the canonical builder (build_project_captions.py --window 0-4.18): the graph's module carried F2 only (F1 is exactly 5.00 s and the builder triggers on holds > 5.0 s) while EDIT-PLAN / CUE-SHEET / AS-RECORDED caption the F1 hook to 4.18. The comp asserts CAPTION_SRC == CAPTION_WINDOWS, so a re-run of the captions node without --window fails loudly instead of dropping the hook.",
+  "DUR = 8639 (section-2 formula, 287.967 s), not the paused spine's 8640 frames: the spine's audio ends at 287.956 s, one padded picture frame early, and 8640 failed the chunked renderer's last-chunk audio check. 0.033 s off the spine, inside verify_comp's 0.3 s.",
+  "Kinetic pops use the shared KtKeywordPop engine in DM Sans 900 upright (the video's label font) instead of the 2023 Montserrat italic default; BUILDING green #14F195, 4 DAYS LATER white with the 4 in lifted purple #B47EFF (the accent file's text purple).",
+  "C1 / C6 diagrams are COVERS rows per state still (kind 'deck', declared DIAGRAM_REFS), cross-swapped 6 frames, with the moving parts drawn by OverlayC1 / OverlayC6 on the absolute clock; C1-s3e is the 18-frame pulse over s3d; C6-rail is the growing-clip reveal.",
+  "CTA s4 'types on' as a per-character reveal of the s4 still inside the measured question band (s3 and s4 differ only there); the end-card lower-third slides in over 8 frames as the transparent overlay PNG, then settles on s2."
+ ]
+}

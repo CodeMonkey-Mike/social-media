@@ -1,0 +1,70 @@
+/* =====================================================================================================
+   cost-alert-system, chart group "flows" (whole-system, alert-flow, self-service, first-pass): the pieces
+   these four charts share, ON TOP of the house chart family. Load order: chart.css, group1.css (both copied
+   unchanged from livestream-aws, the last scripted video on this channel), then this file.
+
+   The colour meanings stay the family's (chart.css header), plus one this video's cards already use:
+     cyan  = the part being talked about (lit)
+     gold  = a person's decision (the FinOps approval, the person who reviews), or a caveat
+     red   = THE ALERT itself (the alert-message card's BUDGET ALERT tag is red; the alert-flow tab matches it)
+   Resting parts stay readable (muted, never invisible). No text under 22px.
+   ===================================================================================================== */
+
+/* ---- a plain node: an icon over its words (the gate / ingest exemplars' .tn / .ts) ---- */
+.ev{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:12px 18px}
+.tn{font-family:'DM Sans';font-weight:700;font-size:28px;line-height:1.15;text-wrap:balance}
+.tn.code{font-family:'JetBrains Mono',monospace;font-weight:600;letter-spacing:0}
+.ts{font-family:'DM Sans';font-weight:500;font-size:24px;line-height:1.25;color:var(--rest-sub);text-wrap:balance}
+.on .ts{color:var(--lit-sub)}
+.ev .ico{color:var(--text-secondary)}
+.ev.on .ico{color:var(--accent-cyan);opacity:1}
+.ib{display:flex;align-items:center;justify-content:center;gap:8px}
+
+/* ---- a person's decision: gold is its identity, lit = full gold (chart.css .node.gate) ---- */
+.node.gate .ico{color:rgba(255,215,0,.6)}
+.node.gate.on .ico{color:var(--accent-gold)}
+.node.gate .tn{color:rgba(255,215,0,.72)}
+.node.gate.on .tn{color:var(--accent-gold)}
+.node.gate .ts{color:rgba(255,215,0,.55)}
+.node.gate.on .ts{color:rgba(255,236,150,.92)}
+.wr.gold.on{stroke:var(--accent-gold);marker-end:url(#ah-gold);filter:none}
+
+/* ---- a fact on a pill (the exemplar's "UP TO 8 HOURS" tag): upper-case, an icon, figures in mono ---- */
+.fact{display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--rest-edge);
+  font-family:'DM Sans';font-weight:700;font-size:22px;line-height:1.1;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--rest-sub);background:rgba(10,12,16,.6);white-space:nowrap}
+.fact .mono{font-size:24px;letter-spacing:0}
+.fact .ico{color:currentColor;opacity:1}
+.fact.on{border-color:var(--accent-cyan);color:var(--accent-cyan);background:rgba(0,194,255,.10);box-shadow:0 0 24px rgba(0,194,255,.22)}
+/* a caveat pill: gold, the same at rest in every state (it is a fact to keep in mind, never the spotlight) */
+.fact.cav{border-color:rgba(255,215,0,.28);color:rgba(255,215,0,.60);background:rgba(255,215,0,.03)}
+
+/* ---- the alert's own tag, on the node's top border: red (the colour of the alert card) ---- */
+.tab .tg{font-family:'DM Sans';font-weight:700;font-size:22px;line-height:1;letter-spacing:.10em;text-transform:uppercase;padding:0 4px}
+.tab.alert{border-color:rgba(255,64,96,.45);color:rgba(255,64,96,.78)}
+.node.on .tab.alert{border-color:var(--accent-red);color:var(--accent-red);background:#1a0d12;box-shadow:0 0 22px rgba(255,64,96,.30)}
+
+/* ---- the corner stamp's item (chart.css .lg), muted ---- */
+.lg .ico{color:currentColor;opacity:1}
+
+/* ---- the overview (whole-system): the layer rail, as aws-map drew it ---- */
+.lbadge{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-weight:600;font-size:27px;line-height:1;
+  background:var(--bg-deep);border:2px solid var(--rest-edge);color:var(--text-secondary)}
+.lbadge.on{background:var(--accent-cyan);border-color:var(--accent-cyan);color:var(--bg-deep);box-shadow:0 0 26px rgba(0,194,255,.45)}
+.lname{text-align:center;font-family:'DM Sans';font-weight:700;font-size:26px;line-height:1.2;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--rest-title);display:flex;align-items:center;justify-content:center;text-wrap:balance}
+.lname.on{color:var(--accent-cyan)}
+/* "all": every layer lit (cyan on the layer edges), the parts inside bright but neutral */
+.node.hi{border-color:rgba(232,234,240,.40);color:var(--text-primary)}
+.node.hi .ts{color:var(--lit-sub)}
+.ev.hi .ico{color:var(--text-primary);opacity:1}
+.node.gate.hi{border-color:rgba(255,215,0,.62)}
+.node.gate.hi .ico,.node.gate.hi .tn{color:var(--accent-gold)}
+.wr.hi{stroke:#8892a4;marker-end:url(#ah-hi)}
+.fact.hi{border-color:rgba(232,234,240,.45);color:var(--text-primary)}
+/* a layer that is not the one being talked about */
+.dim{opacity:.5}
+
+/* a part whose mark sits inline with its title (the AI agents' 3 sparkles), so a 2-line sub still fits the box */
+.tn .sp{display:inline-flex;align-items:center;gap:6px;margin-right:12px;vertical-align:-3px}

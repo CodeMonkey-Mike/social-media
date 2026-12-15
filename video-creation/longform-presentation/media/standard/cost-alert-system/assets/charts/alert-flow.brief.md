@@ -1,0 +1,93 @@
+# Animated chart `alert-flow` (cost-alert-system)
+
+- Kind: `animated-chart` (SCRIPT.md CARDS row `alert-flow` = what it shows; its `[SHOW]` line = the beats). Base layout: the `alert-flow` still you built (`assets/diagrams/alert-flow-*.png`): reuse that exact layout and style so it matches the stills around it.
+- Window on the final spine: in **83.30s**, out **116.52s** = 33.22s = **997 frames** at 30 fps. Full frame 1920x1080.
+- Deliver a TIME-DRIVEN page `assets/charts/alert-flow.html` (+ its own js/css if needed): `window.setT(t)` sets the whole picture as a pure function of t (seconds, 0 = the window's in), no CSS transitions/animations/rAF (`html_clip.py` refuses those). Rules: `video-creation/longform-presentation/skills/card-overlays/card-overlays.md` kind `clip`, and the exemplar `video-creation/longform-presentation/media/standard/additional-nodes/assets/charts/crash.html` + `anim.js`/`anim.css`.
+- Each element appears / moves ON the word that names it (local seconds below), never before. Starts on the base layout dimmed or empty (your call), ends on the finished state held >= 1 s. Motion = things travelling along arrows (dots, a token, an email), nodes lighting, a meter filling; keep labels static once drawn.
+- QA stills at a handful of t values into `assets/charts/_qa/alert-flow-tNN.NN.png`; open them. You may render a check clip with `python video-creation/longform-presentation/skills/card-overlays/html_clip.py "assets/charts/alert-flow.html" --frames 997 --out "overlays/alert-flow.mp4" --size 1920x1080`.
+- Facts: RESEARCH.md; made-up example; never a real company, never "Backstage"; no em dashes.
+
+## Words in the window (LOCAL seconds; Whisper medium, slightly off at times)
+-   0.30s  I'd
+-   0.88s  give
+-   1.00s  every
+-   1.36s  account
+-   1.74s  a
+-   1.94s  budget,
+-   2.82s  which
+-   3.02s  is
+-   3.24s  the
+-   3.36s  amount
+-   3.62s  it's
+-   3.92s  allowed
+-   4.16s  to
+-   4.40s  spend
+-   4.62s  in
+-   4.78s  a
+-   4.94s  month.
+-   5.72s  Say
+-   5.98s  a
+-   6.20s  dev
+-   6.40s  account
+-   6.90s  that
+-   7.18s  several
+-   7.50s  teams
+-   7.76s  share
+-   8.22s  and
+-   8.42s  gets
+-   8.60s  $5
+-   9.00s  ,000.
+-  10.02s  On
+-  10.32s  AWS,
+-  11.14s  the
+-  11.28s  solver
+-  11.52s  for
+-  11.70s  this
+-  11.90s  is
+-  12.00s  called
+-  12.38s  AWS
+-  12.84s  Budgets.
+-  13.88s  I'd
+-  14.26s  create
+-  14.36s  one
+-  14.64s  budget
+-  14.98s  for
+-  15.22s  each
+-  15.46s  account,
+-  16.80s  which
+-  17.00s  is
+-  17.18s  what
+-  17.42s  AWS
+-  17.74s  recommends.
+-  18.84s  When
+-  19.00s  the
+-  19.26s  spend
+-  19.42s  passes
+-  19.92s  the
+-  20.20s  budget,
+-  21.08s  AWS
+-  21.38s  Budget
+-  21.90s  notifies
+-  22.54s  SNS,
+-  23.38s  Amazon
+-  23.76s  Notification
+-  24.46s  Service.
+-  26.92s  SNS
+-  27.52s  emails
+-  27.82s  the
+-  28.10s  FNOPs
+-  28.52s  team,
+-  28.88s  which
+-  29.02s  is
+-  29.16s  a
+-  29.32s  team
+-  29.42s  that
+-  29.72s  watches
+-  29.98s  the
+-  30.28s  cloud
+-  30.54s  bill.
+-  31.98s  The
+-  32.18s  emailer
+-  32.60s  is
+-  32.72s  the
+-  32.92s  alert.

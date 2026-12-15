@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system chart: first-pass (report, athena, function)</title>
+<!--
+  SYSTEM-DESIGN CHART, full-frame cover, 1920x1080, 3 states. SCRIPT.md CARDS row `first-pass`, CH5, layer 3: SNS ->
+  a Lambda function -> 3 fixed queries -> Athena -> the Cost and Usage Report 2.0, and out of the function: the answers,
+  sent as a follow-up, and a second arrow that starts the graph.
+    report   "AWS can export the full bill as a table, called the Cost and Usage Report."
+                                                                 -> the Cost and Usage Report 2.0, lit
+    athena   "I'd run them with Athena, Amazon's service for running SQL on stored files."
+                                                                 -> Athena and the 3 fixed queries, lit, beside the report
+    function "When SNS sends out the alert, it also starts a Lambda function. A Lambda function is a small piece of code
+             that AWS runs only when something calls it." / "The function runs the 3 queries and sends the answers to
+             the FinOps team, as a follow-up to the alert."      -> SNS, the Lambda function and the answers, lit
+  Read left to right, from SNS to the follow-up at the right end. The query path runs along the top (function, the 3
+  fixed queries, Athena, the report); the function's 2 outputs run along 2 lanes under it to the right: the answers
+  (lit in `function`, so the lit parts are one connected path, as the line says: the function sends them) and the
+  graph (layer 4, never lit here: it is said on the graph card). The 3 queries carry the first 3 questions in the
+  script's own words. Every AWS box = its name + its one-line description (Lambda: CODE THAT RUNS WHEN CALLED, Athena:
+  SQL ON STORED FILES, the report: THE FULL BILL AS A TABLE). PLAIN CODE (top right) = layer 3's tag on whole-system.
+  Facts: RESEARCH.md section 2 (3 fixed queries = the first 3 questions; the answers go out as a follow-up; the
+  function then starts the graph and hands it the 3 answers), 3 (SNS invokes a subscribed Lambda function) and 4 (Cost
+  and Usage Report 2.0, the full bill; Athena, SQL on files in S3).
+  Shoot (from this folder): python shoot.py first-pass.html --out ../../diagrams
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chart.css">
+<link rel="stylesheet" href="group1.css">
+<link rel="stylesheet" href="flows.css">
+<style>
+/* the 3 fixed queries: the first 3 questions, one row each */
+.qs{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px 22px}
+.qs .tn{text-align:center}
+.qrows{display:flex;flex-direction:column;gap:7px}
+.qr{height:40px;border-radius:9px;border:1.5px solid var(--rest-edge);background:rgba(10,12,16,.6);display:flex;align-items:center;gap:10px;
+  padding:0 14px;font-family:'DM Sans';font-weight:500;font-size:23px;color:var(--rest-sub);white-space:nowrap}
+.qr .ico{color:var(--text-secondary)}
+.qs.on .qr{border-color:rgba(0,194,255,.55);color:var(--text-primary)}
+.qs.on .qr .ico{color:var(--accent-cyan)}
+/* the graph, a small dim box beside its lane */
+.ev.gx{flex-direction:row;gap:14px;padding:0 18px}
+</style>
+</head>
+<body>
+<template id="chart"></template>
+<script src="chart.js"></script>
+<script src="group1.js"></script>
+<script src="flows.js"></script>
+<script>
+(function () {
+  var C = [[120, 334], [434, 714], [804, 1138], [1194, 1420], [1520, 1800]];   // SNS, Lambda, 3 queries, Athena, the report: labelled gaps 100/90/100, the bare one 56
+  var T = 300, NH = 210, MID = T + NH / 2;                                       // the query path
+  var LA = 700, LB = 880;                                                        // the 2 lanes out of the function
+  var ANS = [1440, 1800, 140], GR = [1540, 1800, 92];                            // [left, right, height]
+  var h = [];
+  h.push('<div class="stage">');
+  h.push('<div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);opacity:.12;left:-300px;top:-320px"></div>');
+  h.push('<div class="orb" style="width:620px;height:620px;background:var(--accent-green);opacity:.06;left:1520px;top:760px"></div>');
+  h.push('<div class="head"><h1>The first investigation</h1><div class="divider"></div></div>');
+  h.push('<div class="corner"><div class="fact">' + ICO("terminal", 24, "", 2.2) + 'plain code</div></div>');
+
+  // wires: the query path along the top, then the function's 2 outputs
+  var w = [];
+  function hw(k, i) { w.push(WIRE(k, 'M' + (C[i][1] + 3) + ',' + MID + ' L' + (C[i + 1][0] - 5) + ',' + MID)); }
+  hw("function", 0); hw("runs", 1); hw("athena", 2); hw("reads", 3);
+  var xa = 662, xb = 596;
+  w.push(WIRE("function", 'M' + xa + ',' + (T + NH + 3) + ' L' + xa + ',' + LA + ' L' + (ANS[0] - 5) + ',' + LA));
+  w.push(WIRE("graph", 'M' + xb + ',' + (T + NH + 3) + ' L' + xb + ',' + LB + ' L' + (GR[0] - 5) + ',' + LB));
+  h.push('<svg class="wires" width="1920" height="1080" viewBox="0 0 1920 1080">' + w.join('') + '</svg>');
+  function lab(k, x0, x1, y, t) {
+    h.push('<div class="wl" data-k="' + k + '" style="left:' + x0 + 'px;width:' + (x1 - x0) + 'px;top:' + (y - 48) + 'px;text-align:center">' + t + '</div>');
+  }
+  lab("function", C[0][1], C[1][0], MID, "starts");
+  lab("runs", C[1][1], C[2][0], MID, "runs");
+  lab("reads", C[3][1], C[4][0], MID, "reads");
+  lab("function", 900, 1180, LA, "sends");
+  lab("graph", 900, 1180, LB, "starts");
+
+  function aws(k, i, name, desc) { h.push(SVC({ k: k, x: C[i][0], y: T, w: C[i][1] - C[i][0], h: NH, name: name, desc: desc })); }
+  aws("function", 0, "SNS", "notifications");
+  aws("function", 1, "Lambda function", "code that runs when called");
+  var q = ['how big', 'which cloud service', 'when it started'].map(function (t) {
+    return '<div class="qr">' + ICOX("query", 22, "", 2.2) + t + '</div>';
+  }).join('');
+  h.push(NODE({ k: "athena", cls: "qs", x: C[2][0], y: T, w: C[2][1] - C[2][0], h: NH,
+    inner: '<div class="tn"><span class="mono">3</span> fixed queries</div><div class="qrows">' + q + '</div>' }));
+  aws("athena", 3, "Athena", "SQL on stored files");
+  aws("report", 4, "Cost and Usage Report 2.0", "the full bill as a table");
+
+  // the function's 2 outputs, at the right end of their lanes
+  h.push(NODE({ k: "function", cls: "ev", x: ANS[0], y: LA - ANS[2] / 2, w: ANS[1] - ANS[0], h: ANS[2],
+    inner: ICO("mail", 40) + '<div class="tn">the answers</div><div class="ts">sent as a follow-up</div>' }));
+  h.push(NODE({ k: "graph", cls: "ev gx", x: GR[0], y: LB - GR[2] / 2, w: GR[1] - GR[0], h: GR[2],
+    inner: ICO("graph", 36) + '<div class="tn">the graph</div>' }));
+  h.push('</div>');
+  document.getElementById("chart").innerHTML = h.join("");
+
+  buildChart({
+    "first-pass-report":   { on: ["report"] },
+    "first-pass-athena":   { on: ["athena"] },
+    "first-pass-function": { on: ["function"] }
+  });
+})();
+</script>
+</body>
+</html>

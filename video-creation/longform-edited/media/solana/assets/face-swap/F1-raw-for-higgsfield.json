@@ -1,0 +1,38 @@
+{
+  "name": "F1",
+  "final_spine": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\spine\\ALL.d.enhanced.mp4",
+  "handles_from": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\spine\\ALL.a.defumbled.mp4",
+  "window_s": [
+    0.0,
+    5.0
+  ],
+  "window_frames": [
+    0,
+    150
+  ],
+  "clip": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\face-swap\\F1-raw-for-higgsfield.mp4",
+  "clip_frames": 180,
+  "clip_s": 6.0,
+  "window_starts_at_clip_frame": 12,
+  "window_starts_at_clip_s": 0.4,
+  "head_handle_frames": 12,
+  "tail_handle_frames": 18,
+  "source_index_of_first_window_frame": 423,
+  "source_index_of_last_window_frame": 572,
+  "match_mse": {
+    "head": 0.42,
+    "tail": 0.26
+  },
+  "picture_jumps_at_clip_s": [
+    2.833,
+    2.9,
+    3.033
+  ],
+  "pre_cropped_to_face_reframe": [
+    1378,
+    774,
+    461,
+    213
+  ],
+  "note": "the clip is PRE-FRAMED (already centred and zoomed): the comp plays the returned swap clip full-frame, WITHOUT FACE_REFRAME, starting at window_starts_at_clip_s; the spine's audio stays. The window frames are the final spine's own frames, so the returned clip lines up with the spine frame for frame."
+}

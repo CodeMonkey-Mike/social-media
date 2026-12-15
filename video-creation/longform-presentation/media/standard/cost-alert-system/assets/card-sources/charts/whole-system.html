@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system chart: whole-system (all, alert, self-service, first-pass, agents)</title>
+<!--
+  SYSTEM-DESIGN CHART, full-frame cover, 1920x1080, 5 states. SCRIPT.md CARDS row `whole-system`:
+    all          CH1 "I'd build this system in 4 layers. Layer 1 is the alert. Layer 2 lets each team set its own budget.
+                 Layer 3 is plain code that does a first investigation. And layer 4 is where AI comes in, with a person
+                 approving what it finds."                                                  -> every layer lit
+    alert        CH2 "Layer 1 is the alert. Let's say a company has a lot of cloud accounts ..." -> THE ALERT lit, the rest dims
+    self-service CH3 "So I'd make it self-service, in 3 steps: a form, an approval, and code that creates the budget."
+                                                                                            -> SELF-SERVICE lit
+    first-pass   CH5 "Layer 3 is the first investigation, and it's plain code, with no AI yet." -> THE FIRST INVESTIGATION lit
+    agents       CH6 "So in layer 4, I'd bring in agents. An agent is an AI model running in a loop. ..."
+                                                                                            -> AGENTS AND A PERSON lit
+  The look of livestream-aws's aws-map (the numbered rail, one zone per layer, the parts stacked inside, the other
+  layers at half strength), 4 layers left to right, numbered as Mike says them. The rail is a plain line, no
+  arrowheads: the layers are numbered in the order they are built, not a data flow (self-service feeds the alert its
+  budgets, the alert starts layer 3, which starts layer 4), so an arrow from 1 to 2 would say something false.
+  Inside each layer its 3 parts, in plain words, with the arrows of its own flow (one grid: 3 rows across the 4
+  layers; layer 2's parts are the 3 steps Mike names over the self-service state). No AWS name on this overview: the
+  services are named (each with its one-line description) on the detail charts, where Mike says them; here the
+  card reads with the words he says over it. Gold = a person's decision (the approval, the person who reviews).
+  Facts: RESEARCH.md section 2 (4 layers; 3 steps of self-service; 3 fixed queries; the answers sent as a
+  follow-up; agents = a model calling tools in a loop, section 6; one human gate, a reviewer).
+  Shoot (from this folder): python shoot.py whole-system.html --out ../../diagrams
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chart.css">
+<link rel="stylesheet" href="group1.css">
+<link rel="stylesheet" href="flows.css">
+<style>
+/* a part of a layer: icon over its words, one width for all */
+.part{padding:10px 20px}
+.part .tn{font-size:27px}
+</style>
+</head>
+<body>
+<template id="chart"></template>
+<script src="chart.js"></script>
+<script src="group1.js"></script>
+<script src="flows.js"></script>
+<script>
+(function () {
+  addHiMarker();
+  var X = [120, 550, 980, 1410], W = 390, TOP = 252, H = 748, RAIL = 207;   // 4 columns, 40 px apart, 120 to 1800
+  var NX = 20, NW = W - 40, NH = 150;                                       // a part: inset 20 px in its layer
+  var ROW = { top: 410, mid: 617, bot: 825 };                               // part tops: column 2 has 3 parts
+  // the AI agents' mark: 3 sparkles INLINE with the title (stacked above it, the 2-line sub overflowed the box: visual QA)
+  var star3 = '<span class="sp">' + ICO("star", 24) + ICO("star", 24) + ICO("star", 24) + '</span>';
+  var L = [
+    { n: 1, name: "THE ALERT", parts: [
+        ["top", "", ICOX("gauge", 40), "a budget for every account", ""],
+        ["mid", "", ICOX("trend", 40), "spend passes the budget", ""],
+        ["bot", "", ICO("mail", 40), "an email alert", ""] ] },
+    { n: 2, name: "SELF-SERVICE", parts: [
+        ["top", "", ICO("browser", 40), "a form", ""],
+        ["mid", "gate", ICO("person", 40), "an approval", ""],
+        ["bot", "", ICO("terminal", 40), "code creates the budget", ""] ] },
+    { n: 3, name: "THE FIRST INVESTIGATION", pill: ICO("terminal", 24, "", 2.2) + "plain code", parts: [
+        ["top", "", ICO("bolt", 40), "started by the alert", ""],
+        ["mid", "", ICOX("query", 40), '<span class="mono">3</span> fixed queries on the bill', ""],
+        ["bot", "", ICO("mail", 40), "the answers, sent as a follow-up", ""] ] },
+    { n: 4, name: "AGENTS AND A PERSON", parts: [
+        ["top", "", "", star3 + "AI agents", "a model calling tools in a loop"],
+        ["mid", "", ICOX("help", 40), "an AI answers: is it expected?", ""],
+        ["bot", "gate", ICO("person", 40), "a person reviews the answer", ""] ] }
+  ];
+  var h = [];
+  h.push('<div class="stage">');
+  h.push('<div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);opacity:.12;left:-300px;top:-320px"></div>');
+  h.push('<div class="orb" style="width:620px;height:620px;background:var(--accent-green);opacity:.06;left:1520px;top:760px"></div>');
+  h.push('<div class="head"><h1>The cost alert system</h1><div class="divider"></div></div>');
+
+  // wires: the rail (badge to badge, no heads: the build order) and each layer's own flow, top to bottom
+  var w = [];
+  for (var i = 0; i < 3; i++) w.push(WIRE("flow", 'M' + (X[i] + W / 2 + 34) + ',' + RAIL + ' L' + (X[i + 1] + W / 2 - 34) + ',' + RAIL, "nohead"));
+  L.forEach(function (l, i) {
+    var cx = X[i] + W / 2, tops = l.parts.map(function (p) { return ROW[p[0]]; });
+    for (var j = 0; j < tops.length - 1; j++)
+      w.push(WIRE('L' + l.n + ' w', 'M' + cx + ',' + (tops[j] + NH + 3) + ' L' + cx + ',' + (tops[j + 1] - 5)));
+  });
+  h.push('<svg class="wires" width="1920" height="1080" viewBox="0 0 1920 1080">' + w.join('') + '</svg>');
+
+  L.forEach(function (l, i) {
+    var k = 'L' + l.n, x = X[i];
+    h.push('<div class="lbadge" data-k="' + k + ' z" style="left:' + (x + W / 2 - 26) + 'px;top:' + (RAIL - 26) + 'px">' + l.n + '</div>');
+    h.push('<div class="zone" data-k="' + k + ' z" style="left:' + x + 'px;top:' + TOP + 'px;width:' + W + 'px;height:' + H + 'px"></div>');
+    h.push('<div class="lname" data-own data-k="' + k + ' z" style="left:' + (x + 20) + 'px;width:' + (W - 40) + 'px;top:' + (TOP + 18) + 'px;height:66px">' + l.name + '</div>');
+    if (l.pill) h.push('<div data-own style="left:' + x + 'px;width:' + W + 'px;top:' + (TOP + 94) + 'px;display:flex;justify-content:center">' +
+      '<div class="fact" data-k="' + k + ' z">' + l.pill + '</div></div>');
+    l.parts.forEach(function (p) {
+      h.push(NODE({ k: k + ' n', cls: 'ev part ' + p[1], x: x + NX, y: ROW[p[0]], w: NW, h: NH,
+        inner: p[2] + '<div class="tn">' + p[3] + '</div>' + (p[4] ? '<div class="ts">' + p[4] + '</div>' : '') }));
+    });
+  });
+  h.push('</div>');
+  document.getElementById("chart").innerHTML = h.join("");
+
+  function one(n) {
+    var cls = {};
+    for (var m = 1; m <= 4; m++) if (m !== n) cls['L' + m] = 'dim';
+    return { on: ['L' + n], cls: cls };
+  }
+  buildChart({
+    "whole-system-all":          { on: ["z", "flow"], cls: { n: "hi", w: "hi" } },
+    "whole-system-alert":        one(1),
+    "whole-system-self-service": one(2),
+    "whole-system-first-pass":   one(3),
+    "whole-system-agents":       one(4)
+  });
+})();
+</script>
+</body>
+</html>

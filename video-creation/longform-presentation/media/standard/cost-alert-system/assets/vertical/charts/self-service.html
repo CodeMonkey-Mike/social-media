@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system animated chart: self-service (9:16)</title>
+<!--
+  The 9:16 twin of ../../charts/self-service.html (untouched): the same chart, the same words, the same moves on the same
+  words at the SAME local times (its cue table T, copied below unchanged), re-composed NATIVE for a 1080x1920 phone frame.
+  WINDOW (../../charts/self-service.brief.md): spine 138.64 to 154.66 = 16.02 s, 481 frames at 30 fps; t = 0 is spine
+  138.64. TIME-DRIVEN: window.setT(t) sets the whole frame from t alone (flows-anim-v.js); no CSS transition, animation
+  or rAF. Open with #t=7 to see one moment; no hash = the held end state. Rendered by cover_runs.py --vertical through
+  html_clip.py --frames 481 --size 1080x1920.
+
+  THE LAYOUT (flows-v.js FV.ss): the 3 steps as a chain DOWN the middle (the 16:9 chain runs left to right): an engineer,
+  1 the form (a page of the internal portal, its 2 fields stacked as on a phone), 2 the approval by the FinOps team
+  (gold, its tick on its border), 3 the code step, then AWS Budgets with ONE BUDGET PER ACCOUNT hanging under it on its
+  tick. The head, the margins and the orbs are the family's: the card before it in run-02 is whole-system.self-service,
+  so the cut keeps the frame still and swaps the 4 layers for these 3 steps.
+  THE MOVES (unchanged from the 16:9 page, each on its word, local seconds):
+    0.44  "form": the form in the internal portal lights
+    3.14  "You": the engineer lights and a signal runs down to the form; "pick your account" lights its field (3.32)
+    4.96  "typing a budget": the budget field lights, its cursor blinks, then holds
+    6.24  "The FinOps team": the form travels down to the approval (gold), lit on "approves" (6.88), a tick (7.0)
+   11.60  "approved": a signal runs to the code step, lit on "code" (12.04)
+   12.94  "budget in AWS Budgets": a signal runs to AWS Budgets, lit on "AWS" (13.48); ONE BUDGET PER ACCOUNT on
+          "Budgets" (13.80)
+   14.20  every step lights again, top to bottom (the CARDS row: "ending with all of it lit")
+   14.84  held to the end (16.02), under "Nobody types it in by hand." (the code step's own words)
+  Gold = a person's decision (the approval); the tick is the family's kept green. Facts: RESEARCH.md sections 2 and 3.
+  Never a product name for the portal.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="flows-chart.css">
+<link rel="stylesheet" href="flows-group1.css">
+<link rel="stylesheet" href="flows-anim.css">
+<link rel="stylesheet" href="flows-v.css">
+</head>
+<body>
+<section class="frame chart portrait" id="frame"><div class="stage" id="stage"></div></section>
+<script src="flows-group1.js"></script>
+<script src="flows-v.js"></script>
+<script src="flows-anim-v.js"></script>
+<script>
+(function () {
+  "use strict";
+  var LEN = 16.02;
+  var T = {                       // ../../charts/self-service.html, unchanged
+    form: 0.44,                   // "form"
+    you: [3.14, 3.40],            // "You": the engineer, a signal to the form
+    account: 3.32,                // "pick your account"
+    typing: [4.96, 6.00],         // "typing a budget": the field lights, its cursor blinks, then holds
+    toApproval: [6.24, 6.84],     // "The FinOps team": the form travels to the approval (lit on "approves" 6.88)
+    tick: 6.98,
+    toCode: [11.60, 12.00],       // after "approved" (11.16): lit on "code" (12.04)
+    toAws: [12.94, 13.44],        // "budget in AWS Budgets": lit on "AWS" (13.48)
+    perAccount: 13.80,            // "Budgets."
+    all: 14.20,                   // every step lights again, top to bottom, 0.06 s a step (CARDS: "ending with all of it
+                                  // lit"); the code step and AWS Budgets are lit already. Held from 14.84 to the end
+    end: 14.84
+  };
+
+  /* ---------- build: FV.ss ---------- */
+  var G = FV.ss, B = G.n, sx = G.spine, aws = B[4];
+  var FLD = { x: B[1][0] + G.fld.dx, w: B[1][2] - 2 * G.fld.dx, y: [B[1][1] + G.fld.y[0], B[1][1] + G.fld.y[1]] };
+  A.fonts();
+  A.defs();
+  var h = [];
+  h.push(FV.orbs("gold"));
+  h.push(FV.head("Self-service in 3 steps", true));
+  var w = [];
+  for (var i = 0; i < 4; i++) w.push(A.wireSvg("w" + i, G.down(i), ["rest", "hi", "on"], { gold: i === 1 }));
+  w.push(A.wireSvg("tick", "M" + sx + "," + (aws[1] + aws[3] + 3) + " L" + sx + "," + (G.perTop - 3), ["on"], { head: false }));
+  h.push('<svg class="wires" width="1080" height="1920" viewBox="0 0 1080 1920">' + w.join("") + "</svg>");
+  // the signals travel UNDER the boxes, so they leave one and enter the next
+  h.push('<div class="tok" data-mover id="dot"></div><div class="tok gold" data-mover id="gdot"></div>');
+
+  function badge(n) { return '<div class="badge">' + n + "</div>"; }
+  function box(name, i, looks, cls, inner) {
+    h.push(A.twins(name, looks, function (c, at) {
+      return A.node({ cls: cls, x: B[i][0], y: B[i][1], w: B[i][2], h: B[i][3], inner: inner }, c, at);
+    }));
+  }
+  box("e", 0, ["rest", "hi", "on"], "ev row", ICO("person", 44) + '<div class="tn">an engineer</div>');
+  box("form", 1, ["rest", "hi", "on"], "page", badge(1) +
+    '<div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="site">the internal portal</div></div>' +
+    '<div class="tn ptl">a form</div>');
+  [["f0", "pick your account" + FV.ico("chev", 30, "", 2.4)], ["f1", 'type a budget<span class="caret"></span>']].forEach(function (f, k) {
+    h.push(A.twins(f[0], ["rest", "hi", "on"], function (c, at) {
+      return '<div class="fld' + (c ? " " + c : "") + '" ' + at + ' data-box style="left:' + FLD.x + "px;top:" + FLD.y[k] + "px;width:" + FLD.w + 'px">' + f[1] + "</div>";
+    }));
+  });
+  box("ok", 2, ["rest", "hi", "on"], "ev row gate", badge(2) + ICO("person", 44) +
+    '<div class="tx"><div class="tn">an approval</div><div class="ts">by the FinOps team</div></div>');
+  box("code", 3, ["rest", "on"], "ev row", badge(3) + ICO("terminal", 44) +
+    '<div class="tx"><div class="tn">code creates the budget</div><div class="ts">nobody types it in by hand</div></div>');
+  h.push(A.twins("aws", ["rest", "on"], function (c, at) {
+    return A.svc({ x: aws[0], y: aws[1], w: aws[2], h: aws[3], name: "AWS Budgets", desc: "tracks spend against a budget" }, c, at);
+  }));
+  // the approval's tick: on the approval's top border, at the right (the badge holds its left corner)
+  h.push('<div class="okm" data-own id="tick" style="left:' + (B[2][0] + B[2][2] - 88) + "px;top:" + (B[2][1] - 26) + 'px">' + ICO("check", 30, "", 3) + "</div>");
+  // the end of self-service: one budget per account, on its tick under AWS Budgets
+  h.push(A.twins("per", ["on"], function (c, at) {
+    return "<div " + at + ' style="left:' + aws[0] + "px;width:" + aws[2] + "px;top:" + G.perTop + 'px;display:flex;justify-content:center">' +
+      '<div class="fact ' + c + '">' + FV.ico("stack", 30, "", 2.1) + "one budget per account</div></div>";
+  }));
+  document.getElementById("stage").innerHTML = h.join("");
+
+  var E = A.tw("e"), FORM = A.tw("form"), F0 = A.tw("f0"), F1 = A.tw("f1"), OK = A.tw("ok"), CODE = A.tw("code"), AWS = A.tw("aws"), PER = A.tw("per");
+  var Wr = [0, 1, 2, 3].map(function (k) { return A.wire("w" + k, { gold: k === 1 }); }), TICKW = A.wire("tick", { head: false });
+  var dot = document.getElementById("dot"), gdot = document.getElementById("gdot"), tick = document.getElementById("tick");
+  var carets = Array.prototype.slice.call(document.querySelectorAll('[data-tw="f1"] .caret'));
+
+  /* ---------- the frame at t (../../charts/self-service.html's setT, unchanged) ---------- */
+  function setT(t) {
+    t = +t || 0;
+    var s1 = A.up(t, T.toApproval[0] + 0.1, 0.5), s2 = A.up(t, T.toCode[0], 0.5);
+    // the final beat: step k (0 the engineer, 1 its wire, 2 the form and its fields, 3 the wire to the approval,
+    // 4 the approval) lights at T.all + 0.06 k
+    function fin(k) { return A.up(t, T.all + 0.06 * k, 0.4); }
+    // a part's life: lit when talked about, visited when the next takes over, lit again in the final beat (f)
+    function life(tw, on, settle, f) { A.look(tw, 1, { on: on * (1 - settle) * (1 - (f || 0)) + (f || 0), hi: on * settle * (1 - (f || 0)) }); }
+    life(FORM, A.up(t, T.form, 0.35), s1, fin(2));
+    life(E, A.up(t, T.you[0], 0.35), s1, fin(0));
+    life(F0, A.up(t, T.account + 0.08, 0.3), s1, fin(2));
+    life(F1, A.up(t, T.typing[0], 0.3), s1, fin(2));
+    // the cursor: blinks while he says "typing a budget", then holds (a pure function of t: on for 0.25 s, off for 0.25 s)
+    var blink = t >= T.typing[0] && t < T.typing[1] ? (Math.floor((t - T.typing[0]) / 0.25) % 2 === 0 ? 1 : 0.15) : 1;
+    carets.forEach(function (c) { A.op(c, blink); });
+    life(OK, A.up(t, T.toApproval[1] - 0.04, 0.35), s2, fin(4));
+    A.op(tick, A.up(t, T.tick, 0.3));
+    A.look(CODE, 1, { on: A.up(t, T.toCode[1], 0.35) });
+    A.look(AWS, 1, { on: A.up(t, T.toAws[1], 0.35) });
+    A.wpaint(TICKW, "on", A.trip(t, T.perAccount, T.perAccount + 0.22), 1);
+    A.look(PER, A.up(t, T.perAccount + 0.05, 0.35));
+
+    // the wires: lit as their signal runs, then visited (the last two stay lit with the steps they join)
+    A.wlife(Wr[0], A.trip(t, T.you[0], T.you[1]), 1, s1 * (1 - fin(1)));
+    A.wlife(Wr[1], A.trip(t, T.toApproval[0], T.toApproval[1]), 1, s2 * (1 - fin(3)));
+    A.wlife(Wr[2], A.trip(t, T.toCode[0], T.toCode[1]), 1, 0);
+    A.wlife(Wr[3], A.trip(t, T.toAws[0], T.toAws[1]), 1, 0);
+
+    // the signals: one at a time; the form's trip to the approval is gold
+    var legs = [[Wr[0], T.you, dot], [Wr[1], T.toApproval, gdot], [Wr[2], T.toCode, dot], [Wr[3], T.toAws, dot]], used = {};
+    legs.forEach(function (lg) {
+      if (t < lg[1][0] - 0.01 || t > lg[1][1] + 0.2 || used[lg[2].id]) return;
+      used[lg[2].id] = true;
+      A.at(lg[2], lg[0], A.trip(t, lg[1][0], lg[1][1]), A.win(t, lg[1][0], lg[1][1], 0.06, 0.12));
+    });
+    [dot, gdot].forEach(function (d) { if (!used[d.id]) A.op(d, 0); });
+  }
+
+  A.start({ id: "self-service", len: LEN, T: T, setT: setT });
+})();
+</script>
+</body>
+</html>

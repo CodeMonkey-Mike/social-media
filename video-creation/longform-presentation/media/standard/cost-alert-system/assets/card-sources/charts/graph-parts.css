@@ -1,0 +1,85 @@
+/* =====================================================================================================
+   cost-alert-system, the chart stills `graph` and `three-agents`: the pieces they share, ON TOP of the series
+   chart kit (graph-chart.css / graph-chart.js / graph-shoot.py: this builder's own copy of the series kit,
+   unchanged). Loaded after graph-chart.css. The kit's accent meanings hold:
+     cyan = the part being talked about (lit)      gold = the human gate (its identity; lit = full gold)
+
+   TWO NODE STYLES (SCRIPT.md CARDS, graph: "the 3 plain-code nodes are drawn in one style, the 4 AI nodes in
+   another"):
+     an AI node (.gn.ai: the 3 agents, the verdict) = the family's round card (18px corners), its name in
+                                                      DM Sans, the agent star beside AGENT or AI MODEL
+     a plain-code node (.gn.pc)                     = square corners (5px), its name in JetBrains Mono (the
+                                                      family's code face), the terminal mark beside PLAIN
+                                                      CODE (the mark this video's other charts use)
+   The gate (.gate) is gold, a person beside THE FINOPS TEAM. An AWS box (.svc) prints the product name as AWS
+   writes it and its plain one-line description under it (the series rule, SCRIPT.md CARDS).
+   ===================================================================================================== */
+
+/* titles: lining figures, so a digit in a Playfair headline never drops below the line */
+.head h1{font-variant-numeric:lining-nums}
+svg.ico{flex:0 0 auto;display:block}
+
+/* ---- a graph node: its name, then who does it ---- */
+.node.gn{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:10px 14px}
+.gn .nm{font-family:'DM Sans';font-weight:700;font-size:30px;line-height:1.08;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.node.pc{border-radius:5px}
+.node.pc .nm{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:27px;line-height:1.14;letter-spacing:0;word-spacing:-.22em}
+.who{display:flex;align-items:center;justify-content:center;gap:9px;font-family:'DM Sans';font-weight:700;font-size:22px;
+  line-height:1.16;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary);text-align:left;white-space:nowrap}
+.on .who{color:var(--accent-cyan)}
+.who .ico{color:currentColor;opacity:1}
+
+/* ---- the human gate: gold is its identity, lit = full gold ---- */
+.node.gate .nm{color:rgba(255,215,0,.74)}
+.node.gate.on .nm{color:var(--accent-gold)}
+.gsub{font-family:'DM Sans';font-weight:700;font-size:22px;line-height:1.16;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(255,215,0,.56);white-space:nowrap}
+.node.gate.on .gsub{color:var(--accent-gold)}
+.node.gate .who{color:rgba(255,215,0,.56)}
+.node.gate.on .who{color:rgba(255,236,150,.95)}
+/* the word INTERRUPT on the gate's top border (it appears in one state, the gate lit): a .tab, so the kit's
+   spill check lets it sit on the border */
+.tab.itab{height:38px;top:-19px;padding:0 14px;font-family:'DM Sans';font-weight:700;font-size:22px;letter-spacing:.12em;
+  text-transform:uppercase;white-space:nowrap;box-shadow:0 0 22px rgba(255,215,0,.30)}
+
+/* ---- the conditional edge: a pill on the edge, not a node ---- */
+.node.cedge{border-radius:999px;display:flex;align-items:center;justify-content:center;font-family:'DM Sans';font-weight:700;
+  font-size:22px;line-height:1;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:var(--rest-title);
+  background:rgba(10,12,16,.92)}
+.node.cedge.on{color:var(--accent-cyan)}
+
+/* ---- a junction on a wire (where wires split or join) ---- */
+.jd{fill:var(--rest-wire)}
+.jd.on{fill:var(--accent-cyan);filter:url(#glow-cyan)}
+
+/* ---- the verdict's 3 choices, under it: a fixed list, each value in the code face ---- */
+.ddown{display:flex;flex-direction:column;justify-content:center;border-radius:12px;padding:4px 0;
+  border:2px solid var(--accent-cyan);background:linear-gradient(180deg,rgba(0,194,255,.12),rgba(0,194,255,.04)),rgba(10,12,16,.9);
+  box-shadow:0 0 0 1px rgba(0,194,255,.30),0 0 36px rgba(0,194,255,.24)}
+.ddown .opt{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:24px;line-height:1;text-align:center;padding:10px 0;
+  color:var(--text-primary);white-space:nowrap}
+.ddown .opt+.opt{border-top:1.5px solid rgba(0,194,255,.30)}
+.solab{font-family:'DM Sans';font-weight:700;font-size:22px;line-height:1.2;letter-spacing:.10em;text-transform:uppercase;
+  color:var(--accent-cyan);white-space:nowrap;text-align:center}
+.sotxt{font-family:'DM Sans';font-weight:500;font-size:24px;line-height:1.25;color:var(--lit-sub);white-space:nowrap;text-align:center}
+
+/* ---- the AWS box: the name as AWS writes it, its plain description under it (series rule) ---- */
+.svc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 16px}
+.sn{font-family:'DM Sans';font-weight:700;font-size:28px;line-height:1.15;letter-spacing:0;text-transform:none;white-space:nowrap}
+.sd{font-family:'DM Sans';font-weight:600;font-size:22px;line-height:1.3;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--rest-sub);margin-top:4px;text-wrap:balance}
+.on .sd,.sd.on{color:var(--accent-cyan)}
+.svc.row{flex-direction:row;justify-content:flex-start;text-align:left;gap:18px}
+.svc.row .tx{display:flex;flex-direction:column;align-items:flex-start}
+.svc .ico{color:var(--text-secondary);opacity:.9}
+.svc.on .ico{color:var(--accent-cyan);opacity:1}
+/* a small upper-case line above a name (the database's CHECKPOINTER) */
+.eb{font-family:'DM Sans';font-weight:700;font-size:22px;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-secondary);white-space:nowrap;margin-bottom:2px}
+.on .eb{color:var(--accent-cyan)}
+
+/* a box's header written on its top-left (the AgentCore Runtime frame): name, then description */
+.hh{display:flex;align-items:baseline;gap:16px;white-space:nowrap}
+.hh .sd{margin-top:0}
+.hh .sn{color:var(--rest-title)}
+.hh.on .sn{color:var(--text-primary)}

@@ -3140,6 +3140,26 @@
     }
    ],
    "transitions": []
+  },
+  {
+   "project": "cost-alert-system",
+   "track": "longform-edited",
+   "date": "2026-12-09",
+   "source": "graph",
+   "transitions_from": null,
+   "music": [
+    {
+     "id": "unknown:?",
+     "pools": [
+      "intro_hype",
+      "epic_close"
+     ],
+     "chapters": [
+      "wholevideo(meditationbed)"
+     ]
+    }
+   ],
+   "transitions": []
   }
  ]
 }

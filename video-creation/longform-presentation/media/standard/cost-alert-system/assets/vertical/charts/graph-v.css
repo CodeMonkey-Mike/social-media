@@ -1,0 +1,62 @@
+/* =====================================================================================================
+   graph-v.css: the 9:16 cut (1080x1920) of cost-alert-system's GRAPH family: the stills `graph` and
+   `three-agents` (../../card-sources/charts/graph-vertical.html, three-agents-vertical.html) and the 2 animated
+   pages beside this file (graph-parallel, conditional-edge). Loaded LAST, after the 16:9 kit (graph-chart.css +
+   graph-parts.css for the stills; their copies graph-anim-chart.css + graph-anim-parts.css + graph-anim.css in
+   ../../charts/ for the animated pages, read only), so a still and the frame of the animated chart cut next to it
+   are the same pixels. Every rule is scoped to .portrait (the kit's PART 3): the 16:9 look is untouched.
+   The layout (where things go) is graph-v-geo.js, beside this file.
+
+   READ ON A PHONE (../VERTICAL-BRIEF.md), the same tiers as the flows family (flows-v.css): words in sentence case
+   40px and up, labels in capitals 34px and up (a node name in capitals 38 to 42px, an AWS description 36px, a tag
+   34px); nothing above y 120 or below y 1450; 72px side margins. graph-v-geo.js GRAPHV.qa checks the tiers.
+   Colours: the kit's, unchanged (cyan = the part being talked about, gold = the human gate).
+   NOTHING HERE MOVES BY ITSELF: no transition, no animation (html_clip.py refuses a page that has one).
+   ===================================================================================================== */
+
+/* ---- the head: one line, the same place on both charts of the family ---- */
+.portrait .head h1{font-size:60px;line-height:1.08;white-space:nowrap}
+
+/* ---- a graph node: its name, then who does it (the 16:9 look, phone sizes) ---- */
+.portrait .node.gn{gap:7px;padding:8px 14px}
+.portrait .gn .nm{font-size:42px;line-height:1}
+.portrait .node.pc .nm{font-size:38px;line-height:1.05}
+.portrait .who{font-size:34px;line-height:1.08;gap:10px;letter-spacing:.07em}
+/* an agent on ONE line: its name, then the star and AGENT */
+.portrait .node.gn.row{flex-direction:row;gap:18px}
+
+/* ---- the human gate ---- */
+.portrait .node.gate.gn{gap:5px;padding:8px 14px}
+.portrait .gn .nm.ic{display:flex;align-items:center;gap:12px;line-height:1}
+.portrait .gn .nm.ic .ico{color:currentColor;opacity:1}
+.portrait .gsub{font-size:34px;line-height:1.08;letter-spacing:.07em}
+
+/* ---- the conditional edge: a pill on the edge ---- */
+.portrait .node.cedge{font-size:36px;letter-spacing:.07em}
+
+/* ---- labels on the wires ---- */
+.portrait .wl{font-size:40px;line-height:1.1}
+
+/* ---- the AgentCore Runtime frame's name: above its top-left corner, the product name on 2 lines ---- */
+.portrait .hh.hv{display:flex;flex-direction:column;align-items:flex-start;gap:2px;white-space:normal}
+.portrait .hh.hv .sn{font-size:40px;line-height:1.1;white-space:normal}
+.portrait .hh.hv .sd{font-size:36px;line-height:1.15;letter-spacing:.06em}
+
+/* ---- an AWS box (the Lambda function in graph-parallel, DynamoDB) ---- */
+.portrait .svc .sn{font-size:40px;line-height:1.1}
+.portrait .svc .sd{font-size:34px;line-height:1.1;letter-spacing:.06em;margin-top:2px}
+.portrait .svc.row{gap:20px;padding:8px 22px}
+.portrait .eb{font-size:34px;line-height:1.08;letter-spacing:.10em;margin-bottom:2px}
+/* DynamoDB's name and its description on one line */
+.portrait .dbl{display:flex;align-items:baseline;gap:18px;white-space:nowrap}
+.portrait .dbl .sd{margin-top:0;white-space:nowrap}
+
+/* ---- the verdict's 3 choices (beside it) and the words STRUCTURED OUTPUT (on its other side) ---- */
+.portrait .ddown{padding:0;justify-content:space-evenly}
+.portrait .ddown .opt{font-size:40px;line-height:1;padding:0}
+.portrait .solab{font-size:34px;line-height:1.1;letter-spacing:.08em;white-space:normal;text-align:right}
+.portrait .sotxt{font-size:40px;line-height:1.15;white-space:normal;text-align:right}
+
+/* ---- the Lambda function (graph-parallel): an AWS box, its description on 2 lines ---- */
+.portrait .svc.lam{padding:6px 20px}
+.portrait .svc.lam .sd{text-align:center}

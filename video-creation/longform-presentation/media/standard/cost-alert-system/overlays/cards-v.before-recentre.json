@@ -1,0 +1,137 @@
+{
+ "deck": "../cost-alert-system.html",
+ "spine": "../spine/cost-alert-system EDIT.enhanced+deck.mp4",
+ "out": "../cost-alert-system VERTICAL-NOMUSIC.mp4",
+ "layout": {
+  "w": 1080,
+  "h": 1920,
+  "bg": "0x0a0c10",
+  "panes": [
+   {
+    "name": "deck",
+    "src": {
+     "x": 0,
+     "y": 0,
+     "w": 1371,
+     "h": 1012
+    },
+    "dst": {
+     "x": 0,
+     "y": 60,
+     "w": 1080,
+     "h": 796
+    }
+   },
+   {
+    "name": "webcam",
+    "src": {
+     "x": 1466,
+     "y": 400,
+     "w": 454,
+     "h": 680
+    },
+    "dst": {
+     "x": 206,
+     "y": 880,
+     "w": 668,
+     "h": 1000
+    }
+   }
+  ]
+ },
+ "face_reframe": {
+  "crop": {
+   "x": 868,
+   "y": 2,
+   "w": 604,
+   "h": 1076
+  },
+  "windows": [
+   [
+    0.033,
+    124.4
+   ],
+   [
+    509.366,
+    518.433
+   ]
+  ]
+ },
+ "cards": [
+  {
+   "id": "run-01",
+   "in": 34.38,
+   "out": 124.34,
+   "say": "We automate almost everything with AI now, and that can help us find m ... ment, and Google Cloud is budget and cost billing.",
+   "kind": "clip",
+   "src": "runs-v/run-01.mp4",
+   "cover_cards": [
+    "trajectory",
+    "four-layers",
+    "whole-system.alert",
+    "alert-flow",
+    "three-clouds"
+   ]
+  },
+  {
+   "id": "run-02",
+   "in": 131.9,
+   "out": 236.24,
+   "say": "So I'd make it self-service, in three steps. A form, an approval, and  ... going to the servers, and it started two days ago.",
+   "kind": "clip",
+   "src": "runs-v/run-02.mp4",
+   "cover_cards": [
+    "whole-system.self-service",
+    "self-service",
+    "alert-message.before",
+    "four-questions.all",
+    "whole-system.first-pass",
+    "first-pass.report",
+    "four-questions.three",
+    "first-pass.athena",
+    "first-pass-run",
+    "alert-message.after"
+   ]
+  },
+  {
+   "id": "run-03",
+   "in": 245.32,
+   "out": 417.08,
+   "say": "So in layer four, I'd bring in the agents. An agent is an AR model run ...  it. That's what people mean by human in the loop.",
+   "kind": "clip",
+   "src": "runs-v/run-03.mp4",
+   "cover_cards": [
+    "agent-loop",
+    "graph.all",
+    "graph-parallel",
+    "three-agents.cost",
+    "three-agents.change",
+    "three-agents.owner",
+    "guardrails.all",
+    "guardrails.tools",
+    "guardrails.numbers",
+    "guardrails.cap",
+    "graph.verdict",
+    "verdict-example",
+    "graph.gate"
+   ]
+  },
+  {
+   "id": "run-04",
+   "in": 426.7,
+   "out": 509.366,
+   "say": "If the verdict is expected, a plain code node sends a verdict as one m ... ool coil, so I can find the stuff that went wrong.",
+   "kind": "clip",
+   "src": "runs-v/run-04.mp4",
+   "cover_cards": [
+    "conditional-edge",
+    "interrupt-checkpointer",
+    "graph.ticket",
+    "graph.record",
+    "eval-score",
+    "score.trace"
+   ],
+   "fade_out": false
+  }
+ ]
+}

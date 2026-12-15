@@ -1,0 +1,25 @@
+{
+  "assets": [
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\short\\vertical-cards\\C3-a-payoff-v.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "1080x1920 RGB. Dark solana accent per settings.container_accent=solana: page #050409, purple glow top-right, faint green bottom-left; headline key word 'DTCC' lifted purple (180,127,254)=#B47EFF; divider = logo gradient #9945FF->#14F195 (sampled); eyebrow muted (133,136,150)~#848895, not coloured. Fonts: Playfair 900 headline, DM Sans eyebrow/labels, JetBrains Mono '114T' + source line. Content matches the 16:9 C3-a-payoff and DATA.md T2 ($114 trillion custody, 2025): eyebrow 'DTCC · ITS OWN 2025 FIGURES', 'The scale of DTCC', DTCC disc in a full purple ring, '114T' / 'IN CUSTODY' / 'WALL STREET'S ASSETS', source line. Layout is a reflow, not a squeeze: disc centred, stack flush-left as a group, centred. Short caption band y1400-1620 x110-970 holds zero text pixels; nothing within 24 px of any edge; no em dash; no cut glyph (zoomed)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\short\\vertical-cards\\C9-dtcc-solana-headline-v.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "1080x1920 RGB. A real mobile-view capture of the dtcc.com press release (Android UA, 432x768 @2.5x), not a bot wall, cookie banner or blank page. Headline verbatim, full and unclipped: 'DTCC Tokenization Service to Connect with Solana, Advancing Multi-Chain Strategy and Expanding Access to Leading Blockchain Networks' (matches the 16:9 receipt and DATA.md T1). Sub-headline 'DTC-tokenized assets expected to be available on Solana in the second half of 2027.' carries the 16:9 comp's #ffe14d highlight on both lines. The purple-ringed JetBrains Mono 'NOVEMBER 12, 2026' date chip is also the 16:9 comp's treatment and agrees with the page's 'Nov 12, 2026'. The ~300 px white gap (y~1345-1650) is deliberate (build_c9.py pushes the body under the caption zone), so the short's caption block (y~1420-1600) sits on clean white, never on receipt text; band measured with zero dark text pixels. The last body line ends ~y1880 with no glyph remnants under it (zoomed); right margin >=60 px, left >=40 px. The em dash after 'November 12, 2026' is DTCC's own verbatim text, not ours: not a defect."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\short\\vertical-cards\\C6-lit-v.png",
+      "verdict": "PASS",
+      "defects": [],
+      "fix": "",
+      "notes": "1080x1920 RGB. Same solana accent tokens as C3 (divider gradient sampled, eyebrow muted, 'live' green #14F195, 'coming' lifted purple). Fonts: Playfair 2-line headline, DM Sans labels and chips, JetBrains Mono dates, legend and sources. The portrait reflow of the 16:9 C6-lit/lit-motion has a top-to-bottom rail, rungs alternating left/right, and no label overlaps. All 6 rungs present with dates and chips identical to the 16:9: Oct 28 2025 Bitwise BSOL (LIVE), May 4 2026 Western Union USDPT (LIVE), July 28 2026 Morgan Stanley Solana Trust (LIVE), Oct 21 2026 Alpenglow (LIVE), NO DATE ZelleUSD on Solana (BUILDING), Second half of 2027 DTCC on Solana (PLANNED). The 4 shipped rungs are solid green and glowing. The 2 planned rungs stay OUTLINED with purple halos and glowing labels and chips. The white packet rests just above the DTCC node, the same place as the approved 16:9 lit-motion ('RX[5]-40'). Legend + 3-line sources start at y~1630, below the caption band; the band (y1400-1620) holds zero text pixels. Widest text ends x~978 (sources); nothing within 24 px of an edge; no em dash."
+    }
+  ]
+}

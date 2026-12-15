@@ -1,0 +1,78 @@
+{
+  "file": "C:\\Users\\mnede\\Documents\\Claude\\remotion\\src\\SolanaCaptions.ts",
+  "words": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\spine\\ALL.d.enhanced.medium-words.json",
+  "windows": [
+    [
+      0.0,
+      4.18
+    ],
+    [
+      32.7,
+      38.033
+    ]
+  ],
+  "captions_off": [],
+  "all_faces": false,
+  "cover_windows": [],
+  "skipped_short_faces": [
+    [
+      0.0,
+      5.0
+    ],
+    [
+      107.4,
+      112.033
+    ],
+    [
+      258.3,
+      263.233
+    ],
+    [
+      279.5,
+      281.467
+    ]
+  ],
+  "min_hold_s": 5.0,
+  "groups": 11,
+  "grouping": {
+    "max_words": 2,
+    "max_short": 4
+  },
+  "corrections_applied": 15,
+  "style": {
+    "fontFamily": "Montserrat,'Arial Black','Segoe UI',sans-serif",
+    "fontWeight": 900,
+    "textTransform": "lowercase",
+    "WebkitTextStroke": "12px #000",
+    "paintOrder": "stroke fill",
+    "pop": "scale 0.7 -> 1.12 -> 1 over ~9f",
+    "position": "bottom-center, TOPMOST (after the light-leak overlay in the tree)",
+    "load": "@remotion/google-fonts/Montserrat"
+  },
+  "first_groups": [
+    [
+      0.0,
+      "so wall"
+    ],
+    [
+      0.7,
+      "street isn't"
+    ],
+    [
+      1.36,
+      "talking about"
+    ],
+    [
+      2.4,
+      "solana anymore"
+    ],
+    [
+      32.94,
+      "smart money"
+    ],
+    [
+      33.34,
+      "is putting"
+    ]
+  ]
+}

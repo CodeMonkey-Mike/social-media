@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system animated chart: alert-flow (9:16)</title>
+<!--
+  The 9:16 twin of ../../charts/alert-flow.html (untouched): the same chart, the same words and figures, the same moves
+  on the same words at the SAME local times (its cue table T, copied below unchanged), re-composed NATIVE for a
+  1080x1920 phone frame.
+  WINDOW (../../charts/alert-flow.brief.md): spine 83.30 to 116.52 = 33.22 s, 997 frames at 30 fps; t = 0 is spine 83.30.
+  TIME-DRIVEN: window.setT(t) sets the whole frame from t alone (flows-anim-v.js); no CSS transition, animation or rAF.
+  Open with #t=20 to see one moment; no hash = the held end state. Rendered by cover_runs.py --vertical through
+  html_clip.py --frames 997 --size 1080x1920.
+
+  THE LAYOUT (flows-v.js FV.af): the 5 parts of one alert as a chain DOWN the middle (the 16:9 chain runs left to right):
+  shared-dev, its budget, AWS Budgets, SNS, the email to the FinOps team. A full-width chain leaves no room beside it, so
+  the SPEND meter sits inside the budget, under its words (16:9: it hangs over the budget on a tick), and ONE BUDGET PER
+  ACCOUNT and the UPDATED UP TO 3 TIMES A DAY caveat sit inside AWS Budgets, under its words (16:9: they hang under it
+  on a tick). The head, the margins and the orbs are the family's: the card before it in run-01 is whole-system.alert,
+  so the cut keeps the frame still and swaps the 4 layers for this chain.
+  THE MOVES (unchanged from the 16:9 page, each on its word, local seconds):
+    1.36  "account": shared-dev lights
+    1.94  "budget": a signal runs down to its budget, which lights
+    4.40  "spend": the SPEND meter appears in the budget and fills part way (spend so far this month)
+    8.60  "5,000": the figure and "dollars a month" appear in the budget
+   12.38  "AWS Budgets": a signal runs to AWS Budgets, which lights; the caveat UPDATED UP TO 3 TIMES A DAY on "Budgets."
+   14.36  "one budget": ONE BUDGET PER ACCOUNT lights inside AWS Budgets
+   19.42  "passes": the spend runs past the budget line; the part past it is red
+   21.90  "notifies": a signal runs to SNS (lit on "SNS", 22.54)
+   27.52  "emails": an email flies to the FinOps team; it lands on "team" (28.36), the node lights and THE ALERT appears
+   29.02  "which is": every box and edge lights, top to bottom (the CARDS row: "ending with all of it lit")
+   29.80  held to the end (33.22)
+  No figure on the meter (the budget line is the 5,000 above it). THE EXAMPLE (under the headline): the account and the
+  budget are made up. Facts: RESEARCH.md sections 2 and 3.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="flows-chart.css">
+<link rel="stylesheet" href="flows-group1.css">
+<link rel="stylesheet" href="flows-anim.css">
+<link rel="stylesheet" href="flows-v.css">
+</head>
+<body>
+<section class="frame chart portrait" id="frame"><div class="stage" id="stage"></div></section>
+<script src="flows-group1.js"></script>
+<script src="flows-v.js"></script>
+<script src="flows-anim-v.js"></script>
+<script>
+(function () {
+  "use strict";
+  var LEN = 33.22;
+  var T = {                       // ../../charts/alert-flow.html, unchanged
+    account: 1.36,                // "account"
+    toBudget: [1.94, 2.36],       // "budget": the signal to the budget, which lights as it lands
+    meter: 4.40,                  // "spend"
+    figure: 8.60,                 // "5,000"
+    toAws: [12.38, 12.78],        // "AWS Budgets"; shared-dev and its budget settle as it goes
+    caveat: 12.84,                // "Budgets."
+    perAccount: 14.36,            // "one budget for each account"
+    passes: [19.30, 20.10],       // "spend passes the budget": the spend runs past the budget line
+    toSns: [21.90, 22.48],        // "notifies", SNS lit on "SNS" (22.54)
+    email: [27.52, 28.36],        // "emails": the email flies, lands on "team"
+    all: 29.02,                   // "which is": every box and edge lights, top to bottom, 0.06 s a step, held from 29.8
+    end: 29.8
+  };
+  var SPENT = 0.52, BUDGET = 0.72, OVER = 0.92;   // the meter: spend so far, the budget line, spend once past it
+
+  /* ---------- build: FV.af ---------- */
+  var G = FV.af, B = G.n, M = G.meter;
+  var mx = B[1][0] + M.dx, my = B[1][1] + M.dy, mw = B[1][2] - 2 * M.dx, TW = M.trk[2];
+  A.fonts();
+  A.defs();
+  var h = [];
+  h.push(FV.orbs("red"));
+  h.push(FV.head("How one alert goes out", true));
+  h.push('<div class="corner" data-own><div class="lg">the example</div></div>');
+
+  var w = [];
+  for (var i = 0; i < 4; i++) w.push(A.wireSvg("w" + i, G.down(i), ["rest", "hi", "on"]));
+  h.push('<svg class="wires" width="1080" height="1920" viewBox="0 0 1080 1920">' + w.join("") + "</svg>");
+
+  // the signals and the email travel UNDER the boxes, so they leave one box and enter the next
+  h.push('<div class="tok" data-mover id="c0"></div><div class="tok sm" data-mover id="c1"></div><div class="tok sm" data-mover id="c2"></div>');
+  h.push('<div class="tchip" data-mover id="mail" style="width:' + FV.CHIP[0] + 'px;height:' + FV.CHIP[1] + 'px;border-radius:10px">' + ICO("mail", 28, "", 2.2) + "</div>");
+
+  [[2, "notifies"], [3, "emails"]].forEach(function (l) {
+    h.push(A.twins("l" + l[0], ["rest", "hi", "on"], function (c, at) {
+      return '<div class="wl' + (c ? " " + c : "") + '" ' + at + ' style="' + FV.labV(G.spine, G.gapMid(l[0])) + '">' + l[1] + "</div>";
+    }, true));
+  });
+  function box(name, i, looks, cls, inner) {
+    h.push(A.twins(name, looks, function (c, at) {
+      return A.node({ cls: cls, x: B[i][0], y: B[i][1], w: B[i][2], h: B[i][3], inner: inner }, c, at);
+    }));
+  }
+  function aws(name, i, nm, desc, cls) {
+    h.push(A.twins(name, ["rest", "hi", "on"], function (c, at) {
+      return A.svc({ x: B[i][0], y: B[i][1], w: B[i][2], h: B[i][3], name: nm, desc: desc, cls: cls }, c, at);
+    }));
+  }
+  box("n0", 0, ["rest", "hi", "on"], "ev row", FV.ico("cloud", 44) +
+    '<div class="tx"><div class="tn code">shared-dev</div><div class="ts">a dev account several teams share</div></div>');
+  box("n1", 1, ["rest", "hi", "on"], "ev box", '<div class="grp" style="top:' + G.grp.top + "px;height:" + G.grp.h + 'px">' + FV.ico("gauge", 44) +
+    '<div class="tx"><div class="tn">its budget</div><div class="figl"><span class="fig">5,000</span><span class="ts">dollars a month</span></div></div></div>');
+  aws("n2", 2, "AWS Budgets", "tracks spend against a budget", "top");
+  aws("n3", 3, "SNS", "notifications");
+  box("n4", 4, ["rest", "on"], "ev row tagged", '<div class="tab alert"><span class="tg">the alert</span></div>' + ICO("mail", 44) +
+    '<div class="tx"><div class="tn">an email to the FinOps team</div><div class="ts">the team that watches the cloud bill</div></div>');
+
+  // inside AWS Budgets, under its words: AWS's guidance (lit with it), then the caveat (gold, never the spotlight)
+  h.push(A.twins("per", ["rest", "hi", "on"], function (c, at) {
+    return "<div " + at + ' style="left:' + B[2][0] + "px;width:" + B[2][2] + "px;top:" + (B[2][1] + G.perY) + 'px;display:flex;justify-content:center">' +
+      '<div class="fact' + (c ? " " + c : "") + '">' + FV.ico("stack", 30, "", 2.1) + "one budget per account</div></div>";
+  }, true));
+  h.push('<div data-own id="cav" style="left:' + B[2][0] + "px;width:" + B[2][2] + "px;top:" + (B[2][1] + G.cavY) + 'px;display:flex;justify-content:center">' +
+    '<div class="fact cav">' + ICO("clock", 30, "", 2.1) + '<span>updated up to <span class="mono">3</span> times a day</span></div></div>');
+  // inside the budget, under its words: the SPEND meter (no figure: the budget line stands for the 5,000 above it)
+  h.push('<div class="meter" data-own data-box id="meter" style="left:' + mx + "px;top:" + my + "px;width:" + mw + "px;height:" + M.h + 'px">' +
+    '<span class="ml ab" id="ml" style="left:' + M.label[0] + "px;top:" + M.label[1] + 'px">spend</span>' +
+    '<div class="mtrk ab" style="left:' + M.trk[0] + "px;top:" + M.trk[1] + "px;width:" + TW + 'px">' +
+    '<div class="mf" id="mf"></div><div class="mo" id="mo"></div><div class="mb" id="mb" style="left:' + A.f(BUDGET * TW, 1) + 'px"></div></div></div>');
+  document.getElementById("stage").innerHTML = h.join("");
+
+  var N = [0, 1, 2, 3, 4].map(function (k) { return A.tw("n" + k); });
+  var Wr = [0, 1, 2, 3].map(function (k) { return A.wire("w" + k); });
+  var Lb = { 2: A.tw("l2"), 3: A.tw("l3") }, per = A.tw("per");
+  var cav = document.getElementById("cav"), meter = document.getElementById("meter");
+  var ml = document.getElementById("ml"), mf = document.getElementById("mf"), mo = document.getElementById("mo"), mb = document.getElementById("mb");
+  var comet = ["c0", "c1", "c2"].map(function (id) { return document.getElementById(id); }), mail = document.getElementById("mail");
+  var fig = Array.prototype.slice.call(document.querySelectorAll('[data-tw="n1"] .figl'));
+  var tab = Array.prototype.slice.call(document.querySelectorAll('[data-tw="n4"] .tab'));
+  var RED = [255, 64, 96], INK = [232, 234, 240];
+  function mix(c1, c2, u) { return [0, 1, 2].map(function (j) { return Math.round(A.lerp(c1[j], c2[j], u)); }); }
+  function rgba(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + A.f(a) + ")"; }
+
+  /* ---------- the frame at t (../../charts/alert-flow.html's setT; the 2 ticks to the meter and the pill are gone:
+     both sit inside their box here) ---------- */
+  function setT(t) {
+    t = +t || 0;
+    var s1 = A.up(t, T.toAws[0], 0.5), s2 = A.up(t, T.toSns[0] + 0.5, 0.5), s3 = A.up(t, T.email[1], 0.5);
+    // the final beat: step k of the chain (0 shared-dev, 1 its wire, 2 the budget, 3 its wire, 4 AWS Budgets, 5 its wire,
+    // 6 SNS) lights at T.all + 0.06 k; the email and its wire are lit already
+    function fin(k) { return A.up(t, T.all + 0.06 * k, 0.4); }
+    // a part's life: lit when talked about, visited when the next takes over, lit again in the final beat (f)
+    function life(tw, on, settle, f) { A.look(tw, 1, { on: on * (1 - settle) * (1 - f) + f, hi: on * settle * (1 - f) }); }
+    life(N[0], A.up(t, T.account, 0.35), s1, fin(0));
+    life(N[1], A.up(t, T.toBudget[1] - 0.1, 0.35), s1, fin(2));
+    life(N[2], A.up(t, T.toAws[1] - 0.1, 0.35), s2, fin(4));
+    life(N[3], A.up(t, T.toSns[1] - 0.05, 0.35), s3, fin(6));
+    A.look(N[4], 1, { on: A.up(t, T.email[1] - 0.06, 0.35) });
+    tab.forEach(function (e) { A.op(e, A.up(t, T.email[1] + 0.04, 0.3)); });
+    fig.forEach(function (e) { A.op(e, A.up(t, T.figure, 0.35)); });
+
+    // the wires: lit as their signal runs, then visited
+    A.wlife(Wr[0], A.trip(t, T.toBudget[0], T.toBudget[1]), 1, s1 * (1 - fin(1)));
+    A.wlife(Wr[1], A.trip(t, T.toAws[0], T.toAws[1]), 1, s2 * (1 - fin(3)));
+    A.wlife(Wr[2], A.trip(t, T.toSns[0], T.toSns[1]), 1, s3 * (1 - fin(5)));
+    A.wlife(Wr[3], A.trip(t, T.email[0], T.email[1]), 1, 0);
+    var l2 = A.up(t, T.toSns[0], 0.3);
+    A.look(Lb[2], 1, { on: l2 * (1 - s3) * (1 - fin(5)) + l2 * fin(5), hi: l2 * s3 * (1 - fin(5)) });
+    A.look(Lb[3], 1, { on: A.up(t, T.email[0], 0.3) });
+
+    // the signals: one comet at a time, then the email
+    var legs = [[Wr[0], T.toBudget], [Wr[1], T.toAws], [Wr[2], T.toSns]], shown = false;
+    legs.forEach(function (lg) {
+      if (shown || t < lg[1][0] - 0.01 || t > lg[1][1] + 0.2) return;
+      shown = true;
+      A.comet(comet, lg[0], A.trip(t, lg[1][0], lg[1][1]), A.win(t, lg[1][0], lg[1][1], 0.08, 0.14));
+    });
+    if (!shown) comet.forEach(function (e) { A.op(e, 0); });
+    A.at(mail, Wr[3], A.trip(t, T.email[0], T.email[1]), A.win(t, T.email[0], T.email[1], 0.10, 0.16), FV.CHIP);
+
+    // inside AWS Budgets
+    var fA = fin(4);
+    var pOn = A.up(t, T.perAccount + 0.05, 0.35);
+    A.look(per, pOn, { on: (1 - s2) * (1 - fA) + fA, hi: s2 * (1 - fA) });
+    A.op(cav, A.up(t, T.caveat, 0.4));
+
+    // the SPEND meter: part way this month, then past the budget line
+    A.op(meter, A.up(t, T.meter, 0.35));
+    var spend = SPENT * A.up(t, T.meter + 0.15, 0.8) + (OVER - SPENT) * A.trip(t, T.passes[0], T.passes[1]);
+    var over = A.clamp((spend - BUDGET) / (OVER - BUDGET), 0, 1), crossed = A.up(t, A.lerp(T.passes[0], T.passes[1], (BUDGET - SPENT) / (OVER - SPENT)), 0.25);
+    mf.style.width = A.f(Math.min(spend, BUDGET) * TW, 2) + "px";
+    mf.style.background = "linear-gradient(90deg,rgba(0,194,255,.95),rgba(0,194,255,.75))";
+    mf.style.boxShadow = "0 0 12px rgba(0,194,255,.35)";
+    mf.style.opacity = spend > 0.002 ? "1" : "0";
+    mo.style.left = A.f(BUDGET * TW, 2) + "px";
+    mo.style.width = A.f(Math.max(0, spend - BUDGET) * TW, 2) + "px";
+    mo.style.background = "linear-gradient(90deg,rgba(255,64,96,.98),rgba(255,64,96,.80))";
+    mo.style.boxShadow = "0 0 14px rgba(255,64,96,.50)";
+    mo.style.opacity = over > 0.002 ? "1" : "0";
+    mb.style.background = rgba(mix(INK, RED, crossed), 0.78 + 0.22 * crossed);
+    mb.style.boxShadow = crossed > 0.01 ? "0 0 10px " + rgba(RED, 0.6 * crossed) : "none";
+    meter.style.borderColor = rgba(mix([136, 146, 164], RED, crossed), 0.34 + 0.36 * crossed);
+    ml.style.color = rgba(mix([136, 146, 164], RED, crossed), 1);
+  }
+
+  A.start({ id: "alert-flow", len: LEN, T: T, setT: setT });
+})();
+</script>
+</body>
+</html>

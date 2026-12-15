@@ -1,0 +1,239 @@
+{
+ "project": "solana",
+ "written": "2026-12-13",
+ "blocker": "envato-profile is logged out: the Download click opens 'Subscribe to download / Already have an account? Sign in' (debug shot video-creation/cache/envato-broll/shots/envato-license-debug.png). Mike runs python video-creation/skills/envato-broll/setup_envato.py, signs in, closes the window.",
+ "picks": [
+  {
+   "id": "BR-1",
+   "slug": "wall-street-sign",
+   "file": "assets/vid/BR-1-wall-street-sign.mp4",
+   "beat": "CH1@5.00-7.70",
+   "slot_s": 2.7,
+   "pick": {
+    "title": "WALL STREET Spelled & Written Street Sign in the Middle of Manhattan, New York, with a Large Buildin BlackBoxGuild",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/86b1d569-50e9-4f2e-85ad-3e386d704122?itemType=stock-video",
+    "search_json": "BR-1.json",
+    "index": 8
+   },
+   "preview": "_previews/envato/pv/BR-1/c8.mp4",
+   "trim_in_s": 1.5,
+   "trim_out_s": 6.2,
+   "trim_len_s": 4.7,
+   "why": "Literal noun: the WALL ST street sign, low angle, cool dark grade, smooth slow camera drift; sign sits upper-middle so the bottom-left LINE-CAPTION 'DTCC IS THE COMPANY THAT HOLDS' has clean space. Not the exchange facade.",
+   "timing_note": "any 2.7 s inside the window; motion is continuous throughout",
+   "bench": {
+    "title": "Road sign with the Wall Street inscription. Low angle view. Grey building with columns at backdrop. megafilm",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/9efdf17b-a154-443c-96ec-9f171e347894?itemType=stock-video",
+    "search_json": "BR-1.json",
+    "index": 10,
+    "why": "WALL ST sign over a colonnade, darker; sign sits where the caption goes"
+   },
+   "status": "PICKED, NOT DOWNLOADED (Envato session logged out)"
+  },
+  {
+   "id": "BR-2",
+   "slug": "trading-screens",
+   "file": "assets/vid/BR-2-trading-screens.mp4",
+   "beat": "CH2@56.20-58.20",
+   "slot_s": 2.0,
+   "pick": {
+    "title": "Computer Monitors Showing Financial Data in Office DC_Studio",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/b011fb41-9083-4a99-a4ea-a188a36e37d5?itemType=stock-video",
+    "search_json": "BR-2.json",
+    "index": 5
+   },
+   "preview": "_previews/envato/pv/BR-2/c5.mp4",
+   "trim_in_s": 2.0,
+   "trim_out_s": 6.0,
+   "trim_len_s": 4.0,
+   "why": "Six-monitor trading desk in a dark office, slow push-in; the data is unreadable texture (no figure competes with the 4.7 quadrillion count-up), no exchange or broker logo.",
+   "timing_note": "any 2.0 s; push-in is continuous",
+   "bench": {
+    "title": "Man Working on Multiple Computer Screens at Night mshmeljov",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/68bdf064-94a6-4334-8098-6bda11b73f44?itemType=stock-video",
+    "search_json": "BR-2.json",
+    "index": 2,
+    "why": "man at multiple screens at night, over-shoulder"
+   },
+   "status": "PICKED, NOT DOWNLOADED (Envato session logged out)"
+  },
+  {
+   "id": "BR-3",
+   "slug": "payment-sent-phone",
+   "file": "assets/vid/BR-3-payment-sent-phone.mp4",
+   "beat": "CH3@112.03-115.30",
+   "slot_s": 3.27,
+   "pick": {
+    "title": "Modern Smartphone Payment Notification Pop-Up moovstock",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/c28feeb4-71eb-4a1d-b6d8-6ae2c93663c1?itemType=stock-video",
+    "search_json": "BR-3c.json",
+    "index": 6
+   },
+   "preview": "_previews/envato/pv/BR-3c/c6.mp4",
+   "trim_in_s": 0.0,
+   "trim_out_s": 5.0,
+   "trim_len_s": 5.0,
+   "why": "Literal for 'the payment network': a phone on a dark navy ground receives a 'Payment sent' notification; generic OS lock screen, no third-party payment brand.",
+   "timing_note": "whole 5.0 s clip kept (shorter than slot+2 s handles); notification drops in ~1.0-2.3 s, readable from ~2.3 s: an in-point near 0.6 s lands it on 'payment network'",
+   "bench": {
+    "title": "Hands Using Smartphone With Laptop Computer in Dark Motortion",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/cdb83ad8-59b9-4c2d-af84-adc17c5b5c53?itemType=stock-video",
+    "search_json": "BR-3b.json",
+    "index": 12,
+    "why": "dark close hands on a phone over a laptop, no screen visible (tone match, not literal)"
+   },
+   "status": "PICKED, NOT DOWNLOADED (Envato session logged out)"
+  },
+  {
+   "id": "BR-4",
+   "slug": "london-thames-night",
+   "file": "assets/vid/BR-4-london-thames-night.mp4",
+   "beat": "CH3@136.10-139.48",
+   "slot_s": 3.38,
+   "pick": {
+    "title": "Night Aerial Shot Of London’s Skyscrapers And Bridges Over The Thames capturingadventure",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/2b0bb976-1e42-41aa-8115-c3945bc1dbf8?itemType=stock-video",
+    "search_json": "BR-4.json",
+    "index": 4
+   },
+   "preview": "_previews/envato/pv/BR-4/c4.mp4",
+   "trim_in_s": 2.0,
+   "trim_out_s": 7.4,
+   "trim_len_s": 5.4,
+   "why": "Establishing shot for 'main stage in London': night aerial down the Thames, Tower Bridge lit, the Shard and the City towers under a red dusk band; darkest, most clearly London of the set.",
+   "timing_note": "any 3.38 s; slow forward drone travel throughout",
+   "bench": {
+    "title": "Aerial shot of illuminated bridges in London spanning Thames and blue hour cityscape view BlackBoxGuild",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/1fab060e-ae78-41c4-8912-5cd0dc3f6aa4?itemType=stock-video",
+    "search_json": "BR-4.json",
+    "index": 10,
+    "why": "blue-hour Tower Bridge aerial, pink sky, brighter"
+   },
+   "status": "PICKED, NOT DOWNLOADED (Envato session logged out)"
+  },
+  {
+   "id": "BR-5",
+   "slug": "poker-chips-push",
+   "file": "assets/vid/BR-5-poker-chips-push.mp4",
+   "beat": "CH4@173.70-177.65",
+   "slot_s": 3.95,
+   "pick": {
+    "title": "Close Up Of Hands Pushing Stacks of Poker Chips Cinematic_Vision",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/a6678ae3-fe62-4d52-b2cf-1657da334bea?itemType=stock-video",
+    "search_json": "BR-5.json",
+    "index": 11
+   },
+   "preview": "_previews/envato/pv/BR-5/c11.mp4",
+   "trim_in_s": 1.4,
+   "trim_out_s": 7.35,
+   "trim_len_s": 5.95,
+   "why": "'Four more chips already on the table', made literal: stacks of chips in a spotlight on dark felt, then two hands push them all in toward the lens. No printed felt text.",
+   "timing_note": "the clip fades to black after ~7.5 s, so the window stops at 7.35; hands enter ~5.3 s, push ~6.0-7.3 s",
+   "bench": {
+    "title": "Hand Moves Poker Chips on Table volv52",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/49fc1896-2cba-4ca3-b52f-b43290b96bbc?itemType=stock-video",
+    "search_json": "BR-5.json",
+    "index": 6,
+    "why": "dark felt, chip stacks then a hand sweeping chips over the betting box"
+   },
+   "status": "PICKED, NOT DOWNLOADED (Envato session logged out)"
+  },
+  {
+   "id": "BR-6",
+   "slug": "server-corridor-dolly",
+   "file": "assets/vid/BR-6-server-corridor-dolly.mp4",
+   "beat": "CH4@215.30-218.00",
+   "slot_s": 2.7,
+   "pick": {
+    "title": "Data Center Dolly Shot with Rows of Servers HeroImages",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/d48454b8-a892-4729-b775-e4c4d575f71e?itemType=stock-video",
+    "search_json": "BR-6.json",
+    "index": 7
+   },
+   "preview": "_previews/envato/pv/BR-6/c7.mp4",
+   "trim_in_s": 2.0,
+   "trim_out_s": 6.7,
+   "trim_len_s": 4.7,
+   "why": "'And the network itself just got an upgrade': a dark teal server corridor whose lights power on, then a steady forward dolly (continuous camera travel).",
+   "timing_note": "lights flicker on ~1.9-2.5 s (window starts at 2.0 so the file never leads black); an in-point at file 0.0 keeps the power-on on 'the network itself'",
+   "bench": {
+    "title": "Futuristic Data Center Corridor With Glowing Digital Lights AfterEffectsCreations",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/8a1c2373-66d9-4f6a-a233-b310761b6d42?itemType=stock-video",
+    "search_json": "BR-6.json",
+    "index": 8,
+    "why": "purple neon speed-tunnel flythrough, motion-blurred, more abstract"
+   },
+   "status": "PICKED, NOT DOWNLOADED (Envato session logged out)"
+  },
+  {
+   "id": "BR-7",
+   "slug": "cranes-night-timelapse",
+   "file": "assets/vid/BR-7-cranes-night-timelapse.mp4",
+   "beat": "CH5@250.45-254.30",
+   "slot_s": 3.85,
+   "pick": {
+    "title": "Construction Cranes Lifting Materials at Night AlinStock",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/eb8ed449-f4a1-4f3f-ac51-0c32d3b0779a?itemType=stock-video",
+    "search_json": "BR-7.json",
+    "index": 1
+   },
+   "preview": "_previews/envato/pv/BR-7/c1.mp4",
+   "trim_in_s": 2.0,
+   "trim_out_s": 7.85,
+   "trim_len_s": 5.85,
+   "why": "Building while nobody is paying attention: floodlit tower cranes slewing over a concrete skeleton at night, timelapse, dark purple-brown sky, no people, no text.",
+   "timing_note": "continuous timelapse, no scene cuts",
+   "bench": {
+    "title": "Nighttime Construction Site with Cranes Working on Building RoStVision",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/33be5ba8-ffa9-4a16-b4a9-6a34a2677c4a?itemType=stock-video",
+    "search_json": "BR-7.json",
+    "index": 2,
+    "why": "dusk-to-night timelapse of cranes over a tower block, starts brighter"
+   },
+   "status": "PICKED, NOT DOWNLOADED (Envato session logged out)"
+  },
+  {
+   "id": "BR-8",
+   "slug": "crowd-clapping",
+   "file": "assets/vid/BR-8-crowd-clapping.mp4",
+   "beat": "CH5@276.15-279.50",
+   "slot_s": 3.35,
+   "pick": {
+    "title": "Energetic Crowd Clapping at Concert in Dark Venue Grey_Coast_Media",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/e4819a51-fb52-4000-81c0-e72f8b25699e?itemType=stock-video",
+    "search_json": "BR-8.json",
+    "index": 10
+   },
+   "preview": "_previews/envato/pv/BR-8/c10.mp4",
+   "trim_in_s": 5.0,
+   "trim_out_s": 10.35,
+   "trim_len_s": 5.35,
+   "why": "Community energy: silhouetted hands clapping overhead into warm hazy stage light (the plan's 'hands up, warm stage light'); dark lower half takes the LINK IN THE DESCRIPTION lower-third.",
+   "timing_note": "one continuous 21 s shot, no cuts",
+   "bench": {
+    "title": "Silhouetted Concert Crowd Cheering in Colorful Stage Lights BlackBoxGuild",
+    "author": "",
+    "url": "https://app.envato.com/search/stock-video/22d883e2-21ab-421b-8b9d-ed6f14d4f042?itemType=stock-video",
+    "search_json": "BR-8.json",
+    "index": 12,
+    "why": "wide silhouetted crowd, hands up, stage washes purple to teal, darker"
+   },
+   "status": "PICKED, NOT DOWNLOADED (Envato session logged out)"
+  }
+ ]
+}
