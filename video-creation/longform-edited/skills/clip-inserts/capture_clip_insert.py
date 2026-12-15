@@ -27,6 +27,7 @@ words="<transcript>" · FAIL <why> · PROGRESS <n>%
 Exit: 0 = OK · 1 = FAIL · 2 = usage.
 """
 import argparse
+import io
 import os
 import re
 import shutil
@@ -34,9 +35,12 @@ import signal
 import subprocess
 import sys
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any, TypeGuard
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 DEFAULT_FONTS = [
     Path("C:/Windows/Fonts/Montserrat-Bold.otf"),
@@ -57,7 +61,11 @@ def tc(s: str) -> float:
 
 
 class _Result:
-    def __init__(self, rc, text):
+    returncode: int
+    stdout: str
+    stderr: str
+
+    def __init__(self, rc: int, text: str) -> None:
         self.returncode, self.stdout, self.stderr = rc, text, text
 
 
@@ -71,7 +79,7 @@ def _kill_tree(pid: int):
             pass
 
 
-def run(cmd, timeout=None, **kw):
+def run(cmd: Sequence[str | Path], timeout: float | None = None, **kw: Any) -> subprocess.CompletedProcess[str] | _Result:
     """ffmpeg / ffprobe (no timeout): captured pipes. yt-dlp (a timeout is given): output goes to a FILE and a timeout
     kills the whole process TREE. yt-dlp spawns ffmpeg / node children that inherit its pipes, so a plain
     subprocess.run(timeout=) kills yt-dlp and then waits forever for the orphan holding the pipe (2026-10-09)."""
@@ -90,7 +98,7 @@ def run(cmd, timeout=None, **kw):
         return _Result(rc, log.read())
 
 
-def probe(path, entries, select=None):
+def probe(path: Path, entries: str, select: str | None = None) -> str:
     cmd = ["ffprobe", "-v", "error"]
     if select:
         cmd += ["-select_streams", select]
@@ -98,24 +106,24 @@ def probe(path, entries, select=None):
     return run(cmd).stdout.strip()
 
 
-def duration(path) -> float:
+def duration(path: Path) -> float:
     try:
         return float(probe(path, "format=duration").splitlines()[0])
     except Exception:
         return 0.0
 
 
-def has_audio(path) -> bool:
+def has_audio(path: Path) -> bool:
     return "audio" in probe(path, "stream=codec_type", "a")
 
 
-def mean_volume_db(path) -> float:
+def mean_volume_db(path: Path) -> float:
     r = run(["ffmpeg", "-v", "info", "-i", str(path), "-af", "volumedetect", "-vn", "-f", "null", "-"])
     m = re.search(r"mean_volume:\s*(-?[\d.]+) dB", r.stderr or "")
     return float(m.group(1)) if m else -99.0
 
 
-def ytdlp_cmd():
+def ytdlp_cmd() -> list[str]:
     exe = shutil.which("yt-dlp")
     return [exe] if exe else [sys.executable, "-m", "yt_dlp"]
 
@@ -125,18 +133,18 @@ def ff_escape_path(p: Path) -> str:
     return str(p).replace("\\", "/").replace(":", "\\:")
 
 
-SECTION_TIMEOUT = 240     # a DASH stream that will not seek stalls here (every-job, 2026-10-08): fall through, never hang
+section_timeout = 240     # a DASH stream that will not seek stalls here (every-job, 2026-10-08): fall through, never hang
 FULL_TIMEOUT = 1800
 
 
-def pull_section(url, start, end, tmp: Path, fmt: str, name: str):
+def pull_section(url: str, start: float, end: float, tmp: Path, fmt: str, name: str) -> Path | None:
     out = tmp / f"{name}.%(ext)s"
     for stale in tmp.glob(f"{name}.*"):
         stale.unlink(missing_ok=True)
-    print(f"  pulling the section [{fmt}] (timeout {SECTION_TIMEOUT}s) ...", flush=True)
+    print(f"  pulling the section [{fmt}] (timeout {section_timeout}s) ...", flush=True)
     r = run(ytdlp_cmd() + ["--no-playlist", "-f", fmt, "--download-sections", f"*{start:.3f}-{end:.3f}",
                            "--force-keyframes-at-cuts", "--merge-output-format", "mp4", "-o", str(out), url],
-            timeout=SECTION_TIMEOUT)
+            timeout=section_timeout)
     files = sorted(p for p in tmp.glob(f"{name}.*") if p.suffix.lower() not in (".part", ".ytdl"))
     if r.returncode != 0 or not files:
         print(f"  section pull [{fmt}] failed (rc {r.returncode}): {(r.stderr or r.stdout).strip().splitlines()[-1:] or ['no output']}", flush=True)
@@ -144,7 +152,7 @@ def pull_section(url, start, end, tmp: Path, fmt: str, name: str):
     return files[0]
 
 
-def pull_audio(url, tmp: Path):
+def pull_audio(url: str, tmp: Path) -> Path | None:
     out = tmp / "audio.%(ext)s"
     print(f"  pulling the FULL audio (timeout {FULL_TIMEOUT}s) ...", flush=True)
     r = run(ytdlp_cmd() + ["--no-playlist", "-f", "ba/b", "-o", str(out), url], timeout=FULL_TIMEOUT)
@@ -155,7 +163,7 @@ def pull_audio(url, tmp: Path):
     return files[0]
 
 
-def pull_full(url, tmp: Path):
+def pull_full(url: str, tmp: Path) -> Path | None:
     out = tmp / "full.%(ext)s"
     print(f"  pulling the FULL video <= 720p (timeout {FULL_TIMEOUT}s) ...", flush=True)
     r = run(ytdlp_cmd() + ["--no-playlist", "-f", "bv*[height<=720]+ba/b[height<=720]/bv*+ba/b",
@@ -192,15 +200,16 @@ def fit_caption_size(caption: str, font: Path) -> int:
     return size
 
 
-def normalise(video: Path, out: Path, dur: float, caption: str, font: Path, tmp: Path,
-              audio: Path = None, video_offset: float = 0.0, audio_offset: float = 0.0, fps: int = 30,
-              caption_pos: str = "bottom", band_h: int = 96, band_opaque: bool = False):
+def normalise(video: Path, out: Path, dur: float, caption: str, font: Path | None, tmp: Path,
+              audio: Path | None = None, video_offset: float = 0.0, audio_offset: float = 0.0, fps: int = 30,
+              caption_pos: str = "bottom", band_h: int = 96, band_opaque: bool = False) -> bool:
     """One ffmpeg pass: trim to the window, letterbox to 1920x1080 @fps, burn the caption, AAC 48k stereo.
     caption_pos 'top' puts the band at the top of the frame: use it whenever the source carries its own lower-third
     (a news chyron, a network bug), so the two never stack (retire-early visual-qa, 2026-10-10)."""
     vf = ("scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,"
           f"fps={fps},format=yuv420p")
     if caption:   # a reaction clip (--no-caption) carries no band: nothing to name (clip-inserts.md rule 6)
+        assert font is not None   # main exits before this when a caption has no font
         textfile = tmp / "caption.txt"
         textfile.write_text(caption, encoding="utf-8")
         band_y, text_y = ("0", "26") if caption_pos == "top" else ("ih-96", "h-70")
@@ -240,7 +249,7 @@ def whisper_words(path: Path, model_name: str) -> str:
     return " ".join(str(res.get("text", "")).split())
 
 
-def norm_words(s: str):
+def norm_words(s: str) -> list[str]:
     return re.findall(r"[a-z0-9']+", s.lower())
 
 
@@ -255,8 +264,8 @@ def phrase_heard(expect: str, heard: str) -> bool:
     return i == len(e) and len(e) > 0
 
 
-def main():
-    global SECTION_TIMEOUT
+def main() -> None:
+    global section_timeout
     ap = argparse.ArgumentParser()
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--url", help="the page / video URL (pulled with yt-dlp)")
@@ -276,9 +285,9 @@ def main():
     ap.add_argument("--keep-src", action="store_true", help="keep the raw pulls beside the project's _previews/")
     ap.add_argument("--band-height", type=int, default=96, help="context band height px (default 96); raise it to cover a source lower-third (e.g. 140)")
     ap.add_argument("--band-opaque", action="store_true", help="fully opaque band (default 55%% black): use when a source lower-third / bug would ghost through (bullish-on-kaspa CLIP-1 visual-qa, 2026-11-04)")
-    ap.add_argument("--section-timeout", type=int, default=SECTION_TIMEOUT, help="seconds before a section pull is abandoned for the next method")
+    ap.add_argument("--section-timeout", type=int, default=section_timeout, help="seconds before a section pull is abandoned for the next method")
     a = ap.parse_args()
-    SECTION_TIMEOUT = a.section_timeout
+    section_timeout = a.section_timeout
     if a.no_caption:
         a.caption = ""
     elif not a.caption:
@@ -308,7 +317,7 @@ def main():
 
     print(f"CLIP-INSERT window {start:.3f}-{end:.3f} ({dur:.3f}s) from {a.file or a.url}")
     method, video, audio, v_off, a_off = None, None, None, 0.0, 0.0
-    def usable(p):
+    def usable(p: Path | None) -> TypeGuard[Path]:
         return p is not None and has_audio(p) and mean_volume_db(p) > -45.0 and duration(p) >= dur - 0.5
     if a.file:
         local = Path(a.file)

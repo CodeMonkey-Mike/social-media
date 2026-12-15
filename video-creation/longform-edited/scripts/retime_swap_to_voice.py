@@ -24,18 +24,39 @@ It also FAILS when the model ran so late that the face window needs footage past
 Machine line: SWAP-RETIME ok|FAIL delay_before=<min..max ms> residual=<max ms> coverage=<pct> frames=N
 """
 import argparse
+import io
 import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any, TypedDict
 
 import numpy as np
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HOP = 0.01      # 10 ms envelope
+Arr = Any       # a numpy array (numpy is not in the type checker's environment, so its types are unknown there)
 
 
-def envelope(path, sr=8000):
+class RetimeReport(TypedDict):
+    """What <out>.retime.json holds."""
+    swap: str
+    voice: str
+    out: str
+    fps: float
+    frames: int
+    source_fps: float
+    delay_before_ms: list[int]
+    residual_delay_after_ms: int
+    speech_windows_locked_pct: float
+    window_s: list[float]
+    window_frames_past_the_end_of_the_returned_clip_pct: float
+    delay_curve_s_ms: list[list[float]]
+    passed: bool
+
+
+def envelope(path: Path, sr: int = 8000) -> Arr:
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"], capture_output=True).stdout
     x = np.frombuffer(raw, dtype=np.int16).astype(np.float32)
     hop = int(sr * HOP)
@@ -43,7 +64,7 @@ def envelope(path, sr=8000):
     return np.sqrt((x[: n * hop].reshape(n, hop) ** 2).mean(1))
 
 
-def probe(path):
+def probe(path: Path) -> tuple[int, int, float]:
     out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height,r_frame_rate",
                                    "-of", "json", str(path)]).decode()
     s = json.loads(out)["streams"][0]
@@ -51,13 +72,13 @@ def probe(path):
     return int(s["width"]), int(s["height"]), float(a) / float(b)
 
 
-def feat(e):
+def feat(e: Arr) -> Arr:
     """log envelope, z-scored: loudness shape, not level."""
     x = np.log1p(e)
     return (x - x.mean()) / (x.std() + 1e-9)
 
 
-def dtw_map(ref, out, max_lead, max_delay):
+def dtw_map(ref: Arr, out: Arr, max_lead: float, max_delay: float) -> Arr:
     """for every ref index i, the out index j saying the same thing (banded DTW on the envelope shape)."""
     a, b = feat(ref), feat(out)
     n, m = len(a), len(b)
@@ -101,7 +122,7 @@ def dtw_map(ref, out, max_lead, max_delay):
     return jm / np.maximum(cnt, 1)
 
 
-def local_delay(ref, out, max_delay, win=0.8, step=0.1):
+def local_delay(ref: Arr, out: Arr, max_delay: float, win: float = 0.8, step: float = 0.1) -> tuple[Arr, Arr, Arr]:
     """(times, delays, locked flags) for every speech window of ref: the delay of `out` behind it."""
     n = min(len(ref), len(out))
     w, st, md = int(win / HOP), int(step / HOP), int(max_delay / HOP)
@@ -127,7 +148,7 @@ def local_delay(ref, out, max_delay, win=0.8, step=0.1):
     return np.array(ts), np.array(ds), np.array(ok)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("swap")
     ap.add_argument("voice")
@@ -175,6 +196,7 @@ def main():
     enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{a.fps}", "-i", "-",
                             "-an", "-c:v", "libx264", "-crf", "14", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(outp)],
                            stdin=subprocess.PIPE)
+    assert enc.stdin is not None   # stdin=PIPE above
     for i in idx:
         enc.stdin.write(raw[i * fsz: (i + 1) * fsz])
     enc.stdin.close()
@@ -184,16 +206,16 @@ def main():
     # PROOF: warp the returned audio's envelope with the same map; the leftover delay in EVERY speech window
     te = ti * HOP
     warped = np.interp(np.maximum.accumulate(te + d), np.arange(len(got)) * HOP, got)
-    ts2, ds2, ok2 = local_delay(ref, warped, 0.4)
+    _ts2, ds2, ok2 = local_delay(ref, warped, 0.4)
     coverage = float(ok2.mean()) if len(ok2) else 0.0
     resid = float(np.abs(ds2[ok2]).max()) if ok2.any() else 9.9
     curve = [[round(float(x), 1), int(round(float(np.interp(x, te, d)) * 1000))] for x in np.arange(0.5, dur, 0.5)]
     passed = resid <= 0.06 and coverage >= 0.9 and ran_out < 0.02
-    report = {"swap": str(swap), "voice": str(voice), "out": str(outp), "fps": a.fps, "frames": int(n_frames), "source_fps": sfps,
-              "delay_before_ms": [int(round(float(d[speech].min()) * 1000)), int(round(float(d[speech].max()) * 1000))],
-              "residual_delay_after_ms": int(round(resid * 1000)), "speech_windows_locked_pct": round(coverage * 100, 1),
-              "window_s": [round(win[0], 3), round(win[1], 3)],
-              "window_frames_past_the_end_of_the_returned_clip_pct": round(ran_out * 100, 1), "delay_curve_s_ms": curve, "passed": passed}
+    report: RetimeReport = {"swap": str(swap), "voice": str(voice), "out": str(outp), "fps": a.fps, "frames": int(n_frames), "source_fps": sfps,
+                            "delay_before_ms": [int(round(float(d[speech].min()) * 1000)), int(round(float(d[speech].max()) * 1000))],
+                            "residual_delay_after_ms": int(round(resid * 1000)), "speech_windows_locked_pct": round(coverage * 100, 1),
+                            "window_s": [round(win[0], 3), round(win[1], 3)],
+                            "window_frames_past_the_end_of_the_returned_clip_pct": round(ran_out * 100, 1), "delay_curve_s_ms": curve, "passed": passed}
     outp.with_suffix(".retime.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"SWAP-RETIME {'ok' if passed else 'FAIL'} delay_before={report['delay_before_ms'][0]}..{report['delay_before_ms'][1]}ms "
           f"residual={report['residual_delay_after_ms']}ms coverage={report['speech_windows_locked_pct']}% frames={n_frames}")

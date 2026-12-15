@@ -26,35 +26,38 @@ Usage: python measure_face_reframe.py <media/<project>> [--scope ALL] [--samples
 Machine line: FACE-REFRAME scale=1.427 x=-702 y=-388 windows=9 centered=true · WROTE <json>
 """
 import argparse
+import io
 import json
 import re
 import statistics
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 from PIL import Image
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 FACE_RE = re.compile(r"^\|\s*\d+\s*\|\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*\|", re.M)
 W, H = 1920, 1080
 EYE_IN_BOX = 0.40      # the eye line sits about 40% down a Haar frontal-face box
 HAIR_ABOVE_BOX = 0.33  # the top of the hair sits about a third of the box height above the box
 
 
-def source_spine(proj: Path, scope: str):
+def source_spine(proj: Path, scope: str) -> Path | None:
     hits = sorted(h for h in (proj / "spine").glob(f"{scope}.?.*.mp4")
                   if h.name[len(scope) + 1] >= "c" and ".lowbps." not in h.name and ".paused." not in h.name)
     return hits[-1] if hits else None
 
 
-def grab(video: Path, t: float, dest: Path):
+def grab(video: Path, t: float, dest: Path) -> Path | None:
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{t:.3f}", "-i", str(video), "-frames:v", "1", str(dest)], capture_output=True)
     return dest if dest.is_file() else None
 
 
-def face_box(png: Path):
+def face_box(png: Path) -> tuple[int, ...] | None:
     """(x, y, w, h) of the largest frontal face, or None."""
     import cv2
     img = cv2.imread(str(png))
@@ -64,13 +67,13 @@ def face_box(png: Path):
     for name, (sf, mn) in (("haarcascade_frontalface_default.xml", (1.1, 5)), ("haarcascade_frontalface_alt2.xml", (1.05, 3)),
                            ("haarcascade_frontalface_default.xml", (1.05, 2))):
         casc = cv2.CascadeClassifier(cv2.data.haarcascades + name)
-        faces = casc.detectMultiScale(gray, scaleFactor=sf, minNeighbors=mn, minSize=(120, 120))
+        faces = cast(Any, casc.detectMultiScale(gray, scaleFactor=sf, minNeighbors=mn, minSize=(120, 120)))
         if len(faces):
             return tuple(int(v) for v in max(faces, key=lambda f: f[2] * f[3]))
     return None
 
 
-def active_area(png: Path):
+def active_area(png: Path) -> tuple[int, int, int, int] | None:
     """(x0, x1, y0, y1) of the live picture: black pillar / letter bars excluded."""
     im = np.asarray(Image.open(png).convert("RGB")).astype(np.int32).sum(2)
     cols = np.where((im < 45).mean(0) < 0.98)[0]
@@ -80,7 +83,8 @@ def active_area(png: Path):
     return int(cols[0]), int(cols[-1]) + 1, int(rows[0]), int(rows[-1]) + 1
 
 
-def solve(cx, eye_y, head_top, area, eye_line, max_headroom, smin, smax):
+def solve(cx: float, eye_y: float, head_top: float, area: tuple[float, float, float, float], eye_line: float,
+          max_headroom: float, smin: float, smax: float) -> tuple[float, float, float, bool, dict[str, float]]:
     ax0, ax1, ay0, ay1 = area
     need = {
         "cover_left_right": (W / 2) / max(1.0, min(cx - ax0, ax1 - cx)),
@@ -98,7 +102,7 @@ def solve(cx, eye_y, head_top, area, eye_line, max_headroom, smin, smax):
     return s, left, top, centered, need
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project_dir")
     ap.add_argument("--scope", default="ALL")
@@ -177,7 +181,7 @@ def main():
         im.crop((int(left), int(top), int(left + W / s), int(top + H / s))).resize((960, 540)).save(qa / f"F{i}.jpg", quality=88)
     for p in qa.glob("_src-*.png"):
         p.unlink()
-    result = {
+    result: dict[str, Any] = {
         "spine": str(spine), "scale": scale, "x": x, "y": y, "centered": centered,
         "css": f"transformOrigin: '0 0', transform: 'translate({x}px, {y}px) scale({scale})'",
         "face_point_out": {"x": W // 2, "y": int(round(a.eye_line * H))},
