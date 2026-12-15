@@ -60,13 +60,15 @@ Machine line: YT-DELIVERY ok|FAIL title=0|1 description=N hashtags=N chapters=N 
 misspellings=N tag_chars=N
 """
 import argparse
+import io
 import json
 import re
 import sys
 from pathlib import Path
 from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = Path(__file__).resolve().parent
 LIBRARY = HERE.parents[1] / "assets" / "music" / "library.json"
 SMALL = {"a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "the", "to", "vs", "via"}
@@ -102,7 +104,7 @@ def unstamp(s: str) -> float:
     return sum(v * 60 ** i for i, v in enumerate(reversed(parts)))
 
 
-def tag_chars(tags) -> int:
+def tag_chars(tags: list[str]) -> int:
     """YouTube's count for the tags field: every character, +2 for the quotes it adds around a tag with a space, +1 per comma."""
     return sum(len(t) + (2 if " " in t else 0) for t in tags) + max(0, len(tags) - 1)
 
@@ -176,8 +178,8 @@ def tag_fields(P: Path, judg: dict[str, Any], jname: str) -> tuple[list[str], li
     return ch_kws, keywords, misspellings, tags, n_chars, fails
 
 
-def copy_fails(label: str, text: str) -> list:
-    out = []
+def copy_fails(label: str, text: str) -> list[str]:
+    out: list[str] = []
     if any(d in text for d in DASHES):
         out.append(f"{label}: an em/en dash (persona hard rule: use a comma, colon or period)")
     m = DAY_WORDS.search(text)
@@ -186,7 +188,7 @@ def copy_fails(label: str, text: str) -> list:
     return out
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project")
     ap.add_argument("--scope", default="ALL")
@@ -242,7 +244,7 @@ def main():
     if plan is not None and not judg.get("chapter_stamps"):
         heads, starts = {}, {}
         side = sorted((P / "spine").glob(f"{a.scope}.?.paused.json"))
-        pauses = json.loads(side[-1].read_text(encoding="utf-8")).get("pauses", []) if side else []
+        pauses: list[dict[str, Any]] = json.loads(side[-1].read_text(encoding="utf-8")).get("pauses", []) if side else []
         pauses = sorted(pauses, key=lambda p: float(p["at"]))
         cards = [p for p in pauses if p.get("card")]
         ep = P / "EDIT-PLAN.md"
@@ -299,7 +301,7 @@ def main():
         # a carved plan names its one track at the top; a bed without a track_id is resolved from its source file
         # (2026-11-02, left-behind: two tracks, Kitsune + a Lightheart carve, and the fallback dropped Lightheart's code)
         known = [t.get("id") for t in (plan.get("tracks") or []) if isinstance(t, dict) and t.get("id")]
-        def _tid(b):
+        def _tid(b: dict[str, Any]) -> str | None:
             if b.get("track_id"):
                 return b["track_id"]
             src = str(b.get("source_file") or b.get("file") or "").replace("\\", "/").lower()
