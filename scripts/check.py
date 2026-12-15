@@ -21,11 +21,14 @@ What it runs:
     existed on 2026-12-12 are recorded in `.claude/basedpyright-baseline.json`; only new ones fail.
   - **Code limits:** the toolkit's code-limits plugin with `.claude/code-limits.json`. What was over a limit on
     2026-12-12 is in `.claude/code-limits-baseline.json` at its size, and may not grow.
+  - **Edited files (Mike, 2026-12-15):** an old file the change edits, with 50 or fewer old type errors, gets all of
+    them fixed (`scripts/check-edited-types.py`, which also says what to do in a bigger file).
   The lists and baselines only shrink: never add to one, rewrite one or raise a limit to make a check pass.
 
-`python scripts/check.py --files a.py b.py` runs only Ruff, types and code limits on those files: what the Stop hook
-runs (`.claude/stop-check.json`, the toolkit's stop-check plugin) on the Python files an agent edited. What it needs
-beyond Python: `python -m pip install --user -r scripts/requirements-check.txt` (CI installs the same).
+`python scripts/check.py --files a.py b.py` runs only Ruff, types, code limits and the edited-files rule on those
+files: what the Stop hook runs (`.claude/stop-check.json`, the toolkit's stop-check plugin) on the Python files an
+agent edited. What it needs beyond Python: `python -m pip install --user -r scripts/requirements-check.txt` (CI
+installs the same).
 
 A pull request runs it before it opens (playbooks/pull-requests.md, step 2). A new test file joins by itself; a new
 repo-wide check is one line in CHECKS. It never fixes anything and never loosens a check: a red line is reported, and
@@ -81,6 +84,7 @@ CHECKS = [
     ("Ruff", [PY, "-m", "ruff", "check", "--no-cache", "--quiet", "."], "."),
     ("types (basedpyright, strict)", [PY, "-m", "basedpyright"], "."),
     ("code limits", [PY, CODE_LIMITS], "."),
+    ("edited files: old type errors fixed", [PY, "scripts/check-edited-types.py"], "."),
 ]
 
 # Left out by --quick: each takes over a minute (measured 2026-12-10).
@@ -143,11 +147,13 @@ def run_one(item: tuple[str, list[str], str]) -> tuple[str, int, float, str]:
 
 
 def check_files(files: list[str]) -> int:
-    """The fast checks on a few Python files, one after another (what .claude/stop-check.json runs)."""
+    """The fast checks on a few Python files, one after another (what .claude/stop-check.json runs). Types run
+    before the edited-files rule, so the baseline has already dropped what was fixed."""
     failed = 0
     for name, cmd in (("Ruff", [PY, "-m", "ruff", "check", "--no-cache", "--quiet", "--force-exclude", *files]),
                       ("types (basedpyright, strict)", [PY, "-m", "basedpyright", *files]),
-                      ("code limits", [PY, CODE_LIMITS, *files])):
+                      ("code limits", [PY, CODE_LIMITS, *files]),
+                      ("edited files: old type errors fixed", [PY, "scripts/check-edited-types.py", *files])):
         _, code, _, out = run_one((name, cmd, "."))
         if code != 0:
             failed += 1
@@ -160,7 +166,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--quick", action="store_true", help="leave out the slow tests (over a minute each)")
     ap.add_argument("--only", help="run only the items whose name contains this text")
     ap.add_argument("--list", action="store_true", help="print what would run, and how, without running it")
-    ap.add_argument("--files", nargs="+", help="only Ruff, types and code limits, on these Python files (the Stop hook)")
+    ap.add_argument("--files", nargs="+", help="only Ruff, types, code limits and the edited-files rule, on these files (the Stop hook)")
     args = ap.parse_args(argv)
     ensure_types_venv()
     if args.files:
