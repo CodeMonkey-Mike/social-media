@@ -21,7 +21,6 @@ code) stay in `demos/`, which is gitignored. Here they are only summarized.
 | Our own code review agent (notes from a work reviewer's repo, do / don't lists) | `demos/code-review-agent/code-review-agent.md` | **no** |
 | FinOps X recommendations doc (recreated) | `demos/finops-x-recommendations/` | **no** |
 | Scripts for processing silent screen recordings (frames, OCR, stitching) | `demos/tools/`, recipe in `demos/README.md` | **no** |
-| Cutting Claude usage per video (the 2026-10-11 checklist; moved here from the repo root 2026-12-07) | `SHRINK-MY-SHARE.md` | yes |
 | Shared toolkit: reusable skills out of this repo into one Claude Code plugin (plugin, not MCP; the audit, the Remotion repo; 2026-12-08) | `SHARED-TOOLKIT.md` | yes |
 | Slimming the root CLAUDE.md (37.7 KB, loaded into every session here; 2026-12-08) | `SLIM-CLAUDE-MD.md` | yes |
 | The clip-strategist eval score layer | `video-creation/livestream-repurpose/skills/clip-evals/clip-evals.md` | yes |
@@ -345,6 +344,14 @@ record, and the steps of phases 2 and 3: `C:\Users\mnede\Documents\Claude\workfl
   dead uploader agents, and the two `/watch` startup lines. Detail: `workflow-enhancements/trim-the-harness.md`.
 - **Next, not started:** phase 2, the ChatGPT image tools into the toolkit; phase 3, Remotion into its own repo.
   Status and plan: `SHARED-TOOLKIT.md`.
+
+**2026-12-15: `SHRINK-MY-SHARE.md` deleted (Mike).** Measured over 2026-12-01 to 12-15: Mike's own messages start
+about 5% of the re-reading in his video sessions. The rest is the session's own steps (about 15-20 per message), each
+re-reading a conversation that grows to 470k-700k tokens on a screenplay. So the saving is in how sessions are used,
+which needs nothing built: start a run and leave (every run detaches; the run queue sends a desktop notification at a
+gate, a failure or the end), open a NEW session after the screenplay is approved and for each gate (resuming the old
+one re-reads all of it), and pre-approve gates with `--approve`. Mike: "My own actions can cause the biggest savings
+of tokens." The file is in git history (`git log --all -- video-creation/todo/SHRINK-MY-SHARE.md`).
 
 ## Open (where we left off)
 
