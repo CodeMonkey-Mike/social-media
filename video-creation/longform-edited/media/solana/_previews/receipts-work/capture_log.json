@@ -1,0 +1,232 @@
+{
+ "C9": {
+  "status": 200,
+  "files": [
+   "C9-dtcc-solana-headline.png"
+  ],
+  "facts": {
+   "headline": "DTCC Tokenization Service to Connect with Solana, Advancing Multi-Chain Strategy and Expanding Access to Leading Blockchain Networks",
+   "subheadline": "DTC-tokenized assets expected to be available on Solana in the second half of 2027.",
+   "lead": "New York/London/Hong Kong/Singapore/Sydney, November 12, 2026 ‒ The Depository Trust & Clearing Corporation (DTCC), the premier post-trade market infrastructure for the global financial services industry, today announced plans to enable the tokenization of eli"
+  },
+  "captured": "2026-12-13 15:20:32 -0500"
+ },
+ "C11": {
+  "status": 200,
+  "files": [
+   "C11-headline.png",
+   "C11-bullets.png"
+  ],
+  "facts": {
+   "date_row": "November 12, 2026",
+   "title": "DTCC Tokenization Service to Connect with Solana",
+   "title_box": {
+    "x": 627,
+    "y": 188,
+    "width": 656,
+    "height": 96
+   },
+   "lead_in": "Here is what the integration involves:",
+   "line": "The DTCC Tokenization Service will connect with Solana in the second half of 2027.",
+   "last_bullet": "DTC-tokenized assets made available on Solana will retain the same investor protections, ownership rights and regulatory safeguards that apply to traditionally held securities.",
+   "geo": {
+    "heroBottom": 693.1875,
+    "cardX": 627,
+    "cardW": 656,
+    "cardBottom": 1626.2188415527344,
+    "above": 1258.3333740234375,
+    "below": 1650.21875,
+    "leadTop": 1282.3333740234375
+   },
+   "head_clip": {
+    "x": 406.3888888888889,
+    "y": 110,
+    "width": 1097.2222222222222,
+    "height": 617.1875
+   },
+   "bullet_clip": {
+    "x": 609.0,
+    "y": 1265.5333740234375,
+    "width": 692.0,
+    "height": 377.4854034423827
+   }
+  },
+  "captured": "2026-12-13 16:46:01 -0500"
+ },
+ "C12": {
+  "status": 200,
+  "files": [
+   "C12-headline.png",
+   "C12-paragraph.png"
+  ],
+  "facts": {
+   "date_row": "November 18, 2026",
+   "paragraph": "In the next session, Zelle previewed its work on Solana. Owned by seven of the largest US banks and with more than 2,400 banks and credit unions, Zelle processed over $1 trillion in payments last year. It is now building ZelleUSD, a dollar-backed stablecoin developed with Anchorage Digital, on Solana and will work with Solana developers to test confidential transfers and balances. The goal is to protect customers' sensitive payment data while keeping the fraud and compliance checks banks need to work with institutions around the world.",
+   "frame_has_1_25": false
+  },
+  "captured": "2026-12-13 15:17:10 -0500"
+ },
+ "C14": {
+  "status": 200,
+  "files": [
+   "C14-ews-zelle-stats.png"
+  ],
+  "facts": {
+   "intro": "Based on publicly reported metrics, Zelle also continued to outpace peers for the second year. In 2025 Zelle did:",
+   "bullet_1": "$1.2+ trillion in payments, up 20% year over year",
+   "bullet_4": "A record 100 million bank and credit union accounts used Zelle in December – the highest monthly usage to date."
+  },
+  "captured": "2026-12-13 15:17:19 -0500"
+ },
+ "C15": {
+  "status": 200,
+  "files": [
+   "C15-dtcc-20-firms.png"
+  ],
+  "facts": {
+   "paragraph": "To date, 20 DTC Participants (clients) have signed agreements to access DTS including Alpaca, Apex Clearing Corporation, Barclays, Bank of America, BNP Paribas, Brown Brothers Harriman, Citadel Securities, Citi, Clear Street, DriveWealth, Edward Jones, Fidelity Investments, Interchange Clearing, J.P. Morgan, Marex, Mirae Asset Securities (USA) Inc., Morgan Stanley, State Street, UBS and Velocity Capital LLC. Future users will be onboarded on a rolling basis."
+  },
+  "captured": "2026-12-13 15:17:27 -0500"
+ },
+ "C18": {
+  "status": 200,
+  "files": [
+   "C18-alpenglow-live.png"
+  ],
+  "facts": {
+   "badge": "Live on Mainnet",
+   "stat": "Target finality, down from 12.8 seconds",
+   "has_150ms": true,
+   "activation": "Alpenglow is live on mainnet. It activated in epoch 1064, which started on Wednesday, October 21, 2026, at approximately 13:36 UTC."
+  },
+  "captured": "2026-12-13 15:21:05 -0500"
+ },
+ "C19B": {
+  "status": 200,
+  "files": [
+   "C19B-tradingview-heatmap-1m.png"
+  ],
+  "facts": {
+   "selector_line": "Performance 1M, %",
+   "url": "https://www.tradingview.com/heatmap/crypto/#%7B%22dataSource%22%3A%22Crypto%22%2C%22blockColor%22%3A%22Perf.1M%22%2C%22blockSize%22%3A%22market_cap_calc%22%2C%22grouping%22%3A%22no_group%22%7D"
+  },
+  "captured": "2026-12-13 15:21:21 -0500"
+ },
+ "C17": {
+  "status": 200,
+  "files": [
+   "C17-farside-sol-total.png"
+  ],
+  "facts": {
+   "tickers": [
+    "BSOL",
+    "VSOL",
+    "FSOL",
+    "TSOL",
+    "SOEZ",
+    "MSOL",
+    "GSOL"
+   ],
+   "total_row": [
+    "Total",
+    "1,084.0",
+    "19.1",
+    "211.9",
+    "(100.3)",
+    "12.6",
+    "37.5",
+    "118.8",
+    "1,384"
+   ]
+  },
+  "captured": "2026-12-13 15:20:53 -0500"
+ },
+ "C19": {
+  "status": 200,
+  "files": [
+   "C19-coingecko-sol-3m.png"
+  ],
+  "facts": {
+   "clip": {
+    "x": 554.3333740234375,
+    "y": 223.33334350585938,
+    "width": 940.0,
+    "height": 608.0
+   },
+   "axis": [
+    {
+     "t": "28. Sep",
+     "cx": 711.40309715271
+    },
+    {
+     "t": "12. Oct",
+     "cx": 843.3402709960938
+    },
+    {
+     "t": "26. Oct",
+     "cx": 975.2724609375
+    },
+    {
+     "t": "9. Nov",
+     "cx": 1107.5553398132324
+    },
+    {
+     "t": "23. Nov",
+     "cx": 1239.4883632659912
+    },
+    {
+     "t": "7. Dec",
+     "cx": 1371.3743896484375
+    },
+    {
+     "t": "2022",
+     "cx": 821.7679853439331
+    },
+    {
+     "t": "2024",
+     "cx": 1074.4551191329956
+    },
+    {
+     "t": "2026",
+     "cx": 1327.3391933441162
+    },
+    {
+     "t": "2022",
+     "cx": 0
+    },
+    {
+     "t": "2024",
+     "cx": 0
+    },
+    {
+     "t": "2026",
+     "cx": 0
+    },
+    {
+     "t": "2028",
+     "cx": 0
+    },
+    {
+     "t": "2030",
+     "cx": 0
+    },
+    {
+     "t": "2032",
+     "cx": 0
+    },
+    {
+     "t": "2034",
+     "cx": 0
+    }
+   ],
+   "plot": {
+    "x": 586,
+    "y": 295.3333435058594,
+    "width": 848,
+    "height": 503.0000305175781
+   },
+   "header_3m": " eToro Solana SOL Price #7 $57.86 44.4% (3m) "
+  },
+  "captured": "2026-12-13 15:19:48 -0500"
+ }
+}

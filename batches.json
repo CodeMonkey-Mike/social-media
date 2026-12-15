@@ -1697,7 +1697,7 @@
     {
       "batch": "nvidia",
       "track": "livestream-repurpose",
-      "status": "active",
+      "status": "completed",
       "date": "2026-11-23",
       "livestream_title": "nvidia LOW BPS VERTICAL",
       "title": null,
@@ -1724,7 +1724,7 @@
     {
       "batch": "evaa-again",
       "track": "livestream-repurpose",
-      "status": "active",
+      "status": "completed",
       "date": "2026-11-29",
       "livestream_title": "evaa-again LOW BPS VERTICAL",
       "title": null,
@@ -1751,7 +1751,7 @@
     {
       "batch": "evaa-ath",
       "track": "livestream-repurpose",
-      "status": "active",
+      "status": "completed",
       "date": "2026-11-30",
       "livestream_title": "evaa-ath LOW BPS VERTICAL",
       "title": null,
@@ -1777,7 +1777,7 @@
     {
       "batch": "70x",
       "track": "livestream-repurpose",
-      "status": "active",
+      "status": "completed",
       "date": "2026-12-02",
       "livestream_title": "70x LOW BPS VERTICAL",
       "title": "My Next 70x: EVAA Is Running and What I'm Buying Next",
@@ -1799,6 +1799,31 @@
       "briefs": {
         "lane3": "Limit X threads to exactly 1. Limit YT posts (carousel) to exactly 1. Make exactly 3 YT quizzes. Other formats at their defaults.",
         "clips": "Select exactly 3 clips, the 3 strongest. Each clip at most 40 seconds long."
+      }
+    },
+    {
+      "batch": "blinders",
+      "track": "livestream-repurpose",
+      "status": "active",
+      "date": "2026-12-12",
+      "livestream_title": "blinders LOW BPS VERTICAL",
+      "title": null,
+      "shorts_source": null,
+      "source_media": "video-creation/livestream-repurpose/media/blinders/blinders LOW BPS VERTICAL.mp4",
+      "transcript_plain": "video-creation/livestream-repurpose/transcripts/blinders LOW BPS VERTICAL/blinders LOW BPS VERTICAL_plain.txt",
+      "transcripts_dir": "video-creation/livestream-repurpose/transcripts/blinders LOW BPS VERTICAL",
+      "dashboard": null,
+      "directories": [
+        "video-creation/shorts/blinders"
+      ],
+      "pipelines": {
+        "shorts": "skip",
+        "repurpose": "done",
+        "longform": "skip"
+      },
+      "note": "registered by the batch orchestrator 2026-12-12",
+      "briefs": {
+        "lane3": "Mike had a lot of mic and audio problems during this stream. Never mention them: no post, thread, poll or image about the mic, the audio or any technical trouble on the stream. Everything else as normal. The audio is rough, so the transcript may carry mishears: check names, tickers and numbers before using them."
       }
     }
   ]

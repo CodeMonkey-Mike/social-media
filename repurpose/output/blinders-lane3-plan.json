@@ -1,0 +1,584 @@
+{
+  "batch": "blinders",
+  "date": "2026-12-12",
+  "source_transcript": "video-creation/livestream-repurpose/transcripts/blinders LOW BPS VERTICAL/blinders LOW BPS VERTICAL_plain.txt",
+  "authored_by": "lane3-drafter agent, 2026-12-12",
+  "brief": "Mike had a lot of mic and audio problems during this stream. Never mention them: no post, thread, poll or image about the mic, the audio or any technical trouble on the stream. Everything else as normal. The audio is rough, so the transcript may carry mishears: check names, tickers and numbers before using them.",
+  "brief_reading": "Read as: a content exclusion, not a count change. Nothing about the microphone, the audio, OBS, the preamp or any technical trouble appears in any tweet, thread, poll, post, caption, slide or image prompt, and the 'quantum computers are hacking my stream' joke goes with it. Every format stays at its default count: 4 multi-line X tweets, 2 one-liners, an IG 4:5 companion for each Kaspa tweet (two), 2 YT polls, an X poll for each eligible one (one: kaspa), 2 YT posts with carousels and 2 X threads built from them. The brief's warning about mishears was applied as a check of every name, ticker and number against exchange data and news before use; the audit is the last fact_check entry.",
+  "fact_check": [
+    {
+      "claim": "Recording date versus batch date",
+      "verdict": "the batch is dated 2026-12-12, but the recording file blinders.mkv was written on Tuesday December 8 2026 at 19:26 Eastern, so the stream ran in the evening of December 8 and its time references resolve against that day: the Federal Reserve's December 9 increase had not happened yet, 'non-farm payrolls' is the December 4 report, 'four weeks in this new bear market' is counted to that week. Ids use the batch date; every figure in copy is the value at drafting on December 12, and dated facts carry their own dates.",
+      "source": "video-creation/livestream-repurpose/media/blinders/blinders.mkv (file time); batches.json; transcript"
+    },
+    {
+      "claim": "Brief: never mention the mic, the audio or any technical trouble on the stream",
+      "verdict": "honored. Around the first third of the transcript and several later passages are microphone troubleshooting; none of it is in any item, image prompt, poll or slide. His running joke that quantum computers are hacking his stream is also left out, because it is a joke about the audio trouble.",
+      "source": "batches.json briefs.lane3; transcript"
+    },
+    {
+      "claim": "'people are saying that this is the longest bear market in history... every influencer... even news sites like CoinTelegraph, CoinDesk... officially the longest bear market in history' (transcript)",
+      "verdict": "verified that the claim is being made, and HOW it is counted is added. Bloomberg's count, relayed by Crypto Briefing, Yahoo Finance and others in early December 2026, is days from the last peak to the recent low: 425 days, past the old record of roughly 406 to 410 days from 2013 to 2015. My own check on Bitstamp daily candles: October 6 2025 high to December 5 2026 low is 425 days (2021 to 2022: 376 days; 2017 to 2018: 363 days). So the headline is true on its own measure. Mike asked on stream how they get there ('help me understand'); the YT post and the thread state the 425 day measure plainly and then give his count, and the tweet keeps his question as the bait closer. No outlet or creator is named in copy (persona: never call out a creator); copy says 'the headlines'.",
+      "source": "cryptobriefing.com/bitcoin-bear-market-longest-on-record; finance.yahoo.com/markets/crypto/articles/bitcoin-now-longest-bear-market-140500650.html; en.coinotag.com/bitcoin-btc-longest-bear-market-411-days; bitstamp.net/api/v2/ohlc/btcusd (daily candles 2016 to 2026-12-12, grouped into Monday to Sunday weeks, 50-week SMA of weekly closes; computed 2026-12-12)"
+    },
+    {
+      "claim": "'December 2021... we left the bear market March 2023, that's 63 bars... May 2018... 49 weeks in a bear... disregarding the bull market from last month, this is 55 weeks' (transcript, Mike measuring on his weekly chart)",
+      "verdict": "verified for 2018 and 2022, and the current count UPDATED from 55 to 57. His rule (on record in the kaspa-cocktails and evaa-pieverse ledgers) is weekly closes against the 50-week SMA. On Bitstamp Monday to Sunday weeks: 2018 bear = weeks of May 21 2018 through April 22 2019, 49 weekly closes under the line (matches his 49). 2022 bear = week of December 27 2021 through week of March 6 2023, 63 weeks (12 under, 2 above in late March 2022, 49 under; matches his 63 bars). This one = week of November 10 2025 through the week of December 7 2026: 44 under, 7 above (weeks of September 14 through October 26 2026), 6 under = 57 weeks. He read 55 on December 8; copy prints '57 weeks as of mid-December'. Kraken's Thursday-based weekly candles give 50, 63 and 58, the same picture. It passes 63 in the week of January 25 2027 if Bitcoin stays under the line (copy: 'until late January'). The 2014 to 2015 bear by the same rule was 57 weeks on Kraken; he did not bring it up and it is not printed. RE-CHECK the 57 before posting: it rises by one each week.",
+      "source": "bitstamp.net/api/v2/ohlc/btcusd (daily candles 2016 to 2026-12-12, grouped into Monday to Sunday weeks, 50-week SMA of weekly closes; computed 2026-12-12); api.kraken.com/0/public/OHLC (XBTUSD interval=10080; KASUSD interval=1440), computed 2026-12-12; repurpose/output/evaa-pieverse-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'we came out of the bear market in mid-September, went into a bull market, and then went into a bear market in November... we were in a bull market for almost two months... we have four weeks in this new bear market' (transcript)",
+      "verdict": "verified by his rule. First weekly close back above the 50-week SMA: week of September 14 2026 ($81,152 against $78,790); seven weekly closes above, through the week of October 26; lost again in the week of November 2 ($74,743 against $75,492). Copy: 'closed back above its 50-week SMA in the middle of September and held it for seven weekly closes', 'lost the line again in the first week of November', 'the first one ran 44 weeks', 'the new one is 6 weeks old' (his four is updated to six, counted through the week of December 7). The same argument shipped without week counts as the tweet posted November 24 and the longest-bear video post of November 27; these items add the counts against 2018 and 2022.",
+      "source": "bitstamp.net/api/v2/ohlc/btcusd (daily candles 2016 to 2026-12-12, grouped into Monday to Sunday weeks, 50-week SMA of weekly closes; computed 2026-12-12); schedule-tweets/data/x-tweets.json and yt-posts.json (items posted 2026-11-24 and 2026-11-27)"
+    },
+    {
+      "claim": "'I said the only way is a massive black swan event or multiple occurrences of really bad news one after another... and it happened... the biggest hack in history, Binance... the rate hike... the NVIDIA scandal... the tech cartel sent a message to the NSA' (transcript; Whisper writes 'Raidhike')",
+      "verdict": "his earlier statement is on record: the thread and YT post published August 26 and 27 2026 say a new bottom 'does not happen without something genuinely catastrophic'; copy says 'back when Bitcoin was running up at the end of the summer, I said...'. The Binance hack is verified: around $6.3 billion taken on October 29 2026, the largest crypto theft on record (Al Jazeera, Khaleej Times; some trackers say $6.4 billion). The Federal Reserve raised rates twice in 2026: September 16 to 3.75% to 4.00% and December 9 to 4.00% to 4.25% (the second came the day after the stream). The encryption scare is verified below. NOT printed: 'the NVIDIA scandal'. Nvidia's stock fell hard in November 2026, but the only report of a scandal found was a single secondary article that other coverage contradicts, so Nvidia is left out of every item. The direction of the NSA item is corrected: the NSA issued the advisory and the companies backed it.",
+      "source": "schedule-tweets/data/x-threads.json (thread-2026-08-25-kaspa-bottom-that-never-came); aljazeera.com/news/2026/10/30/binance-says-6-3bn-stolen-in-biggest-crypto-heist-in-history-what-we-know; newyorkfed.org/medialibrary/media/markets/fomc-statement-20261209.pdf; cnbc.com/2026/12/09/fed-rate-decision-december-2026-live-updates.html; search results on Nvidia (trefis.com, wealthprofessional.ca, AP)"
+    },
+    {
+      "claim": "'all the rage right now is quantum hacking... the big tech companies sent a message to the NSA saying that we have to update cryptography, and people think that's cryptocurrency, but it's not' (transcript)",
+      "verdict": "verified and made precise. The NSA issued its advisory on December 2 2026, telling owners, operators and vendors of national security systems to accelerate the move to post-quantum cryptography. Eight companies (Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle) signed a joint statement backing the guidance. Neither the NSA nor the companies mention Bitcoin or cryptocurrency (CNBC). It followed Anthropic's announcement that an internal Claude model found a theoretical attack on math central to post-quantum cryptography, with 'no immediate threat' to current systems. Bitcoin fell below $50,000 for the first time since August 2024 (Fox Business); the Bitstamp low is $40,782 on December 5 (Kraken $40,703), written 'just under $41,000'. Spot at drafting: $48,011.",
+      "source": "cnbc.com/2026/12/03/tech-microsoft-anthropic-quantum-crypto-nsa-warning.html; bitcoinmagazine.com/news/tech-giants-back-nsa-post-quantum-push; foxbusiness.com/markets/bitcoin-falls-below-50000-nsa-quantum-computing-warning-rattles-crypto-markets; repurpose/output/70x-lane3-plan.json fact_check; bitstamp.net/api/v2/ohlc/btcusd (daily candles 2016 to 2026-12-12, grouped into Monday to Sunday weeks, 50-week SMA of weekly closes; computed 2026-12-12); api.coingecko.com/api/v3/coins/markets (read 2026-12-12 15:00 UTC)"
+    },
+    {
+      "claim": "'quantum computing is a nothing burger, it hasn't been achieved... nobody knows how to make a quantum computer, nobody has made any progress... it's literally impossible for a quantum hack of crypto' (transcript)",
+      "verdict": "NOT printed as stated: quantum computers exist and are improving, so the flat claims would be wrong in print. Narrowed to what checks out: no publicly demonstrated quantum computer can derive a Bitcoin private key from a public key (crypto.news), a machine that could do it 'doesn't exist and isn't close to existing' (Zacks on Yahoo Finance, December 7 2026), and Coinbase's head of cryptography Yehuda Lindell said the attack would take a quantum computer that does not exist (70x ledger). Copy: 'The quantum computer that could crack a Bitcoin key doesn't exist, and nobody is close to building one'. His opinion that it is a scare and an opportunity to accumulate is kept in first person.",
+      "source": "finance.yahoo.com/markets/crypto/articles/quantum-bitcoin-panic-overdone-joint-134900060.html; crypto.news/coinbase-plans-post-quantum-bitcoin-custody/; repurpose/output/70x-lane3-plan.json fact_check"
+    },
+    {
+      "claim": "'making something quantum resistant means masking the public key... the older addresses of Bitcoin, my understanding is, are more vulnerable because of that' (transcript)",
+      "verdict": "verified in substance and softened. Early pay-to-public-key outputs publish the public key on the chain, while hashed address types reveal it only when coins are spent; draft BIP 360 would add an output type that reduces long-exposure of public keys (it does not add a post-quantum signature scheme by itself). A full fix also needs new signatures, so copy says 'a lot of it comes down to the public key' and 'my understanding', and 'most addresses keep it hidden behind a hash until you spend' (not 'newer addresses', because Taproot outputs show a key). The BIP is not named in copy.",
+      "source": "crypto.news/coinbase-plans-post-quantum-bitcoin-custody/ (BIP 360 description); Bitcoin script types (public record)"
+    },
+    {
+      "claim": "'with using AI to crack crypto, that is more likely... but it's so far down the road, who the hell cares, I want to get my yacht before that happens' (transcript)",
+      "verdict": "his opinion, kept in first person in the YT post only ('I think that's more likely than a quantum hack'). It is consistent with the news: the trigger was an AI model's theoretical finding, with no threat to current systems. No timeline is printed.",
+      "source": "transcript; cnbc.com/2026/12/03/tech-microsoft-anthropic-quantum-crypto-nsa-warning.html"
+    },
+    {
+      "claim": "'in 2022 it was in this bottom range for like nine weeks before it started to go up... in 2018, ranging around this area... 19 bars, 19 weeks, 133 days... that'll put us out of the winter, in the spring' (transcript)",
+      "verdict": "verified on Bitstamp weekly candles. 2022: the crash week of November 7 through the week of January 2 2023 is 9 weekly candles closing between $16,256 and $17,119, and the week of January 9 closed $20,885. 2018: the crash week of November 19 through the week of March 25 2019 is 19 candles closing between $3,194 and $4,102, and the week of April 1 closed $5,191. This time week one is the week of November 30 2026 (low $40,782 on December 5, close $46,406); week 9 is the week of January 25 2027 and week 19 is the week of April 5 2027. Copy: 'end of January', 'in April', always with 'if that was week one'.",
+      "source": "bitstamp.net/api/v2/ohlc/btcusd (daily candles 2016 to 2026-12-12, grouped into Monday to Sunday weeks, 50-week SMA of weekly closes; computed 2026-12-12)"
+    },
+    {
+      "claim": "'in 2022 everybody said Bitcoin to 8K and it never happened... this time it could happen... we'll be from the 40 to 50K range... if Bitcoin goes to 35K' (transcript; Whisper writes 'AK')",
+      "verdict": "written in the general form. The November 21 2022 low of $15,479 was never broken; calls for a much lower low were common at the time, and the exact figure he quoted is not printed. His view that a new bottom is possible is kept as a poll option and one line of the poll. No price target is printed.",
+      "source": "bitstamp.net/api/v2/ohlc/btcusd (daily candles 2016 to 2026-12-12, grouped into Monday to Sunday weeks, 50-week SMA of weekly closes; computed 2026-12-12); transcript"
+    },
+    {
+      "claim": "'extreme fear at three' (transcript, reading a fear and greed index)",
+      "verdict": "UPDATED and written as a range. The CoinMarketCap index hit 2 in the first week of December (Zacks on Yahoo Finance: the most fearful reading on record); the alternative.me index read 6, 9, 8, 6, 7, 5, 5, 5, 7 from December 4 through December 12. Copy: 'single digits for more than a week this month'; no single value is printed.",
+      "source": "api.alternative.me/fng/?limit=14 (read 2026-12-12); finance.yahoo.com/markets/crypto/articles/quantum-bitcoin-panic-overdone-joint-134900060.html"
+    },
+    {
+      "claim": "'Remember, Warren Buffett always used to say that, but now that he passed, I think we should remember him even more... always buy the bottoms' (transcript)",
+      "verdict": "verified: Warren Buffett died on December 1 2026 at 96 (Axios, AP wire obituaries). 'Always buy the bottoms' is Mike's paraphrase; the tweet uses Buffett's own well-known line, be fearful when others are greedy and greedy when others are fearful (Berkshire Hathaway 1986 letter; New York Times, October 2008). No likeness of Buffett is generated.",
+      "source": "axios.com/2026/12/01/warren-buffett-dies-berkshire-hathaway-obitutary; chicago.suntimes.com/news/2026/12/01 (AP)"
+    },
+    {
+      "claim": "'it's called the Great Flippening, when ETH flips Bitcoin... I hate ETH, but I think it's going to happen one day, and I'm hoping a lot of Bitcoin maxis are going to flip over to Kaspa and push Kaspa up the ranks... a long, long time from now' (transcript)",
+      "verdict": "his thesis (persona core_theses), carried in first person with current numbers. At drafting: ETH $1,471, market cap $179.9 billion; Bitcoin $48,011, market cap $966.2 billion; ETH is 18.6% of Bitcoin's market cap (copy: 'still under 20%'). Ethereum has been proof of stake since September 2022 and around 72 million ETH were created at genesis for the 2014 sale and early contributors (copy: 'proof of stake, with a premine'). Kaspa: proof of work, launched November 2021 with no premine, 10 blocks per second since the Crescendo hard fork of May 2025, rank 81 at drafting (the rank is not printed). No year is printed for the flip. His Darth Sidious impression is left out.",
+      "source": "api.coingecko.com/api/v3/coins/markets (read 2026-12-12 15:00 UTC); persona/persona.json core_theses; schedule-tweets/data/x-threads.json (thread posted 2026-06-04)"
+    },
+    {
+      "claim": "'I was probably not gonna go down to five cents, but we did get the one cent area, went below two cents, like 1.9 cents... if we hit those levels, I have to go get a loan and buy more cash' (transcript; 'cash' is Whisper for KAS, 'CAS' earlier in the same passage)",
+      "verdict": "verified for the low: Kraken KASUSD daily low on December 5 2026 is $0.01980, the lowest in more than 400 days of candles. At drafting Kaspa is $0.02323, down 2.9% on 24 hours, up 14.5% on 7 days, 88.8% under its $0.2074 all-time high of July 31 2024 (copy: 'around 89%'), market cap $647 million. The level a viewer asked about is unclear in the audio ('five cents' cannot be right with Kaspa under three cents), so copy says 'if we get lower than that' and prints no second number. The 1.4 cent level from the August thread is not brought up.",
+      "source": "api.kraken.com/0/public/OHLC (XBTUSD interval=10080; KASUSD interval=1440), computed 2026-12-12; api.coingecko.com/api/v3/coins/markets (read 2026-12-12 15:00 UTC)"
+    },
+    {
+      "claim": "'some of these prices are getting so low that we're gonna get hundreds of X's on some of these things' (transcript)",
+      "verdict": "softened. No multiple is printed for any coin; the IG caption carries only 'some of these prices are getting so low that I think we look back on them as the good deals', in first person.",
+      "source": "transcript"
+    },
+    {
+      "claim": "Macro readings: 'US pending home sales fell to 300K in November, the lowest since April 2020', 'Truflation says year over year US CPI is 2.8%', 'JOLTS was pretty good', 'non-farm payrolls was negative', 'ADP employment change weekly was lower than prior', 'ISM PMI is really strong', 'we might have a government shutdown' (transcript; Whisper writes 'spending home sales', 'trueflation')",
+      "verdict": "NOT drafted beyond the Fed line. Verified: November payrolls fell by 6,000 (BLS, December 4 2026) against forecasts of 82,000 to 90,000. Not verified: the pending home sales line (NAR's November release is due December 17; the October index was a record low of 63.0, below April 2020, and the '300K' count could not be matched to a source), the Truflation figure, the ADP weekly reading, the ISM level (one secondary table shows 55.4) and the shutdown risk (no source found). None of them is printed.",
+      "source": "bls.gov/news.release/empsit.nr0.htm; babypips.com (payrolls); pro.thestreet.com/market-commentary/pending-home-sales-sink-to-second-straight-record-low; nar.realtor/newsroom/pending-home-sales-decreased-4-7-percent-october-2026"
+    },
+    {
+      "claim": "'Robert Kiyosaki is another idiot... supposedly he bought all his Bitcoin below a floor' (transcript)",
+      "verdict": "NOT drafted: persona bans calling out another creator, and the purchase details were not checked.",
+      "source": "persona/persona.json avoid_in_drafts"
+    },
+    {
+      "claim": "Robinhood chain names: 'I still hold Orbeo... and I bought some more... still above my call', Kitsu, Cash Cat and Pons 'will make a comeback', Golden Kitty 'has a good narrative but I don't think it's gonna come back', Swole 'dead', 'net capital... 665K' (transcript; Whisper writes 'Robin Hood', 'Robert', 'ponds', 'cash-cats', 'Swoll')",
+      "verdict": "NOT drafted. 'Orbeo' is most likely $ORBIO (the spelling in two posted short captions), but his call price is not on record here, so 'still above my call' cannot be checked, and the position add is trader-portfolio framing. The comeback list is a passing read with no figures. The Golden Kitty and Swole lines are negative takes on tokens his community holds, and the last name could not be identified from the audio. No X poll is drafted for Golden Kitty. Reference images exist for Kitsu, Cash Cat, Pons, Swole and Golden Kitty if Mike wants any of them drafted later.",
+      "source": "transcript; schedule-tweets/data/shorts.json (captions with $ORBIO); persona/persona.json no_rotation_framing"
+    },
+    {
+      "claim": "'perhaps the market is being suppressed... it'll just be so that smart money can accumulate' and the jobs aside ('I'm a plumber, an electrician... they won't take my job, yeah right... you gotta have assets, nobody is safe') (transcript)",
+      "verdict": "NOT drafted. The first is a viewer's theory he answered with a guess about motive, which cannot be verified. The second belongs to his AI jobs videos and came up here in two sentences with no figure; left for those videos' own posts.",
+      "source": "transcript"
+    },
+    {
+      "claim": "Whisper mishears audited (the brief warns the audio is rough): 'CAS' / 'cash' = KAS (Kaspa); 'Raidhike' = rate hike; 'AK' = 8K; 'trueflation' = Truflation; 'spending home sales' = pending home sales; 'Jolt's' = JOLTS; 'ISMPMI' = ISM PMI; 'Quonson' = quantum; 'cloud' = Claude; 'Obvious Story' = OBS Studio; 'Robin Hood' / 'Robert' = Robinhood; 'ponds' = Pons; 'cash-cats' = Cash Cat; 'Swoll' = Swole; 'Orbeo' = most likely Orbio; 'summer 14th' = September 14; 'fear markers' = fear mongers; 'industry' = in history",
+      "verdict": "corrected everywhere in copy; moving averages are written '50-week SMA'. 'Kaspa' is already corrected in this transcript. No 'Zcash' appears in it, so there is no zKAS question to raise. Weighting: Kaspa leads with what the stream gave it (two short passages): one multi-line tweet and one one-liner, both with IG companions, one YT poll and the only X poll. TAO, Toncoin, Housecoin and Pengu were not discussed, so the rest follows the stream: Bitcoin (three tweets, both YT posts and threads, one YT poll) and one non-project one-liner. Five of the six tweets are about a crypto asset.",
+      "source": "transcript; persona/persona.json terminology_rules and ticker_corrections"
+    }
+  ],
+  "carousel_versions": {
+    "yt-post-2026-12-12-longest-bear-market-count-the-weeks": "version2 (analytical / editorial: the whole post is a count. Five of the six slides carry figures that must be exactly the ledger's (425 and 410 days; 49, 63 and 57 weeks; 44, 7 and 6 weeks; $6.3 billion; $50,000), three of them as a three-line list, and the code-rendered V2 prints the spec text as written. V4 was weighed first per the extra weight rule: images/reference/ has no photo, mascot or scene for a Bitcoin bear market (Benjamin-Cowen.png and michael-saylor.png are people this post is not about, and using a named analyst's face on a post that disputes the headlines would read as calling him out), and SKILL.md documents that ChatGPT overrides authored figures on V4 data slides. V1 was rejected because a V1 headline cannot carry a three-line count and a generated slide can change a number. Six code-v2 specs, no prompt and no ref.)",
+    "yt-post-2026-12-12-quantum-scare-never-mentions-bitcoin": "version1 (high-energy news-flash: an NSA advisory, a price break and a scare, one hammer line per slide, which is what the near-black and neon green V1 look is for; it also keeps the two carousels of this batch visually different. V4 was weighed first: there is no topic photo for the subject in images/reference/ (no NSA, quantum or data-center image; no public figure is the subject), so a V4 hook cannot be anchored. V2 was the runner-up and is the fallback if a V1 slide comes back with a changed figure. Every slide is pinned to version1/yt-posts-828eee71-01-hook.png, the one clean V1 exemplar, with its counter text stated once. Only one figure appears in the whole set ($50,000, slide 1); the panels behind the headlines are plain shapes with no numbers. Slides 1 and 3 carry one Bitcoin coin (a well-known brand, named with its real logo, no reference); the Kaspa coin in the exemplar is excluded by name. QA each slide for the neon green hue, the counter and the exact headline before attaching.)"
+  },
+  "missing_references": [],
+  "images": [
+    {
+      "purpose": "x-tweets",
+      "image_id": "762de2a5",
+      "slug": "bear-in-blinders-walks-past-the-bull",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A dark mountain trail at night. In the foreground a big, shaggy Pixar-style cartoon bear plods straight ahead along the trail wearing a leather horse bridle with large square leather blinders on both sides of its eyes, so it can only stare at the narrow strip of path directly in front of it, with a stubborn, sleepy expression. Right beside the trail, on a small sunlit grassy hill that the bear is walking past without seeing, stands a strong, bright-eyed cartoon bull, waving one front hoof at the bear with a baffled, amused look, as if to say it has been standing there the whole time. The hill is lit by a warm golden shaft of light, and the trail before and after the hill is cold and dark. Deep navy near-black background. Dramatic cinematic lighting with a cold blue rim light on the bear and a warm golden rim light on the bull. Defiant and a little funny: the bull is right there, and the bear with the blinders on refuses to look. The bear, the bull, the bridle, the hill and the trail carry no numbers, no tally marks, no symbols, no logos and no lettering of any kind. No text or words anywhere in the image."
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "6db561a6",
+      "slug": "bitcoin-unimpressed-by-the-toy-robot-shadow",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A dark stone hall at night. On the far wall looms a gigantic, terrifying monster shadow with horns and claws, stretching up to the ceiling. In the foreground, small and completely unimpressed, stands a Bitcoin coin character with arms and legs, an orange Bitcoin coin with the real Bitcoin logo on its face (the white capital B with two vertical strokes), with its arms crossed and one eyebrow raised in a calm, defiant smirk. It is looking not at the wall but down at the real source of the shadow: a tiny, harmless wind-up toy robot the size of a mouse, standing in front of a small spotlight on the floor, whose little raised arms throw the enormous shadow. Deep navy near-black background. Dramatic cinematic lighting with a warm orange rim light on the Bitcoin coin, a hard white beam from the floor spotlight and a cold violet tint on the shadow wall. Calm and defiant: the monster is only a shadow, and the coin has already seen what is casting it. The Bitcoin coin carries no other symbol or lettering, and the toy robot, the spotlight, the wall and the floor carry no logos, no numbers, no symbols and no lettering. No text or words anywhere in the image."
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "ad0cd694",
+      "slug": "bitcoin-camped-on-the-canyon-floor",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. The flat floor of a very deep, dark canyon at night. In the centre foreground a Bitcoin coin character with arms and legs, an orange Bitcoin coin with the real Bitcoin logo on its face (the white capital B with two vertical strokes), sits calmly on a folding camp chair beside a small crackling campfire, holding a tin mug, with a relaxed, patient smile. A small tent stands behind it and a pile of firewood is stacked high beside the chair, enough for a long stay. The canyon floor runs long and level into the distance, and far away at the end of it a stone staircase climbs up the canyon wall toward a thin band of dawn light at the rim. Deep navy near-black background with a strip of stars overhead. Dramatic cinematic lighting with a warm orange rim light from the campfire on the Bitcoin coin and cold blue moonlight on the canyon walls. Calm and patient: it is settled in at the bottom for as long as it takes, and the stairs up are waiting. The Bitcoin coin carries no other symbol or lettering, and the tent, the mug, the chair, the firewood, the canyon walls and the staircase carry no numbers, no calendar, no signs, no logos and no lettering. No text or words anywhere in the image."
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "9f369141",
+      "slug": "calm-shopper-walks-in-as-the-crowd-runs-out",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. A dark old market hall at night. A stampede of small Pixar-style cartoon shoppers runs in panic toward the exit on the left side of the frame, wide-eyed, arms in the air, dropping their baskets as they go. Walking calmly the opposite way, in the centre foreground, is one relaxed Pixar-style cartoon man with bright green eyes, short dark hair and a dark hoodie, carrying a large empty wicker basket on one arm, with a calm, knowing smile. Ahead of him on the right, completely abandoned, stand rows of wooden market stalls piled high with softly glowing golden crates and sacks, untouched, with nobody in line. Deep navy near-black background. Dramatic cinematic lighting with a warm golden rim light from the stalls on the calm man and a cold blue light on the fleeing crowd. Calm: everybody is running out, and he is the one walking in. The crates, the sacks, the stalls, the baskets and the hall carry no coins, no symbols, no logos, no price tags, no signs, no numbers and no lettering of any kind. No text or words anywhere in the image."
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "cc3519f1",
+      "slug": "kaspa-at-the-gate-as-the-bitcoin-maxis-arrive",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. Night on a wide stone road that leads up to a tall open gate in a dark mountain wall. In the centre foreground, standing in the open gateway, is a Kaspa coin character with arms and legs, its face showing the backwards-K mirrored-K Kaspa logo exactly as shown in the attached reference image, glowing greenish cyan. It holds a lantern up in one hand and waves the travellers in with the other, with a calm, patient, welcoming grin. Coming up the road toward the gate, smaller in the frame, is a long line of little Pixar-style cartoon travellers in orange hooded cloaks, and each one carries a small orange Bitcoin coin with the real Bitcoin logo (the white capital B with two vertical strokes) held against the chest. The first traveller has just reached the gate and looks up at the Kaspa coin with wide, curious eyes. Deep navy near-black background with stars. Dramatic cinematic lighting with a greenish cyan rim light on the Kaspa coin, greenish cyan light pouring out of the gate and a warm orange glow on the line of travellers. Calm and patient: it has waited a long time for them, and it can wait longer. Use the attached reference only as the source for the Kaspa logo; do not reproduce the reference image itself. The Kaspa coin carries no other symbol or lettering, and the gate, the road, the cloaks and the lantern carry no signs, no numbers and no lettering. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\kaspa-logo.png"
+    },
+    {
+      "purpose": "x-tweets",
+      "image_id": "9ce0800d",
+      "slug": "loading-the-cart-with-kaspa-off-the-low-shelf",
+      "prompt": "Pixar-style 3D animated CGI illustration, 1:1 square aspect ratio, film-quality render. Inside a huge dark warehouse at night with tall plain shelves. A cheerful Pixar-style cartoon man with bright green eyes, short dark hair and a dark hoodie pushes an enormous shopping cart that is piled high and overflowing with glowing Kaspa coins, each coin showing the backwards-K mirrored-K Kaspa logo exactly as shown in the attached reference image, glowing greenish cyan. He leans down to grab one more Kaspa coin off the lowest shelf with a hungry, delighted grin, as if he cannot believe how low the shelf is. A few Kaspa coins have spilled out of the cart and roll across the concrete floor. Deep navy near-black background. Dramatic cinematic lighting with a greenish cyan rim light from the coins on his face and hands and a single cold spotlight from above. Hungry and confident: the lower the shelf, the more he loads. Use the attached reference only as the source for the Kaspa logo; do not reproduce the reference image itself. The coins carry no other symbol or lettering, and the shelves, the cart, the floor and the hoodie carry no price tags, no signs, no labels, no numbers and no lettering. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\kaspa-logo.png"
+    },
+    {
+      "purpose": "ig-single",
+      "image_id": "cc3519f1",
+      "slug": "kaspa-at-the-gate-as-the-bitcoin-maxis-arrive",
+      "prompt": "Pixar-style 3D animated CGI illustration, 4:5 portrait aspect ratio, film-quality render. Night on a wide stone road that leads up to a tall open gate in a dark mountain wall. In the centre foreground, standing in the open gateway, is a Kaspa coin character with arms and legs, its face showing the backwards-K mirrored-K Kaspa logo exactly as shown in the attached reference image, glowing greenish cyan. It holds a lantern up in one hand and waves the travellers in with the other, with a calm, patient, welcoming grin. Coming up the road toward the gate, smaller in the frame, is a long line of little Pixar-style cartoon travellers in orange hooded cloaks, and each one carries a small orange Bitcoin coin with the real Bitcoin logo (the white capital B with two vertical strokes) held against the chest. The first traveller has just reached the gate and looks up at the Kaspa coin with wide, curious eyes. Deep navy near-black background with stars. Dramatic cinematic lighting with a greenish cyan rim light on the Kaspa coin, greenish cyan light pouring out of the gate and a warm orange glow on the line of travellers. Calm and patient: it has waited a long time for them, and it can wait longer. Use the attached reference only as the source for the Kaspa logo; do not reproduce the reference image itself. The Kaspa coin carries no other symbol or lettering, and the gate, the road, the cloaks and the lantern carry no signs, no numbers and no lettering. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\kaspa-logo.png"
+    },
+    {
+      "purpose": "ig-single",
+      "image_id": "9ce0800d",
+      "slug": "loading-the-cart-with-kaspa-off-the-low-shelf",
+      "prompt": "Pixar-style 3D animated CGI illustration, 4:5 portrait aspect ratio, film-quality render. Inside a huge dark warehouse at night with tall plain shelves. A cheerful Pixar-style cartoon man with bright green eyes, short dark hair and a dark hoodie pushes an enormous shopping cart that is piled high and overflowing with glowing Kaspa coins, each coin showing the backwards-K mirrored-K Kaspa logo exactly as shown in the attached reference image, glowing greenish cyan. He leans down to grab one more Kaspa coin off the lowest shelf with a hungry, delighted grin, as if he cannot believe how low the shelf is. A few Kaspa coins have spilled out of the cart and roll across the concrete floor. Deep navy near-black background. Dramatic cinematic lighting with a greenish cyan rim light from the coins on his face and hands and a single cold spotlight from above. Hungry and confident: the lower the shelf, the more he loads. Use the attached reference only as the source for the Kaspa logo; do not reproduce the reference image itself. The coins carry no other symbol or lettering, and the shelves, the cart, the floor and the hoodie carry no price tags, no signs, no labels, no numbers and no lettering. No text or words anywhere in the image.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\kaspa-logo.png"
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "e65fc561",
+      "slug": "01-hook",
+      "render": "code-v2",
+      "spec": {
+        "label": "1 OF 6",
+        "title": "Longest bear\nmarket ever?",
+        "accent": "So I counted the weeks on the chart",
+        "box_label": "THE HEADLINE",
+        "box": [
+          "425 days from the October 2025 top to the low.",
+          "The old record was around 410 days.",
+          "Now count it on the weekly chart."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "585e78bd",
+      "slug": "02-count-the-weeks",
+      "render": "code-v2",
+      "spec": {
+        "label": "2 OF 6",
+        "title": "Count the\nweeks",
+        "accent": "Weekly closes under the 50-week SMA",
+        "box_label": "BEAR MARKETS",
+        "box": [
+          "2018: 49 weeks.",
+          "2022: 63 weeks.",
+          "This one: 57 weeks as of mid-December."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "d24e14b3",
+      "slug": "03-the-blinders",
+      "render": "code-v2",
+      "spec": {
+        "label": "3 OF 6",
+        "title": "The blinders",
+        "accent": "57 only works if you ignore seven weeks",
+        "box_label": "WHAT GETS IGNORED",
+        "box": [
+          "Mid-September: back above the 50-week SMA.",
+          "Seven weekly closes above the line.",
+          "First week of November: lost it again."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "db74137a",
+      "slug": "04-two-bear-markets",
+      "render": "code-v2",
+      "spec": {
+        "label": "4 OF 6",
+        "title": "Two bear\nmarkets",
+        "accent": "Two of them in a little over a year",
+        "box_label": "BY THE 50-WEEK SMA",
+        "box": [
+          "Bear market one: 44 weeks.",
+          "Bull market: 7 weeks.",
+          "Bear market two: 6 weeks old."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "dab297c6",
+      "slug": "05-what-it-took",
+      "render": "code-v2",
+      "spec": {
+        "label": "5 OF 6",
+        "title": "What it took",
+        "accent": "Really bad news, one after another",
+        "box_label": "THE BAD NEWS",
+        "box": [
+          "Binance: a $6.3 billion hack, the biggest ever.",
+          "The Fed raised rates twice.",
+          "An encryption scare: Bitcoin under $50,000."
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "5d61e175",
+      "slug": "06-question",
+      "render": "code-v2",
+      "spec": {
+        "label": "6 OF 6",
+        "title": "One bear market\nor two?",
+        "accent": "Tell me how you count it",
+        "box_label": "TELL ME IN THE COMMENTS",
+        "box": [
+          "Is this one long bear market, or two?"
+        ]
+      }
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "316384f3",
+      "slug": "01-hook",
+      "prompt": "Bold crypto news graphic, near-black background, dramatic lighting, bold all-caps white and neon green typography. No human faces. 1:1 square. The green is NEON GREEN (a pure vivid green, NOT chartreuse, NOT yellow-green). Match the layout, typography, color and overall styling of the attached reference image. Small white all-caps counter label top-left reading '1 OF 5', exactly once and nowhere else. No em dashes anywhere; use colons or commas. Headline text, rendered exactly, the first part in white and the second part in neon green: 'THE NSA ADVISORY NEVER MENTIONS BITCOIN.' then 'BITCOIN FELL UNDER $50,000 ANYWAY.'. Behind the headline, a dark chart panel with a single bold neon green line that runs level on the left and then drops steeply down to the bottom right corner, and in front of the panel one Bitcoin coin tilted as if it has just been knocked off a ledge. The panel carries no numbers, no axis labels, no logos and no letters. The only coin in this slide is one Bitcoin coin: an orange Bitcoin coin with the real Bitcoin logo (the white capital B with two vertical strokes). Do not reproduce the Kaspa coin from the attached reference; use the reference for layout, typography and colour only. Use every figure exactly as written here and do not change, round or add any number. No artist signature, no watermark, no initials in any corner. Render no text other than the text specified here.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\carousels\\version1\\yt-posts-828eee71-01-hook.png"
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "b4793191",
+      "slug": "02-what-the-nsa-said",
+      "prompt": "Bold crypto news graphic, near-black background, dramatic lighting, bold all-caps white and neon green typography. No human faces. 1:1 square. The green is NEON GREEN (a pure vivid green, NOT chartreuse, NOT yellow-green). Match the layout, typography, color and overall styling of the attached reference image. Small white all-caps counter label top-left reading '2 OF 5', exactly once and nowhere else. No em dashes anywhere; use colons or commas. Headline text, rendered exactly, the first part in white and the second part in neon green: 'THE NSA: MOVE TO POST-QUANTUM ENCRYPTION FASTER.' then 'EIGHT BIG TECH COMPANIES SIGNED ON.'. Behind the headline, a tall dark government-style building with plain columns, and in front of it a row of eight plain dark office towers, each with a single neon green light at the top, with thin neon green lines linking the towers to the building. The building and the towers are plain, with no signs, no flags, no seals, no logos, no numbers and no letters. No crypto coins in this slide: do not reproduce the Bitcoin coin or the Kaspa coin from the attached reference; use the reference for layout, typography and colour only. Use every figure exactly as written here and do not change, round or add any number. No artist signature, no watermark, no initials in any corner. Render no text other than the text specified here.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\carousels\\version1\\yt-posts-828eee71-01-hook.png"
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "c4204252",
+      "slug": "03-does-not-exist",
+      "prompt": "Bold crypto news graphic, near-black background, dramatic lighting, bold all-caps white and neon green typography. No human faces. 1:1 square. The green is NEON GREEN (a pure vivid green, NOT chartreuse, NOT yellow-green). Match the layout, typography, color and overall styling of the attached reference image. Small white all-caps counter label top-left reading '3 OF 5', exactly once and nowhere else. No em dashes anywhere; use colons or commas. Headline text, rendered exactly, the first part in white and the second part in neon green: 'THE QUANTUM COMPUTER THAT CRACKS A BITCOIN KEY' then 'DOES NOT EXIST.'. Behind the headline, a dark empty pedestal under a hard white spotlight, with nothing on it except a faint dotted neon green outline of a machine that is not there, and beside the pedestal one Bitcoin coin sitting untouched behind a heavy closed padlock. The pedestal, the outline and the padlock carry no numbers, no logos and no letters. The only coin in this slide is one Bitcoin coin: an orange Bitcoin coin with the real Bitcoin logo (the white capital B with two vertical strokes). Do not reproduce the Kaspa coin from the attached reference; use the reference for layout, typography and colour only. Use every figure exactly as written here and do not change, round or add any number. No artist signature, no watermark, no initials in any corner. Render no text other than the text specified here.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\carousels\\version1\\yt-posts-828eee71-01-hook.png"
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "a59fad82",
+      "slug": "04-public-key",
+      "prompt": "Bold crypto news graphic, near-black background, dramatic lighting, bold all-caps white and neon green typography. No human faces. 1:1 square. The green is NEON GREEN (a pure vivid green, NOT chartreuse, NOT yellow-green). Match the layout, typography, color and overall styling of the attached reference image. Small white all-caps counter label top-left reading '4 OF 5', exactly once and nowhere else. No em dashes anywhere; use colons or commas. Headline text, rendered exactly, the first part in white and the second part in neon green: 'THE OLDEST ADDRESSES SHOW THE PUBLIC KEY.' then 'BITCOIN IS OPEN SOURCE. IT CAN UPGRADE.'. Behind the headline, a split dark panel: on the left an old rusty key lying in the open on a stone slab, on the right the same key shape sealed inside a thick glowing neon green vault door that is closing. Neither side carries any numbers, labels, logos or letters. No crypto coins in this slide: do not reproduce the Bitcoin coin or the Kaspa coin from the attached reference; use the reference for layout, typography and colour only. Use every figure exactly as written here and do not change, round or add any number. No artist signature, no watermark, no initials in any corner. Render no text other than the text specified here.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\carousels\\version1\\yt-posts-828eee71-01-hook.png"
+    },
+    {
+      "purpose": "yt-posts",
+      "image_id": "200c3066",
+      "slug": "05-question",
+      "prompt": "Bold crypto news graphic, near-black background, dramatic lighting, bold all-caps white and neon green typography. No human faces. 1:1 square. The green is NEON GREEN (a pure vivid green, NOT chartreuse, NOT yellow-green). Match the layout, typography, color and overall styling of the attached reference image. Small white all-caps counter label top-left reading '5 OF 5', exactly once and nowhere else. No em dashes anywhere; use colons or commas. Headline text, rendered exactly, the first part in white and the second part in neon green: 'THE QUANTUM SCARE: A REAL THREAT,' then 'OR A CHANCE TO ACCUMULATE?'. Behind the headline, a split dark panel: on the left a looming dark storm cloud with white lightning, on the right a neat rising stack of plain glowing neon green blocks, and one large glowing neon green question mark symbol floating between the two sides; the question mark symbol is the only extra mark allowed. Neither side carries any numbers, labels, logos or letters. No crypto coins in this slide: do not reproduce the Bitcoin coin or the Kaspa coin from the attached reference; use the reference for layout, typography and colour only. Use every figure exactly as written here and do not change, round or add any number. No artist signature, no watermark, no initials in any corner. Render no text other than the text specified here.",
+      "ref": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\schedule-tweets\\images\\reference\\carousels\\version1\\yt-posts-828eee71-01-hook.png"
+    }
+  ],
+  "x_tweets": [
+    {
+      "tweet": "Everybody says this is officially the longest bear market in Bitcoin's history. So I counted the weeks. $BTC\n\nWeekly closes under the 50-week SMA: 49 weeks in 2018. 63 weeks in 2022. This one: 57 weeks as of mid-December.\n\nAnd you only get to 57 if you put the blinders on and ignore that Bitcoin closed back above its 50-week SMA for seven weeks in September and October.\n\nSo how is this the longest? What am I missing?\n\n#bitcoin #btc",
+      "hook": "Everybody says this is officially the longest bear market in Bitcoin's history. So I counted the weeks. $BTC",
+      "image_id": "762de2a5",
+      "notes": "Bitcoin subject, the headline topic of the stream (the batch is named for his 'put those blinders on' line). Engagement note: correction-bait technique #3 ('What am I missing?' closer): THE deliberate 1-in-10 bait item for this batch. He asked this on stream in the same words ('help me understand... or am I going nuts?'). Nothing in it is false: the three counts are computed from exchange candles (see fact_check) and the replies will supply the other way of counting, 425 days from the top to the low, which the YT post and the thread state outright. 49 and 63 match his chart read exactly; his 55 is UPDATED to 57 (the count through the week of December 7). RE-CHECK before posting: the count goes up by one each week Bitcoin stays under its 50-week SMA (58 after December 20), and it passes 63 only in late January. Moves the story forward from the 'two bear markets' tweet posted November 24: that one had no week counts and no 2018 or 2022 comparison. No handle, no IG, no X poll. Image is entity-free."
+    },
+    {
+      "tweet": "It's called the Great Flippening: the day ETH flips Bitcoin. I hate ETH... and I think it happens one day. $KAS\n\nIt's a long, long time from now. ETH is still under 20% of Bitcoin's market cap.\n\nBut think about that day. The number one coin would be proof of stake, with a premine. So where do the Bitcoin maxis go?\n\nI'm hoping a lot of them flip over to Kaspa: proof of work, fair launch, no premine. That pushes Kaspa right up the ranks. That would be the day.\n\n#kaspa #kas",
+      "hook": "It's called the Great Flippening: the day ETH flips Bitcoin. I hate ETH... and I think it happens one day. $KAS",
+      "image_id": "cc3519f1",
+      "notes": "Kaspa subject (persona core thesis: ETH flips BTC, the Bitcoin maxis look for a proof of work alternative and find Kaspa); IG companion shares the image. No Follow line (Kaspa). The last thread on this thesis posted June 4, six months back, so this is not a repeat. 'Under 20%' is the drafting value (ETH around $180 billion against Bitcoin around $966 billion, 18.6%): re-check before posting. No year is printed; he said 'a long, long time from now'. Trailing ellipsis is the persona signature device. Image cites kaspa-logo.png; Bitcoin is a well-known brand, named with its real logo, no reference; ETH is not rendered."
+    },
+    {
+      "tweet": "The NSA advisory behind the quantum panic never mentions Bitcoin. Not once. $BTC\n\nIt tells the people who run national security systems to move to post-quantum encryption faster. Eight big tech companies backed it. Crypto heard 'quantum' and Bitcoin went under $50,000 for the first time since August 2024.\n\nThe quantum computer that could crack a Bitcoin key doesn't exist, and nobody is close to building one.\n\nFor me this scare is just an opportunity to accumulate more.\n\n#bitcoin #quantum",
+      "hook": "The NSA advisory behind the quantum panic never mentions Bitcoin. Not once. $BTC",
+      "image_id": "6db561a6",
+      "notes": "Bitcoin subject. His take ('this quantum scare is all madness... it's just an opportunity to accumulate more') carried on verified facts only: the NSA advisory is dated December 2 and neither it nor the joint statement of the eight companies names Bitcoin (CNBC). His on-stream wording that nobody knows how to make a quantum computer and nobody has made any progress is NOT printed: quantum computers exist, so the claim is narrowed to the one that holds, that no machine able to break a Bitcoin key exists or is close (see fact_check). His guess about motive from the December 2 stream is not used. Different from the encryption one-liner posted December 2 (that one was about the wall of bids near $59,000). No handle, no IG, no X poll. Bitcoin is a well-known brand, named with its real logo, no reference."
+    },
+    {
+      "tweet": "Bottoms take time. $BTC\n\nIn 2022 Bitcoin crashed in November and then sat in that range for 9 weeks before it started going up. In 2018 it sat down there for 19 weeks.\n\nThis time the wick went to just under $41,000 on December 5. If that was week one, 9 weeks puts us at the end of January. 19 weeks puts us in April.\n\nEverybody says they'll buy when it starts pumping again. I'd rather take the good deals down here and keep accumulating.\n\n#bitcoin #btc",
+      "hook": "Bottoms take time. $BTC",
+      "image_id": "ad0cd694",
+      "notes": "Bitcoin subject. Both counts match his chart read exactly and are verified on weekly candles: 9 weeks from the crash week of November 7 2022 to the breakout week of January 9 2023, and 19 weeks from the crash week of November 19 2018 to the breakout week of April 1 2019. Week one this time is the week of November 30 (low $40,782 on Bitstamp on December 5), so week 9 is the last week of January and week 19 is the week of April 5. His 'new bottom is possible' is left for the YT poll; the tweet makes no promise that the low is in ('if that was week one'). No handle, no IG, no X poll. Bitcoin is a well-known brand, named with its real logo, no reference."
+    },
+    {
+      "tweet": "Kaspa wicked under 2 cents on December 5... if we get lower than that, I have to go get a loan and buy more. $KAS 😎\n\n#kaspa #kas",
+      "hook": "Kaspa wicked under 2 cents on December 5...",
+      "image_id": "9ce0800d",
+      "notes": "Single-line image-first. Kaspa subject; IG companion shares the image. No Follow line (Kaspa). His words on stream: 'we went below two cents, like 1.9 cents... if we hit those levels, I have to go get a loan and buy more' (Whisper wrote 'buy more cash' for KAS). Verified: the Kraken low on December 5 is $0.0198. The lower level a viewer asked about is unclear in the transcript (written 'five cents'), so the tweet says 'lower than that' and prints no second number. The loan line is his joke, kept as a joke with the sunglasses emoji; cut it if Mike would rather not print it. Image cites kaspa-logo.png; the man is Mike's stand-in (bright green eyes)."
+    },
+    {
+      "tweet": "Warren Buffett always said to be greedy when others are fearful, and now that he passed I think we should remember it even more... the crypto fear and greed index sat in single digits for more than a week this month. $BTC 🧠\n\n#bitcoin #crypto",
+      "hook": "Warren Buffett always said to be greedy when others are fearful, and now that he passed I think we should remember it even more...",
+      "image_id": "9f369141",
+      "notes": "Single-line image-first. The one non-project item of the six. Verified: Warren Buffett died on December 1 2026 at 96 (Axios and wire obituaries), the line is his well-known 'be fearful when others are greedy and greedy when others are fearful', and the alternative.me index read 9 or lower every day from December 4 through December 12. Mike's wording on stream was 'always buy the bottoms'; the tweet uses Buffett's own line instead of putting new words in his mouth. No likeness of Buffett in the image (entity-free scene; the calm man is Mike's stand-in). No handle, no IG, no poll."
+    }
+  ],
+  "x_threads": [
+    {
+      "id": "thread-2026-12-12-longest-bear-market-count-the-weeks",
+      "topic": "Longest bear market in history? Counting weekly closes under the 50-week SMA: 49 weeks in 2018, 63 in 2022, 57 so far, and the seven weeks above the line that get ignored (built from the YT post)",
+      "variation_label": "A (contrarian debunk: the headline, how it is counted, his count, the blinders, two bear markets, what it took, the named opposition, CTA)",
+      "tweets": [
+        {
+          "text": "Everybody says this is officially the longest bear market in Bitcoin's history.\n\nSo I pulled up the weekly chart and counted.\n\nThe count says something the headlines leave out: $BTC",
+          "hook": "Everybody says this is officially the longest bear market in Bitcoin's history."
+        },
+        {
+          "text": "Here's how they get there: days from the October 2025 top to the low.\n\nOn December 5 that hit 425 days. The old record was around 410, from 2013 to 2015.\n\nFine. Now count it another way."
+        },
+        {
+          "text": "Weekly closes under the 50-week SMA:\n\n2018: 49 weeks\n2022: 63 weeks (December 2021 to March 2023)\nThis one: 57 weeks as of mid-December\n\n57 is not longer than 63."
+        },
+        {
+          "text": "And you only get to 57 with the blinders on.\n\nBitcoin closed back above its 50-week SMA in mid-September and held it for seven weekly closes.\n\nBy that rule the bear market was over. Then it lost the line again in the first week of November."
+        },
+        {
+          "text": "So what I see is two bear markets in a little over a year.\n\nThe first one ran 44 weeks. Then 7 weeks of bull market. The new one is 6 weeks old."
+        },
+        {
+          "text": "Look at what it took to get down here:\n\nThe biggest hack in history at Binance: $6.3 billion.\nA Fed that raised rates twice.\nAn encryption scare that sent Bitcoin under $50,000.\n\nI said it would take really bad news, one after another. It happened."
+        },
+        {
+          "text": "The four-year cycle zombies ignore all of that and call it one long bear market, right on schedule.\n\nI don't get why anybody disregards hard data right in front of their face. You gotta look at all the data, or you're gonna wreck yourself."
+        },
+        {
+          "text": "If this changed how you count a bear market...\n\nFollow me for Bitcoin, Kaspa and macro takes that ignore the four-year cycle echo chamber.\n\n🧠 + 😎"
+        }
+      ]
+    },
+    {
+      "id": "thread-2026-12-12-quantum-scare-never-mentions-bitcoin",
+      "topic": "The quantum scare: the NSA advisory and the eight tech companies never mention Bitcoin, no quantum computer that can break a Bitcoin key exists, and the scare is an opportunity to accumulate (built from the YT post)",
+      "variation_label": "A (hook-and-thesis-first: the drop and the advisory that never names Bitcoin, what the NSA said, crypto versus cryptography, where it started, what quantum resistance means, the public key, the opportunity, CTA)",
+      "tweets": [
+        {
+          "text": "Bitcoin went under $50,000 for the first time since August 2024.\n\nThe government advisory behind the panic never mentions Bitcoin. Not once.\n\nHere's what the quantum scare is really about: $BTC",
+          "hook": "Bitcoin went under $50,000 for the first time since August 2024."
+        },
+        {
+          "text": "On December 2 the NSA told the people who run national security systems to move to post-quantum encryption faster.\n\nEight big tech companies backed it: Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle."
+        },
+        {
+          "text": "That's cryptography: the encryption behind everything online.\n\nPeople heard 'crypto' and 'quantum' in the same sentence and sold."
+        },
+        {
+          "text": "Where did it start? Anthropic said one of its AI models found a new way to attack the math behind the newest post-quantum encryption.\n\nIn the same announcement: no immediate threat to current computer systems.\n\nIt's theory."
+        },
+        {
+          "text": "Think about what quantum resistance even means.\n\nYou're building resistance to a machine that doesn't exist.\n\nThe quantum computer that could crack a Bitcoin key has not been built, and nobody is close to building it."
+        },
+        {
+          "text": "A lot of the fix comes down to the public key.\n\nThe oldest Bitcoin addresses show it right on the chain. Most addresses keep it behind a hash until you spend.\n\nBitcoin is open source. It can upgrade."
+        },
+        {
+          "text": "Bitcoin wicked to just under $41,000 on December 5 and the fear and greed index went to single digits.\n\nIt's a scare. For the rest of us, it's an opportunity to accumulate more."
+        },
+        {
+          "text": "If this cleared up the quantum panic for you...\n\nFollow me for Bitcoin, Kaspa and macro takes without the fear mongering.\n\n😎"
+        }
+      ]
+    }
+  ],
+  "x_polls": [
+    {
+      "id": "poll-2026-12-12-eth-flips-btc-where-do-the-maxis-go",
+      "topic": "The Great Flippening: Mike thinks ETH flips Bitcoin one day and hopes the Bitcoin maxis flip over to Kaspa; where they go",
+      "eligible_topic": "kaspa",
+      "tweet_text": "It's called the Great Flippening: the day ETH flips Bitcoin. I hate ETH, and I still think it happens one day. $KAS\n\nThat day, the number one coin is proof of stake, with a premine.\n\nWhere do the Bitcoin maxis go?",
+      "hook": "It's called the Great Flippening: the day ETH flips Bitcoin. I hate ETH, and I still think it happens one day. $KAS",
+      "options": [
+        "They flip to Kaspa",
+        "They stay in Bitcoin",
+        "They move into ETH",
+        "ETH never flips Bitcoin"
+      ],
+      "duration": "1d"
+    }
+  ],
+  "yt_text_polls": [
+    {
+      "id": "yt-text-poll-2026-12-12-eth-flips-btc-where-do-the-maxis-go",
+      "topic": "The Great Flippening: Mike thinks ETH flips Bitcoin one day, a long time from now, and hopes the Bitcoin maxis flip over to Kaspa when it happens; where the audience thinks they go",
+      "source_post": null,
+      "question_text": "It's called the Great Flippening: the day ETH flips Bitcoin. I hate ETH, and I still think it happens one day. It's a long, long time from now: ETH is still under 20% of Bitcoin's market cap. $KAS\n\nBut think about that day. The number one coin would be proof of stake, with a premine. I'm hoping a lot of Bitcoin maxis flip over to Kaspa when it happens: proof of work, fair launch, no premine.\n\nWhen ETH flips Bitcoin, where do the Bitcoin maxis go?",
+      "hook": "It's called the Great Flippening: the day ETH flips Bitcoin. I hate ETH, and I still think it happens one day.",
+      "options": [
+        "They flip to Kaspa: proof of work, fair launch, no premine",
+        "They stay in Bitcoin no matter what",
+        "They follow the money into ETH",
+        "ETH never flips Bitcoin"
+      ]
+    },
+    {
+      "id": "yt-text-poll-2026-12-12-how-long-at-the-bottom",
+      "topic": "Bitcoin's bottoming range: 9 weeks at the bottom in 2022, 19 weeks in 2018, and a wick to just under $41,000 on December 5 2026; how the audience thinks this one plays out",
+      "source_post": null,
+      "question_text": "In 2022 Bitcoin crashed in November and then sat at the bottom for 9 weeks before it started going up. In 2018 it sat down there for 19 weeks. $BTC\n\nThis time the wick went to just under $41,000 on December 5. A lot of people are calling for a new bottom, and that's possible. In 2022 everybody was calling for a lower low too, and it never came.\n\nHow does this one play out?",
+      "hook": "In 2022 Bitcoin crashed in November and then sat at the bottom for 9 weeks before it started going up.",
+      "options": [
+        "Like 2022: around 9 weeks down here, then up",
+        "Like 2018: around 19 weeks down here, then up",
+        "Neither: we get a new bottom first",
+        "The bottom is in and we go up from here"
+      ]
+    }
+  ],
+  "yt_posts": [
+    {
+      "id": "yt-post-2026-12-12-longest-bear-market-count-the-weeks",
+      "topic": "Longest bear market in history? Mike counts weekly closes under the 50-week SMA: 49 weeks in 2018, 63 in 2022, 57 so far this time, and only if you ignore seven weekly closes above the line in September and October 2026; two bear markets in a little over a year, and the run of bad news it took to start the second one",
+      "variation_label": "A + CTA1",
+      "body_style": "contrarian debunk with a stat stack: the headline claim and the withheld count before the fold, how the headline number is counted (425 days), his own count by the 50-week SMA (49, 63, 57), the seven weeks that get ignored, two bear markets, the bad news that it took, the named opposition, the one caveat as a line (it can still pass 63 in late January), a forked question and a like/subscribe ask",
+      "cta_target": "subscribe_youtube",
+      "body": "Everybody says this is officially the longest bear market in Bitcoin's history. You see it everywhere this month. So I pulled up the weekly chart and counted, and the count says something the headlines leave out.\n\nHere's how they get there. They count days from the October 2025 top to the low. On December 5 that hit 425 days, and the old record was around 410, from 2013 to 2015. Fine.\n\nNow count it the way I do: weekly closes under the 50-week SMA. $BTC\n\n2018: 49 weeks.\n2022: 63 weeks, from December 2021 to March 2023.\nThis one: 57 weeks as of mid-December.\n\n57 is not longer than 63. And you only get to 57 if you put the blinders on. Bitcoin closed back above its 50-week SMA in the middle of September and held it for seven weekly closes. By that rule the bear market was over. We were in a bull market. Then it lost the line again in the first week of November.\n\nSo what I see is two bear markets in a little over a year. The first one ran 44 weeks. The new one is 6 weeks old.\n\nAnd look at what it took to get down here. Back when Bitcoin was running up at the end of the summer, I said the only way we get a new bottom is something catastrophic, or really bad news one after another. Then it happened: the biggest hack in history at Binance, $6.3 billion. A Fed that raised rates twice. An encryption scare that sent Bitcoin under $50,000.\n\nThe four-year cycle zombies ignore all of that and call it one long bear market, right on schedule. I don't get why anybody wants to disregard hard data that's right in front of their face. That's how you wreck yourself.\n\nCould this one become the longest by my count too? Yes. It has to stay under the 50-week SMA until late January to pass 63 weeks. We're getting close.\n\nSo tell me: is this one long bear market, or two? Drop it in the comments.\n\nIf you want the data without the blinders, hit like and subscribe for more.",
+      "engagement_question": "Is this one long bear market, or two?",
+      "images": [
+        {
+          "image_id": "e65fc561",
+          "slide_text": "Longest bear market ever? So I counted the weeks on the chart"
+        },
+        {
+          "image_id": "585e78bd",
+          "slide_text": "Count the weeks. 2018: 49. 2022: 63. This one: 57 as of mid-December"
+        },
+        {
+          "image_id": "d24e14b3",
+          "slide_text": "The blinders: 57 only works if you ignore seven weekly closes above the line"
+        },
+        {
+          "image_id": "db74137a",
+          "slide_text": "Two bear markets in a little over a year: 44 weeks, then 6 so far"
+        },
+        {
+          "image_id": "dab297c6",
+          "slide_text": "What it took: a $6.3 billion hack, two rate hikes and an encryption scare"
+        },
+        {
+          "image_id": "5d61e175",
+          "slide_text": "Is this one long bear market, or two? Tell me how you count it"
+        }
+      ]
+    },
+    {
+      "id": "yt-post-2026-12-12-quantum-scare-never-mentions-bitcoin",
+      "topic": "The quantum scare: the NSA's December 2 advisory on post-quantum encryption and the eight tech companies that backed it never mention Bitcoin, Bitcoin fell under $50,000 anyway, no quantum computer that can break a Bitcoin key exists, and Mike reads the scare as an opportunity to accumulate",
+      "variation_label": "A + CTA1",
+      "body_style": "news reframe: the price drop and the advisory that never names Bitcoin before the fold, what the NSA and the eight companies said, where it started (Anthropic's finding and its own 'no immediate threat' line), what quantum resistance means, the public key in plain words, his AI aside and the yacht line, the scare as an opportunity, a forked question and a like/subscribe ask",
+      "cta_target": "subscribe_youtube",
+      "body": "Bitcoin went under $50,000 for the first time since August 2024 because of a government advisory that never mentions Bitcoin. Not once. Here's what the quantum scare is really about, and why I think it's nothing but an opportunity.\n\nOn December 2 the NSA told the people who run national security systems to speed up their move to post-quantum encryption. Eight of the biggest tech companies put out a statement backing it: Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle. That's cryptography, the encryption behind everything online. People heard 'crypto' and 'quantum' in the same sentence and sold. $BTC\n\nWhere did it start? Anthropic said one of its AI models found a new way to attack the math behind the newest post-quantum encryption. In the same announcement it said there's no immediate threat to current computer systems. It's theory.\n\nNow think about what quantum resistance even means. You're building resistance to a machine that doesn't exist. The quantum computer that could crack a Bitcoin key has not been built, and nobody is close to building it.\n\nAnd my understanding of the fix is that a lot of it comes down to the public key. The oldest Bitcoin addresses show the public key right on the chain, which is why they're the ones people worry about. Most addresses keep it hidden behind a hash until you spend. Bitcoin is open source. It can upgrade, and there's already a draft proposal to cut that exposure down.\n\nCould somebody use AI to go after regular encryption one day? I think that's more likely than a quantum hack. But it's so far down the road that I'm not losing sleep over it. I want to get my yacht before that happens.\n\nSo this is a scare. Bitcoin wicked to just under $41,000 on December 5 and the fear and greed index went to single digits. For the rest of us, that's an opportunity to accumulate more.\n\nSo tell me: is the quantum scare a real threat to Bitcoin, or a chance to accumulate? Drop it in the comments.\n\nIf you want the take without the fear mongering, hit like and subscribe for more.",
+      "engagement_question": "Is the quantum scare a real threat to Bitcoin, or a chance to accumulate?",
+      "images": [
+        {
+          "image_id": "316384f3",
+          "slide_text": "THE NSA ADVISORY NEVER MENTIONS BITCOIN. BITCOIN FELL UNDER $50,000 ANYWAY."
+        },
+        {
+          "image_id": "b4793191",
+          "slide_text": "THE NSA: MOVE TO POST-QUANTUM ENCRYPTION FASTER. EIGHT BIG TECH COMPANIES SIGNED ON."
+        },
+        {
+          "image_id": "c4204252",
+          "slide_text": "THE QUANTUM COMPUTER THAT CRACKS A BITCOIN KEY DOES NOT EXIST."
+        },
+        {
+          "image_id": "a59fad82",
+          "slide_text": "THE OLDEST ADDRESSES SHOW THE PUBLIC KEY. BITCOIN IS OPEN SOURCE. IT CAN UPGRADE."
+        },
+        {
+          "image_id": "200c3066",
+          "slide_text": "THE QUANTUM SCARE: A REAL THREAT, OR A CHANCE TO ACCUMULATE?"
+        }
+      ]
+    }
+  ],
+  "ig_single": [
+    {
+      "id": "ig-2026-12-12-kaspa-great-flippening",
+      "kaspa_subject": true,
+      "image_id": "cc3519f1",
+      "aspect_ratio": "4:5",
+      "hook": "It's called the Great Flippening: the day ETH flips Bitcoin. I hate ETH... and I think it happens one day. $KAS",
+      "caption": "It's called the Great Flippening: the day ETH flips Bitcoin. I hate ETH... and I think it happens one day. $KAS\n\nIt's a long, long time from now. ETH is still under 20% of Bitcoin's market cap, so nobody needs to plan for it this year.\n\nBut think about that day. The number one coin in crypto would be proof of stake, with a premine. Everything the Bitcoin maxis have spent years arguing against. So where do they go?\n\nI'm hoping a lot of them flip over to Kaspa. Proof of work. Fair launch. No premine. A fully implemented GhostDAG running 10 blocks per second. That pushes Kaspa right up the ranks.\n\nThat would be the day, and I can wait for it.\n\nDo the Bitcoin maxis flip to Kaspa, or do they stay put?",
+      "hashtags": [
+        "#kaspa",
+        "#kas",
+        "#proofofwork",
+        "#fairlaunch",
+        "#ghostdag",
+        "#blockdag",
+        "#crypto",
+        "#cryptocurrency",
+        "#bitcoin",
+        "#blockchain",
+        "#altcoins",
+        "#cryptoinvesting",
+        "#cryptonews",
+        "#ethereum"
+      ],
+      "hashtag_placement": "caption_end",
+      "source_post": "It's called the Great Flippening: the day ETH flips Bitcoin. I hate ETH... and I think it happens one day. $KAS"
+    },
+    {
+      "id": "ig-2026-12-12-kaspa-under-2-cents-buy-more",
+      "kaspa_subject": true,
+      "image_id": "9ce0800d",
+      "aspect_ratio": "4:5",
+      "hook": "Kaspa wicked under 2 cents on December 5...",
+      "caption": "Kaspa wicked under 2 cents on December 5... if we get lower than that, I have to go get a loan and buy more. $KAS 😎\n\nThat's how I look at these prices. Kaspa is around 89% under its all-time high, in a market where the fear and greed index sat in single digits for more than a week. Everybody is scared.\n\nNothing about Kaspa changed. It's still proof of work with a fair launch and no premine. It's still a fully implemented GhostDAG running 10 blocks per second.\n\nSome of these prices are getting so low that I think we look back on them as the good deals. I'm going to keep accumulating.\n\nAre you buying Kaspa down here, or waiting for lower?",
+      "hashtags": [
+        "#kaspa",
+        "#kas",
+        "#proofofwork",
+        "#fairlaunch",
+        "#ghostdag",
+        "#blockdag",
+        "#crypto",
+        "#cryptocurrency",
+        "#bitcoin",
+        "#blockchain",
+        "#altcoins",
+        "#cryptoinvesting",
+        "#cryptonews",
+        "#buythedip"
+      ],
+      "hashtag_placement": "caption_end",
+      "source_post": "Kaspa wicked under 2 cents on December 5..."
+    }
+  ]
+}

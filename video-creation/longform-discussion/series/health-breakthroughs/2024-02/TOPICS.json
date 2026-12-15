@@ -1,0 +1,1113 @@
+{
+  "session": "series/health-breakthroughs/2024-02",
+  "series": "health-breakthroughs",
+  "month": "2024-02",
+  "channel": "crypto",
+  "shape": "menu",
+  "researched": "2026-12-12",
+  "note": "Health and medical breakthroughs that were in the news in February 2024, in date order. Capped at 20, then anything January already covered was taken out, leaving 14 (Mike, 2026-12-12). No 'this week' closer in this list. (AI) at the end of a title marks a breakthrough where AI was part of the work.",
+  "topics": [
+    {
+      "id": 1,
+      "title": "Brazil's one-shot dengue vaccine prevents 79.6% of cases in Phase 3",
+      "status": "PROPOSED",
+      "date": "2024-02-01",
+      "category": "trial",
+      "ai": "no",
+      "ai_how": "none",
+      "week": false,
+      "why_now": "On February 1, 2024, the New England Journal of Medicine published two-year Phase 3 results for Butantan-DV, a single-dose dengue vaccine from Brazil's Butantan Institute: 79.6% overall efficacy in a trial of 16,235 people aged 2 to 59.",
+      "angle": "Dengue floods hospitals across the tropics every year, and the other vaccine on the market takes two doses. One shot that works is cheaper and easier to give to millions, and Brazil went on to approve it in November 2025.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "Agencia FAPESP: Butantan Institute's dengue vaccine protects 79.6% of those vaccinated",
+          "url": "https://agencia.fapesp.br/butantan-institutes-dengue-vaccine-protects-796-of-those-vaccinated-study-shows/50764",
+          "highlights": [
+            "prevents development of the disease in 79.6% of those vaccinated",
+            "Furthermore, it can be administered to a broader age group and a single dose is sufficient."
+          ],
+          "facts": [
+            {
+              "text": "The trial involves 16,235 participants in 13 states, run by researchers at 16 Brazilian centers located in all five regions of the country.",
+              "source": "https://agencia.fapesp.br/butantan-institutes-dengue-vaccine-protects-796-of-those-vaccinated-study-shows/50764",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Protection was 73.6% for participants with no evidence of prior dengue infection and 89.2% for those previously exposed to the virus.",
+              "source": "https://agencia.fapesp.br/butantan-institutes-dengue-vaccine-protects-796-of-those-vaccinated-study-shows/50764",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The article notes Qdenga, the other vaccine, requires two doses, and says the team planned to report to Brazil's regulator ANVISA in the second half of 2024.",
+              "source": "https://agencia.fapesp.br/butantan-institutes-dengue-vaccine-protects-796-of-those-vaccinated-study-shows/50764",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "CIDRAP's write-up of the same paper labels 79.6% as the number for people with no prior dengue. The paper says 79.6% is overall and 73.6% for no prior exposure. Use the paper's numbers. CIDRAP page: https://www.cidrap.umn.edu/dengue/new-single-dose-dengue-vaccine-shows-80-protection",
+            "Dengue types 3 and 4 were not circulating during the trial, so there is no efficacy number for them. Say 'against the two types that were circulating'."
+          ],
+          "prompts": [
+            "One shot. Not two, not three. One shot, and around 80% fewer cases. That is a big deal.",
+            "Brazil built this at home, in its own public institute. That is a whole country leveling up in biotech."
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "NEJM (via PubMed): Live, Attenuated, Tetravalent Butantan-Dengue Vaccine in Children and Adults",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38294972/",
+          "highlights": [
+            "A single dose of Butantan-DV prevented symptomatic DENV-1 and DENV-2, regardless of dengue serostatus at baseline",
+            "DENV-3 and DENV-4 were not detected during the follow-up period."
+          ],
+          "facts": [
+            {
+              "text": "NEJM vol. 390, issue 5, pages 397 to 408, issue date February 1, 2024.",
+              "source": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=38310910,38294972,38324483&retmode=json",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Over a 3-year enrollment period, 10,259 participants got Butantan-DV and 5,976 got placebo. Overall 2-year efficacy was 79.6%: 89.5% against DENV-1 and 69.6% against DENV-2. Systemic side effects within 21 days were more common with the vaccine (58.3% vs. 45.6%).",
+              "source": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=38294972&rettype=abstract&retmode=text",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Brazil's regulator ANVISA approved the vaccine for people aged 12 to 59, announced November 26, 2025; its review cited 74.7% overall efficacy against symptomatic dengue.",
+              "source": "https://agenciabrasil.ebc.com.br/en/saude/noticia/2025-11/dengue-brazil-launches-its-first-single-dose-vaccine",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "Longer follow-up (mean 3.7 years) in The Lancet Infectious Diseases, November 2024, put efficacy at 67.3%, lower than the 2-year 79.6%. Say '79.6% over two years', not 'lasting 80%'. Source: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=39116904&rettype=abstract&retmode=text",
+            "The February 2024 paper is a trial, not an approval. The 2025 approval covers ages 12 to 59 only, though the trial included children from age 2, and the first doses went to primary care health workers on February 9, 2026 (Jornal da USP, March 4, 2026: https://jornal.usp.br/?p=983310)."
+          ],
+          "prompts": [
+            "February 2024, the paper. November 2025, Brazil approves it. February 2026, shots in arms. That is fast."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Stanford finds a clue to why 4 in 5 autoimmune patients are women",
+      "status": "PROPOSED",
+      "date": "2024-02-01",
+      "category": "paper",
+      "ai": "no",
+      "ai_how": "none",
+      "week": false,
+      "why_now": "On February 1, 2024, Cell published a Stanford Medicine study led by Howard Chang: Xist, the RNA that switches off a woman's second X chromosome, forms molecular complexes that can set off autoantibodies, shown in mice and in blood samples from around 100 patients.",
+      "angle": "Tens of millions of Americans have an autoimmune disease, and most of them are women. Finding the trigger points toward better screening tests down the road, and that is how basic biology turns into earlier, cheaper care.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "STAT: clues from mice could help explain why women face a higher risk of autoimmune disorders",
+          "url": "https://www.statnews.com/2024/02/01/autoimmune-disease-research-why-women-at-higher-risk/",
+          "highlights": [
+            "The sex bias for these diseases is stark; four out of every five patients are female.",
+            "These animals were likely to show signs of autoimmune disease roughly as severe as in female mice."
+          ],
+          "facts": [
+            {
+              "text": "Male mice engineered to make Xist were likely to show signs of autoimmune disease roughly as severe as female mice.",
+              "source": "https://www.statnews.com/2024/02/01/autoimmune-disease-research-why-women-at-higher-risk/",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Patients with dermatomyositis, lupus and systemic sclerosis had higher levels of autoantibodies against Xist-associated proteins than healthy donors.",
+              "source": "https://www.statnews.com/2024/02/01/autoimmune-disease-research-why-women-at-higher-risk/",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Chang called it 'a completely different and novel explanation for female bias in immune disease'.",
+              "source": "https://www.statnews.com/2024/02/01/autoimmune-disease-research-why-women-at-higher-risk/",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "STAT calls it 'a new study in mice' and says it is too early to tell for certain if the findings will hold up in people. Penn's Montserrat Anguera, not involved, said the data is not there yet to call it the most important factor. Say 'a clue', never 'solved'."
+          ],
+          "prompts": [
+            "Four out of five autoimmune patients are women. And nobody could really say why. This is a real clue.",
+            "They put the female X switch into male mice, and the males started getting autoimmune disease like the females. Wild experiment."
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "Stanford Medicine: study shows why women are at greater risk of autoimmune disease",
+          "url": "https://med.stanford.edu/news/all-news/2024/02/women-autoimmune.html",
+          "highlights": [
+            "Somewhere between 24 and 50 million Americans have an autoimmune disease",
+            "As many as 4 out of 5 of those people are women."
+          ],
+          "facts": [
+            {
+              "text": "The paper, 'Xist ribonucleoproteins promote female sex-biased autoimmunity', first author Dou, senior author Chang, ran in Cell vol. 187, issue 3, pages 733 to 749, issue date February 1, 2024.",
+              "source": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=38306994,38306984&retmode=json",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Blood samples from about 100 patients with autoimmunity showed autoantibodies to many Xist-associated complexes, and some of these autoantibodies were specific to one or another autoimmune disorder.",
+              "source": "https://med.stanford.edu/news/all-news/2024/02/women-autoimmune.html",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The release gives the female-to-male ratio as 9 to 1 for lupus and 19 to 1 for Sjogren's syndrome.",
+              "source": "https://med.stanford.edu/news/all-news/2024/02/women-autoimmune.html",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "In a mouse strain resistant to autoimmunity, switching on Xist alone did not cause disease. The release says an appropriate genetic background and tissue-damaging stress were also needed. Say 'part of the answer'.",
+            "The screening-test idea is a hope in the release ('Toward a better autoimmunity-screening panel'), not a test this study produced."
+          ],
+          "prompts": [
+            "Twenty-four to 50 million Americans. Mostly women. If this turns into a screening test someday, people get caught earlier, and that is good for them and cheaper for everyone."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "First 3D-printed human brain tissue whose neurons connect and talk",
+      "status": "PROPOSED",
+      "date": "2024-02-01",
+      "category": "first",
+      "ai": "no",
+      "ai_how": "none",
+      "week": false,
+      "why_now": "On February 1, 2024, a UW-Madison team led by Su-Chun Zhang reported in Cell Stem Cell what it calls the first 3D-printed brain tissue that can grow and function like typical brain tissue: stem-cell neurons printed in horizontal layers formed connections within and across layers.",
+      "angle": "Human brain tissue printed to order, for testing drugs and studying disease, could make brain research faster and cheaper, for Alzheimer's, Parkinson's and more. Better lab tools are how the whole pace of medicine picks up.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "Interesting Engineering: first functional human brain tissue produced through 3D printing",
+          "url": "https://interestingengineering.com/science/first-functional-human-brain-tissue-produced-through-3d-printing",
+          "highlights": [
+            "We printed the cerebral cortex and the striatum",
+            "allow the neurons to grow into each other and start talking to each other"
+          ],
+          "facts": [
+            {
+              "text": "The team used a horizontal 3D printing approach, with cells placed in a softer gel-based ink, instead of stacking layers vertically.",
+              "source": "https://interestingengineering.com/science/first-functional-human-brain-tissue-produced-through-3d-printing",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Per Zhang, even cells from different brain regions could still talk to each other in a very special and specific way.",
+              "source": "https://interestingengineering.com/science/first-functional-human-brain-tissue-produced-through-3d-printing",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The article says the model might be useful in studying neurological and neurodevelopmental problems, naming Alzheimer's and Parkinson's.",
+              "source": "https://interestingengineering.com/science/first-functional-human-brain-tissue-produced-through-3d-printing",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "This is thin lab tissue for research and drug testing, not tissue for transplant into people. Never say 'they printed a brain'."
+          ],
+          "prompts": [
+            "They 3D-printed human brain tissue, and the neurons started talking to each other. In a dish. That is sci-fi stuff.",
+            "Picture testing an Alzheimer's drug on printed human brain tissue before it ever goes into a person. Faster research, cheaper research."
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "UW-Madison (Waisman Center): researchers first to 3D-print functional human brain tissue",
+          "url": "https://www.waisman.wisc.edu/2024/02/01/uw-madison-researchers-first-to-3d-print-functional-human-brain-tissue/",
+          "highlights": [
+            "the first 3D-printed brain tissue that can grow and function like typical brain tissue",
+            "The printed cells reach through the medium to form connections inside each printed layer as well as across layers"
+          ],
+          "facts": [
+            {
+              "text": "The paper, '3D bioprinting of human neural tissues with functional connectivity', first author Yan, last author Zhang, ran in Cell Stem Cell vol. 31, issue 2, pages 260 to 274, issue date February 1, 2024.",
+              "source": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=38306994,38306984&retmode=json",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The release names possible uses: cell signaling in Down syndrome, interactions between healthy tissue and neighboring tissue affected by Alzheimer's, and testing new drug candidates.",
+              "source": "https://www.waisman.wisc.edu/2024/02/01/uw-madison-researchers-first-to-3d-print-functional-human-brain-tissue/",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The team used a benchtop commercial printer, and the release says the method needs no special bio-printing equipment or culturing methods.",
+              "source": "https://www.waisman.wisc.edu/2024/02/01/uw-madison-researchers-first-to-3d-print-functional-human-brain-tissue/",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "The 'first' is the university's own claim, and the February 2024 coverage repeated it without outside experts. Say 'UW-Madison says it is the first'.",
+            "The release says the tissue stays relatively thin. The uses are possibilities; a 2026-12-12 search found no published drug-testing results from it yet."
+          ],
+          "prompts": [
+            "And they did it with a regular benchtop printer, not some custom million-dollar machine. Other labs can copy this."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Lilly's tirzepatide clears fatty liver disease on biopsy in a Phase 2 trial",
+      "status": "PROPOSED",
+      "date": "2024-02-06",
+      "category": "trial",
+      "ai": "no",
+      "ai_how": "none",
+      "week": false,
+      "why_now": "On February 6, 2024, alongside its fourth-quarter earnings, Eli Lilly said its Phase 2 SYNERGY-NASH trial met its main goal: up to 74% of people on tirzepatide had no MASH (fatty liver disease with inflammation) left on biopsy and no worse liver scarring at 52 weeks, versus nearly 13% on placebo.",
+      "angle": "MASH had no approved drug at the time, and it can end in liver complications and death. A weight-loss drug family starting to treat the liver too is one drug doing several jobs, and that is how medical progress compounds.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "MedCity News: Eli Lilly fatty liver drug posts promising early data",
+          "url": "https://medcitynews.com/2024/02/eli-lilly-metabolic-disorder-mash-fatty-liver-disease-nash/",
+          "highlights": [
+            "at 52 weeks, 74% of participants who received the highest dose of tirzepatide",
+            "a fatty liver disease that so far has no FDA-approved drug therapies"
+          ],
+          "facts": [
+            {
+              "text": "Lilly reported that at 52 weeks, 74% of participants on the highest dose of tirzepatide had no MASH and no worsening of liver fibrosis, versus 12.6% of participants on placebo.",
+              "source": "https://medcitynews.com/2024/02/eli-lilly-metabolic-disorder-mash-fatty-liver-disease-nash/",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The article, dated February 6, 2024, called MASH a fatty liver disease that so far had no FDA-approved drug therapies, and said Madrigal Pharmaceuticals faced a March 14 target date for an FDA decision on its drug.",
+              "source": "https://medcitynews.com/2024/02/eli-lilly-metabolic-disorder-mash-fatty-liver-disease-nash/",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "On March 14, 2024, the FDA approved Rezdiffra (resmetirom), saying it would, for the first time, provide a treatment option for patients with liver scarring due to fatty liver disease.",
+              "source": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-treatment-patients-liver-scarring-due-fatty-liver-disease",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "'No approved drug' was true on February 6, 2024 only. Rezdiffra was approved March 14, 2024, and Wegovy got FDA accelerated approval for MASH on August 15, 2025 (https://www.fda.gov/drugs/news-events-human-drugs/fda-approves-treatment-serious-liver-disease-known-mash). Say 'at the time'."
+          ],
+          "prompts": [
+            "February 2024: a fatty liver disease with zero approved drugs. And the weight-loss shot clears it in up to 74% on the top dose.",
+            "Five weeks later the first MASH drug got approved. Eighteen months later, a second one. That is how fast this moved, right?"
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "Eli Lilly Q4 2023 earnings release (SEC filing): SYNERGY-NASH topline",
+          "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947824000032/q423lillysalesandearningsp.htm",
+          "highlights": [
+            "up to 74% of participants achieved an absence of MASH with no worsening of fibrosis at 52 weeks"
+          ],
+          "facts": [
+            {
+              "text": "Lilly's February 6, 2024 earnings release said SYNERGY-NASH, a Phase 2 study of tirzepatide in adults with MASH, met its primary endpoint: up to 74% of participants had no MASH and no worsening of fibrosis at 52 weeks, compared to nearly 13% on placebo.",
+              "source": "https://www.sec.gov/Archives/edgar/data/59478/000005947824000032/q423lillysalesandearningsp.htm",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The full NEJM paper (first published June 8, 2024; 190 participants with moderate or severe fibrosis) reported MASH resolution without worse fibrosis in 44%, 56% and 62% on the 5, 10 and 15 mg doses, versus 10% on placebo; fibrosis improved by at least one stage in 51% to 55%, versus 30% on placebo.",
+              "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1056/NEJMoa2401943&resultType=core&format=json",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Lilly's June 8, 2024 release gives both counts: 73.3% on 15 mg versus 13.2% on placebo counting results before anyone stopped treatment (efficacy estimand), and 62.4% versus 9.8% counting everyone randomized regardless of stopping (treatment-regimen estimand).",
+              "source": "https://www.biospace.com/lilly-s-tirzepatide-was-superior-to-placebo-for-mash-resolution-and-more-than-half-of-patients-achieved-improvement-in-fibrosis-at-52-weeks",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "The 74% is the February topline, counted before people stopped treatment. The NEJM paper's headline numbers count everyone: 62% on the top dose versus 10% on placebo. Say 'up to 74% in the company topline, around 62% in the published paper'.",
+            "Phase 2, 190 people. No MASH approval for tirzepatide turned up in this research (December 2026), and the NEJM authors say larger and longer trials are needed. Say 'a Phase 2 result', never 'approved for the liver'."
+          ],
+          "prompts": [
+            "Published in NEJM four months later: around 62% on the top dose, versus 10% on placebo. Still miles ahead.",
+            "One drug, three jobs: blood sugar, weight, and now the liver. That is compounding progress."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Resmetirom's Phase 3 lands in NEJM, five weeks before it became the first NASH drug",
+      "status": "PROPOSED",
+      "date": "2024-02-08",
+      "category": "trial",
+      "ai": "no",
+      "ai_how": "none",
+      "week": false,
+      "why_now": "On February 8, 2024, the New England Journal of Medicine published Madrigal's Phase 3 MAESTRO-NASH trial of resmetirom in 966 people with NASH and liver scarring: after 52 weeks, NASH resolved in 25.9% (80 mg) and 29.9% (100 mg) of patients versus 9.7% on placebo.",
+      "angle": "Fatty liver disease rides right along with the obesity wave, and until 2024 NASH had no approved drug at all. Five weeks after this paper the FDA approved it, and a disease with zero options got its first one.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "BioSpace: Madrigal touts positive Phase III NASH data for resmetirom ahead of PDUFA date",
+          "url": "https://www.biospace.com/madrigal-touts-positive-phase-iii-nash-data-for-resmetirom-ahead-of-pdufa-date",
+          "highlights": [
+            "is the only Phase III study in NASH to achieve both primary endpoints",
+            "transient diarrhea and nausea were reported at the beginning of therapy"
+          ],
+          "facts": [
+            {
+              "text": "BioSpace reported NASH resolution with no worsening of fibrosis in 25.9% (80 mg) and 29.9% (100 mg) of patients versus 9.7% on placebo, and an FDA decision (PDUFA) date of March 14.",
+              "source": "https://www.biospace.com/madrigal-touts-positive-phase-iii-nash-data-for-resmetirom-ahead-of-pdufa-date",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Diarrhea and nausea at the start of therapy did not increase after the first few weeks, and no instances of drug-induced liver injury were seen, per the article.",
+              "source": "https://www.biospace.com/madrigal-touts-positive-phase-iii-nash-data-for-resmetirom-ahead-of-pdufa-date",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Madrigal estimated approximately 1.5 million patients have been diagnosed with NASH in the U.S., approximately 525,000 of them with significant fibrosis (company release, February 8, 2024).",
+              "source": "https://www.biospace.com/madrigal-pharmaceuticals-announces-publication-of-the-phase-3-maestro-nash-trial-of-resmetirom-in-the-new-england-journal-of-medicine",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "'The only Phase 3 to hit both endpoints' is Madrigal's own claim. The endpoints are liver biopsy measures the FDA considers reasonably likely to predict benefit, not proof of fewer cirrhosis cases, transplants or deaths. Outcomes data is expected late 2027, per Madrigal's November 3, 2026 release: https://finviz.com/news/414056/madrigal-pharmaceuticals-reports-third-quarter-2026-financial-results-and-provides-corporate-updates",
+            "BioSpace rounds the 100 mg fibrosis number to 25%; the NEJM abstract says 25.9%. Use the paper."
+          ],
+          "prompts": [
+            "Around 30% of patients on the high dose saw their NASH go away, versus around 10% on placebo. In a disease with zero approved drugs.",
+            "Fatty liver rides right along with the obesity wave. This was the first real drug aimed straight at it."
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "NEJM (via Duke Scholars): A Phase 3, Randomized, Controlled Trial of Resmetirom in NASH with Liver Fibrosis",
+          "url": "https://scholars.duke.edu/publication/1617669",
+          "highlights": [
+            "Both the 80-mg dose and the 100-mg dose of resmetirom were superior to placebo with respect to NASH resolution",
+            "Overall, 966 patients formed the primary analysis population."
+          ],
+          "facts": [
+            {
+              "text": "NEJM vol. 390, issue 6, pages 497 to 509, issue date February 8, 2024. NASH resolution with no worsening of fibrosis: 25.9% (80 mg) and 29.9% (100 mg) vs. 9.7% placebo; fibrosis improvement by at least one stage: 24.2% and 25.9% vs. 14.2%.",
+              "source": "https://scholars.duke.edu/publication/1617669",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "On March 14, 2024, the FDA approved Rezdiffra (resmetirom) under the accelerated approval pathway, for adults with noncirrhotic NASH with moderate to advanced liver scarring, its first treatment option.",
+              "source": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-treatment-patients-liver-scarring-due-fatty-liver-disease",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "As of Sept. 30, 2026, more than 55,850 patients were on Rezdiffra, and third-quarter 2026 net sales were $431.3 million.",
+              "source": "https://finviz.com/news/414056/madrigal-pharmaceuticals-reports-third-quarter-2026-financial-results-and-provides-corporate-updates",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "It is no longer the only drug: the FDA gave Wegovy (semaglutide) accelerated approval for MASH in August 2025 (FDA page current as of 08/15/2025: https://www.fda.gov/drugs/news-events-human-drugs/fda-approves-treatment-serious-liver-disease-known-mash). Say 'the first', not 'the only'. NASH is now called MASH.",
+            "Accelerated approval: the FDA required a postapproval study to verify clinical benefit, still running. The FDA release counts 888 subjects (the moderate-to-advanced scarring group); the paper's 966 includes milder F1B patients."
+          ],
+          "prompts": [
+            "Five weeks after this paper, the FDA approved it. By late 2026, more than 55,000 patients were on it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "FDA approves the Onivyde combo (NALIRIFOX) as a first-line treatment for metastatic pancreatic cancer",
+      "status": "PROPOSED",
+      "date": "2024-02-13",
+      "category": "approval",
+      "ai": "no",
+      "ai_how": "none",
+      "week": false,
+      "why_now": "On February 13, 2024, the FDA approved Onivyde (irinotecan liposome) with oxaliplatin, fluorouracil and leucovorin, a regimen called NALIRIFOX, as a first treatment for metastatic pancreatic cancer, based on the 770-patient NAPOLI 3 trial.",
+      "angle": "Pancreatic cancer is one of the toughest cancers there is, with very few treatment options. Gains there come a few months at a time, and those months add up as the approvals keep stacking.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "Applied Clinical Trials (Feb 14, 2024): NAPOLI 3 results lead to FDA approval of Onivyde regimen",
+          "url": "https://www.appliedclinicaltrialsonline.com/view/promising-napoli-3-trial-results-lead-to-fda-approval-of-onivyde-regimen-for-metastatic-pancreatic-adenocarcinoma",
+          "highlights": [
+            "Fewer than 20% of patients diagnosed with PDAC survive longer than a year.",
+            "Metastatic pancreatic adenocarcinoma is a difficult disease to manage with very few available treatment options."
+          ],
+          "facts": [
+            {
+              "text": "The FDA approved Ipsen's Onivyde with oxaliplatin, fluorouracil and leucovorin (NALIRIFOX) for first-line metastatic pancreatic adenocarcinoma, based on the Phase III NAPOLI 3 trial: median overall survival was 11.1 months with the combination versus 9.2 months in the control group.",
+              "source": "https://www.appliedclinicaltrialsonline.com/view/promising-napoli-3-trial-results-lead-to-fda-approval-of-onivyde-regimen-for-metastatic-pancreatic-adenocarcinoma",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Citing the American Cancer Society, the article says approximately 66,440 people would be diagnosed with pancreatic cancer in 2024, with approximately 51,750 deaths.",
+              "source": "https://www.appliedclinicaltrialsonline.com/view/promising-napoli-3-trial-results-lead-to-fda-approval-of-onivyde-regimen-for-metastatic-pancreatic-adenocarcinoma",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The FDA first approved an Onivyde combination for metastatic pancreatic cancer in 2015, for patients whose disease had progressed on gemcitabine-based therapy.",
+              "source": "https://www.appliedclinicaltrialsonline.com/view/promising-napoli-3-trial-results-lead-to-fda-approval-of-onivyde-regimen-for-metastatic-pancreatic-adenocarcinoma",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "Onivyde is not a brand new drug: it was first approved in 2015 for later-line use. February 2024 moved it up to first-line. Say 'a new first-line option', not 'a new drug'."
+          ],
+          "prompts": [
+            "Fewer than one in five people with this cancer make it past a year. That's the bar we're starting from.",
+            "Median survival goes from 9.2 months to 11.1 months. Not a cure, but in this disease every extra month matters, right?"
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "FDA: approves irinotecan liposome for first-line metastatic pancreatic adenocarcinoma",
+          "url": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-irinotecan-liposome-first-line-treatment-metastatic-pancreatic-adenocarcinoma",
+          "highlights": [
+            "On February 13, 2024, the Food and Drug Administration approved irinotecan liposome",
+            "NAPOLI 3 demonstrated a statistically significant improvement in OS and PFS for the NALIRIFOX arm over the Gem+NabP arm."
+          ],
+          "facts": [
+            {
+              "text": "NAPOLI 3 (NCT04083235) was a randomized, multicenter, open-label, active-controlled trial in 770 patients, comparing NALIRIFOX with gemcitabine plus nab-paclitaxel.",
+              "source": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-irinotecan-liposome-first-line-treatment-metastatic-pancreatic-adenocarcinoma",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Median overall survival was 11.1 months versus 9.2 months (HR 0.84; p = 0.0403), and median progression-free survival was 7.4 months versus 5.6 months (HR 0.70).",
+              "source": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-irinotecan-liposome-first-line-treatment-metastatic-pancreatic-adenocarcinoma",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The objective response rate was 41.8% on NALIRIFOX versus 36.2% on gemcitabine plus nab-paclitaxel.",
+              "source": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-irinotecan-liposome-first-line-treatment-metastatic-pancreatic-adenocarcinoma",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "The gain is modest: France's HAS (opinion of June 11, 2025) called it a 'modest difference in median of +1.9 months', rated its added value as minor, and noted NALIRIFOX was never compared with FOLFIRINOX. Say 'a couple more months at the median', never 'a cure'. Source: https://www.has-sante.fr/jcms/p_3633450/en/onivyde-pegylated-liposomal-pegylated-liposomal-irinotecan-metastatic-adenocarcinoma-of-the-pancreas",
+            "The most common side effects listed by the FDA include diarrhea, fatigue, nausea and vomiting. This is still a tough chemo regimen."
+          ],
+          "prompts": [
+            "770 patients, randomized, and the new combo came out ahead on survival and on time before the cancer grew."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "FDA approves Amtagvi, the first cell therapy for a solid tumor (advanced melanoma)",
+      "status": "PROPOSED",
+      "date": "2024-02-16",
+      "category": "approval",
+      "ai": "no",
+      "ai_how": "none",
+      "week": false,
+      "why_now": "On February 16, 2024, the FDA granted accelerated approval to Amtagvi (lifileucel) from Iovance for advanced melanoma already treated with other drugs. It is made from T cells taken from the patient's own tumor and grown in a lab: the first cell therapy approved for a solid tumor and the first TIL therapy.",
+      "angle": "Cell therapies were a blood cancer story until this one opened the door to solid tumors. A brand new category of cancer treatment getting its first solid-tumor approval is how medical progress compounds: every first makes the next one faster.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "NPR (via OPB, Feb 17, 2024): FDA approves first cell therapy to treat aggressive forms of melanoma",
+          "url": "https://www.opb.org/article/2024/02/17/fda-approves-first-cell-therapy-to-treat-aggressive-forms-of-melanoma/",
+          "highlights": [
+            "Amtagvi is the first cell therapy approved by the FDA for solid tumors.",
+            "extracting and replicating T cells derived from a patient's tumor"
+          ],
+          "facts": [
+            {
+              "text": "Amtagvi is the first cell therapy approved by the FDA for solid tumors; it works by extracting and replicating T cells derived from a patient's tumor.",
+              "source": "https://www.opb.org/article/2024/02/17/fda-approves-first-cell-therapy-to-treat-aggressive-forms-of-melanoma/",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Citing the American Cancer Society, the article says about 100,000 new melanoma cases would be diagnosed and about 8,000 people would die from it in 2024.",
+              "source": "https://www.opb.org/article/2024/02/17/fda-approves-first-cell-therapy-to-treat-aggressive-forms-of-melanoma/",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "According to Iovance, a single treatment with lifileucel costs $515,000 (NCI Cancer Currents, March 5, 2024).",
+              "source": "https://www.cancer.gov/news-events/cancer-currents-blog/2024/fda-amtagvi-til-therapy-melanoma",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "Accelerated approval, built on a single-arm study with no comparison group. The article notes Iovance was running an additional trial to confirm the treatment works, which the FDA requires."
+          ],
+          "prompts": [
+            "They take T cells out of your own tumor, grow way more of them in a lab, and put them back in. Your own army, scaled up.",
+            "CAR-T was a blood cancer thing. This is the first cell therapy for a solid tumor. That door is open now."
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "FDA: approves first cellular therapy to treat patients with unresectable or metastatic melanoma",
+          "url": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-cellular-therapy-treat-patients-unresectable-or-metastatic-melanoma",
+          "highlights": [
+            "Among the 73 patients treated with Amtagvi at the recommended dose, the objective response rate was 31.5%",
+            "A confirmatory trial is ongoing to verify Amtagvi's clinical benefit."
+          ],
+          "facts": [
+            {
+              "text": "Of the 73 patients at the recommended dose, 31.5% responded: 3 complete responses (4.1%) and 20 partial responses (27.4%).",
+              "source": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-cellular-therapy-treat-patients-unresectable-or-metastatic-melanoma",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Among responders, 56.5%, 47.8% and 43.5% kept their response without tumor progression or death at six, nine and 12 months.",
+              "source": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-cellular-therapy-treat-patients-unresectable-or-metastatic-melanoma",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "A portion of the patient's tumor is removed surgically before treatment, and the label carries a boxed warning that includes prolonged severe low blood counts, severe infection, heart problems and treatment-related deaths.",
+              "source": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-cellular-therapy-treat-patients-unresectable-or-metastatic-melanoma",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "Europe did not follow: Iovance withdrew its EU application on 22 July 2025, after the EMA's provisional opinion was that Amtagvi could not have been authorised (response too low to judge benefit, serious side effects, some fatal). Never say 'approved worldwide'. Source: https://www.ema.europa.eu/en/medicines/human/EPAR/amtagvi",
+            "Still an accelerated approval: as of February 6, 2026, Iovance was still running the phase 3 TILVANCE-301 trial to confirm the benefit. Source: https://www.curetoday.com/view/real-world-data-with-amtagvi-show-high-response-rates-in-advanced-melanoma"
+          ],
+          "prompts": [
+            "Around one in three patients responded, and these are people who had already been through the standard drugs.",
+            "Accelerated approval, so the confirmatory trial still has to back it up. But the first one is through the door."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "FDA approves Xolair, the first medicine to reduce allergic reactions to multiple foods",
+      "status": "PROPOSED",
+      "date": "2024-02-16",
+      "category": "approval",
+      "ai": "no",
+      "ai_how": "none",
+      "week": false,
+      "why_now": "On February 16, 2024, the FDA approved Xolair (omalizumab), an injection already used for asthma, as the first medicine to reduce allergic reactions to more than one food after accidental exposure, for people 1 year and older. The NIH-sponsored OUtMATCH trial behind it ran in the New England Journal of Medicine on February 25, 2024.",
+      "angle": "Food allergy families live with the fear of one accidental bite. A medicine that raises the bar for a reaction across several foods at once could mean fewer emergencies and calmer school days, everyday progress that adds up across millions of families.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "Healthline (Feb 20, 2024): FDA approves first drug that can reduce allergic reaction after exposure to food allergens",
+          "url": "https://www.healthline.com/health-news/fda-approves-first-drug-that-can-reduce-allergic-reaction-after-exposure-to-food-allergens",
+          "highlights": [
+            "the first drug approved by the FDA to reduce the risk of allergic reactions from multiple foods",
+            "it does not cure a person of their food allergy"
+          ],
+          "facts": [
+            {
+              "text": "Xolair (omalizumab), an injectable drug launched in 2003 and already approved for asthma, chronic sinus inflammation and hives, can now be used to prevent allergic reactions after accidental exposure to trigger foods.",
+              "source": "https://www.healthline.com/health-news/fda-approves-first-drug-that-can-reduce-allergic-reaction-after-exposure-to-food-allergens",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The trial enrolled 168 people; 68% of participants on Xolair tolerated what amounted to 2.5 peanuts' worth of allergen without a significant allergic reaction. The study also tested cashews, milk and eggs.",
+              "source": "https://www.healthline.com/health-news/fda-approves-first-drug-that-can-reduce-allergic-reaction-after-exposure-to-food-allergens",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "Not a cure and not an emergency treatment: the article says it is 'not intended to take the place of an emergency treatment like epinephrine', and patients still avoid their trigger foods. Skip the article's pull quote ('avoid a severe allergic reaction'); the body text and the FDA say 68% tolerated the test dose without a significant reaction."
+          ],
+          "prompts": [
+            "Sixty-eight percent on the drug could handle around two and a half peanuts' worth without a big reaction. For a peanut-allergic kid, that is a big deal.",
+            "It's not a cure. It's a safety net for the accidental bite, right?"
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "FDA: approves first medication to help reduce allergic reactions to multiple foods after accidental exposure",
+          "url": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-medication-help-reduce-allergic-reactions-multiple-foods-after-accidental",
+          "highlights": [
+            "Xolair is the first FDA-approved medication to reduce allergic reactions to more than one type of food",
+            "Patients who take Xolair must continue to avoid foods they are allergic to."
+          ],
+          "facts": [
+            {
+              "text": "In a double-blind, placebo-controlled study of 168 pediatric and adult subjects, 68% (75 of 110) on Xolair tolerated a single dose of peanut without moderate to severe symptoms, versus 6% (3 of 55) on placebo; cashew 42% vs 3%, milk 66% vs 11%, egg 67% vs 0%.",
+              "source": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-medication-help-reduce-allergic-reactions-multiple-foods-after-accidental",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The FDA cites the CDC: almost 6% of people in the United States in 2021 had a food allergy.",
+              "source": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-medication-help-reduce-allergic-reactions-multiple-foods-after-accidental",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The NEJM paper (Wood et al., 'Omalizumab for the Treatment of Multiple Food Allergies') was published online February 25, 2024: in 177 children and adolescents aged 1 to 17, 67% on omalizumab met the peanut end point versus 7% on placebo.",
+              "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=omalizumab%20AND%20%22multiple%20food%20allergies%22%20AND%20PUB_YEAR:2024%20AND%20JOURNAL:%22N%20Engl%20J%20Med%22&resultType=core&format=json",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "The FDA (168 subjects, 68% vs 6%) and NEJM (177 children and adolescents, 67% vs 7%) count slightly different groups. Read the number off the page on screen.",
+            "A March 2025 follow-up (Stage 2) put omalizumab ahead of oral immunotherapy, 36% vs 19%, largely because more kids dropped out of immunotherapy; per protocol the groups were close (41% vs 37%). Do not say it beats immunotherapy outright. Source: https://www.healio.com/news/allergy-asthma/20250303/omalizumab-outperforms-oral-immunotherapy-for-patients-with-multiple-food-allergies"
+          ],
+          "prompts": [
+            "Peanut, milk, egg, cashew. One medicine, and reactions drop across all of them. First time ever for more than one food.",
+            "Almost 6% of Americans have a food allergy. That is a lot of families who just got an option."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Stanford AI tells male and female brains apart from fMRI scans over 90% of the time in tests (AI)",
+      "status": "PROPOSED",
+      "date": "2024-02-20",
+      "category": "paper",
+      "ai": "yes",
+      "ai_how": "A deep neural network (stDNN) learned from resting-state fMRI brain scans to classify each one as male or female, and explainable AI then showed which brain networks drove the call.",
+      "week": false,
+      "why_now": "On February 20, 2024, PNAS published a Stanford Medicine study from Vinod Menon's lab: a deep learning model told male from female brains apart in resting-state fMRI scans with more than 90% accuracy in the team's tests, across three cohorts of around 1,500 young adults.",
+      "angle": "Many brain and mental health conditions show up differently in men and women. An AI that finds those patterns, explains which networks drive them, and gets shared with any researcher is AI speeding up the science itself.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "GEN: AI finds women and men differ in brain organization and function",
+          "url": "https://genengnews.com/topics/artificial-intelligence/ai-finds-women-and-men-differ-with-respect-to-brain-organization-and-function",
+          "highlights": [
+            "When tested on around 1,500 brain scans, the stDNN model could almost always tell if the scan came from a woman or a man.",
+            "over 90% cross-validation classification accuracies"
+          ],
+          "facts": [
+            {
+              "text": "The article, dated February 19, 2024, says the Stanford model was trained on resting-state functional MRI brain images from the Human Connectome Project and tested on brain scans from multiple sites in the United States and Europe.",
+              "source": "https://genengnews.com/topics/artificial-intelligence/ai-finds-women-and-men-differ-with-respect-to-brain-organization-and-function",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The brain features that mattered most to the model sat in the default mode network, the striatum and the limbic network, per the article.",
+              "source": "https://genengnews.com/topics/artificial-intelligence/ai-finds-women-and-men-differ-with-respect-to-brain-organization-and-function",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Senior author Vinod Menon: 'This is a very strong piece of evidence that sex is a robust determinant of human brain organization.'",
+              "source": "https://genengnews.com/topics/artificial-intelligence/ai-finds-women-and-men-differ-with-respect-to-brain-organization-and-function",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "'More than 90%' is the study's own cross-validation accuracy. A PNAS letter published January 2, 2025 (Lockhart, Fuentes, Rippon, Eliot) argues sex was misclassified for 18% of participants out of sample and that total brain size, never analyzed, confounds the result. Say 'over 90% in the study's tests', never 'proves men and women have categorically different brains'. Source: https://publications.aston.ac.uk/id/eprint/48276/1/lockhart-et-al-2025-not-so-binary-or-generalizable-brain-sex-differences-with-artificial-neural-networks.pdf",
+            "Stanford's release says the work does not weigh in on whether the differences arise early in life. Do not say they are inborn."
+          ],
+          "prompts": [
+            "Around 1,500 brain scans, and in their tests the AI called male or female more than 90% of the time. Just from brain activity, right?",
+            "And they made the AI show its work. It pointed at specific brain networks, and that is the part scientists can build on."
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "PNAS (PMC): Deep learning models reveal replicable, generalizable, and behaviorally relevant sex differences",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10907309/",
+          "highlights": [
+            "consistently high cross-validation accuracy (>90%)",
+            "XAI-derived brain features accurately predicted sex-specific cognitive profiles"
+          ],
+          "facts": [
+            {
+              "text": "The paper by Srikanth Ryali, Vinod Menon and colleagues is dated 2024 Feb 20 in PNAS and draws on three independent cohorts (N ~ 1,500 young adults aged 20 to 35).",
+              "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10907309/",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Stanford Medicine says Menon and his team plan to make their model publicly available for any researcher to use.",
+              "source": "https://med.stanford.edu/news/all-news/2024/02/men-women-brain-organization-patterns.html",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Stanford Medicine's release says one model effectively predicted cognitive performance in men but not women.",
+              "source": "https://med.stanford.edu/news/all-news/2024/02/men-women-brain-organization-patterns.html",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "Healthy young adults aged 20 to 35 only. A research tool, not a medical test or a diagnosis of anything."
+          ],
+          "prompts": [
+            "Menon's whole point: brain conditions hit men and women differently. Now there's an AI tool to study that, and they want to hand it to every researcher."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "A cancer cell therapy takes 15 patients with lupus and two other autoimmune diseases off all their drugs",
+      "status": "PROPOSED",
+      "date": "2024-02-22",
+      "category": "paper",
+      "ai": "no",
+      "ai_how": "none",
+      "week": false,
+      "why_now": "On February 22, 2024, doctors at the University of Erlangen-Nuremberg in Germany, with Georg Schett as senior author, published a case series in the New England Journal of Medicine: after one infusion of CD19 CAR-T cells, all 15 patients with severe lupus, myositis or systemic sclerosis stopped all their immune-suppressing drugs, with follow-up up to 29 months.",
+      "angle": "Autoimmune diseases usually mean drugs for life. If one infusion can reset the immune system, and that holds up in bigger trials, a lifetime cost becomes a one-time treatment, and that shift is good for patients and for the economy.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "Healio (Feb 28, 2024): CAR T-cell therapy brings sustained, drug-free remission in three autoimmune diseases",
+          "url": "https://www.healio.com/news/rheumatology/20240228/car-tcell-therapy-brings-sustained-drugfree-remission-in-three-autoimmune-diseases",
+          "highlights": [
+            "CAR T-cell therapy brings sustained, drug-free remission in three autoimmune diseases",
+            "achieving long-lasting drug-free remission has proven elusive"
+          ],
+          "facts": [
+            {
+              "text": "A single CD19 CAR T-cell infusion was given to 15 patients: 8 with systemic lupus erythematosus, 3 with idiopathic inflammatory myositis and 4 with systemic sclerosis. All had not responded adequately to at least two earlier immunosuppressive treatments.",
+              "source": "https://www.healio.com/news/rheumatology/20240228/car-tcell-therapy-brings-sustained-drugfree-remission-in-three-autoimmune-diseases",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "At 6 months all eight lupus patients met DORIS remission criteria; all three myositis patients had a major clinical response; all four systemic sclerosis patients had lower disease activity. By final follow-up (median 15 months, range 4 to 29), every patient had stopped all immunosuppressants, including glucocorticoids.",
+              "source": "https://www.healio.com/news/rheumatology/20240228/car-tcell-therapy-brings-sustained-drugfree-remission-in-three-autoimmune-diseases",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Adverse effects were described as minimal; one lupus patient developed pneumonia 7 weeks after therapy, which resolved with antibiotics.",
+              "source": "https://www.healio.com/news/rheumatology/20240228/car-tcell-therapy-brings-sustained-drugfree-remission-in-three-autoimmune-diseases",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "15 patients, no control group. The researchers said the chemotherapy given before the infusion could have contributed to the short-term effects, and called for controlled studies. Only the lupus group met formal remission criteria: say 'off all their drugs', never 'cured'."
+          ],
+          "prompts": [
+            "Lupus usually means meds for life. All eight lupus patients here hit remission and came off their drugs.",
+            "This is a cancer therapy, turned around on the immune system itself. That crossover is wild, right?"
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "NEJM: CD19 CAR T-Cell Therapy in Autoimmune Disease, A Case Series with Follow-up",
+          "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2308917",
+          "highlights": [
+            "Immunosuppressive therapy was completely stopped in all the patients.",
+            "All the patients with SLE had DORIS remission"
+          ],
+          "facts": [
+            {
+              "text": "First author Fabian Müller, senior author Georg Schett; NEJM vol. 390, issue 8, pages 687 to 700. Median follow-up was 15 months (range 4 to 29), and grade 1 cytokine release syndrome occurred in 10 patients.",
+              "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1056/NEJMoa2308917&resultType=core&format=json",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Germany's Deutsches Ärzteblatt reported the NEJM case series on February 22, 2024, with some remissions lasting up to 29 months.",
+              "source": "https://www.aerzteblatt.de/nachrichten/149492/CAR-T-Zelltherapie-erzielt-bei-drei-Autoimmunerkrankungen-dauerhafte-Remissionen",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The follow-up: the same Erlangen group's phase 1/2 CASTLE trial, published in Nature Medicine on January 7, 2026, treated 24 adults (10 lupus, 9 systemic sclerosis, 5 inflammatory myopathy); 22 of 24 met the 6-month efficacy endpoint (87.5%).",
+              "source": "https://www.astct.org/Nucleus/Article/cd19-car-t-cells-for-treatment-refractory-autoimmune-diseases-the-phase-12-castle-basket-trial",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "CASTLE (2026) allowed limited low-dose prednisolone bridging and enrolled carefully selected, heavily pretreated patients; the summary calls for larger studies on durability. Still early evidence, not a standard treatment."
+          ],
+          "prompts": [
+            "Fifteen patients, in the New England Journal. Small, but every single one stopped their immune drugs.",
+            "By January 2026 the same team had a 24-patient trial in Nature Medicine, and 22 responded. It is building."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Boehringer and Zealand's survodutide improves fatty liver disease in Phase 2",
+      "status": "PROPOSED",
+      "date": "2024-02-26",
+      "category": "trial",
+      "ai": "no",
+      "ai_how": "none",
+      "week": false,
+      "why_now": "On February 26, 2024, Boehringer Ingelheim and Zealand Pharma said survodutide, a weekly glucagon/GLP-1 shot, improved MASH without worsening liver scarring in up to 83.0% of treated adults after 48 weeks, versus 18.2% on placebo, in a Phase 2 trial.",
+      "angle": "Three weeks after Lilly's liver result, a different company with a different drug posts one too. When rivals chase the same disease at the same time, patients get options faster, and that is what an accelerating pipeline looks like.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "Pharmacy Times: Survodutide improves liver disease in more than 80% of patients with MASH",
+          "url": "https://www.pharmacytimes.com/view/survodutide-improves-liver-disease-progression-in-more-than-80-of-patients-with-mash",
+          "highlights": [
+            "in 83.0% of adults treated during a recent phase 2 trial",
+            "compared with just 18.2% of patients on placebo"
+          ],
+          "facts": [
+            {
+              "text": "The article, dated February 27, 2024, describes a phase 2 trial of weekly subcutaneous survodutide injections in 295 patients with MASH and fibrosis; after 48 weeks, treated patients showed histological improvement without worsening fibrosis.",
+              "source": "https://www.pharmacytimes.com/view/survodutide-improves-liver-disease-progression-in-more-than-80-of-patients-with-mash",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Survodutide was at the time being evaluated in 5 phase 3 studies, per the article.",
+              "source": "https://www.pharmacytimes.com/view/survodutide-improves-liver-disease-progression-in-more-than-80-of-patients-with-mash",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "The 83.0% is the company topline. The NEJM paper (first published June 7, 2024) reports 47%, 62% and 43% on the 2.4, 4.8 and 6.0 mg doses versus 14% on placebo, and the February release does not say which dose or analysis gave the 83.0%. Say 'up to 83% in the company topline, around six in ten on the best dose in the published paper'."
+          ],
+          "prompts": [
+            "Another weekly shot, another liver win. Up to 83% improved versus 18% on placebo, per the companies.",
+            "Here's the thing: the published paper came in lower per dose, but still way ahead of placebo."
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "Zealand Pharma company announcement (GlobeNewswire): survodutide Phase 2 in MASH",
+          "url": "https://kommunikasjon.ntb.no/pressemelding/18052181/zealand-pharma-announces-boehringer-ingelheim-survodutide-phase-2-trial-shows-83-of-adults-treated-achieved-groundbreaking-results-in-liver-disease-due-to-mash-with-significant-improvements-in-fibrosis?publisherId=4954260",
+          "highlights": [
+            "up to 83.0% of adults treated with survodutide (BI 456906) achieved a statistically significant improvement",
+            "Full data from the Phase 2 trial will be presented in the coming months"
+          ],
+          "facts": [
+            {
+              "text": "Zealand's February 26, 2024 announcement relays Boehringer's topline: up to 83.0% on survodutide versus 18.2% on placebo, a response difference of 64.8% (CI 51.1% to 78.6%), in a double-blind, placebo-controlled trial of 2.4 mg, 4.8 mg and 6.0 mg doses.",
+              "source": "https://kommunikasjon.ntb.no/pressemelding/18052181/zealand-pharma-announces-boehringer-ingelheim-survodutide-phase-2-trial-shows-83-of-adults-treated-achieved-groundbreaking-results-in-liver-disease-due-to-mash-with-significant-improvements-in-fibrosis?publisherId=4954260",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The NEJM paper (first published June 7, 2024; 293 participants dosed) found MASH improvement without worse fibrosis in 47%, 62% and 43% on the three doses versus 14% on placebo; nausea (66% vs 23%), diarrhea (49% vs 23%) and vomiting (41% vs 4%) were more common on survodutide.",
+              "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1056/NEJMoa2401755&resultType=core&format=json",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "As of June 2026, survodutide remained investigational and not approved in any market; it is also being studied in the LIVERAGE and LIVERAGE-Cirrhosis trials.",
+              "source": "https://www.ajmc.com/view/survodutide-phase-3-data-signal-metabolic-gains-beyond-weight-loss",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "Still not approved as of this research. Say 'in trials', never 'a new liver drug you can get'.",
+            "Gut side effects were common in the full paper (nausea 66% vs 23% on placebo). Do not call it side-effect free."
+          ],
+          "prompts": [
+            "Two different companies, two different drugs, same disease, same month. That is a race, and patients win races."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Viking's VK2735 shot: up to 14.7% weight loss in just 13 weeks",
+      "status": "PROPOSED",
+      "date": "2024-02-27",
+      "category": "trial",
+      "ai": "no",
+      "ai_how": "none",
+      "week": false,
+      "why_now": "On February 27, 2024, Viking Therapeutics reported Phase 2 VENTURE results for VK2735, a weekly GLP-1/GIP shot: up to 14.7% average weight loss from baseline after 13 weeks, which is 13.1% after subtracting placebo, with no plateau yet.",
+      "angle": "Another company posting strong obesity numbers. More drugs chasing the same disease means more supply and more choice, and a healthier population is the biggest productivity unlock there is.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "Patient Care: Viking's dual GIP/GLP-1 drug drives weight loss of up to 14.7%",
+          "url": "https://www.patientcareonline.com/view/viking-therapeutics-dual-gip-glp-1-mimetic-drives-weight-loss-of-up-to-14-7-in-phase-2-findings",
+          "highlights": [
+            "Weight reduction of up to 14.7% from baseline among individuals with obesity/overweight",
+            "Up to 88% of participants treated with the investigational compound reached weight loss of 10% or more"
+          ],
+          "facts": [
+            {
+              "text": "The article, dated February 28, 2024, says investigators enrolled 176 adults and gave VK2735 subcutaneously once weekly over 13 weeks.",
+              "source": "https://www.patientcareonline.com/view/viking-therapeutics-dual-gip-glp-1-mimetic-drives-weight-loss-of-up-to-14-7-in-phase-2-findings",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Up to 88% of participants on VK2735 reached weight loss of 10% or more, versus 4% on placebo.",
+              "source": "https://www.patientcareonline.com/view/viking-therapeutics-dual-gip-glp-1-mimetic-drives-weight-loss-of-up-to-14-7-in-phase-2-findings",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "The 14.7% is from baseline on the top 15 mg dose. Placebo lost 1.7%, so the placebo-adjusted figure is 13.1% (Viking release). Use 13.1% when comparing against placebo.",
+            "Thirteen weeks and Phase 2. Do not line it up against year-long trials of other drugs as if it were the same test."
+          ],
+          "prompts": [
+            "Up to 14.7% of body weight in 13 weeks. Three months. And it had not plateaued yet.",
+            "Close to nine in ten on the top dose lost 10% or more. That is a serious new player in obesity, right?"
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "Viking Therapeutics release: positive Phase 2 VENTURE results for VK2735",
+          "url": "https://ir.vikingtherapeutics.com/2024-02-27-Viking-Therapeutics-Announces-Positive-Top-Line-Results-from-Phase-2-VENTURE-Trial-of-Dual-GLP-1-GIP-Receptor-Agonist-VK2735-in-Patients-with-Obesity",
+          "highlights": [
+            "Up to 13.1% Placebo-Adjusted Mean Weight Loss (14.7% From Baseline) Observed After 13 Weeks of Treatment"
+          ],
+          "facts": [
+            {
+              "text": "Mean weight change from baseline at 13 weeks was 9.1%, 10.9%, 12.9% and 14.7% on the 2.5, 5, 10 and 15 mg doses, versus 1.7% on placebo; placebo-adjusted, that is 7.4%, 9.2%, 11.3% and 13.1%.",
+              "source": "https://ir.vikingtherapeutics.com/2024-02-27-Viking-Therapeutics-Announces-Positive-Top-Line-Results-from-Phase-2-VENTURE-Trial-of-Dual-GLP-1-GIP-Receptor-Agonist-VK2735-in-Patients-with-Obesity",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "23 patients (13%) stopped treatment: 5 (14%) on placebo and 18 (13%) on VK2735. Nausea was reported in 43% on VK2735 and 20% on placebo, and vomiting in 18% on VK2735.",
+              "source": "https://ir.vikingtherapeutics.com/2024-02-27-Viking-Therapeutics-Announces-Positive-Top-Line-Results-from-Phase-2-VENTURE-Trial-of-Dual-GLP-1-GIP-Receptor-Agonist-VK2735-in-Patients-with-Obesity",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "In March 2026 Viking completed enrollment in its Phase 3 VANQUISH-2 trial; the VANQUISH trials measure weight change after 78 weeks, and the CEO said he looks forward to completing the VANQUISH studies in 2027.",
+              "source": "https://www.clinicaltrialsarena.com/news/viking-completes-enrolment-vanquish-2-trial/",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "VK2735 is still investigational: Phase 3 results were not out as of this research. Never call it approved or available."
+          ],
+          "prompts": [
+            "Placebo-adjusted, 13.1% in three months. By 2026 it is in big 78-week Phase 3 trials. That is the pipeline moving."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Stanford study: adapted AI models summarize medical records as well as or better than experts (AI)",
+      "status": "PROPOSED",
+      "date": "2024-02-27",
+      "category": "paper",
+      "ai": "yes",
+      "ai_how": "The team adapted eight large language models to summarize radiology reports, patient questions, progress notes and doctor-patient dialogue; 10 physicians then rated the summaries against ones written by medical experts.",
+      "week": false,
+      "why_now": "On February 27, 2024, Nature Medicine published a Stanford study by Dave Van Veen and colleagues: summaries from the best-adapted large language models were rated equivalent to medical experts' summaries 45% of the time and superior 36% of the time.",
+      "angle": "Paperwork eats doctors' time. If AI can write the summary as well as an expert, the paper says clinicians could focus more on patient care. That is a productivity gain the whole health system feels.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "News-Medical: AI outperforms doctors in summarizing health records",
+          "url": "https://www.news-medical.net/news/20240228/AI-outperforms-doctors-in-summarizing-health-records-study-shows.aspx",
+          "highlights": [
+            "45% of the summaries from the best-adapted large language models were equivalent to",
+            "36% of them were superior to those from medical experts."
+          ],
+          "facts": [
+            {
+              "text": "The article, dated February 28, 2024, says the researchers evaluated eight large language models across four clinical summarization tasks, and ten physicians then conducted a clinical reader study.",
+              "source": "https://www.news-medical.net/news/20240228/AI-outperforms-doctors-in-summarizing-health-records-study-shows.aspx",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Radiology reports were the one area where the models' summaries were less concise; the authors suggested a vague input prompt as a possible cause.",
+              "source": "https://www.news-medical.net/news/20240228/AI-outperforms-doctors-in-summarizing-health-records-study-shows.aspx",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "The 45% and 36% apply to the best-adapted models only, and 45% is a tie, not a win. 'Better than doctors' here means better at writing a summary in a study, not better at treating patients."
+          ],
+          "prompts": [
+            "Equal to or better than the expert around four times out of five. Summary writing is grunt work, and AI just got good at it, right?",
+            "Ten physicians graded these. Not the AI company grading its own homework."
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "Nature Medicine: Adapted large language models can outperform medical experts in clinical text summarization",
+          "url": "https://www.nature.com/articles/s41591-024-02855-5",
+          "highlights": [
+            "summaries from our best-adapted LLMs were deemed either equivalent (45%) or superior (36%)",
+            "could alleviate documentation burden, allowing clinicians to focus more on patient care"
+          ],
+          "facts": [
+            {
+              "text": "Published in Nature Medicine on February 27, 2024; first author Dave Van Veen, senior author Akshay S. Chaudhari. A clinical reader study with 10 physicians evaluated summary completeness, correctness and conciseness.",
+              "source": "https://www.nature.com/articles/s41591-024-02855-5",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "The authors connected errors to potential medical harm and categorized types of fabricated information.",
+              "source": "https://www.nature.com/articles/s41591-024-02855-5",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "On June 5, 2025, Stanford Medicine announced ChatEHR, software in a pilot stage that lets clinicians ask questions about a patient's medical history and automatically summarize charts, open to 33 physicians, nurses, physician's assistants and nurse practitioners at Stanford Hospital.",
+              "source": "https://med.stanford.edu/news/all-news/2025/06/chatehr.html",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "The work was first posted on arXiv on September 14, 2023 (https://arxiv.org/abs/2309.07430); February 27, 2024 is the peer-reviewed Nature Medicine version. The Nature page shows the abstract free, the full text is subscription.",
+            "ChatEHR is a separate Stanford tool, not the models from this paper, and in June 2025 it was a pilot. Say 'a year later Stanford started piloting chart summaries', not 'this paper's AI is in use'."
+          ],
+          "prompts": [
+            "February 2024, a paper. June 2025, Stanford is piloting AI that summarizes charts inside its own hospital. That's the pace."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Evo: an AI model that reads and writes DNA, from Arc Institute, Stanford and Together AI (AI)",
+      "status": "PROPOSED",
+      "date": "2024-02-27",
+      "category": "paper",
+      "ai": "yes",
+      "ai_how": "Evo is a 7-billion-parameter generative AI model trained on 2.7 million prokaryotic and phage genomes; it predicts which genes are essential from small DNA changes and generates new DNA sequences, including novel CRISPR systems.",
+      "week": false,
+      "why_now": "On February 27, 2024, the Arc Institute, Stanford and Together AI released Evo, a 7-billion-parameter AI model trained on DNA that predicts what genes do and generates new sequences, as a preprint. The peer-reviewed version followed in Science in November 2024.",
+      "angle": "This is the same idea behind chatbots, pointed at the code of life. If AI can read and write DNA, biology's slow trial and error gets faster, and the medicine of the next decade rides on that.",
+      "tabs": [
+        {
+          "kind": "article",
+          "label": "The Decoder: new foundation model Evo unlocks sequence modeling and design at the genomic scale",
+          "url": "https://the-decoder.com/new-foundation-model-evo-unlocks-sequence-modeling-and-design-at-the-genomic-scale/",
+          "highlights": [
+            "an AI model for biological research that can interpret DNA, RNA, and proteins",
+            "enable generative design at the molecular and genomic level"
+          ],
+          "facts": [
+            {
+              "text": "The article, dated February 27, 2024, says researchers from Together AI and the Arc Institute introduced Evo, a biological AI model for both prediction and generative design, from single molecules up to whole genomes.",
+              "source": "https://the-decoder.com/new-foundation-model-evo-unlocks-sequence-modeling-and-design-at-the-genomic-scale/",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Evo is built on a modified version of the StripedHyena architecture; the article names Eric Nguyen, Michael Poli, Matthew Durrant, Patrick Hsu and Brian Hie.",
+              "source": "https://the-decoder.com/new-foundation-model-evo-unlocks-sequence-modeling-and-design-at-the-genomic-scale/",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "This is a paid Decoder+ article: only the first two paragraphs are free, so both highlights come from the opening. No free news write-up from February 2024 was found.",
+            "In February 2024 Evo was a preprint, not peer reviewed. For that month say 'researchers released', not 'a published study'."
+          ],
+          "prompts": [
+            "Same kind of AI that writes text, except this one reads and writes DNA. Seven billion parameters.",
+            "DNA, RNA and proteins, one model. That's all three languages of biology, right?"
+          ]
+        },
+        {
+          "kind": "article",
+          "label": "Arc Institute: Evo, DNA foundation modeling from molecular to genome scale",
+          "url": "https://arcinstitute.org/news/evo",
+          "highlights": [
+            "Evo is a 7 billion parameter model trained to generate DNA sequences",
+            "Evo can predict which genes are essential to an organism’s survival based on small DNA mutations"
+          ],
+          "facts": [
+            {
+              "text": "Arc's post, dated February 27, 2024, says Evo uses a context length of 131k tokens, was trained on 2.7M publicly available prokaryotic and phage genomes, and can perform multimodal design to generate novel CRISPR systems.",
+              "source": "https://arcinstitute.org/news/evo",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Arc's Evo page lists Evo 1 as published in Science in November 2024, and Evo 2, trained with 40 billion parameters on eukaryotic and prokaryotic genomes, as published in Nature in March 2026.",
+              "source": "https://arcinstitute.org/tools/evo",
+              "read": "2026-12-12"
+            },
+            {
+              "text": "Arc's November 14, 2024 post says the team created EvoCas9-1, a fully functional CRISPR system, after testing just eleven designs.",
+              "source": "https://arcinstitute.org/news/evo-science",
+              "read": "2026-12-12"
+            }
+          ],
+          "careful": [
+            "Evo 1 learned from bacteria, archaea and phage genomes, not human DNA. Do not say it reads human genomes; Evo 2 widened the training to eukaryotes later.",
+            "The Science paper (published November 15, 2024, per Europe PMC: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1126/science.ado9336&resultType=core&format=json) says Evo generates megabase-scale sequences with plausible genomic architecture. Plausible, not living: never say Evo created life."
+          ],
+          "prompts": [
+            "February 2024, a preprint. November 2024, Science. March 2026, Evo 2 in Nature. That's how fast this field moves.",
+            "They asked it for CRISPR designs, tested eleven, and got a working gene editor. Eleven tries."
+          ]
+        }
+      ]
+    }
+  ],
+  "order": [],
+  "docx_sha256": "648b4c6b65560d9dd841a81d3319b7d3e87e7266568f7dcdd0035e52e8994e83"
+}

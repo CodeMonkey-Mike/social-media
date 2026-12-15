@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system chart: graph (all, agents, verdict, gate, edge, review, ticket, record)</title>
+<!--
+  SYSTEM-DESIGN CHART STILL, full-frame cover, 1920x1080, 8 states. SCRIPT.md CARDS row `graph`, CH6 to CH8:
+    all     "This graph would have 8 nodes. 3 nodes are agents. One node writes a verdict ... One node stops and waits
+            for a person. And the last 3 nodes are plain code." / "I'd host the graph on Amazon Bedrock AgentCore Runtime"
+            -> the whole graph lit, inside the AgentCore Runtime frame (lit)
+    agents  "The Lambda function starts the graph there and hands over its 3 answers. Then the first 2 agents run at the
+            same time: a cost agent and a change agent."   -> the 3 answers coming in, COST and CHANGE lit
+    verdict "Its verdict is one of 3 choices: expected, unexpected, or unclear. That's structured output"
+            -> VERDICT lit; under it its 3 choices (appear) and STRUCTURED OUTPUT: a fixed format code can use (appear)
+    gate    "The graph would have one human gate ... a reviewer on the FinOps team keeps the verdict or changes it."
+            -> REVIEW lit (gold: the family's human gate)
+    edge    "If the verdict is expected, a plain code node sends that verdict as one more follow-up ... Any other verdict
+            goes to the gate." / "That split is a conditional edge"  -> the conditional edge and its 2 ways out lit
+    review  "a gate is built with an interrupt" / "a checkpointer saves everything ... That goes into DynamoDB"
+            -> the gate stays lit, INTERRUPT on it (appears), the CHECKPOINTER database under it (DynamoDB) lit
+    ticket  "If the reviewer says it's expected, the graph skips the ticket. Otherwise, a plain code node opens that
+            ticket"   -> OPEN A TICKET lit, with the way into it (REVIEW -> the fork -> OPEN A TICKET); the bypass to
+            SAVE A RECORD and "reviewer says expected" stay at rest (visual-qa 2026-12-08: lit, it showed both outcomes)
+    record  "The last node is plain code too, and it saves a record."   -> SAVE A RECORD lit, with every way into it
+  The graph is the design in RESEARCH.md section 2: 8 nodes (3 agents, 1 verdict node: an AI model with no tools, 1 human
+  gate, 3 plain-code nodes); cost and change run at the same time (plain parallel edges, never Send) and owner runs after
+  them; 1 conditional edge after the verdict (expected -> send a follow-up, any other verdict -> the gate: the words Mike says,
+  and the label of the animated twin `conditional-edge`); the ticket is its
+  own node after the gate, skipped when the reviewer says expected; every way ends at save a record. It runs on AgentCore
+  Runtime (section 6, "Where the graph runs"), and the checkpointer saves to DynamoDB OUTSIDE the runtime frame, because
+  a Runtime session's compute is ephemeral (section 6, "Where the graph's state is saved"). The 3 answers come in from the
+  layer 3 Lambda function, outside the frame (section 2, "What starts the graph").
+  Numbers printed: 8 (the title's nodes), 3 (the 3 answers); the 3 choices and the 2 ways out are drawn, not printed. Kit: graph-chart.css / graph-chart.js / graph-shoot.py (the series kit,
+  unchanged) + graph-parts.css / .js.
+  Shoot (from this folder): python graph-shoot.py graph.html --out ../../diagrams
+  ANIMATED TWINS: the animated charts graph-parallel and conditional-edge (assets/charts/) are "Animated version of `graph`
+  (same layout)"; their layout, ../../charts/graph-anim-base.js, is this page's geometry block copied VERBATIM, and
+  ../../charts/graph-anim-chart.css / graph-anim-parts.css / graph-anim-parts.js are copies of this folder's kit. An edit to
+  the geometry or the kit here is copied there too, then the 2 clips are rendered again, or they stop landing on these stills.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="graph-chart.css">
+<link rel="stylesheet" href="graph-parts.css">
+<style>
+.node.gate.gn{gap:6px;padding:26px 14px 10px}
+.gn .nm.ic{display:flex;align-items:center;gap:10px;line-height:1}
+.gn .nm.ic .ico{color:currentColor;opacity:1}
+</style>
+</head>
+<body>
+<template id="chart"></template>
+<script src="graph-chart.js"></script>
+<script src="graph-parts.js"></script>
+<script>
+(function () {
+  // ---- the geometry (explicit px; nothing is measured from text) ----
+  var NH = 128, H2 = NH / 2;
+  var yT = 304, yM = 534, yB = 772;              // lanes: the expected way, the main line, the review way
+  var P = 84;                                      // the agent pair: COST at yM - P, CHANGE at yM + P
+  var xIn = 64, xSp = 322;                         // the 3 answers come in from outside the frame; the fan-out spine
+  var C1 = [358, 568], xJ = 604;                   // COST + CHANGE; where they join
+  var C2 = [640, 836], C3 = [884, 1088];           // OWNER; VERDICT
+  var C4 = [1172, 1452], xF = 1222;                // SEND A FOLLOW-UP / the conditional edge / REVIEW; its 2 ways out leave at xF
+  var xR = 1494, C5 = [1534, 1770], xRin = 1724;   // the fork after REVIEW; SAVE A RECORD / OPEN A TICKET; RECORD's top + bottom inputs
+  var GH = NH + 18;                                 // the gate is 18px taller (downward): room for INTERRUPT on its top border
+  var FR = { x0: 120, x1: 1800, y0: 196, y1: yB - H2 + GH + 26 };   // the AgentCore Runtime frame
+  var cx3 = (C3[0] + C3[1]) / 2, cx4 = (C4[0] + C4[1]) / 2;
+  var R = 14;                                      // the corner radius of a wire's elbow
+
+  function vh(x0, y0, x1, y1) {   // vertical from (x0,y0) to y1, a rounded corner, then horizontal to x1
+    var sy = y1 > y0 ? 1 : -1, sx = x1 > x0 ? 1 : -1;
+    return "M" + x0 + "," + y0 + " L" + x0 + "," + (y1 - sy * R) + " Q" + x0 + "," + y1 + " " + (x0 + sx * R) + "," + y1 + " L" + x1 + "," + y1;
+  }
+  function hv(x0, y0, x1, y1) {   // horizontal from (x0,y0) to x1, a rounded corner, then vertical to y1
+    var sy = y1 > y0 ? 1 : -1, sx = x1 > x0 ? 1 : -1;
+    return "M" + x0 + "," + y0 + " L" + (x1 - sx * R) + "," + y0 + " Q" + x1 + "," + y0 + " " + x1 + "," + (y0 + sy * R) + " L" + x1 + "," + y1;
+  }
+  function who(icon, words) {
+    return '<div class="who">' + ICO(icon, icon === "terminal" ? 25 : 22, "", 2) + '<span>' + words + '</span></div>';
+  }
+  var AGENT = who("star", "Agent"), CODE = who("terminal", "Plain code");
+
+  var h = [], w = [];
+  h.push('<div class="stage">');
+  h.push('<div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);opacity:.12;left:-300px;top:-320px"></div>');
+  h.push('<div class="orb" style="width:600px;height:600px;background:var(--accent-gold);opacity:.05;left:1440px;top:760px"></div>');
+  h.push('<div class="head"><h1>The graph in LangGraph: 8 nodes</h1><div class="divider"></div></div>');
+
+  // ---- the frame: the whole graph runs on AgentCore Runtime ----
+  h.push(BOX("zone", "host", { x: FR.x0, y: FR.y0, w: FR.x1 - FR.x0, h: FR.y1 - FR.y0 }));
+  h.push(BOX("hh", "host", { x: FR.x0 + 30, y: FR.y0 + 18 },
+    '<span class="sn">Amazon Bedrock AgentCore Runtime</span><span class="sd">Hosts AI agents</span>'));
+
+  // ---- wires ----
+  // the 3 answers come in (from the Lambda function, outside the frame) and fan out: COST and CHANGE at the same time
+  w.push(WIRE("entry", "M" + xIn + "," + yM + " L" + xSp + "," + yM, "nohead"));
+  w.push(WIRE("entry", vh(xSp, yM, C1[0] - 5, yM - P)));
+  w.push(WIRE("entry", vh(xSp, yM, C1[0] - 5, yM + P)));
+  // COST and CHANGE join into OWNER (it runs after both)
+  w.push(WIRE("join", hv(C1[1] + 3, yM - P, xJ, yM), "nohead"));
+  w.push(WIRE("join", hv(C1[1] + 3, yM + P, xJ, yM), "nohead"));
+  w.push(HW("join", xJ - 3, C2[0], yM));
+  w.push(HW("ov", C2[1], C3[0], yM));
+  // the conditional edge: VERDICT -> the pill -> expected (up) / anything else (down)
+  w.push(HW("edge", C3[1], C4[0], yM));
+  w.push(VW("edge", xF, yM - 24, yT + H2));
+  w.push(VW("edge", xF, yM + 24, yB - H2));
+  // every way ends at SAVE A RECORD: from the follow-up (top), around the ticket (left), from the ticket (bottom)
+  w.push(WIRE("fr", hv(C4[1] + 3, yT, xRin, yM - H2 - 5)));
+  w.push(WIRE("rt", "M" + (C4[1] + 3) + "," + yB + " L" + xR + "," + yB, "nohead"));
+  w.push(HW("rt", xR - 3, C5[0], yB));
+  w.push(WIRE("skip", vh(xR, yB, C5[0] - 5, yM)));
+  w.push(VW("tr", xRin, yB - H2, yM + H2));
+  // the checkpointer saves to DynamoDB, outside the runtime frame
+  var dbY = FR.y1 + 38, dbW = 384, dbH = 112;
+  w.push(VW("db", cx4, yB - H2 + GH, dbY));
+  // the verdict's choices hang under it (appear in `verdict`)
+  var ddY = yM + H2 + 26, ddH = 124;
+  w.push(WIRE("choices", "M" + cx3 + "," + (yM + H2 + 2) + " L" + cx3 + "," + (ddY - 1), "nohead ap"));
+  // junctions
+  w.push(DOT("entry", xSp, yM));
+  w.push(DOT("join", xJ, yM));
+  w.push(DOT("rt skip", xR, yB));
+  h.push('<svg class="wires" width="1920" height="1080" viewBox="0 0 1920 1080">' + w.join("") + '</svg>');
+
+  // ---- labels on the wires ----
+  h.push(BOX("wl", "entry", { x: FR.x0 + 22, y: yM - 46 }, 'the <span class="mono">3</span> answers'));
+  h.push(BOX("wl", "edge", { x: xF + 26, y: Math.round((yT + H2 + yM - 24) / 2) - 15 }, "expected"));
+  h.push(BOX("wl", "edge", { x: xF + 26, y: Math.round((yM + 24 + yB - H2) / 2) - 15 }, "any other verdict"));
+  h.push(BOX("wl", "skip", { x: xR + 16, y: Math.round((yM + H2 + yB - H2) / 2) - 29 }, "reviewer says<br>expected"));
+
+  // ---- the 8 nodes ----
+  function node(cls, k, x0, x1, yc, inner) { h.push(BOX("node gn " + cls, k, { x: x0, y: yc - H2, w: x1 - x0, h: NH }, inner)); }
+  node("ai", "agents", C1[0], C1[1], yM - P, '<div class="nm">Cost</div>' + AGENT);
+  node("ai", "agents", C1[0], C1[1], yM + P, '<div class="nm">Change</div>' + AGENT);
+  node("ai", "owner", C2[0], C2[1], yM, '<div class="nm">Owner</div>' + AGENT);
+  node("ai", "verdict", C3[0], C3[1], yM, '<div class="nm">Verdict</div>' + who("star", "AI model,<br>no tools"));
+  node("pc", "followup", C4[0], C4[1], yT, '<div class="nm">Send a<br>follow-up</div>' + CODE);
+  h.push(BOX("node gn gate", "gate", { x: C4[0], y: yB - H2, w: C4[1] - C4[0], h: GH },
+    '<div class="nm ic">' + ICO("person", 27, "", 2.1) + 'Review</div><div class="gsub">The human gate</div>' +
+    '<div class="who">The FinOps team</div>' +
+    '<div class="tab itab ap" data-k="interrupt">Interrupt</div>'));
+  node("pc", "ticket", C5[0], C5[1], yB, '<div class="nm">Open a<br>ticket</div>' + CODE);
+  node("pc", "record", C5[0], C5[1], yM, '<div class="nm">Save a<br>record</div>' + CODE);
+
+  // ---- the conditional edge: a pill on the edge, not a node ----
+  h.push(BOX("node cedge", "edge", { x: C4[0], y: yM - 24, w: C4[1] - C4[0], h: 48 }, "Conditional edge"));
+
+  // ---- the verdict's 3 choices and the words STRUCTURED OUTPUT (appear in `verdict`) ----
+  h.push(BOX("ddown ap", "choices", { x: cx3 - 104, y: ddY, w: 208, h: ddH },
+    '<div class="opt">expected</div><div class="opt">unexpected</div><div class="opt">unclear</div>'));
+  h.push(BOX("solab ap", "choices", { x: cx3 - 170, y: ddY + ddH + 16, w: 340 }, "Structured output:"));
+  h.push(BOX("sotxt ap", "choices", { x: cx3 - 170, y: ddY + ddH + 46, w: 340 }, "a fixed format code can use"));
+
+  // ---- the checkpointer's database, under the gate, outside the frame ----
+  h.push(BOX("node svc row", "db", { x: cx4 - dbW / 2, y: dbY, w: dbW, h: dbH },
+    ICO("db", 46, "", 1.9) + '<div class="tx"><div class="eb">Checkpointer</div><div class="sn">DynamoDB</div>' +
+    '<div class="sd">An Amazon database</div></div>'));
+  h.push('</div>');
+  document.getElementById("chart").innerHTML = h.join("");
+
+  buildChart({
+    "graph-all":     { on: ["host", "entry", "agents", "join", "owner", "ov", "verdict", "edge", "followup", "fr", "gate", "rt",
+                            "skip", "ticket", "tr", "record"] },
+    "graph-agents":  { on: ["entry", "agents"] },
+    "graph-verdict": { on: ["verdict", "choices"], show: ["choices"] },
+    "graph-gate":    { on: ["gate"] },
+    "graph-edge":    { on: ["edge"] },
+    "graph-review":  { on: ["gate", "db", "interrupt"], show: ["interrupt"] },
+    "graph-ticket":  { on: ["ticket", "rt"] },
+    "graph-record":  { on: ["record", "fr", "tr", "skip"] }
+  });
+})();
+</script>
+</body>
+</html>

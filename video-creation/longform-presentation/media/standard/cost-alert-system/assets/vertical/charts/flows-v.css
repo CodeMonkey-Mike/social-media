@@ -1,0 +1,106 @@
+/* =====================================================================================================
+   flows-v.css: the 9:16 cut (1080x1920) of cost-alert-system's "flows" family: the whole-system and first-pass
+   stills (../../card-sources/charts/*-vertical.html) and the 4 animated pages beside this file (four-layers,
+   alert-flow, self-service, first-pass-run). Loaded LAST, after flows-chart.css, flows-group1.css and flows-anim.css
+   (the 16:9 kit, copied here unchanged), so the stills and the animated pages have ONE stack of rules and a still is
+   the same pixels as the frame of the animated chart cut next to it. Every rule is scoped to .portrait (chart.css
+   PART 3): the 16:9 look is untouched. The layout itself (where things go) is flows-v.js.
+
+   READ ON A PHONE (assets/vertical/VERTICAL-BRIEF.md): words in sentence case 40px and up (node names 42 to 44px),
+   labels in capitals 34px and up (an AWS description and a layer name 36px, a pill or a tag 34px), figures 30px and
+   up; nothing above y 120 or below y 1450; 72px side margins. flows-v.js FV.qa checks every one of these.
+   Colours: the family's, unchanged (cyan = the part being talked about, gold = a person's decision or a caveat,
+   red = THE ALERT and spend past the budget, white at reduced strength = a part already visited).
+   NOTHING HERE MOVES BY ITSELF: no transition, no animation (html_clip.py refuses a page that has one).
+   ===================================================================================================== */
+
+/* ---- the head: chart.css PART 3; the corner stamp sits under the headline, at the right ---- */
+.portrait .corner{top:222px}
+
+/* ---- type: sizes only, the looks are the kit's ---- */
+.portrait .tn{font-size:42px;line-height:1.12}
+.portrait .ts{font-size:40px;line-height:1.15}
+.portrait .sn{font-size:42px;line-height:1.12}
+.portrait .sd{font-size:36px;line-height:1.2;letter-spacing:.06em;margin-top:8px}
+.portrait .wl{font-size:40px;line-height:1.15}
+.portrait .lg{font-size:34px;letter-spacing:.12em}
+.portrait .fact{font-size:34px;line-height:1.1;padding:8px 20px;gap:12px;border-width:2px}
+.portrait .fact .mono{font-size:36px}
+.portrait .fact .ico{width:30px;height:30px}
+
+/* ---- a node: an icon over its words (the 16:9 look), or a ROW: the icon, then its words, the pair centred ---- */
+.portrait .ev{gap:10px;padding:14px 26px}
+.portrait .ev.row{flex-direction:row;text-align:left;gap:24px}
+.portrait .ev .tx{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.portrait .svc{padding:14px 26px}
+.portrait .svc.top{justify-content:flex-start;padding-top:22px}
+
+/* ---- on a node's top border: the step number (left), the role tag and the approval's tick (right) ---- */
+.portrait .badge{width:52px;height:52px;left:20px;top:-26px;font-size:30px}
+.portrait .tab{height:50px;top:-25px;right:22px;padding:0 14px}
+.portrait .tab .tg{font-size:34px}
+.portrait .okm{width:52px;height:52px}
+.portrait .okm .ico{width:30px;height:30px}
+
+/* =============== whole-system / four-layers: the 4 layers stacked =============== */
+/* a zone with its name ON its top border (a fieldset: the border is cut behind the name, the page shows through) */
+.portrait fieldset.zone{margin:0;padding:0;min-width:0}
+.portrait .zone legend{margin-left:10px;padding:0 14px;font-family:'DM Sans';font-weight:700;font-size:36px;line-height:40px;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--rest-title);white-space:nowrap}
+.portrait .zone.on legend{color:var(--accent-cyan)}
+.portrait .lbadge{width:48px;height:48px;font-size:30px}
+/* a part: one row, its icon then its words; the AI agents row is 2 lines, centred */
+.portrait .part{padding:0 26px}
+.portrait .part.row{gap:18px}
+.portrait .part .tn{font-size:40px;line-height:1.1}
+.portrait .part .ts{font-size:40px;line-height:1.1}
+/* a figure in a part ("3 fixed queries"): JetBrains Mono's font box is taller than DM Sans', so 38px keeps it inside
+   the 56px row; its digits stand as tall as DM Sans' at 40px */
+.portrait .part .tn .mono{font-size:38px}
+.portrait .part.ai{gap:2px}
+.portrait .tn .sp{gap:6px;margin-right:14px;vertical-align:-2px}
+/* the parts of a lit layer sit 24px apart: a tighter glow than the 16:9 node's, so they stay 3 parts, not one blur */
+.portrait .part.on{box-shadow:0 0 0 1px rgba(0,194,255,.30),0 0 22px rgba(0,194,255,.24)}
+.portrait .part.gate.on{box-shadow:0 0 0 1px rgba(255,215,0,.28),0 0 22px rgba(255,215,0,.20)}
+/* PLAIN CODE on zone 3's top border: an OPAQUE pill (it hides the border line under it), the .fact look; when its
+   layer is dimmed only its ink and outline fade, so the border never shows through it */
+.portrait .ztab{display:flex;align-items:center;gap:9px;padding:0 14px;border-radius:999px;border:2px solid var(--rest-edge);
+  background:var(--bg-deep);font-family:'DM Sans';font-weight:700;font-size:34px;line-height:1;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--rest-sub);white-space:nowrap}
+.portrait .ztab .ico{color:currentColor;opacity:1}
+.portrait .ztab.on{border-color:var(--accent-cyan);color:var(--accent-cyan);background:#091e28;box-shadow:0 0 24px rgba(0,194,255,.22)}
+.portrait .ztab.dim{opacity:1;color:#494f5a;border-color:rgba(136,146,164,.17)}
+
+/* =============== first-pass / first-pass-run =============== */
+.portrait .qs .qtl{top:18px}
+/* the 2 narrow boxes of the spine and its right column (396 and 404 wide): 16px in, so their longest words fit on
+   one line ("Lambda function", "sent as a follow-up") */
+.portrait .node.nar{padding-left:16px;padding-right:16px}
+.portrait .ev.nar{gap:6px}
+.portrait .qr{height:56px;border-radius:12px;border-width:2px;gap:14px;padding:0 20px;font-size:40px}
+.portrait .qr .ico{width:30px;height:30px}
+.portrait .ev.gx{flex-direction:row;gap:18px;padding:0 24px}
+
+/* =============== alert-flow: the figure and the spend meter inside the budget =============== */
+/* a node whose parts are placed by hand (the budget: its words on top, the meter under them) keeps the .ev colours */
+.portrait .ev.box{display:block;padding:0}
+.portrait .ev.box .grp{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:24px}
+/* a node with a tag on its top border (the email: THE ALERT): its words start under the tag */
+.portrait .ev.tagged{padding-top:30px}
+.portrait .fig{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:60px;line-height:1;letter-spacing:-.01em;color:var(--rest-title)}
+.portrait .on .fig,.portrait .hi .fig{color:var(--text-primary)}
+.portrait .figl{display:flex;align-items:baseline;gap:18px}
+.portrait .meter{border-width:2px}
+.portrait .meter .ml{font-size:34px}
+.portrait .mtrk{height:20px}
+.portrait .mtrk .mb{top:-12px;bottom:-12px;width:4px;margin-left:-2px}
+
+/* =============== self-service: the form, drawn as a page of the internal portal =============== */
+.portrait .page .bar{height:64px;padding:0 24px 0 92px;gap:16px}
+.portrait .page .dots{gap:9px}
+.portrait .page .dots i{width:12px;height:12px}
+.portrait .page .site{font-size:40px}
+.portrait .page .ptl{top:80px}
+.portrait .fld{height:64px;border-radius:14px;border-width:2px;padding:0 20px 0 24px;font-size:40px}
+.portrait .fld .ico{width:30px;height:30px}
+.portrait .fld .caret{width:3px;height:40px}

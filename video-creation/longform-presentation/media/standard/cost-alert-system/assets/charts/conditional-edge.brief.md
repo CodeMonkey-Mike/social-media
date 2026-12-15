@@ -1,0 +1,63 @@
+# Animated chart `conditional-edge` (cost-alert-system)
+
+- Kind: `animated-chart` (SCRIPT.md CARDS row `conditional-edge` = what it shows; its `[SHOW]` line = the beats). Base layout: the `graph` still you built (`assets/diagrams/graph-*.png`): reuse that exact layout and style so it matches the stills around it.
+- Window on the final spine: in **426.70s**, out **443.34s** = 16.64s = **499 frames** at 30 fps. Full frame 1920x1080.
+- Deliver a TIME-DRIVEN page `assets/charts/conditional-edge.html` (+ its own js/css if needed): `window.setT(t)` sets the whole picture as a pure function of t (seconds, 0 = the window's in), no CSS transitions/animations/rAF (`html_clip.py` refuses those). Rules: `video-creation/longform-presentation/skills/card-overlays/card-overlays.md` kind `clip`, and the exemplar `video-creation/longform-presentation/media/standard/additional-nodes/assets/charts/crash.html` + `anim.js`/`anim.css`.
+- Each element appears / moves ON the word that names it (local seconds below), never before. Starts on the base layout dimmed or empty (your call), ends on the finished state held >= 1 s. Motion = things travelling along arrows (dots, a token, an email), nodes lighting, a meter filling; keep labels static once drawn.
+- QA stills at a handful of t values into `assets/charts/_qa/conditional-edge-tNN.NN.png`; open them. You may render a check clip with `python video-creation/longform-presentation/skills/card-overlays/html_clip.py "assets/charts/conditional-edge.html" --frames 499 --out "overlays/conditional-edge.mp4" --size 1920x1080`.
+- Facts: RESEARCH.md; made-up example; never a real company, never "Backstage"; no em dashes.
+
+## Words in the window (LOCAL seconds; Whisper medium, slightly off at times)
+-   0.24s  If
+-   0.42s  the
+-   0.72s  verdict
+-   0.96s  is
+-   1.30s  expected,
+-   2.26s  a
+-   2.50s  plain
+-   2.74s  code
+-   3.10s  node
+-   3.40s  sends
+-   3.76s  a
+-   4.00s  verdict
+-   4.18s  as
+-   4.44s  one
+-   4.62s  more
+-   4.86s  follow
+-   5.16s  -up
+-   5.32s  to
+-   5.50s  the
+-   5.72s  alert,
+-   6.46s  and
+-   6.66s  nobody
+-   6.88s  gets
+-   7.18s  pulled
+-   7.46s  in.
+-   8.02s  Any
+-   8.60s  other
+-   8.94s  verdict
+-   9.20s  goes
+-   9.50s  to
+-   9.70s  the
+-   9.86s  gate.
+-  10.38s  The
+-  10.54s  split
+-  10.86s  is
+-  11.10s  a
+-  11.18s  conditional
+-  11.76s  edge,
+-  12.70s  which
+-  12.86s  is
+-  13.04s  an
+-  13.24s  edge
+-  13.32s  that
+-  13.54s  picks
+-  13.84s  the
+-  14.04s  node
+-  14.34s  based
+-  14.98s  on
+-  15.18s  what
+-  15.40s  the
+-  15.54s  last
+-  15.88s  node
+-  16.10s  returned.

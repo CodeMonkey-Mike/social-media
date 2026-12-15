@@ -1,0 +1,161 @@
+{
+ "source_video": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\cost-alert-system VERTICAL-v1.mp4",
+ "source_audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\cost-alert-system FINAL-v2.mp4",
+ "clock": "final-video seconds (the vertical's own clock; lead_s 0, so vertical = spine)",
+ "target_seconds": 30.0,
+ "outro_seconds": 3.0,
+ "claim": "A budget alert only tells you a number was passed, it doesn't say why; plain code plus agents is what turns that alert into an explanation.",
+ "why_this_claim": "It is the video's own thesis (the takeaway line says it in one breath) and it needs none of the 4 layers, the AWS names or the LangGraph terms to land: one made-up alert that says only '5,000 dollars', the gap named in one sentence, then the takeaway. Everything else in the 8 minutes is HOW, which is exactly what the CTA sends the viewer to watch.",
+ "spans": [
+  {
+   "role": "hook",
+   "order": 1,
+   "start": 0.4,
+   "end": 3.8,
+   "seconds": 3.4,
+   "sourced": "FACE",
+   "says": "A cloud bill can get out of hand fast,",
+   "on_screen": "FACE: the full-camera open (script line 64), the 9:16 face crop. Mike to the lens, curly hair, black T-shirt, wall lamp above him, mic at the bottom edge. Checked on the vertical at 0.40, 2.00 and 3.78: face centred, no card. Covers do not start until 34.38.",
+   "why": "The longform's own engineered hook, first clause only: the problem in 8 words. The second clause (the design promise) is left to the CTA so the body can show the alert itself.",
+   "self_contained": "It is the first sentence of the video. Nothing precedes it.",
+   "in_gap": 0.68,
+   "out_gap": 0.47,
+   "whisper_in_gap": 0.0,
+   "whisper_out_gap": 0.54,
+   "in_trough": "file head is silent 0.000-0.675 (measured, -45 dBFS floor, 5 ms peak windows, the lint's own method); first word lands at 0.675, so 0.40 leaves 0.275 s of lead and trims the dead air",
+   "out_trough": "silent 3.400-3.870 after 'fast,'; a breath sits at 3.87-4.16 and is left out",
+   "clear_of_transitions": true
+  },
+  {
+   "role": "body",
+   "order": 2,
+   "start": 154.93,
+   "end": 167.3,
+   "seconds": 12.37,
+   "sourced": "COVER",
+   "says": "So one day, the shared dev account passes this budget, and the alert goes out. All it says is that the account passed $5,000. An alert doesn't stop the spending, and it doesn't say right.",
+   "caption_fix": "The last word is 'why', not 'right' (Whisper mishear at 166.76-167.18; script line 97 reads 'and it doesn't say why'). See risks[0].",
+   "on_screen": "COVER, two cards, full frame, native vertical. 154.93-163.28: card alert-message, state before (eyebrow THE EXAMPLE, headline The alert, as it arrives, an email box: FROM SNS / TO THE FINOPS TEAM / red tag BUDGET ALERT / shared-dev passed its 5,000 dollar budget). 163.28-163.65: the next card's 11-frame entrance, inside the 0.335 s pause before 'An alert'. 163.65-167.30: card four-questions, state all (eyebrow AFTER EVERY ALERT, headline 4 questions, 4 lit rows: HOW BIG IS THE INCREASE? / WHICH CLOUD SERVICE? / WHEN DID IT START? / IS IT EXPECTED?). Both cards keep their content in the upper part of the frame (alert card ends near y 1000, the 4 rows near y 1250), so the caption block at y 1420-1600 is on empty card background.",
+   "why": "The proof. A concrete alert arrives and the viewer SEES how little it says (one line, 5,000 dollars), then the gap is named in one sentence. The card change lands on the sentence that names the gap.",
+   "self_contained": "'So one day' reads as the continuation of the hook's comma ('...out of hand fast, so one day...'). 'The shared dev account' and 'this budget' are explained by the next sentence and by the email on screen. No pronoun points outside the span.",
+   "in_gap": 0.37,
+   "out_gap": 0.365,
+   "whisper_in_gap": 0.3,
+   "whisper_out_gap": 0.42,
+   "in_trough": "silent 154.575-154.945 before 'So'; the start sits at the late end of it on purpose (see risks[1])",
+   "out_trough": "silent 167.070-167.435 after the last word; 167.30 leaves a 0.23 s tail and stays 135 ms clear of 'And because'",
+   "clear_of_transitions": true
+  },
+  {
+   "role": "body",
+   "order": 3,
+   "start": 185.4,
+   "end": 187.1,
+   "seconds": 1.7,
+   "sourced": "COVER",
+   "says": "That's work I'd automate.",
+   "on_screen": "COVER: card four-questions, state all, the SAME settled still span 2 ends on (frame difference between 167.38 and 185.40 measured at 0.03 on a 0-255 scale). So the 2 -> 3 seam is a sound-only join, the picture does not move. The card holds until 187.13, when whole-system.first-pass starts to enter; the span ends at 187.10, before it.",
+   "why": "The turn from problem to design, in 4 words, in his 'I'd' register. It gives the kicker's 'the steps' something to point at.",
+   "self_contained": "'That' is the work the sentence before it just named (finding out why), and the 4 questions that make up that work are on screen. Order matters: it only works directly after span 2.",
+   "in_gap": 0.335,
+   "out_gap": 0.33,
+   "whisper_in_gap": 0.26,
+   "whisper_out_gap": 0.4,
+   "in_trough": "silent 185.230-185.565 before 'That's'",
+   "out_trough": "silent 186.950-187.280 after 'automate.'",
+   "clear_of_transitions": true
+  },
+  {
+   "role": "kicker",
+   "order": 4,
+   "start": 509.4,
+   "end": 518.36,
+   "seconds": 8.96,
+   "sourced": "FACE",
+   "says": "So plain code handles the steps that never change. The agents handle the ones that do. And that's what turns an alert into an explanation.",
+   "on_screen": "FACE: the full-camera takeaway (script line 175), the 9:16 face crop, same room as the hook. Checked on the vertical: the face starts on the frame at 509.367 (run-04 ends on a hard cut, no fade) and the screen share takes over on the frame at 518.400. The span is 509.40-518.36, one frame clear at each end. Last frame: Mike looking at the lens, mouth closed.",
+   "why": "The payoff, verbatim the video's takeaway, and it closes on the word the whole short is about: explanation. Face to face with the hook.",
+   "self_contained": "'The steps' are the steps of the work span 3 just said he'd automate. 'An alert' was shown in span 2. No term in it needs the longform (it says 'plain code' and 'agents', nothing more).",
+   "in_gap": 0.22,
+   "out_gap": 0.32,
+   "whisper_in_gap": 0.34,
+   "whisper_out_gap": 0.0,
+   "in_trough": "silent 509.205-509.425 before 'So'; only 509.367-509.425 of it is on the face, so the start is 509.40",
+   "out_trough": "silent 518.230-518.550 after 'explanation.' (Whisper stamps the next 'So' from 518.18, the audio says 518.55)",
+   "clear_of_transitions": true
+  }
+ ],
+ "assembled_read": "A cloud bill can get out of hand fast, so one day, the shared dev account passes this budget, and the alert goes out. All it says is that the account passed $5,000. An alert doesn't stop the spending, and it doesn't say why. That's work I'd automate. So plain code handles the steps that never change. The agents handle the ones that do. And that's what turns an alert into an explanation.",
+ "spans_total_seconds": 26.43,
+ "outro": {
+  "line": "Click below to WATCH the full video.",
+  "card_text": "WATCH THE FULL VIDEO",
+  "note": "The shared take video-creation/assets/vo/cta-watch-full.mp3, never re-voiced (the canonical line ends on a period, not '!'). Hold the kicker's last frame behind the card: Mike's face, looking at the lens, mouth closed (the frame at 518.33). Bed: the project's MUSIC-PLAN.json (theta-rest, one meditation bed, seated 17 LU under the VO); no_sfx is true, so no seam whoosh."
+ },
+ "builder_notes": [
+  "Seam 2 -> 3 joins two slices of the same settled still (four-questions.all). No visual seam hit is needed there; a hit would flash on an unchanged picture.",
+  "Pauses the joins produce, from the measured word ends and onsets: hook -> span 2 about 0.42 s, span 2 -> 3 about 0.40 s, span 3 -> kicker about 0.18 s. All read as sentence pauses.",
+  "Frame counts at 30 fps: 102 + 371 + 51 + 269 = 793 frames of spans (26.43 s), about 29.4 s delivered with the 3 s outro."
+ ],
+ "rejected": [
+  {
+   "span": "3.80-10.60",
+   "reason": "The rest of the hook ('so here's how I would design a system that catches that early and explains what happened'). A strong bookend with the kicker, but it costs 7 s of face, leaves room for only one card, and its tail is a Whisper mishear ('along the right', most likely 'along the way'). The CTA carries the design promise instead."
+  },
+  {
+   "span": "11.28-34.30",
+   "reason": "The channel welcome and subscribe ask. Not the claim, and it would compete with the outro CTA."
+  },
+  {
+   "span": "154.93-167.30 started at 156.00 instead",
+   "reason": "A start on 'the shared dev account' (silent 155.82-156.12) is fully clear of the card entrance, but it drops 'So one day,' which is what joins the story to the hook. Kept as the fallback if Mike wants the entrance rule read strictly (risks[1])."
+  },
+  {
+   "span": "173.30-187.02",
+   "reason": "'So someone on the FinOps team has to answer four questions by hand' plus the 4 questions read out. 13.7 s on one still card busts the budget, and the caption would print the mishear 'FNOPs' (no fix on file for it)."
+  },
+  {
+   "span": "197.52-208.28",
+   "reason": "'Those get answered the same way every time, so I'd write them as three fixed queries.' It is the literal source of 'the steps that never change', but it runs 10.8 s, opens on 'The first three questions' (a referent the short does not have) and stumbles ('three of them as three')."
+  },
+  {
+   "span": "227.94-236.20",
+   "reason": "alert-message.after, the follow-up with 38 percent, servers, 2 days ago. The best before/after picture in the video, but 'So now the FinOps team knows' needs the Lambda and query lines before it, it would be a third sentence in a row opening on 'So', the caption would print 'FNOPs', and with it the plan runs past 28 s."
+  },
+  {
+   "span": "236.54-245.32",
+   "reason": "SCREENSHARE 'That leaves the fourth question... A query can't answer that'. Opens on 'That leaves', whose referent is the three questions before it; fails the cold test."
+  },
+  {
+   "span": "245.32-266.82",
+   "reason": "agent-loop is a whiteboard beat. Hard rule: no whiteboard under a span."
+  },
+  {
+   "span": "347.16-369.12",
+   "reason": "The 3 guardrails, ending on 'so investigating the bill can't run up the bill'. A good line, but a second idea, and 12 to 22 s of it."
+  },
+  {
+   "span": "394.20-402.42",
+   "reason": "verdict-example ('a load test that never stopped isn't. So here, the verdict is unexpected'). Needs the search application, the load test and the word 'verdict' set up first."
+  },
+  {
+   "span": "443.34-460.06 and 481.36-499.76",
+   "reason": "interrupt-checkpointer and eval-score are whiteboard beats. Hard rule."
+  },
+  {
+   "span": "518.46-531.30",
+   "reason": "SCREENSHARE close: the comments ask and a second subscribe ask. It would fight the outro CTA."
+  }
+ ],
+ "risks": [
+  "CAPTION MISHEAR ON THE KEY LINE (needs a fix before s_captions): at 166.76-167.18 the words JSON has 'right.' where he says 'why.' (script line 97: 'and it doesn't say why'). I did not hear it; inferred from the script plus two more local Whisper passes on that clip (small.en gave 'right', base.en gave 'rye', both the same w-to-r slip, and the same slip turns 'along the way' into 'along the right' at 10.3). Uncorrected, the short's caption reads 'it doesn't say right.' The lane reads fixes only from a '## Whisper mishears' section; SCRIPT.md has one but not this word. Suggested line, timecoded so it touches only that caption group: - 166.76 \"right\" -> \"why\". I did not edit SCRIPT.md.",
+  "Span 2 starts inside the last 3 frames of the alert-message card's 11-frame entrance (154.66-155.03). Not avoidable for a line that opens a card: the card leads the words by 0.30 s and the entrance takes 0.37 s, and the silence before 'So' ends at 154.945. At 154.93 the entrance is about 99 percent in by its easing; measured on the vertical, the first frame differs from the settled card by 0.7 on a 0-255 scale against a 0.37 noise floor (a ghost of the previous chart's headline, not visible at normal size on the frames I pulled). If Mike wants the rule read strictly, start at 156.00 instead (see rejected).",
+  "The hook is the first clause of a longer sentence, so 'fast,' was said with the sentence still going. Joined to 'So one day' it should read as one sentence, but I am inferring the intonation; I cannot hear delivery.",
+  "'That's work I'd automate' is re-pointed. In the longform 'that' is answering the four questions by hand; here it follows 'it doesn't say why'. Same meaning (the work of finding out why) and the 4 questions are on screen, but it is my join, not his. Dropping span 3 leaves 24.7 s of spans, which still passes the code's 24-28 s check if Mike prefers the short without it.",
+  "Span 3 is 1.70 s. The lint and the caption step have handled short spans before, but this is the shortest one I know of on this lane.",
+  "Kicker edges are tight on the PICTURE side: the face runs from the frame at 509.367 to the frame at 518.367. Both planned edges already sit in measured silence, so the lint should not move them; if it snaps the start earlier than 509.367 a score.trace frame shows, and an end past 518.40 shows a screen-share frame.",
+  "Face framing was checked on 6 still frames only (0.40, 2.00, 3.78, 509.40, 514.00, 518.36). Energy, eye line and motion across the spans are not verified.",
+  "Captions over the two cards: judged clear from the stills (card content ends near y 1000 and y 1250, the caption block sits at y 1420-1600). Not verified on a rendered short.",
+  "'this budget' is what he said (the script has 'its budget'); the short keeps the words as said. The account, the 5,000 dollars and the alert are made up for the video (SCRIPT.md NOTES), which the longform says and the short does not."
+ ]
+}

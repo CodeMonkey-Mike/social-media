@@ -308,6 +308,86 @@
       "carousel_version": "video-promo",
       "source": "longform-edited ytpost lane (type-conversion)",
       "video_url": "https://youtu.be/80QuRIWP9PE"
+    },
+    {
+      "id": "ai-yt-post-2026-12-14-cost-alert-system-video",
+      "topic": "Promo carousel for the live video \"Using LangGraph for Budget Alerts in a FinOps Team\"",
+      "source_transcript": null,
+      "variation_label": "video promo carousel",
+      "body_style": "watch-the-full-video link + headline + two arrow points + hashtags",
+      "cta_target": "watch_video",
+      "created_at": "2026-12-14T11:49:08",
+      "status": "posted",
+      "posted_at": "2026-12-14T16:54:48.282Z",
+      "post_url": "https://www.youtube.com/post/UgkxVn_DJ3WIW6CTKn3DoSGXUUQR3TV7ZuHh",
+      "body": "▶ Watch the full video: https://youtu.be/hpfcHdFSr5o\n\nHow I'd design a cloud cost alert system that explains itself: plain code first, then LangGraph agents and a human gate\n\n→ 3 fixed queries answer how big, which service and when, with no AI\n→ Every agent tool is read-only, and each agent has a cap on model calls\n\n#LangGraph #FinOps #AIAgents",
+      "engagement_question": null,
+      "char_count": 346,
+      "images": [
+        {
+          "seq": 1,
+          "image_id": "dbc2393e",
+          "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-dbc2393e-01-turn-an-alert-into-an-explan.png",
+          "slide_text": "Turn an alert into an explanation"
+        },
+        {
+          "seq": 2,
+          "image_id": "9c349ef8",
+          "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-9c349ef8-02-a-system-in-4-layers.png",
+          "slide_text": "A system in 4 layers / The alert, self-service budgets, a first investigation in plain code, then agents and a person."
+        },
+        {
+          "seq": 3,
+          "image_id": "6b806385",
+          "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-6b806385-03-the-alert-doesn-t-say-why.png",
+          "slide_text": "The alert doesn't say why"
+        },
+        {
+          "seq": 4,
+          "image_id": "c063456d",
+          "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-c063456d-04-layer-3-plain-code.png",
+          "slide_text": "Layer 3: plain code / SNS also starts a Lambda function that runs 3 fixed queries in Athena and sends the answers as a follow-up."
+        },
+        {
+          "seq": 5,
+          "image_id": "51b47583",
+          "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-51b47583-05-layer-4-the-agents.png",
+          "slide_text": "Layer 4: the agents / No fixed query can tell if it's expected, because what you check next depends on what you just found. An agent picks its own next step."
+        },
+        {
+          "seq": 6,
+          "image_id": "1f89ea61",
+          "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-1f89ea61-06-one-graph-8-nodes.png",
+          "slide_text": "One graph, 8 nodes / 3 agents, a verdict node, one human gate and 3 nodes of plain code, in LangGraph."
+        },
+        {
+          "seq": 7,
+          "image_id": "2a1e00d1",
+          "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-2a1e00d1-07-the-verdict-unexpected.png",
+          "slide_text": "The verdict: unexpected"
+        },
+        {
+          "seq": 8,
+          "image_id": "bc955dc5",
+          "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-bc955dc5-08-one-human-gate.png",
+          "slide_text": "One human gate"
+        },
+        {
+          "seq": 9,
+          "image_id": "ada7e692",
+          "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-ada7e692-09-the-record-is-an-eval.png",
+          "slide_text": "The record is an eval / Each reviewed alert keeps 2 verdicts, the AI's and the reviewer's. If they agree often, I'd let more alerts skip the reviewer."
+        },
+        {
+          "seq": 10,
+          "image_id": "19ea7d6b",
+          "image_path": "schedule-tweets/images/ai-yt/ai-yt-posts-19ea7d6b-10-watch-the-full-video.png",
+          "slide_text": "Watch the full video / Using LangGraph for Budget Alerts in a FinOps Team"
+        }
+      ],
+      "carousel_version": "video-promo",
+      "source": "longform-edited ytpost lane (cost-alert-system)",
+      "video_url": "https://youtu.be/hpfcHdFSr5o"
     }
   ]
 }

@@ -35756,5 +35756,1669 @@
       }
     },
     "error": null
+  },
+  {
+    "run_id": "longform-solana@2026-12-13T09:12:42",
+    "lane": 1,
+    "lane_name": "longform",
+    "thread": "longform-solana",
+    "started_at": "2026-12-13T09:12:42",
+    "ended_at": "2026-12-13T09:59:41",
+    "duration_s": 2819.2,
+    "status": "waiting",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "project": "solana",
+      "until": "",
+      "approve": [],
+      "done": [],
+      "resume": false
+    },
+    "summary": {
+      "batch": "solana",
+      "last_node": "screenplay",
+      "steps": {
+        "init_project": {
+          "status": "ran",
+          "detail": "solana: folder + PROJECT-LOG ready",
+          "at": "2026-12-13T09:12:42"
+        },
+        "research": {
+          "status": "ran",
+          "detail": "DATA.md written (68 source links)",
+          "at": "2026-12-13T09:40:05"
+        },
+        "screenplay": {
+          "status": "ran",
+          "detail": "SCREENPLAY.md written, lint PASS (5 FACE beat(s))",
+          "at": "2026-12-13T09:59:40"
+        }
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "longform-solana@2026-12-13T12:58:28",
+    "lane": 2,
+    "lane_name": "longform",
+    "thread": "longform-solana",
+    "started_at": "2026-12-13T12:58:28",
+    "ended_at": "2026-12-13T13:32:27",
+    "duration_s": 2038.3,
+    "status": "waiting",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "project": "solana",
+      "until": "",
+      "approve": [
+        "screenplay"
+      ],
+      "done": [],
+      "resume": true
+    },
+    "summary": {
+      "batch": "solana",
+      "last_node": "desilence_coarse",
+      "steps": {
+        "init_project": {
+          "status": "ran",
+          "detail": "solana: folder + PROJECT-LOG ready",
+          "at": "2026-12-13T09:12:42"
+        },
+        "research": {
+          "status": "ran",
+          "detail": "DATA.md written (68 source links)",
+          "at": "2026-12-13T09:40:05"
+        },
+        "screenplay": {
+          "status": "ran",
+          "detail": "SCREENPLAY.md written, lint PASS (5 FACE beat(s))",
+          "at": "2026-12-13T09:59:40"
+        },
+        "gate_screenplay": {
+          "status": "ran",
+          "detail": "approved via flag",
+          "at": "2026-12-13T12:58:28"
+        },
+        "await_recording": {
+          "status": "ran",
+          "detail": "artifact present: a master in raw/",
+          "at": "2026-12-13T12:58:28"
+        },
+        "compress": {
+          "status": "ran",
+          "detail": "ALL.lowbps.mp4 (816.4s)",
+          "at": "2026-12-13T13:00:03"
+        },
+        "defumble": {
+          "status": "ran",
+          "detail": "ALL.a.defumbled.mp4 (611.4s)",
+          "at": "2026-12-13T13:21:55"
+        },
+        "cover_blackout": {
+          "status": "ran",
+          "detail": "ALL.b.blackout.mp4 (611.4s)",
+          "at": "2026-12-13T13:29:14"
+        },
+        "desilence_coarse": {
+          "status": "ran",
+          "detail": "ALL.c.desilenced.mp4 (281.5s)",
+          "at": "2026-12-13T13:32:25"
+        }
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "longform-solana@2026-12-13T13:47:41",
+    "lane": 2,
+    "lane_name": "longform",
+    "thread": "longform-solana",
+    "started_at": "2026-12-13T13:47:41",
+    "ended_at": "2026-12-13T13:53:17",
+    "duration_s": 336.2,
+    "status": "waiting",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "project": "solana",
+      "until": "",
+      "approve": [
+        "spine_review"
+      ],
+      "done": [],
+      "resume": true
+    },
+    "summary": {
+      "batch": "solana",
+      "last_node": "enhance_handoff",
+      "steps": {
+        "init_project": {
+          "status": "ran",
+          "detail": "solana: folder + PROJECT-LOG ready",
+          "at": "2026-12-13T09:12:42"
+        },
+        "research": {
+          "status": "ran",
+          "detail": "DATA.md written (68 source links)",
+          "at": "2026-12-13T09:40:05"
+        },
+        "screenplay": {
+          "status": "ran",
+          "detail": "SCREENPLAY.md written, lint PASS (5 FACE beat(s))",
+          "at": "2026-12-13T09:59:40"
+        },
+        "gate_screenplay": {
+          "status": "ran",
+          "detail": "approved via flag",
+          "at": "2026-12-13T12:58:28"
+        },
+        "await_recording": {
+          "status": "ran",
+          "detail": "artifact present: a master in raw/",
+          "at": "2026-12-13T12:58:28"
+        },
+        "compress": {
+          "status": "ran",
+          "detail": "ALL.lowbps.mp4 (816.4s)",
+          "at": "2026-12-13T13:00:03"
+        },
+        "defumble": {
+          "status": "ran",
+          "detail": "ALL.a.defumbled.mp4 (611.4s)",
+          "at": "2026-12-13T13:21:55"
+        },
+        "cover_blackout": {
+          "status": "ran",
+          "detail": "ALL.b.blackout.mp4 (611.4s)",
+          "at": "2026-12-13T13:29:14"
+        },
+        "desilence_coarse": {
+          "status": "ran",
+          "detail": "ALL.c.desilenced.mp4 (281.5s)",
+          "at": "2026-12-13T13:32:25"
+        },
+        "gate_spine_review": {
+          "status": "ran",
+          "detail": "approved via flag",
+          "at": "2026-12-13T13:47:41"
+        },
+        "burst_removal": {
+          "status": "skipped",
+          "detail": "no bursts given at the spine review",
+          "at": "2026-12-13T13:47:41"
+        },
+        "desilence_final": {
+          "status": "skipped",
+          "detail": "final definition = the coarse pass (0.700 s, whole video): ALL.c.desilenced.mp4 is the final spine",
+          "at": "2026-12-13T13:47:41"
+        },
+        "transcribe": {
+          "status": "ran",
+          "detail": "ALL.c.desilenced.medium-words.json (0.0s)",
+          "at": "2026-12-13T13:53:14"
+        },
+        "verify_spine": {
+          "status": "ran",
+          "detail": "ALL.c.desilenced.mp4 ok (281.5s), 691 words, fps 30, chain lowbps+a+b+c+c",
+          "at": "2026-12-13T13:53:15"
+        },
+        "enhance_handoff": {
+          "status": "ran",
+          "detail": "WAV for Adobe Podcast Studio: C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\spine\\solana FINAL.wav (281.5s). Enhance it and drop the result into C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\spine with 'enhanced' in its name, or Adobe's own export name (wav / mp3 / m4a / mp4, the same length)",
+          "at": "2026-12-13T13:53:16"
+        }
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "longform-solana@2026-12-13T13:58:09",
+    "lane": 3,
+    "lane_name": "longform",
+    "thread": "longform-solana",
+    "started_at": "2026-12-13T13:58:09",
+    "ended_at": "2026-12-13T14:54:33",
+    "duration_s": 3383.8,
+    "status": "waiting",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "project": "solana",
+      "until": "",
+      "approve": [
+        "spine"
+      ],
+      "done": [],
+      "resume": true
+    },
+    "summary": {
+      "batch": "solana",
+      "last_node": "music_plan",
+      "steps": {
+        "init_project": {
+          "status": "ran",
+          "detail": "solana: folder + PROJECT-LOG ready",
+          "at": "2026-12-13T09:12:42"
+        },
+        "research": {
+          "status": "ran",
+          "detail": "DATA.md written (68 source links)",
+          "at": "2026-12-13T09:40:05"
+        },
+        "screenplay": {
+          "status": "ran",
+          "detail": "SCREENPLAY.md written, lint PASS (5 FACE beat(s))",
+          "at": "2026-12-13T09:59:40"
+        },
+        "gate_screenplay": {
+          "status": "ran",
+          "detail": "approved via flag",
+          "at": "2026-12-13T12:58:28"
+        },
+        "await_recording": {
+          "status": "ran",
+          "detail": "artifact present: a master in raw/",
+          "at": "2026-12-13T12:58:28"
+        },
+        "compress": {
+          "status": "ran",
+          "detail": "ALL.lowbps.mp4 (816.4s)",
+          "at": "2026-12-13T13:00:03"
+        },
+        "defumble": {
+          "status": "ran",
+          "detail": "ALL.a.defumbled.mp4 (611.4s)",
+          "at": "2026-12-13T13:21:55"
+        },
+        "cover_blackout": {
+          "status": "ran",
+          "detail": "ALL.b.blackout.mp4 (611.4s)",
+          "at": "2026-12-13T13:29:14"
+        },
+        "desilence_coarse": {
+          "status": "ran",
+          "detail": "ALL.c.desilenced.mp4 (281.5s)",
+          "at": "2026-12-13T13:32:25"
+        },
+        "gate_spine_review": {
+          "status": "ran",
+          "detail": "approved via flag",
+          "at": "2026-12-13T13:47:41"
+        },
+        "burst_removal": {
+          "status": "skipped",
+          "detail": "no bursts given at the spine review",
+          "at": "2026-12-13T13:47:41"
+        },
+        "desilence_final": {
+          "status": "skipped",
+          "detail": "final definition = the coarse pass (0.700 s, whole video): ALL.c.desilenced.mp4 is the final spine",
+          "at": "2026-12-13T13:47:41"
+        },
+        "transcribe": {
+          "status": "ran",
+          "detail": "ALL.c.desilenced.medium-words.json (0.0s)",
+          "at": "2026-12-13T13:53:14"
+        },
+        "verify_spine": {
+          "status": "ran",
+          "detail": "ALL.c.desilenced.mp4 ok (281.5s), 691 words, fps 30, chain lowbps+a+b+c+c",
+          "at": "2026-12-13T13:53:15"
+        },
+        "enhance_handoff": {
+          "status": "ran",
+          "detail": "WAV for Adobe Podcast Studio: C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\spine\\solana FINAL.wav (281.5s). Enhance it and drop the result into C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\spine with 'enhanced' in its name, or Adobe's own export name (wav / mp3 / m4a / mp4, the same length)",
+          "at": "2026-12-13T13:53:16"
+        },
+        "gate_spine": {
+          "status": "ran",
+          "detail": "approved via flag",
+          "at": "2026-12-13T13:58:10"
+        },
+        "enhance_remux": {
+          "status": "ran",
+          "detail": "solana FINAL-esv2-83p-bg-3p-music-10p.wav remuxed onto ALL.c.desilenced.mp4 -> ALL.d.enhanced.mp4 (video stream copied, sidecars .medium-words.json+.segments.txt carried); the FINAL spine is now ALL.d.enhanced.mp4",
+          "at": "2026-12-13T13:58:50"
+        },
+        "as_recorded": {
+          "status": "ran",
+          "detail": "AS-RECORDED.md written, lint PASS (5 FACE windows)",
+          "at": "2026-12-13T14:04:42"
+        },
+        "coverage": {
+          "status": "ran",
+          "detail": "COVER-PLAN.json ok (42 cover beats, 1 clip insert(s), 1 whiteboard beat(s) 21s = 7% of the runtime), BROLL-PLAN + EDIT-PLAN-prep rendered",
+          "at": "2026-12-13T14:29:31"
+        },
+        "music_plan": {
+          "status": "ran",
+          "detail": "MUSIC-PLAN.json ok (15 beds over 5 chapters), variety PASS (0 fails, 0 warns), plan-stage docset PASS",
+          "at": "2026-12-13T14:54:32"
+        }
+      }
+    },
+    "error": null
+  },
+  {
+    "run_id": "longform-solana@2026-12-13T14:56:43",
+    "lane": 3,
+    "lane_name": "longform",
+    "thread": "longform-solana",
+    "started_at": "2026-12-13T14:56:43",
+    "ended_at": "2026-12-13T15:44:04",
+    "duration_s": 2843.3,
+    "status": "failed",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "project": "solana",
+      "until": "",
+      "approve": [
+        "plan"
+      ],
+      "done": [],
+      "resume": true
+    },
+    "summary": {
+      "batch": "solana",
+      "last_node": "assets",
+      "steps": {
+        "init_project": {
+          "status": "ran",
+          "detail": "solana: folder + PROJECT-LOG ready",
+          "at": "2026-12-13T15:41:19"
+        },
+        "research": {
+          "status": "skipped",
+          "detail": "DATA.md present",
+          "at": "2026-12-13T15:41:19"
+        },
+        "screenplay": {
+          "status": "skipped",
+          "detail": "SCREENPLAY.md present, lint PASS (5 FACE beat(s))",
+          "at": "2026-12-13T15:41:19"
+        },
+        "gate_screenplay": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T12:58:28",
+          "at": "2026-12-13T15:41:19"
+        },
+        "await_recording": {
+          "status": "ran",
+          "detail": "artifact present: a master in raw/",
+          "at": "2026-12-13T15:41:19"
+        },
+        "compress": {
+          "status": "skipped",
+          "detail": "ALL.lowbps.mp4 present",
+          "at": "2026-12-13T15:41:19"
+        },
+        "defumble": {
+          "status": "skipped",
+          "detail": "ALL.a.defumbled.mp4 present",
+          "at": "2026-12-13T15:41:19"
+        },
+        "cover_blackout": {
+          "status": "skipped",
+          "detail": "ALL.b.blackout.mp4 present",
+          "at": "2026-12-13T15:41:20"
+        },
+        "desilence_coarse": {
+          "status": "skipped",
+          "detail": "ALL.c.desilenced.mp4 present",
+          "at": "2026-12-13T15:41:20"
+        },
+        "gate_spine_review": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T13:47:41",
+          "at": "2026-12-13T15:41:20"
+        },
+        "burst_removal": {
+          "status": "skipped",
+          "detail": "no bursts given at the spine review",
+          "at": "2026-12-13T15:41:20"
+        },
+        "desilence_final": {
+          "status": "skipped",
+          "detail": "final definition = the coarse pass (0.700 s, whole video): ALL.c.desilenced.mp4 is the final spine",
+          "at": "2026-12-13T15:41:20"
+        },
+        "transcribe": {
+          "status": "skipped",
+          "detail": "ALL.d.enhanced.medium-words.json present",
+          "at": "2026-12-13T15:41:20"
+        },
+        "verify_spine": {
+          "status": "ran",
+          "detail": "ALL.d.enhanced.mp4 ok (281.5s), 691 words, fps 30, chain lowbps+a+b+c+d",
+          "at": "2026-12-13T15:41:21"
+        },
+        "enhance_handoff": {
+          "status": "skipped",
+          "detail": "ALL.d.enhanced.mp4 already carries the enhanced track",
+          "at": "2026-12-13T15:41:21"
+        },
+        "gate_spine": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T13:58:10",
+          "at": "2026-12-13T15:41:21"
+        },
+        "enhance_remux": {
+          "status": "skipped",
+          "detail": "ALL.d.enhanced.mp4 already carries the enhanced track",
+          "at": "2026-12-13T15:41:21"
+        },
+        "as_recorded": {
+          "status": "skipped",
+          "detail": "AS-RECORDED.md present, lint PASS (5 FACE windows)",
+          "at": "2026-12-13T15:41:21"
+        },
+        "coverage": {
+          "status": "ran",
+          "detail": "COVER-PLAN.json ok (42 cover beats, 1 clip insert(s), 1 whiteboard beat(s) 21s = 7% of the runtime), BROLL-PLAN + EDIT-PLAN-prep rendered",
+          "at": "2026-12-13T15:41:43"
+        },
+        "music_plan": {
+          "status": "ran",
+          "detail": "MUSIC-PLAN.json ok (15 beds over 5 chapters), variety PASS (0 fails, 0 warns), plan-stage docset PASS",
+          "at": "2026-12-13T15:41:45"
+        },
+        "gate_plan": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T15:01:36",
+          "at": "2026-12-13T15:41:45"
+        },
+        "assets": {
+          "status": "failed",
+          "detail": "assets still missing after the builders ran: envato-sourcer: BR-1, BR-2, BR-3, BR-4, BR-5, BR-6, BR-7, BR-8 (read graph/data/agent-assets-<builder>-<project>.log; a re-drive dispatches only the missing ids)",
+          "at": "2026-12-13T15:44:04"
+        }
+      }
+    },
+    "error": "assets: assets still missing after the builders ran: envato-sourcer: BR-1, BR-2, BR-3, BR-4, BR-5, BR-6, BR-7, BR-8 (read graph/data/agent-assets-<builder>-<project>.log; a re-drive dispatches only the missing ids)"
+  },
+  {
+    "run_id": "longform-solana@2026-12-13T15:45:48",
+    "lane": 3,
+    "lane_name": "longform",
+    "thread": "longform-solana",
+    "started_at": "2026-12-13T15:45:48",
+    "ended_at": "2026-12-13T17:24:40",
+    "duration_s": 5931.3,
+    "status": "waiting",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "project": "solana",
+      "until": "",
+      "approve": [],
+      "done": [],
+      "resume": false
+    },
+    "summary": {
+      "batch": "solana",
+      "last_node": "lint_docset",
+      "steps": {
+        "init_project": {
+          "status": "ran",
+          "detail": "solana: folder + PROJECT-LOG ready",
+          "at": "2026-12-13T16:44:29"
+        },
+        "research": {
+          "status": "skipped",
+          "detail": "DATA.md present",
+          "at": "2026-12-13T16:44:29"
+        },
+        "screenplay": {
+          "status": "skipped",
+          "detail": "SCREENPLAY.md present, lint PASS (5 FACE beat(s))",
+          "at": "2026-12-13T16:44:29"
+        },
+        "gate_screenplay": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T12:58:28",
+          "at": "2026-12-13T16:44:29"
+        },
+        "await_recording": {
+          "status": "ran",
+          "detail": "artifact present: a master in raw/",
+          "at": "2026-12-13T16:44:29"
+        },
+        "compress": {
+          "status": "skipped",
+          "detail": "ALL.lowbps.mp4 present",
+          "at": "2026-12-13T16:44:29"
+        },
+        "defumble": {
+          "status": "skipped",
+          "detail": "ALL.a.defumbled.mp4 present",
+          "at": "2026-12-13T16:44:30"
+        },
+        "cover_blackout": {
+          "status": "skipped",
+          "detail": "ALL.b.blackout.mp4 present",
+          "at": "2026-12-13T16:44:30"
+        },
+        "desilence_coarse": {
+          "status": "skipped",
+          "detail": "ALL.c.desilenced.mp4 present",
+          "at": "2026-12-13T16:44:30"
+        },
+        "gate_spine_review": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T13:47:41",
+          "at": "2026-12-13T16:44:30"
+        },
+        "burst_removal": {
+          "status": "skipped",
+          "detail": "no bursts given at the spine review",
+          "at": "2026-12-13T16:44:30"
+        },
+        "desilence_final": {
+          "status": "skipped",
+          "detail": "final definition = the coarse pass (0.700 s, whole video): ALL.c.desilenced.mp4 is the final spine",
+          "at": "2026-12-13T16:44:30"
+        },
+        "transcribe": {
+          "status": "skipped",
+          "detail": "ALL.d.enhanced.medium-words.json present",
+          "at": "2026-12-13T16:44:30"
+        },
+        "verify_spine": {
+          "status": "ran",
+          "detail": "ALL.d.enhanced.mp4 ok (281.5s), 691 words, fps 30, chain lowbps+a+b+c+d",
+          "at": "2026-12-13T16:44:31"
+        },
+        "enhance_handoff": {
+          "status": "skipped",
+          "detail": "ALL.d.enhanced.mp4 already carries the enhanced track",
+          "at": "2026-12-13T16:44:31"
+        },
+        "gate_spine": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T13:58:10",
+          "at": "2026-12-13T16:44:31"
+        },
+        "enhance_remux": {
+          "status": "skipped",
+          "detail": "ALL.d.enhanced.mp4 already carries the enhanced track",
+          "at": "2026-12-13T16:44:31"
+        },
+        "as_recorded": {
+          "status": "skipped",
+          "detail": "AS-RECORDED.md present, lint PASS (5 FACE windows)",
+          "at": "2026-12-13T16:44:31"
+        },
+        "coverage": {
+          "status": "ran",
+          "detail": "COVER-PLAN.json ok (34 cover beats, 1 clip insert(s), 1 whiteboard beat(s) 21s = 7% of the runtime), BROLL-PLAN + EDIT-PLAN-prep rendered",
+          "at": "2026-12-13T16:44:54"
+        },
+        "music_plan": {
+          "status": "ran",
+          "detail": "MUSIC-PLAN.json ok (15 beds over 5 chapters), variety PASS (0 fails, 0 warns), plan-stage docset PASS",
+          "at": "2026-12-13T16:44:55"
+        },
+        "gate_plan": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T15:01:36",
+          "at": "2026-12-13T16:44:55"
+        },
+        "assets": {
+          "status": "ran",
+          "detail": "25 asset id(s) built (2 builder(s) dispatched), visual-qa PASS on 102 file(s)",
+          "at": "2026-12-13T16:51:58"
+        },
+        "verify_assets": {
+          "status": "ran",
+          "detail": "25 ids / 102 files reconciled, zero orphans, visual-qa clean",
+          "at": "2026-12-13T16:51:58"
+        },
+        "edit_plan": {
+          "status": "ran",
+          "detail": "EDIT-PLAN.md (264 events) + CUE-SHEET.md written, lint PASS (0 warning(s))",
+          "at": "2026-12-13T17:10:04"
+        },
+        "transitions": {
+          "status": "ran",
+          "detail": "TRANSITION-PLAN.json ok (46 scene changes), variety PASS (0 fails, 0 warns), TRANSITIONS.md rendered, lint PASS",
+          "at": "2026-12-13T17:24:37"
+        },
+        "reconcile_docs": {
+          "status": "ran",
+          "detail": "28 transition pick(s) fanned into the event log, cross-check PASS, both lints PASS",
+          "at": "2026-12-13T17:24:38"
+        },
+        "lint_docset": {
+          "status": "ran",
+          "detail": "docset PASS (1 warning(s) to review)",
+          "at": "2026-12-13T17:24:39"
+        }
+      }
+    },
+    "error": "assets: visual-qa FAILED 4 asset(s): C11-solana-dtcc-post.png: CUT-OFF at the bottom edge: the crop slices through the next paragraph after the bullet box, so the top half of a line of body text is chopp; C4-a-mid.png: the dotted orbit ring runs THROUGH the unlit (dashed, transparent) bank discs and straight across their labels: dots cross the three still-u; C4-a-start.png: the dotted orbit ring runs THROUGH the unlit (dashed, transparent) bank discs and straight across their labels: dots cross WELLS FARGO, U.S.; C4-a-zelle.png: the dotted orbit ring runs THROUGH the unlit (dashed, transparent) bank discs and straight across their labels: dots cross WELLS FARGO, U.S. (moved 4 failing file(s) to _previews/qa/rejected/: a re-drive rebuilds ONLY those, with these defects as feedback)"
+  },
+  {
+    "run_id": "short-cost-alert-system@2026-12-13T16:34:59",
+    "lane": 7,
+    "lane_name": "longform",
+    "thread": "short-cost-alert-system",
+    "started_at": "2026-12-13T16:34:59",
+    "ended_at": "2026-12-13T17:58:33",
+    "duration_s": 5013.8,
+    "status": "failed",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "lane": "short",
+      "project": "cost-alert-system",
+      "seconds": 30.0,
+      "approve": [],
+      "redo": [],
+      "resume": false
+    },
+    "summary": {
+      "batch": "cost-alert-system",
+      "last_node": "s_verify_final",
+      "steps": {
+        "s_preflight": {
+          "status": "ran",
+          "detail": "vertical 531.30s == spine 531.30s; FINAL-TIME transcript written (136 segments)",
+          "at": "2026-12-13T17:24:42"
+        },
+        "s_cut_plan": {
+          "status": "ran",
+          "detail": "4 spans, 26.4s + 3s outro; boundaries snapped to troughs",
+          "at": "2026-12-13T17:33:10"
+        },
+        "gate_short_plan": {
+          "status": "ran",
+          "detail": "auto-approved (no plan gate: Mike reviews the finished short)",
+          "at": "2026-12-13T17:33:10"
+        },
+        "s_paint_16x9": {
+          "status": "skipped",
+          "detail": "not 16:9-sourced (a delivered vertical is the master)",
+          "at": "2026-12-13T17:33:10"
+        },
+        "s_variants": {
+          "status": "skipped",
+          "detail": "presentation project: no Envato / ChatGPT covers, its cards are already native vertical",
+          "at": "2026-12-13T17:33:10"
+        },
+        "s_vertical_cards": {
+          "status": "skipped",
+          "detail": "the delivered vertical already carries native-vertical assets",
+          "at": "2026-12-13T17:33:10"
+        },
+        "s_extract": {
+          "status": "ran",
+          "detail": "4 intermediates, 26.433s of spans",
+          "at": "2026-12-13T17:33:25"
+        },
+        "s_captions": {
+          "status": "ran",
+          "detail": "35 caption groups over 4 COVER-sourced window(s) -> CostAlertSystemShortCaptions.ts",
+          "at": "2026-12-13T17:33:26"
+        },
+        "s_comp": {
+          "status": "ran",
+          "detail": "CostAlertSystemShort.tsx registered (30.0s)",
+          "at": "2026-12-13T17:56:08"
+        },
+        "s_verify_comp": {
+          "status": "ran",
+          "detail": "gates PASS on CostAlertSystemShort.tsx",
+          "at": "2026-12-13T17:56:08"
+        },
+        "s_render": {
+          "status": "ran",
+          "detail": "cost-alert-system-SHORT-30s-v1-video.mp4 (30.00s)",
+          "at": "2026-12-13T17:58:07"
+        },
+        "s_mix": {
+          "status": "ran",
+          "detail": "cost-alert-system-SHORT-30s-v1.mp4: VO spans crossfaded + shared CTA + bed",
+          "at": "2026-12-13T17:58:13"
+        },
+        "s_verify_final": {
+          "status": "failed",
+          "detail": "short does not verify: hook face at 30% on the short",
+          "at": "2026-12-13T17:58:32"
+        }
+      }
+    },
+    "error": "s_verify_final: short does not verify: hook face at 30% on the short"
+  },
+  {
+    "run_id": "longform-solana@2026-12-13T17:26:27",
+    "lane": 4,
+    "lane_name": "longform",
+    "thread": "longform-solana",
+    "started_at": "2026-12-13T17:26:27",
+    "ended_at": "2026-12-13T19:47:26",
+    "duration_s": 8459.6,
+    "status": "waiting",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "project": "solana",
+      "until": "",
+      "approve": [
+        "blueprint"
+      ],
+      "done": [],
+      "resume": true
+    },
+    "summary": {
+      "batch": "solana",
+      "last_node": "mix_audio",
+      "steps": {
+        "init_project": {
+          "status": "ran",
+          "detail": "solana: folder + PROJECT-LOG ready",
+          "at": "2026-12-13T16:44:29"
+        },
+        "research": {
+          "status": "skipped",
+          "detail": "DATA.md present",
+          "at": "2026-12-13T16:44:29"
+        },
+        "screenplay": {
+          "status": "skipped",
+          "detail": "SCREENPLAY.md present, lint PASS (5 FACE beat(s))",
+          "at": "2026-12-13T16:44:29"
+        },
+        "gate_screenplay": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T12:58:28",
+          "at": "2026-12-13T16:44:29"
+        },
+        "await_recording": {
+          "status": "ran",
+          "detail": "artifact present: a master in raw/",
+          "at": "2026-12-13T16:44:29"
+        },
+        "compress": {
+          "status": "skipped",
+          "detail": "ALL.lowbps.mp4 present",
+          "at": "2026-12-13T16:44:29"
+        },
+        "defumble": {
+          "status": "skipped",
+          "detail": "ALL.a.defumbled.mp4 present",
+          "at": "2026-12-13T16:44:30"
+        },
+        "cover_blackout": {
+          "status": "skipped",
+          "detail": "ALL.b.blackout.mp4 present",
+          "at": "2026-12-13T16:44:30"
+        },
+        "desilence_coarse": {
+          "status": "skipped",
+          "detail": "ALL.c.desilenced.mp4 present",
+          "at": "2026-12-13T16:44:30"
+        },
+        "gate_spine_review": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T13:47:41",
+          "at": "2026-12-13T16:44:30"
+        },
+        "burst_removal": {
+          "status": "skipped",
+          "detail": "no bursts given at the spine review",
+          "at": "2026-12-13T16:44:30"
+        },
+        "desilence_final": {
+          "status": "skipped",
+          "detail": "final definition = the coarse pass (0.700 s, whole video): ALL.c.desilenced.mp4 is the final spine",
+          "at": "2026-12-13T16:44:30"
+        },
+        "transcribe": {
+          "status": "skipped",
+          "detail": "ALL.d.enhanced.medium-words.json present",
+          "at": "2026-12-13T16:44:30"
+        },
+        "verify_spine": {
+          "status": "ran",
+          "detail": "ALL.d.enhanced.mp4 ok (281.5s), 691 words, fps 30, chain lowbps+a+b+c+d",
+          "at": "2026-12-13T16:44:31"
+        },
+        "enhance_handoff": {
+          "status": "skipped",
+          "detail": "ALL.d.enhanced.mp4 already carries the enhanced track",
+          "at": "2026-12-13T16:44:31"
+        },
+        "gate_spine": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T13:58:10",
+          "at": "2026-12-13T16:44:31"
+        },
+        "enhance_remux": {
+          "status": "skipped",
+          "detail": "ALL.d.enhanced.mp4 already carries the enhanced track",
+          "at": "2026-12-13T16:44:31"
+        },
+        "as_recorded": {
+          "status": "skipped",
+          "detail": "AS-RECORDED.md present, lint PASS (5 FACE windows)",
+          "at": "2026-12-13T16:44:31"
+        },
+        "coverage": {
+          "status": "ran",
+          "detail": "COVER-PLAN.json ok (34 cover beats, 1 clip insert(s), 1 whiteboard beat(s) 21s = 7% of the runtime), BROLL-PLAN + EDIT-PLAN-prep rendered",
+          "at": "2026-12-13T16:44:54"
+        },
+        "music_plan": {
+          "status": "ran",
+          "detail": "MUSIC-PLAN.json ok (15 beds over 5 chapters), variety PASS (0 fails, 0 warns), plan-stage docset PASS",
+          "at": "2026-12-13T16:44:55"
+        },
+        "gate_plan": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T15:01:36",
+          "at": "2026-12-13T16:44:55"
+        },
+        "assets": {
+          "status": "ran",
+          "detail": "25 asset id(s) built (2 builder(s) dispatched), visual-qa PASS on 102 file(s)",
+          "at": "2026-12-13T16:51:58"
+        },
+        "verify_assets": {
+          "status": "ran",
+          "detail": "25 ids / 102 files reconciled, zero orphans, visual-qa clean",
+          "at": "2026-12-13T16:51:58"
+        },
+        "edit_plan": {
+          "status": "ran",
+          "detail": "EDIT-PLAN.md (264 events) + CUE-SHEET.md written, lint PASS (0 warning(s))",
+          "at": "2026-12-13T17:10:04"
+        },
+        "transitions": {
+          "status": "ran",
+          "detail": "TRANSITION-PLAN.json ok (46 scene changes), variety PASS (0 fails, 0 warns), TRANSITIONS.md rendered, lint PASS",
+          "at": "2026-12-13T17:24:37"
+        },
+        "reconcile_docs": {
+          "status": "ran",
+          "detail": "28 transition pick(s) fanned into the event log, cross-check PASS, both lints PASS",
+          "at": "2026-12-13T17:24:38"
+        },
+        "lint_docset": {
+          "status": "ran",
+          "detail": "docset PASS (1 warning(s) to review)",
+          "at": "2026-12-13T17:24:39"
+        },
+        "gate_blueprint": {
+          "status": "ran",
+          "detail": "approved via flag",
+          "at": "2026-12-13T18:05:30"
+        },
+        "card_pauses": {
+          "status": "ran",
+          "detail": "1 card pause(s) x 1.5s + 0 beat pause(s) + 1 clip insert(s) baked -> ALL.f.paused.mp4 (288.00s), gate PASS, copied to assets/spine.mp4",
+          "at": "2026-12-13T18:07:54"
+        },
+        "captions": {
+          "status": "ran",
+          "detail": "7 caption groups over 1 window(s) (FACE holds > 5 s) -> SolanaCaptions.ts",
+          "at": "2026-12-13T18:07:56"
+        },
+        "comp_build": {
+          "status": "ran",
+          "detail": "Solana.tsx registered, draft solana-draft-v1.mp4 (287.97s, audio ok)",
+          "at": "2026-12-13T19:46:48"
+        },
+        "verify_comp": {
+          "status": "ran",
+          "detail": "9 gate(s) PASS on Solana.tsx, draft solana-draft-v1.mp4 matches the spine",
+          "at": "2026-12-13T19:46:53"
+        },
+        "mix_audio": {
+          "status": "ran",
+          "detail": "solana-draft-v1-mix.mp4 (287.97s, peak -1.8 dBFS) from MUSIC-PLAN + event-log SFX",
+          "at": "2026-12-13T19:47:25"
+        }
+      }
+    },
+    "error": "assets: visual-qa FAILED 4 asset(s): C11-solana-dtcc-post.png: CUT-OFF at the bottom edge: the crop slices through the next paragraph after the bullet box, so the top half of a line of body text is chopp; C4-a-mid.png: the dotted orbit ring runs THROUGH the unlit (dashed, transparent) bank discs and straight across their labels: dots cross the three still-u; C4-a-start.png: the dotted orbit ring runs THROUGH the unlit (dashed, transparent) bank discs and straight across their labels: dots cross WELLS FARGO, U.S.; C4-a-zelle.png: the dotted orbit ring runs THROUGH the unlit (dashed, transparent) bank discs and straight across their labels: dots cross WELLS FARGO, U.S. (moved 4 failing file(s) to _previews/qa/rejected/: a re-drive rebuilds ONLY those, with these defects as feedback)"
+  },
+  {
+    "run_id": "short-cost-alert-system@2026-12-13T19:50:36",
+    "lane": 7,
+    "lane_name": "longform",
+    "thread": "short-cost-alert-system",
+    "started_at": "2026-12-13T19:50:36",
+    "ended_at": "2026-12-13T20:33:05",
+    "duration_s": 2549.2,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "lane": "short",
+      "project": "cost-alert-system",
+      "seconds": 30.0,
+      "approve": [],
+      "redo": [
+        "s_extract",
+        "s_comp",
+        "s_render",
+        "s_mix"
+      ],
+      "resume": false
+    },
+    "summary": {
+      "batch": "cost-alert-system",
+      "last_node": "s_deliver",
+      "steps": {
+        "s_preflight": {
+          "status": "ran",
+          "detail": "vertical 531.30s == spine 531.30s; FINAL-TIME transcript written (136 segments)",
+          "at": "2026-12-13T20:13:04"
+        },
+        "s_cut_plan": {
+          "status": "ran",
+          "detail": "4 spans, 26.4s + 3s outro; boundaries snapped to troughs",
+          "at": "2026-12-13T20:13:06"
+        },
+        "gate_short_plan": {
+          "status": "ran",
+          "detail": "auto-approved (no plan gate: Mike reviews the finished short)",
+          "at": "2026-12-13T20:13:06"
+        },
+        "s_paint_16x9": {
+          "status": "skipped",
+          "detail": "not 16:9-sourced (a delivered vertical is the master)",
+          "at": "2026-12-13T20:13:06"
+        },
+        "s_variants": {
+          "status": "skipped",
+          "detail": "presentation project: no Envato / ChatGPT covers, its cards are already native vertical",
+          "at": "2026-12-13T20:13:06"
+        },
+        "s_vertical_cards": {
+          "status": "skipped",
+          "detail": "the delivered vertical already carries native-vertical assets",
+          "at": "2026-12-13T20:13:06"
+        },
+        "s_extract": {
+          "status": "ran",
+          "detail": "4 intermediates, 26.433s of spans",
+          "at": "2026-12-13T20:13:20"
+        },
+        "s_captions": {
+          "status": "ran",
+          "detail": "35 caption groups over 4 COVER-sourced window(s) -> CostAlertSystemShortCaptions.ts",
+          "at": "2026-12-13T20:13:20"
+        },
+        "s_comp": {
+          "status": "ran",
+          "detail": "CostAlertSystemShort.tsx registered (30.0s)",
+          "at": "2026-12-13T20:25:17"
+        },
+        "s_verify_comp": {
+          "status": "ran",
+          "detail": "gates PASS on CostAlertSystemShort.tsx",
+          "at": "2026-12-13T20:25:17"
+        },
+        "s_render": {
+          "status": "ran",
+          "detail": "cost-alert-system-SHORT-30s-v3-video.mp4 (30.00s)",
+          "at": "2026-12-13T20:27:16"
+        },
+        "s_mix": {
+          "status": "ran",
+          "detail": "cost-alert-system-SHORT-30s-v3.mp4: VO spans crossfaded + shared CTA + bed",
+          "at": "2026-12-13T20:27:22"
+        },
+        "s_verify_final": {
+          "status": "ran",
+          "detail": "cost-alert-system-SHORT-30s-v3.mp4: 30.00s, -20.9 LUFS, peak -4.5 dBFS, hook face 38%",
+          "at": "2026-12-13T20:27:31"
+        },
+        "s_qa_final": {
+          "status": "ran",
+          "detail": "cost-alert-system-SHORT-30s-v3.mp4: final visual-qa PASS on 3 contact sheet(s)",
+          "at": "2026-12-13T20:33:04"
+        },
+        "gate_short": {
+          "status": "ran",
+          "detail": "auto-approved: cost-alert-system-SHORT-30s-v3.mp4 passed verify",
+          "at": "2026-12-13T20:33:04"
+        },
+        "s_deliver": {
+          "status": "ran",
+          "detail": "promoted -> cost-alert-system-SHORT-30s.mp4 (17 MB); not queued",
+          "at": "2026-12-13T20:33:04"
+        }
+      }
+    },
+    "error": "s_qa_final: final visual-qa FAILED 2 defect(s): 15.23s WRONG WORD in the caption: the group at 15.23-15.77 s (frames 457-472, over the 4 question; 25.73s STRAY UNSPOKEN WORD in the last caption: the group at 25.73-26.43 s (frames 772-792, kicke (full list C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\_previews\\short\\qa\\final-visual-qa.json)"
+  },
+  {
+    "run_id": "longform-solana@2026-12-13T21:30:50",
+    "lane": 5,
+    "lane_name": "longform",
+    "thread": "longform-solana",
+    "started_at": "2026-12-13T21:30:50",
+    "ended_at": "2026-12-13T21:56:13",
+    "duration_s": 1523.1,
+    "status": "failed",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "project": "solana",
+      "until": "",
+      "approve": [
+        "draft"
+      ],
+      "done": [],
+      "resume": true
+    },
+    "summary": {
+      "batch": "solana",
+      "last_node": "definition_of_done",
+      "steps": {
+        "init_project": {
+          "status": "ran",
+          "detail": "solana: folder + PROJECT-LOG ready",
+          "at": "2026-12-13T21:54:55"
+        },
+        "research": {
+          "status": "skipped",
+          "detail": "DATA.md present",
+          "at": "2026-12-13T21:54:55"
+        },
+        "screenplay": {
+          "status": "skipped",
+          "detail": "SCREENPLAY.md present, lint PASS (5 FACE beat(s))",
+          "at": "2026-12-13T21:54:55"
+        },
+        "gate_screenplay": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T12:58:28",
+          "at": "2026-12-13T21:54:55"
+        },
+        "await_recording": {
+          "status": "ran",
+          "detail": "artifact present: a master in raw/",
+          "at": "2026-12-13T21:54:55"
+        },
+        "compress": {
+          "status": "skipped",
+          "detail": "ALL.lowbps.mp4 present",
+          "at": "2026-12-13T21:54:55"
+        },
+        "defumble": {
+          "status": "skipped",
+          "detail": "ALL.a.defumbled.mp4 present",
+          "at": "2026-12-13T21:54:56"
+        },
+        "cover_blackout": {
+          "status": "skipped",
+          "detail": "ALL.b.blackout.mp4 present",
+          "at": "2026-12-13T21:54:56"
+        },
+        "desilence_coarse": {
+          "status": "skipped",
+          "detail": "ALL.c.desilenced.mp4 present",
+          "at": "2026-12-13T21:54:57"
+        },
+        "gate_spine_review": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T13:47:41",
+          "at": "2026-12-13T21:54:57"
+        },
+        "burst_removal": {
+          "status": "skipped",
+          "detail": "no bursts given at the spine review",
+          "at": "2026-12-13T21:54:57"
+        },
+        "desilence_final": {
+          "status": "skipped",
+          "detail": "final definition = the coarse pass (0.700 s, whole video): ALL.c.desilenced.mp4 is the final spine",
+          "at": "2026-12-13T21:54:57"
+        },
+        "transcribe": {
+          "status": "skipped",
+          "detail": "ALL.d.enhanced.medium-words.json present",
+          "at": "2026-12-13T21:54:57"
+        },
+        "verify_spine": {
+          "status": "ran",
+          "detail": "ALL.d.enhanced.mp4 ok (281.5s), 691 words, fps 30, chain lowbps+a+b+c+d",
+          "at": "2026-12-13T21:54:57"
+        },
+        "enhance_handoff": {
+          "status": "skipped",
+          "detail": "ALL.d.enhanced.mp4 already carries the enhanced track",
+          "at": "2026-12-13T21:54:57"
+        },
+        "gate_spine": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T13:58:10",
+          "at": "2026-12-13T21:54:57"
+        },
+        "enhance_remux": {
+          "status": "skipped",
+          "detail": "ALL.d.enhanced.mp4 already carries the enhanced track",
+          "at": "2026-12-13T21:54:57"
+        },
+        "as_recorded": {
+          "status": "skipped",
+          "detail": "AS-RECORDED.md present, lint PASS (5 FACE windows)",
+          "at": "2026-12-13T21:54:57"
+        },
+        "coverage": {
+          "status": "ran",
+          "detail": "COVER-PLAN.json ok (34 cover beats, 1 clip insert(s), 1 whiteboard beat(s) 21s = 7% of the runtime), BROLL-PLAN + EDIT-PLAN-prep rendered",
+          "at": "2026-12-13T21:55:19"
+        },
+        "music_plan": {
+          "status": "ran",
+          "detail": "MUSIC-PLAN.json ok (15 beds over 5 chapters), variety PASS (0 fails, 0 warns), plan-stage docset PASS",
+          "at": "2026-12-13T21:55:21"
+        },
+        "gate_plan": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T15:01:36",
+          "at": "2026-12-13T21:55:21"
+        },
+        "assets": {
+          "status": "ran",
+          "detail": "25 asset id(s) built (0 builder(s) dispatched), visual-qa PASS on 102 file(s)",
+          "at": "2026-12-13T21:55:22"
+        },
+        "verify_assets": {
+          "status": "ran",
+          "detail": "25 ids / 102 files reconciled, zero orphans, visual-qa clean",
+          "at": "2026-12-13T21:55:22"
+        },
+        "edit_plan": {
+          "status": "ran",
+          "detail": "EDIT-PLAN.md (264 events) + CUE-SHEET.md written, lint PASS (0 warning(s))",
+          "at": "2026-12-13T21:55:23"
+        },
+        "transitions": {
+          "status": "ran",
+          "detail": "TRANSITION-PLAN.json ok (46 scene changes), variety PASS (0 fails, 0 warns), TRANSITIONS.md rendered, lint PASS",
+          "at": "2026-12-13T21:55:24"
+        },
+        "reconcile_docs": {
+          "status": "ran",
+          "detail": "0 transition pick(s) fanned into the event log, cross-check PASS, both lints PASS",
+          "at": "2026-12-13T21:55:25"
+        },
+        "lint_docset": {
+          "status": "ran",
+          "detail": "docset PASS (1 warning(s) to review)",
+          "at": "2026-12-13T21:55:25"
+        },
+        "gate_blueprint": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T18:05:30",
+          "at": "2026-12-13T21:55:25"
+        },
+        "card_pauses": {
+          "status": "ran",
+          "detail": "1 card pause(s) x 1.5s + 0 beat pause(s) + 1 clip insert(s) baked -> ALL.f.paused.mp4 (288.00s), gate PASS, copied to assets/spine.mp4",
+          "at": "2026-12-13T21:55:56"
+        },
+        "captions": {
+          "status": "ran",
+          "detail": "11 caption groups over 2 window(s) (FACE holds > 5 s) -> SolanaCaptions.ts",
+          "at": "2026-12-13T21:55:56"
+        },
+        "comp_build": {
+          "status": "ran",
+          "detail": "Solana.tsx registered, draft solana-draft-v1.mp4 (287.97s, audio ok)",
+          "at": "2026-12-13T21:55:56"
+        },
+        "verify_comp": {
+          "status": "ran",
+          "detail": "9 gate(s) PASS on Solana.tsx, draft solana-draft-v1.mp4 matches the spine",
+          "at": "2026-12-13T21:56:01"
+        },
+        "mix_audio": {
+          "status": "ran",
+          "detail": "solana-draft-v1-mix.mp4 (287.97s, peak -1.8 dBFS) from MUSIC-PLAN + event-log SFX",
+          "at": "2026-12-13T21:56:01"
+        },
+        "gate_draft": {
+          "status": "skipped",
+          "detail": "approved 2026-12-13T21:30:50",
+          "at": "2026-12-13T21:56:01"
+        },
+        "final_render": {
+          "status": "ran",
+          "detail": "solana-final-v1.mp4 (crf 18) + music/SFX -> solana-final-v1-mix.mp4 (287.97s)",
+          "at": "2026-12-13T21:56:01"
+        },
+        "verify_final": {
+          "status": "ran",
+          "detail": "solana-final-v1-mix.mp4 verified (287.97s, -19.6 LUFS, peak -1.8 dBFS)",
+          "at": "2026-12-13T21:56:12"
+        },
+        "definition_of_done": {
+          "status": "failed",
+          "detail": "YT-DELIVERY FAIL: write yt-delivery.json at the project root (the title, a two-sentence description whose first sentence is an open loop, 2-3 hashtags, names for the uncarded chapters, exactly 10 keyword phrases + their common misspellings; scripts/yt_delivery.py docstring), re-drive, then hand Mike the block",
+          "at": "2026-12-13T21:56:13"
+        }
+      }
+    },
+    "error": "definition_of_done: YT-DELIVERY FAIL: write yt-delivery.json at the project root (the title, a two-sentence description whose first sentence is an open loop, 2-3 hashtags, names for the uncarded chapters, exactly 10 keyword phrases + their common misspellings; scripts/yt_delivery.py docstring), re-drive, then hand Mike the block\nTITLE\n\n\nDESCRIPTION\n\n\n\n\nCHAPTERS\n0:00 The Hook\n0:46 Wall Street's Plumbing\n1:53 Zelle\n3:00 The Chips on the Table\n3:53 Set to Explode\n\nYT MUSIC CODES\nEPZWHIBAAIGEWI9Z|8QCSGGERTNLPP1HM\n\nKEYWORDS (0 keywords + 0 common misspellings, 0 of 500 tag characters)\n\n\n  FAIL  no title: write `title` in yt-delivery.json (Mike's locked title)\n  FAIL  yt-delivery.json `description` needs exactly 2 sentences (a list of two, the FIRST an open loop), it has 0\n  FAIL  yt-delivery.json `hashtags` needs 2 or 3, it has 0\n  FAIL  yt-delivery.json needs exactly 10 keyword phrases, it has 0 (the main loop writes them)\n  FAIL  yt-delivery.json `misspellings` needs 3 or more common misspellings of the keywords, it has 0\nYT-DELIVERY FAIL title=0 description=0 hashtags=0 chapters=5 codes=2 keywords=0 misspellings=0 tag_chars=0\n"
+  },
+  {
+    "run_id": "short-solana@2026-12-13T23:11:07",
+    "lane": 1,
+    "lane_name": "longform",
+    "thread": "short-solana",
+    "started_at": "2026-12-13T23:11:07",
+    "ended_at": "2026-12-13T23:21:25",
+    "duration_s": 617.1,
+    "status": "failed",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "lane": "short",
+      "project": "solana",
+      "seconds": 30.0,
+      "approve": [],
+      "redo": [],
+      "resume": false
+    },
+    "summary": {
+      "batch": "solana",
+      "last_node": "s_paint_16x9",
+      "steps": {
+        "s_preflight": {
+          "status": "ran",
+          "detail": "vertical 287.96s == spine 288.00s; FINAL-TIME transcript written (77 segments)",
+          "at": "2026-12-13T23:21:22"
+        },
+        "s_cut_plan": {
+          "status": "ran",
+          "detail": "4 spans, 27.8s + 3s outro; boundaries snapped to troughs",
+          "at": "2026-12-13T23:21:23"
+        },
+        "gate_short_plan": {
+          "status": "ran",
+          "detail": "auto-approved (no plan gate: Mike reviews the finished short)",
+          "at": "2026-12-13T23:21:23"
+        },
+        "s_paint_16x9": {
+          "status": "failed",
+          "detail": "Solana.tsx does not honor inputProps.captions: declare `captions?: boolean` on the exported comp and render `{captions && <Captions />}`, then re-drive (its burned captions would ride into every 9:16 span)",
+          "at": "2026-12-13T23:21:23"
+        }
+      }
+    },
+    "error": "s_paint_16x9: Solana.tsx does not honor inputProps.captions: declare `captions?: boolean` on the exported comp and render `{captions && <Captions />}`, then re-drive (its burned captions would ride into every 9:16 span)"
+  },
+  {
+    "run_id": "short-solana@2026-12-13T23:22:38",
+    "lane": 1,
+    "lane_name": "longform",
+    "thread": "short-solana",
+    "started_at": "2026-12-13T23:22:38",
+    "ended_at": "2026-12-14T00:11:00",
+    "duration_s": 2901.8,
+    "status": "failed",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "lane": "short",
+      "project": "solana",
+      "seconds": 30.0,
+      "approve": [],
+      "redo": [],
+      "resume": false
+    },
+    "summary": {
+      "batch": "solana",
+      "last_node": "s_qa_final",
+      "steps": {
+        "s_preflight": {
+          "status": "ran",
+          "detail": "vertical 287.93s == spine 288.00s; FINAL-TIME transcript written (77 segments)",
+          "at": "2026-12-14T00:03:22"
+        },
+        "s_cut_plan": {
+          "status": "ran",
+          "detail": "4 spans, 27.8s + 3s outro; boundaries snapped to troughs",
+          "at": "2026-12-14T00:03:24"
+        },
+        "gate_short_plan": {
+          "status": "ran",
+          "detail": "auto-approved (no plan gate: Mike reviews the finished short)",
+          "at": "2026-12-14T00:03:24"
+        },
+        "s_paint_16x9": {
+          "status": "skipped",
+          "detail": "master already painted from this plan",
+          "at": "2026-12-14T00:03:24"
+        },
+        "s_variants": {
+          "status": "ran",
+          "detail": "no span carries an Envato clip or ChatGPT image; no variants needed",
+          "at": "2026-12-14T00:03:24"
+        },
+        "s_vertical_cards": {
+          "status": "ran",
+          "detail": "3 card(s) rebuilt 1080x1920, 0 face hold(s) -> vertical-cards.json",
+          "at": "2026-12-14T00:03:24"
+        },
+        "s_extract": {
+          "status": "skipped",
+          "detail": "spans.json present",
+          "at": "2026-12-14T00:03:24"
+        },
+        "s_captions": {
+          "status": "ran",
+          "detail": "31 caption groups over 4 COVER-sourced window(s) -> SolanaShortCaptions.ts",
+          "at": "2026-12-14T00:03:25"
+        },
+        "s_comp": {
+          "status": "ran",
+          "detail": "SolanaShort.tsx registered (30.8s)",
+          "at": "2026-12-14T00:03:25"
+        },
+        "s_verify_comp": {
+          "status": "ran",
+          "detail": "gates PASS on SolanaShort.tsx",
+          "at": "2026-12-14T00:03:25"
+        },
+        "s_render": {
+          "status": "skipped",
+          "detail": "solana-SHORT-30s-v1-video.mp4 present",
+          "at": "2026-12-14T00:03:25"
+        },
+        "s_mix": {
+          "status": "ran",
+          "detail": "solana-SHORT-30s-v1.mp4: VO spans crossfaded + shared CTA + bed",
+          "at": "2026-12-14T00:03:25"
+        },
+        "s_verify_final": {
+          "status": "ran",
+          "detail": "solana-SHORT-30s-v1.mp4: 30.77s, -21.6 LUFS, peak -5.4 dBFS, hook face 56%",
+          "at": "2026-12-14T00:03:35"
+        },
+        "s_qa_final": {
+          "status": "failed",
+          "detail": "final visual-qa FAILED 5 defect(s): 4.3s Stray word in a caption at the span 1 to span 2 seam. The group reads 'even go live. it.' ; 13.37s Captions over the white DTCC press-release receipt (13.37 to 18.71: 'on november', '12', '; 13.91s A single-word caption in the middle of a sentence: '12' shows alone (13.91 to 14.53), then; 5.5s Caption lag at the start of span 2. Mike starts saying 'DTCC' at short 5.50 (source onset ; 0.0s Frame 0 is a near-blank orange film-burn wash with the face barely visible. The short open (full list C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\short\\qa\\final-visual-qa.json)",
+          "at": "2026-12-14T00:10:59"
+        }
+      }
+    },
+    "error": "s_qa_final: final visual-qa FAILED 5 defect(s): 4.3s Stray word in a caption at the span 1 to span 2 seam. The group reads 'even go live. it.' ; 13.37s Captions over the white DTCC press-release receipt (13.37 to 18.71: 'on november', '12', '; 13.91s A single-word caption in the middle of a sentence: '12' shows alone (13.91 to 14.53), then; 5.5s Caption lag at the start of span 2. Mike starts saying 'DTCC' at short 5.50 (source onset ; 0.0s Frame 0 is a near-blank orange film-burn wash with the face barely visible. The short open (full list C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\short\\qa\\final-visual-qa.json)"
+  },
+  {
+    "run_id": "short-solana@2026-12-14T00:27:49",
+    "lane": 1,
+    "lane_name": "longform",
+    "thread": "short-solana",
+    "started_at": "2026-12-14T00:27:49",
+    "ended_at": "2026-12-14T00:43:10",
+    "duration_s": 921.2,
+    "status": "failed",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "lane": "short",
+      "project": "solana",
+      "seconds": 30.0,
+      "approve": [],
+      "redo": [
+        "s_captions",
+        "s_render",
+        "s_mix",
+        "s_verify_final",
+        "s_qa_final"
+      ],
+      "resume": false
+    },
+    "summary": {
+      "batch": "solana",
+      "last_node": "s_qa_final",
+      "steps": {
+        "s_preflight": {
+          "status": "ran",
+          "detail": "vertical 287.93s == spine 288.00s; FINAL-TIME transcript written (77 segments)",
+          "at": "2026-12-14T00:35:58"
+        },
+        "s_cut_plan": {
+          "status": "ran",
+          "detail": "4 spans, 27.8s + 3s outro; boundaries snapped to troughs",
+          "at": "2026-12-14T00:36:00"
+        },
+        "gate_short_plan": {
+          "status": "ran",
+          "detail": "auto-approved (no plan gate: Mike reviews the finished short)",
+          "at": "2026-12-14T00:36:00"
+        },
+        "s_paint_16x9": {
+          "status": "skipped",
+          "detail": "master already painted from this plan",
+          "at": "2026-12-14T00:36:00"
+        },
+        "s_variants": {
+          "status": "ran",
+          "detail": "no span carries an Envato clip or ChatGPT image; no variants needed",
+          "at": "2026-12-14T00:36:00"
+        },
+        "s_vertical_cards": {
+          "status": "ran",
+          "detail": "3 card(s) rebuilt 1080x1920, 0 face hold(s) -> vertical-cards.json",
+          "at": "2026-12-14T00:36:00"
+        },
+        "s_extract": {
+          "status": "skipped",
+          "detail": "spans.json present",
+          "at": "2026-12-14T00:36:00"
+        },
+        "s_captions": {
+          "status": "ran",
+          "detail": "30 caption groups over 4 COVER-sourced window(s) -> SolanaShortCaptions.ts",
+          "at": "2026-12-14T00:36:01"
+        },
+        "s_comp": {
+          "status": "ran",
+          "detail": "SolanaShort.tsx registered (30.8s)",
+          "at": "2026-12-14T00:36:01"
+        },
+        "s_verify_comp": {
+          "status": "ran",
+          "detail": "gates PASS on SolanaShort.tsx",
+          "at": "2026-12-14T00:36:01"
+        },
+        "s_render": {
+          "status": "ran",
+          "detail": "solana-SHORT-30s-v3-video.mp4 (30.77s)",
+          "at": "2026-12-14T00:38:00"
+        },
+        "s_mix": {
+          "status": "ran",
+          "detail": "solana-SHORT-30s-v3.mp4: VO spans crossfaded + shared CTA + bed",
+          "at": "2026-12-14T00:38:04"
+        },
+        "s_verify_final": {
+          "status": "ran",
+          "detail": "solana-SHORT-30s-v3.mp4: 30.77s, -21.6 LUFS, peak -5.4 dBFS, hook face 56%",
+          "at": "2026-12-14T00:38:14"
+        },
+        "s_qa_final": {
+          "status": "failed",
+          "detail": "final visual-qa FAILED 3 defect(s): 0.0s The short opens on the PEAK of a film burn. Frame 0 is an almost solid orange wash with th; 16.2s Receipt-span caption 'announced plans' wraps onto TWO lines inside an oversized dark pill ; 14.0s Caption group reads '12 2026, it' (13.6-16.1 s). The comma after 12 is missing (the receip (full list C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\short\\qa\\final-visual-qa.json)",
+          "at": "2026-12-14T00:43:09"
+        }
+      }
+    },
+    "error": "s_qa_final: final visual-qa FAILED 3 defect(s): 0.0s The short opens on the PEAK of a film burn. Frame 0 is an almost solid orange wash with th; 16.2s Receipt-span caption 'announced plans' wraps onto TWO lines inside an oversized dark pill ; 14.0s Caption group reads '12 2026, it' (13.6-16.1 s). The comma after 12 is missing (the receip (full list C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\short\\qa\\final-visual-qa.json)"
+  },
+  {
+    "run_id": "short-solana@2026-12-14T00:45:54",
+    "lane": 7,
+    "lane_name": "longform",
+    "thread": "short-solana",
+    "started_at": "2026-12-14T00:45:54",
+    "ended_at": "2026-12-14T00:54:09",
+    "duration_s": 495.3,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "lane": "short",
+      "project": "solana",
+      "seconds": 30.0,
+      "approve": [],
+      "redo": [
+        "s_captions",
+        "s_render",
+        "s_mix",
+        "s_verify_final",
+        "s_qa_final"
+      ],
+      "resume": false
+    },
+    "summary": {
+      "batch": "solana",
+      "last_node": "s_deliver",
+      "steps": {
+        "s_preflight": {
+          "status": "ran",
+          "detail": "vertical 287.93s == spine 288.00s; FINAL-TIME transcript written (77 segments)",
+          "at": "2026-12-14T00:45:55"
+        },
+        "s_cut_plan": {
+          "status": "ran",
+          "detail": "4 spans, 27.8s + 3s outro; boundaries snapped to troughs",
+          "at": "2026-12-14T00:45:58"
+        },
+        "gate_short_plan": {
+          "status": "ran",
+          "detail": "auto-approved (no plan gate: Mike reviews the finished short)",
+          "at": "2026-12-14T00:45:58"
+        },
+        "s_paint_16x9": {
+          "status": "skipped",
+          "detail": "master already painted from this plan",
+          "at": "2026-12-14T00:45:58"
+        },
+        "s_variants": {
+          "status": "ran",
+          "detail": "no span carries an Envato clip or ChatGPT image; no variants needed",
+          "at": "2026-12-14T00:45:58"
+        },
+        "s_vertical_cards": {
+          "status": "ran",
+          "detail": "3 card(s) rebuilt 1080x1920, 0 face hold(s) -> vertical-cards.json",
+          "at": "2026-12-14T00:45:58"
+        },
+        "s_extract": {
+          "status": "skipped",
+          "detail": "spans.json present",
+          "at": "2026-12-14T00:45:58"
+        },
+        "s_captions": {
+          "status": "ran",
+          "detail": "30 caption groups over 4 COVER-sourced window(s) -> SolanaShortCaptions.ts",
+          "at": "2026-12-14T00:46:00"
+        },
+        "s_comp": {
+          "status": "ran",
+          "detail": "SolanaShort.tsx registered (30.8s)",
+          "at": "2026-12-14T00:46:00"
+        },
+        "s_verify_comp": {
+          "status": "ran",
+          "detail": "gates PASS on SolanaShort.tsx",
+          "at": "2026-12-14T00:46:00"
+        },
+        "s_render": {
+          "status": "ran",
+          "detail": "solana-SHORT-30s-v4-video.mp4 (30.77s)",
+          "at": "2026-12-14T00:48:17"
+        },
+        "s_mix": {
+          "status": "ran",
+          "detail": "solana-SHORT-30s-v4.mp4: VO spans crossfaded + shared CTA + bed",
+          "at": "2026-12-14T00:48:21"
+        },
+        "s_verify_final": {
+          "status": "ran",
+          "detail": "solana-SHORT-30s-v4.mp4: 30.77s, -21.6 LUFS, peak -5.4 dBFS, hook face 56%",
+          "at": "2026-12-14T00:48:46"
+        },
+        "s_qa_final": {
+          "status": "ran",
+          "detail": "solana-SHORT-30s-v4.mp4: final visual-qa PASS on 4 contact sheet(s)",
+          "at": "2026-12-14T00:54:08"
+        },
+        "gate_short": {
+          "status": "ran",
+          "detail": "auto-approved: solana-SHORT-30s-v4.mp4 passed verify",
+          "at": "2026-12-14T00:54:08"
+        },
+        "s_deliver": {
+          "status": "ran",
+          "detail": "promoted -> solana-SHORT-30s.mp4 (22 MB); not queued",
+          "at": "2026-12-14T00:54:08"
+        }
+      }
+    },
+    "error": "s_qa_final: final visual-qa FAILED 3 defect(s): 0.0s The short opens on the PEAK of a film burn. Frame 0 is an almost solid orange wash with th; 16.2s Receipt-span caption 'announced plans' wraps onto TWO lines inside an oversized dark pill ; 14.0s Caption group reads '12 2026, it' (13.6-16.1 s). The comma after 12 is missing (the receip (full list C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\short\\qa\\final-visual-qa.json)"
+  },
+  {
+    "run_id": "ytpost-cost-alert-system-20261214-113538@2026-12-14T11:35:38",
+    "lane": 1,
+    "lane_name": "longform",
+    "thread": "ytpost-cost-alert-system-20261214-113538",
+    "started_at": "2026-12-14T11:35:38",
+    "ended_at": "2026-12-14T11:49:09",
+    "duration_s": 811.2,
+    "status": "done",
+    "stub": "",
+    "dry_run": false,
+    "requested": {
+      "lane": "ytpost",
+      "project": "cost-alert-system",
+      "url": "https://www.youtube.com/watch?v=hpfcHdFSr5o",
+      "redo": []
+    },
+    "summary": {
+      "batch": "cost-alert-system",
+      "last_node": "y_queue",
+      "steps": {
+        "y_preflight": {
+          "status": "ran",
+          "detail": "https://youtu.be/hpfcHdFSr5o = \"Using LangGraph for Budget Alerts in a FinOps Team\" on @aiEngineeringSimplified (queue ai-yt-posts.json); face thumbnail/yt-post-face-full.png; logo none",
+          "at": "2026-12-14T11:35:38"
+        },
+        "y_plan": {
+          "status": "ran",
+          "detail": "10 slides; post headline \"How I'd design a cloud cost alert system that explains itself: plain code first, then LangGraph agents and a human gate\"",
+          "at": "2026-12-14T11:42:39"
+        },
+        "y_build": {
+          "status": "ran",
+          "detail": "10 slides rendered 1080x1080 -> yt-post/slides/",
+          "at": "2026-12-14T11:43:11"
+        },
+        "y_qa": {
+          "status": "ran",
+          "detail": "10 slides PASS visual-qa (round 1)",
+          "at": "2026-12-14T11:49:08"
+        },
+        "y_queue": {
+          "status": "ran",
+          "detail": "ai-yt-post-2026-12-14-cost-alert-system-video appended in ai-yt-posts.json (AI Engineering Simplified, dashboard tab \"AI YouTube Posts\"), 10 images, pending position 1/1 (posts when Mike asks: post_yt_community.py --channel ai)",
+          "at": "2026-12-14T11:49:08"
+        }
+      }
+    },
+    "error": null
   }
 ]

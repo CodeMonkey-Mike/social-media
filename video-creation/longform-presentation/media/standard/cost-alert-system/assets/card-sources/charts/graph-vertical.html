@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system chart, 9:16: graph (all, agents, verdict, gate, edge, ticket, record)</title>
+<!--
+  The 9:16 cut of graph.html (beside this file): the same 8 nodes, words, numbers, states and lit parts, re-composed
+  NATIVE for a 1080x1920 phone frame (never a scaled or cropped 16:9 chart; ../../vertical/VERTICAL-BRIEF.md). The graph
+  runs TOP TO BOTTOM: the 3 answers come in from above and fan out to COST and CHANGE (side by side), they join into
+  OWNER, then VERDICT, the CONDITIONAL EDGE splits expected (left, SEND A FOLLOW-UP) from any other verdict (right,
+  REVIEW, the human gate), the fork under the gate opens a ticket or skips it, and every way ends at SAVE A RECORD; the
+  checkpointer's database, DynamoDB, hangs under the gate outside the AgentCore Runtime frame. The layout is
+  ../../vertical/charts/graph-v-geo.js, SHARED with the 2 animated pages (graph-parallel, conditional-edge) so the cuts
+  between them land on the same pixels; the phone sizes are ../../vertical/charts/graph-v.css.
+  States (the 16:9 page's, same keys, same lit parts; `review` is not built: the video does not use it):
+    all      the whole graph lit, inside the lit AgentCore Runtime frame        (run-03, "This graph would have 8 nodes")
+    agents   the 3 answers and COST + CHANGE lit                               (graph-parallel's end state, for QA)
+    verdict  VERDICT lit; its 3 choices appear on its right, STRUCTURED OUTPUT: A FIXED FORMAT CODE CAN USE on its left
+    gate     REVIEW lit (gold)
+    edge     the conditional edge and its 2 ways out lit                       (conditional-edge's base, for QA)
+    ticket   OPEN A TICKET lit, with the way into it (REVIEW -> the fork -> OPEN A TICKET)
+    record   SAVE A RECORD lit, with every way into it
+  Phone rules: words in sentence case 40px+, capitals 34px+, nothing above y 120 or below y 1450, 72px sides; checked
+  by the kit (graph-chart.js, portrait) and by GRAPHV.qa (the tiers). Kit: graph-chart.css/js + graph-parts.css/js (the
+  16:9 files, unchanged, read only).
+  Shoot (from this folder): python graph-shoot.py graph-vertical.html --out ../../vertical/diagrams --size 1080x1920
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="graph-chart.css">
+<link rel="stylesheet" href="graph-parts.css">
+<link rel="stylesheet" href="../../vertical/charts/graph-v.css">
+</head>
+<body>
+<template id="chart"></template>
+<script src="graph-chart.js"></script>
+<script src="graph-parts.js"></script>
+<script src="../../vertical/charts/graph-v-geo.js"></script>
+<script>
+(function () {
+  var g = GRAPHV({ BOX: BOX, WIRE: WIRE, DOT: DOT, HW: HW, VW: VW, ICO: ICO });
+  document.getElementById("chart").innerHTML = g.html;
+
+  buildChart({
+    "graph-all":     { on: ["host", "entry", "agents", "join", "owner", "ov", "verdict", "edge", "followup", "fr", "gate", "rt",
+                            "skip", "ticket", "tr", "record"] },
+    "graph-agents":  { on: ["entry", "agents"] },
+    "graph-verdict": { on: ["verdict", "choices"], show: ["choices"] },
+    "graph-gate":    { on: ["gate"] },
+    "graph-edge":    { on: ["edge"] },
+    "graph-ticket":  { on: ["ticket", "rt"] },
+    "graph-record":  { on: ["record", "fr", "tr", "skip"] }
+  }, { portrait: true });
+
+  // the phone tiers (the kit checks 28px and y 1450; this video's brief asks 40px words, 34px capitals)
+  document.fonts.ready.then(function () {
+    setTimeout(function () {
+      var errs = [];
+      document.querySelectorAll("section.frame.chart").forEach(function (sec) {
+        GRAPHV.qa(sec).forEach(function (e) { errs.push(sec.id + ": " + e); });
+      });
+      window.__tierQA = errs;
+      if (errs.length) throw new Error("TIER QA: " + errs.slice(0, 12).join(" | "));
+    }, 0);
+  });
+})();
+</script>
+</body>
+</html>

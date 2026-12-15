@@ -1,0 +1,170 @@
+{
+ "source_video": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\solana-VERTICAL.mp4",
+ "source_audio": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\spine\\ALL.f.paused.mp4",
+ "clock": "final-video seconds",
+ "target_seconds": 30.0,
+ "outro_seconds": 3.0,
+ "claim": "Smart money is putting its chips down on Solana before the products go live: DTCC, the company that holds 114 trillion dollars of Wall Street's assets, announced plans to connect to Solana, and Mike believes Solana is set to explode.",
+ "why_this_claim": "It is the theme Mike commissioned the video on, in his own words (smart money, the chips are being put down, everything is being put in place, set to explode), carried by three of the longform's locked lines and its biggest proof. It needs none of the other four minutes: one stance (smart money is putting its chips down before the products go live), one named institution with one number and one dated fact that the real press release shows on screen (DTCC, 114 trillion, November 12, 2026, announced plans), then the callback (the chips are being put down) and his first-person belief on his face. Everything left out (Zelle, the four more chips, the Alpenglow upgrade, the price line) is what the CTA sends the viewer to the full video for. The wording stays inside the screenplay's guards: announced plans, never live; 114 trillion sits next to DTCC only; no price, no target.",
+ "hook_note": "The opening FACE hook (0.00 to 5.00, So Wall Street isn't talking about Solana anymore, it's building on it) serves this claim and was my first choice. It is NOT span 1 for a mechanical reason: the spine opens mid-voice (-24 dBFS at 0.000, -13 dBFS by 35 ms, no silence before So), there is no trough at or below -45 dBFS anywhere in the first 1.2 s, and lint-short-spans therefore moves a 0.000 start to 0.615 (WEAK, -41.5 dBFS, inside Street) and still prints GATE OK. The build uses the snapped plan and there is no plan gate, so that plan would deliver a short that opens on a clipped word. I ran the lint read-only on that plan and saw exactly this. The full alternate is in alternate_plan_opening_hook; it needs a pinned 0.000 start (a file start is not a cut) before it can be built.",
+ "spans": [
+  {
+   "role": "hook",
+   "order": 1,
+   "start": 32.7,
+   "end": 38.035,
+   "seconds": 5.333,
+   "sourced": "FACE",
+   "says": "Smart Money is putting its chips down on Solana before the products even go live.",
+   "says_note": "Whisper capitalised Money; AS-RECORDED lists the mishear fix Smart money (lower-case m). The caption must print smart money.",
+   "on_screen": "FACE 2 (window 32.70 to 38.03), the Higgsfield background-swap clip assets/face-swap/F2-higgsfield-bg-swap.mp4: Mike full screen in the dark Solana studio (glowing Solana logo sign upper left, lit shelves of coin stacks on the right, his own navy sweater). The span starts on the FIRST face frame (frame 981), which is the peak of the cut-in film burn: the warm flash clears over the first 11 frames. The out-burn builds from about 37.65 and peaks on the last frame. The longform burns its captions on this whole window. No keyword pop, no punch-in. No cover frame inside the span: the IMG-1 still ends at 32.70 and the H0 motion card starts at 38.033.",
+   "why": "The claim itself, in the locked thesis line and on his face. It sets the chips image that span 3 pays off and names the stake (before the products even go live) that makes the DTCC plan matter.",
+   "self_contained": "A complete sentence with its own subject; Solana is named. The products has no referent yet, but it reads cold as whatever is being built, and the next span names the first one.",
+   "in_gap": 0.175,
+   "out_gap": 0.19,
+   "gap_note": "IN at 32.700 (frame 981) at the end of the measured digital silence 32.535 to 32.710 (0.175 s at -81 dBFS): the voice starts at 32.71, 10 ms after the cut. Whisper stamps Smart at 32.94 (gap 0.26 s), which is late. It cannot go earlier without taking IMG-1 frames. OUT at 38.033 (frame 1141) inside the silence 38.010 to 38.200 (0.19 s at -81 dBFS; Whisper gap live. 38.06 to And 38.20 = 0.14 s).",
+   "clear_of_transitions": true,
+   "transition_note": "Both edges are the film-burn cut frames of FACE 2 (in 32.70, out 38.033): the span holds the decay of one burn and the build of the other, over the face only. The standing pattern of this lane for a FACE span."
+  },
+  {
+   "role": "body",
+   "order": 2,
+   "start": 5.0,
+   "end": 18.5,
+   "seconds": 13.5,
+   "sourced": "COVER",
+   "says": "DTCC is the company that holds $114 trillion of Wall Street's assets. On November 12, 2026, it announced plans to connect to Solana.",
+   "on_screen": "Two covers, both whole. (a) 5.00 to 13.00, C3 state A, the animated DTCC scale chart (dark, purple glow; eyebrow DTCC, ITS OWN 2025 FIGURES, header The scale of DTCC): the DTCC disc alone with an empty ring track, the ring fills and 114 counts up on the spoken number (8.28 to 10.00), IN CUSTODY comes in at 10.00, the sub-label WALL STREET'S ASSETS slides in at 11.56 and holds (payoff state assets/charts/C3-a-payoff.png: DTCC disc, 114T, IN CUSTODY, WALL STREET'S ASSETS). (b) 13.00 to 18.55, C9, the real DTCC press release (light page, real pixels, assets/receipts/C9-dtcc-solana-headline.png): PRESS RELEASE, headline DTCC Tokenization Service to Connect with Solana, Nov 12, 2026; a date chip NOVEMBER 12, 2026 lands at 13.24 and the italic sub-headline DTC-tokenized assets expected to be available on Solana in the second half of 2027. gets its highlight wipe at 16.2 on announced plans. C9 comes in on the 0.35 s cross-fade at 13.00, wholly inside the span. In this 16:9-sourced run both are rebuilt native 1080x1920 (chart-builder; receipt-capturer in mobile view).",
+   "why": "The proof. Who DTCC is in one number, then the dated fact, with the real release on screen while he says announced plans. One institution, one number, one date.",
+   "self_contained": "It opens on the name DTCC and defines it in the same sentence. The it of the second sentence is DTCC, one sentence earlier, inside the span. Solana was named by the hook.",
+   "in_gap": 0.185,
+   "out_gap": 0.305,
+   "gap_note": "IN at 5.000 (frame 150) inside the measured digital silence 4.970 to 5.155 (0.185 s at -84 dBFS). Whisper stamps the previous word as ending 5.10 and DTCC at 5.54, but the previous word is gone by 4.97. OUT at 18.500 (frame 555) inside the silence 18.355 to 18.660 (0.305 s at -81 dBFS; Whisper gap Solana. 18.38 to Then 18.70 = 0.32 s): 0.145 s of air after the word, 0.16 s before Then.",
+   "clear_of_transitions": true,
+   "transition_note": "IN is the first frame of the C3 beat, which is also the cut frame of the F1 face-out film burn (plus or minus 0.38 s around 5.00): the span holds the 11 decaying frames of that burn over the chart and no F1 face frame. Span 1 ends on the peak of the F2 out-burn, so the join reads as one burn. The C3 to C9 cross-fade (13.00 to 13.37) is interior and plays whole. C3's animation (count-up 8.28 to 10.00, labels at 10.00 and 11.56) starts and finishes inside the span; C9's highlight wipe (16.2) finishes inside. OUT is 0.05 s before C9 leaves on the cross-fade to the Zelle chart C4 at 18.55, so no C4 frame is in the span."
+  },
+  {
+   "role": "body",
+   "order": 3,
+   "start": 260.8,
+   "end": 264.8,
+   "seconds": 4.0,
+   "sourced": "COVER",
+   "says": "The chips are being put down. Everything is being put in place.",
+   "on_screen": "C6 state B (assets/diagrams/C6-lit.png), the timeline diagram, dark: eyebrow LINE IT ALL UP, headline What is live, what is coming. Four solid green rungs with LIVE chips (OCTOBER 28, 2025 BITWISE BSOL STARTS TRADING, MAY 4, 2026 WESTERN UNION USDPT, JULY 28, 2026 MORGAN STANLEY SOLANA TRUST, OCTOBER 21, 2026 ALPENGLOW) and two outlined purple rungs on a dashed line (NO DATE ZELLEUSD ON SOLANA, BUILDING; SECOND HALF OF 2027 DTCC ON SOLANA, PLANNED), every rung lit, a packet resting at the DTCC rung with a slow pulse; legend SOLID: SHIPPED, OUTLINED: BUILDING OR PLANNED, NOT LIVE. The span is this beat exactly (260.80 to 264.80). It is a wide left-to-right timeline, so the native 1080x1920 rebuild has to reflow it top to bottom.",
+   "why": "The callback and the turn from one proof to the whole board: the hook said chips down, this says the chips are being put down while the screen shows everything else that is live or coming. It lets the short say there is more without spending a second listing it, and its last rung is the DTCC plan the viewer has just heard.",
+   "self_contained": "Two complete sentences with no pronoun and no connective. The chips points at the chips of the hook, 13.5 s earlier in the short.",
+   "in_gap": 0.34,
+   "out_gap": 0.16,
+   "gap_note": "IN at 260.800 (frame 7824) inside the measured digital silence 260.700 to 261.040 (0.34 s at -81 dBFS; Whisper gap attention. 260.70 to The 260.96 = 0.26 s): 0.10 s after the last word, 0.24 s before The. OUT at 264.800 (frame 7944) inside the silence 264.660 to 264.820 (0.16 s at -78 dBFS; Whisper gap place. 264.70 to And 264.84 = 0.14 s).",
+   "clear_of_transitions": true,
+   "transition_note": "IN is the first frame of the C6 state B beat, which is also the first frame of its 0.35 s cross-fade from the C5 chips table: the whole cross-fade is inside the span, not cut through, and the native-vertical card overlays the span from frame one, so no C5 frame shows. OUT is the cut frame of the F4 face-in film burn (264.80); span 4 starts on the same frame, so the longform's own burn plays across the join. Far from the whiteboard window (159.0 to 180.2) and from the card freeze at 46.16."
+  },
+  {
+   "role": "kicker",
+   "order": 4,
+   "start": 264.8,
+   "end": 269.735,
+   "seconds": 4.933,
+   "sourced": "FACE",
+   "says": "And I believe Solana is set to explode in the coming year.",
+   "on_screen": "FACE 4 (window 264.80 to 269.73), AS FILMED: Mike full screen in his real room, not the Solana studio of the hook (only F1 to F3 were background-swapped). Starts on the first face frame, the peak of the cut-in film burn, which clears over the first 11 frames. The out-burn builds from about 269.35 and peaks on the last frame. No punch-in, no light leak, no kinetic pop. The longform burns no captions here (the hold is under 5 s). The next frame after the span is the CTA-LIKE-COMMENT card, which stays out.",
+   "why": "The payoff: the locked conviction line, first person, on his face. It is the title promise of the video and it hands straight to the CTA.",
+   "self_contained": "A complete first-person sentence that names Solana. It opens on And, which continues directly from the two sentences before it, exactly as in the longform (spans 3 and 4 are one unbroken run).",
+   "in_gap": 0.16,
+   "out_gap": 0.185,
+   "gap_note": "IN at 264.800 (frame 7944), the same point as the span 3 OUT, inside the silence 264.660 to 264.820. OUT at 269.733 (frame 8092) inside the measured digital silence 269.695 to 269.880 (0.185 s at -81 dBFS; Whisper gap year. 269.76 to So 269.86 = 0.10 s, but the voice is gone by 269.695). Both gaps are under the 0.25 s preference; they are noise-gated digital silence, not breath.",
+   "clear_of_transitions": true,
+   "transition_note": "Both edges are the film-burn cut frames of FACE 4 (in 264.80, out 269.733): the span holds the decay of one burn and the build of the other, over the face only. No cover frame inside the span."
+  }
+ ],
+ "assembled_read": "Smart Money is putting its chips down on Solana before the products even go live. DTCC is the company that holds $114 trillion of Wall Street's assets. On November 12, 2026, it announced plans to connect to Solana. The chips are being put down. Everything is being put in place. And I believe Solana is set to explode in the coming year.",
+ "spans_total_seconds": 27.766,
+ "outro": {
+  "line": "Click below to WATCH the full video.",
+  "card_text": "WATCH THE FULL VIDEO",
+  "note": "The shared take video-creation/assets/vo/cta-watch-full.mp3, never re-voiced. Spans are 27.77 s, so with the 3.0 s outro the short delivers at about 30.8 s (the verify cap is 31.25 s). Behind the card: do NOT hold the real last frame of the kicker (the F4 out-burn is near its peak there, an orange wash). Hold a clean FACE 4 frame from about 269.2 (before the burn starts at about 269.35), blurred and darkened, or use the opaque house card. The burn peaking on the last kicker frame works as the flash into the card."
+ },
+ "alternate_plan_opening_hook": {
+  "status": "NOT buildable through lint-short-spans as it stands (see hook_note). Everything else in it was measured and passes.",
+  "spans": "0.000 to 5.000 FACE 1 (So Wall Street isn't talking about Solana anymore, it's building on it; studio look; burned captions 0.00 to 4.18 and the green BUILDING keyword pop 4.18 to 5.00, both must be switched off in the 16:9 render and BUILDING redrawn natively) + 5.000 to 18.500 (span 2 above, contiguous) + 260.800 to 264.800 (span 3 above) + 264.800 to 269.733 (span 4 above) = 27.433 s.",
+  "assembled_read": "So Wall Street isn't talking about Solana anymore, it's building on it. DTCC is the company that holds $114 trillion of Wall Street's assets. On November 12, 2026, it announced plans to connect to Solana. The chips are being put down. Everything is being put in place. And I believe Solana is set to explode in the coming year.",
+  "what_it_needs": "The snapped plan must keep span 1 at start 0.000. Its OUT at 5.000 sits in the silence 4.970 to 5.155 and was left alone by the lint."
+ },
+ "verification": {
+  "boundaries": "Every boundary was measured on the spine itself (ALL.f.paused.mp4, 5 ms peak windows, the method of lint-short-spans): each sits inside a run of digital silence at -76 dBFS or lower. lint-short-spans was then run read-only on this file; its result is in verification.lint. All cut points are on the 30 fps frame grid (frames 981, 1141, 150, 555, 7824, 7944, 8092).",
+  "structure": "Four spans. Spans 3 and 4 are one unbroken run (260.80 to 269.733), split at the FACE edge only so that each span is purely FACE or purely COVER (the 16:9 painter crops a FACE span on the face and a COVER span on the centre). The real content seams are 38.033 to 5.000 and 18.500 to 260.800.",
+  "not_verified": "Delivery, energy and picture. Nothing was listened to or watched. The three cover stills named in on_screen (C3-a-payoff.png, C9-dtcc-solana-headline.png, C6-lit.png) were opened; the motion on them is from the CUE-SHEET, EDIT-PLAN and Solana.tsx.",
+  "lint": "lint-short-spans, read-only, on this file: GATE OK, exit 0. 6 of 8 boundaries left as planned; span 1 end 38.033 to 38.035 and span 4 end 269.733 to 269.735 (2 ms each, grid rounding). Spans total after snapping 27.77 s. The same lint on the opening-hook alternate moved its 0.000 start to 0.615 (WEAK, -41.5 dBFS) and still printed GATE OK."
+ },
+ "rejected": [
+  {
+   "span": "0.00-5.00",
+   "reason": "FACE 1, the opening hook: So Wall Street isn't talking about Solana anymore, it's building on it. The standing first choice, and it serves the claim. Passed over only because the span lint moves its 0.000 start to 0.615 (the file opens mid-voice, no trough in the first 1.2 s) and the build would open on a clipped word with no gate in between. See hook_note and alternate_plan_opening_hook."
+  },
+  {
+   "span": "18.70-32.68",
+   "reason": "Then there is Zelle, the payment network owned by seven of America's biggest banks, four days later it stood on Solana's stage. The second headline. 14 s: with the hook and DTCC it puts the spans at 33 s before any payoff, and it opens on Then. One proof said whole beats two proofs with no landing."
+  },
+  {
+   "span": "38.20-43.18",
+   "reason": "And with that said, I believe it is set to explode in the coming years (the H0 motion card). Contiguous with the hook and it says years, but it would put the conviction before the proof, on a card instead of his face, and it says it instead of Solana. Span 4 says it on his face, after the proof."
+  },
+  {
+   "span": "47.70-64.82",
+   "reason": "So what is DTCC, the company behind the scenes that settles the trade, 4.7 quadrillion. The explainer version of what span 2 says in 7 s; 17 s on the C1 diagram, and the card freeze at 46.16 sits just before it."
+  },
+  {
+   "span": "88.66-103.06",
+   "reason": "So far DTCC has named just five networks and Solana is one of them; 20 firms have already signed up for that service. Strong numbers, but that service is the tokenization service the short never introduces, and the 20 signed up for the service, not for Solana: cold, a viewer hears 20 banks chose Solana, which the screenplay forbids."
+  },
+  {
+   "span": "108.90-113.53",
+   "reason": "FACE 3, the company that holds Wall Street's assets just puts Solana on its roadmap. Its in point is clean (silence 108.765 to 108.905, the and falls before it). But right after span 2 it repeats the company that holds Wall Street's assets back to back, and replacing the November 12 sentence with it trades the dated fact and the real press release for a paraphrase."
+  },
+  {
+   "span": "113.86-158.78",
+   "reason": "The Zelle chapter (2,400 banks, 1.2 trillion, the Alex Lang clip, Zelle USD). A different proof that needs its own 20 s; the clip is a third-party voice with a burned caption."
+  },
+  {
+   "span": "159.00-180.20",
+   "reason": "WB1, the Zelle money flow whiteboard. Hard rule: no whiteboard beat under a span."
+  },
+  {
+   "span": "180.22-183.84",
+   "reason": "And they are not alone, four more chips already on the table. They has no referent in a DTCC-only short, and its in point sits on the whiteboard sheet-out (179.9 to 180.2)."
+  },
+  {
+   "span": "184.46-233.52",
+   "reason": "The four chips and Alpenglow (1.3 billion into the funds, 24 public companies, Western Union, 1.1 million holders, 13 seconds to 150 milliseconds). A list: any one item is 6 to 10 s and proves less than DTCC; the live-drift numbers would also be printed by the captions."
+  },
+  {
+   "span": "233.76-245.92",
+   "reason": "So line it all up: the funds are live, Western Union's dollar is live, the upgrade is live, Zelle is building, DTCC is planned. 12 s, and the funds and the upgrade have no referent here. Span 3 shows the finished state of this same timeline in 4 s instead."
+  },
+  {
+   "span": "246.32-260.70",
+   "reason": "Sol is actually trading lower than the day DTCC made its announcement, the whole market is down, and that is exactly when smart money builds. A second idea (the price) that needs 14 s and the CoinGecko receipt to air honestly; cut down to the last two sentences it loses the fact it rests on."
+  },
+  {
+   "span": "269.86-287.82",
+   "reason": "The longform's own CTA and sign-off. Click that link in the description fights the short's Click below line."
+  }
+ ],
+ "risks": [
+  "THE HOOK IS NOT THE OPENING FACE HOOK, against the standing rule, for a mechanical reason only (hook_note). If Mike wants So Wall Street isn't talking about Solana anymore, it's building on it as the first words, the plan is alternate_plan_opening_hook and the one thing in its way is the snapper moving a file-start boundary. That is a call for Mike and a small change for whoever owns the lint, not something a strategist can route around.",
+  "BUILD BLOCKER, not a plan choice: this is a 16:9-SOURCED run (assets/short/from-16x9.json; solana-VERTICAL.mp4 is the black adapter, not a delivered vertical), and Solana.tsx declares no captions prop (and no pops prop). s_paint_16x9 fails any plan until the comp declares captions?: boolean and renders {captions && <Captions />}. The hook here is FACE 2, which the longform captions for its whole window, so a 608 px face crop would carry sliced 16:9 captions under the short's own.",
+  "NOT HEARD, NOT WATCHED. Spans 1 and 2 are the CH1 take (gear 3, energetic) and spans 3 and 4 the CH5 close (conviction). The register changes once, between spans 2 and 3. I read that as energy landing into conviction; it is an inference from the screenplay gear map, not from the audio. Span 1 was recorded after span 2 (thesis after headline) and now plays before it: the pitch of a landing line leading into a set-up line is the seam to listen to first.",
+  "The short OPENS ON A FILM-BURN FLASH: frame 0 is the peak of the F2 cut-in burn (a warm wash that clears in 11 frames, 0.37 s). It reads as a flash-in, and the hook-face check samples at 1.0 s, after it has cleared. But a platform that takes frame 0 as the cover gets an orange frame. The span cannot start later (the voice starts 10 ms after the cut). If that matters, hold a clean FACE 2 frame (from about 33.1) under the first 11 frames, or set the cover by hand.",
+  "FACE edges sit ON film burns. Six of the eight boundaries are a FACE window edge or the F1 cut frame, each the cut frame of a 0.76 s film burn. I marked them clear because the face is whole under the burn and it is how FACE spans are cut in this lane, but read literally they are inside a transition window. Every seam already carries the longform's own warm flash, so the builder should not stack a heavy second seam hit on top. The native-vertical C3 and C6 overlays must not hard-pop over the burn frames; fade them in under it.",
+  "Span 1 starts 10 ms before the voice (silence ends 32.710). The 12 ms crossfade must not be a fade-in on this edge, it is the first sound of the short: start it hard. Whisper stamps Smart 0.24 s late (32.94), so the first caption group must show from the first frame of the span.",
+  "The two looks differ: the hook face is the Solana studio (background swap), the kicker face is his real room as filmed. Both are in the delivered longform, but here they sit 22 s apart.",
+  "C3 is an ANIMATED chart and the lane rebuilds a chart as a native-vertical still. For 8.0 s a single still is static and shows 114T before he says it (the number is spoken 8.28 to 10.00). Better: two states, the DTCC disc with the empty ring from the start of span 2 (C3-a-start), then the payoff state (C3-a-payoff: 114T, IN CUSTODY, WALL STREET'S ASSETS) from 3.3 s into the span. The figure stays next to DTCC only, no currency sign, never next to Solana.",
+  "C9 is a real press release: the rebuild is a MOBILE-VIEW capture of dtcc.com, not a crop of the desktop capture, and the page must still show the headline DTCC Tokenization Service to Connect with Solana, the date and the second half of 2027 sub-headline. The date chip NOVEMBER 12, 2026 and the highlight wipe are comp overlays in the longform; the short needs them redrawn or it shows the page bare. Keep the caption zone (y about 1420 to 1600) off the headline. dtcc.com may have changed since the longform capture.",
+  "C6 state B is a wide left-to-right timeline with six rungs, a legend and a sources line. Reflowed for 1080x1920 it becomes a top-to-bottom rail: a real redesign for chart-builder, on screen for only 4.0 s, and six rungs of small text is a lot to read in 4 s (it is there to be seen as a full board, not read). If it fails visual-qa twice the node fails; the fallback is to end the short without span 3 only if a 23.77 s plan is accepted (it is under the 24 s floor), so the rebuild has to pass.",
+  "The kicker says in the coming year (singular), as recorded; the locked screenplay line and the CH1 version say in the coming years. The caption will print year. The voice ends by 269.695, so there is no clipped s to recover. If Mike wants years, the only source is the H0 line at 38.20 to 43.18, which is not on his face.",
+  "Captions print every word of every span (16:9-sourced, nothing burned). Figures printed: $114 trillion (Whisper token; the house style on the cards is 114T with no currency sign, so whether the caption keeps the dollar sign is the builder's call), November 12, 2026. Both are in DATA.md and on the cards. DTCC must print in capitals, smart money in lower case. No price, no multiple, no percentage anywhere in the short.",
+  "Runtime: 27.77 s of spans is inside the 24 to 28 s window but near its top; the short delivers near 30.8 s. To land nearer 30.5 s, end span 2 at 18.40 (still inside the silence that starts at 18.355), at the cost of air before the seam into The chips.",
+  "Bed: the lane default is the bed of the hook chapter, Bed A victory, the one energetic bed. Mike's subtle-music ruling was about the longform body. The kicker comes from the close, where Bed B peaks after a composed 2 s stop; none of that carries over, the short has one continuous bed. Mike decides if he wants it calmer."
+ ]
+}

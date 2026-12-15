@@ -1,0 +1,136 @@
+    0.00 -     7.04  A cloud bill can get out of hand fast, so here's how I would design a system that catches
+    7.04 -    10.60  that early and explains what happened along the right.
+   11.28 -    19.30  Welcome to AI Engineering Simplified, where I explore ways to pretty much automate everything
+   19.92 -    25.76  and I help you become a better AI engineer, regardless of what your track is, whether
+   25.76 -    30.00  it's growth or product, and in this case, platform.
+   30.64 -    34.30  So let's dive into that and click that subscribe button, man.
+   34.68 -    40.60  We automate almost everything with AI now, and that can help us find more savings too,
+   40.80 -    46.92  so that the trajectory of the company is growing revenue and, at the same time, shrinking expenses.
+   47.66 -    50.28  Overall, that means more profit.
+   51.24 -    54.38  And a cost of our system works on the expenses side.
+   54.38 -    56.90  I'd build this system in four layers.
+   57.24 -    58.64  Layer 1 is the alert.
+   59.00 -    61.70  Layer 2 lets the team set its own budget.
+   62.42 -    66.02  Layer 3 is playing code that does the first investigation.
+   66.68 -    71.34  And layer 4 is where the AI comes in, with a person improving what it finds.
+   71.70 -    73.14  Layer 1 is the alert.
+   73.60 -    78.84  Let's say a company has a lot of cloud accounts, usually one for each team, or one for each
+   78.84 -    81.90  environment, or one for each application, etc.
+   83.60 -    88.52  I'd give every account a budget, which is the amount it's allowed to spend in a month.
+   89.02 -    93.00  Say a dev account that several teams share and gets $5,000.
+   93.32 -    96.72  On AWS, the solver for this is called AWS Budgets.
+   97.18 -   101.72  I'd create one budget for each account, which is what AWS recommends.
+  102.14 -   108.36  When the spend passes the budget, AWS Budget notifies SNS, Amazon Notification Service.
+  110.22 -   114.18  SNS emails the FNOPs team, which is a team that watches the cloud bill.
+  115.28 -   116.42  The emailer is the alert.
+  116.82 -   118.38  Every big cloud has this.
+  118.62 -   124.24  On Azure, it's budget and cost management, and Google Cloud is budget and cost billing.
+  124.64 -   126.52  Layer 2 answers one question.
+  126.68 -   128.26  Who sets those budgets?
+  128.76 -   131.88  Right, the FNOPs team can't type in everyone by hand.
+  132.20 -   135.16  So I'd make it self-service, in three steps.
+  135.16 -   138.58  A form, an approval, and code that creates the budget.
+  138.94 -   141.30  The form lives in the company's internal portal.
+  141.78 -   144.34  You pick your account, and you're typing a budget.
+  144.68 -   148.88  The FNOPs team approves each one, so every budget gets a second look.
+  149.18 -   153.08  Once it's approved, code creates that budget in AWS Budgets.
+  153.42 -   154.66  Nobody types it by hand.
+  154.96 -   159.76  So one day, the shared dev account passes this budget, and the alert goes out.
+  160.30 -   163.28  All it says is that the account passed $5,000.
+  163.28 -   167.18  An alert doesn't stop the spending, and it doesn't say right.
+  167.60 -   172.92  And because there's several teams that share this account, nobody knows yet whose spend this is.
+  173.30 -   177.38  So someone on the FNOPs team has to answer four questions by hand.
+  177.50 -   178.68  How big is the increase?
+  178.90 -   181.10  Which cloud service is the money going to?
+  181.44 -   182.50  When did it start?
+  183.04 -   185.30  And is it expected, or is something wrong?
+  185.56 -   187.02  That's work I'd automate.
+  187.42 -   191.96  Layer 3 is the first investigation, and it's playing code with no AI yet.
+  191.96 -   197.22  AWS can export the FUR bill as a table, called the Cost and Usage Report.
+  197.52 -   202.04  The first three questions are how big, which cloud service, and when it started.
+  202.32 -   208.28  Those get answered the same way every time, so I'd write three of them as three fixed queries on that table.
+  208.56 -   213.00  I'd run them with Ethela, Amazon's service for running SQL stored files.
+  213.24 -   216.84  When SNS sends out the alert, it also starts a lambda function.
+  216.84 -   222.24  A lambda function is a small piece of code that AWS runs, only when something calls it.
+  222.52 -   227.72  The function runs the three queries and sends the answers to the FNOPs team as a follow-up to the alert.
+  227.96 -   232.16  So now the FNOPs team knows that spend is up 38% from last week.
+  232.52 -   236.22  Almost all of that increase is going to the servers, and it started two days ago.
+  236.54 -   239.76  That leaves the fourth question, is this expected?
+  240.12 -   245.32  A query can't answer that, because what you check next depends on what you just found.
+  245.32 -   248.18  So in layer four, I'd bring in the agents.
+  248.64 -   251.08  An agent is an AR model running in a loop.
+  251.50 -   256.70  It calls a tool, like a query, reads the result, and chooses its own next step.
+  257.10 -   262.10  I'd run the agents in LangGraph, a Python library for Bella to work for, as a graph.
+  262.34 -   266.82  Each step is a node, and the edges between the nodes decide what runs next.
+  266.90 -   268.70  The graph would have eight nodes.
+  268.98 -   270.76  Three nodes are the agents.
+  270.76 -   275.72  One node writes the verdict, and the verdict is the answer to that fourth question.
+  276.38 -   278.76  One node stops and waits for a person.
+  279.54 -   281.58  And the last three nodes are playing code.
+  281.86 -   287.92  I'd host a graph on Amazon Budrock Agent Core Runtime, Amazon's service for running AI agents.
+  288.12 -   292.38  The lambda function starts the graph there and hands over its three answers.
+  292.70 -   297.58  Then the first two agents run at the same time, a cost agent and a change agent.
+  297.58 -   301.60  The cost agent keeps digging into the bill with the read-only queries,
+  302.18 -   305.12  and it chooses each query based on the last answer.
+  305.38 -   309.18  Here, it finds that one large server top was behind most of the increase.
+  309.36 -   312.72  The change agent looks for what changed when the query started climbing.
+  313.14 -   319.68  It reads the recent code changes, and it reads CloudTrail, Amazon's log of who created or changed what.
+  319.92 -   322.08  Here, it finds two things.
+  322.50 -   324.96  One is a code change from two days ago.
+  324.96 -   329.84  It moves an application called Search onto a large server type the cost agent found.
+  330.16 -   332.36  The other is a load test that's still running.
+  332.80 -   337.76  Several teams share this account, so the owner agent runs next to find who's spend this is.
+  338.02 -   340.72  The internal portal lists who owns each application.
+  341.22 -   346.94  The owner agent looks up the application called Search in there, and the owner is the search team.
+  347.16 -   349.50  I'd put three guardrails on these agents.
+  349.50 -   353.54  A guardrail is a check around the model that stops a bad action,
+  354.02 -   356.64  or a bad answer before this does any damage.
+  357.08 -   358.46  Every tool is read-only.
+  358.98 -   362.80  Code checks every number an agent reports against the query results.
+  363.16 -   366.24  Each agent gets a check on how many times it can call the model,
+  366.64 -   369.12  so investigating the bill can't run up the bill.
+  369.36 -   373.80  The verdict node reads what the three agents found, and it answers the first question.
+  374.12 -   375.38  Is this expected?
+  375.38 -   379.94  It's an AI model with no tools, because its only job is to decide.
+  380.24 -   382.04  Its verdict is one of three choices.
+  382.54 -   385.14  Expected, unexpected, or unclear.
+  385.64 -   390.48  That's structured output, which means that the model has to answer in a fixed format
+  390.48 -   393.88  that the code can use directly, instead of free text.
+  394.20 -   398.82  A move to a bigger server type could be planned, but a load test that never stopped isn't.
+  399.52 -   402.42  So here, the verdict is unexpected.
+  402.72 -   404.72  The graph would have one human gate.
+  404.72 -   409.20  A human gate is a point where the graph stops and waits for a person's decision.
+  409.92 -   414.14  Here, a reviewer on the fin-ops team keeps the verdict or changes it.
+  414.30 -   417.06  That's what people mean by human in the loop.
+  417.38 -   420.44  I'd put a person here, because the next step is creating a ticket,
+  420.56 -   422.64  telling another team that it overspent.
+  422.86 -   425.12  Or you can have an AI agent run it all.
+  425.34 -   426.70  They can create tickets too.
+  426.94 -   432.64  If the verdict is expected, a plain code node sends a verdict as one more follow-up to the alert,
+  433.16 -   434.46  and nobody gets pulled in.
+  434.72 -   436.74  Any other verdict goes to the gate.
+  437.08 -   441.04  The split is a conditional edge, which is an edge that picks the node
+  441.04 -   443.34  based on what the last node returned.
+  443.60 -   448.78  In Langraph, a gate is built with an interrupt, which pauses the graph until somebody answers.
+  449.00 -   453.50  While the graph is paused, a port of Langraph called the check pointer saves everything the
+  453.50 -   455.16  graph has found so far.
+  455.42 -   460.06  That goes into DynamoDB, one of Amazon's databases, so nothing has to stay running.
+  460.30 -   464.14  If the reviewer says it's expected, the graph skips the ticket.
+  464.14 -   468.94  Otherwise, a plain code node opens that ticket for the team that owns the application.
+  469.20 -   472.42  The last node is plain code 2, and saves the record.
+  472.80 -   477.52  For every alert a person reviewed, the record holds two verdicts side by side.
+  477.82 -   481.36  The one the verdict node wrote, and the one the reviewer ended up with.
+  481.58 -   485.50  That record will give me one more eval, and it's on the verdict node.
+  486.10 -   491.08  The eval measures how good an AI's decisions are, with numbers instead of gut feeling.
+  491.08 -   495.46  The score is a share of alerts where the verdict node and a reviewer agreed.
+  496.08 -   499.76  If the score stays high, I'd let more alerts skip the reviewer.
+  499.92 -   503.06  And when two verdicts disagree, I'd turn to tracing.
+  503.34 -   506.98  A trace records every step of one run, each model and tool coil,
+  507.36 -   509.26  so I can find the stuff that went wrong.
+  509.60 -   512.40  So plain code handles the steps that never change.
+  512.74 -   515.02  The agents handle the ones that do.
+  515.28 -   518.18  And that's what turns an alert into an explanation.
+  518.18 -   522.20  So if you designed this differently, let me know in the comments.
+  522.60 -   526.24  And click that subscribe button to subscribe to AI Engineering Simplified.
+  526.40 -   528.88  You'll get tons of information here, trust me.
+  529.02 -   530.86  Put this playlist, it's right here.

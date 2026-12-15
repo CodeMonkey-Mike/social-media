@@ -1,0 +1,14 @@
+{
+ "COMP-IMPORTS-LINT": "PASS files=3 fails=0",
+ "COVERS-LINT": "PASS covers=63 fails=0 warns=6 (CONTAINER SCATTER C4 x3 + C5 x3 = the screenplay's progressive build/callbacks, justified in the comp; 3 GAP warns = FACE windows F2/F3/F4; STATE SWAP @139.43 = the CLIP-1 lead-out, wired as a hard cut under the insert-out fade)",
+ "DECK-CONTAINERS": "lint-deck-containers: OK, 29 deck refs (C1 + C6 state stills, declared DIAGRAM_REFS), all single containers",
+ "SLIDE-BALANCE-LINT": "PASS fails=0 warns=0 (29 diagram-state rows, 6 card containers)",
+ "ANIMATED-CHARTS-LINT": "PASS charts=6 missing=0 (H0, C3, C4, ZLUSD-CARD, C5, C7 route to live components)",
+ "TRANSITION-ASSETS-LINT": "PASS ids=9 fails=0 warns=0 (9 of 9 planned lib: ids wired)",
+ "SPINE-FPS": "PASS fps=30.000 frames=8640",
+ "FACE-REFRAME-LINT": "PASS scale=1.393 x=-642 y=-297 (= the measurement)",
+ "PAUSE-SILENCE": "PASS inserts=2 (46.16 at -81.7 dB, 139.43 at -80.4 dB)",
+ "TSC": "0 type errors in src/ (the 11 tsc errors are pre-existing, inside node_modules)",
+ "BROLL-MOTION": "PASS clips=0 fails=0 on the full draft (no Envato 'vid' rows this draft); by hand on the draft: WB1 frozen 20/36 vs its source 19/36, CLIP-1 0/36 vs 0/36, F1/F2 swap clips 0/36 (no stale OffthreadVideo frames)",
+ "DRAFT-CHECK": "duration 287.967 s vs paused spine 288.000 s (0.033 s), 8639 frames @ 30 fps, audio stream present; whole-file VO RMS -24.507 dB vs spine -24.505 dB (no doubled voice)"
+}

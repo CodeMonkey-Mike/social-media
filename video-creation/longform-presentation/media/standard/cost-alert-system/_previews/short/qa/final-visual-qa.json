@@ -1,0 +1,82 @@
+{
+  "short": "cost-alert-system-SHORT-30s-v3.mp4:17419010",
+  "verdict": "PASS",
+  "defects": [],
+  "checked": {
+    "contact_sheets": [
+      "final-sheet-01.jpg",
+      "final-sheet-02.jpg",
+      "final-sheet-03.jpg"
+    ],
+    "frames_judged_on_sheets": 60,
+    "full_size_frames_opened": [
+      0,
+      30,
+      78,
+      101,
+      102,
+      105,
+      108,
+      150,
+      300,
+      352,
+      358,
+      366,
+      450,
+      472,
+      473,
+      523,
+      527,
+      533,
+      600,
+      616,
+      617,
+      690,
+      712,
+      718,
+      724,
+      760,
+      792,
+      793,
+      800,
+      899
+    ],
+    "edge_cut_text": "none. Visually clean on every frame, and qa/edge-text.json (written with v3 at 20:27) scores 0 bad of 793 frames, every left/right score 0",
+    "cropped_16x9_assets": "none. Both cards (alert-message.before, four-questions.all) are the native 1080x1920 reflow: eyebrow, Playfair headline, green-cyan divider, body, 72 px side margins, nothing clipped",
+    "leftover_16x9_captions": "none on any frame",
+    "caption_on_card_text": "none. Card-span captions sit at y ~1560 (safe zone); card content ends near y 1000 (alert) and y 1240 (4 questions). No caption during the seam hits (f102-107, f524-529)",
+    "captions_style": "Montserrat 900, lowercase, black stroke, 35/35 groups seen incl. what turns at 23.79-24.21; why. reads correctly (mishear fixed); lone sentence-end words (out., $5,000., why., change., explanation.) are forced by the 2-word cap with 5+ letter words, within captions.md",
+    "face_framing": "face whole and unclipped in every face frame of the hook (0-3.4 s) and the kicker (17.5-26.4 s); the face-span caption sits on the wall at y ~540, about 100 px clear of the top of his hair (documented builder choice: the bottom block would sit on his mouth)",
+    "black_or_blank_frames": "none. blackdetect found nothing; per-frame luma has no dip (darkest frame 22.4 = the dark card page); the only brightness changes are the 3 seam cross-fades (3.43, 17.50, 26.47)",
+    "outro": "intact 26.43-30.00: WATCH THE (white) / FULL VIDEO (cyan) Playfair caps, green-cyan divider, cyan down arrow with bob, 72 px left margin, about 128 px right margin, no em dash, held to the last frame (f899)",
+    "content": "on-screen text matches the plan: THE EXAMPLE / The alert, as it arrives / FROM SNS / TO THE FINOPS TEAM / BUDGET ALERT / shared-dev passed its 5,000 dollar budget; AFTER EVERY ALERT / 4 questions / HOW BIG IS THE INCREASE? / WHICH CLOUD SERVICE? / WHEN DID IT START? / IS IT EXPECTED?"
+  },
+  "notes_non_blocking": [
+    {
+      "t": 3.43,
+      "what": "Face-to-card seam (f103-f109, about 0.23 s): while the card scales 0.97 -> 1 a bright border of the frozen face frame shows on all four edges, about 12 px wide at first and 1 px by f109 (edge luma contrast 26-57). This is the documented fade + scale-in, seen in motion as the card landing.",
+      "fix": "Only if Mike flags it: start the card at scale 1.0 (opacity-only fade) or overscale 1.03 -> 1 so it always covers the frame; a splice of f102-f110, no full re-render."
+    },
+    {
+      "t": 26.5,
+      "what": "Outro entrance (f795-f801), the same scale-in border: up to about 10 px, then a 1-2 px bright line at f799-f801 (luma contrast up to 78) around the dark card.",
+      "fix": "Same as above, a splice of f793-f803 if wanted."
+    },
+    {
+      "t": 12.0,
+      "what": "four-questions card (12.0-17.47): the 4 rows span only x 72-807 of 1080, so row 1 wraps (HOW BIG IS THE / INCREASE?) with about 270 px empty on the right. This is the VERTICAL-v2 card's own layout, not a short-lane defect.",
+      "fix": "Upstream, in the vertical card set (assets/vertical): let the rows run the full 936 px content width. Not for this short."
+    },
+    {
+      "t": 3.5,
+      "what": "Both card spans keep their content in the top half, with an empty dark band (about y 1000-1500 on the alert card) above the caption. This is by design (it is the caption safe zone) and comes from the vertical card layout.",
+      "fix": "none needed"
+    }
+  ],
+  "summary": {
+    "checked": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "must_fix": []
+}

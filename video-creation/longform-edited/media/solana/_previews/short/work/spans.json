@@ -1,0 +1,58 @@
+{
+ "fps": 30.0,
+ "spans_total_seconds": 27.767,
+ "spans": [
+  {
+   "i": 1,
+   "file": "span-01.mp4",
+   "wav": "span-01.wav",
+   "src_start": 32.7,
+   "src_end": 38.035,
+   "out_start": 0.0,
+   "frames": 160,
+   "role": "hook",
+   "sourced": "FACE",
+   "says": "Smart Money is putting its chips down on Solana before the products even go live.",
+   "silent": false
+  },
+  {
+   "i": 2,
+   "file": "span-02.mp4",
+   "wav": "span-02.wav",
+   "src_start": 5.0,
+   "src_end": 18.5,
+   "out_start": 5.3333,
+   "frames": 405,
+   "role": "body",
+   "sourced": "COVER",
+   "says": "DTCC is the company that holds $114 trillion of Wall Street's assets. On November 12, 2026, it announced plans to connect to Solana.",
+   "silent": false
+  },
+  {
+   "i": 3,
+   "file": "span-03.mp4",
+   "wav": "span-03.wav",
+   "src_start": 260.8,
+   "src_end": 264.8,
+   "out_start": 18.8333,
+   "frames": 120,
+   "role": "body",
+   "sourced": "COVER",
+   "says": "The chips are being put down. Everything is being put in place.",
+   "silent": false
+  },
+  {
+   "i": 4,
+   "file": "span-04.mp4",
+   "wav": "span-04.wav",
+   "src_start": 264.8,
+   "src_end": 269.735,
+   "out_start": 22.8333,
+   "frames": 148,
+   "role": "kicker",
+   "sourced": "FACE",
+   "says": "And I believe Solana is set to explode in the coming year.",
+   "silent": false
+  }
+ ]
+}

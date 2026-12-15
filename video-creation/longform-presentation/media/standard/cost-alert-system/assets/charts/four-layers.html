@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system animated chart: four-layers (16:9)</title>
+<!--
+  ANIMATED CHART, full-frame cover, 1920x1080. SCRIPT.md CARDS row `four-layers` (kind animated-chart), CH1, script
+  line 65: "I'd build this system in 4 layers. Layer 1 is the alert. Layer 2 lets each team set its own budget. Layer 3
+  is plain code that does a first investigation. And layer 4 is where AI comes in, with a person approving what it finds."
+  WINDOW (four-layers.brief.md): spine 54.38 to 71.40 = 17.02 s, 511 frames at 30 fps; t = 0 is spine 54.38.
+  TIME-DRIVEN (card-overlays.md, kind clip): window.setT(t) sets the whole frame from t alone (flows-anim.js). Open with
+  #t=4.5 to see one moment; no hash = the held end state.
+
+  THE LAYOUT is the whole-system still's (../card-sources/charts/whole-system.html), pixel for pixel, and the held end
+  state IS whole-system-all.png: the 4 layers lit, their parts in the visited look, the rail joining them.
+  THE MOVES, each on its word (local seconds, the brief's word list):
+    0.00  the title and the 4 numbered columns, empty (visual QA: the skeleton from t = 0, not 1.6 s of title only)
+    1.64  "four layers": the 4 numbers count up, a brief white glow each, left to right
+    2.86  "Layer 1": layer 1 lights (badge, zone, THE ALERT); its parts in turn, the last on "alert" (3.96)
+    4.62  "Layer 2": layer 2 lights and the rail joins it to layer 1; its 3 steps on "lets", "set", "budget"
+    8.04  "Layer 3": layer 3 lights, the rail joins it; PLAIN CODE on "playing code" (9.06); its parts from "that" (9.80)
+   12.46  "layer 4": layer 4 lights, the rail joins it; AI agents on "AI" (13.86), the AI's answer on "in" (14.56),
+          the person on "person" (15.42), who glows gold, then settles
+   16.00  held to the end (17.02)
+  Gold = a person's decision (the approval, the person who reviews), as on the stills. Facts: RESEARCH.md section 2.
+  Render: python video-creation/longform-presentation/skills/card-overlays/html_clip.py "assets/charts/four-layers.html"
+          --frames 511 --out "overlays/four-layers.mp4" --size 1920x1080   (from the project folder)
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="flows-chart.css">
+<link rel="stylesheet" href="flows-group1.css">
+<link rel="stylesheet" href="flows-anim.css">
+<style>
+.part{padding:10px 20px}
+.part .tn{font-size:27px}
+</style>
+</head>
+<body>
+<section class="frame chart" id="frame"><div class="stage" id="stage"></div></section>
+<script src="flows-group1.js"></script>
+<script src="flows-anim.js"></script>
+<script>
+(function () {
+  "use strict";
+  var LEN = 17.02;
+  var T = {
+    count: [1.64, 1.72, 1.80, 1.88],                    // "four layers": the 4 empty slots (there from t = 0) count up
+    layer: [2.86, 4.62, 8.04, 12.46],                    // "Layer 1" .. "layer 4"
+    parts: [[3.02, 3.42, 3.96], [5.58, 6.22, 6.86], [9.80, 10.32, 10.78], [13.86, 14.56, 15.42]],
+    pill: 9.06,                                          // "playing code" (plain code)
+    person: 15.42,                                       // "person": the gold glow, settled by 15.97
+    end: 16.00
+  };
+
+  /* ---------- the whole-system still's geometry ---------- */
+  var X = [120, 550, 980, 1410], W = 390, TOP = 252, H = 748, RAIL = 207;
+  var NX = 20, NW = W - 40, NH = 150, ROW = [410, 617, 825];
+  // the AI agents' mark: 3 sparkles INLINE with the title (stacked above it, the 2-line sub overflowed the box: visual QA)
+  var star3 = '<span class="sp">' + ICO("star", 24) + ICO("star", 24) + ICO("star", 24) + '</span>';
+  var L = [
+    { name: "THE ALERT", parts: [["", A.ico("gauge", 40), "a budget for every account", ""],
+                                 ["", A.ico("trend", 40), "spend passes the budget", ""],
+                                 ["", ICO("mail", 40), "an email alert", ""]] },
+    { name: "SELF-SERVICE", parts: [["", ICO("browser", 40), "a form", ""],
+                                    ["gate", ICO("person", 40), "an approval", ""],
+                                    ["", ICO("terminal", 40), "code creates the budget", ""]] },
+    { name: "THE FIRST INVESTIGATION", pill: ICO("terminal", 24, "", 2.2) + "plain code",
+      parts: [["", ICO("bolt", 40), "started by the alert", ""],
+              ["", A.ico("query", 40), '<span class="mono">3</span> fixed queries on the bill', ""],
+              ["", ICO("mail", 40), "the answers, sent as a follow-up", ""]] },
+    { name: "AGENTS AND A PERSON", parts: [["", "", star3 + "AI agents", "a model calling tools in a loop"],
+                                           ["", A.ico("help", 40), "an AI answers: is it expected?", ""],
+                                           ["gate", ICO("person", 40), "a person reviews the answer", ""]] }
+  ];
+
+  /* ---------- build ---------- */
+  A.fonts();
+  A.defs();
+  var h = [];
+  h.push('<div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);opacity:.12;left:-300px;top:-320px"></div>');
+  h.push('<div class="orb" style="width:620px;height:620px;background:var(--accent-green);opacity:.06;left:1520px;top:760px"></div>');
+  h.push('<div class="head" data-own><h1>The cost alert system</h1><div class="divider"></div></div>');
+  var w = [];
+  for (var i = 0; i < 3; i++)
+    w.push(A.wireSvg("r" + i, 'M' + (X[i] + W / 2 + 34) + ',' + RAIL + ' L' + (X[i + 1] + W / 2 - 34) + ',' + RAIL, ["on"], { head: false }));
+  L.forEach(function (l, n) {
+    var cx = X[n] + W / 2;
+    for (var j = 0; j < 2; j++)
+      w.push(A.wireSvg("i" + n + j, 'M' + cx + ',' + (ROW[j] + NH + 3) + ' L' + cx + ',' + (ROW[j + 1] - 5), ["hi"]));
+  });
+  h.push('<svg class="wires" width="1920" height="1080" viewBox="0 0 1920 1080">' + w.join('') + '</svg>');
+  L.forEach(function (l, n) {
+    var x = X[n];
+    h.push(A.twins("b" + n, ["rest", "hi", "on"], function (c, at) {
+      return '<div class="lbadge' + (c ? " " + c : "") + '" ' + at + ' style="left:' + (x + W / 2 - 26) + 'px;top:' + (RAIL - 26) + 'px">' + (n + 1) + '</div>';
+    }));
+    h.push(A.twins("z" + n, ["rest", "on"], function (c, at) {
+      return '<div class="zone' + (c ? " " + c : "") + '" ' + at + ' style="left:' + x + 'px;top:' + TOP + 'px;width:' + W + 'px;height:' + H + 'px"></div>';
+    }, true));
+    h.push(A.twins("n" + n, ["on"], function (c, at) {
+      return '<div class="lname ' + c + '" ' + at + ' style="left:' + (x + 20) + 'px;width:' + (W - 40) + 'px;top:' + (TOP + 18) + 'px;height:66px">' + l.name + '</div>';
+    }));
+    if (l.pill) h.push(A.twins("pill", ["on"], function (c, at) {
+      return '<div ' + at + ' style="left:' + x + 'px;width:' + W + 'px;top:' + (TOP + 94) + 'px;display:flex;justify-content:center">' +
+        '<div class="fact ' + c + '">' + l.pill + '</div></div>';
+    }));
+    l.parts.forEach(function (p, k) {
+      h.push(A.twins("p" + n + k, p[0] === "gate" ? ["hi", "on"] : ["hi"], function (c, at) {
+        return A.node({ cls: "ev part" + (p[0] ? " " + p[0] : ""), x: x + NX, y: ROW[k], w: NW, h: NH,
+          inner: p[1] + '<div class="tn">' + p[2] + '</div>' + (p[3] ? '<div class="ts">' + p[3] + '</div>' : '') }, c, at);
+      }));
+    });
+  });
+  document.getElementById("stage").innerHTML = h.join("");
+
+  var P = L.map(function (l, n) {
+    return { b: A.tw("b" + n), z: A.tw("z" + n), nm: A.tw("n" + n), pill: l.pill ? A.tw("pill") : null,
+             parts: [0, 1, 2].map(function (k) { return A.tw("p" + n + k); }),
+             wires: [0, 1].map(function (j) { return A.wire("i" + n + j); }) };
+  });
+  var R = [0, 1, 2].map(function (i) { return A.wire("r" + i, { head: false }); });
+
+  /* ---------- the frame at t ---------- */
+  function setT(t) {
+    t = +t || 0;
+    P.forEach(function (p, n) {
+      var lit = A.up(t, T.layer[n], 0.4), count = A.win(t, T.count[n], T.count[n] + 0.22, 0.15, 0.4);
+      A.look(p.b, 1, { hi: count * (1 - lit), on: lit });
+      A.look(p.z, 1, { on: lit });
+      A.look(p.nm, A.up(t, T.layer[n], 0.35));
+      if (p.pill) A.look(p.pill, A.up(t, T.pill, 0.35));
+      p.parts.forEach(function (tw, k) {
+        var at = T.parts[n][k];
+        A.look(tw, A.up(t, at, 0.35), tw.on ? { on: A.win(t, at, at + 0.22, 0.22, 0.35) } : null);
+      });
+      p.wires.forEach(function (wr, j) {           // the arrow to part j+1 draws just before it arrives
+        var at = T.parts[n][j + 1];
+        A.wpaint(wr, "hi", A.trip(t, at - 0.24, at + 0.02), 1);
+      });
+    });
+    R.forEach(function (wr, i) { A.wpaint(wr, "on", A.trip(t, T.layer[i + 1], T.layer[i + 1] + 0.45), 1); });
+  }
+
+  A.start({ id: "four-layers", len: LEN, T: T, setT: setT });
+})();
+</script>
+</body>
+</html>

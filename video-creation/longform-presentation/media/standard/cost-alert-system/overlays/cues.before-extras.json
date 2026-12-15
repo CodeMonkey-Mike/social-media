@@ -1,0 +1,1434 @@
+{
+ "script": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\SCRIPT.md",
+ "words": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\spine\\cost-alert-system EDIT.enhanced.medium-words.json",
+ "spine": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-presentation\\media\\standard\\cost-alert-system\\spine\\cost-alert-system EDIT.enhanced+deck.mp4",
+ "duration": 531.3,
+ "lead_s": 0.3,
+ "allow_missing": false,
+ "pins": {},
+ "project": "cost-alert-system",
+ "extras": {
+  "vertical": false,
+  "short": 0,
+  "yt_post": false
+ },
+ "cards": {
+  "trajectory": {
+   "kind": "card",
+   "states": []
+  },
+  "whole-system": {
+   "kind": "chart-still",
+   "states": [
+    "alert",
+    "self-service",
+    "first-pass"
+   ]
+  },
+  "alert-flow": {
+   "kind": "animated-chart",
+   "states": []
+  },
+  "three-clouds": {
+   "kind": "card",
+   "states": []
+  },
+  "self-service": {
+   "kind": "animated-chart",
+   "states": []
+  },
+  "alert-message": {
+   "kind": "card",
+   "states": [
+    "before",
+    "after"
+   ]
+  },
+  "four-questions": {
+   "kind": "card",
+   "states": [
+    "all",
+    "three"
+   ]
+  },
+  "first-pass": {
+   "kind": "chart-still",
+   "states": [
+    "report",
+    "athena"
+   ]
+  },
+  "graph": {
+   "kind": "chart-still",
+   "states": [
+    "all",
+    "verdict",
+    "gate",
+    "ticket",
+    "record"
+   ]
+  },
+  "three-agents": {
+   "kind": "chart-still",
+   "states": [
+    "cost",
+    "change",
+    "owner"
+   ]
+  },
+  "verdict-example": {
+   "kind": "card",
+   "states": []
+  },
+  "score": {
+   "kind": "card",
+   "states": [
+    "trace"
+   ]
+  },
+  "guardrails": {
+   "kind": "card",
+   "states": [
+    "all",
+    "tools",
+    "numbers",
+    "cap"
+   ]
+  },
+  "agent-loop": {
+   "kind": "whiteboard",
+   "states": []
+  },
+  "interrupt-checkpointer": {
+   "kind": "whiteboard",
+   "states": []
+  },
+  "eval-score": {
+   "kind": "whiteboard",
+   "states": []
+  },
+  "four-layers": {
+   "kind": "animated-chart",
+   "states": []
+  },
+  "first-pass-run": {
+   "kind": "animated-chart",
+   "states": []
+  },
+  "graph-parallel": {
+   "kind": "animated-chart",
+   "states": []
+  },
+  "conditional-edge": {
+   "kind": "animated-chart",
+   "states": []
+  }
+ },
+ "inserts": [],
+ "lines": [
+  {
+   "n": 61,
+   "tag": "FACE",
+   "card": null,
+   "state": null,
+   "text": "A cloud bill can get out of hand fast. Here's how I'd design a system that catches it early, and then explains what happened.",
+   "status": "KEPT",
+   "score": 0.875,
+   "tIn": 0.0,
+   "tOut": 10.98,
+   "said_in": 0.0,
+   "said_out": 9.66,
+   "heard": "A cloud bill can get out of hand fast, so here's how I would design a system that catches that early and explains what happened"
+  },
+  {
+   "n": 62,
+   "tag": "FACE",
+   "card": null,
+   "state": null,
+   "text": "Welcome to AI Engineering Simplified. On this channel, I explore ways to pretty much automate anything. And I help you become a better AI engineer, regardless of your track, whether it be growth, product, or in this case, platform. Click that subscribe button.",
+   "status": "CHANGED",
+   "score": 0.837,
+   "tIn": 10.98,
+   "tOut": 34.38,
+   "said_in": 11.28,
+   "said_out": 33.92,
+   "heard": "Welcome to AI Engineering Simplified, where I explore ways to pretty much automate everything and I help you become a better AI engineer, regardless of what your track is, whether it's growth or product, and in this case, platform. So let's dive into that and click that subscribe button,"
+  },
+  {
+   "n": 63,
+   "tag": "COVER",
+   "card": "trajectory",
+   "state": null,
+   "text": "We automate almost everything with AI now, and that can help us find more savings too. So the trajectory of the company is growing revenue and, at the same time, shrinking expenses. Overall, that means more profit. A cost alert system works on the expenses side.",
+   "status": "KEPT",
+   "score": 0.978,
+   "tIn": 34.38,
+   "tOut": 54.38,
+   "said_in": 34.68,
+   "said_out": 54.38,
+   "heard": "We automate almost everything with AI now, and that can help us find more savings too, so that the trajectory of the company is growing revenue and, at the same time, shrinking expenses. Overall, that means more profit. And a cost of our system works on the expenses side."
+  },
+  {
+   "n": 65,
+   "tag": "COVER",
+   "card": "four-layers",
+   "state": null,
+   "text": "I'd build this system in 4 layers. Layer 1 is the alert. Layer 2 lets each team set its own budget. Layer 3 is plain code that does a first investigation. And layer 4 is where AI comes in, with a person approving what it finds.",
+   "status": "KEPT",
+   "score": 0.891,
+   "tIn": 54.38,
+   "tOut": 71.4,
+   "said_in": 54.38,
+   "said_out": 71.34,
+   "heard": "I'd build this system in four layers. Layer 1 is the alert. Layer 2 lets the team set its own budget. Layer 3 is playing code that does the first investigation. And layer 4 is where the AI comes in, with a person improving what it finds."
+  },
+  {
+   "n": 70,
+   "tag": "COVER",
+   "card": "whole-system",
+   "state": "alert",
+   "text": "Layer 1 is the alert. Let's say a company has a lot of cloud accounts, usually one for each team, or one for each environment, or one for each application, etc.",
+   "status": "KEPT",
+   "score": 1.0,
+   "tIn": 71.4,
+   "tOut": 83.3,
+   "said_in": 71.7,
+   "said_out": 81.9,
+   "heard": "Layer 1 is the alert. Let's say a company has a lot of cloud accounts, usually one for each team, or one for each environment, or one for each application, etc."
+  },
+  {
+   "n": 72,
+   "tag": "COVER",
+   "card": "alert-flow",
+   "state": null,
+   "text": "I'd give every account a budget, which is the amount it's allowed to spend in a month. Say a dev account that several teams share gets 5,000 dollars.",
+   "status": "KEPT",
+   "score": 0.966,
+   "tIn": 83.3,
+   "tOut": 93.02,
+   "said_in": 83.6,
+   "said_out": 93.0,
+   "heard": "I'd give every account a budget, which is the amount it's allowed to spend in a month. Say a dev account that several teams share and gets $5,000."
+  },
+  {
+   "n": 73,
+   "tag": "COVER",
+   "card": "alert-flow",
+   "state": null,
+   "text": "On AWS, the service for this is AWS Budgets. I'd create one budget for each account, which is what AWS recommends.",
+   "status": "KEPT",
+   "score": 0.952,
+   "tIn": 93.02,
+   "tOut": 101.84,
+   "said_in": 93.32,
+   "said_out": 101.72,
+   "heard": "On AWS, the solver for this is called AWS Budgets. I'd create one budget for each account, which is what AWS recommends."
+  },
+  {
+   "n": 74,
+   "tag": "COVER",
+   "card": "alert-flow",
+   "state": null,
+   "text": "When the spend passes the budget, AWS Budgets notifies SNS, Amazon's notification service. SNS emails the FinOps team, which is the team that watches the cloud bill. That email is the alert.",
+   "status": "CHANGED",
+   "score": 0.812,
+   "tIn": 101.84,
+   "tOut": 116.52,
+   "said_in": 102.14,
+   "said_out": 116.42,
+   "heard": "When the spend passes the budget, AWS Budget notifies SNS, Amazon Notification Service. SNS emails the FNOPs team, which is a team that watches the cloud bill. The emailer is the alert."
+  },
+  {
+   "n": 76,
+   "tag": "COVER",
+   "card": "three-clouds",
+   "state": null,
+   "text": "Every big cloud has this. On Azure, it's a budget in Cost Management. On Google Cloud, it's a budget in Cloud Billing.",
+   "status": "CHANGED",
+   "score": 0.682,
+   "tIn": 116.52,
+   "tOut": 124.34,
+   "said_in": 116.82,
+   "said_out": 124.24,
+   "heard": "Every big cloud has this. On Azure, it's budget and cost management, and Google Cloud is budget and cost billing."
+  },
+  {
+   "n": 82,
+   "tag": "SCREENSHARE",
+   "card": null,
+   "state": null,
+   "text": "Layer 2 answers one question. Who sets all those budgets? The FinOps team can't type in every one by hand.",
+   "status": "CHANGED",
+   "score": 0.8,
+   "tIn": 124.34,
+   "tOut": 131.9,
+   "said_in": 124.64,
+   "said_out": 131.88,
+   "heard": "Layer 2 answers one question. Who sets those budgets? Right, the FNOPs team can't type in everyone by hand."
+  },
+  {
+   "n": 83,
+   "tag": "COVER",
+   "card": "whole-system",
+   "state": "self-service",
+   "text": "So I'd make it self-service, in 3 steps: a form, an approval, and code that creates the budget.",
+   "status": "KEPT",
+   "score": 0.947,
+   "tIn": 131.9,
+   "tOut": 138.64,
+   "said_in": 132.2,
+   "said_out": 138.58,
+   "heard": "So I'd make it self-service, in three steps. A form, an approval, and code that creates the budget."
+  },
+  {
+   "n": 85,
+   "tag": "COVER",
+   "card": "self-service",
+   "state": null,
+   "text": "The form lives in the company's internal portal, the website where engineers go for internal tools. You pick your account and type in a budget.",
+   "status": "CHANGED",
+   "score": 0.6,
+   "tIn": 138.64,
+   "tOut": 144.38,
+   "said_in": 138.94,
+   "said_out": 144.34,
+   "heard": "The form lives in the company's internal portal. You pick your account, and you're typing a budget."
+  },
+  {
+   "n": 86,
+   "tag": "COVER",
+   "card": "self-service",
+   "state": null,
+   "text": "The FinOps team approves each one, so every budget gets a second look.",
+   "status": "KEPT",
+   "score": 0.923,
+   "tIn": 144.38,
+   "tOut": 148.88,
+   "said_in": 144.68,
+   "said_out": 148.88,
+   "heard": "The FNOPs team approves each one, so every budget gets a second look."
+  },
+  {
+   "n": 87,
+   "tag": "COVER",
+   "card": "self-service",
+   "state": null,
+   "text": "Once it's approved, code creates that budget in AWS Budgets. Nobody types it in by hand.",
+   "status": "KEPT",
+   "score": 0.938,
+   "tIn": 148.88,
+   "tOut": 154.66,
+   "said_in": 149.18,
+   "said_out": 154.66,
+   "heard": "Once it's approved, code creates that budget in AWS Budgets. Nobody types it by hand."
+  },
+  {
+   "n": 92,
+   "tag": "COVER",
+   "card": "alert-message",
+   "state": "before",
+   "text": "So one day, the shared dev account passes its budget, and the alert goes out. All it says is that the account passed 5,000 dollars.",
+   "status": "KEPT",
+   "score": 0.923,
+   "tIn": 154.66,
+   "tOut": 163.28,
+   "said_in": 154.96,
+   "said_out": 163.28,
+   "heard": "So one day, the shared dev account passes this budget, and the alert goes out. All it says is that the account passed $5,000."
+  },
+  {
+   "n": 94,
+   "tag": "COVER",
+   "card": "four-questions",
+   "state": "all",
+   "text": "An alert doesn't stop the spending, and it doesn't say why. And because several teams share this account, nobody knows yet whose spend this is. So someone on the FinOps team has to answer 4 questions by hand.",
+   "status": "KEPT",
+   "score": 0.921,
+   "tIn": 163.28,
+   "tOut": 177.38,
+   "said_in": 163.28,
+   "said_out": 177.38,
+   "heard": "An alert doesn't stop the spending, and it doesn't say right. And because there's several teams that share this account, nobody knows yet whose spend this is. So someone on the FNOPs team has to answer four questions by hand."
+  },
+  {
+   "n": 95,
+   "tag": "COVER",
+   "card": "four-questions",
+   "state": "all",
+   "text": "How big is the increase? Which cloud service is the money going to? When did it start? And is it expected, or is something wrong? That's the work I'd automate.",
+   "status": "KEPT",
+   "score": 0.967,
+   "tIn": 177.38,
+   "tOut": 187.12,
+   "said_in": 177.5,
+   "said_out": 187.02,
+   "heard": "How big is the increase? Which cloud service is the money going to? When did it start? And is it expected, or is something wrong? That's work I'd automate."
+  },
+  {
+   "n": 100,
+   "tag": "COVER",
+   "card": "whole-system",
+   "state": "first-pass",
+   "text": "Layer 3 is the first investigation, and it's plain code, with no AI yet.",
+   "status": "KEPT",
+   "score": 0.929,
+   "tIn": 187.12,
+   "tOut": 191.96,
+   "said_in": 187.42,
+   "said_out": 191.96,
+   "heard": "Layer 3 is the first investigation, and it's playing code with no AI yet."
+  },
+  {
+   "n": 102,
+   "tag": "COVER",
+   "card": "first-pass",
+   "state": "report",
+   "text": "AWS can export the full bill as a table, called the Cost and Usage Report.",
+   "status": "KEPT",
+   "score": 0.933,
+   "tIn": 191.96,
+   "tOut": 197.22,
+   "said_in": 191.96,
+   "said_out": 197.22,
+   "heard": "AWS can export the FUR bill as a table, called the Cost and Usage Report."
+  },
+  {
+   "n": 104,
+   "tag": "COVER",
+   "card": "four-questions",
+   "state": "three",
+   "text": "The first 3 questions are how big, which cloud service, and when it started. Those get answered the same way every time, so I'd write them as 3 fixed queries on that table.",
+   "status": "KEPT",
+   "score": 0.939,
+   "tIn": 197.22,
+   "tOut": 208.28,
+   "said_in": 197.52,
+   "said_out": 208.28,
+   "heard": "The first three questions are how big, which cloud service, and when it started. Those get answered the same way every time, so I'd write three of them as three fixed queries on that table."
+  },
+  {
+   "n": 106,
+   "tag": "COVER",
+   "card": "first-pass",
+   "state": "athena",
+   "text": "I'd run them with Athena, Amazon's service for running SQL on stored files.",
+   "status": "CHANGED",
+   "score": 0.846,
+   "tIn": 208.28,
+   "tOut": 213.0,
+   "said_in": 208.56,
+   "said_out": 213.0,
+   "heard": "I'd run them with Ethela, Amazon's service for running SQL stored files."
+  },
+  {
+   "n": 108,
+   "tag": "COVER",
+   "card": "first-pass-run",
+   "state": null,
+   "text": "When SNS sends out the alert, it also starts a Lambda function. A Lambda function is a small piece of code that AWS runs only when something calls it.",
+   "status": "KEPT",
+   "score": 1.0,
+   "tIn": 213.0,
+   "tOut": 222.24,
+   "said_in": 213.24,
+   "said_out": 222.24,
+   "heard": "When SNS sends out the alert, it also starts a lambda function. A lambda function is a small piece of code that AWS runs, only when something calls it."
+  },
+  {
+   "n": 109,
+   "tag": "COVER",
+   "card": "first-pass-run",
+   "state": null,
+   "text": "The function runs the 3 queries and sends the answers to the FinOps team, as a follow-up to the alert.",
+   "status": "KEPT",
+   "score": 0.905,
+   "tIn": 222.24,
+   "tOut": 227.72,
+   "said_in": 222.52,
+   "said_out": 227.72,
+   "heard": "The function runs the three queries and sends the answers to the FNOPs team as a follow-up to the alert."
+  },
+  {
+   "n": 111,
+   "tag": "COVER",
+   "card": "alert-message",
+   "state": "after",
+   "text": "So now the FinOps team knows that spend is up 38 percent from last week. Almost all of that increase is going to servers. And it started 2 days ago.",
+   "status": "KEPT",
+   "score": 0.933,
+   "tIn": 227.72,
+   "tOut": 236.24,
+   "said_in": 227.96,
+   "said_out": 236.22,
+   "heard": "So now the FNOPs team knows that spend is up 38% from last week. Almost all of that increase is going to the servers, and it started two days ago."
+  },
+  {
+   "n": 117,
+   "tag": "SCREENSHARE",
+   "card": null,
+   "state": null,
+   "text": "That leaves the 4th question. Is it expected? A fixed query can't answer that, because what you check next depends on what you just found.",
+   "status": "KEPT",
+   "score": 0.88,
+   "tIn": 236.24,
+   "tOut": 245.32,
+   "said_in": 236.54,
+   "said_out": 245.32,
+   "heard": "That leaves the fourth question, is this expected? A query can't answer that, because what you check next depends on what you just found."
+  },
+  {
+   "n": 118,
+   "tag": "COVER",
+   "card": "agent-loop",
+   "state": null,
+   "text": "So in layer 4, I'd bring in agents. An agent is an AI model running in a loop. It calls a tool, like a query, reads the result, and chooses its own next step.",
+   "status": "KEPT",
+   "score": 0.941,
+   "tIn": 245.32,
+   "tOut": 256.8,
+   "said_in": 245.32,
+   "said_out": 256.7,
+   "heard": "So in layer four, I'd bring in the agents. An agent is an AR model running in a loop. It calls a tool, like a query, reads the result, and chooses its own next step."
+  },
+  {
+   "n": 119,
+   "tag": "COVER",
+   "card": "agent-loop",
+   "state": null,
+   "text": "I'd run the agents in LangGraph, a Python library for building a workflow as a graph. Each step is a node, and the edges between the nodes decide what runs next.",
+   "status": "KEPT",
+   "score": 0.903,
+   "tIn": 256.8,
+   "tOut": 266.82,
+   "said_in": 257.1,
+   "said_out": 266.82,
+   "heard": "I'd run the agents in LangGraph, a Python library for Bella to work for, as a graph. Each step is a node, and the edges between the nodes decide what runs next."
+  },
+  {
+   "n": 121,
+   "tag": "COVER",
+   "card": "graph",
+   "state": "all",
+   "text": "This graph would have 8 nodes. 3 nodes are agents. One node writes a verdict, and the verdict is the answer to that 4th question. One node stops and waits for a person. And the last 3 nodes are plain code.",
+   "status": "CHANGED",
+   "score": 0.829,
+   "tIn": 266.82,
+   "tOut": 281.58,
+   "said_in": 266.9,
+   "said_out": 281.58,
+   "heard": "The graph would have eight nodes. Three nodes are the agents. One node writes the verdict, and the verdict is the answer to that fourth question. One node stops and waits for a person. And the last three nodes are playing code."
+  },
+  {
+   "n": 122,
+   "tag": "COVER",
+   "card": "graph",
+   "state": "all",
+   "text": "I'd host the graph on Amazon Bedrock AgentCore Runtime, Amazon's service for running AI agents.",
+   "status": "CHANGED",
+   "score": 0.8,
+   "tIn": 281.58,
+   "tOut": 287.92,
+   "said_in": 281.86,
+   "said_out": 287.92,
+   "heard": "I'd host a graph on Amazon Budrock Agent Core Runtime, Amazon's service for running AI agents."
+  },
+  {
+   "n": 124,
+   "tag": "COVER",
+   "card": "graph-parallel",
+   "state": null,
+   "text": "The Lambda function starts the graph there and hands over its 3 answers. Then the first 2 agents run at the same time: a cost agent and a change agent.",
+   "status": "KEPT",
+   "score": 0.933,
+   "tIn": 287.92,
+   "tOut": 297.58,
+   "said_in": 288.12,
+   "said_out": 297.58,
+   "heard": "The lambda function starts the graph there and hands over its three answers. Then the first two agents run at the same time, a cost agent and a change agent."
+  },
+  {
+   "n": 126,
+   "tag": "COVER",
+   "card": "three-agents",
+   "state": "cost",
+   "text": "The cost agent keeps digging into the bill with read-only queries, and it chooses each new query based on the last answer. Here, it finds that one large server type is behind most of the increase.",
+   "status": "KEPT",
+   "score": 0.919,
+   "tIn": 297.58,
+   "tOut": 309.18,
+   "said_in": 297.58,
+   "said_out": 309.18,
+   "heard": "The cost agent keeps digging into the bill with the read-only queries, and it chooses each query based on the last answer. Here, it finds that one large server top was behind most of the increase."
+  },
+  {
+   "n": 128,
+   "tag": "COVER",
+   "card": "three-agents",
+   "state": "change",
+   "text": "The change agent looks for what changed when the spend started climbing. It reads the recent code changes, and it reads CloudTrail, Amazon's log of who created or changed what.",
+   "status": "KEPT",
+   "score": 0.967,
+   "tIn": 309.18,
+   "tOut": 319.68,
+   "said_in": 309.36,
+   "said_out": 319.68,
+   "heard": "The change agent looks for what changed when the query started climbing. It reads the recent code changes, and it reads CloudTrail, Amazon's log of who created or changed what."
+  },
+  {
+   "n": 129,
+   "tag": "COVER",
+   "card": "three-agents",
+   "state": "change",
+   "text": "Here, it finds 2 things. One is a code change from 2 days ago. It moved an application called search onto the same large server type the cost agent found. The other is a load test that's still running.",
+   "status": "KEPT",
+   "score": 0.872,
+   "tIn": 319.68,
+   "tOut": 332.5,
+   "said_in": 319.92,
+   "said_out": 332.36,
+   "heard": "Here, it finds two things. One is a code change from two days ago. It moves an application called Search onto a large server type the cost agent found. The other is a load test that's still running."
+  },
+  {
+   "n": 131,
+   "tag": "COVER",
+   "card": "three-agents",
+   "state": "owner",
+   "text": "Several teams share this account, so the owner agent runs next, to find whose spend this is. The internal portal lists who owns each application. The owner agent looks up the application called search there, and the owner is the search team.",
+   "status": "KEPT",
+   "score": 0.976,
+   "tIn": 332.5,
+   "tOut": 346.94,
+   "said_in": 332.8,
+   "said_out": 346.94,
+   "heard": "Several teams share this account, so the owner agent runs next to find who's spend this is. The internal portal lists who owns each application. The owner agent looks up the application called Search in there, and the owner is the search team."
+  },
+  {
+   "n": 133,
+   "tag": "COVER",
+   "card": "guardrails",
+   "state": "all",
+   "text": "I'd put 3 guardrails on these agents. A guardrail is a check around the model that stops a bad action or a bad answer before it does damage.",
+   "status": "KEPT",
+   "score": 0.929,
+   "tIn": 346.94,
+   "tOut": 356.78,
+   "said_in": 347.16,
+   "said_out": 356.64,
+   "heard": "I'd put three guardrails on these agents. A guardrail is a check around the model that stops a bad action, or a bad answer before this does any damage."
+  },
+  {
+   "n": 135,
+   "tag": "COVER",
+   "card": "guardrails",
+   "state": "tools",
+   "text": "Every tool is read-only.",
+   "status": "KEPT",
+   "score": 1.0,
+   "tIn": 356.78,
+   "tOut": 358.68,
+   "said_in": 357.08,
+   "said_out": 358.46,
+   "heard": "Every tool is read-only."
+  },
+  {
+   "n": 137,
+   "tag": "COVER",
+   "card": "guardrails",
+   "state": "numbers",
+   "text": "Code checks every number an agent reports against the query results.",
+   "status": "KEPT",
+   "score": 1.0,
+   "tIn": 358.68,
+   "tOut": 362.86,
+   "said_in": 358.98,
+   "said_out": 362.8,
+   "heard": "Code checks every number an agent reports against the query results."
+  },
+  {
+   "n": 139,
+   "tag": "COVER",
+   "card": "guardrails",
+   "state": "cap",
+   "text": "And each agent gets a cap on how many times it can call the model, so investigating the bill can't run up the bill.",
+   "status": "KEPT",
+   "score": 0.917,
+   "tIn": 362.86,
+   "tOut": 369.12,
+   "said_in": 363.16,
+   "said_out": 369.12,
+   "heard": "Each agent gets a check on how many times it can call the model, so investigating the bill can't run up the bill."
+  },
+  {
+   "n": 141,
+   "tag": "COVER",
+   "card": "graph",
+   "state": "verdict",
+   "text": "Then the verdict node reads what the 3 agents found, and it answers the 4th question: is this expected? It's an AI model with no tools, because its only job is to decide.",
+   "status": "KEPT",
+   "score": 0.909,
+   "tIn": 369.12,
+   "tOut": 379.94,
+   "said_in": 369.36,
+   "said_out": 379.94,
+   "heard": "The verdict node reads what the three agents found, and it answers the first question. Is this expected? It's an AI model with no tools, because its only job is to decide."
+  },
+  {
+   "n": 142,
+   "tag": "COVER",
+   "card": "graph",
+   "state": "verdict",
+   "text": "Its verdict is one of 3 choices: expected, unexpected, or unclear. That's structured output, which means the model has to answer in a fixed format that code can use directly, instead of free text.",
+   "status": "KEPT",
+   "score": 0.971,
+   "tIn": 379.94,
+   "tOut": 393.9,
+   "said_in": 380.24,
+   "said_out": 393.88,
+   "heard": "Its verdict is one of three choices. Expected, unexpected, or unclear. That's structured output, which means that the model has to answer in a fixed format that the code can use directly, instead of free text."
+  },
+  {
+   "n": 144,
+   "tag": "COVER",
+   "card": "verdict-example",
+   "state": null,
+   "text": "A move to a bigger server type could be planned, but a load test that never stopped isn't. So here, the verdict is unexpected.",
+   "status": "KEPT",
+   "score": 1.0,
+   "tIn": 393.9,
+   "tOut": 402.42,
+   "said_in": 394.2,
+   "said_out": 402.42,
+   "heard": "A move to a bigger server type could be planned, but a load test that never stopped isn't. So here, the verdict is unexpected."
+  },
+  {
+   "n": 149,
+   "tag": "COVER",
+   "card": "graph",
+   "state": "gate",
+   "text": "The graph would have one human gate. A human gate is a point where the graph stops and waits for a person's decision. Here, a reviewer on the FinOps team keeps the verdict or changes it. That's what people mean by human in the loop.",
+   "status": "KEPT",
+   "score": 0.978,
+   "tIn": 402.42,
+   "tOut": 417.08,
+   "said_in": 402.72,
+   "said_out": 417.06,
+   "heard": "The graph would have one human gate. A human gate is a point where the graph stops and waits for a person's decision. Here, a reviewer on the fin-ops team keeps the verdict or changes it. That's what people mean by human in the loop."
+  },
+  {
+   "n": 152,
+   "tag": "SCREENSHARE",
+   "card": null,
+   "state": null,
+   "text": "I'd put a person there because the next step is a ticket telling another team it overspent. That shouldn't go out on an AI's word alone.",
+   "status": "CHANGED",
+   "score": 0.654,
+   "tIn": 417.08,
+   "tOut": 426.7,
+   "said_in": 417.38,
+   "said_out": 424.68,
+   "heard": "I'd put a person here, because the next step is creating a ticket, telling another team that it overspent. Or you can have an AI agent run"
+  },
+  {
+   "n": 153,
+   "tag": "COVER",
+   "card": "conditional-edge",
+   "state": null,
+   "text": "If the verdict is expected, a plain code node sends that verdict as one more follow-up to the alert, and nobody gets pulled in. Any other verdict goes to the gate.",
+   "status": "KEPT",
+   "score": 0.969,
+   "tIn": 426.7,
+   "tOut": 436.78,
+   "said_in": 426.94,
+   "said_out": 436.74,
+   "heard": "If the verdict is expected, a plain code node sends a verdict as one more follow-up to the alert, and nobody gets pulled in. Any other verdict goes to the gate."
+  },
+  {
+   "n": 154,
+   "tag": "COVER",
+   "card": "conditional-edge",
+   "state": null,
+   "text": "That split is a conditional edge, which is an edge that picks the next node based on what the last node returned.",
+   "status": "KEPT",
+   "score": 0.909,
+   "tIn": 436.78,
+   "tOut": 443.34,
+   "said_in": 437.08,
+   "said_out": 443.34,
+   "heard": "The split is a conditional edge, which is an edge that picks the node based on what the last node returned."
+  },
+  {
+   "n": 156,
+   "tag": "COVER",
+   "card": "interrupt-checkpointer",
+   "state": null,
+   "text": "In LangGraph, a gate is built with an interrupt, which pauses the graph until someone answers.",
+   "status": "KEPT",
+   "score": 0.875,
+   "tIn": 443.34,
+   "tOut": 448.78,
+   "said_in": 443.6,
+   "said_out": 448.78,
+   "heard": "In Langraph, a gate is built with an interrupt, which pauses the graph until somebody answers."
+  },
+  {
+   "n": 157,
+   "tag": "COVER",
+   "card": "interrupt-checkpointer",
+   "state": null,
+   "text": "While the graph is paused, a part of LangGraph called a checkpointer saves everything the graph has found so far. That goes into DynamoDB, one of Amazon's databases, so nothing has to stay running.",
+   "status": "KEPT",
+   "score": 0.882,
+   "tIn": 448.78,
+   "tOut": 460.06,
+   "said_in": 449.0,
+   "said_out": 460.06,
+   "heard": "While the graph is paused, a port of Langraph called the check pointer saves everything the graph has found so far. That goes into DynamoDB, one of Amazon's databases, so nothing has to stay running."
+  },
+  {
+   "n": 159,
+   "tag": "COVER",
+   "card": "graph",
+   "state": "ticket",
+   "text": "If the reviewer says it's expected, the graph skips the ticket. Otherwise, a plain code node opens that ticket for the team that owns the application.",
+   "status": "KEPT",
+   "score": 1.0,
+   "tIn": 460.06,
+   "tOut": 468.94,
+   "said_in": 460.3,
+   "said_out": 468.94,
+   "heard": "If the reviewer says it's expected, the graph skips the ticket. Otherwise, a plain code node opens that ticket for the team that owns the application."
+  },
+  {
+   "n": 164,
+   "tag": "COVER",
+   "card": "graph",
+   "state": "record",
+   "text": "The last node is plain code too, and it saves a record. For every alert a person reviewed, the record holds 2 verdicts side by side: the one the verdict node wrote, and the one the reviewer ended up with.",
+   "status": "KEPT",
+   "score": 0.9,
+   "tIn": 468.94,
+   "tOut": 481.36,
+   "said_in": 469.2,
+   "said_out": 481.36,
+   "heard": "The last node is plain code 2, and saves the record. For every alert a person reviewed, the record holds two verdicts side by side. The one the verdict node wrote, and the one the reviewer ended up with."
+  },
+  {
+   "n": 166,
+   "tag": "COVER",
+   "card": "eval-score",
+   "state": null,
+   "text": "That record would give me one eval, and it's on the verdict node. An eval measures how good an AI's decisions are, with numbers instead of a gut feeling.",
+   "status": "KEPT",
+   "score": 0.897,
+   "tIn": 481.36,
+   "tOut": 491.08,
+   "said_in": 481.58,
+   "said_out": 491.08,
+   "heard": "That record will give me one more eval, and it's on the verdict node. The eval measures how good an AI's decisions are, with numbers instead of gut feeling."
+  },
+  {
+   "n": 167,
+   "tag": "COVER",
+   "card": "eval-score",
+   "state": null,
+   "text": "The score is the share of alerts where the verdict node and the reviewer agreed. If that score stays high, I'd let more alerts skip the reviewer.",
+   "status": "KEPT",
+   "score": 0.889,
+   "tIn": 491.08,
+   "tOut": 499.76,
+   "said_in": 491.08,
+   "said_out": 499.76,
+   "heard": "The score is a share of alerts where the verdict node and a reviewer agreed. If the score stays high, I'd let more alerts skip the reviewer."
+  },
+  {
+   "n": 169,
+   "tag": "COVER",
+   "card": "score",
+   "state": "trace",
+   "text": "And when the 2 verdicts disagree, I'd turn to tracing. A trace records every step of one run, each model call and each tool call, so I can find the step that went wrong.",
+   "status": "CHANGED",
+   "score": 0.824,
+   "tIn": 499.76,
+   "tOut": 509.3,
+   "said_in": 499.92,
+   "said_out": 509.26,
+   "heard": "And when two verdicts disagree, I'd turn to tracing. A trace records every step of one run, each model and tool coil, so I can find the stuff that went wrong."
+  },
+  {
+   "n": 172,
+   "tag": "FACE",
+   "card": null,
+   "state": null,
+   "text": "So plain code handles the steps that never change. The agents handle the ones that do, and that's what turns an alert into an explanation.",
+   "status": "KEPT",
+   "score": 1.0,
+   "tIn": 509.3,
+   "tOut": 518.46,
+   "said_in": 509.6,
+   "said_out": 518.18,
+   "heard": "So plain code handles the steps that never change. The agents handle the ones that do. And that's what turns an alert into an explanation."
+  },
+  {
+   "n": 174,
+   "tag": "SCREENSHARE",
+   "card": null,
+   "state": null,
+   "text": "If you'd design it differently, let me know in the comments.",
+   "status": "CHANGED",
+   "score": 0.727,
+   "tIn": 518.46,
+   "tOut": 531.3,
+   "said_in": 518.46,
+   "said_out": 522.2,
+   "heard": "if you designed this differently, let me know in the comments."
+  }
+ ],
+ "adlibs": [
+  {
+   "after_line": 152,
+   "tIn": 424.68,
+   "tOut": 426.7,
+   "text": "it all. They can create tickets too.",
+   "scene": "screen share, as filmed"
+  },
+  {
+   "after_line": 174,
+   "tIn": 522.6,
+   "tOut": 530.86,
+   "text": "And click that subscribe button to subscribe to AI Engineering Simplified. You'll get tons of information here, trust me. Put this playlist, it's right here.",
+   "scene": "screen share, as filmed"
+  }
+ ],
+ "number_mismatches": [
+  {
+   "n": 104,
+   "kind": "added",
+   "script_only": [],
+   "heard_only": [
+    "3"
+   ],
+   "text": "The first 3 questions are how big, which cloud service, and when it started. Those get answered the same way every time, so I'd write them as 3 fixed queries on that table.",
+   "heard": "The first three questions are how big, which cloud service, and when it started. Those get answered the same way every time, so I'd write three of them as three fixed queries on that table.",
+   "tIn": 197.52
+  },
+  {
+   "n": 117,
+   "kind": "left out",
+   "script_only": [
+    "4th"
+   ],
+   "heard_only": [],
+   "text": "That leaves the 4th question. Is it expected? A fixed query can't answer that, because what you check next depends on what you just found.",
+   "heard": "That leaves the fourth question, is this expected? A query can't answer that, because what you check next depends on what you just found.",
+   "tIn": 236.54
+  },
+  {
+   "n": 121,
+   "kind": "left out",
+   "script_only": [
+    "4th"
+   ],
+   "heard_only": [],
+   "text": "This graph would have 8 nodes. 3 nodes are agents. One node writes a verdict, and the verdict is the answer to that 4th question. One node stops and waits for a person. And the last 3 nodes are plain code.",
+   "heard": "The graph would have eight nodes. Three nodes are the agents. One node writes the verdict, and the verdict is the answer to that fourth question. One node stops and waits for a person. And the last three nodes are playing code.",
+   "tIn": 266.9
+  },
+  {
+   "n": 141,
+   "kind": "left out",
+   "script_only": [
+    "4th"
+   ],
+   "heard_only": [],
+   "text": "Then the verdict node reads what the 3 agents found, and it answers the 4th question: is this expected? It's an AI model with no tools, because its only job is to decide.",
+   "heard": "The verdict node reads what the three agents found, and it answers the first question. Is this expected? It's an AI model with no tools, because its only job is to decide.",
+   "tIn": 369.36
+  },
+  {
+   "n": 164,
+   "kind": "added",
+   "script_only": [],
+   "heard_only": [
+    "2"
+   ],
+   "text": "The last node is plain code too, and it saves a record. For every alert a person reviewed, the record holds 2 verdicts side by side: the one the verdict node wrote, and the one the reviewer ended up with.",
+   "heard": "The last node is plain code 2, and saves the record. For every alert a person reviewed, the record holds two verdicts side by side. The one the verdict node wrote, and the one the reviewer ended up with.",
+   "tIn": 469.2
+  }
+ ],
+ "runs": [
+  {
+   "id": "run-01",
+   "tIn": 34.38,
+   "tOut": 124.34,
+   "lines": [
+    63,
+    65,
+    70,
+    72,
+    73,
+    74,
+    76
+   ],
+   "segments": [
+    {
+     "card": "trajectory",
+     "state": null,
+     "kind": "card",
+     "tIn": 34.38,
+     "tOut": 54.38,
+     "lines": [
+      63
+     ]
+    },
+    {
+     "card": "four-layers",
+     "state": null,
+     "kind": "animated-chart",
+     "tIn": 54.38,
+     "tOut": 71.4,
+     "lines": [
+      65
+     ]
+    },
+    {
+     "card": "whole-system",
+     "state": "alert",
+     "kind": "chart-still",
+     "tIn": 71.4,
+     "tOut": 83.3,
+     "lines": [
+      70
+     ]
+    },
+    {
+     "card": "alert-flow",
+     "state": null,
+     "kind": "animated-chart",
+     "tIn": 83.3,
+     "tOut": 116.52,
+     "lines": [
+      72,
+      73,
+      74
+     ]
+    },
+    {
+     "card": "three-clouds",
+     "state": null,
+     "kind": "card",
+     "tIn": 116.52,
+     "tOut": 124.34,
+     "lines": [
+      76
+     ]
+    }
+   ]
+  },
+  {
+   "id": "run-02",
+   "tIn": 131.9,
+   "tOut": 236.24,
+   "lines": [
+    83,
+    85,
+    86,
+    87,
+    92,
+    94,
+    95,
+    100,
+    102,
+    104,
+    106,
+    108,
+    109,
+    111
+   ],
+   "segments": [
+    {
+     "card": "whole-system",
+     "state": "self-service",
+     "kind": "chart-still",
+     "tIn": 131.9,
+     "tOut": 138.64,
+     "lines": [
+      83
+     ]
+    },
+    {
+     "card": "self-service",
+     "state": null,
+     "kind": "animated-chart",
+     "tIn": 138.64,
+     "tOut": 154.66,
+     "lines": [
+      85,
+      86,
+      87
+     ]
+    },
+    {
+     "card": "alert-message",
+     "state": "before",
+     "kind": "card",
+     "tIn": 154.66,
+     "tOut": 163.28,
+     "lines": [
+      92
+     ]
+    },
+    {
+     "card": "four-questions",
+     "state": "all",
+     "kind": "card",
+     "tIn": 163.28,
+     "tOut": 187.12,
+     "lines": [
+      94,
+      95
+     ]
+    },
+    {
+     "card": "whole-system",
+     "state": "first-pass",
+     "kind": "chart-still",
+     "tIn": 187.12,
+     "tOut": 191.96,
+     "lines": [
+      100
+     ]
+    },
+    {
+     "card": "first-pass",
+     "state": "report",
+     "kind": "chart-still",
+     "tIn": 191.96,
+     "tOut": 197.22,
+     "lines": [
+      102
+     ]
+    },
+    {
+     "card": "four-questions",
+     "state": "three",
+     "kind": "card",
+     "tIn": 197.22,
+     "tOut": 208.28,
+     "lines": [
+      104
+     ]
+    },
+    {
+     "card": "first-pass",
+     "state": "athena",
+     "kind": "chart-still",
+     "tIn": 208.28,
+     "tOut": 213.0,
+     "lines": [
+      106
+     ]
+    },
+    {
+     "card": "first-pass-run",
+     "state": null,
+     "kind": "animated-chart",
+     "tIn": 213.0,
+     "tOut": 227.72,
+     "lines": [
+      108,
+      109
+     ]
+    },
+    {
+     "card": "alert-message",
+     "state": "after",
+     "kind": "card",
+     "tIn": 227.72,
+     "tOut": 236.24,
+     "lines": [
+      111
+     ]
+    }
+   ]
+  },
+  {
+   "id": "run-03",
+   "tIn": 245.32,
+   "tOut": 417.08,
+   "lines": [
+    118,
+    119,
+    121,
+    122,
+    124,
+    126,
+    128,
+    129,
+    131,
+    133,
+    135,
+    137,
+    139,
+    141,
+    142,
+    144,
+    149
+   ],
+   "segments": [
+    {
+     "card": "agent-loop",
+     "state": null,
+     "kind": "whiteboard",
+     "tIn": 245.32,
+     "tOut": 266.82,
+     "lines": [
+      118,
+      119
+     ]
+    },
+    {
+     "card": "graph",
+     "state": "all",
+     "kind": "chart-still",
+     "tIn": 266.82,
+     "tOut": 287.92,
+     "lines": [
+      121,
+      122
+     ]
+    },
+    {
+     "card": "graph-parallel",
+     "state": null,
+     "kind": "animated-chart",
+     "tIn": 287.92,
+     "tOut": 297.58,
+     "lines": [
+      124
+     ]
+    },
+    {
+     "card": "three-agents",
+     "state": "cost",
+     "kind": "chart-still",
+     "tIn": 297.58,
+     "tOut": 309.18,
+     "lines": [
+      126
+     ]
+    },
+    {
+     "card": "three-agents",
+     "state": "change",
+     "kind": "chart-still",
+     "tIn": 309.18,
+     "tOut": 332.5,
+     "lines": [
+      128,
+      129
+     ]
+    },
+    {
+     "card": "three-agents",
+     "state": "owner",
+     "kind": "chart-still",
+     "tIn": 332.5,
+     "tOut": 346.94,
+     "lines": [
+      131
+     ]
+    },
+    {
+     "card": "guardrails",
+     "state": "all",
+     "kind": "card",
+     "tIn": 346.94,
+     "tOut": 356.78,
+     "lines": [
+      133
+     ]
+    },
+    {
+     "card": "guardrails",
+     "state": "tools",
+     "kind": "card",
+     "tIn": 356.78,
+     "tOut": 358.68,
+     "lines": [
+      135
+     ]
+    },
+    {
+     "card": "guardrails",
+     "state": "numbers",
+     "kind": "card",
+     "tIn": 358.68,
+     "tOut": 362.86,
+     "lines": [
+      137
+     ]
+    },
+    {
+     "card": "guardrails",
+     "state": "cap",
+     "kind": "card",
+     "tIn": 362.86,
+     "tOut": 369.12,
+     "lines": [
+      139
+     ]
+    },
+    {
+     "card": "graph",
+     "state": "verdict",
+     "kind": "chart-still",
+     "tIn": 369.12,
+     "tOut": 393.9,
+     "lines": [
+      141,
+      142
+     ]
+    },
+    {
+     "card": "verdict-example",
+     "state": null,
+     "kind": "card",
+     "tIn": 393.9,
+     "tOut": 402.42,
+     "lines": [
+      144
+     ]
+    },
+    {
+     "card": "graph",
+     "state": "gate",
+     "kind": "chart-still",
+     "tIn": 402.42,
+     "tOut": 417.08,
+     "lines": [
+      149
+     ]
+    }
+   ]
+  },
+  {
+   "id": "run-04",
+   "tIn": 426.7,
+   "tOut": 509.3,
+   "lines": [
+    153,
+    154,
+    156,
+    157,
+    159,
+    164,
+    166,
+    167,
+    169
+   ],
+   "segments": [
+    {
+     "card": "conditional-edge",
+     "state": null,
+     "kind": "animated-chart",
+     "tIn": 426.7,
+     "tOut": 443.34,
+     "lines": [
+      153,
+      154
+     ]
+    },
+    {
+     "card": "interrupt-checkpointer",
+     "state": null,
+     "kind": "whiteboard",
+     "tIn": 443.34,
+     "tOut": 460.06,
+     "lines": [
+      156,
+      157
+     ]
+    },
+    {
+     "card": "graph",
+     "state": "ticket",
+     "kind": "chart-still",
+     "tIn": 460.06,
+     "tOut": 468.94,
+     "lines": [
+      159
+     ]
+    },
+    {
+     "card": "graph",
+     "state": "record",
+     "kind": "chart-still",
+     "tIn": 468.94,
+     "tOut": 481.36,
+     "lines": [
+      164
+     ]
+    },
+    {
+     "card": "eval-score",
+     "state": null,
+     "kind": "whiteboard",
+     "tIn": 481.36,
+     "tOut": 499.76,
+     "lines": [
+      166,
+      167
+     ]
+    },
+    {
+     "card": "score",
+     "state": "trace",
+     "kind": "card",
+     "tIn": 499.76,
+     "tOut": 509.3,
+     "lines": [
+      169
+     ]
+    }
+   ]
+  }
+ ],
+ "flags": [],
+ "face_windows": [
+  [
+   0.033,
+   124.4
+  ],
+  [
+   509.366,
+   518.433
+  ]
+ ],
+ "face_check": [
+  {
+   "n": 61,
+   "said_in": 0.0,
+   "said_out": 9.66,
+   "on_face_s": 9.63,
+   "ok": true
+  },
+  {
+   "n": 62,
+   "said_in": 11.28,
+   "said_out": 33.92,
+   "on_face_s": 22.64,
+   "ok": true
+  },
+  {
+   "n": 172,
+   "said_in": 509.6,
+   "said_out": 518.18,
+   "on_face_s": 8.58,
+   "ok": true
+  }
+ ],
+ "allow_face_mismatch": false,
+ "problems": [],
+ "machine": "SCRIPT-CUE PASS lines=54 kept=43 changed=11 missing=0 adlibs=2 number_mismatches=0 runs=4 faces=2"
+}

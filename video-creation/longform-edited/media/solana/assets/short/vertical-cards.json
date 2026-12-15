@@ -1,0 +1,36 @@
+{
+  "note": "16:9-sourced short: native-vertical rebuilds + face holds the short comp overlays (SHORT seconds); written by s_vertical_cards",
+  "cards": [
+    {
+      "id": "C3",
+      "kind": "animated-chart",
+      "file": "assets/short/vertical-cards/C3-a-payoff-v.png",
+      "overlay_short": [
+        5.335,
+        13.335
+      ],
+      "replaces": "C3 state A (ours, animated count-up tile, dark, purple glow): 'DTCC' holds, then '114T IN CUSTODY' counts up on the spok"
+    },
+    {
+      "id": "C9",
+      "kind": "receipt",
+      "file": "assets/short/vertical-cards/C9-dtcc-solana-headline-v.png",
+      "overlay_short": [
+        13.335,
+        18.835
+      ],
+      "replaces": "C9: the real DTCC press release, headline 'DTCC Tokenization Service to Connect with Solana' with its sub-headline highl"
+    },
+    {
+      "id": "C6",
+      "kind": "timeline",
+      "file": "assets/short/vertical-cards/C6-lit-v.png",
+      "overlay_short": [
+        18.835,
+        22.835
+      ],
+      "replaces": "C6 final state: the whole timeline with every rung lit (the planned rungs stay OUTLINED, now glowing), the packet restin"
+    }
+  ],
+  "holds": []
+}

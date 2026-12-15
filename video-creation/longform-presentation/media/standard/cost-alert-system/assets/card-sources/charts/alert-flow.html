@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system chart: alert-flow (budget, service, notify)</title>
+<!--
+  SYSTEM-DESIGN CHART, full-frame cover, 1920x1080, 3 states. SCRIPT.md CARDS row `alert-flow`, CH2, one alert left
+  to right: shared-dev -> its budget, 5,000 dollars a month -> AWS Budgets -> SNS -> an email to the FinOps team.
+    budget  "I'd give every account a budget, which is the amount it's allowed to spend in a month. Say a dev account
+            that several teams share gets 5,000 dollars."          -> the account shared-dev and its budget, lit
+    service "On AWS, the service for this is AWS Budgets. I'd create one budget for each account, which is what AWS
+            recommends."                                           -> AWS Budgets lit, with ONE BUDGET PER ACCOUNT under it
+    notify  "When the spend passes the budget, AWS Budgets notifies SNS, Amazon's notification service. SNS emails the
+            FinOps team, which is the team that watches the cloud bill. That email is the alert."
+                                                                   -> SNS and the email to the FinOps team lit, THE ALERT
+  Every AWS box = its name as AWS writes it + its one-line description from the note above the CARDS table (AWS
+  Budgets: TRACKS SPEND AGAINST A BUDGET, SNS: NOTIFICATIONS). UPDATED UP TO 3 TIMES A DAY is a caveat (none of this is
+  real time), so it is gold and stays the same in every state. THE ALERT is the alert's own red tag, the colour of
+  the alert-message card's BUDGET ALERT. THE EXAMPLE (top right): the account and the budget are made up.
+  Facts: RESEARCH.md section 2 (shared-dev, a dev account several teams share; 5,000 dollars a month; the FinOps
+  team gets the alert) and 3 (one budget per account is AWS's guidance; SNS then email; updated up to 3 times a day).
+  Shoot (from this folder): python shoot.py alert-flow.html --out ../../diagrams
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="chart.css">
+<link rel="stylesheet" href="group1.css">
+<link rel="stylesheet" href="flows.css">
+<style>
+/* the budget's figure */
+.fig{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:46px;line-height:1;letter-spacing:-.01em;color:var(--rest-title)}
+.on .fig{color:var(--text-primary)}
+.ev .tn + .fig{margin-top:2px}
+/* the alert: its tag sits on the top border, so its words start lower */
+.ev.tagged{padding-top:34px}
+</style>
+</head>
+<body>
+<template id="chart"></template>
+<script src="chart.js"></script>
+<script src="group1.js"></script>
+<script src="flows.js"></script>
+<script>
+(function () {
+  var C = [[120, 400], [464, 694], [758, 1048], [1166, 1376], [1494, 1800]];   // 5 boxes [left, right]: gaps 64, 64, 118, 118
+  var T = 410, NH = 240, MID = T + NH / 2;                                       // the row
+  var h = [];
+  h.push('<div class="stage">');
+  h.push('<div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);opacity:.12;left:-300px;top:-320px"></div>');
+  h.push('<div class="orb" style="width:620px;height:620px;background:var(--accent-red);opacity:.05;left:1520px;top:760px"></div>');
+  h.push('<div class="head"><h1>How one alert goes out</h1><div class="divider"></div></div>');
+  h.push('<div class="corner"><div class="lg">the example</div></div>');
+
+  // wires, left to right on the row's centre line
+  var w = [];
+  function hw(k, i) { w.push(WIRE(k, 'M' + (C[i][1] + 3) + ',' + MID + ' L' + (C[i + 1][0] - 5) + ',' + MID)); }
+  hw("budget", 0); hw("service", 1); hw("notify", 2); hw("notify", 3);
+  h.push('<svg class="wires" width="1920" height="1080" viewBox="0 0 1920 1080">' + w.join('') + '</svg>');
+  function lab(k, i, t) {
+    h.push('<div class="wl" data-k="' + k + '" style="left:' + C[i][1] + 'px;width:' + (C[i + 1][0] - C[i][1]) + 'px;top:' + (MID - 48) + 'px;text-align:center">' + t + '</div>');
+  }
+  lab("notify", 2, "notifies");
+  lab("notify", 3, "emails");
+
+  function box(k, i, cls, inner) { h.push(NODE({ k: k, cls: cls, x: C[i][0], y: T, w: C[i][1] - C[i][0], h: NH, inner: inner })); }
+  function aws(k, i, name, desc) { h.push(SVC({ k: k, x: C[i][0], y: T, w: C[i][1] - C[i][0], h: NH, name: name, desc: desc })); }
+
+  box("budget", 0, "ev", ICOX("cloud", 42) + '<div class="tn code">shared-dev</div><div class="ts">a dev account several teams share</div>');
+  box("budget", 1, "ev", ICOX("gauge", 40) + '<div class="tn">its budget</div><div class="fig">5,000</div><div class="ts">dollars a month</div>');
+  aws("service", 2, "AWS Budgets", "tracks spend against a budget");
+  aws("notify", 3, "SNS", "notifications");
+  box("notify", 4, "ev tagged", '<div class="tab alert"><span class="tg">the alert</span></div>' + ICO("mail", 42) +
+    '<div class="tn">an email to the FinOps team</div><div class="ts">the team that watches the cloud bill</div>');
+
+  // under AWS Budgets: the AWS guidance (lit with it) and the caveat (gold, never the spotlight)
+  var cx = (C[2][0] + C[2][1]) / 2;
+  h.push('<div data-own style="left:' + (cx - 300) + 'px;width:600px;top:' + (T + NH + 34) + 'px;display:flex;flex-direction:column;align-items:center;gap:16px">' +
+    '<div class="fact" data-k="service">' + ICOX("stack", 24, "", 2.1) + 'one budget per account</div>' +
+    '<div class="fact cav">' + ICO("clock", 24, "", 2.1) + '<span>updated up to <span class="mono">3</span> times a day</span></div></div>');
+  // the short tick that hangs the two facts off the box
+  h.push('<svg class="wires" width="1920" height="1080" viewBox="0 0 1920 1080">' +
+    WIRE("service", 'M' + cx + ',' + (T + NH + 3) + ' L' + cx + ',' + (T + NH + 31), "nohead") + '</svg>');
+  h.push('</div>');
+  document.getElementById("chart").innerHTML = h.join("");
+
+  buildChart({
+    "alert-flow-budget":  { on: ["budget"] },
+    "alert-flow-service": { on: ["service"] },
+    "alert-flow-notify":  { on: ["notify"] }
+  });
+})();
+</script>
+</body>
+</html>

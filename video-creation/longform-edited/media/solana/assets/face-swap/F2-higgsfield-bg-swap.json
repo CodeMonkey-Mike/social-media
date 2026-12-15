@@ -1,0 +1,92 @@
+{
+  "name": "F2",
+  "clip": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\face-swap\\F2-higgsfield-bg-swap.mp4",
+  "clip_frames": 210,
+  "clip_s": 7.0,
+  "fps": 30,
+  "window_s": [
+    32.7,
+    38.033
+  ],
+  "window_frames": [
+    981,
+    1141
+  ],
+  "window_starts_at_clip_s": 0.4,
+  "window_starts_at_clip_frame": 12,
+  "built_from": "one generation (window under ~8 s)",
+  "retime": {
+    "swap": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\bg-swap\\F2-returned.mp4",
+    "voice": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\bg-swap\\F2-audio.mp3",
+    "out": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\face-swap\\F2-higgsfield-bg-swap.mp4",
+    "fps": 30.0,
+    "frames": 210,
+    "source_fps": 24.0,
+    "delay_before_ms": [
+      -111,
+      35
+    ],
+    "residual_delay_after_ms": 10,
+    "speech_windows_locked_pct": 100.0,
+    "window_s": [
+      0.4,
+      5.733
+    ],
+    "window_frames_past_the_end_of_the_returned_clip_pct": 0.0,
+    "delay_curve_s_ms": [
+      [
+        0.5,
+        0
+      ],
+      [
+        1.0,
+        30
+      ],
+      [
+        1.5,
+        -20
+      ],
+      [
+        2.0,
+        -45
+      ],
+      [
+        2.5,
+        -86
+      ],
+      [
+        3.0,
+        -40
+      ],
+      [
+        3.5,
+        -55
+      ],
+      [
+        4.0,
+        -90
+      ],
+      [
+        4.5,
+        -79
+      ],
+      [
+        5.0,
+        -41
+      ],
+      [
+        5.5,
+        -40
+      ],
+      [
+        6.0,
+        -50
+      ],
+      [
+        6.5,
+        -50
+      ]
+    ],
+    "passed": true
+  }
+}

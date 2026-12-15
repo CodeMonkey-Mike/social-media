@@ -1,0 +1,45 @@
+{
+  "settings": {
+    "pad_tail": 0.15,
+    "pad_head": 0.15,
+    "keep_face_pauses": true,
+    "enhance_speech": true,
+    "container_theme": "dark",
+    "whiteboard_share": "0.055-0.115",
+    "container_accent": "solana"
+  },
+  "project": "solana",
+  "updated_at": "2026-12-13T21:55:56",
+  "gates": {
+    "screenplay": {
+      "approved_at": "2026-12-13T12:58:28",
+      "note": "approved via --approve"
+    },
+    "spine_review": {
+      "approved_at": "2026-12-13T13:47:41",
+      "note": "approved via --approve"
+    },
+    "spine": {
+      "approved_at": "2026-12-13T13:58:10",
+      "note": "approved via --approve"
+    },
+    "plan": {
+      "approved_at": "2026-12-13T15:01:36",
+      "note": "approved via --approve"
+    },
+    "blueprint": {
+      "approved_at": "2026-12-13T18:05:30",
+      "note": "approved via --approve"
+    },
+    "draft": {
+      "approved_at": "2026-12-13T21:30:50",
+      "note": "approved via --approve"
+    }
+  },
+  "manual_done": {
+    "card_pauses": {
+      "at": "2026-12-13T21:55:56",
+      "note": ""
+    }
+  }
+}

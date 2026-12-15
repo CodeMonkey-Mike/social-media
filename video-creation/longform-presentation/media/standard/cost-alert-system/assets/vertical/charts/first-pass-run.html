@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system animated chart: first-pass-run (9:16)</title>
+<!--
+  The 9:16 twin of ../../charts/first-pass-run.html (untouched): the same chart, the same words, the same moves on the
+  same words at the SAME local times (its cue table T, copied below unchanged), re-composed NATIVE for a 1080x1920 frame.
+  WINDOW (../../charts/first-pass-run.brief.md): spine 213.00 to 227.72 = 14.72 s, 442 frames at 30 fps; t = 0 is spine
+  213.00. TIME-DRIVEN: window.setT(t) sets the whole frame from t alone (flows-anim-v.js); no CSS transition, animation
+  or rAF. Open with #t=11 to see one moment; no hash = the held end state. Rendered by cover_runs.py --vertical through
+  html_clip.py --frames 442 --size 1080x1920.
+
+  THE LAYOUT is the first-pass vertical still's (flows-v.js FV.fp, the same numbers and words as
+  ../../card-sources/charts/first-pass-vertical.html), at rest at t = 0: the card before it in run-02 is first-pass.athena,
+  so the cut is the same picture going from 2 lit parts to the run. The query path runs DOWN the spine (SNS, the Lambda
+  function, the 3 fixed queries, Athena, the report); the function's 2 outputs leave it to the right (the answers, the
+  graph). The 3 query rows are their own parts, so they light one by one. The graph's lane stays at rest throughout (it
+  is said on the graph card). A part lights when it works and settles to the visited look when its work is done; the
+  function and the answers stay lit to the end (the first-pass-function still).
+  THE MOVES (unchanged from the 16:9 page, each on its word, local seconds):
+    0.54  "SNS": SNS lights; on "sends out the alert" (0.96) a ring leaves it
+    2.64  "starts": a signal runs down to the Lambda function, lit on "lambda function" (3.10)
+    9.96  "runs": a signal runs down to the queries; "three queries" (10.50) lights the 3 rows one by one
+   10.80  the 3 queries travel down to Athena (lit 11.05), which reads the report (lit 11.28)
+   11.30  the answers come back UP the spine to the function, under the boxes; the function pulses as they arrive (12.05)
+   12.05  "sends the answers": they go out along the lane to the right, lit on "FinOps team" (12.60)
+   12.90  held to the end (14.72), under "as a follow-up to the alert."
+  Every AWS box keeps its one-line description. Facts: RESEARCH.md sections 2, 3 and 4.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="flows-chart.css">
+<link rel="stylesheet" href="flows-group1.css">
+<link rel="stylesheet" href="flows-anim.css">
+<link rel="stylesheet" href="flows-v.css">
+</head>
+<body>
+<section class="frame chart portrait" id="frame"><div class="stage" id="stage"></div></section>
+<script src="flows-group1.js"></script>
+<script src="flows-v.js"></script>
+<script src="flows-anim-v.js"></script>
+<script>
+(function () {
+  "use strict";
+  var LEN = 14.72;
+  var T = {                       // ../../charts/first-pass-run.html, unchanged
+    sns: 0.54,                    // "SNS"
+    ring: 0.96,                   // "sends out the alert"
+    toLambda: [2.64, 3.05],       // "starts", lit on "lambda function" (3.10)
+    toQueries: [9.96, 10.28],     // "runs"
+    rows: [10.50, 10.60, 10.70],  // "three queries"
+    toAthena: [10.80, 11.08],     // the 3 queries travel to Athena (0.06 s apart)
+    toReport: [11.05, 11.30],     // Athena reads the report
+    back: [11.30, 12.05],         // the answers come back to the function, under the boxes
+    out: [12.05, 12.60],          // "sends the answers ... to the FinOps team"
+    end: 12.90
+  };
+
+  /* ---------- build: the first-pass vertical still's layout (FV.fp) ---------- */
+  var G = FV.fp;
+  A.fonts();
+  A.defs();
+  var h = [];
+  h.push(FV.orbs("green"));
+  h.push(FV.head("The first investigation", true));
+  h.push('<div class="corner" data-own><div class="fact">' + ICO("terminal", 30, "", 2.2) + "plain code</div></div>");
+
+  var w = [];
+  w.push(A.wireSvg("w0", G.down(G.sns, G.fn), ["rest", "hi", "on"]));
+  w.push(A.wireSvg("w1", G.down(G.fn, G.q), ["rest", "hi", "on"]));
+  w.push(A.wireSvg("w2", G.down(G.q, G.ath), ["rest", "hi", "on"]));
+  w.push(A.wireSvg("w3", G.down(G.ath, G.cur), ["rest", "hi", "on"]));
+  w.push(A.wireSvg("la", G.pathA(), ["rest", "on"]));
+  w.push(A.wireSvg("lb", G.pathB(), ["rest"]));
+  // the answers' way back (never drawn: the signal runs up the spine, under the boxes, from the report to the function)
+  w.push('<path data-wr="back" data-look="rest" d="' + G.back() + '" style="opacity:0;fill:none;stroke:none"/>');
+  h.push('<svg class="wires" width="1080" height="1920" viewBox="0 0 1080 1920">' + w.join("") + "</svg>");
+  // the signals travel UNDER the boxes, so they leave one box and enter the next
+  h.push('<div class="ring" id="ring"></div><div class="ring" id="ring2"></div>');
+  h.push('<div class="tok" data-mover id="d0"></div><div class="tok sm" data-mover id="d1"></div><div class="tok sm" data-mover id="d2"></div>');
+  h.push('<div class="tok" data-mover id="q0"></div><div class="tok" data-mover id="q1"></div><div class="tok" data-mover id="q2"></div>');
+  h.push('<div class="tchip" data-mover id="ans" style="width:' + FV.CHIP[0] + 'px;height:' + FV.CHIP[1] + 'px;border-radius:10px">' + ICO("mail", 28, "", 2.2) + "</div>");
+
+  function lab(name, style, t, looks) {
+    h.push(A.twins(name, looks, function (c, at) {
+      return '<div class="wl' + (c ? " " + c : "") + '" ' + at + ' style="' + style + '">' + t + "</div>";
+    }, true));
+  }
+  lab("l0", FV.labV(G.spine, G.mid(G.sns, G.fn)), "starts", ["rest", "hi", "on"]);
+  lab("l1", FV.labV(G.spine, G.mid(G.fn, G.q)), "runs", ["rest", "hi", "on"]);
+  lab("l3", FV.labV(G.spine, G.mid(G.ath, G.cur)), "reads", ["rest", "hi", "on"]);
+  lab("la", FV.labH(G.fn[0] + G.fn[2], G.ans[0], G.la), "sends", ["rest", "on"]);
+  lab("lb", FV.labH(G.fn[0] + G.fn[2], G.gr[0], G.lb), "starts", ["rest"]);
+
+  function aws(name, b, nm, desc, looks, cls) {
+    h.push(A.twins(name, looks, function (c, at) {
+      return A.svc({ x: b[0], y: b[1], w: b[2], h: b[3], name: nm, desc: desc, cls: cls }, c, at);
+    }));
+  }
+  aws("sns", G.sns, "SNS", "notifications", ["rest", "hi", "on"], "nar");
+  aws("lam", G.fn, "Lambda function", "code that runs when called", ["rest", "on"], "nar");
+  h.push(A.twins("q", ["rest", "hi", "on"], function (c, at) {
+    return A.node({ cls: "qs", x: G.q[0], y: G.q[1], w: G.q[2], h: G.q[3], inner: '<div class="tn qtl"><span class="mono">3</span> fixed queries</div>' }, c, at);
+  }));
+  G.rowWords.forEach(function (txt, k) {
+    var b = G.rowBox(k);
+    h.push(A.twins("r" + k, ["rest", "hi", "on"], function (c, at) {
+      return '<div class="qr' + (c ? " " + c : "") + '" ' + at + ' data-box style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + 'px">' +
+        FV.ico("query", 30, "", 2.2) + txt + "</div>";
+    }));
+  });
+  aws("ath", G.ath, "Athena", "SQL on stored files", ["rest", "hi", "on"]);
+  aws("cur", G.cur, "Cost and Usage Report 2.0", "the full bill as a table", ["rest", "hi", "on"]);
+  h.push(A.twins("ansn", ["rest", "on"], function (c, at) {
+    return A.node({ cls: "ev nar", x: G.ans[0], y: G.ans[1], w: G.ans[2], h: G.ans[3],
+      inner: ICO("mail", 40) + '<div class="tn">the answers</div><div class="ts">sent as a follow-up</div>' }, c, at);
+  }));
+  h.push(A.twins("gr", ["rest"], function (c, at) {
+    return A.node({ cls: "ev gx nar", x: G.gr[0], y: G.gr[1], w: G.gr[2], h: G.gr[3], inner: ICO("graph", 40) + '<div class="tn">the graph</div>' }, c, at);
+  }));
+  document.getElementById("stage").innerHTML = h.join("");
+
+  var SNS = A.tw("sns"), LAM = A.tw("lam"), Q = A.tw("q"), ATH = A.tw("ath"), CUR = A.tw("cur"), ANSN = A.tw("ansn");
+  var ROWS = [0, 1, 2].map(function (k) { return A.tw("r" + k); });
+  var L0 = A.tw("l0"), L1 = A.tw("l1"), L3 = A.tw("l3"), LBL_A = A.tw("la");
+  var Wr = [0, 1, 2, 3].map(function (k) { return A.wire("w" + k); }), WA = A.wire("la"), WB = A.wire("lb"), BACK = A.wire("back");
+  var ring = document.getElementById("ring"), ring2 = document.getElementById("ring2");
+  var d = ["d0", "d1", "d2"].map(function (id) { return document.getElementById(id); });
+  var q = ["q0", "q1", "q2"].map(function (id) { return document.getElementById(id); });
+  var ans = document.getElementById("ans");
+  A.tw("gr"); A.tw("lb");
+
+  // a ring that leaves a box: grows from its edge by up to `grow` px and fades
+  function ringAt(el, box, t0, dur, grow) {
+    var u = A.prog(t, t0, dur), g = grow * A.eOut(u);
+    el.style.left = A.f(box[0] - g, 2) + "px"; el.style.top = A.f(box[1] - g, 2) + "px";
+    el.style.width = A.f(box[2] + 2 * g, 2) + "px"; el.style.height = A.f(box[3] + 2 * g, 2) + "px";
+    A.op(el, u > 0 && u < 1 ? 1 - u : 0);
+  }
+  var t = 0;
+
+  /* ---------- the frame at t (../../charts/first-pass-run.html's setT; the rings grow 8px, not 10: the labels beside
+     the spine and over the lanes sit closer to the boxes here) ---------- */
+  function setT(tt) {
+    t = +tt || 0;
+    var sSns = A.up(t, T.toLambda[1] + 0.25, 0.5), sWork = A.up(t, T.back[1], 0.5);
+    function life(tw, on, settle) { A.look(tw, 1, { on: on * (1 - settle), hi: on * settle }); }
+    life(SNS, A.up(t, T.sns, 0.35), sSns);
+    A.look(LAM, 1, { on: A.up(t, T.toLambda[1], 0.35) });
+    life(Q, A.up(t, T.toQueries[1] - 0.04, 0.3), sWork);
+    ROWS.forEach(function (r, k) { life(r, A.up(t, T.rows[k], 0.2), sWork); });
+    life(ATH, A.up(t, T.toAthena[1] - 0.04, 0.3), sWork);
+    life(CUR, A.up(t, T.toReport[1] - 0.04, 0.3), sWork);
+    A.look(ANSN, 1, { on: A.up(t, T.out[1] - 0.04, 0.35) });
+
+    // the wires: lit as their signal runs, then visited; the answers' lane stays lit
+    A.wlife(Wr[0], A.trip(t, T.toLambda[0], T.toLambda[1]), 1, sSns);
+    A.wlife(Wr[1], A.trip(t, T.toQueries[0], T.toQueries[1]), 1, sWork);
+    A.wlife(Wr[2], A.trip(t, T.toAthena[0], T.toAthena[1]), 1, sWork);
+    A.wlife(Wr[3], A.trip(t, T.toReport[0], T.toReport[1]), 1, sWork);
+    A.wpaint(WA, "rest", 1, 1);
+    A.wpaint(WA, "on", A.trip(t, T.out[0], T.out[1]), 1);
+    A.wpaint(WB, "rest", 1, 1);
+    A.look(L0, 1, { on: A.up(t, T.toLambda[0], 0.3) * (1 - sSns), hi: A.up(t, T.toLambda[0], 0.3) * sSns });
+    A.look(L1, 1, { on: A.up(t, T.toQueries[0], 0.3) * (1 - sWork), hi: A.up(t, T.toQueries[0], 0.3) * sWork });
+    A.look(L3, 1, { on: A.up(t, T.toReport[0], 0.3) * (1 - sWork), hi: A.up(t, T.toReport[0], 0.3) * sWork });
+    A.look(LBL_A, 1, { on: A.up(t, T.out[0], 0.3) });
+
+    // SNS sends the alert out: a ring leaves it; the function pulses as the answers arrive
+    ringAt(ring, G.sns, T.ring, 0.9, 8);
+    ringAt(ring2, G.fn, T.back[1] - 0.08, 0.8, 8);
+
+    // the signals: one leg at a time
+    var leg = null;
+    [[Wr[0], T.toLambda], [Wr[1], T.toQueries], [Wr[3], T.toReport], [BACK, T.back]].forEach(function (lg) {
+      if (!leg && t >= lg[1][0] - 0.01 && t <= lg[1][1] + 0.15) leg = lg;
+    });
+    if (leg) A.comet(d, leg[0], A.trip(t, leg[1][0], leg[1][1]), A.win(t, leg[1][0], leg[1][1], 0.06, 0.12), leg[0] === BACK ? 0.03 : 0.05);
+    else d.forEach(function (e) { A.op(e, 0); });
+    q.forEach(function (e, k) {                      // the 3 queries, 0.06 s apart
+      var a0 = T.toAthena[0] + 0.06 * k, a1 = T.toAthena[1] + 0.06 * k;
+      A.at(e, Wr[2], A.trip(t, a0, a1), A.win(t, a0, a1, 0.05, 0.1));
+    });
+    A.at(ans, WA, A.trip(t, T.out[0], T.out[1]), A.win(t, T.out[0], T.out[1], 0.08, 0.14), FV.CHIP);
+  }
+
+  A.start({ id: "first-pass-run", len: LEN, T: T, setT: setT });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system animated chart: four-layers (9:16)</title>
+<!--
+  The 9:16 twin of ../../charts/four-layers.html (untouched): the same chart, the same words, the same moves on the same
+  words at the SAME local times (its cue table T, copied below unchanged), re-composed NATIVE for a 1080x1920 phone frame.
+  WINDOW (../../charts/four-layers.brief.md): spine 54.38 to 71.40 = 17.02 s, 511 frames at 30 fps; t = 0 is spine 54.38.
+  TIME-DRIVEN: window.setT(t) sets the whole frame from t alone (flows-anim-v.js); no CSS transition, animation or rAF.
+  Open with #t=4.5 to see one moment; no hash = the held end state. Rendered by cover_runs.py --vertical through
+  html_clip.py --frames 511 --size 1080x1920.
+
+  THE LAYOUT is the whole-system vertical still's (flows-v.js FV.ws, the same numbers and words as
+  ../../card-sources/charts/whole-system-vertical.html), and the held end state IS whole-system-all.png (vertical): the
+  4 layers stacked top to bottom, lit, their parts in the visited look, the rail joining their badges down the left.
+  The next card in run-01 is whole-system.alert, the same picture with only layer 1 lit, so the cut is a highlight
+  moving, not a new layout.
+  THE MOVES (unchanged from the 16:9 page, each on its word, local seconds):
+    0.00  the title and the 4 numbered zones, empty
+    1.64  "four layers": the 4 numbers count up, a brief white glow each, top to bottom
+    2.86  "Layer 1": layer 1 lights (badge, zone, THE ALERT on its border); its parts in turn, the last on "alert" (3.96)
+    4.62  "Layer 2": layer 2 lights and the rail joins it to layer 1; its 3 steps on "lets", "set", "budget"
+    8.04  "Layer 3": layer 3 lights, the rail joins it; PLAIN CODE on "playing code" (9.06); its parts from "that" (9.80)
+   12.46  "layer 4": layer 4 lights, the rail joins it; AI agents on "AI" (13.86), the AI's answer on "in" (14.56),
+          the person on "person" (15.42), who glows gold, then settles
+   16.00  held to the end (17.02)
+  Gold = a person's decision. Facts: RESEARCH.md section 2.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="flows-chart.css">
+<link rel="stylesheet" href="flows-group1.css">
+<link rel="stylesheet" href="flows-anim.css">
+<link rel="stylesheet" href="flows-v.css">
+</head>
+<body>
+<section class="frame chart portrait" id="frame"><div class="stage" id="stage"></div></section>
+<script src="flows-group1.js"></script>
+<script src="flows-v.js"></script>
+<script src="flows-anim-v.js"></script>
+<script>
+(function () {
+  "use strict";
+  var LEN = 17.02;
+  var T = {                                              // ../../charts/four-layers.html, unchanged
+    count: [1.64, 1.72, 1.80, 1.88],                    // "four layers": the 4 empty slots (there from t = 0) count up
+    layer: [2.86, 4.62, 8.04, 12.46],                    // "Layer 1" .. "layer 4"
+    parts: [[3.02, 3.42, 3.96], [5.58, 6.22, 6.86], [9.80, 10.32, 10.78], [13.86, 14.56, 15.42]],
+    pill: 9.06,                                          // "playing code" (plain code)
+    person: 15.42,                                       // "person": the gold glow, settled by 15.97
+    end: 16.00
+  };
+
+  /* ---------- build: the whole-system vertical still's layout (FV.ws) ---------- */
+  var G = FV.ws;
+  A.fonts();
+  A.defs();
+  var h = [];
+  h.push(FV.orbs("green"));
+  h.push(FV.head("The cost alert system", true));
+  var rail = [];
+  for (var i = 0; i < 3; i++) rail.push(A.wireSvg("r" + i, G.rail(i), ["on"], { head: false }));
+  h.push('<svg class="wires" width="1080" height="1920" viewBox="0 0 1080 1920">' + rail.join("") + "</svg>");
+  G.layers.forEach(function (l, n) {
+    h.push(A.twins("b" + n, ["rest", "hi", "on"], function (c, at) {
+      return '<div class="lbadge' + (c ? " " + c : "") + '" ' + at + ' style="' + G.badgeStyle(n) + '">' + l.n + "</div>";
+    }));
+    // the zone: plain while empty, with its name on the border once lit (a cross-fade, as the 16:9 zone and name)
+    h.push(A.twins("z" + n, ["rest", "on"], function (c, at) {
+      return c ? G.zoneNamed(n, c, at) : G.zonePlain(n, "", at);
+    }, true));
+    if (l.pill) h.push(A.twins("pill", ["on"], function (c, at) {
+      return '<div class="ztab ' + c + '" ' + at + ' style="' + G.tabStyle() + '">' + G.tabInner() + "</div>";
+    }));
+  });
+  var w = [];
+  G.layers.forEach(function (l, n) { for (var j = 0; j < 2; j++) w.push(A.wireSvg("i" + n + j, G.arrow(n, j), ["hi"])); });
+  h.push('<svg class="wires" width="1080" height="1920" viewBox="0 0 1080 1920">' + w.join("") + "</svg>");
+  G.layers.forEach(function (l, n) {
+    l.parts.forEach(function (p, k) {
+      h.push(A.twins("p" + n + k, p.gate ? ["hi", "on"] : ["hi"], function (c, at) {
+        var b = G.row(n, k);
+        return A.node({ cls: G.partCls(p), x: b[0], y: b[1], w: b[2], h: b[3], inner: G.partInner(p) }, c, at);
+      }));
+    });
+  });
+  document.getElementById("stage").innerHTML = h.join("");
+
+  var P = G.layers.map(function (l, n) {
+    return { b: A.tw("b" + n), z: A.tw("z" + n), pill: l.pill ? A.tw("pill") : null,
+             parts: [0, 1, 2].map(function (k) { return A.tw("p" + n + k); }),
+             wires: [0, 1].map(function (j) { return A.wire("i" + n + j); }) };
+  });
+  var R = [0, 1, 2].map(function (i) { return A.wire("r" + i, { head: false }); });
+
+  /* ---------- the frame at t (../../charts/four-layers.html's setT; the name rides on its zone) ---------- */
+  function setT(t) {
+    t = +t || 0;
+    P.forEach(function (p, n) {
+      var lit = A.up(t, T.layer[n], 0.4), count = A.win(t, T.count[n], T.count[n] + 0.22, 0.15, 0.4);
+      A.look(p.b, 1, { hi: count * (1 - lit), on: lit });
+      A.look(p.z, 1, { on: lit });
+      if (p.pill) A.look(p.pill, A.up(t, T.pill, 0.35));
+      p.parts.forEach(function (tw, k) {
+        var at = T.parts[n][k];
+        A.look(tw, A.up(t, at, 0.35), tw.on ? { on: A.win(t, at, at + 0.22, 0.22, 0.35) } : null);
+      });
+      p.wires.forEach(function (wr, j) {           // the arrow to part j+1 draws just before it arrives
+        var at = T.parts[n][j + 1];
+        A.wpaint(wr, "hi", A.trip(t, at - 0.24, at + 0.02), 1);
+      });
+    });
+    R.forEach(function (wr, i) { A.wpaint(wr, "on", A.trip(t, T.layer[i + 1], T.layer[i + 1] + 0.45), 1); });
+  }
+
+  A.start({ id: "four-layers", len: LEN, T: T, setT: setT });
+})();
+</script>
+</body>
+</html>

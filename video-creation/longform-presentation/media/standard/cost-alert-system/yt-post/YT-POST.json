@@ -1,0 +1,148 @@
+{
+  "label": "FINOPS",
+  "author": "Mike",
+  "slides": [
+    {
+      "kind": "hook",
+      "headline": "Turn an alert into [an explanation]"
+    },
+    {
+      "kind": "image",
+      "headline": "A system in [4 layers]",
+      "image": "assets/diagrams/whole-system-all.png",
+      "crop": [
+        0.0521,
+        0.1528,
+        0.9479,
+        0.9787
+      ],
+      "caption": "The alert, self-service budgets, a first investigation in plain code, then agents and a person."
+    },
+    {
+      "kind": "rows",
+      "headline": "The alert doesn't [say why]",
+      "rows": [
+        [
+          "Fixed query",
+          "How big is the increase?"
+        ],
+        [
+          "Fixed query",
+          "Which cloud service?"
+        ],
+        [
+          "Fixed query",
+          "When did it start?"
+        ],
+        [
+          "Agents",
+          "Is it expected?"
+        ]
+      ],
+      "highlight": 3
+    },
+    {
+      "kind": "image",
+      "headline": "Layer 3: [plain code]",
+      "image": "assets/cards/alert-message-after.png",
+      "crop": [
+        0.0625,
+        0.0537,
+        0.9375,
+        0.8602
+      ],
+      "caption": "SNS also starts a Lambda function that runs {3} fixed queries in Athena and sends the answers as a follow-up."
+    },
+    {
+      "kind": "text",
+      "headline": "Layer 4: [the agents]",
+      "body": "No fixed query can tell if it's expected, because what you check next depends on what you just found. An agent picks its own next step."
+    },
+    {
+      "kind": "image",
+      "headline": "One graph, [8 nodes]",
+      "image": "assets/diagrams/graph-all.png",
+      "crop": [
+        0.0286,
+        0.1481,
+        0.9505,
+        0.9981
+      ],
+      "caption": "{3} agents, a verdict node, one human gate and {3} nodes of plain code, in LangGraph."
+    },
+    {
+      "kind": "rows",
+      "headline": "The verdict: [unexpected]",
+      "rows": [
+        [
+          "Cost agent",
+          "One large server type"
+        ],
+        [
+          "Change agent",
+          "A code change, and a load test still running"
+        ],
+        [
+          "Owner agent",
+          "The search team"
+        ],
+        [
+          "Verdict node",
+          "One of {3} fixed choices"
+        ]
+      ],
+      "highlight": 1
+    },
+    {
+      "kind": "rows",
+      "headline": "One [human gate]",
+      "rows": [
+        [
+          "Expected",
+          "Sent as a follow-up"
+        ],
+        [
+          "Any other",
+          "Goes to a FinOps reviewer"
+        ],
+        [
+          "Interrupt",
+          "Pauses the graph"
+        ],
+        [
+          "Checkpointer",
+          "Saves it all in DynamoDB"
+        ]
+      ],
+      "highlight": 1
+    },
+    {
+      "kind": "text",
+      "headline": "The record is [an eval]",
+      "body": "Each reviewed alert keeps {2} verdicts, the AI's and the reviewer's. If they agree often, I'd let more alerts skip the reviewer."
+    },
+    {
+      "kind": "cta",
+      "headline": "Watch the [full video]",
+      "sub": "Using LangGraph for Budget Alerts in a FinOps Team",
+      "button": "Link in the post"
+    }
+  ],
+  "post": {
+    "headline": "How I'd design a cloud cost alert system that explains itself: plain code first, then LangGraph agents and a human gate",
+    "points": [
+      "3 fixed queries answer how big, which service and when, with no AI",
+      "Every agent tool is read-only, and each agent has a cap on model calls"
+    ],
+    "hashtags": [
+      "#LangGraph",
+      "#FinOps",
+      "#AIAgents"
+    ]
+  },
+  "video_url": "https://youtu.be/hpfcHdFSr5o",
+  "video_title": "Using LangGraph for Budget Alerts in a FinOps Team",
+  "channel": "@aiEngineeringSimplified",
+  "channel_name": "AI Engineering Simplified",
+  "face": "thumbnail/yt-post-face-full.png"
+}

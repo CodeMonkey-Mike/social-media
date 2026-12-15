@@ -1,0 +1,25 @@
+/* =====================================================================================================
+   graph-anim.css: what the 2 time-driven pages graph-parallel and conditional-edge add ON TOP of the `graph`
+   still's look (graph-anim-chart.css + graph-anim-parts.css: copies of ../card-sources/charts/graph-chart.css
+   and graph-parts.css). Loaded last. Nothing here moves by itself: no transition, no animation; graph-anim.js
+   sets every changing property from t.
+   ===================================================================================================== */
+
+/* the kit's film grain as the series' PNG tile (additional-nodes anim.css: Chrome rasterizes the SVG noise again on
+   every frame a page is shot; the PNG is the same 200x200 tile, the same layer, the same 3%; 2 levels at most apart) */
+.frame::after{background-image:url("graph-anim-grain.png")}
+
+/* the gate's own look: graph.html sets these in its page <style>, copied here unchanged */
+.node.gate.gn{gap:6px;padding:26px 14px 10px}
+.gn .nm.ic{display:flex;align-items:center;gap:10px;line-height:1}
+.gn .nm.ic .ico{color:currentColor;opacity:1}
+
+/* a route a token travels: measured, never drawn */
+.route{fill:none;stroke:none}
+/* a token (an answer, a verdict): a cyan dot with a light core, the kit's glow-cyan on the dot */
+.tok .halo{fill:#00c2ff}
+.tok .core{fill:#eafaff}
+
+/* a ring that pulses around a lit part (conditional-edge: the pill, on "conditional edge"); see-through inside */
+.pulse{border-radius:999px;pointer-events:none;
+  box-shadow:0 0 0 3px rgba(0,194,255,.60),0 0 70px rgba(0,194,255,.55)}

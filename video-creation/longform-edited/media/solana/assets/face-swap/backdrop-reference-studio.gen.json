@@ -1,0 +1,29 @@
+[
+  {
+    "created_at": "2026-12-13T18:54:26.273052Z",
+    "display_name": "Nano Banana Pro",
+    "id": "356fd0b3-a5c8-476b-a7a1-f4d3dad6662e",
+    "job_type": "nano_banana_pro",
+    "min_result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/hf_20261213_185426_356fd0b3-a5c8-476b-a7a1-f4d3dad6662e_min.webp",
+    "params": {
+      "application": null,
+      "aspect_ratio": "16:9",
+      "batch_size": 1,
+      "height": 1536,
+      "input_image": null,
+      "input_images": [
+        {
+          "id": "f3d9cc62-d5cc-4dd9-a70a-57410772f69a",
+          "type": "media_input",
+          "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/f3d9cc62-d5cc-4dd9-a70a-57410772f69a_resize.jpg"
+        }
+      ],
+      "prompt": "Edit this photo: remove the man and the microphone completely. Leave ONLY the empty room exactly as it is: the matte black wall, the glowing Solana logo sign of three slanted bars with the purple to green gradient at the upper left, the floating dark shelves on the right with the stacks of coins, the small plants and the purple and teal LED strip light under each shelf. Where the man and the microphone were, continue the black wall and the shelves naturally, so the room is complete and empty. Keep the exact same lighting, colours, framing, lens, softness of focus and grain as the photo. No person, no microphone, no chair, no new objects, no words, no letters, no text.",
+      "resolution": "2k",
+      "surface": null,
+      "width": 2752
+    },
+    "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/hf_20261213_185426_356fd0b3-a5c8-476b-a7a1-f4d3dad6662e.png",
+    "status": "completed"
+  }
+]

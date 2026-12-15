@@ -1,0 +1,57 @@
+# Animated chart `four-layers` (cost-alert-system)
+
+- Kind: `animated-chart` (SCRIPT.md CARDS row `four-layers` = what it shows; its `[SHOW]` line = the beats). Base layout: the `whole-system` still you built (`assets/diagrams/whole-system-*.png`): reuse that exact layout and style so it matches the stills around it.
+- Window on the final spine: in **54.38s**, out **71.40s** = 17.02s = **511 frames** at 30 fps. Full frame 1920x1080.
+- Deliver a TIME-DRIVEN page `assets/charts/four-layers.html` (+ its own js/css if needed): `window.setT(t)` sets the whole picture as a pure function of t (seconds, 0 = the window's in), no CSS transitions/animations/rAF (`html_clip.py` refuses those). Rules: `video-creation/longform-presentation/skills/card-overlays/card-overlays.md` kind `clip`, and the exemplar `video-creation/longform-presentation/media/standard/additional-nodes/assets/charts/crash.html` + `anim.js`/`anim.css`.
+- Each element appears / moves ON the word that names it (local seconds below), never before. Starts on the base layout dimmed or empty (your call), ends on the finished state held >= 1 s. Motion = things travelling along arrows (dots, a token, an email), nodes lighting, a meter filling; keep labels static once drawn.
+- QA stills at a handful of t values into `assets/charts/_qa/four-layers-tNN.NN.png`; open them. You may render a check clip with `python video-creation/longform-presentation/skills/card-overlays/html_clip.py "assets/charts/four-layers.html" --frames 511 --out "overlays/four-layers.mp4" --size 1920x1080`.
+- Facts: RESEARCH.md; made-up example; never a real company, never "Backstage"; no em dashes.
+
+## Words in the window (LOCAL seconds; Whisper medium, slightly off at times)
+-   0.00s  I'd
+-   0.72s  build
+-   0.86s  this
+-   1.06s  system
+-   1.44s  in
+-   1.64s  four
+-   1.92s  layers.
+-   2.86s  Layer
+-   3.02s  1
+-   3.42s  is
+-   3.76s  the
+-   3.96s  alert.
+-   4.62s  Layer
+-   4.92s  2
+-   5.58s  lets
+-   5.80s  the
+-   6.04s  team
+-   6.22s  set
+-   6.48s  its
+-   6.66s  own
+-   6.86s  budget.
+-   8.04s  Layer
+-   8.30s  3
+-   8.74s  is
+-   9.06s  playing
+-   9.30s  code
+-   9.80s  that
+-  10.04s  does
+-  10.32s  the
+-  10.56s  first
+-  10.78s  investigation.
+-  12.30s  And
+-  12.46s  layer
+-  12.68s  4
+-  13.14s  is
+-  13.40s  where
+-  13.66s  the
+-  13.86s  AI
+-  14.20s  comes
+-  14.56s  in,
+-  15.08s  with
+-  15.24s  a
+-  15.42s  person
+-  15.72s  improving
+-  16.10s  what
+-  16.38s  it
+-  16.58s  finds.

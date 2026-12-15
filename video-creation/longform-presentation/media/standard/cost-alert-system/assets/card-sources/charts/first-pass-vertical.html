@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system chart, 9:16: first-pass (report, athena, function)</title>
+<!--
+  The 9:16 cut of first-pass.html (the 16:9 source beside this file, untouched): the same parts, the same words, the
+  same arrows and labels, the same 3 states and the same lit parts, re-composed NATIVE for a 1080x1920 phone frame.
+    report   the Cost and Usage Report 2.0 lit                          (run-02, after whole-system.first-pass)
+    athena   Athena and the 3 fixed queries lit, with the arrow between  (run-02, right before first-pass-run)
+    function SNS, the Lambda function and the answers lit, with their arrows
+  THE LAYOUT (flows-v.js FV.fp, shared with ../../vertical/charts/first-pass-run.html, which starts on this picture at
+  rest): the query path runs DOWN a spine at x 272: SNS, the Lambda function, the 3 fixed queries (a row each, in the
+  script's words), Athena, the report. The function's 2 outputs leave it to the RIGHT: the answers, sent as a follow-up
+  (lit in `function`, so the lit parts are one connected path) and the graph (layer 4, never lit here: it is said on the
+  graph card), as the 16:9 lanes leave it downward. Every AWS box keeps its name and its one-line description. PLAIN
+  CODE (layer 3's tag on whole-system) sits under the headline at the right, where the 16:9 corner stamp sits.
+  Phone sizes: names 44px, words 40px, descriptions 36px capitals, PLAIN CODE 34px; nothing above y 120 or below
+  y 1450 (FV.qa fails the shot otherwise). Styles: the vertical kit, ../../vertical/charts/ (see whole-system-vertical).
+  Facts: RESEARCH.md sections 2, 3 and 4, as the 16:9 card.
+  Shoot (from this folder): python shoot.py first-pass-vertical.html --out ../../vertical/diagrams --size 1080x1920
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../vertical/charts/flows-chart.css">
+<link rel="stylesheet" href="../../vertical/charts/flows-group1.css">
+<link rel="stylesheet" href="../../vertical/charts/flows-anim.css">
+<link rel="stylesheet" href="../../vertical/charts/flows-v.css">
+</head>
+<body>
+<template id="chart"></template>
+<script src="chart.js"></script>
+<script src="group1.js"></script>
+<script src="flows.js"></script>
+<script src="../../vertical/charts/flows-v.js"></script>
+<script>
+(function () {
+  var G = FV.fp, h = [];
+  h.push('<div class="stage">');
+  h.push(FV.orbs("green"));
+  h.push(FV.head("The first investigation"));
+  h.push('<div class="corner"><div class="fact">' + ICO("terminal", 30, "", 2.2) + "plain code</div></div>");
+
+  // wires: the query path down the spine, then the function's 2 outputs to the right
+  var w = [];
+  w.push(WIRE("function", G.down(G.sns, G.fn)));
+  w.push(WIRE("runs", G.down(G.fn, G.q)));
+  w.push(WIRE("athena", G.down(G.q, G.ath)));
+  w.push(WIRE("reads", G.down(G.ath, G.cur)));
+  w.push(WIRE("function", G.pathA()));
+  w.push(WIRE("graph", G.pathB()));
+  h.push('<svg class="wires" width="1080" height="1920" viewBox="0 0 1080 1920">' + w.join("") + "</svg>");
+  function lab(k, style, t) { h.push('<div class="wl" data-k="' + k + '" style="' + style + '">' + t + "</div>"); }
+  lab("function", FV.labV(G.spine, G.mid(G.sns, G.fn)), "starts");
+  lab("runs", FV.labV(G.spine, G.mid(G.fn, G.q)), "runs");
+  lab("reads", FV.labV(G.spine, G.mid(G.ath, G.cur)), "reads");
+  lab("function", FV.labH(G.fn[0] + G.fn[2], G.ans[0], G.la), "sends");
+  lab("graph", FV.labH(G.fn[0] + G.fn[2], G.gr[0], G.lb), "starts");
+
+  function aws(k, b, name, desc, cls) { h.push(SVC({ k: k, cls: cls, x: b[0], y: b[1], w: b[2], h: b[3], name: name, desc: desc })); }
+  aws("function", G.sns, "SNS", "notifications", "nar");
+  aws("function", G.fn, "Lambda function", "code that runs when called", "nar");
+  h.push(NODE({ k: "athena", cls: "qs", x: G.q[0], y: G.q[1], w: G.q[2], h: G.q[3],
+    inner: '<div class="tn qtl"><span class="mono">3</span> fixed queries</div>' }));
+  G.rowWords.forEach(function (t, k) {
+    var b = G.rowBox(k);
+    h.push('<div class="qr" data-k="athena" data-box style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + 'px">' +
+      FV.ico("query", 30, "", 2.2) + t + "</div>");
+  });
+  aws("athena", G.ath, "Athena", "SQL on stored files");
+  aws("report", G.cur, "Cost and Usage Report 2.0", "the full bill as a table");
+  // the function's 2 outputs, at the ends of their lanes
+  h.push(NODE({ k: "function", cls: "ev nar", x: G.ans[0], y: G.ans[1], w: G.ans[2], h: G.ans[3],
+    inner: ICO("mail", 40) + '<div class="tn">the answers</div><div class="ts">sent as a follow-up</div>' }));
+  h.push(NODE({ k: "graph", cls: "ev gx nar", x: G.gr[0], y: G.gr[1], w: G.gr[2], h: G.gr[3],
+    inner: ICO("graph", 40) + '<div class="tn">the graph</div>' }));
+  h.push("</div>");
+  document.getElementById("chart").innerHTML = h.join("");
+
+  buildChart({
+    "first-pass-report":   { on: ["report"] },
+    "first-pass-athena":   { on: ["athena"] },
+    "first-pass-function": { on: ["function"] }
+  }, { portrait: true });
+  FV.checkStills();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+{
+  "spine": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\spine\\ALL.d.enhanced.mp4",
+  "method": [
+    "face-detect"
+  ],
+  "windows": [
+    {
+      "window": [
+        0.0,
+        5.0
+      ],
+      "samples": [
+        56.09,
+        59.9,
+        61.77,
+        60.96,
+        56.2
+      ],
+      "mean_pct": 58.98
+    },
+    {
+      "window": [
+        32.7,
+        38.033
+      ],
+      "samples": [
+        67.29,
+        59.92,
+        54.79,
+        59.24,
+        67.11
+      ],
+      "mean_pct": 61.67
+    },
+    {
+      "window": [
+        107.4,
+        112.033
+      ],
+      "samples": [
+        62.42,
+        56.41,
+        58.33,
+        62.97,
+        57.6
+      ],
+      "mean_pct": 59.55
+    },
+    {
+      "window": [
+        258.3,
+        263.233
+      ],
+      "samples": [
+        87.4,
+        60.08,
+        86.74,
+        60.76,
+        66.8
+      ],
+      "mean_pct": 72.36
+    },
+    {
+      "window": [
+        279.5,
+        281.467
+      ],
+      "samples": [
+        54.97,
+        55.26,
+        54.82,
+        54.61,
+        54.22
+      ],
+      "mean_pct": 54.78
+    }
+  ],
+  "mean_pct": 61.47,
+  "spread": [
+    54.22,
+    87.4
+  ],
+  "crop_keeps_pct_of_width": 56.25,
+  "all_windows_fit_one_offset": true,
+  "objectPosition": "61.5% center",
+  "note": "per-window offsets are fine if the spread is large (skill \u00a71b); QA one frame per FACE window on the render"
+}

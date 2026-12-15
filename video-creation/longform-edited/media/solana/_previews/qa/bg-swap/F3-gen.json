@@ -1,0 +1,64 @@
+{
+  "created_at": "2026-12-14T00:50:18.177791Z",
+  "display_name": "Seedance 2.0",
+  "id": "ecb9118e-a3a4-47ad-8a98-da6c93a3ab64",
+  "job_type": "seedance_2_0",
+  "min_result_url": null,
+  "params": {
+    "aspect_ratio": "16:9",
+    "bitrate_mode": "standard",
+    "duration": 6,
+    "generate_audio": true,
+    "genre": "auto",
+    "height": 480,
+    "medias": [
+      {
+        "data": {
+          "id": "cdfe36ab-ed28-4cbd-883a-185d2ad5b4fc",
+          "type": "media_input",
+          "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/cdfe36ab-ed28-4cbd-883a-185d2ad5b4fc_resize.jpg"
+        },
+        "role": "image"
+      },
+      {
+        "data": {
+          "id": "07cecbbf-e23b-4504-ba53-ef2396991770",
+          "type": "media_input",
+          "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/07cecbbf-e23b-4504-ba53-ef2396991770_resize.jpg"
+        },
+        "role": "image"
+      },
+      {
+        "data": {
+          "id": "8c5b3b85-b412-4b54-b3c3-9b9cc97fec54",
+          "type": "video_input",
+          "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/8c5b3b85-b412-4b54-b3c3-9b9cc97fec54.mp4"
+        },
+        "role": "video"
+      },
+      {
+        "data": {
+          "folder_id": null,
+          "id": "b31608e4-1cce-4930-9c29-8bc7ae80fa02",
+          "type": "audio_input",
+          "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/b31608e4-1cce-4930-9c29-8bc7ae80fa02.mp3"
+        },
+        "role": "audio"
+      }
+    ],
+    "mode": "std",
+    "model": "seedance_2_0",
+    "multi_prompt": [],
+    "multi_shot_mode": "custom",
+    "multi_shots": false,
+    "prompt": "Keep the man exactly as he is in the reference video, frame for frame: the same face, the same green eyes, the same dark curly shoulder-length hair, the same dark navy crew-neck sweater, the same head movements, the same hand gestures and the same lip movements, in sync with the reference audio. He says: The company that holds Wall Street's assets just puts Solana on its roadmap. Keep the black microphone with its round foam windscreen in front of him at the lower centre exactly where it is. Replace ONLY the room behind him with the room from the first reference image: a dark modern studio at night, a matte black wall, a glowing Solana logo sign of three slanted bars in a purple to green gradient at the upper left, floating dark shelves on the right with stacks of coins, small plants and purple and teal LED strip light under each shelf, the background softly out of focus and still. Soft purple rim light on his hair and shoulders from the left, a faint green rim from the right, his face lit softly and naturally, like the man in the second reference image. No blue wall, no wooden door, no doorway, no light switch, no text. Same camera, same framing, same lens, photoreal.",
+    "prompt_language": "en",
+    "reference_elements": [],
+    "resolution": "480p",
+    "speedramp": "auto",
+    "width": 854
+  },
+  "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3DpayTisofJKRYoozZ79gsakYDl/hf_20261214_005018_ecb9118e-a3a4-47ad-8a98-da6c93a3ab64.mp4",
+  "status": "completed",
+  "thumbnail_url": "https://cdn.higgsfield.ai/user_3DpayTisofJKRYoozZ79gsakYDl/hf_20261214_005018_ecb9118e-a3a4-47ad-8a98-da6c93a3ab64_thumbnail.webp"
+}

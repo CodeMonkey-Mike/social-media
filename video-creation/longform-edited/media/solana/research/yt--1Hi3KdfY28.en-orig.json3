@@ -1,0 +1,4871 @@
+{
+  "wireMagic": "pb3",
+  "pens": [ {
+  
+  } ],
+  "wsWinStyles": [ {
+  
+  }, {
+    "mhModeHint": 2,
+    "juJustifCode": 0,
+    "sdScrollDir": 3
+  } ],
+  "wpWinPositions": [ {
+  
+  }, {
+    "apPoint": 6,
+    "ahHorPos": 20,
+    "avVerPos": 100,
+    "rcRows": 2,
+    "ccCols": 40
+  } ],
+  "events": [ {
+    "tStartMs": 0,
+    "dDurationMs": 484105,
+    "id": 1,
+    "wpWinPosId": 1,
+    "wsWinStyleId": 1
+  }, {
+    "tStartMs": 3799,
+    "dDurationMs": 5001,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Hello,"
+    }, {
+      "utf8": " London.",
+      "tOffsetMs": 400
+    } ]
+  }, {
+    "tStartMs": 6089,
+    "dDurationMs": 2711,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 6099,
+    "dDurationMs": 4100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "What"
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 201
+    }, {
+      "utf8": " wild",
+      "tOffsetMs": 401
+    }, {
+      "utf8": " time",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1901
+    }, {
+      "utf8": " be",
+      "tOffsetMs": 2001
+    }, {
+      "utf8": " building",
+      "tOffsetMs": 2201
+    }, {
+      "utf8": " in",
+      "tOffsetMs": 2600
+    } ]
+  }, {
+    "tStartMs": 8790,
+    "dDurationMs": 1409,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 8800,
+    "dDurationMs": 3899,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "payments."
+    } ]
+  }, {
+    "tStartMs": 10189,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 10199,
+    "dDurationMs": 3801,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "I'm"
+    }, {
+      "utf8": " Alex",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " Lang.",
+      "tOffsetMs": 601
+    }, {
+      "utf8": " I'm",
+      "tOffsetMs": 1401
+    }, {
+      "utf8": " here",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " representing",
+      "tOffsetMs": 1700
+    } ]
+  }, {
+    "tStartMs": 12689,
+    "dDurationMs": 1311,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 12699,
+    "dDurationMs": 3101,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Zelle"
+    } ]
+  }, {
+    "tStartMs": 13990,
+    "dDurationMs": 1810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 14000,
+    "dDurationMs": 4200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "and"
+    }, {
+      "utf8": " leading",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " our",
+      "tOffsetMs": 399
+    }, {
+      "utf8": " charge",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " bring",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " consumer",
+      "tOffsetMs": 1300
+    } ]
+  }, {
+    "tStartMs": 15790,
+    "dDurationMs": 2410,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 15800,
+    "dDurationMs": 4200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "payments"
+    }, {
+      "utf8": " on",
+      "tOffsetMs": 599
+    }, {
+      "utf8": " chain.",
+      "tOffsetMs": 900
+    } ]
+  }, {
+    "tStartMs": 18190,
+    "dDurationMs": 1810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 18200,
+    "dDurationMs": 4000,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "I'm excited"
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " tell",
+      "tOffsetMs": 599
+    }, {
+      "utf8": " you",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " little",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " bit",
+      "tOffsetMs": 1300
+    } ]
+  }, {
+    "tStartMs": 19990,
+    "dDurationMs": 2210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 20000,
+    "dDurationMs": 4600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "about"
+    }, {
+      "utf8": " how",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " we're",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " taking",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " Zelle",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " around",
+      "tOffsetMs": 1899
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 2100
+    } ]
+  }, {
+    "tStartMs": 22190,
+    "dDurationMs": 2410,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 22200,
+    "dDurationMs": 2400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "world."
+    } ]
+  }, {
+    "tStartMs": 24789,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 24799,
+    "dDurationMs": 3901,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "So"
+    }, {
+      "utf8": " for",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " those",
+      "tOffsetMs": 201
+    }, {
+      "utf8": " of",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " you",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " who",
+      "tOffsetMs": 701
+    }, {
+      "utf8": " don't",
+      "tOffsetMs": 801
+    }, {
+      "utf8": " know",
+      "tOffsetMs": 1201
+    }, {
+      "utf8": " us",
+      "tOffsetMs": 1401
+    }, {
+      "utf8": " in",
+      "tOffsetMs": 1701
+    } ]
+  }, {
+    "tStartMs": 26690,
+    "dDurationMs": 2010,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 26700,
+    "dDurationMs": 4599,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "this"
+    }, {
+      "utf8": " global",
+      "tOffsetMs": 99
+    }, {
+      "utf8": " audience,",
+      "tOffsetMs": 599
+    } ]
+  }, {
+    "tStartMs": 28690,
+    "dDurationMs": 2609,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 28700,
+    "dDurationMs": 6099,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Zelle"
+    }, {
+      "utf8": " is",
+      "tOffsetMs": 199
+    }, {
+      "utf8": " one",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " of the",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " most",
+      "tOffsetMs": 699
+    }, {
+      "utf8": " transformative",
+      "tOffsetMs": 1000
+    } ]
+  }, {
+    "tStartMs": 31289,
+    "dDurationMs": 3510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 31299,
+    "dDurationMs": 5701,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "payment"
+    }, {
+      "utf8": " networks",
+      "tOffsetMs": 401
+    }, {
+      "utf8": " in",
+      "tOffsetMs": 1601
+    }, {
+      "utf8": " America.",
+      "tOffsetMs": 1701
+    } ]
+  }, {
+    "tStartMs": 34789,
+    "dDurationMs": 2211,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 34799,
+    "dDurationMs": 5500,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "We"
+    }, {
+      "utf8": " help",
+      "tOffsetMs": 201
+    }, {
+      "utf8": " make",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " people's",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " lives",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " just",
+      "tOffsetMs": 1901
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 2101
+    } ]
+  }, {
+    "tStartMs": 36990,
+    "dDurationMs": 3309,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 37000,
+    "dDurationMs": 5799,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "little"
+    }, {
+      "utf8": " bit",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " easier",
+      "tOffsetMs": 599
+    }, {
+      "utf8": " when",
+      "tOffsetMs": 1599
+    }, {
+      "utf8": " you",
+      "tOffsetMs": 1700
+    }, {
+      "utf8": " have",
+      "tOffsetMs": 1799
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 2000
+    }, {
+      "utf8": " pay",
+      "tOffsetMs": 2099
+    } ]
+  }, {
+    "tStartMs": 40289,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 40299,
+    "dDurationMs": 6201,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "or"
+    }, {
+      "utf8": " get",
+      "tOffsetMs": 101
+    }, {
+      "utf8": " paid.",
+      "tOffsetMs": 401
+    } ]
+  }, {
+    "tStartMs": 42789,
+    "dDurationMs": 3711,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 42799,
+    "dDurationMs": 7401,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "In"
+    }, {
+      "utf8": " fact,",
+      "tOffsetMs": 201
+    }, {
+      "utf8": " we",
+      "tOffsetMs": 1401
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 1601
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 1701
+    }, {
+      "utf8": " most",
+      "tOffsetMs": 1901
+    }, {
+      "utf8": " used",
+      "tOffsetMs": 2701
+    } ]
+  }, {
+    "tStartMs": 46490,
+    "dDurationMs": 3710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 46500,
+    "dDurationMs": 6299,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "person-to-person"
+    }, {
+      "utf8": " payment",
+      "tOffsetMs": 1700
+    }, {
+      "utf8": " network",
+      "tOffsetMs": 2099
+    }, {
+      "utf8": " in",
+      "tOffsetMs": 3200
+    } ]
+  }, {
+    "tStartMs": 50190,
+    "dDurationMs": 2609,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 50200,
+    "dDurationMs": 2599,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "America."
+    } ]
+  }, {
+    "tStartMs": 53990,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 54000,
+    "dDurationMs": 4400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "We're"
+    }, {
+      "utf8": " uniquely",
+      "tOffsetMs": 99
+    }, {
+      "utf8": " positioned",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " deliver",
+      "tOffsetMs": 1599
+    } ]
+  }, {
+    "tStartMs": 55990,
+    "dDurationMs": 2410,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 56000,
+    "dDurationMs": 5400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "this"
+    }, {
+      "utf8": " great",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " service",
+      "tOffsetMs": 599
+    }, {
+      "utf8": " because",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " we",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 1700
+    }, {
+      "utf8": " owned",
+      "tOffsetMs": 1900
+    } ]
+  }, {
+    "tStartMs": 58390,
+    "dDurationMs": 3010,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 58400,
+    "dDurationMs": 4300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "and"
+    }, {
+      "utf8": " operated",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " by",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " seven",
+      "tOffsetMs": 1199
+    }, {
+      "utf8": " of",
+      "tOffsetMs": 2000
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 2100
+    }, {
+      "utf8": " largest",
+      "tOffsetMs": 2199
+    } ]
+  }, {
+    "tStartMs": 61390,
+    "dDurationMs": 1310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 61400,
+    "dDurationMs": 4000,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "banks."
+    } ]
+  }, {
+    "tStartMs": 62690,
+    "dDurationMs": 2710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 62700,
+    "dDurationMs": 6100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Bank"
+    }, {
+      "utf8": " of",
+      "tOffsetMs": 99
+    }, {
+      "utf8": " America,",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " Capital",
+      "tOffsetMs": 1099
+    }, {
+      "utf8": " One,",
+      "tOffsetMs": 1600
+    } ]
+  }, {
+    "tStartMs": 65390,
+    "dDurationMs": 3410,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 65400,
+    "dDurationMs": 9100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "JPMorgan"
+    }, {
+      "utf8": " Chase,",
+      "tOffsetMs": 799
+    }, {
+      "utf8": " PNC,",
+      "tOffsetMs": 2000
+    } ]
+  }, {
+    "tStartMs": 68790,
+    "dDurationMs": 5710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 68800,
+    "dDurationMs": 5700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Truist,"
+    }, {
+      "utf8": " US",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " Bank,",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 2500
+    }, {
+      "utf8": " Wells",
+      "tOffsetMs": 2700
+    }, {
+      "utf8": " Fargo.",
+      "tOffsetMs": 3100
+    } ]
+  }, {
+    "tStartMs": 75089,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 75099,
+    "dDurationMs": 6701,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Our"
+    }, {
+      "utf8": " network",
+      "tOffsetMs": 201
+    }, {
+      "utf8": " expands",
+      "tOffsetMs": 701
+    }, {
+      "utf8": " beyond",
+      "tOffsetMs": 1301
+    }, {
+      "utf8": " that.",
+      "tOffsetMs": 1901
+    } ]
+  }, {
+    "tStartMs": 78089,
+    "dDurationMs": 3711,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 78099,
+    "dDurationMs": 5701,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "We"
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " live",
+      "tOffsetMs": 201
+    }, {
+      "utf8": " with",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " over",
+      "tOffsetMs": 801
+    }, {
+      "utf8": " 2,400",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " banks",
+      "tOffsetMs": 2901
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 3500
+    } ]
+  }, {
+    "tStartMs": 81790,
+    "dDurationMs": 2010,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 81800,
+    "dDurationMs": 5200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "credit"
+    }, {
+      "utf8": " unions",
+      "tOffsetMs": 399
+    }, {
+      "utf8": " who",
+      "tOffsetMs": 1399
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " currently",
+      "tOffsetMs": 1600
+    } ]
+  }, {
+    "tStartMs": 83790,
+    "dDurationMs": 3210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 83800,
+    "dDurationMs": 5600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "delivering"
+    }, {
+      "utf8": " Zelle",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " in",
+      "tOffsetMs": 1799
+    }, {
+      "utf8": " their",
+      "tOffsetMs": 2000
+    }, {
+      "utf8": " bank",
+      "tOffsetMs": 2200
+    }, {
+      "utf8": " mobile",
+      "tOffsetMs": 2799
+    } ]
+  }, {
+    "tStartMs": 86990,
+    "dDurationMs": 2410,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 87000,
+    "dDurationMs": 2400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "app."
+    } ]
+  }, {
+    "tStartMs": 89589,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 89599,
+    "dDurationMs": 4000,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "And"
+    }, {
+      "utf8": " when",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " you",
+      "tOffsetMs": 201
+    }, {
+      "utf8": " think",
+      "tOffsetMs": 301
+    }, {
+      "utf8": " about",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " how",
+      "tOffsetMs": 801
+    }, {
+      "utf8": " your",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " daily",
+      "tOffsetMs": 1201
+    } ]
+  }, {
+    "tStartMs": 91189,
+    "dDurationMs": 2410,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 91199,
+    "dDurationMs": 5101,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "life"
+    }, {
+      "utf8": " runs,",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " numbers",
+      "tOffsetMs": 1601
+    }, {
+      "utf8": " speak",
+      "tOffsetMs": 2000
+    }, {
+      "utf8": " for",
+      "tOffsetMs": 2301
+    } ]
+  }, {
+    "tStartMs": 93589,
+    "dDurationMs": 2711,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 93599,
+    "dDurationMs": 4201,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "themselves"
+    }, {
+      "utf8": " on",
+      "tOffsetMs": 701
+    }, {
+      "utf8": " how",
+      "tOffsetMs": 801
+    }, {
+      "utf8": " our",
+      "tOffsetMs": 1201
+    }, {
+      "utf8": " network",
+      "tOffsetMs": 1701
+    }, {
+      "utf8": " delivers",
+      "tOffsetMs": 2201
+    } ]
+  }, {
+    "tStartMs": 96290,
+    "dDurationMs": 1510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 96300,
+    "dDurationMs": 3799,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "that"
+    }, {
+      "utf8": " value.",
+      "tOffsetMs": 299
+    } ]
+  }, {
+    "tStartMs": 97790,
+    "dDurationMs": 2309,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 97800,
+    "dDurationMs": 5899,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Last"
+    }, {
+      "utf8": " year,",
+      "tOffsetMs": 299
+    }, {
+      "utf8": " we",
+      "tOffsetMs": 399
+    }, {
+      "utf8": " processed",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " over",
+      "tOffsetMs": 1299
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " trillion",
+      "tOffsetMs": 1700
+    } ]
+  }, {
+    "tStartMs": 100089,
+    "dDurationMs": 3610,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 100099,
+    "dDurationMs": 7701,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "dollars"
+    }, {
+      "utf8": " in",
+      "tOffsetMs": 701
+    }, {
+      "utf8": " payments",
+      "tOffsetMs": 901
+    }, {
+      "utf8": " volume",
+      "tOffsetMs": 1401
+    }, {
+      "utf8": " on",
+      "tOffsetMs": 2100
+    }, {
+      "utf8": " Zelle.",
+      "tOffsetMs": 2301
+    } ]
+  }, {
+    "tStartMs": 103689,
+    "dDurationMs": 4111,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 103699,
+    "dDurationMs": 6201,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Over"
+    }, {
+      "utf8": " two",
+      "tOffsetMs": 301
+    }, {
+      "utf8": " billion",
+      "tOffsetMs": 701
+    }, {
+      "utf8": " individual",
+      "tOffsetMs": 1701
+    }, {
+      "utf8": " transactions",
+      "tOffsetMs": 2400
+    } ]
+  }, {
+    "tStartMs": 107790,
+    "dDurationMs": 2110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 107800,
+    "dDurationMs": 4700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "moving"
+    }, {
+      "utf8": " throughout",
+      "tOffsetMs": 399
+    }, {
+      "utf8": " our",
+      "tOffsetMs": 1299
+    }, {
+      "utf8": " large",
+      "tOffsetMs": 1399
+    }, {
+      "utf8": " Zelle",
+      "tOffsetMs": 1899
+    } ]
+  }, {
+    "tStartMs": 109890,
+    "dDurationMs": 2610,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 109900,
+    "dDurationMs": 3900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "network."
+    } ]
+  }, {
+    "tStartMs": 112490,
+    "dDurationMs": 1310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 112500,
+    "dDurationMs": 4300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "And"
+    }, {
+      "utf8": " so",
+      "tOffsetMs": 99
+    } ]
+  }, {
+    "tStartMs": 113790,
+    "dDurationMs": 3010,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 113800,
+    "dDurationMs": 7592,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "as"
+    }, {
+      "utf8": " Maya",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " shared,",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " whether",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " means",
+      "tOffsetMs": 1799
+    }, {
+      "utf8": " on",
+      "tOffsetMs": 2799
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 3000
+    } ]
+  }, {
+    "tStartMs": 116790,
+    "dDurationMs": 4602,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 116800,
+    "dDurationMs": 7292,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "daily"
+    }, {
+      "utf8": " basis",
+      "tOffsetMs": 399
+    }, {
+      "utf8": " you",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 1299
+    }, {
+      "utf8": " hiring",
+      "tOffsetMs": 2399
+    } ]
+  }, {
+    "tStartMs": 121382,
+    "dDurationMs": 2710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 121392,
+    "dDurationMs": 3800,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "You"
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " supporting",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " your",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " local",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " farmers",
+      "tOffsetMs": 2100
+    } ]
+  }, {
+    "tStartMs": 124082,
+    "dDurationMs": 1110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 124092,
+    "dDurationMs": 3400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "market."
+    } ]
+  }, {
+    "tStartMs": 125182,
+    "dDurationMs": 2310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 125192,
+    "dDurationMs": 3500,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "You"
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " hiring",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " contractor",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " for",
+      "tOffsetMs": 1900
+    }, {
+      "utf8": " your",
+      "tOffsetMs": 2100
+    } ]
+  }, {
+    "tStartMs": 127482,
+    "dDurationMs": 1210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 127492,
+    "dDurationMs": 2800,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "home."
+    } ]
+  }, {
+    "tStartMs": 128682,
+    "dDurationMs": 1610,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 128692,
+    "dDurationMs": 3900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "You're"
+    }, {
+      "utf8": " owning",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " operating",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " your",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " own",
+      "tOffsetMs": 1399
+    } ]
+  }, {
+    "tStartMs": 130282,
+    "dDurationMs": 2310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 130292,
+    "dDurationMs": 4500,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Pilates"
+    }, {
+      "utf8": " studio.",
+      "tOffsetMs": 600
+    } ]
+  }, {
+    "tStartMs": 132582,
+    "dDurationMs": 2210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 132592,
+    "dDurationMs": 4700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "People"
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " using",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " Zelle",
+      "tOffsetMs": 800
+    } ]
+  }, {
+    "tStartMs": 134782,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 134792,
+    "dDurationMs": 8100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "to"
+    }, {
+      "utf8": " really",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " deliver",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " value",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " because",
+      "tOffsetMs": 2000
+    }, {
+      "utf8": " it's",
+      "tOffsetMs": 2300
+    } ]
+  }, {
+    "tStartMs": 137282,
+    "dDurationMs": 5610,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 137292,
+    "dDurationMs": 5600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "fast,"
+    }, {
+      "utf8": " it's",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " reliable,",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 2600
+    }, {
+      "utf8": " it's",
+      "tOffsetMs": 2800
+    }, {
+      "utf8": " familiar.",
+      "tOffsetMs": 3000
+    } ]
+  }, {
+    "tStartMs": 143082,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 143092,
+    "dDurationMs": 6600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "So"
+    }, {
+      "utf8": " we're",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " not",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " just",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " popular",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " way",
+      "tOffsetMs": 1700
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 2000
+    }, {
+      "utf8": " pay.",
+      "tOffsetMs": 2200
+    } ]
+  }, {
+    "tStartMs": 146782,
+    "dDurationMs": 2910,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 146792,
+    "dDurationMs": 7600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "We"
+    }, {
+      "utf8": " have",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " become",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " vital",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " tool",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 2700
+    }, {
+      "utf8": " is",
+      "tOffsetMs": 2800
+    } ]
+  }, {
+    "tStartMs": 149682,
+    "dDurationMs": 4710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 149692,
+    "dDurationMs": 6000,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "changing"
+    }, {
+      "utf8": " how",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " money",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " moves",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " across",
+      "tOffsetMs": 2300
+    }, {
+      "utf8": " America.",
+      "tOffsetMs": 2700
+    } ]
+  }, {
+    "tStartMs": 154382,
+    "dDurationMs": 1310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 154392,
+    "dDurationMs": 2300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "But"
+    }, {
+      "utf8": " we don't",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " think",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " it",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " should",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " stop",
+      "tOffsetMs": 900
+    } ]
+  }, {
+    "tStartMs": 155682,
+    "dDurationMs": 1010,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 155692,
+    "dDurationMs": 3800,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "there."
+    } ]
+  }, {
+    "tStartMs": 156682,
+    "dDurationMs": 2810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 156692,
+    "dDurationMs": 5100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "So"
+    }, {
+      "utf8": " we",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " believe",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " simplicity",
+      "tOffsetMs": 1400
+    } ]
+  }, {
+    "tStartMs": 159482,
+    "dDurationMs": 2310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 159492,
+    "dDurationMs": 5100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "should"
+    }, {
+      "utf8": " be",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " crossing",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " borders",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " anywhere",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " you",
+      "tOffsetMs": 2200
+    } ]
+  }, {
+    "tStartMs": 161782,
+    "dDurationMs": 2810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 161792,
+    "dDurationMs": 4100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "have"
+    }, {
+      "utf8": " friends",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " family",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " around",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 2700
+    } ]
+  }, {
+    "tStartMs": 164582,
+    "dDurationMs": 1310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 164592,
+    "dDurationMs": 4100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "world."
+    } ]
+  }, {
+    "tStartMs": 165882,
+    "dDurationMs": 2810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 165892,
+    "dDurationMs": 5500,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "We"
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " thrilled",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " take",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 1900
+    }, {
+      "utf8": " Zelle-like",
+      "tOffsetMs": 2100
+    } ]
+  }, {
+    "tStartMs": 168682,
+    "dDurationMs": 2710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 168692,
+    "dDurationMs": 4500,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "experience"
+    }, {
+      "utf8": " where",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " if",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " you",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " know",
+      "tOffsetMs": 1900
+    }, {
+      "utf8": " someone's",
+      "tOffsetMs": 2200
+    } ]
+  }, {
+    "tStartMs": 171382,
+    "dDurationMs": 1810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 171392,
+    "dDurationMs": 5000,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "mobile"
+    }, {
+      "utf8": " phone",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " number",
+      "tOffsetMs": 700
+    } ]
+  }, {
+    "tStartMs": 173182,
+    "dDurationMs": 3210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 173192,
+    "dDurationMs": 6300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "or"
+    }, {
+      "utf8": " their",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " email",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " address,",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " you",
+      "tOffsetMs": 2400
+    }, {
+      "utf8": " can",
+      "tOffsetMs": 2500
+    }, {
+      "utf8": " send",
+      "tOffsetMs": 2800
+    } ]
+  }, {
+    "tStartMs": 176382,
+    "dDurationMs": 3110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 176392,
+    "dDurationMs": 5800,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "them"
+    }, {
+      "utf8": " money",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " near",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " instantly",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " without",
+      "tOffsetMs": 2800
+    } ]
+  }, {
+    "tStartMs": 179482,
+    "dDurationMs": 2710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 179492,
+    "dDurationMs": 5900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "knowing"
+    }, {
+      "utf8": " their",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " banking",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " information",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " or",
+      "tOffsetMs": 2500
+    } ]
+  }, {
+    "tStartMs": 182182,
+    "dDurationMs": 3210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 182192,
+    "dDurationMs": 5600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "anything"
+    }, {
+      "utf8": " that's",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " little",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " bit",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " complex.",
+      "tOffsetMs": 1100
+    } ]
+  }, {
+    "tStartMs": 185382,
+    "dDurationMs": 2410,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 185392,
+    "dDurationMs": 6500,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "And"
+    }, {
+      "utf8": " for",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " financial",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " institutions",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " around",
+      "tOffsetMs": 2000
+    } ]
+  }, {
+    "tStartMs": 187782,
+    "dDurationMs": 4110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 187792,
+    "dDurationMs": 6900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "the"
+    }, {
+      "utf8": " world,",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " this",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " is",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " a massive",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " opportunity",
+      "tOffsetMs": 2800
+    } ]
+  }, {
+    "tStartMs": 191882,
+    "dDurationMs": 2810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 191892,
+    "dDurationMs": 5700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "to"
+    }, {
+      "utf8": " take",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " advantage",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " of",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " reach",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 2500
+    }, {
+      "utf8": " get",
+      "tOffsetMs": 2600
+    } ]
+  }, {
+    "tStartMs": 194682,
+    "dDurationMs": 2910,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 194692,
+    "dDurationMs": 5700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "access"
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " consumer",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " payments",
+      "tOffsetMs": 1700
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 2700
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 2800
+    } ]
+  }, {
+    "tStartMs": 197582,
+    "dDurationMs": 2810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 197592,
+    "dDurationMs": 6700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "currently"
+    }, {
+      "utf8": " happening",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " on",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " a daily",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " basis",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " in",
+      "tOffsetMs": 2700
+    } ]
+  }, {
+    "tStartMs": 200382,
+    "dDurationMs": 3910,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 200392,
+    "dDurationMs": 3900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "the"
+    }, {
+      "utf8": " United",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " States",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " with",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " Zelle.",
+      "tOffsetMs": 1600
+    } ]
+  }, {
+    "tStartMs": 204682,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 204692,
+    "dDurationMs": 4000,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "So"
+    }, {
+      "utf8": " why",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " we",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " focused",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " here?",
+      "tOffsetMs": 900
+    } ]
+  }, {
+    "tStartMs": 206782,
+    "dDurationMs": 1910,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 206792,
+    "dDurationMs": 3700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Because"
+    }, {
+      "utf8": " sending",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " money",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " around",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " the world",
+      "tOffsetMs": 1100
+    } ]
+  }, {
+    "tStartMs": 208682,
+    "dDurationMs": 1810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 208692,
+    "dDurationMs": 4900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "is"
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " pain.",
+      "tOffsetMs": 200
+    } ]
+  }, {
+    "tStartMs": 210482,
+    "dDurationMs": 3110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 210492,
+    "dDurationMs": 5700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "It's"
+    }, {
+      "utf8": " complex,",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " it's",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " fragmented,",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 2800
+    }, {
+      "utf8": " it's",
+      "tOffsetMs": 2900
+    } ]
+  }, {
+    "tStartMs": 213582,
+    "dDurationMs": 2610,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 213592,
+    "dDurationMs": 4700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "often"
+    }, {
+      "utf8": " unfamiliar.",
+      "tOffsetMs": 500
+    } ]
+  }, {
+    "tStartMs": 216182,
+    "dDurationMs": 2110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 216192,
+    "dDurationMs": 4300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Over"
+    }, {
+      "utf8": " half",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " of",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " remittance",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " services",
+      "tOffsetMs": 1400
+    } ]
+  }, {
+    "tStartMs": 218282,
+    "dDurationMs": 2210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 218292,
+    "dDurationMs": 5100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "that"
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " offered",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " today",
+      "tOffsetMs": 900
+    } ]
+  }, {
+    "tStartMs": 220482,
+    "dDurationMs": 2910,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 220492,
+    "dDurationMs": 5000,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "don't"
+    }, {
+      "utf8": " deliver",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " money",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " as",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " fast",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " as",
+      "tOffsetMs": 2400
+    }, {
+      "utf8": " we'd",
+      "tOffsetMs": 2500
+    }, {
+      "utf8": " like",
+      "tOffsetMs": 2700
+    } ]
+  }, {
+    "tStartMs": 223382,
+    "dDurationMs": 2110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 223392,
+    "dDurationMs": 3700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "them"
+    }, {
+      "utf8": " to.",
+      "tOffsetMs": 200
+    } ]
+  }, {
+    "tStartMs": 225482,
+    "dDurationMs": 1610,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 225492,
+    "dDurationMs": 3300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "So"
+    }, {
+      "utf8": " as",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " we",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " all",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " know,",
+      "tOffsetMs": 500
+    } ]
+  }, {
+    "tStartMs": 227082,
+    "dDurationMs": 1710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 227092,
+    "dDurationMs": 4300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "time"
+    }, {
+      "utf8": " is",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " money.",
+      "tOffsetMs": 500
+    } ]
+  }, {
+    "tStartMs": 228782,
+    "dDurationMs": 2610,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 228792,
+    "dDurationMs": 6400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "And"
+    }, {
+      "utf8": " at",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " Zelle,",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " we",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " deliver",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " both.",
+      "tOffsetMs": 1500
+    } ]
+  }, {
+    "tStartMs": 231382,
+    "dDurationMs": 3810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 231392,
+    "dDurationMs": 6900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Now"
+    }, {
+      "utf8": " we",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " can",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " do",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " in",
+      "tOffsetMs": 1700
+    }, {
+      "utf8": " any",
+      "tOffsetMs": 1900
+    }, {
+      "utf8": " country",
+      "tOffsetMs": 2200
+    } ]
+  }, {
+    "tStartMs": 235182,
+    "dDurationMs": 3110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 235192,
+    "dDurationMs": 7600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "with"
+    }, {
+      "utf8": " our",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " Zelle",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " stablecoin.",
+      "tOffsetMs": 1500
+    } ]
+  }, {
+    "tStartMs": 238282,
+    "dDurationMs": 4510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 238292,
+    "dDurationMs": 8002,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "We"
+    }, {
+      "utf8": " are thrilled",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " introduce",
+      "tOffsetMs": 1700
+    }, {
+      "utf8": " Zelle",
+      "tOffsetMs": 3000
+    }, {
+      "utf8": " USD",
+      "tOffsetMs": 3400
+    } ]
+  }, {
+    "tStartMs": 242782,
+    "dDurationMs": 3512,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 242792,
+    "dDurationMs": 5602,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "to"
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 102
+    }, {
+      "utf8": " participating",
+      "tOffsetMs": 202
+    }, {
+      "utf8": " institutions",
+      "tOffsetMs": 1302
+    }, {
+      "utf8": " in",
+      "tOffsetMs": 3002
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 3502
+    } ]
+  }, {
+    "tStartMs": 246284,
+    "dDurationMs": 2110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 246294,
+    "dDurationMs": 5600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Zebu"
+    }, {
+      "utf8": " network.",
+      "tOffsetMs": 300
+    } ]
+  }, {
+    "tStartMs": 248384,
+    "dDurationMs": 3510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 248394,
+    "dDurationMs": 5500,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "ZebuSD"
+    }, {
+      "utf8": " is",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " dollar",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " backed",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " stable",
+      "tOffsetMs": 2100
+    }, {
+      "utf8": " coin",
+      "tOffsetMs": 2500
+    } ]
+  }, {
+    "tStartMs": 251884,
+    "dDurationMs": 2010,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 251894,
+    "dDurationMs": 4300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "developed"
+    }, {
+      "utf8": " in",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " partnership",
+      "tOffsetMs": 600
+    } ]
+  }, {
+    "tStartMs": 253884,
+    "dDurationMs": 2310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 253894,
+    "dDurationMs": 5400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "with"
+    }, {
+      "utf8": " Anchorage",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " Digital",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " is",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " built",
+      "tOffsetMs": 1900
+    }, {
+      "utf8": " for",
+      "tOffsetMs": 2200
+    } ]
+  }, {
+    "tStartMs": 256184,
+    "dDurationMs": 3110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 256194,
+    "dDurationMs": 6000,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "payments,"
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " move",
+      "tOffsetMs": 1299
+    }, {
+      "utf8": " across",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " borders,",
+      "tOffsetMs": 1900
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 3000
+    } ]
+  }, {
+    "tStartMs": 259284,
+    "dDurationMs": 2910,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 259294,
+    "dDurationMs": 5400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "for"
+    }, {
+      "utf8": " conversions.",
+      "tOffsetMs": 199
+    } ]
+  }, {
+    "tStartMs": 262184,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 262194,
+    "dDurationMs": 5700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "And"
+    }, {
+      "utf8": " so",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " we're",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " here",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " today",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " talk",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " about",
+      "tOffsetMs": 1900
+    } ]
+  }, {
+    "tStartMs": 264684,
+    "dDurationMs": 3210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 264694,
+    "dDurationMs": 5700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "our"
+    }, {
+      "utf8": " partnership",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " with",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " Solana.",
+      "tOffsetMs": 1000
+    } ]
+  }, {
+    "tStartMs": 267884,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 267894,
+    "dDurationMs": 5500,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Solana"
+    }, {
+      "utf8": " is",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " partner",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " we",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " chose",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " because",
+      "tOffsetMs": 1700
+    } ]
+  }, {
+    "tStartMs": 270384,
+    "dDurationMs": 3010,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 270394,
+    "dDurationMs": 5700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "we're"
+    }, {
+      "utf8": " here",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " deliver",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " payments",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " at",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " scale.",
+      "tOffsetMs": 1700
+    } ]
+  }, {
+    "tStartMs": 273384,
+    "dDurationMs": 2710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 273394,
+    "dDurationMs": 5700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "And"
+    }, {
+      "utf8": " Solana",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " presents",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " features",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 2500
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 2600
+    } ]
+  }, {
+    "tStartMs": 276084,
+    "dDurationMs": 3010,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 276094,
+    "dDurationMs": 6900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "growing"
+    }, {
+      "utf8": " stable",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " coin",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " ecosystem",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 2600
+    }, {
+      "utf8": " gives",
+      "tOffsetMs": 2800
+    } ]
+  }, {
+    "tStartMs": 279084,
+    "dDurationMs": 3910,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 279094,
+    "dDurationMs": 3900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "us"
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " great",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " place",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " build.",
+      "tOffsetMs": 1400
+    } ]
+  }, {
+    "tStartMs": 283084,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 283094,
+    "dDurationMs": 3900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "In"
+    }, {
+      "utf8": " developing",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " ZebuSD",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " on",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " a public",
+      "tOffsetMs": 2000
+    } ]
+  }, {
+    "tStartMs": 285484,
+    "dDurationMs": 1510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 285494,
+    "dDurationMs": 4100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "blockchain,"
+    } ]
+  }, {
+    "tStartMs": 286984,
+    "dDurationMs": 2610,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 286994,
+    "dDurationMs": 6800,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "our"
+    }, {
+      "utf8": " goal",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " is",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " protect",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " consumers'",
+      "tOffsetMs": 1700
+    } ]
+  }, {
+    "tStartMs": 289584,
+    "dDurationMs": 4210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 289594,
+    "dDurationMs": 6800,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "sensitive"
+    }, {
+      "utf8": " payment",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " information.",
+      "tOffsetMs": 2200
+    } ]
+  }, {
+    "tStartMs": 293784,
+    "dDurationMs": 2610,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 293794,
+    "dDurationMs": 6200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "At"
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " same",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " time,",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " preserving",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 1900
+    }, {
+      "utf8": " checks",
+      "tOffsetMs": 2000
+    } ]
+  }, {
+    "tStartMs": 296384,
+    "dDurationMs": 3610,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 296394,
+    "dDurationMs": 6300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "that"
+    }, {
+      "utf8": " banks",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " need",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " monitor",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 2400
+    }, {
+      "utf8": " identify",
+      "tOffsetMs": 2500
+    } ]
+  }, {
+    "tStartMs": 299984,
+    "dDurationMs": 2710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 299994,
+    "dDurationMs": 6400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "suspicious"
+    }, {
+      "utf8": " activity.",
+      "tOffsetMs": 1000
+    } ]
+  }, {
+    "tStartMs": 302684,
+    "dDurationMs": 3710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 302694,
+    "dDurationMs": 6000,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "So"
+    }, {
+      "utf8": " we're",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " partnering",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " closely",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " with",
+      "tOffsetMs": 2300
+    }, {
+      "utf8": " Solana",
+      "tOffsetMs": 2600
+    } ]
+  }, {
+    "tStartMs": 306384,
+    "dDurationMs": 2310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 306394,
+    "dDurationMs": 5400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "to"
+    }, {
+      "utf8": " test",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " out",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " new",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " privacy",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " features",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 2100
+    } ]
+  }, {
+    "tStartMs": 308684,
+    "dDurationMs": 3110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 308694,
+    "dDurationMs": 5500,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "support"
+    }, {
+      "utf8": " fraud",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " prevention,",
+      "tOffsetMs": 1300
+    } ]
+  }, {
+    "tStartMs": 311784,
+    "dDurationMs": 2410,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 311794,
+    "dDurationMs": 3900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "legal"
+    }, {
+      "utf8": " obligations,",
+      "tOffsetMs": 500
+    } ]
+  }, {
+    "tStartMs": 314184,
+    "dDurationMs": 1510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 314194,
+    "dDurationMs": 4600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "and"
+    }, {
+      "utf8": " appropriate",
+      "tOffsetMs": 100
+    } ]
+  }, {
+    "tStartMs": 315684,
+    "dDurationMs": 3110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 315694,
+    "dDurationMs": 5400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "regulatory"
+    }, {
+      "utf8": " oversight.",
+      "tOffsetMs": 1200
+    } ]
+  }, {
+    "tStartMs": 318784,
+    "dDurationMs": 2310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 318794,
+    "dDurationMs": 4400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "So"
+    }, {
+      "utf8": " today",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " I'm",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " excited",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " give",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " a brief",
+      "tOffsetMs": 1800
+    } ]
+  }, {
+    "tStartMs": 321084,
+    "dDurationMs": 2110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 321094,
+    "dDurationMs": 4600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "look"
+    }, {
+      "utf8": " into",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " some",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " of the",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " testing",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " we",
+      "tOffsetMs": 2000
+    } ]
+  }, {
+    "tStartMs": 323184,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 323194,
+    "dDurationMs": 6300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "are"
+    }, {
+      "utf8": " doing",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " with",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " confidential",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " transfers",
+      "tOffsetMs": 1700
+    } ]
+  }, {
+    "tStartMs": 325684,
+    "dDurationMs": 3810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 325694,
+    "dDurationMs": 6300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "and"
+    }, {
+      "utf8": " confidential",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " balances",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " with",
+      "tOffsetMs": 2100
+    }, {
+      "utf8": " ZebuSD",
+      "tOffsetMs": 2300
+    }, {
+      "utf8": " on",
+      "tOffsetMs": 3700
+    } ]
+  }, {
+    "tStartMs": 329484,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 329494,
+    "dDurationMs": 2500,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Solana."
+    } ]
+  }, {
+    "tStartMs": 333084,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 333094,
+    "dDurationMs": 4100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "So"
+    }, {
+      "utf8": " in",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " this",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " demo,",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " I'll",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " be",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " walking",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " through",
+      "tOffsetMs": 1400
+    } ]
+  }, {
+    "tStartMs": 334684,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 334694,
+    "dDurationMs": 4500,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "three"
+    }, {
+      "utf8": " transactions,",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " public",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 2200
+    } ]
+  }, {
+    "tStartMs": 337184,
+    "dDurationMs": 2010,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 337194,
+    "dDurationMs": 3700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "confidential,"
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " show",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " little",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " bit",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " of",
+      "tOffsetMs": 1900
+    } ]
+  }, {
+    "tStartMs": 339184,
+    "dDurationMs": 1710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 339194,
+    "dDurationMs": 6700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "what"
+    }, {
+      "utf8": " we're",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " testing",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " as",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " we",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " bring",
+      "tOffsetMs": 1300
+    } ]
+  }, {
+    "tStartMs": 340884,
+    "dDurationMs": 5010,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 340894,
+    "dDurationMs": 7300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "institutions"
+    }, {
+      "utf8": " onto",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " our",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " network",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " at",
+      "tOffsetMs": 2500
+    }, {
+      "utf8": " scale.",
+      "tOffsetMs": 2600
+    } ]
+  }, {
+    "tStartMs": 345884,
+    "dDurationMs": 2310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 345894,
+    "dDurationMs": 4600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "So"
+    }, {
+      "utf8": " you'll",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " see",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " here",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " there's",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " $5",
+      "tOffsetMs": 1900
+    } ]
+  }, {
+    "tStartMs": 348184,
+    "dDurationMs": 2310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 348194,
+    "dDurationMs": 7100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "million"
+    }, {
+      "utf8": " ZebuSD",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " balance",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 1900
+    }, {
+      "utf8": " has",
+      "tOffsetMs": 2000
+    }, {
+      "utf8": " been",
+      "tOffsetMs": 2200
+    } ]
+  }, {
+    "tStartMs": 350484,
+    "dDurationMs": 4810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 350494,
+    "dDurationMs": 4800,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "minted"
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " will",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " be",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " sent",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " Bank",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " Alpha.",
+      "tOffsetMs": 2400
+    } ]
+  }, {
+    "tStartMs": 355384,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 355394,
+    "dDurationMs": 4200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Bank"
+    }, {
+      "utf8": " Alpha",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " is",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " then",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " able",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " take",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 1700
+    } ]
+  }, {
+    "tStartMs": 357184,
+    "dDurationMs": 2410,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 357194,
+    "dDurationMs": 5200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "portion"
+    }, {
+      "utf8": " of",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " balance",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " treat",
+      "tOffsetMs": 1700
+    }, {
+      "utf8": " it",
+      "tOffsetMs": 2000
+    }, {
+      "utf8": " as",
+      "tOffsetMs": 2200
+    } ]
+  }, {
+    "tStartMs": 359584,
+    "dDurationMs": 2810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 359594,
+    "dDurationMs": 4901,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "confidential,"
+    }, {
+      "utf8": " now",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " visible",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 2300
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 2400
+    }, {
+      "utf8": " Zebu",
+      "tOffsetMs": 2500
+    } ]
+  }, {
+    "tStartMs": 362384,
+    "dDurationMs": 2111,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 362394,
+    "dDurationMs": 4901,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "network"
+    }, {
+      "utf8": " operator",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " the bank",
+      "tOffsetMs": 1501
+    } ]
+  }, {
+    "tStartMs": 364485,
+    "dDurationMs": 2810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 364495,
+    "dDurationMs": 2800,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "themselves."
+    } ]
+  }, {
+    "tStartMs": 368185,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 368195,
+    "dDurationMs": 4400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Bank"
+    }, {
+      "utf8": " Alpha",
+      "tOffsetMs": 400
+    } ]
+  }, {
+    "tStartMs": 369685,
+    "dDurationMs": 2910,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 369695,
+    "dDurationMs": 5400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "can"
+    }, {
+      "utf8": " now",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " make",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " transfer",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 2100
+    }, {
+      "utf8": " bank",
+      "tOffsetMs": 2200
+    }, {
+      "utf8": " beta",
+      "tOffsetMs": 2500
+    } ]
+  }, {
+    "tStartMs": 372585,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 372595,
+    "dDurationMs": 3800,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "with"
+    }, {
+      "utf8": " a",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " portion",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " of",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " confidential",
+      "tOffsetMs": 1800
+    } ]
+  }, {
+    "tStartMs": 375085,
+    "dDurationMs": 1310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 375095,
+    "dDurationMs": 5900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "balance"
+    } ]
+  }, {
+    "tStartMs": 376385,
+    "dDurationMs": 4610,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 376395,
+    "dDurationMs": 4600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "and"
+    }, {
+      "utf8": " send",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " Zelle",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " USD",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " on",
+      "tOffsetMs": 2000
+    }, {
+      "utf8": " chain.",
+      "tOffsetMs": 2200
+    } ]
+  }, {
+    "tStartMs": 382585,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 382595,
+    "dDurationMs": 5400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "So"
+    }, {
+      "utf8": " as",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " bank",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " beta",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " initiates",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " an encrypted",
+      "tOffsetMs": 1900
+    } ]
+  }, {
+    "tStartMs": 385185,
+    "dDurationMs": 2810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 385195,
+    "dDurationMs": 5300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "transfer"
+    }, {
+      "utf8": " where",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " amount",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " is",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " hidden",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " from",
+      "tOffsetMs": 2600
+    } ]
+  }, {
+    "tStartMs": 387985,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 387995,
+    "dDurationMs": 4100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "the"
+    }, {
+      "utf8": " public",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " chain,",
+      "tOffsetMs": 500
+    } ]
+  }, {
+    "tStartMs": 390485,
+    "dDurationMs": 1610,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 390495,
+    "dDurationMs": 4800,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "bank"
+    }, {
+      "utf8": " Alpha",
+      "tOffsetMs": 300
+    } ]
+  }, {
+    "tStartMs": 392085,
+    "dDurationMs": 3210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 392095,
+    "dDurationMs": 5700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "can"
+    }, {
+      "utf8": " now",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " accept",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " transfer.",
+      "tOffsetMs": 1600
+    } ]
+  }, {
+    "tStartMs": 395285,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 395295,
+    "dDurationMs": 5200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Bank"
+    }, {
+      "utf8": " Alpha",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " has",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " ability",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " decrypt",
+      "tOffsetMs": 2000
+    } ]
+  }, {
+    "tStartMs": 397785,
+    "dDurationMs": 2710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 397795,
+    "dDurationMs": 6000,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "that"
+    }, {
+      "utf8": " confidential",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " balance,",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " receive",
+      "tOffsetMs": 2000
+    }, {
+      "utf8": " it",
+      "tOffsetMs": 2400
+    }, {
+      "utf8": " on",
+      "tOffsetMs": 2500
+    } ]
+  }, {
+    "tStartMs": 400485,
+    "dDurationMs": 3310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 400495,
+    "dDurationMs": 3300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "chain"
+    }, {
+      "utf8": " in",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " their",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " wallet",
+      "tOffsetMs": 800
+    } ]
+  }, {
+    "tStartMs": 404585,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 404595,
+    "dDurationMs": 7000,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "and"
+    }, {
+      "utf8": " top",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " up",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " their",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " own",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " confidential",
+      "tOffsetMs": 1200
+    } ]
+  }, {
+    "tStartMs": 406285,
+    "dDurationMs": 5310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 406295,
+    "dDurationMs": 5300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "balance"
+    }, {
+      "utf8": " operating",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " on",
+      "tOffsetMs": 2200
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 2400
+    }, {
+      "utf8": " Zelle",
+      "tOffsetMs": 2500
+    }, {
+      "utf8": " network.",
+      "tOffsetMs": 2700
+    } ]
+  }, {
+    "tStartMs": 411685,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 411695,
+    "dDurationMs": 4100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Once"
+    }, {
+      "utf8": " bank",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " beta",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " receives",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 1700
+    } ]
+  }, {
+    "tStartMs": 413485,
+    "dDurationMs": 2310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 413495,
+    "dDurationMs": 3600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "confidential"
+    }, {
+      "utf8": " amount,",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " they",
+      "tOffsetMs": 1600
+    }, {
+      "utf8": " then",
+      "tOffsetMs": 1700
+    }, {
+      "utf8": " have",
+      "tOffsetMs": 2000
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 2100
+    } ]
+  }, {
+    "tStartMs": 415785,
+    "dDurationMs": 1310,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 415795,
+    "dDurationMs": 5100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "ability"
+    } ]
+  }, {
+    "tStartMs": 417085,
+    "dDurationMs": 3810,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 417095,
+    "dDurationMs": 6000,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "to"
+    }, {
+      "utf8": " make",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " balance",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " public",
+      "tOffsetMs": 1400
+    } ]
+  }, {
+    "tStartMs": 420885,
+    "dDurationMs": 2210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 420895,
+    "dDurationMs": 4700,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "to"
+    }, {
+      "utf8": " complete",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " another",
+      "tOffsetMs": 1000
+    }, {
+      "utf8": " transfer",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " they",
+      "tOffsetMs": 2100
+    } ]
+  }, {
+    "tStartMs": 423085,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 423095,
+    "dDurationMs": 5200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "would"
+    }, {
+      "utf8": " like",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " make",
+      "tOffsetMs": 500
+    } ]
+  }, {
+    "tStartMs": 425585,
+    "dDurationMs": 2710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 425595,
+    "dDurationMs": 5200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "that"
+    }, {
+      "utf8": " shows",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " Zelle",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " USD",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " moving",
+      "tOffsetMs": 1200
+    } ]
+  }, {
+    "tStartMs": 428285,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 428295,
+    "dDurationMs": 2500,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "on"
+    }, {
+      "utf8": " chain.",
+      "tOffsetMs": 100
+    } ]
+  }, {
+    "tStartMs": 431985,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 431995,
+    "dDurationMs": 4800,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "And"
+    }, {
+      "utf8": " testing",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " features",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " like",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " this",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 1700
+    } ]
+  }, {
+    "tStartMs": 433885,
+    "dDurationMs": 2910,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 433895,
+    "dDurationMs": 6900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "paramount"
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 1100
+    }, {
+      "utf8": " really",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " getting",
+      "tOffsetMs": 1900
+    }, {
+      "utf8": " payments",
+      "tOffsetMs": 2200
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 2700
+    } ]
+  }, {
+    "tStartMs": 436785,
+    "dDurationMs": 4010,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 436795,
+    "dDurationMs": 6600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "scale"
+    }, {
+      "utf8": " because",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " we",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " believe",
+      "tOffsetMs": 1700
+    }, {
+      "utf8": " at",
+      "tOffsetMs": 2100
+    }, {
+      "utf8": " Zelle",
+      "tOffsetMs": 2300
+    } ]
+  }, {
+    "tStartMs": 440785,
+    "dDurationMs": 2610,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 440795,
+    "dDurationMs": 6000,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "that"
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " future",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " of",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " consumer",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " payments",
+      "tOffsetMs": 1900
+    }, {
+      "utf8": " on",
+      "tOffsetMs": 2500
+    } ]
+  }, {
+    "tStartMs": 443385,
+    "dDurationMs": 3410,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 443395,
+    "dDurationMs": 4800,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "a"
+    }, {
+      "utf8": " high",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " performance",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " public",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " blockchain",
+      "tOffsetMs": 1800
+    } ]
+  }, {
+    "tStartMs": 446785,
+    "dDurationMs": 1410,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 446795,
+    "dDurationMs": 4100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "is"
+    }, {
+      "utf8": " going",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " look",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " a little",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " something",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " like",
+      "tOffsetMs": 1100
+    } ]
+  }, {
+    "tStartMs": 448185,
+    "dDurationMs": 2710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 448195,
+    "dDurationMs": 5200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "this"
+    }, {
+      "utf8": " with",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " goal",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " of",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " protecting",
+      "tOffsetMs": 2000
+    } ]
+  }, {
+    "tStartMs": 450885,
+    "dDurationMs": 2510,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 450895,
+    "dDurationMs": 3600,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "sensitive"
+    }, {
+      "utf8": " consumer",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " payment",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " data",
+      "tOffsetMs": 1400
+    } ]
+  }, {
+    "tStartMs": 453385,
+    "dDurationMs": 1110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 453395,
+    "dDurationMs": 3100,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "moving"
+    }, {
+      "utf8": " as",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " fast",
+      "tOffsetMs": 400
+    }, {
+      "utf8": " [snorts]",
+      "tOffsetMs": 525
+    } ]
+  }, {
+    "tStartMs": 454485,
+    "dDurationMs": 2010,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 454495,
+    "dDurationMs": 6200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "and"
+    }, {
+      "utf8": " instant",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " with",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " value",
+      "tOffsetMs": 1500
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 2000
+    } ]
+  }, {
+    "tStartMs": 456485,
+    "dDurationMs": 4210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 456495,
+    "dDurationMs": 4200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "blockchain"
+    }, {
+      "utf8": " provides",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " today.",
+      "tOffsetMs": 1800
+    } ]
+  }, {
+    "tStartMs": 462485,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 462495,
+    "dDurationMs": 3200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "For those"
+    }, {
+      "utf8": " that",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " want",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " to spend",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " a little",
+      "tOffsetMs": 800
+    } ]
+  }, {
+    "tStartMs": 463485,
+    "dDurationMs": 2210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 463495,
+    "dDurationMs": 4300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "bit"
+    }, {
+      "utf8": " more",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " time",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " with",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " us",
+      "tOffsetMs": 700
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 1700
+    }, {
+      "utf8": " learn",
+      "tOffsetMs": 1800
+    }, {
+      "utf8": " about",
+      "tOffsetMs": 1900
+    } ]
+  }, {
+    "tStartMs": 465685,
+    "dDurationMs": 2110,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 465695,
+    "dDurationMs": 4300,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "how"
+    }, {
+      "utf8": " we",
+      "tOffsetMs": 200
+    }, {
+      "utf8": " are",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " using",
+      "tOffsetMs": 500
+    }, {
+      "utf8": " confidential",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " balances",
+      "tOffsetMs": 1600
+    } ]
+  }, {
+    "tStartMs": 467785,
+    "dDurationMs": 2210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 467795,
+    "dDurationMs": 4900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "and"
+    }, {
+      "utf8": " transfers,",
+      "tOffsetMs": 100
+    } ]
+  }, {
+    "tStartMs": 469985,
+    "dDurationMs": 2710,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 469995,
+    "dDurationMs": 4900,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "we"
+    }, {
+      "utf8": " would",
+      "tOffsetMs": 100
+    }, {
+      "utf8": " love",
+      "tOffsetMs": 300
+    }, {
+      "utf8": " to",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " speak",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " with",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " you",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " here",
+      "tOffsetMs": 2100
+    }, {
+      "utf8": " at",
+      "tOffsetMs": 2400
+    } ]
+  }, {
+    "tStartMs": 472685,
+    "dDurationMs": 2210,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 472695,
+    "dDurationMs": 6200,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "Breakpoint."
+    }, {
+      "utf8": " Please",
+      "tOffsetMs": 900
+    }, {
+      "utf8": " come",
+      "tOffsetMs": 1200
+    }, {
+      "utf8": " find",
+      "tOffsetMs": 1400
+    }, {
+      "utf8": " the",
+      "tOffsetMs": 1700
+    }, {
+      "utf8": " Zelle",
+      "tOffsetMs": 1900
+    } ]
+  }, {
+    "tStartMs": 474885,
+    "dDurationMs": 4010,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 474895,
+    "dDurationMs": 6400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "team"
+    }, {
+      "utf8": " and",
+      "tOffsetMs": 600
+    }, {
+      "utf8": " join",
+      "tOffsetMs": 800
+    }, {
+      "utf8": " us",
+      "tOffsetMs": 1300
+    }, {
+      "utf8": " in",
+      "tOffsetMs": 2200
+    }, {
+      "utf8": " scaling",
+      "tOffsetMs": 2700
+    }, {
+      "utf8": " Zelle",
+      "tOffsetMs": 3200
+    }, {
+      "utf8": " around",
+      "tOffsetMs": 3800
+    } ]
+  }, {
+    "tStartMs": 478885,
+    "dDurationMs": 2410,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 478895,
+    "dDurationMs": 2400,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "the"
+    }, {
+      "utf8": " world.",
+      "tOffsetMs": 100
+    } ]
+  }, {
+    "tStartMs": 482075,
+    "wWinId": 1,
+    "aAppend": 1,
+    "segs": [ {
+      "utf8": "\n"
+    } ]
+  }, {
+    "tStartMs": 482085,
+    "dDurationMs": 2020,
+    "wWinId": 1,
+    "segs": [ {
+      "utf8": "[music]"
+    } ]
+  } ]
+}

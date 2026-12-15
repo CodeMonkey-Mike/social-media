@@ -23,6 +23,7 @@ code) stay in `demos/`, which is gitignored. Here they are only summarized.
 | Scripts for processing silent screen recordings (frames, OCR, stitching) | `demos/tools/`, recipe in `demos/README.md` | **no** |
 | Cutting Claude usage per video (the 2026-10-11 checklist; moved here from the repo root 2026-12-07) | `SHRINK-MY-SHARE.md` | yes |
 | Shared toolkit: reusable skills out of this repo into one Claude Code plugin (plugin, not MCP; the audit, the Remotion repo; 2026-12-08) | `SHARED-TOOLKIT.md` | yes |
+| Slimming the root CLAUDE.md (37.7 KB, loaded into every session here; 2026-12-08) | `SLIM-CLAUDE-MD.md` | yes |
 | The clip-strategist eval score layer | `video-creation/livestream-repurpose/skills/clip-evals/clip-evals.md` | yes |
 | System-design diagrams (Excalidraw, outside this repo) | `C:\Users\mnede\Documents\Claude\system-design\` (`livestream-evals/`, `simple-web-architecture/`) | outside the repo |
 
@@ -327,6 +328,24 @@ Python** (branch `clean-up`, two passes the same day; the first seven points are
   `git push -u origin master`.
 - **Still to prove live:** a lane run and a full `/find-jobs` run from the new place.
 
+**2026-12-09: the shared toolkit repo exists, with `/watch` and Excalidraw in it** (phase 1 of 3; branch
+`toolkit-split`, commit `654919fc`, merged into `master` the same day as `644d4c0d`, not pushed yet). The full
+record, and the steps of phases 2 and 3: `C:\Users\mnede\Documents\Claude\workflow-enhancements\toolkit-split.md`.
+- **New repo beside this one:** `C:\Users\mnede\Documents\Claude\claude-toolkit`, a plugin repo. One small plugin per
+  tool, each off by default; a project switches on what it uses in `.claude/settings.json`. `watch` is on everywhere,
+  `excalidraw-diagram` is on here and in `system-design`. Both were clones in `~/.claude/skills/` holding edits of
+  Mike's that were never committed; the edits are commits in the toolkit now.
+- **This repo:** `video-creation/SKILL.md` runs `watch.py` from the toolkit. The rule "do not rely on any skill outside
+  this repo" (`video-creation/CLAUDE.md`) now reads "a skill lives in ONE place, never two". `SKILLS-SETUP.md` installs
+  the toolkit on a fresh machine. `.claude/settings.json` keeps the Word skill on here (it is off by default now).
+- **`scripts/reconcile_batch_status.py` moved to `cleanup/`**: only cleanup runs it. Its dry-run output is the same
+  before and after (87 lines), and a cleanup dry run still starts it. The other 8 files in `scripts/` are repo-wide
+  checks and tools, so the folder stays.
+- **What every session stopped loading:** 15 skill descriptions (40 down to 25 in a folder with no project), the two
+  dead uploader agents, and the two `/watch` startup lines. Detail: `workflow-enhancements/trim-the-harness.md`.
+- **Next, not started:** phase 2, the ChatGPT image tools into the toolkit; phase 3, Remotion into its own repo.
+  Status and plan: `SHARED-TOOLKIT.md`.
+
 ## Open (where we left off)
 
 **AI Engineering Simplified**
@@ -412,6 +431,9 @@ Python** (branch `clean-up`, two passes the same day; the first seven points are
 - **Shared toolkit (new, 2026-12-08, Mike: soon, not now):** move the skills other projects could use (image gen,
   Higgsfield, ElevenLabs, Envato, music, transcription, /watch, ...) into ONE plugin repo, not an MCP server. Starts
   with an audit of every skill here (toolkit or stays). Plan and checklist: `SHARED-TOOLKIT.md`.
+- **Slim the root CLAUDE.md (new, 2026-12-08, Mike: another time):** 200 lines but 37.7 KB, re-read on every turn of
+  every session here. Sort each line into check, structure or judgment; keep only a routing table; move area rules to
+  path-scoped rule files. Checklist: `SLIM-CLAUDE-MD.md`.
 - **Change the JavaScript files over to Python** (Mike, 2026-11-17: "this is a python repo. we should not be using
   javascript unless it is a remotion file"). 315 tracked `.js` files outside `remotion/` on 2026-11-17, 265 on
   2026-11-22 after `schedule-tweets/scripts/` was done (first row), **224 on 2026-11-23** after `higgsfield-voice`,

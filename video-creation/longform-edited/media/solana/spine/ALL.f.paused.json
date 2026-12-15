@@ -1,0 +1,30 @@
+{
+  "pauses": [
+    {
+      "at": 46.16,
+      "planned": 46.2,
+      "dur": 1.5,
+      "card": "WALL STREET'S PLUMBING",
+      "sits_in": "trough 45.880-46.320, gate guard -81.7 dB",
+      "dur_exact": 1.5,
+      "frames": 45
+    },
+    {
+      "at": 139.43,
+      "planned": 139.48,
+      "dur": 5.0,
+      "clip": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\assets\\clip-inserts\\CLIP-1-lang-zelle-solana.mp4",
+      "label": "CLIP-1",
+      "sits_in": "trough 139.340-139.740, gate guard -80.4 dB",
+      "dur_exact": 5.0,
+      "frames": 150
+    }
+  ],
+  "pause_s": 1.5,
+  "mixed_durations": true,
+  "source": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\spine\\ALL.d.enhanced.mp4",
+  "output": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\spine\\ALL.f.paused.mp4",
+  "output_duration_s": 288.0,
+  "fps": 30.0,
+  "note": "every comp cue is a SOURCE time; sh(t) adds each pause's `dur` whose `at` <= t (cards = pause_s, clip inserts = the clip length, their audio already in this VO track)"
+}

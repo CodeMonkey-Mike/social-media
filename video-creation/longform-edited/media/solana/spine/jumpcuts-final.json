@@ -1,0 +1,173 @@
+{
+ "fps": 30,
+ "final_spine": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\spine\\ALL.c.desilenced.mp4",
+ "final_map": null,
+ "post_cut_maps": [],
+ "burst_cuts": null,
+ "note": "final-spine seconds, pre-card-pause; the comp routes every value through sh()",
+ "joins_s": [
+  0.0,
+  4.967,
+  12.833,
+  18.467,
+  32.667,
+  38.0,
+  43.3,
+  46.0,
+  48.1,
+  56.1,
+  63.5,
+  71.467,
+  77.133,
+  79.067,
+  86.867,
+  93.167,
+  101.733,
+  104.067,
+  104.267,
+  107.333,
+  111.933,
+  120.833,
+  129.6,
+  139.433,
+  144.667,
+  146.167,
+  146.267,
+  152.267,
+  161.067,
+  163.933,
+  168.933,
+  173.433,
+  179.433,
+  190.367,
+  198.367,
+  200.533,
+  206.633,
+  206.833,
+  208.833,
+  215.3,
+  220.067,
+  226.9,
+  229.867,
+  229.933,
+  233.667,
+  239.433,
+  240.767,
+  240.933,
+  245.733,
+  247.333,
+  254.167,
+  258.1,
+  263.033,
+  268.633,
+  279.267,
+  281.233
+ ],
+ "joins_total": 56,
+ "edge_margin_s": 0.5,
+ "min_gap_s": 1.5,
+ "face_windows": [
+  {
+   "n": 1,
+   "window_s": [
+    0.0,
+    5.0
+   ],
+   "length_s": 5.0,
+   "joins_s": [
+    4.967
+   ],
+   "joins_frames": [
+    149
+   ],
+   "punch_candidates_s": [],
+   "sources": {
+    "4.967": [
+     "desilence-coarse"
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "window_s": [
+    32.7,
+    38.033
+   ],
+   "length_s": 5.333,
+   "joins_s": [
+    38.0
+   ],
+   "joins_frames": [
+    1140
+   ],
+   "punch_candidates_s": [],
+   "sources": {
+    "38.0": [
+     "desilence-coarse"
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "window_s": [
+    107.4,
+    112.033
+   ],
+   "length_s": 4.633,
+   "joins_s": [
+    111.933
+   ],
+   "joins_frames": [
+    3358
+   ],
+   "punch_candidates_s": [],
+   "sources": {
+    "111.933": [
+     "desilence-coarse"
+    ]
+   }
+  },
+  {
+   "n": 4,
+   "window_s": [
+    258.3,
+    263.233
+   ],
+   "length_s": 4.933,
+   "joins_s": [
+    263.033
+   ],
+   "joins_frames": [
+    7891
+   ],
+   "punch_candidates_s": [],
+   "sources": {
+    "263.033": [
+     "desilence-coarse"
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "window_s": [
+    279.5,
+    281.467
+   ],
+   "length_s": 1.967,
+   "joins_s": [
+    281.233
+   ],
+   "joins_frames": [
+    8437
+   ],
+   "punch_candidates_s": [],
+   "sources": {
+    "281.233": [
+     "desilence-coarse"
+    ]
+   }
+  }
+ ],
+ "face_windows_with_joins": 5,
+ "punch_points_total": 0
+}

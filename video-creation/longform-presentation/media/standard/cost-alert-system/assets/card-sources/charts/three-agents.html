@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system chart: three-agents (cost, change, owner)</title>
+<!--
+  SYSTEM-DESIGN CHART STILL, full-frame cover, 1920x1080, 3 states. SCRIPT.md CARDS row `three-agents`, CH6:
+    cost    "The cost agent keeps digging into the bill with read-only queries ... Here, it finds that one large server
+            type is behind most of the increase."
+            -> COST lit: KEEPS DIGGING INTO THE BILL, its tool READ-ONLY QUERIES, FOUND: ONE LARGE SERVER TYPE IS MOST OF
+               THE INCREASE
+    change  "The change agent looks for what changed when the spend started climbing. It reads the recent code changes,
+            and it reads CloudTrail ... it finds 2 things"
+            -> CHANGE lit: WHAT CHANGED WHEN THE SPEND STARTED, its tools RECENT CODE CHANGES and CloudTrail (THE LOG OF WHO
+               CHANGED WHAT), FOUND: A MOVE TO THAT SERVER TYPE 2 DAYS AGO, A LOAD TEST STILL RUNNING
+    owner   "the owner agent runs next, to find whose spend this is. The internal portal lists who owns each application
+            ... the owner is the search team."
+            -> OWNER lit (RUNS AFTER THE OTHER 2): WHOSE SPEND IS IT, its tool THE INTERNAL PORTAL (WHO OWNS EACH
+               APPLICATION), FOUND: THE SEARCH TEAM
+  Each agent is a flow, never a table row: the agent node -> the tools it calls -> what it found. The agent node is the
+  graph chart's AI node (round, the agent star). Every value is the made-up example of RESEARCH.md section 2 (the cost,
+  change and owner agents find ...); the jobs and tools are the design (section 2, "Agents"). Never a real company, team,
+  account or portal name: the portal is "the internal portal".
+  Numbers printed: 3 (the title), 2 (2 days ago; runs after the other 2). Kit: graph-chart.css / graph-chart.js / graph-shoot.py (the series kit,
+  unchanged) + graph-parts.css / .js (shared with graph.html).
+  Shoot (from this folder): python graph-shoot.py three-agents.html --out ../../diagrams
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="graph-chart.css">
+<link rel="stylesheet" href="graph-parts.css">
+<style>
+/* the agent: the graph chart's AI node, plus its job */
+.node.gn.ag{gap:9px;padding:12px 18px}
+.gn.ag .nm{font-size:32px}
+.job{font-family:'DM Sans';font-weight:500;font-size:24px;line-height:1.25;color:var(--rest-sub);white-space:nowrap}
+.on .job{color:var(--lit-sub)}
+/* the owner's order: a pill inside its node */
+.order{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;border:1.5px solid var(--rest-edge);
+  font-family:'DM Sans';font-weight:700;font-size:22px;letter-spacing:.10em;text-transform:uppercase;white-space:nowrap;
+  color:var(--text-secondary);background:rgba(10,12,16,.6)}
+.order .mono{letter-spacing:0;font-size:23px}
+.on .order{border-color:rgba(0,194,255,.70);color:var(--accent-cyan);background:rgba(0,194,255,.08)}
+/* a tool: icon, then its name (and its plain description) */
+.node.tool{display:flex;align-items:center;gap:18px;padding:12px 22px}
+.tool .ico{color:var(--text-secondary);opacity:.9}
+.tool.on .ico{color:var(--accent-cyan);opacity:1}
+.tool .tx{display:flex;flex-direction:column;align-items:flex-start}
+.tn{font-family:'DM Sans';font-weight:700;font-size:28px;line-height:1.15;white-space:nowrap}
+.tool .sd{text-align:left;margin-top:3px;text-wrap:balance}
+/* what it found: a result card */
+.node.found{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;padding:16px 26px}
+.fe{font-family:'DM Sans';font-weight:700;font-size:22px;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;color:var(--text-secondary)}
+.on .fe{color:var(--accent-cyan)}
+.ft{font-family:'DM Sans';font-weight:600;font-size:28px;line-height:1.28;color:var(--rest-title);text-wrap:balance}
+.on .ft{color:var(--text-primary)}
+.fl{display:flex;align-items:center;gap:14px;font-family:'DM Sans';font-weight:600;font-size:28px;line-height:1.28;color:var(--rest-title);white-space:nowrap}
+.on .fl{color:var(--text-primary)}
+.fl .mono{font-size:27px}
+.bul{width:10px;height:10px;border-radius:50%;background:var(--text-secondary);flex:0 0 auto}
+.on .bul{background:var(--accent-cyan);box-shadow:0 0 10px rgba(0,194,255,.6)}
+</style>
+</head>
+<body>
+<template id="chart"></template>
+<script src="graph-chart.js"></script>
+<script src="graph-parts.js"></script>
+<script>
+(function () {
+  // ---- the geometry (explicit px) ----
+  var A = [120, 600], T = [704, 1098], F = [1202, 1800];   // columns: the agent, its tools, what it found
+  var RC = [318, 612, 906];                                 // row centres: cost, change, owner
+  var AH = 190;                                             // agent and found cards
+  var TH = 112, TG = 14;                                    // a tool box with a description, the gap between 2 tools
+  var xS = 652, xJ = 1150;                                  // the change agent's fork to its 2 tools, and their join
+  var R = 14;
+  function vh(x0, y0, x1, y1) {
+    var sy = y1 > y0 ? 1 : -1, sx = x1 > x0 ? 1 : -1;
+    return "M" + x0 + "," + y0 + " L" + x0 + "," + (y1 - sy * R) + " Q" + x0 + "," + y1 + " " + (x0 + sx * R) + "," + y1 + " L" + x1 + "," + y1;
+  }
+  function hv(x0, y0, x1, y1) {
+    var sy = y1 > y0 ? 1 : -1, sx = x1 > x0 ? 1 : -1;
+    return "M" + x0 + "," + y0 + " L" + (x1 - sx * R) + "," + y0 + " Q" + x1 + "," + y0 + " " + x1 + "," + (y0 + sy * R) + " L" + x1 + "," + y1;
+  }
+  var AGENT = '<div class="who">' + ICO("star", 22, "", 2) + '<span>Agent</span></div>';
+
+  var h = [], w = [];
+  h.push('<div class="stage">');
+  h.push('<div class="orb" style="width:640px;height:640px;background:var(--accent-cyan);opacity:.12;left:-300px;top:-320px"></div>');
+  h.push('<div class="orb" style="width:600px;height:600px;background:var(--accent-cyan);opacity:.05;left:1460px;top:780px"></div>');
+  h.push('<div class="head"><h1>The 3 agents</h1><div class="divider"></div></div>');
+
+  function agent(k, yc, name, job, extra) {
+    h.push(BOX("node gn ai ag", k, { x: A[0], y: yc - AH / 2, w: A[1] - A[0], h: AH },
+      '<div class="nm">' + name + '</div>' + AGENT + '<div class="job">' + job + '</div>' + (extra || "")));
+  }
+  function tool(k, yc, hgt, icon, name, desc) {
+    h.push(BOX("node tool", k, { x: T[0], y: yc - hgt / 2, w: T[1] - T[0], h: hgt },
+      ICO(icon, 38, "", 2) + '<div class="tx"><div class="tn">' + name + '</div>' + (desc ? '<div class="sd">' + desc + '</div>' : "") + '</div>'));
+  }
+  function found(k, yc, inner) {
+    h.push(BOX("node found", k, { x: F[0], y: yc - AH / 2, w: F[1] - F[0], h: AH }, '<div class="fe">Found</div>' + inner));
+  }
+
+  // ---- COST: keeps digging into the bill ----
+  w.push(HW("cost", A[1], T[0], RC[0]));
+  w.push(HW("cost", T[1], F[0], RC[0]));
+  agent("cost", RC[0], "Cost", "keeps digging into the bill");
+  tool("cost", RC[0], 88, "search", "Read-only queries");
+  found("cost", RC[0], '<div class="ft">One large server type is most of the increase</div>');
+
+  // ---- CHANGE: what changed when the spend started; 2 tools ----
+  var t1 = RC[1] - (TH + TG) / 2, t2 = RC[1] + (TH + TG) / 2;
+  w.push(WIRE("change", "M" + (A[1] + 3) + "," + RC[1] + " L" + xS + "," + RC[1], "nohead"));
+  w.push(WIRE("change", vh(xS, RC[1], T[0] - 5, t1)));
+  w.push(WIRE("change", vh(xS, RC[1], T[0] - 5, t2)));
+  w.push(WIRE("change", hv(T[1] + 3, t1, xJ, RC[1]), "nohead"));
+  w.push(WIRE("change", hv(T[1] + 3, t2, xJ, RC[1]), "nohead"));
+  w.push(HW("change", xJ - 3, F[0], RC[1]));
+  w.push(DOT("change", xS, RC[1]));
+  w.push(DOT("change", xJ, RC[1]));
+  agent("change", RC[1], "Change", "what changed when the spend started");
+  tool("change", t1, TH - 24, "branch", "Recent code changes");
+  tool("change", t2, TH, "log", "CloudTrail", "The log of who changed what");
+  found("change", RC[1],
+    '<div class="fl"><span class="bul"></span><span>A move to that server type <span class="mono">2</span> days ago</span></div>' +
+    '<div class="fl"><span class="bul"></span><span>A load test still running</span></div>');
+
+  // ---- OWNER: runs after the other 2; whose spend is it ----
+  w.push(HW("owner", A[1], T[0], RC[2]));
+  w.push(HW("owner", T[1], F[0], RC[2]));
+  agent("owner", RC[2], "Owner", "whose spend is it",
+    '<div class="order">Runs after the other <span class="mono">2</span></div>');
+  tool("owner", RC[2], TH, "browser", "The internal portal", "Who owns each application");
+  found("owner", RC[2], '<div class="ft">The search team</div>');
+
+  h.push('<svg class="wires" width="1920" height="1080" viewBox="0 0 1920 1080">' + w.join("") + '</svg>');
+  h.push('</div>');
+  document.getElementById("chart").innerHTML = h.join("");
+
+  buildChart({
+    "three-agents-cost":   { on: ["cost"] },
+    "three-agents-change": { on: ["change"] },
+    "three-agents-owner":  { on: ["owner"] }
+  });
+})();
+</script>
+</body>
+</html>

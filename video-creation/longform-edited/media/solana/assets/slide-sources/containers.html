@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>solana slides (slide-builder)</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- 1) the LOCKED stylesheet, pasted verbatim from skills/container-reference/container-canonical.css -->
+<style id="canonical">
+/* ============================================================================
+   CANONICAL longform-edited CONTAINER STYLESHEET  — COPY THIS, DO NOT RE-DERIVE.
+   ----------------------------------------------------------------------------
+   WHY THIS FILE EXISTS (Mike, 2026-07-12): every video kept drifting the CSS
+   container style (wrong accent, Inter instead of Playfair/DM-Sans, colored
+   eyebrows, no divider) because each build re-invented the CSS from scratch.
+   The fix is a LOCKED, copyable stylesheet. Paste this <style> into the
+   project's `assets/containers/containers.html`, then build one full-frame
+   `<div class="frame" id="<slug>">` per beat and screenshot each at 1920x1080
+   @2x. Palette + typography match skills/presentation/presentation.md and the reference
+   frames in this folder (bittensor-text-*, banks-card-*). Do NOT change tokens.
+   The zebec build (media/zebec/assets/containers/containers.html) is the worked
+   example of this stylesheet in use.
+   ============================================================================ */
+:root{
+  --bg-deep:#0a0c10; --bg-card:#12151c; --bg-card-hover:#181c26;
+  --accent-green:#00e68a; --accent-cyan:#00c2ff; --accent-gold:#ffd700;
+  --accent-red:#ff4060; --accent-purple:#a855f7; --accent-teal:#49e0c8; /* teal = BRAND MARK/ticker ONLY */
+  --text-primary:#e8eaf0; --text-secondary:#8892a4; --text-muted:#505a6e;
+  --border:#1e2330;
+}
+/* Fonts: <link> Playfair Display (900/700 headlines) + DM Sans (body) + JetBrains Mono (numbers). */
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#04060d;font-family:'DM Sans',sans-serif}
+
+.frame{width:1920px;height:1080px;background:var(--bg-deep);position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:center;padding:0 140px;color:var(--text-primary)}
+/* subtle film grain, matches presentation.md */
+.frame::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.orb{position:absolute;border-radius:50%;filter:blur(120px);opacity:.30;pointer-events:none;z-index:0}
+.frame>*:not(.orb){position:relative;z-index:1}
+
+/* THE ANATOMY: eyebrow (muted, NEVER colored) -> Playfair headline (accent key word) -> gradient divider -> body */
+.ey{font-family:'DM Sans';font-size:27px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.18em;color:var(--text-muted);margin-bottom:26px}
+h1{font-family:'Playfair Display',serif;font-weight:900;font-size:84px;line-height:1.07;
+  letter-spacing:-.02em;color:var(--text-primary);max-width:1440px}
+h1.sm{font-size:70px}
+.divider{width:66px;height:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent-green),var(--accent-cyan));margin:32px 0}
+p,.body{font-family:'DM Sans';font-size:31px;line-height:1.55;color:var(--text-secondary);max-width:1240px}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:600} /* EVERY number/date/ticker/% */
+b{color:var(--text-primary);font-weight:700}
+
+/* accent key-word spans — assign a CONSISTENT meaning per video and do not drift:
+   .g green=positive/bullish/real  .c cyan=neutral supporting  .go gold=special/warning
+   .re red=risk/negative/struck  .tl teal=BRAND ticker/logo only */
+.g{color:var(--accent-green)} .c{color:var(--accent-cyan)} .go{color:var(--accent-gold)}
+.re{color:var(--accent-red)} .pu{color:var(--accent-purple)} .tl{color:var(--accent-teal)}
+
+/* Common components (chips row, stat cards, top-accent card, 2-col compare, name badges, timeline rail,
+   flags grid, SVG node/flow diagram) — see media/zebec/assets/containers/containers.html for the full
+   worked set. SVG diagrams: node fill var(--bg-card) stroke var(--border); flow/arrows var(--accent-green)
+   or var(--accent-cyan); burn/negative nodes tinted var(--accent-red); positive nodes var(--accent-green). */
+</style>
+<!-- 2) CONTAINER ACCENT = solana (GRAPH-PROGRESS settings.container_accent), pasted verbatim from accents/solana.css -->
+<style id="accent-solana">
+/* ============================================================================
+   accents/solana.css: the SOLANA ACCENT (Mike, 2026-12-13, the `solana` video: "make the color theme of this video the
+   dark theme, with a little bit of the Solana colors, like the purplish colors").
+   A per-video THIRD stylesheet, loaded after container-canonical.css (run.py --container-theme dark --container-accent
+   solana; GRAPH-PROGRESS.json settings.container_accent). It re-maps ONLY the page / card / text / accent tokens to
+   solana.com's own look (measured on the live site 2026-12-13 in headless Chrome: a screenshot, the computed styles,
+   the site's CSS and the logo's SVG gradient): a pure black page (#000000; #121212 below the fold, one section fades
+   #000000 to a violet-black #14001D) with a purple glow top-right and a faint green-teal glow low on the hero, white
+   headlines, grey body text #ABABBA, secondary grey #848895, the brand purple #9945FF (--violet) and the brand green
+   #14F195 (--green), the logo gradient #9945FF > #8752F3 > #5497D5 > #43B4CA > #28E0B9 > #19FB9B, a lavender #CA9FF5
+   and an orchid #D884F0 as the supporting tints. MOSTLY BLACK: purple is the one main accent, green is the second (good /
+   positive / the lit wire), the logo gradient only on the divider and the opt-in .hl.grad hero word. Anatomy, type,
+   sizes and every rule of the locked stylesheet stay untouched.
+   Contrast on the black page: white ~ 20:1, body grey #ABABBA ~ 9:1, muted #848895 ~ 5.8:1, green #14F195 ~ 13.7:1,
+   lavender numbers #CA9FF5 ~ 9.5:1, orchid #D884F0 ~ 8.3:1, red #FF5C7A ~ 6.9:1. The raw brand purple #9945FF is only
+   ~ 4.5:1, so purple TEXT is lifted to #B47EFF (~ 7.2:1); the raw #9945FF stays for strokes, fills and glows (>= 3:1).
+   ============================================================================ */
+:root{
+  --bg-deep:#050409; --bg-card:#0E0C14; --bg-card-hover:#16121F;
+  /* the ONE accent: Solana purple (key word, neutral supporting, brand); green is the second (good / positive / lit) */
+  --accent-cyan:#9945FF; --accent-purple:#B47EFF;
+  --accent-green:#14F195; --accent-teal:#14F195;
+  --accent-gold:#D884F0;                 /* special / warning: the site's orchid, so it stays in the purple family */
+  --accent-red:#FF5C7A;
+  --accent-text:#B47EFF;                 /* lifted Solana purple for highlighted headline words (7.2:1 vs #9945FF 4.5:1) */
+  --text-primary:#FFFFFF; --text-secondary:#ABABBA; --text-muted:#848895;
+  --border:#2E2350;
+  --grid:#17121F; --axis:#5E5A72; --wire:#14F195; --ink:#FFFFFF;
+}
+body{background:#000000}
+/* the page (Mike, 2026-12-13: "the dark theme, with a little bit of the Solana colors"): solana.com's black as the base,
+   ONE purple glow from the top-right (the hero's #9945FF / #6E1FCE haze) and a much fainter green-teal glow lower-left,
+   so the two brand ends sit at opposite corners of the frame */
+.frame{--acc-rgb:153,69,255;
+  background:
+    radial-gradient(ellipse 58% 62% at 92% 6%, rgba(110,31,206,.34) 0%, rgba(153,69,255,.12) 42%, rgba(153,69,255,0) 74%),
+    radial-gradient(ellipse 40% 36% at 6% 96%, rgba(20,241,149,.07) 0%, rgba(40,224,185,.03) 46%, rgba(40,224,185,0) 76%),
+    #050409}
+/* numbers in the site's lavender (the purple family, readable at 9.5:1); a .mono inside a highlight keeps its colour,
+   and so does one inside the eyebrow (the eyebrow is muted, NEVER coloured: the locked stylesheet's anatomy) */
+.mono{color:#CA9FF5}
+.hl .mono,.accent-word .mono,.g .mono,.go .mono,.ey .mono{color:inherit}
+/* cards: near-black glass with the thin purple outline of the site's cards */
+.card,.col,.panel,.ecard,.nd,.node,.box{background:rgba(14,12,20,.80);border-color:#2E2350;
+  box-shadow:0 0 0 1px rgba(153,69,255,.16),0 18px 40px rgba(0,0,0,.55)}
+/* headline highlight word: lifted Solana purple (solana.com's headlines are white; the purple is the video's one accent) */
+.hl,.accent-word,em.hl{color:var(--accent-text);font-style:normal}
+/* opt-in HERO touch, at most one word per video (the title card): the key word filled with the logo gradient */
+.hl.grad{background:linear-gradient(90deg,#B47EFF 0%,#9945FF 18%,#5497D5 52%,#28E0B9 74%,#19FB9B 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.divider{background:linear-gradient(90deg,#9945FF,#8752F3 22%,#5497D5 50%,#28E0B9 72%,#14F195)}
+/* diagrams / charts: GREEN lit wires and nodes on black, dim purple resting wires; one series = green, a second = purple */
+svg .wire,svg line.wire,svg path.wire{stroke:var(--wire)}
+svg .wire.rest{stroke:#3D2E66}
+svg .series-2{stroke:#9945FF;fill:#9945FF}
+</style>
+<!-- 3) project ADDITIONS only (layout + chapter accents); the locked + accent tokens above are untouched -->
+<style id="project">
+/* ======================= CHAPTER THEMES (COVER-PLAN chapter_themes; Mike 2026-10-10) =======================
+   The chapter accent REPLACES the default accent on the top-accent line, the key words and the lit elements.
+   CH2 = Solana purple: #9945FF for strokes and glows; purple TEXT is the accent file's lifted #B47EFF (.hl).
+   CH5 = the purple to green gradient (#9945FF to #14F195): the card's top-accent line, the lit icon rings and
+   icons, the lower-third's edge. Every other token is the locked stylesheet + accents/solana.css. */
+.ch2{--acc:#9945FF;--acc-rgb:153,69,255}
+.ch5{--acc:#9945FF;--acc-rgb:153,69,255;--acc2:#14F195;--acc2-rgb:20,241,149;
+  --grad:linear-gradient(90deg,#9945FF 0%,#8752F3 22%,#5497D5 50%,#28E0B9 72%,#14F195 100%)}
+
+/* ======================= components (layout only) ======================= */
+h1{font-variant-numeric:lining-nums}
+.ey .mono{letter-spacing:.12em}
+
+/* TITLE SLIDE (no box): the chapter card */
+.frame.title h1{font-size:112px}
+
+/* CARD SLIDE: one rounded card, top-accent line, sized to FILL the frame (banks-card-* reference).
+   Background, border colour and shadow come from accents/solana.css; only the geometry is set here. */
+.card{border-width:1px;border-style:solid;border-radius:28px;padding:64px 88px 72px;
+  position:relative;overflow:hidden;width:100%}
+.card>.top{position:absolute;top:0;left:0;right:0;height:5px;background:var(--grad)}
+.card .ey{margin-bottom:34px}
+.card .divider{margin:40px 0 36px}
+
+/* CTA action pills (like / comment). Resting = muted but READABLE (Mike 2026-07-24): label text-secondary,
+   icon ~75%; lit (.on) = the gradient ring, the icon filled with the gradient, white label, a soft glow. */
+.acts{display:flex;gap:48px;align-items:center}
+.act{display:flex;align-items:center;gap:34px;padding:20px 60px 20px 20px;border-radius:999px;
+  background:var(--bg-card-hover);border:2px solid var(--border)}
+.act .ic{width:136px;height:136px;border-radius:50%;display:grid;place-items:center;
+  border:4px solid #3A2E5E;background:#0B0911}
+.act .ic svg{width:78px;height:78px;fill:none;stroke:var(--text-secondary);stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.act .lb{font-family:'DM Sans';font-weight:700;font-size:50px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-secondary)}
+.act.on{border-color:rgba(var(--acc-rgb),.60);background:rgba(var(--acc-rgb),.10);
+  box-shadow:0 0 46px rgba(var(--acc-rgb),.26)}
+.act.on .ic{border-color:transparent;
+  background:linear-gradient(#0B0911,#0B0911) padding-box,linear-gradient(135deg,#9945FF,#5497D5 55%,#14F195) border-box;
+  box-shadow:0 0 38px rgba(var(--acc2-rgb),.26)}
+.act.on .ic svg{stroke:url(#solgrad);fill:url(#solgradSoft);opacity:1}
+.act.on .lb{color:var(--text-primary)}
+
+/* the question (types on in the comp from 266.38): one line, so a left-to-right wipe reads as a type-on */
+.q{white-space:nowrap;font-size:96px}
+.ghost{visibility:hidden}
+
+/* END CARD: headline + the community badge, then the lower-third band below the card */
+.ec{display:flex;align-items:center;justify-content:space-between;gap:64px}
+.ec .txt{min-width:0}
+.ec h1{font-size:112px}
+.ec .divider{margin:40px 0 4px}
+.badge{flex:none;width:270px;height:270px;border-radius:50%;display:grid;place-items:center;border:5px solid transparent;
+  background:linear-gradient(#0B0911,#0B0911) padding-box,linear-gradient(135deg,#9945FF,#5497D5 55%,#14F195) border-box;
+  box-shadow:0 0 70px rgba(153,69,255,.30),0 0 120px rgba(20,241,149,.10)}
+.badge svg{width:146px;height:146px;fill:none;stroke:url(#solgrad);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* LOWER-THIRD 'LINK IN THE DESCRIPTION': dark glass band, gradient left edge. The same band, at the same pixels,
+   is also shot alone on a transparent frame (END-CARD-COMMUNITY-lower-third) so it can ride over BR-8. */
+.l3{align-self:flex-start;margin-top:60px;display:flex;align-items:center;gap:30px;
+  padding:26px 50px 26px 44px;border-radius:20px;overflow:hidden;
+  background:rgba(10,8,16,.94);border:1px solid #2E2350;
+  box-shadow:0 0 0 1px rgba(153,69,255,.16),0 18px 40px rgba(0,0,0,.55)}
+.l3::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(180deg,#9945FF,#14F195)}
+.l3 svg{width:58px;height:58px;fill:none;stroke:var(--accent-green);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.l3 .t{font-family:'DM Sans';font-weight:700;font-size:46px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-primary);white-space:nowrap}
+
+/* transparent overlay frame (no page, no grain): only the band shows */
+.frame.overlay{background:transparent}
+.frame.overlay::after{display:none}
+.frame.overlay .card{visibility:hidden}
+</style>
+</head>
+<body>
+<!-- shared gradient defs for the icons (Solana purple to green) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="solgrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B47EFF"/><stop offset=".5" stop-color="#5497D5"/><stop offset="1" stop-color="#14F195"/>
+    </linearGradient>
+    <linearGradient id="solgradSoft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9945FF" stop-opacity=".28"/><stop offset="1" stop-color="#14F195" stop-opacity=".28"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- ============ title-card-ch2 · TITLE SLIDE · CH2@46.05 (card pause ~1.5 s) · accent Solana purple ============ -->
+<div class="frame title ch2" id="title-card-ch2">
+  <div class="ey">Chapter <span class="mono">02</span></div>
+  <h1>Wall Street&rsquo;s <span class="hl">Plumbing</span></h1>
+  <div class="divider"></div>
+</div>
+
+<!-- ============ CTA-LIKE-COMMENT · CARD SLIDE · CH5@263.23-268.90 · the purple to green gradient ============
+     states: s1 card in, both actions resting (263.23) · s2 like lit ('like button' 264.08) ·
+             s3 comment lit (265.28) · s4 = base, the question in (types on from 266.38) -->
+<div class="frame ch5" id="CTA-LIKE-COMMENT">
+  <div class="card">
+    <div class="top"></div>
+    <div class="ey">Your turn</div>
+    <div class="acts">
+      <div class="act on" data-k="like">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg></span>
+        <span class="lb">Like</span>
+      </div>
+      <div class="act on" data-k="comment">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
+        <span class="lb">Comment</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <h1 class="q" data-k="q">Where does <span class="hl">Solana</span> go from here?</h1>
+  </div>
+</div>
+
+<!-- ============ END-CARD-COMMUNITY · CARD SLIDE · CH5@268.90-276.15 · the purple to green gradient ============
+     states: s1 card in (268.90) · s2 = base, the lower-third in ('click that link' 269.36).
+     No superlative printed, no price, no membership tier. -->
+<div class="frame ch5" id="END-CARD-COMMUNITY">
+  <div class="card">
+    <div class="top"></div>
+    <div class="ec">
+      <div class="txt">
+        <div class="ey">Get involved</div>
+        <h1>Join the <span class="g">community</span></h1>
+        <div class="divider"></div>
+      </div>
+      <div class="badge"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+    </div>
+  </div>
+  <div class="l3" data-k="l3">
+    <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    <span class="t">Link in the description</span>
+    <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+  </div>
+</div>
+
+<!-- ============ END-CARD-COMMUNITY-lower-third · the same band at the same pixels, TRANSPARENT frame ============
+     for the comp to carry the lower-third over BR-8 (CH5@276.15-279.50, COVER-PLAN: 'may ride on it (an overlay)') -->
+<div class="frame ch5 overlay" id="END-CARD-COMMUNITY-lower-third">
+  <div class="card">
+    <div class="top"></div>
+    <div class="ec">
+      <div class="txt">
+        <div class="ey">Get involved</div>
+        <h1>Join the <span class="g">community</span></h1>
+        <div class="divider"></div>
+      </div>
+      <div class="badge"></div>
+    </div>
+  </div>
+  <div class="l3">
+    <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    <span class="t">Link in the description</span>
+    <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+  </div>
+</div>
+
+<script>
+/* STATES: [suffix, {data-k: class}] in comp order. The LAST state is also written as the base <id>.png.
+   Classes: '' = resting (muted but readable), 'on' = lit, 'ghost' = not in yet (space kept, so nothing moves). */
+const STATES = {
+  'title-card-ch2': [['', {}]],
+  'CTA-LIKE-COMMENT': [
+    ['s1', {like: '',   comment: '',   q: 'ghost'}],
+    ['s2', {like: 'on', comment: '',   q: 'ghost'}],
+    ['s3', {like: 'on', comment: 'on', q: 'ghost'}],
+    ['s4', {like: 'on', comment: 'on', q: ''}],
+  ],
+  'END-CARD-COMMUNITY': [
+    ['s1', {l3: 'ghost'}],
+    ['s2', {l3: ''}],
+  ],
+};
+/* shot alone on a transparent background (not a state) */
+const OVERLAYS = {'END-CARD-COMMUNITY-lower-third': 'END-CARD-COMMUNITY'};
+function applyState(id, n){
+  const f = document.getElementById(id), st = STATES[id][n][1];
+  for (const [k, cls] of Object.entries(st)){
+    const el = f.querySelector(`[data-k="${k}"]`);
+    el.classList.remove('on', 'ghost');
+    if (cls) el.classList.add(cls);
+  }
+}
+</script>
+</body></html>

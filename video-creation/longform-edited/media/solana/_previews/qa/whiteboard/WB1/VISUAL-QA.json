@@ -1,0 +1,196 @@
+{
+  "comp_sha": "30f10b2ae29d3ed3",
+  "pass": true,
+  "defects": [],
+  "assets": [
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f0.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 0.00: blank black page with the pen radial lift, no stray pixels. The beat starts blank, as the contract requires."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f20.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 0.67: the $ coin mid-pop at the left (cue dollar 0.56). Nothing else drawn early."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f60.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [
+        "US BANK ACCOUNT in caps also spells U.S. Bank, one of the seven Zelle owner banks named in DATA.md (the brief bans bank names). The brief itself orders this label and the natural reading is a US bank account, so not a defect; the caller may prefer A US BANK ACCOUNT or BANK ACCOUNT if Mike flags it."
+      ],
+      "fix": "",
+      "note": "local 2.00: coin + US BANK ACCOUNT tile fully lit. Tile ink 98 px from the left edge, text 42 px inside the right border, 21 px from the icon chip. Coin rim 20 px above the tile."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f100.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 3.33: THE PLAN tag top left, ink top at y 94, text 30 px inside the pill."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f122.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 4.07: coin sliding along the dotted link drawing behind it; the second tile lit with its network chip and no name yet (by design, the name waits for Zelle at 4.18). The link end node peeking at the coin right edge is the destination marker, not a collision."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f131.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 4.37: coin edge-on mid-flip, ZELLE NETWORK fading in (NETWORK a beat behind ZELLE). Transient, as cued; the chevron is on the link."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f150.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [
+        "ZLUSD on the coin is a StrokeWord (stroked vector letters, so it survives the flip), visibly lighter and narrower than the Poppins 800 labels around it. Legible (zoomed: about 8 to 10 px clear of the purple face each side), just a weight mismatch with the pen labels; optional: thicken sw a little."
+      ],
+      "fix": "",
+      "note": "local 5.00: the flipped purple ZLUSD coin sits on the Zelle tile; ZELLE NETWORK fully in. Ticker spelled right."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f190.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 6.33: the purple-to-green arc drawing on (head at x about 1630), the coin riding it from the link end node. No label yet (SOLANA is cued 6.40)."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f250.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [
+        "SOLANA sits in the tile row about 190 px below the arc apex, not on the path as the brief words it. Its purple-to-green gradient ties it to the arc and it also reads as the step between ZELLE NETWORK and ANOTHER COUNTRY, which matches the narration, so it is not a defect. Optional: lift it about 60 px toward the arc."
+      ],
+      "fix": "",
+      "note": "local 8.33: state 1 complete and left to right: US BANK ACCOUNT, ZELLE NETWORK, SOLANA, ANOTHER COUNTRY with the ZLUSD coin landed 20 px above its tile. Right tile ink at x 1821 (99 px margin), symmetric with the left."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f310.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 10.33: the second $ coin popped on the bank tile at the link origin; state 1 untouched."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f335.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 11.17: PRIVATE TRANSFER tag under THE PLAN (30 px padding, clear word gap); the second coin flipped to ZLUSD at the Zelle tile, about to ride."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f375.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [
+        "Measured at x 1205: the stopped coin white rim ends at y 485 and the PUBLIC VIEW pill border starts at y 497 = 11 px of air, filled by the coin purple glow, so the plate reads as hanging off the coin. That fits the brief (the plate on the coin) and nothing touches, but it is the tightest gap in the scene; optional: drop the plate about 8 px."
+      ],
+      "fix": "",
+      "note": "local 12.50: second coin stopped on the arc apex; PUBLIC VIEW pill with a struck eye under it (zoomed: reads as eye-off). SOLANA 57 px below the pill, no overlap."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f405.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [
+        "PUBLIC VIEW and HIDDEN are two pills 5 px apart (border ends x 1243, HIDDEN fill starts x 1249/1250, the seam filled by the HIDDEN glow). At full frame it reads as one key and value badge (PUBLIC VIEW: HIDDEN), which is the builder intent, not a collision. If Mike reads it as jammed: either join them into one segmented plate or open the seam to about 16 px."
+      ],
+      "fix": "",
+      "note": "local 13.50: HIDDEN plate with the closed padlock lands beside PUBLIC VIEW; the pair is centred under the coin (985 to 1425, centre 1205). No number where the amount would be."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f440.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 14.67: THE BANK tile lit with a dim eye; the operator tile mid light-up shows only a faded ZELLE NETWORK first line (OPERATOR still fading in, done by 14.90). A transient of a few frames under the words Zelle network, not a duplicate label."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f478.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 15.93: both eyes turned green; THE BANK VISIBLE plate mid-pop as a blank green pill (its word lands next frames), the second plate not in yet (15.96). Transient by design. ZELLE NETWORK OPERATOR now complete in two lines, about 22 px inside the tile border."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f485.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 16.17: both VISIBLE plates in, the dashed green sight lines shooting from each plate toward the coin, no arrowheads yet. Nothing crossed."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f500.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 16.67: state 2 complete. Arrowheads land on the coin rim from both sides; the open green eyes contrast with the struck eye of PUBLIC VIEW, so who can see and who cannot reads at a glance."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f553.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 18.43: the badge landing flash, plate grey and IN TESTING dim under it (crisp at 18.48). Transient; badge centred at x 960, clear of the tiles above."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f570.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 19.00: IN TESTING crisp in the lilac-ringed badge (650 to 1270), clear word gap, about 120 px padding each side."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f600.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 20.00: NO LAUNCH DATE landing as line 2 with its flash band inside the badge border. Reads DATE, not DAY."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f627.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [
+        "Payoff hold is 0.74 s fully drawn before the fade starts (settled 20.16, fade 20.90). That beats the brief (about 0.65 s) but is under the whiteboard-beat Lessons target of about 1 s; only a longer tOut fixes it, so it is the caller call, not a still defect."
+      ],
+      "fix": "",
+      "note": "local 20.90 (the fade first frame): the finished scene, fully opaque. Bottom ink at y 974 (106 px margin). All labels inside the canvas with 94 px or more on every side."
+    },
+    {
+      "path": "C:\\Users\\mnede\\Documents\\Claude\\social-media\\video-creation\\longform-edited\\media\\solana\\_previews\\qa\\whiteboard\\WB1\\WB1-f635.png",
+      "verdict": "PASS",
+      "defects": [],
+      "advisories": [],
+      "fix": "",
+      "note": "local 21.17 (last frame): same finished scene as f627, only the idle motion (sight-line dashes, arc highlight) moved. Ends on the finished drawing, as the contract requires."
+    }
+  ],
+  "at": "2026-12-13T15:38:45"
+}

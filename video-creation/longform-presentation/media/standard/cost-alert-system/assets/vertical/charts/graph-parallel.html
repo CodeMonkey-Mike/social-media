@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>cost-alert-system animated chart, 9:16: graph-parallel</title>
+<!--
+  The 9:16 cut of ../../charts/graph-parallel.html: the same card, words, moves and timing, re-composed NATIVE for a
+  1080x1920 phone frame (../VERTICAL-BRIEF.md). The graph runs top to bottom (THE ONE LAYOUT of the vertical stills,
+  graph-v-geo.js); the Lambda function sits above the AgentCore Runtime frame, right, outside it, and hands the 3 answers
+  down into the frame, where they fan out on 2 plain parallel edges to COST and CHANGE, which light together.
+  TIME-DRIVEN (card-overlays.md, kind clip): window.setT(t) sets the whole frame as a pure function of t, in seconds from
+  the start of the window (../../charts/graph-parallel.brief.md: spine 287.92 to 297.58, 9.66 s, 290 frames). No CSS
+  transition or animation, no requestAnimationFrame, no timer. Holds from t = 6.90 on ../diagrams/graph-agents.png plus the
+  Lambda function at rest. Open with #t=4.5 to see one moment; no hash = the held end state.
+  The moves and their cue words (the 16:9 cue table, verbatim): graph-parallel-v.js. The layout: graph-v-geo.js through
+  graph-anim-base-v.js. Kit: ../../charts/graph-anim-chart.css, graph-anim-parts.css/.js, graph-anim.css/.js (the 16:9 clip's
+  own files, read only, unchanged) + graph-v.css (the phone sizes, shared with the stills). cover_runs.py re-renders this
+  clip when a file in THIS folder changes; after an edit to one of the ../../charts/ kit files, touch this page too.
+  Render (cover_runs.py does it): python video-creation/longform-presentation/skills/card-overlays/html_clip.py "<this page>"
+  --frames 290 --out "<project>/overlays/runs-v/..." --size 1080x1920
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../charts/graph-anim-chart.css">
+<link rel="stylesheet" href="../../charts/graph-anim-parts.css">
+<link rel="stylesheet" href="../../charts/graph-anim.css">
+<link rel="stylesheet" href="graph-v.css">
+</head>
+<body>
+<script src="../../charts/graph-anim-parts.js"></script>
+<script src="../../charts/graph-anim.js"></script>
+<script src="graph-v-geo.js"></script>
+<script src="graph-anim-base-v.js"></script>
+<script src="graph-parallel-v.js"></script>
+</body>
+</html>

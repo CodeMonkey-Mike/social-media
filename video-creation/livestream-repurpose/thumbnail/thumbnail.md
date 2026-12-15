@@ -21,6 +21,10 @@ thumbnail/
     thumbnail.jpg           the deliverable
 ```
 
+A stream's folder is deleted once its thumbnail is published (Mike, 2026-12-15). The `build.py` files the notes
+below reuse are in git history: `git show 0a329c0c:video-creation/livestream-repurpose/thumbnail/<folder>/build.py`.
+These folders are one-off video work, so the repo's checks (types, Ruff, code limits) skip them.
+
 ## The house look (Mike-approved on "Best Time To Buy")
 
 - **Background** `plates/blue.png`, the mottled royal blue of Mike's reference (2026-10-23), with no
@@ -60,7 +64,7 @@ thumbnail/
 
 When Mike says "model it after this one" and links a stream's thumbnail, keep that scene and change only what he names.
 Fetch it from `https://img.youtube.com/vi/<id>/maxresdefault.jpg` (1280x720) into `<folder>/source.jpg`; there is no
-kit layout, the stream's `build.py` does the edit. Reuse `2026-11-09-my-100x-plays/build.py`:
+kit layout, the stream's `build.py` does the edit. Reuse the `2026-11-09-my-100x-plays` build (in git history, see above):
 
 - `make_plate`: takes the white headline out (mask = white pixels + a 47 px halo, smooth low-res fill, the sky's own
   grain added); no ghost of the text at 1:1. LaMa is not installed, and this was enough on a smooth sky.
@@ -85,7 +89,7 @@ kit layout, the stream's `build.py` does the edit. Reuse `2026-11-09-my-100x-pla
   file), then only the text and the fill colour change. Fit it by template match on the de-rotated letters, not by a
   brute-force render search (that ran 10 minutes for nothing).
 
-### Re-editing a thumbnail that was itself built here (2026-11-19, `2026-11-19-token-reveal/build.py`)
+### Re-editing a thumbnail that was itself built here (2026-11-19, the `2026-11-19-token-reveal` build)
 
 - Start from the earlier build's own pieces (its `source.jpg`, `clean-plate.png`, `hands-matte.png`, imported by path),
   never from YouTube's re-compressed copy of the result.
@@ -94,7 +98,7 @@ kit layout, the stream's `build.py` does the edit. Reuse `2026-11-09-my-100x-pla
 - A drawn object in his hand (a coin): built at 4x in code (face gradient, raised rim, reeded edge, embossed glyph), put
   behind the same hands matte, with the same finger contact shadows.
 
-### A logo on the drawn coin in his hand (2026-12-01, `2026-12-01-alt-coins/build.py`: "?" -> the EVAA mark)
+### A logo on the drawn coin in his hand (2026-12-01, the `2026-12-01-alt-coins` build: "?" -> the EVAA mark)
 
 - Loads the 11-19 build by path and reuses its plate, flame, coin and finger shadows; only the coin's glyph changes.
 - A flat logo from a small profile picture (400 px) is TRACED, not upscaled: `findContours` on an 8x cubic upscale, then
@@ -102,7 +106,7 @@ kit layout, the stream's `build.py` does the edit. Reuse `2026-11-09-my-100x-pla
 - Squeezed to the face's aspect like the "?", and nudged right (`LOGO_DX`) so his fingertips do not hide the mark's
   telltale part (EVAA: the notched left ends of the bars).
 
-### Swapping a coin for a ready-made 3D coin PNG (2026-11-21, `2026-11-21-39x-while-everyone-cries/build.py`)
+### Swapping a coin for a ready-made 3D coin PNG (2026-11-21, the `2026-11-21-39x-while-everyone-cries` build)
 
 - When Mike hands over a finished coin render (transparent PNG, e.g. his teal Kaspa coin), paste it as is, never rebuilt:
   fill the old coin out of the plate first (its colour mask + a halo, low-res Telea), then set the PNG a touch larger than
@@ -112,7 +116,7 @@ kit layout, the stream's `build.py` does the edit. Reuse `2026-11-09-my-100x-pla
   the scene's warm tint stays light (1.03 / 1.0 / .96) so the white glyph does not turn cream.
 - A headline line ending just over a scene object (the bull's horn tips): switch that area off in the plate mask.
 
-### Old text over DETAIL: take the real pixels from his other thumbnails (2026-11-22, `2026-11-22-awesome-buys/build.py`)
+### Old text over DETAIL: take the real pixels from his other thumbnails (2026-11-22, the `2026-11-22-awesome-buys` build)
 
 - A fill (LaMa, Telea, low-res) is only good under text that sat on sky. "Get Ready For Pumps" (lBFMVBWR87o) had its second
   line over the bulls, and the 2026-11-04 LaMa plate turned them into dust clouds: Mike saw it at once ("there should be a
@@ -131,7 +135,7 @@ kit layout, the stream's `build.py` does the edit. Reuse `2026-11-09-my-100x-pla
 - The source's own feather stays: green pixels in the bowl, closed over its dark slit, a 2 px soft rim.
 - Two short words go on two lines like the source ("Awesome" / "Buys", size 270): on one line they only fit at 190.
 
-### Swapping a coin for a MASCOT, and a donor in a different grade (2026-11-29, `2026-11-29-39x-2nd-time/build.py`)
+### Swapping a coin for a MASCOT, and a donor in a different grade (2026-11-29, the `2026-11-29-39x-2nd-time` build)
 
 - Re-edit of 2026-11-21: loads that `build.py` by path (`importlib`) and reuses its plate, violet logo coin and
   `white_headline` (set `LINE1` / `LINE2` / `L2_SCALE` on the module, then call it).
@@ -151,7 +155,7 @@ kit layout, the stream's `build.py` does the edit. Reuse `2026-11-09-my-100x-pla
   row above and below. Measure the band tight (it is a row of per-letter blotches) and the anchors wide, then brighten by
   the ratio. Objects inside the band (horn tips) get the same lift; they are only left out of the estimate, read wider there.
 
-### Combining pieces of three earlier builds (2026-12-02, `2026-12-02-my-next-70x/build.py`)
+### Combining pieces of three earlier builds (2026-12-02, the `2026-12-02-my-next-70x` build)
 
 - Scene + plate from 11-09 ("my 100x plays"), the EVAA logo coin from 11-21 (`logo_coin`, built to the 11-09 green coin's
   ellipse), both loaded by path; nothing re-derived from YouTube copies.
@@ -161,6 +165,20 @@ kit layout, the stream's `build.py` does the edit. Reuse `2026-11-09-my-100x-pla
   by colour, edge colours pushed out from inside, tone-matched by the smooth difference where both show the same
   background. The foreground dirt differs between thumbnails, so the old coin's spot and the dirt in front of the new
   coin's buried bottom (a band under its lowest pixel per column, faded) come from the sibling too.
+
+### An object over a REGULAR GRID, and a drawn glowing object (2026-12-08, `2026-12-08-quantum-chips/build.py`)
+
+- Re-edit of Xb4Z_nsSXMY (built before this folder): the flying Tesla over the calendar -> a glowing blue chip with
+  electricity, "NOVEMBER" -> "JANUARY".
+- Under the car was a calendar, not sky: rebuild whole CELLS from clean cells of the same column (grid lines measured),
+  the donor's day number erased, tone set by a PAPER MAP (normalised convolution of the clean light pixels, coarse to fine,
+  each scale blended in by its support; a global polynomial left the cells by Mike's red rim light grey, a hard scale switch
+  drew the car's outline). Day numbers redrawn in Bahnschrift Bold (the calendar's DIN face). Keep the car's silver edge out
+  of the paper samples (31 px band) and Mike's hair out of the donors.
+- A month swap: fill the word row by row, set the new word right-aligned to the old one so the gap to "202" and his hair
+  over the last digit stay as they were; width per cap height matched to the old word.
+- The chip and bolts are drawn in code (additive glow, branching midpoint-displacement bolts, haze + cyan + white core).
+  Keep bolts off the headline and other text ("CRASH!"); Mike is put back on top from his rembg mask.
 
 ### Mike made hyperreal: a ChatGPT edit of only him (2026-12-12, `2026-12-12-mic-hell/build.py`)
 
