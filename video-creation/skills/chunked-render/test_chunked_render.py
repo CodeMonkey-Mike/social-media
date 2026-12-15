@@ -17,6 +17,7 @@ import threading
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 TMP = Path(tempfile.mkdtemp(prefix="chunked-render-test-"))
@@ -33,26 +34,26 @@ PUB.mkdir()
 results = []
 
 
-def check(name, cond, detail=""):
+def check(name: str, cond: object, detail: str = ""):
     results.append((name, bool(cond)))
     print(f"{'PASS' if cond else 'FAIL'}  {name}{('  ' + detail) if detail and not cond else ''}", flush=True)
 
 
-def plan(d):
+def plan(d: dict[str, list[str]]):
     p = TMP / f"plan-{time.time_ns()}.json"
     p.write_text(json.dumps(d))
     os.environ["FAKE_PLAN"] = str(p)
     return p
 
 
-def run(**kw):
-    base = dict(comp="FakeComp", public_dir=PUB, quality=["--crf=18"], chunk=60, stall_s=3, first_frame_s=6, attempts=3)
+def run(**kw: object) -> dict[str, str | int | float]:
+    base: dict[str, Any] = dict(comp="FakeComp", public_dir=PUB, quality=["--crf=18"], chunk=60, stall_s=3, first_frame_s=6, attempts=3)
     base.update(kw)
     return CR.render(**base)
 
 
-def frames_and_grid(p):
-    pts = CR._frame_pts(p)
+def frames_and_grid(p: Path):
+    pts = CR.frame_pts(p)
     return len(pts), sum(1 for k, t in enumerate(pts) if abs(t - k / 30) > 1e-4)
 
 
@@ -64,7 +65,9 @@ r = run(out=out, workdir=TMP / "w-clean")
 n, off = frames_and_grid(out)
 check("clean: 200 frames, 4 chunks", n == 200 and r["chunks"] == 4, f"{n} frames, {r['chunks']} chunks")
 check("clean: every timestamp on the 1/30 grid", off == 0, f"{off} off-grid")
-check("clean: audio == picture length", abs(CR._audio_seconds(out) - 200 / 30) < 0.03, str(CR._audio_seconds(out)))
+secs = CR.audio_seconds(out)
+assert secs is not None
+check("clean: audio == picture length", abs(secs - 200 / 30) < 0.03, str(CR.audio_seconds(out)))
 check("clean: work dir removed after success", not (TMP / "w-clean").exists())
 
 # 2. a stall is killed and retried; the stalled attempt's log is kept in the manifest
@@ -120,7 +123,7 @@ os.environ["FAKE_FRAME_DELAY"] = "0"
 plan({})
 with RQ._locked() as d:
     d["paused"] = True
-holder = {}
+holder: dict[str, dict[str, str | int | float]] = {}
 th = threading.Thread(target=lambda: holder.setdefault("r", run(out=TMP / "pause.mp4", workdir=TMP / "w-pause")))
 th.start()
 time.sleep(4)
@@ -142,7 +145,7 @@ env.pop("RUN_QUEUE_HELD", None)
 pa = subprocess.Popen([sys.executable, str(cf), "A", "4"], stdout=subprocess.PIPE, text=True, env=env)
 time.sleep(1.5)
 pb = subprocess.Popen([sys.executable, str(cf), "B", "0.5"], stdout=subprocess.PIPE, text=True, env=env)
-oa, ob = pa.communicate(60)[0], pb.communicate(60)[0]
+oa, ob = pa.communicate()[0], pb.communicate()[0]
 ta_end = float(next(l for l in oa.splitlines() if l.startswith("END")).split()[2])
 tb_start = float(next(l for l in ob.splitlines() if l.startswith("START")).split()[2])
 check("queue: B waited for A's turn", tb_start >= ta_end - 0.2 and "QUEUED #1" in ob, ob[-300:])
@@ -150,7 +153,7 @@ pd = subprocess.Popen([sys.executable, str(cf), "DEAD", "60"], stdout=subprocess
 time.sleep(2)
 pd.kill()
 pc = subprocess.Popen([sys.executable, str(cf), "AFTER-DEAD", "0.2"], stdout=subprocess.PIPE, text=True, env=env)
-oc = pc.communicate(30)[0]
+oc = pc.communicate()[0]
 check("queue: a killed holder is pruned, the next run starts", "START AFTER-DEAD" in oc, oc[-300:])
 ph = subprocess.Popen([sys.executable, str(cf), "HOLD", "6"], stdout=subprocess.PIPE, text=True, env=env)
 time.sleep(1.5)
@@ -159,34 +162,36 @@ time.sleep(2)
 with RQ._locked() as d:
     wid = next(e["id"] for e in d["entries"] if e["label"] == "WAITER")
 subprocess.run([sys.executable, str(HERE.parents[0] / "run-queue" / "run_queue.py"), "cancel", wid], env=env, capture_output=True)
-ow = pw.communicate(30)[0]
-ph.communicate(30)
+ow = pw.communicate()[0]
+ph.communicate()
 check("queue: cancel drops a waiting run", "cancelled" in ow and "START WAITER" not in ow, ow[-300:])
 
 # 8. the supervisor re-drives a retry-set failure once, never a non-retry one
 calls = []
-def inv_factory(fail_node, fail_times):
-    def inv(retry):
+def inv_factory(fail_node: str, fail_times: int):
+    def inv(retry: bool):
         calls.append(retry)
         if len(calls) <= fail_times:
             return {"status": "failed", "error": f"{fail_node}: boom", "steps": {fail_node: {"status": "failed"}}}
         return {"status": "done", "steps": {fail_node: {"status": "ran"}}}
     return inv
+def not_a_gate(final: dict[str, object]) -> bool:
+    return False
 calls.clear()
-f = RQ.supervise("t", "test", "", inv_factory("comp_build", 1), {"comp_build"}, lambda f: False)
+f = RQ.supervise("t", "test", "", inv_factory("comp_build", 1), {"comp_build"}, not_a_gate)
 check("supervisor: retry-set failure re-driven once and recovers", calls == [False, True] and f["status"] == "done", str(calls))
 calls.clear()
-f = RQ.supervise("t", "test", "", inv_factory("stage_longform", 1), {"comp_build"}, lambda f: False)
+f = RQ.supervise("t", "test", "", inv_factory("stage_longform", 1), {"comp_build"}, not_a_gate)
 check("supervisor: a non-retry node is never re-driven", calls == [False] and f["status"] == "failed", str(calls))
 calls.clear()
-f = RQ.supervise("t", "test", "", inv_factory("comp_build", 5), {"comp_build"}, lambda f: False)
+f = RQ.supervise("t", "test", "", inv_factory("comp_build", 5), {"comp_build"}, not_a_gate)
 check("supervisor: re-drives only ONCE", calls == [False, True] and f["status"] == "failed", str(calls))
 
 calls.clear()
-def inv_lint(retry):
+def inv_lint(retry: bool):
     calls.append(retry)
     return {"status": "failed", "error": "edit_plan: EDIT-PLAN.md fail lint_edit_plan.py", "steps": {"edit_plan": {"status": "failed"}}}
-f = RQ.supervise("t", "test", "", inv_lint, {"edit_plan"}, lambda f: False)
+f = RQ.supervise("t", "test", "", inv_lint, {"edit_plan"}, not_a_gate)
 check("supervisor: a LINT failure is never re-driven", calls == [False], str(calls))
 
 bad = [n for n, ok in results if not ok]
