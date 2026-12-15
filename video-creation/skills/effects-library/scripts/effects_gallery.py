@@ -18,13 +18,16 @@ Hard rule carried: a halloween-2022 excerpt never crosses 110 s of Bear Markets 
 """
 import argparse
 import html
+import io
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
@@ -85,11 +88,11 @@ def slug(label: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
 
 
-def esc(s) -> str:
+def esc(s: object) -> str:
     return html.escape(str(s if s is not None else ""), quote=True)
 
 
-def sound_chips(row: dict) -> list:
+def sound_chips(row: dict[str, Any]) -> list[tuple[object, object]]:
     """Every (id, when/meaning) pair of a row's own sound fields (not its sub-variants)."""
     out = []
     for s in row.get("sound") or []:
@@ -101,7 +104,7 @@ def sound_chips(row: dict) -> list:
     return out
 
 
-def motion_line(row: dict) -> str:
+def motion_line(row: dict[str, Any]) -> str:
     m = row.get("motion")
     if isinstance(m, str):
         return m
@@ -151,7 +154,7 @@ def vbust(p: Path) -> str:
     return f"?v={int(p.stat().st_mtime)}" if p.exists() else ""
 
 
-def demo_clips(did: str) -> list:
+def demo_clips(did: str) -> list[tuple[Path, str]]:
     """The approved engine renders in _demo/ for a device: <id>.mp4 or <id>-<variant>.mp4."""
     out = []
     for p in sorted(DEMO.glob(f"{did}*.mp4")):
@@ -167,8 +170,8 @@ def player(src_rel: str, poster_rel: str, cap_html: str) -> str:
     return f'<div class="player"><video controls preload="none"{poster} src="{src_rel}"></video><div class="cap">{cap_html}</div></div>'
 
 
-def device_card(did: str, row: dict, theme: dict, tslug: str, srcs: dict, force: bool, variant: str | None = None,
-                stats: dict | None = None) -> str:
+def device_card(did: str, row: dict[str, Any], theme: dict[str, Any], tslug: str, srcs: dict[str, dict[str, Any]], force: bool,
+                variant: str | None = None, stats: dict[str, int] | None = None) -> str:
     name = row.get("name", "")
     title = f"{esc(did)}" + (f' <span class="v">{esc(variant)}</span>' if variant else "") + f'<span class="id">{esc(name)}</span>'
     badges = []
