@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "..", "skills
 import chunked_render as CR  # noqa: E402
 
 
-def nb_frames(p):
+def nb_frames(p: str):
     try:
         out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
                                        "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", p]).decode()
@@ -45,7 +45,8 @@ def nb_frames(p):
         return -1
 
 
-def run_render(comp, out, frames, crf, public_dir, concurrency, muted, log):
+def run_render(comp: str, out: str, frames: tuple[int, int], crf: int, public_dir: str, concurrency: int, muted: bool,
+               log: str):
     """One part = one chunked render (video-creation/skills/chunked-render, 2026-10-27): 1-minute chunks inside the part,
     a watchdog that kills + retries a stalled chunk, resume from the last good chunk. `log` gets the chunk history."""
     try:
@@ -75,6 +76,7 @@ def _main():
     spec = load_resolved(project)
     tl = timeline(spec)                      # head/tail (EDIT s), chapter pauses, middle_frames (paused timeline)
     total = tl["middle_frames"]
+    assert isinstance(total, int)            # timeline() always makes it an int (int() or round())
     public_dir = os.path.join(project, "render-assets")
     previews = os.path.join(project, "_previews")
     os.makedirs(public_dir, exist_ok=True); os.makedirs(previews, exist_ok=True)

@@ -20,13 +20,13 @@ other extension keeps the AAC encode.
 import argparse, os, subprocess, sys
 
 
-def dur(p):
+def dur(p: str):
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "csv=p=0", p]).decode().strip())
 
 
-def stream_dur(p, kind):
+def stream_dur(p: str, kind: str):
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-select_streams", f"{kind}:0",
          "-show_entries", "stream=duration", "-of", "csv=p=0", p]).decode().strip())

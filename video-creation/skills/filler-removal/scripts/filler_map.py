@@ -21,6 +21,7 @@ Output is a plain word list [{start,end,word}] in CLIP-LOCAL seconds, plus a ran
 list of filler candidates. It PROPOSES, it never cuts.
 """
 import argparse, json, os, re, subprocess, sys, tempfile
+from typing import Any
 
 WIN, OVERLAP, MODEL = 10.0, 3.0, "small"
 
@@ -29,19 +30,20 @@ TIC = re.compile(r"^(um+|uh+|erm|hmm+|mm+|ah+|er)$", re.I)
 PHRASES = [("you", "know"), ("i", "mean"), ("kind", "of"), ("sort", "of")]
 
 
-def dur(p):
+def dur(p: str):
     return float(subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p],
         capture_output=True, text=True, check=True).stdout.strip())
 
 
-def transcribe_windowed(src, model_name=MODEL, win=WIN, ov=OVERLAP, verbose=True):
+def transcribe_windowed(src: str, model_name: str = MODEL, win: float = WIN, ov: float = OVERLAP,
+                        verbose: bool = True) -> list[dict[str, Any]]:
     import whisper
     m = whisper.load_model(model_name)
     total = dur(src)
     step = win - ov
     tmp = tempfile.mkdtemp(prefix="fillermap_")
-    picked = []  # (start, end, word, dist_to_window_centre)
+    picked: list[list[Any]] = []  # (start, end, word, dist_to_window_centre)
     t = 0.0
     while t < total:
         a, b = t, min(t + win, total)
@@ -62,7 +64,7 @@ def transcribe_windowed(src, model_name=MODEL, win=WIN, ov=OVERLAP, verbose=True
         t += step
     # dedupe: cluster words that overlap in time, keep the one nearest its window centre
     picked.sort(key=lambda x: x[0])
-    out = []
+    out: list[list[Any]] = []
     for w in picked:
         if out and w[0] < out[-1][1] - 0.02:      # overlaps the previous kept word
             if w[3] < out[-1][3]:
@@ -72,12 +74,12 @@ def transcribe_windowed(src, model_name=MODEL, win=WIN, ov=OVERLAP, verbose=True
     return [{"start": round(w[0], 2), "end": round(w[1], 2), "word": w[2]} for w in out]
 
 
-def candidates(words):
+def candidates(words: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Rank filler candidates. Tics are certain; phrases and stretched hedges are proposals."""
     toks = [w["word"].strip().lower().strip(",.?!\"'") for w in words]
-    out = []
+    out: list[dict[str, Any]] = []
     for i, w in enumerate(words):
-        d = w["end"] - w["start"]
+        _d = w["end"] - w["start"]
         ctx = " ".join(x["word"].strip() for x in words[max(0, i - 4):i + 5])
         if TIC.match(toks[i]):
             out.append(dict(start=w["start"], end=w["end"], text=toks[i], kind="tic",

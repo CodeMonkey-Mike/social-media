@@ -97,6 +97,9 @@ def _frame_pts(path):
     return sorted(float(x.strip(",")) for x in out.split() if x.strip(",") not in ("", "N/A"))
 
 
+frame_pts = _frame_pts   # public name for callers outside this module (the test)
+
+
 def _audio_seconds(path):
     """End of the last audio packet (pts + duration): works for the .mkv chunks, whose streams carry no duration field."""
     out = _ffprobe(path, "-select_streams", "a:0", "-show_entries", "packet=pts_time,duration_time", "-of", "csv=p=0")
@@ -109,6 +112,9 @@ def _audio_seconds(path):
             continue
         end = e if end is None or e > end else end
     return end
+
+
+audio_seconds = _audio_seconds   # public name for callers outside this module (the test)
 
 
 def _kill_tree(pid):
