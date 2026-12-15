@@ -61,7 +61,7 @@ import time
 CLIP_END_GUARD = 0.10
 
 
-def probe_duration(path):
+def probe_duration(path: str) -> float | None:
     """Container duration in seconds, or None if ffprobe cannot read it."""
     try:
         out = subprocess.run(
@@ -73,7 +73,7 @@ def probe_duration(path):
         return None
 
 
-def parse_clip(spec):
+def parse_clip(spec: object) -> tuple[float, float] | None:
     """'17.0,21.0' -> (17.0, 21.0). Returns None for anything else (incl. odd counts)."""
     try:
         parts = [float(x) for x in str(spec).split(",") if x.strip() != ""]
@@ -82,7 +82,7 @@ def parse_clip(spec):
     return (parts[0], parts[1]) if len(parts) == 2 else None
 
 
-def safe_name(job_id, index):
+def safe_name(job_id: object, index: int) -> str:
     """A temp-file name for a job id. Ids are free text (a builder used 'k5|A'), and Windows
     refuses | : * ? " < > \\ / in file names: ffmpeg failed, precut returned None and the job
     silently decoded the WHOLE file (slow, and the 'window' result was the full clip's text).
@@ -92,7 +92,7 @@ def safe_name(job_id, index):
     return f"{index:04d}-{re.sub(r'[^A-Za-z0-9._-]+', '_', str(job_id))[:60]}"
 
 
-def precut(src, start, end, tmpdir, job_id):
+def precut(src: str, start: float, end: float, tmpdir: str, job_id: str) -> str | None:
     """Cut [start,end) to a 16 kHz mono WAV so whisper loads seconds, not the whole file.
 
     `job_id` must already be file-safe (see safe_name). Returns the WAV path, or None if ffmpeg
@@ -110,7 +110,7 @@ def precut(src, start, end, tmpdir, job_id):
     return dst if os.path.isfile(dst) and os.path.getsize(dst) > 44 else None
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Batch Whisper decodes: one model load, many windows.")
     ap.add_argument("--jobs", required=True, help="jobs JSON (see module docstring)")
     ap.add_argument("--out", required=True, help="results JSON path")
