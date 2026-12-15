@@ -25,12 +25,14 @@ The desilence cut/keep map is kept next to the MASTER (working area, not the sta
 folder): <media>/<slug>.desilence-map.json.
 """
 import argparse
+import io
 import os
 import shutil
 import subprocess
 import sys
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
@@ -39,13 +41,13 @@ DESILENCE = os.path.join(REPO_ROOT, "video-creation", "skills", "desilencer",
 DEFAULT_STAGED_ROOT = os.path.join(REPO_ROOT, "schedule-tweets", "longform")
 
 
-def dur(p):
+def dur(p: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]
     ).decode().strip())
 
 
-def find_thumbnail(media_dir, explicit):
+def find_thumbnail(media_dir: str, explicit: str | None) -> str | None:
     if explicit:
         if not os.path.isfile(explicit):
             print(f"--thumb does not exist: {explicit}", file=sys.stderr)
@@ -63,7 +65,7 @@ def find_thumbnail(media_dir, explicit):
     sys.exit(1)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Lane 1: desilence + stage the long-form.")
     ap.add_argument("--master", required=True, help='the "<name> LOW BPS.mp4" master')
     ap.add_argument("--slug", required=True, help="no-spaces slug (folder + file name)")
