@@ -20,6 +20,7 @@
 # The consent + token-exchange code is the poster's own (`do_initial_auth` in
 # post_yt_short_api.py), so the two can never drift. One difference from the JS:
 # the wait for the browser redirect gives up after 10 minutes instead of never.
+import io
 import json
 import shutil
 import sys
@@ -33,11 +34,13 @@ from post_yt_short_api import (  # noqa: E402
     CHANNEL_FILE, TOKEN_FILE, TOKEN_URL, do_initial_auth, load_oauth_client,
 )
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 
-def backup_existing_token():
+def backup_existing_token() -> Path | None:
     if not TOKEN_FILE.exists():
         return None
     stamp = (datetime.now(timezone.utc).isoformat(timespec="milliseconds")
@@ -47,7 +50,7 @@ def backup_existing_token():
     return bak
 
 
-def validate(client_id, client_secret):
+def validate(client_id: str, client_secret: str) -> None:
     tokens = json.loads(TOKEN_FILE.read_text(encoding="utf-8"))
     # Force a refresh — this is exactly what was throwing invalid_grant.
     resp = requests.post(TOKEN_URL, data={
@@ -78,7 +81,7 @@ def validate(client_id, client_secret):
               "RSS/channel-page fallbacks.")
 
 
-def main():
+def main() -> None:
     client_id, client_secret = load_oauth_client()
     bak = backup_existing_token()
     if bak:

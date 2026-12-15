@@ -25,6 +25,7 @@
 # same write-back semantics, same exit codes.
 # Documented divergences ONLY: (a) final machine line (POST OK/FAIL) for the
 # LangGraph wrapper to parse; (b) this header/status block.
+import io
 import json
 import os
 import random
@@ -34,14 +35,17 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from strip_hashtags import strip_hashtags, build_caption  # noqa: E402,F401
+from strip_hashtags import build_caption  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 SHORTS_JSON = HERE.parent / "data" / "shorts.json"
@@ -66,41 +70,41 @@ PRE_POST_MAX = int(os.environ.get("TT_PRE_POST_MAX") or 180000)
 DEBUG_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def rnd(a, b):
+def rnd(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def now_iso_z():
+def now_iso_z() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def json_dumps(data):
+def json_dumps(data: object) -> str:
     return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
 
-def save(data):
+def save(data: object) -> None:
     SHORTS_JSON.write_text(json_dumps(data), encoding="utf-8")
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = rnd(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {ms / 1000:.1f}s pause{' (' + label + ')' if label else ''}", flush=True)
     page.wait_for_timeout(ms)
 
 
-def long_wait(page, min_ms, max_ms, label=""):
+def long_wait(page: Any, min_ms: int, max_ms: int, label: str = "") -> None:
     ms = rnd(min_ms, max_ms)
     print(f"  waiting {round(ms / 1000)}s{' (' + label + ')' if label else ''}...", flush=True)
     page.wait_for_timeout(ms)
 
 
-def type_human(page, text):
+def type_human(page: Any, text: str) -> None:
     for ch in text:
         page.keyboard.type(ch)
         page.wait_for_timeout(rnd(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
-def is_cdp_ready():
+def is_cdp_ready() -> bool:
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.settimeout(0.6)
     try:
@@ -115,7 +119,7 @@ def is_cdp_ready():
             pass
 
 
-def start_chrome():
+def start_chrome() -> subprocess.Popen[bytes] | None:
     if is_cdp_ready():
         print(f"Chrome already on CDP {CDP_PORT} \u2713")
         return None
@@ -143,7 +147,7 @@ def start_chrome():
         "Close ALL Chrome windows (use Task Manager if needed) and re-run.")
 
 
-def snapshot(page, label):
+def snapshot(page: Any, label: str) -> list[dict[str, Any]]:
     try:
         page.screenshot(path=str(DEBUG_DIR / f"{label}.png"), full_page=False)
     except Exception:
@@ -160,7 +164,7 @@ def snapshot(page, label):
     return buttons
 
 
-def main():
+def main() -> None:
     data = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
 
     # Bail if anything is stuck in 'posting' — those need manual review. Prior
@@ -223,10 +227,8 @@ def main():
             # manually in the open Chrome window. Real Chrome + real user fingerprint
             # is TikTok's happiest case — login should work here even when their
             # bot-detection blocked the tiktokbot-profile.
-            logged_in = False
             try:
                 page.wait_for_selector('input[type="file"]', state="attached", timeout=12000)
-                logged_in = True
                 print("Logged in \u2713")
             except Exception:
                 url = page.url
@@ -243,7 +245,6 @@ def main():
                     page.goto(TIKTOK_UPLOAD_URL, wait_until="load")
                     page.wait_for_timeout(4000)
                     page.wait_for_selector('input[type="file"]', state="attached", timeout=20000)
-                    logged_in = True
                 except Exception as e:
                     raise RuntimeError(f"Login wait timed out or failed: {str(e).splitlines()[0]}")
             action_pause(page, "after login check")
@@ -399,7 +400,6 @@ def main():
             print("  Chrome closed \u2713")
 
             # -- Verify the post is live via HTTP fetch (no browser needed) ------------------------
-            verified = False
             if video_url:
                 print(f"\nVerifying live post: {video_url}", flush=True)
                 try:
@@ -410,7 +410,6 @@ def main():
                         status_code = 0
                     print(f"  HTTP {status_code}")
                     if 200 <= status_code < 400:
-                        verified = True
                         print("  Verified live \u2713")
                     else:
                         print("  Not yet live (still processing) — URL captured, marking posted.")
