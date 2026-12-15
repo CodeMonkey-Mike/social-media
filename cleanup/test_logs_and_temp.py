@@ -16,7 +16,9 @@ import tempfile
 import time
 import types
 import unittest
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any, Protocol
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -31,8 +33,19 @@ LIVE = "video-creation/livestream-repurpose/graph/data"
 LONG = "video-creation/longform-edited/graph/data"
 
 
-def load_engine():
+class Engine(Protocol):
+    """What these tests use of cleanup.py: it is loaded by path, so the checker cannot see its own types."""
+    TARGETS: dict[str, object]
+    sync_batch_status: Callable[[bool], None]
+    run_comp_cleanup: Callable[[bool], bool]
+    run_chat_cleanup: Callable[[bool], None]
+    run_chat_open_lint: Callable[[], None]
+    main: Callable[[list[str]], int]
+
+
+def load_engine() -> Any:
     spec = importlib.util.spec_from_file_location("cleanup_engine", HERE / "cleanup.py")
+    assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -66,7 +79,7 @@ class StandIn(unittest.TestCase):
         os.environ.pop("GIT_CEILING_DIRECTORIES", None)
         self._tmp.cleanup()
 
-    def write(self, rel, text="x", when=None):
+    def write(self, rel: str, text: str = "x", when: float | None = None) -> Path:
         p = self.root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf-8")
@@ -74,13 +87,13 @@ class StandIn(unittest.TestCase):
             os.utime(p, (when, when))
         return p
 
-    def track(self, rel):
+    def track(self, rel: str) -> None:
         subprocess.run(["git", "-C", str(self.root), "add", "-f", rel], check=True)
 
-    def plan(self):
+    def plan(self) -> dict[str, Any]:
         return T.plan(str(self.root))
 
-    def recycled(self, plan=None):
+    def recycled(self, plan: dict[str, Any] | None = None) -> list[str]:
         plan = plan or self.plan()
         return sorted(Path(e["path"]).relative_to(self.root).as_posix() for e in plan["recycle"])
 
@@ -198,16 +211,20 @@ class FailClosed(StandIn):
 class EngineSync(unittest.TestCase):
     """The batch-status sync runs for every target that reads batch status, and not for logs-and-temp alone."""
 
-    def run_engine(self, target):
-        engine = load_engine()
+    def run_engine(self, target: str) -> list[bool]:
+        engine: Engine = load_engine()
         calls = []
         engine.sync_batch_status = lambda dry_run: calls.append(dry_run)
         engine.run_comp_cleanup = lambda dry_run: True
         engine.run_chat_cleanup = lambda dry_run: None
         engine.run_chat_open_lint = lambda: None
-        empty = {"recycle": [], "skipped": []}
+        empty: dict[str, list[dict[str, str]]] = {"recycle": [], "skipped": []}
+
+        def empty_plan(root: str, age: int) -> dict[str, list[dict[str, str]]]:
+            return dict(empty)
+
         engine.TARGETS = {n: types.SimpleNamespace(NAME=n, NEEDS_BATCH_SYNC=getattr(m, "NEEDS_BATCH_SYNC", True),
-                                                   plan=lambda root, age: dict(empty))
+                                                   plan=empty_plan)
                           for n, m in engine.TARGETS.items()}
         out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
         with contextlib.redirect_stdout(out):
