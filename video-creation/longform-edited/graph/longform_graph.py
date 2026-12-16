@@ -33,7 +33,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Optional, TypedDict
+from typing import Any, Optional, Sequence, TypedDict
 
 from langgraph.graph import StateGraph, START, END
 
@@ -96,11 +96,11 @@ def _default_budgets(duration_s: float):
             max(CHATGPT_FLOOR, math.ceil(minutes * CHATGPT_PER_MIN)))
 
 
-def _redo(state, node) -> bool:
+def _redo(state: LongformState, node: str) -> bool:
     return node in (state.get("redo") or [])
 
 
-def _ffprobe(path: Path, *entries) -> list:
+def _ffprobe(path: Path, *entries: str) -> list[str]:
     try:
         out = subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", ",".join(entries),
@@ -286,7 +286,7 @@ _YT_RE = re.compile(r"(https?://(?:www\.)?(?:youtube\.com/watch\?v=[\w-]+|youtu\
 _LOCAL_RE = re.compile(r"((?:[A-Za-z]:[\\/]|\\\\)[^|`\n]*?\.(?:mp4|mov|mkv|webm|m4v))\s*,?\s*([0-9:.]+)?(?:\s*-\s*([0-9:.]+))?", re.I)
 
 
-def _tc_seconds(tc):
+def _tc_seconds(tc: object) -> Optional[float]:
     try:
         parts = [float(x) for x in str(tc).split(":")]
     except ValueError:
@@ -297,7 +297,7 @@ def _tc_seconds(tc):
     return sec
 
 
-def _at(url, start):
+def _at(url: str, start: object) -> str:
     s = _tc_seconds(start) if start else None
     if s is None or "youtu" not in url:
         return url
@@ -420,7 +420,7 @@ def _natural(p: Path):
     return [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", p.name)]
 
 
-def _raw_for_proxy(proj: Path, scope: str) -> list:
+def _raw_for_proxy(proj: Path, scope: str) -> list[Path]:
     """The raw take(s) the proxy is built from: the take named <scope>, or the only take, or, for scope ALL with
     SEVERAL takes and none named ALL, EVERY take in natural name order (OBS names its files by start time, and
     chapter-range names sort the same way): to_low_bps.py joins them into ONE proxy and the chain runs once
@@ -436,7 +436,7 @@ def _takes_json(lowbps: Path) -> Path:
     return lowbps.with_name(lowbps.name[:-4] + ".takes.json")
 
 
-def _take_boundaries(lowbps: Path) -> list:
+def _take_boundaries(lowbps: Path) -> list[tuple[str, float]]:
     """[(file, start s)] of every take AFTER the first in a joined proxy; [] for a single-take proxy."""
     try:
         takes = json.loads(_takes_json(lowbps).read_text(encoding="utf-8")).get("takes") or []
@@ -457,7 +457,7 @@ def _av_end_drift(path: Path) -> Optional[float]:
         return None
 
 
-def _av_ok(path: Path, tol=0.06, ref: Optional[Path] = None):
+def _av_ok(path: Path, tol: float = 0.06, ref: Optional[Path] = None):
     """A/V drift = do the two streams END together (start_time + duration per stream), not "are the two
     duration fields equal". An NVENC encode with B-frames gives the video an edit-list start offset of about
     one frame while the AAC audio starts at 0 and carries up to a frame of end padding; comparing raw
@@ -530,7 +530,7 @@ def _agent_step(state, node, agent, prompt, out_path: Path, check, skip_detail):
 
 
 def _spine_check(out_path: Path, shorter_than: Optional[Path] = None, same_as: Optional[Path] = None,
-                 sidecars=(), drift_ref: Optional[Path] = None):
+                 sidecars: Sequence[Path] = (), drift_ref: Optional[Path] = None):
     d = _duration(out_path)
     if not d:
         return "unreadable / zero duration"
@@ -800,7 +800,7 @@ def _enhance_wav(proj: Path) -> Path:
     return proj / "spine" / f"{proj.name} FINAL.wav"
 
 
-def _enhanced_returns(proj: Path, scope: str) -> list:
+def _enhanced_returns(proj: Path, scope: str) -> list[Path]:
     """Mike's file back from Adobe: anything in spine/ with 'enhanced' in its name, or carrying Adobe Podcast Studio's own
     export tag (`<name>-esv2-50p-bg-10p-music-10p.wav`, seen on quant 2026-11-04), that is not our own remux output."""
     S = proj / "spine"
@@ -1015,7 +1015,7 @@ WB_FPS = 30
 PEN_TS = remotion_dir() / "src" / "whiteboard" / "pen.ts"
 
 
-def _wb_pens() -> set:
+def _wb_pens() -> set[str]:
     """The pen ids the kit registers (`PENS` in remotion/src/whiteboard/pen.ts): a beat never names a pen the kit lacks."""
     try:
         m = re.search(r"PENS[^=]*=\s*\{([^}]*)\}", PEN_TS.read_text(encoding="utf-8"))
@@ -1025,7 +1025,7 @@ def _wb_pens() -> set:
     return pens or {"paper-pastel", "neon-ink"}
 
 
-def _wb_runtime(plan: dict, duration: float, card_pause: float) -> float:
+def _wb_runtime(plan: dict[str, Any], duration: float, card_pause: float) -> float:
     """The DELIVERED runtime estimate the share is measured against: the source spine + every clip insert's own length
     + one title-card pause per carded chapter (Mike's '6 minute video' is what the viewer watches)."""
     n_titles = sum(1 for b in plan.get("cover_beats") or [] if str(b.get("cover_type", "")).lower() == "title")
@@ -1033,7 +1033,7 @@ def _wb_runtime(plan: dict, duration: float, card_pause: float) -> float:
     return float(duration) + clips + n_titles * float(card_pause)
 
 
-def _wb_on_screen(plan: dict) -> dict:
+def _wb_on_screen(plan: dict[str, Any]) -> dict[str, float]:
     """{WB id: seconds on screen} = the sum of its cover rows (a FACE line inside a beat is not whiteboard time) plus any
     `face_body` row that paints the beat into a screen share's deck area (house rule #1b: still whiteboard on screen)."""
     out = {}
@@ -1044,7 +1044,7 @@ def _wb_on_screen(plan: dict) -> dict:
     return out
 
 
-def _face_body_check(plan: dict, faces, duration: float, kinds=None):
+def _face_body_check(plan: dict[str, Any], faces: list[tuple[float, float]], duration: float, kinds: Optional[list[str]] = None):
     """SCREEN-SHARE face mode (house rule #1b): `face_body[]` rows, one or more per FACE window, each naming a declared asset
     (receipts[] / containers[] / whiteboards[] id) painted into the deck area. Returns a reason or None.
     MIXED (house rule #1c): `kinds` = each window's kind, in `faces` order (scripts/window_kinds.py); the rows go on the
@@ -1130,7 +1130,7 @@ def _face_body_check(plan: dict, faces, duration: float, kinds=None):
     return None
 
 
-def _visible_windows_check(plan: dict, faces):
+def _visible_windows_check(plan: dict[str, Any], faces: list[tuple[float, float]]) -> tuple[Optional[str], Optional[list[str]]]:
     """FACE MODE = mixed: COVER-PLAN `visible_windows` (stamped by the coverage node from scripts/window_kinds.py) is one row
     per FACE window, same order and times, each with a kind. Returns (reason, kinds)."""
     vw = plan.get("visible_windows")
@@ -1153,7 +1153,7 @@ def _visible_windows_check(plan: dict, faces):
     return None, kinds
 
 
-def _whiteboard_check(plan: dict, faces, duration: float, wb_share=None, card_pause: float = 1.5):
+def _whiteboard_check(plan: dict[str, Any], faces: list[tuple[float, float]], duration: float, wb_share: Optional[tuple[float, float]] = None, card_pause: float = 1.5):
     """The `whiteboards[]` rows + their `whiteboard` cover rows. Returns a reason or None."""
     rows = plan.get("whiteboards")
     rows = [] if rows is None else rows
@@ -1234,7 +1234,7 @@ def _whiteboard_check(plan: dict, faces, duration: float, wb_share=None, card_pa
     return None
 
 
-def _cover_plan_check(plan: dict, face_windows, duration: float, wb_share=None, card_pause: float = 1.5, face_mode: str = "gated"):
+def _cover_plan_check(plan: dict[str, Any], face_windows: list[tuple[float, float]], duration: float, wb_share: Optional[tuple[float, float]] = None, card_pause: float = 1.5, face_mode: str = "gated"):
     """COVER-PLAN.json verified from disk: schema, consecutive beats, every non-FACE second assigned
     (no gap over 0.5 s, nothing past the spine), the budget honoured, the whiteboard beats (rows, windows, the
     per-video share when `wb_share` = (lo, hi) is set). Returns a reason or None."""
@@ -1259,7 +1259,7 @@ def _cover_plan_check(plan: dict, face_windows, duration: float, wb_share=None, 
             return f"beat {b['tIn']}: unknown cover_type {b['type']!r}"
     # the non-FACE timeline must be covered: walk it and find any gap > 0.5 s outside a face window
     faces = sorted((float(a), float(z)) for a, z in (face_windows or []))
-    def in_face(t):
+    def in_face(t: float) -> bool:
         return any(a - 0.05 <= t <= z + 0.05 for a, z in faces)
     cursor = 0.0
     for b in seq:
@@ -1355,7 +1355,7 @@ def _cover_plan_check(plan: dict, face_windows, duration: float, wb_share=None, 
     return None
 
 
-def _insert_troughs(plan: dict, spine: Path):
+def _insert_troughs(plan: dict[str, Any], spine: Path) -> list[str]:
     """Every clip insert's splice_at must snap into a silence trough on the SOURCE spine (bake_card_pauses.snap, the
     lint's own containment guard), checked at the PLAN gate so a bad boundary never reaches the build (every-job,
     2026-10-08: the point after 'Nvidia' had no 30 ms trough and was only found at bake time). Returns the bad ones."""
@@ -1376,7 +1376,7 @@ def _insert_troughs(plan: dict, spine: Path):
     return bad
 
 
-def _face_body_prompt(proj: Path, faces, wins=None) -> str:
+def _face_body_prompt(proj: Path, faces: list[tuple[float, float]], wins: Optional[list[dict[str, Any]]] = None) -> str:
     """The FACE BODY clause of the coverage prompt (screen-share face mode, house rule #1b; mixed, #1c: `wins` = the
     visible windows with their kind from scripts/window_kinds.py)."""
     if C.face_mode(proj) == "mixed":
@@ -1593,7 +1593,7 @@ MAX_BREATH_S = 1.0     # house rule #10: a breath between beds, never a silent s
 LEVEL_RANGE = (-24.0, -12.0)   # music.md: ~16-22 dB under the VO; anything outside is a typo, not a call
 
 
-def _chapters(proj: Path):
+def _chapters(proj: Path) -> list[tuple[str, str, float, float, str]]:
     """[(id, title, tIn, tOut, header_tail)] from AS-RECORDED's `### CHn - TITLE (tIn-tOut) ...` headers."""
     ar = C.doc(proj, "as_recorded")
     if not ar.is_file():
@@ -1610,7 +1610,7 @@ def _resolve_music(path_str: str) -> Optional[Path]:
     return None
 
 
-def _music_plan_check(plan: dict, chapters, duration: float):
+def _music_plan_check(plan: dict[str, Any], chapters: list[tuple[str, str, float, float, str]], duration: float):
     """MUSIC-PLAN.json verified from disk: schema, every chapter has a bed, beds cover the whole spine with
     at most a breath between them, every source file exists, a bed shorter than its span loops (the bed-A
     rule), levels sane, no em dashes. Returns a reason or None."""
@@ -1797,7 +1797,7 @@ VIDEO_EXT = (".mp4", ".mov", ".webm")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp")
 
 
-def _container_kind(c: dict) -> str:
+def _container_kind(c: dict[str, Any]) -> str:
     kind = str(c.get("kind", "")).lower()
     cid = str(c.get("id", ""))
     if kind in ("animated-chart", "chart"):
@@ -1956,7 +1956,7 @@ def _container_accent_prompt(proj: Path) -> str:
             "anatomy, the type and the sizes stay the locked stylesheet's. Palette drift is judged against THAT file's tokens.\n")
 
 
-def _builder_prompt(builder: str, proj: Path, fs: Path, todo: list, done: list, prev: Optional[dict] = None) -> str:
+def _builder_prompt(builder: str, proj: Path, fs: Path, todo: list[dict[str, Any]], done: list[str], prev: Optional[dict[str, Any]] = None) -> str:
     plan_p, broll_p = C.doc(proj, "cover_plan"), C.doc(proj, "broll_plan")
     themes = {}
     try:
@@ -2040,11 +2040,11 @@ def _wb_frames(video: Path) -> Optional[int]:
         return None
 
 
-def _wb_window_frames(row: dict) -> int:
+def _wb_window_frames(row: dict[str, Any]) -> int:
     return int(round((float(row["tOut"]) - float(row["tIn"])) * WB_FPS))
 
 
-def _ar_face_windows(proj: Path) -> list:
+def _ar_face_windows(proj: Path) -> list[tuple[float, float]]:
     """FACE windows from AS-RECORDED.md (the same table the coverage node reads)."""
     ar = C.doc(proj, "as_recorded")
     if not ar.is_file():
@@ -2053,7 +2053,7 @@ def _ar_face_windows(proj: Path) -> list:
             re.finditer(r"^\|\s*\d+\s*\|\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*\|", ar.read_text(encoding="utf-8"), re.M)]
 
 
-def _wb_words(wj: Optional[Path], a: float, z: float) -> list:
+def _wb_words(wj: Optional[Path], a: float, z: float) -> list[tuple[float, str]]:
     """[(spine_s, word)] spoken inside [a, z] from the final spine's Whisper words JSON."""
     try:
         segs = json.loads(Path(wj).read_text(encoding="utf-8")).get("segments", [])
@@ -2081,11 +2081,11 @@ def _wb_sha(path: Path) -> Optional[str]:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:16] if path.is_file() else None
 
 
-def _wb_stills(qa_dir: Path) -> list:
+def _wb_stills(qa_dir: Path) -> list[Path]:
     return sorted(p for p in qa_dir.glob("*.png") if p.is_file()) if qa_dir.is_dir() else []
 
 
-def _wb_brief(proj: Path, row: dict, wj: Optional[Path], plan: dict) -> Path:
+def _wb_brief(proj: Path, row: dict[str, Any], wj: Optional[Path], plan: dict[str, Any]) -> Path:
     """whiteboard-beat.md procedure step 2: the brief, beside the clip (regenerated from COVER-PLAN every run)."""
     wid, a, z = str(row["id"]), float(row["tIn"]), float(row["tOut"])
     dest = proj / "assets" / "whiteboard" / f"{wid}.brief.md"
@@ -2162,7 +2162,7 @@ def _wb_stills_qa(state, node, proj: Path, row: dict, stills: list, qa_dir: Path
     return verdict
 
 
-def _wb_builder_prompt(proj: Path, row: dict, brief: Path, wj: Optional[Path], qa_dir: Path, feedback: str) -> str:
+def _wb_builder_prompt(proj: Path, row: dict[str, Any], brief: Path, wj: Optional[Path], qa_dir: Path, feedback: str) -> str:
     wid, comp = str(row["id"]), str(row["comp"])
     return (f"Build whiteboard beat {wid} for the longform-edited project `{proj.name}` (folder `{proj}`), exactly per "
             "`video-creation/skills/whiteboard-beat/whiteboard-beat.md` and your agent definition (read both first).\n"
@@ -2576,13 +2576,13 @@ LINT_TRANSITIONS = C.SKILLS / "comp-build" / "lint_transitions.py"
 TR_LINT_RE = re.compile(r"^TRANSITIONS-LINT (PASS|FAIL) rows=(\d+) fails=(\d+) warns=(\d+)", re.M)
 
 
-def _lib_ids():
+def _lib_ids() -> set[str]:
     raw = json.loads(TRANSITION_LIB.read_text(encoding="utf-8"))
     rows = raw if isinstance(raw, list) else (raw.get("rows") or raw.get("transitions") or next(iter(raw.values())))
     return {r["id"] for r in rows if isinstance(r, dict) and r.get("id")}
 
 
-def _normalize_transition_ids(plan: dict) -> dict:
+def _normalize_transition_ids(plan: dict[str, Any]) -> dict[str, Any]:
     """The strategist's schema carries `source` (lib|rmn|hand) beside a bare `id`; the doc convention is the
     prefixed form (`lib:melt-rgb-3`). Prefix in place so every downstream reader sees one form."""
     for r in plan.get("transitions") or []:
@@ -2592,7 +2592,7 @@ def _normalize_transition_ids(plan: dict) -> dict:
     return plan
 
 
-def _transition_plan_check(plan: dict, duration: float):
+def _transition_plan_check(plan: dict[str, Any], duration: float):
     """TRANSITION-PLAN.json verified from disk: schema, one card pick (rmn:), one face pick, every lib: id
     resolves in the library, every row source-tagged with a numeric tc on the spine, melt/spin rows duck
     the SFX and justify TRANSFORM vs NEW FACET, the budget matches the rows, no em dashes."""
@@ -2683,7 +2683,7 @@ def _face_style_prompt(proj: Path) -> str:
             "No other punch-in rows, no synthetic light leak.\n")
 
 
-def _face_style_check(plan: dict, proj: Path):
+def _face_style_check(plan: dict[str, Any], proj: Path):
     """glitch face style (Mike 2026-10-16): the cut-ins are split swinging offsets, the punch rows are glitch
     offset / glitch blocks, and no light leak rides a punch. optics face style (Mike 2026-11-03): every face
     window's cut-in is one of the 6 ZOOM Optics ids, never the same id twice in a row."""
@@ -2719,7 +2719,7 @@ def _face_style_check(plan: dict, proj: Path):
     return None
 
 
-def _optics_face_check(plan: dict, proj: Path):
+def _optics_face_check(plan: dict[str, Any], proj: Path):
     """Every cover->face cut-in on the FINAL spine (spine/jumpcuts-final.json) has a face-cut row on an Optics id."""
     allowed = {f"lib:{i}" for i in C.OPTICS_FACE_IDS}
     rows = [r for r in plan.get("transitions") or [] if str(r.get("role")) == "face-cut"]
@@ -2860,7 +2860,7 @@ CHECK_SPINE_FPS = C.SKILLS / "comp-build" / "check_spine_fps.py"
 DEFAULT_CARD_PAUSE = 1.5   # Mike's ruling on kaspa-vprogs (>= the 1 s readable minimum)
 
 
-def _plan_inserts(proj: Path):
+def _plan_inserts(proj: Path) -> list[tuple[float, Optional[Path], str]]:
     """[(splice_at, clip file or None, id)] for every COVER-PLAN clip insert, the file resolved in assets/clip-inserts/."""
     plan_p = C.doc(proj, "cover_plan")
     if not plan_p.is_file():
@@ -2891,7 +2891,7 @@ def _end_hold_extra(proj: Path, scope: str) -> float:
     return max(0.0, until - (_duration(fs) or until)) if (until and fs) else 0.0
 
 
-def _waived_cards(proj: Path) -> dict:
+def _waived_cards(proj: Path) -> dict[float, tuple[str, str]]:
     """Card cuts Mike waived (`card_cut_waivers` in GRAPH-PROGRESS.json settings): {round(at, 3): (label, why)}."""
     return {round(float(w["at"]), 3): (lbl, w.get("why", "")) for lbl, w in (C.setting(proj, "card_cut_waivers", {}) or {}).items()}
 
@@ -2899,7 +2899,7 @@ def _waived_cards(proj: Path) -> dict:
 BEAT_PAUSE_RE = re.compile(r"spine pause\s+(\d+(?:\.\d+)?)\s*s(?:\s+at\s+(\d+(?:\.\d+)?))?", re.I)
 
 
-def _beat_pauses(proj: Path) -> list:
+def _beat_pauses(proj: Path) -> list[tuple[float, float, str]]:
     """BEAT PAUSES from the EDIT-PLAN event log: a `[BRAAM]` row that says `spine pause <dur> s [at <source s>]`
     (Mike 2026-10-17, tao-detailed: a braam goes BETWEEN sentences, after the intense line, with the figures on screen,
     and the voice stays silent until the braam ends; longform-edited.md section 7). [(planned source t, dur, label)]."""
@@ -3141,7 +3141,7 @@ def _has_audio_stream(video: Path) -> bool:
     return "audio" in (r.stdout or "")
 
 
-def _latest_draft(proj: Path):
+def _latest_draft(proj: Path) -> Optional[Path]:
     prev = proj / "_previews"
     # the UNMIXED draft: <project>-draft-vN.mp4 (the -mix sibling is the mix_audio node's output)
     cands = [(int(m.group(1)), p) for p in (prev.glob(f"{proj.name}-draft-v*.mp4") if prev.is_dir() else [])
@@ -3431,7 +3431,7 @@ YT_DELIVERY = C.SCRIPTS / "yt_delivery.py"   # the finalize hand-off block: chap
 RENDER_RE = re.compile(r"^RENDER-DONE mode=final out=(.+?) dur=([\d.]+) spine=([\d.]+) fps=(\S+) audio=(\S+)", re.M)
 
 
-def _latest_final(proj: Path):
+def _latest_final(proj: Path) -> Optional[Path]:
     prev = proj / "_previews"
     cands = [(int(m.group(1)), p) for p in (prev.glob(f"{proj.name}-final-v*.mp4") if prev.is_dir() else [])
              for m in [re.search(r"-final-v(\d+)\.mp4$", p.name)] if m]
