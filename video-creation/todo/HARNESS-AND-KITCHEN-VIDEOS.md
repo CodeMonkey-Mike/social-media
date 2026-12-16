@@ -1,4 +1,4 @@
-# Video ideas from the harness work: the harness, the kitchen, the feature map, blast radius, the ontology
+# Video ideas from the harness work: the harness, the kitchen, the feature map, blast radius, the ontology, tests
 
 _Ideas 1 and 2 added 2026-12-12, 3 to 5 on 2026-12-15, each at Mike's request. All are for the AI Engineering
 Simplified channel. Counts are as of 2026-12-12:
@@ -122,8 +122,10 @@ is built with the industry's standard tools: RDF (every fact a triple, one ID pe
 (what depends on what, worked out, not written), SHACL (checks at the gate on every PR), SPARQL (asking the graph),
 PROV (where each fact came from). Then agents ask it before they code, over MCP (GraphRAG).
 
-**Status (2026-12-15):** planned and started. Roadmap K23 (the ontology) and K24 (agents ask it). Toolkit order T12
-builds the plugin; cryptorich-web's `ontology.yaml` follows. Film it once it's built and has caught something real.
+**Status (2026-12-16):** the toolkit's `ontology` plugin is built (orders T12 and T13, toolkit PRs #52 and #53).
+cryptorich-web's own `ontology.yaml` comes next (order W7). Film it once that is certified and has caught something
+real. A moment worth showing from the build: the first order stopped itself after two failed tastings on crashes from
+bad YAML, and the fix was a rule (refuse YAML's shorthand), not a third round of patches.
 
 **The angle:** Mike's line: "I built a machine-checked ontology: agents draft it, I certify it, it compiles to RDF,
 SHACL checks it on every PR, an OWL reasoner works out dependencies, and agents query it over MCP." The demo from
@@ -134,9 +136,31 @@ reasoner answers the blast-radius question ("what breaks if this changes?") the 
 **Where the facts are:** roadmap K23 and K24, `workflow-enhancements/video-notes/15-nvidia-auto-ontology-syed-humair.md`
 and `17-ontology-explained-syed-humair.md`, `claude-toolkit/plugins/ontology/` once built.
 
+## 6. Tests that run themselves
+
+**What it is:** before this, the proof that something worked on the site was screenshots an agent took once. Now the
+site has tests that run on every change by themselves: quick tests of code and single parts of a page (Vitest), and
+browser tests that open the real site at desktop and phone width (Playwright), named for the areas of the feature map.
+
+**The angle, Mike's idea:** a release is the "epic". Every pull request runs only the browser tests for the areas it
+changed, so it stays fast; every merge to main runs all of them; and a release needs main's check to have passed, so
+nothing goes live without the full suite. A stand-in backend answers the pages' data, so the tests need no database,
+no keys and no network.
+
+**Moments worth showing:**
+- Each sample test was shown failing on a planted bug first (the hero button pointing at `/product`), then passing.
+- The first run on GitHub failed for a reason nobody wrote code for: GitHub's "latest" Ubuntu had moved to 26.04,
+  where this Playwright can't install its browser. One line pinned it to 24.04, and the 8 browser checks passed.
+- The coin images change the same night (GRAM and TAO, chosen by Mike on a GitHub issue from six ChatGPT options) is
+  the first visible change the homepage test now guards.
+
+**Where the facts are:** cryptorich-web PR #78, its `e2e/` folder and CLAUDE.md, roadmap K7,
+`workflow-enhancements/k7-test-tooling-plan.md`.
+
 ## Open for Mike
 
 - Which track for each: a video he records over the screen (longform-presentation), or the AI voice-over explainer
   (ai-engineering).
 - One video or two. The kitchen runs on the harness, so the harness video can end where the kitchen video starts.
 - Ideas 3 to 5 can stand alone or be one series: the feature map, blast radius, then the ontology that ties them.
+  Idea 6 (tests) follows the feature map: its areas name the browser tests.

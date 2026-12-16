@@ -139,3 +139,6 @@ logs have no clip numbers. The old prompt versions could not be recovered, so al
     even with permissions skipped, rules that protect themselves, and the hole a taster found. Same file.
 15. **The ontology** (added 2026-12-15, Mike's idea, not ranked yet; film after it's built). A machine-checked map of
     what the site's words mean, built with RDF, OWL, SHACL, SPARQL and PROV, and asked by agents over MCP. Same file.
+16. **Tests that run themselves** (added 2026-12-16, Mike's idea, not ranked yet). Each pull request runs the browser
+    tests for the areas it changed; main runs all of them, so a release has passed them all ("a release is the epic").
+    Built in cryptorich-web, PR #78. Same file.
