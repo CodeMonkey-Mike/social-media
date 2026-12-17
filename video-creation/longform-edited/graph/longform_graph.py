@@ -33,7 +33,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Optional, Sequence, TypedDict
+from typing import Any, Callable, Optional, Sequence, TypedDict
 
 from langgraph.graph import StateGraph, START, END
 
@@ -228,7 +228,7 @@ LINT_SCREENPLAY = C.SKILLS / "doc-reference" / "lint_screenplay.py"
 LINT_RE = re.compile(r"^SCREENPLAY-LINT (PASS|FAIL) faces=(\d+) fails=(\d+) warns=(\d+)", re.M)
 
 
-def lint_screenplay(state, node, dest: Path):
+def lint_screenplay(state, node: str, dest: Path):
     """The Convention-5 format gate IN CODE (2026-09-17, after the first graph screenplay shipped
     bare [FACE] tags to Mike's gate). --fix repairs the safe mechanical class (backticks, locked-line
     order, em dashes) so a strategist's formatting slip never costs a re-run; anything else FAILS
@@ -305,7 +305,7 @@ def _at(url: str, start: object) -> str:
 
 
 def write_clips_to_watch(proj: Path) -> Optional[Path]:
-    rows = {}
+    rows: dict[str, dict[str, Any]] = {}
     sp = C.doc(proj, "screenplay")
     if sp.is_file():
         txt = sp.read_text(encoding="utf-8")
@@ -351,7 +351,7 @@ def write_clips_to_watch(proj: Path) -> Optional[Path]:
     return p
 
 
-def _with_clips(proj: Path, review: list) -> list:
+def _with_clips(proj: Path, review: list[str | Path]) -> list[str | Path]:
     try:
         p = write_clips_to_watch(proj)
     except Exception as e:   # never block a gate on the convenience sheet
@@ -509,7 +509,7 @@ def compress(state: LongformState) -> dict[str, Any]:
     return {"steps": C._step(state, node, "ran", f"{sp['lowbps'].name} ({d_out or 0:.1f}s){joined}")}
 
 
-def _agent_step(state, node, agent, prompt, out_path: Path, check, skip_detail):
+def _agent_step(state, node: str, agent: str, prompt: str, out_path: Path, check: Callable[[], Optional[str]], skip_detail: str):
     """Spawn a shared agent for ONE spine step, then verify its artifact from disk.
     `check()` returns None when the artifact is acceptable, else the reason."""
     if not state.get("stub") and out_path.is_file() and not _redo(state, node):
@@ -904,7 +904,7 @@ def enhance_remux(state: LongformState) -> dict[str, Any]:
 
 # ── PLAN ─────────────────────────────────────────────────────────────────────
 
-def _doc_placeholder(state, node, key, how):
+def _doc_placeholder(state: LongformState, node: str, key: str, how: str):
     proj = _proj(state)
     p = C.doc(proj, key)
     return C.placeholder(state, node, how=how, artifact=lambda: p.is_file() and p.stat().st_size > 300,
@@ -915,7 +915,7 @@ LINT_AS_RECORDED = C.SKILLS / "doc-reference" / "lint_as_recorded.py"
 AR_LINT_RE = re.compile(r"^AS-RECORDED-LINT (PASS|FAIL) faces=(\d+) fails=(\d+)", re.M)
 
 
-def _lint_as_recorded(state, node, dest: Path, spine: Path):
+def _lint_as_recorded(state, node: str, dest: Path, spine: Path):
     args = [sys.executable, "-u", str(LINT_AS_RECORDED), str(dest)]
     d = _duration(spine)
     if d:
@@ -1245,7 +1245,7 @@ def _cover_plan_check(plan: dict[str, Any], face_windows: list[tuple[float, floa
     if not isinstance(beats, list) or not beats:
         return "cover_beats is empty"
     try:
-        seq = sorted(({"tIn": float(b["tIn"]), "tOut": float(b["tOut"]), "type": b.get("cover_type")} for b in beats),
+        seq: list[dict[str, Any]] = sorted(({"tIn": float(b["tIn"]), "tOut": float(b["tOut"]), "type": b.get("cover_type")} for b in beats),
                      key=lambda b: b["tIn"])
     except Exception as e:
         return f"cover_beats rows malformed: {e}"
@@ -1557,7 +1557,7 @@ LINT_DOCSET = C.SKILLS / "doc-reference" / "lint_docset.py"
 DOCSET_RE = re.compile(r"^DOCSET-LINT (PASS|FAIL) stage=(\w+) fails=(\d+) warns=(\d+)", re.M)
 
 
-def run_lint_docset(state, node, stage):
+def run_lint_docset(state: LongformState, node: str, stage: str):
     proj = _proj(state)
     rc, out = C.run_streaming([sys.executable, "-u", str(LINT_DOCSET), str(proj), "--stage", stage], state, node)
     m = DOCSET_RE.search(out or "")
@@ -1581,7 +1581,7 @@ def _usage_prompt(proj: Path, what: str) -> str:
             "the least recently used. Fit comes first: never pick a wrong-mood option only because it is unused.\n")
 
 
-def _usage_check(state, node, proj: Path, what: str):
+def _usage_check(state: LongformState, node: str, proj: Path, what: str):
     """usage_ledger.py check: FAIL when the plan repeats the previous video in a rotating pool / slot with no waiver."""
     if not USAGE_LEDGER.is_file():
         return True, "usage ledger tool missing (variety not checked)"
@@ -1625,7 +1625,7 @@ def _music_plan_check(plan: dict[str, Any], chapters: list[tuple[str, str, float
     if "\u2014" in json.dumps(plan, ensure_ascii=False):
         return "em dash in the plan text (persona rule)"
     try:
-        rows = sorted(((str(b["chapter"]).replace(" ", ""), float(b["span"][0]), float(b["span"][1]), b) for b in beds), key=lambda r: r[1])
+        rows: list[tuple[str, float, float, Any]] = sorted(((str(b["chapter"]).replace(" ", ""), float(b["span"][0]), float(b["span"][1]), b) for b in beds), key=lambda r: r[1])
     except Exception as e:
         return f"bed rows malformed: {e}"
     have = {r[0] for r in rows}
@@ -1762,7 +1762,7 @@ def music_plan(state: LongformState) -> dict[str, Any]:
     return {"steps": C._step(state, node, "ran", f"MUSIC-PLAN.json ok ({n} beds over {len(chapters)} chapters), {v_msg}, plan-stage docset PASS")}
 
 
-def gate_plan(state):
+def gate_plan(state: LongformState) -> dict[str, Any]:
     proj = _proj(state)
     return C.gate(state, "plan", "the cover plan, the music plan and the BROLL-PLAN worklists",
                   _with_clips(proj, [C.doc(proj, "cover_plan"), C.doc(proj, "music_plan"), C.doc(proj, "broll_plan")]))
@@ -1809,7 +1809,7 @@ def _container_kind(c: dict[str, Any]) -> str:
     return "card"
 
 
-def _asset_expectations(plan: dict):
+def _asset_expectations(plan: dict[str, Any]) -> list[dict[str, Any]]:
     """Every renderable the cover plan commits to: [{id, kind, folder, spec}]."""
     exp = []
     for e in plan.get("envato_list") or []:
@@ -1867,7 +1867,7 @@ def _qa_path_exists(proj: Path, raw: str) -> bool:
     return (proj / p).is_file() or (C.REPO_ROOT / p).is_file() or p.is_file()
 
 
-def _qa_stem(path) -> str:
+def _qa_stem(path: object) -> str:
     """The asset file stem a visual-qa verdict path names: a video is judged by its `<stem>.mid.png` frame, an image by
     itself (`<stem>.png`). Matching the raw name dropped image verdicts (only-18 short 2026-10-27: a Dell-logo FAIL was ignored)."""
     name = Path(str(path)).name
@@ -1878,7 +1878,7 @@ def _qa_names_id(stem: str, ident: str) -> bool:
     return stem == ident or stem.startswith(ident + "-") or stem.startswith(ident + "_")
 
 
-def _reject_qa_fails(fails: list, files: list, rej: Path) -> list:
+def _reject_qa_fails(fails: list, files: list, rej: Path) -> list[str]:
     """Move every asset file whose visual-qa verdict is a FAIL into `rej` (`files` = (file, shown) pairs; a video is judged by
     its .mid.png), so the run's re-drive rebuilds ONLY that gap with the verdict as the builder's feedback. Left in place, the
     supervisor's automatic re-drive found every file present, re-judged the same file and failed identically: the retry was a
@@ -1898,7 +1898,7 @@ def _reject_qa_fails(fails: list, files: list, rej: Path) -> list:
     return moved
 
 
-def _asset_files(proj: Path, e: dict, base: Optional[Path] = None):
+def _asset_files(proj: Path, e: dict[str, Any], base: Optional[Path] = None) -> list[Path]:
     """Files on disk for one expectation: <folder>/<id>.<ext> or <folder>/<id>-*.<ext> (states, slugs).
     `base` overrides the asset root (the vertical lane reads assets/vertical/)."""
     d = (base or (proj / "assets")) / e["folder"]
@@ -1916,7 +1916,7 @@ def _asset_files(proj: Path, e: dict, base: Optional[Path] = None):
     return out
 
 
-def _qa_feedback(prev: dict, todo: list) -> str:
+def _qa_feedback(prev: dict[str, Any], todo: Sequence[dict[str, Any]]) -> str:
     """The prior visual-qa FAIL entries for the ids being rebuilt, as a fix list for the builder."""
     lines = []
     for e in todo:
@@ -2125,7 +2125,7 @@ def _wb_brief(proj: Path, row: dict[str, Any], wj: Optional[Path], plan: dict[st
     return dest
 
 
-def _wb_stills_qa(state, node, proj: Path, row: dict, stills: list, qa_dir: Path, sha: Optional[str]) -> dict:
+def _wb_stills_qa(state: LongformState, node: str, proj: Path, row: dict[str, Any], stills: list[Path], qa_dir: Path, sha: Optional[str]) -> dict[str, Any]:
     """visual-qa on the builder's stills BEFORE the render (cheap); the verdict is kept with the comp file's hash so an
     unchanged comp is never re-judged and a changed one always is."""
     wid = str(row["id"])
@@ -2182,7 +2182,7 @@ def _wb_builder_prompt(proj: Path, row: dict[str, Any], brief: Path, wj: Optiona
             + feedback)
 
 
-def _whiteboard_lane(state, node, proj: Path, todo: list, prev: dict, wj: Optional[Path], plan: dict) -> list:
+def _whiteboard_lane(state: LongformState, node: str, proj: Path, todo: list[dict[str, Any]], prev: dict[str, Any], wj: Optional[Path], plan: dict[str, Any]) -> list[str]:
     """Build, QA and render every whiteboard id in `todo`, one at a time. Returns the problems (empty = all rendered)."""
     problems = []
     redo = _redo(state, node)
@@ -2473,7 +2473,7 @@ LINT_EDIT_PLAN = EP_SKILL / "lint_edit_plan.py"
 EP_LINT_RE = re.compile(r"^EDIT-PLAN-LINT (PASS|FAIL) events=(\d+) say=(\d+) fails=(\d+) warns=(\d+)", re.M)
 
 
-def _lint_edit_plan(state, node, proj: Path, duration: float):
+def _lint_edit_plan(state: LongformState, node: str, proj: Path, duration: float):
     args = [sys.executable, "-u", str(LINT_EDIT_PLAN), str(proj)] + (["--duration", f"{duration:.3f}"] if duration else [])
     rc, out = C.run_streaming(args, state, node)
     m = EP_LINT_RE.search(out or "")
@@ -2844,7 +2844,7 @@ def lint_docset(state: LongformState) -> dict[str, Any]:
     return {"steps": C._step(state, node, "ran", f"docset PASS ({warns} warning(s) to review)")}
 
 
-def gate_blueprint(state):
+def gate_blueprint(state: LongformState) -> dict[str, Any]:
     proj = _proj(state)
     return C.gate(state, "blueprint", "the pre-build blueprint: EDIT-PLAN, CUE-SHEET, TRANSITIONS",
                   _with_clips(proj, [C.doc(proj, "edit_plan"), C.doc(proj, "cue_sheet"), C.doc(proj, "transitions")]))
@@ -3149,7 +3149,7 @@ def _latest_draft(proj: Path) -> Optional[Path]:
     return max(cands)[1] if cands else None
 
 
-def _paused_meta(proj: Path, scope: str):
+def _paused_meta(proj: Path, scope: str) -> tuple[dict[str, Any], Optional[Path]]:
     fs = C.paused_spine(proj, scope)
     side = fs.with_suffix(".json") if fs else None
     return (json.loads(side.read_text(encoding="utf-8")) if side and side.is_file() else {}), fs
@@ -3419,7 +3419,7 @@ def _mixed_or_plain(draft: Path):
     return mixed if mixed.is_file() else draft
 
 
-def gate_draft(state):
+def gate_draft(state: LongformState) -> dict[str, Any]:
     proj = _proj(state)
     draft = _latest_draft(proj)
     return C.gate(state, "draft", "the MIXED draft render (music + SFX on; Mike's review, notes drive fix rounds)",
@@ -3548,7 +3548,7 @@ def definition_of_done(state: LongformState) -> dict[str, Any]:
                                                  "YT-DELIVERY.md written (hand Mike the whole YouTube metadata block as printed)")}
 
 
-def _recycle(paths):
+def _recycle(paths: Sequence[str | Path]):
     """Recycle Bin, never a hard delete (repo rule). PowerShell's VisualBasic FileSystem does the OS move."""
     import subprocess as sp
     cmds = ["Add-Type -AssemblyName Microsoft.VisualBasic"]
@@ -3668,7 +3668,7 @@ NODES = {n: globals()[n] for n in ORDER}
 
 
 def _after(node: str, next_node: Optional[str]):
-    def route(state):
+    def route(state) -> str:
         if state.get("status") == "failed":
             return END
         if node.startswith("gate_") and state.get("until") == node[len("gate_"):]:
@@ -3678,7 +3678,7 @@ def _after(node: str, next_node: Optional[str]):
     return route
 
 
-def build_longform_graph(checkpointer=None):
+def build_longform_graph(checkpointer: Any = None) -> Any:
     g = StateGraph(LongformState)
     for n in ORDER:
         g.add_node(n, NODES[n])
