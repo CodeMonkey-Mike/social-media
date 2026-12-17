@@ -1,4 +1,4 @@
-# Video ideas from the harness work: the harness, the kitchen, the feature map, blast radius, the ontology, tests
+# Video ideas from the harness work: the harness, the kitchen, the feature map, blast radius, the ontology, tests, MCP
 
 _Ideas 1 and 2 added 2026-12-12, 3 to 5 on 2026-12-15, each at Mike's request. All are for the AI Engineering
 Simplified channel. Counts are as of 2026-12-12:
@@ -122,10 +122,14 @@ is built with the industry's standard tools: RDF (every fact a triple, one ID pe
 (what depends on what, worked out, not written), SHACL (checks at the gate on every PR), SPARQL (asking the graph),
 PROV (where each fact came from). Then agents ask it before they code, over MCP (GraphRAG).
 
-**Status (2026-12-16):** the toolkit's `ontology` plugin is built (orders T12 and T13, toolkit PRs #52 and #53).
-cryptorich-web's own `ontology.yaml` comes next (order W7). Film it once that is certified and has caught something
-real. A moment worth showing from the build: the first order stopped itself after two failed tastings on crashes from
-bad YAML, and the fix was a rule (refuse YAML's shorthand), not a third round of patches.
+**Status (2026-12-16):** built and certified. The toolkit's `ontology` plugin (orders T12 and T13, toolkit PRs #52 and
+#53); cryptorich-web's `ontology.yaml` drafted by order W7 (PR #80, 21 terms) and certified by Mike, all 21 (PR #84),
+with the generated glossary replacing CLAUDE.md's hand-written one. Moments worth showing:
+- The first order stopped itself after two failed tastings on crashes from bad YAML, and the fix was a rule (refuse
+  YAML's shorthand), not a third round of patches.
+- Drafting it caught real things: the file said three times it "isn't settled" which product is premium, and Mike
+  settled it in one line (Premium Membership is premium, VIP is regular; PR #83). The taster also found that
+  `/api/chat` has no login or premium check of its own, now roadmap B1 for the backend.
 
 **The angle:** Mike's line: "I built a machine-checked ontology: agents draft it, I certify it, it compiles to RDF,
 SHACL checks it on every PR, an OWL reasoner works out dependencies, and agents query it over MCP." The demo from
@@ -157,10 +161,35 @@ no keys and no network.
 **Where the facts are:** cryptorich-web PR #78, its `e2e/` folder and CLAUDE.md, roadmap K7,
 `workflow-enhancements/k7-test-tooling-plan.md`.
 
+## 7. Agents ask the ontology (GraphRAG over MCP)
+
+**What it is:** an MCP server in the toolkit's ontology plugin (roadmap K24) with three read-only tools: look up a
+term by any name the code uses, list what breaks if it changes (the reasoner's answer), and a SPARQL query. Every
+answer cites where the fact came from and when Mike certified it. The kitchen's cooks and tasters ask it before they
+code.
+
+**The angle, from Mike's own question (2026-12-16):** "Before this project, I suggested putting our tools in our own
+MCP server, and you said it wasn't needed. Now you're saying we need one. What changed?" The answer is the rule the
+toolkit was built on (`video-creation/todo/SHARED-TOOLKIT.md`): not one big toolbox server, because those tools are
+skills with judgment and minutes-long jobs; but a small server for one job that keeps something in memory (here, the
+reasoned graph) is the right call. And the honest part: a plain skill running `ontology.py` would answer the same
+questions; MCP was chosen for the hands-on experience. When to use MCP, and when not, is the video.
+
+**The demo:** video 17's test. The same question to two fresh agents, one with the tools and one without ("I want to
+change how premium is checked. What might break?"), compared on accuracy, files read and time.
+
+**Status (2026-12-16):** Mike approved the plan (`workflow-enhancements/k24-ontology-mcp-plan.md`), the official MCP
+Python SDK (`mcp` 2.3.0, toolkit PR #55) and the cook and taster line. Order T14 builds it. Film after the
+with-and-without test.
+
+**Where the facts are:** roadmap K24, the plan above, `claude-toolkit/plugins/ontology/` once built, and
+`SHARED-TOOLKIT.md` for the earlier plugin-not-MCP decision.
+
 ## Open for Mike
 
 - Which track for each: a video he records over the screen (longform-presentation), or the AI voice-over explainer
   (ai-engineering).
 - One video or two. The kitchen runs on the harness, so the harness video can end where the kitchen video starts.
 - Ideas 3 to 5 can stand alone or be one series: the feature map, blast radius, then the ontology that ties them.
-  Idea 6 (tests) follows the feature map: its areas name the browser tests.
+  Idea 6 (tests) follows the feature map: its areas name the browser tests. Idea 7 (MCP) can close idea 5 or stand
+  alone as "when to use MCP, and when not".

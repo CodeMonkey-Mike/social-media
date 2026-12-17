@@ -142,3 +142,6 @@ logs have no clip numbers. The old prompt versions could not be recovered, so al
 16. **Tests that run themselves** (added 2026-12-16, Mike's idea, not ranked yet). Each pull request runs the browser
     tests for the areas it changed; main runs all of them, so a release has passed them all ("a release is the epic").
     Built in cryptorich-web, PR #78. Same file.
+17. **Agents ask the ontology over MCP** (added 2026-12-16, Mike's idea, not ranked yet; film after it's built). An MCP
+    server that answers from the certified ontology, and why it gets one when the shared tools didn't: when to use MCP,
+    and when not. Same file.
