@@ -26,7 +26,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
-from typing import Callable, List, Optional
+from typing import Any, Callable, List, Mapping, Optional, Sequence
 
 HERE = Path(__file__).resolve().parent            # longform-edited/graph/
 TRACK = HERE.parent                                # longform-edited/
@@ -444,7 +444,7 @@ def finish_progress(status: str, error: Optional[str] = None):
         pass
 
 
-def _beat(state: dict, node: str, event: str, index=None, total=None, pid=None):
+def _beat(state: Mapping[str, Any], node: str, event: str, index: Optional[int] = None, total: Optional[int] = None, pid: Optional[int] = None):
     write_progress({
         "lane": STAGE_OF.get(node, 1), "lane_name": STAGES.get(STAGE_OF.get(node, 1)),
         "automation": LANE_NAME, "node": node, "batch": state.get("project"),
@@ -487,14 +487,14 @@ def record_run(thread: str, final: dict, started_at: str, ended_at: str, duratio
 
 # ── node bookkeeping ─────────────────────────────────────────────────────────
 
-def _step(state: dict, node: str, status: str, detail: str = "") -> dict:
+def _step(state: Mapping[str, Any], node: str, status: str, detail: str = "") -> dict[str, dict[str, str]]:
     steps = dict(state.get("steps") or {})
     steps[node] = {"status": status, "detail": detail, "at": _now_iso()}
     print(f"[longform] {node}: {status}{(' — ' + detail) if detail else ''}", flush=True)
     return steps
 
 
-def _fail(state: dict, node: str, why: str, output: str = "") -> dict:
+def _fail(state: Mapping[str, Any], node: str, why: str, output: str = "") -> dict[str, Any]:
     tail = ("\n" + output[-1500:]) if output else ""
     print(f"[longform] {node}: FAILED — {why}", flush=True)
     return {"steps": _step(state, node, "failed", why), "status": "failed",
@@ -503,7 +503,7 @@ def _fail(state: dict, node: str, why: str, output: str = "") -> dict:
 
 # ── subprocess nodes (streamed + heartbeat) ──────────────────────────────────
 
-def run_streaming(cmd: List[str], state: dict, node: str, env_extra: Optional[dict] = None):
+def run_streaming(cmd: List[str], state: Mapping[str, Any], node: str, env_extra: Optional[dict[str, str]] = None):
     """Run a wrapped script, tee its output live, publish the heartbeat, return
     (returncode, output). Scripts print curated `PROGRESS n%` lines. Zero retries.
     `env_extra` adds variables for this child only (e.g. CHUNKED_RENDER_DIR for a whiteboard render)."""
@@ -556,7 +556,7 @@ def stub_cmd(node: str, kind: str, lines: List[str]) -> List[str]:
 # ── headless Claude agents (spawned like ffmpeg; the CALLER verifies the artifact) ──
 # claude_cmd(), headless_env(), agent_cmd() and the retry rules come from the toolkit's headless_agent.py (top of file).
 
-def spawn_agent(state: dict, node: str, agent: str, prompt: str, log_name: str):
+def spawn_agent(state: Mapping[str, Any], node: str, agent: str, prompt: str, log_name: str) -> tuple[int, str]:
     """`claude -p --agent <name>` as a supervised subprocess, output teed to graph/data/<log_name>, through the
     toolkit's retry rules: a 529 overload is run once more after a minute, an agent refused for the Fable allowance
     once more with --model opus (the batch orchestrator's 2026-09-14 rule). Nothing here trusts the chat text."""
@@ -566,7 +566,7 @@ def spawn_agent(state: dict, node: str, agent: str, prompt: str, log_name: str):
                               say=lambda m: print(f"[longform] {node}: {m}", flush=True))
 
 
-def spawn_agents_parallel(state: dict, node: str, specs):
+def spawn_agents_parallel(state: Mapping[str, Any], node: str, specs: Sequence[tuple[str, str, str]]) -> dict[str, tuple[int, str]]:
     """Run several headless agents at once: specs = [(agent, prompt, log_name)]. Each gets its own
     log; the heartbeat interleaves (last writer wins, harmless). Returns {agent: (rc, out)}. Only for
     agents that own DIFFERENT browsers/profiles (the asset factory); never for the shared-Chrome posters."""
@@ -580,7 +580,7 @@ def spawn_agents_parallel(state: dict, node: str, specs):
 PROMPT_ARG_MAX = 6000   # Windows caps a command line at ~32 K chars; long prompts ride in a file (2026-09-28)
 
 
-def _spawn_once(state, node, agent, prompt, log_name, model):
+def _spawn_once(state: Mapping[str, Any], node: str, agent: str, prompt: str, log_name: str, model: Optional[str]):
     base = claude_cmd()
     # Long prompts ride in a file (Windows command-line cap); so does ANY multi-line prompt when the only way to
     # reach claude is the cmd.exe shim, which would cut it at the first newline.
@@ -696,7 +696,7 @@ def doc_check(path: Path, min_bytes: int, patterns: List[str]) -> (bool, List[st
 
 # ── HITL gates + hand-done placeholders (both = literal interrupts) ──────────
 
-def resume_cmd(state: dict, extra: str) -> str:
+def resume_cmd(state: Mapping[str, Any], extra: str) -> str:
     thread = state.get("thread") or ""
     t = f" --thread {thread}" if thread and thread != f"{state.get('lane') or 'longform'}-{state.get('project')}" else ""
     lane = state.get("lane") or "longform"
@@ -704,7 +704,7 @@ def resume_cmd(state: dict, extra: str) -> str:
             f"\"{state.get('project')}\"{t} --resume {extra}")
 
 
-def gate(state: dict, name: str, what: str, review: List[str]) -> dict:
+def gate(state: Mapping[str, Any], name: str, what: str, review: Sequence[str | Path]) -> dict[str, Any]:
     """Mike's approval gate. Approved earlier (GRAPH-PROGRESS.json) or via --approve on
     this invocation -> pass. Otherwise interrupt: the run stops here (exit 2) and prints
     the resume command; the resumed node records the approval on disk."""
@@ -731,8 +731,8 @@ def gate(state: dict, name: str, what: str, review: List[str]) -> dict:
     return _fail(state, node, f"resumed without --approve {name}")
 
 
-def placeholder(state: dict, node: str, how: str, artifact: Optional[Callable[[], bool]] = None,
-                artifact_desc: str = "") -> dict:
+def placeholder(state: Mapping[str, Any], node: str, how: str, artifact: Optional[Callable[[], bool]] = None,
+                artifact_desc: str = "") -> dict[str, Any]:
     """A step the graph does not automate YET (full-span topology from day one, per
     ORCHESTRATOR-PLAN: un-migrated steps are interrupt placeholders). If the step's
     ARTIFACT is already on disk (done by hand, or by an earlier run) it passes silently;
