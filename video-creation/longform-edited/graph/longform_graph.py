@@ -33,7 +33,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Callable, Mapping, Optional, Sequence, TypedDict
+from typing import Any, Callable, Optional, Sequence, TypedDict
 
 from langgraph.graph import StateGraph, START, END
 
@@ -76,7 +76,7 @@ class LongformState(TypedDict, total=False):
     summary: dict[str, object]
 
 
-def _proj(state: Mapping[str, Any]) -> Path:
+def _proj(state) -> Path:
     return Path(state["project_dir"])
 
 
@@ -96,7 +96,7 @@ def _default_budgets(duration_s: float):
             max(CHATGPT_FLOOR, math.ceil(minutes * CHATGPT_PER_MIN)))
 
 
-def _redo(state: Mapping[str, Any], node: str) -> bool:
+def _redo(state: LongformState, node: str) -> bool:
     return node in (state.get("redo") or [])
 
 
@@ -228,7 +228,7 @@ LINT_SCREENPLAY = C.SKILLS / "doc-reference" / "lint_screenplay.py"
 LINT_RE = re.compile(r"^SCREENPLAY-LINT (PASS|FAIL) faces=(\d+) fails=(\d+) warns=(\d+)", re.M)
 
 
-def lint_screenplay(state: Mapping[str, Any], node: str, dest: Path):
+def lint_screenplay(state, node: str, dest: Path):
     """The Convention-5 format gate IN CODE (2026-09-17, after the first graph screenplay shipped
     bare [FACE] tags to Mike's gate). --fix repairs the safe mechanical class (backticks, locked-line
     order, em dashes) so a strategist's formatting slip never costs a re-run; anything else FAILS
@@ -509,7 +509,7 @@ def compress(state: LongformState) -> dict[str, Any]:
     return {"steps": C._step(state, node, "ran", f"{sp['lowbps'].name} ({d_out or 0:.1f}s){joined}")}
 
 
-def _agent_step(state: Mapping[str, Any], node: str, agent: str, prompt: str, out_path: Path, check: Callable[[], Optional[str]], skip_detail: str):
+def _agent_step(state, node: str, agent: str, prompt: str, out_path: Path, check: Callable[[], Optional[str]], skip_detail: str):
     """Spawn a shared agent for ONE spine step, then verify its artifact from disk.
     `check()` returns None when the artifact is acceptable, else the reason."""
     if not state.get("stub") and out_path.is_file() and not _redo(state, node):
@@ -915,7 +915,7 @@ LINT_AS_RECORDED = C.SKILLS / "doc-reference" / "lint_as_recorded.py"
 AR_LINT_RE = re.compile(r"^AS-RECORDED-LINT (PASS|FAIL) faces=(\d+) fails=(\d+)", re.M)
 
 
-def _lint_as_recorded(state: Mapping[str, Any], node: str, dest: Path, spine: Path):
+def _lint_as_recorded(state, node: str, dest: Path, spine: Path):
     args = [sys.executable, "-u", str(LINT_AS_RECORDED), str(dest)]
     d = _duration(spine)
     if d:
