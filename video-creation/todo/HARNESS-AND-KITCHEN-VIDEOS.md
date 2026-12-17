@@ -178,9 +178,14 @@ questions; MCP was chosen for the hands-on experience. When to use MCP, and when
 **The demo:** video 17's test. The same question to two fresh agents, one with the tools and one without ("I want to
 change how premium is checked. What might break?"), compared on accuracy, files read and time.
 
-**Status (2026-12-16):** Mike approved the plan (`workflow-enhancements/k24-ontology-mcp-plan.md`), the official MCP
-Python SDK (`mcp` 2.3.0, toolkit PR #55) and the cook and taster line. Order T14 builds it. Film after the
-with-and-without test.
+**Status (2026-12-17): built and on in cryptorich-web** (order T14, toolkit PRs #55, #56; cryptorich-web PR #85). The
+chef caught a bug before the tasting (a term's own id lost to another term's name). **The with-and-without result,
+the honest twist for the video:** two questions ("what breaks if I change how premium is checked?", "a VIP member
+can't open the chatbot, is that expected?"), each to two fresh agents. Both got them right, in about the same time.
+The run without the tools still knew "VIP is regular membership", because CLAUDE.md's glossary is generated from the
+ontology. So the value is the certified ontology; on a small repo the generated glossary already delivers most of it,
+and the tools add the rules word for word, the links and who certified what. That is a better lesson than "MCP made
+it smarter".
 
 **Where the facts are:** roadmap K24, the plan above, `claude-toolkit/plugins/ontology/` once built, and
 `SHARED-TOOLKIT.md` for the earlier plugin-not-MCP decision.
