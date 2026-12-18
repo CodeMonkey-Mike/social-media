@@ -25,7 +25,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Optional, TypedDict
+from typing import Any, Callable, Optional, Required, TypedDict
 
 from langgraph.graph import StateGraph, START, END
 
@@ -47,26 +47,26 @@ OUTRO_S = 3.0
 
 class ShortState(TypedDict, total=False):
     project: str
-    project_dir: str
+    project_dir: Required[str]
     scope: str
     thread: str
     lane: str
     stub: str
     seconds: float
     brief: str
-    approve: list
-    done: list
-    redo: list
-    steps: dict
+    approve: list[str]
+    done: list[str]
+    redo: list[str]
+    steps: dict[str, dict[str, str]]
     status: str
     error: str
 
 
-def _proj(state) -> Path:
+def _proj(state: ShortState) -> Path:
     return Path(state["project_dir"])
 
 
-def _redo(state, node) -> bool:
+def _redo(state: ShortState, node: str) -> bool:
     return node in (state.get("redo") or [])
 
 
@@ -78,7 +78,7 @@ def _work(proj: Path) -> Path:
     return _sdir(proj) / "work"
 
 
-def _target(state) -> float:
+def _target(state: ShortState) -> float:
     return float(state.get("seconds") or 30.0)
 
 
@@ -97,12 +97,12 @@ CAPTION_BAND_H = 185   # one line of the house caption block (clip-evals 2026-11
 CAPTION_BAND_GAP = 9   # px kept clear above the webcam pane
 
 
-def _pres_cues(proj: Path) -> dict:
+def _pres_cues(proj: Path) -> dict[str, Any]:
     p = proj / "overlays" / "cues.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
 
 
-def _pres_clock(proj: Path) -> dict:
+def _pres_clock(proj: Path) -> dict[str, Any]:
     """overlays/vertical-clock.json, for a vertical that carries a lead-in the spine does not (longest-bear 2026-11-25: an AI
     cold open): {"lead_s": 7.0, "vo": "../vertical-intro/vertical-clock-vo.wav", "note": "<what the cold open shows>"}.
     vertical time = spine time + lead_s, and `vo` is the VO on the VERTICAL's clock. {} = the vertical runs on the spine's
@@ -115,7 +115,7 @@ def _pres_lead(proj: Path) -> float:
     return float(_pres_clock(proj).get("lead_s") or 0.0)
 
 
-def _pres_path(proj: Path, v) -> Optional[Path]:
+def _pres_path(proj: Path, v: object) -> Optional[Path]:
     """A path a presentation spec names: absolute, or relative to overlays/ (cards-v.json writes `../spine/...`)."""
     if not v:
         return None
@@ -156,7 +156,7 @@ def _words(proj: Path, scope: str) -> Optional[Path]:
     return hits[-1] if hits else None
 
 
-def _pres_windows(proj: Path, tag: str):
+def _pres_windows(proj: Path, tag: str) -> list[tuple[float, float]]:
     """cues.json lines of one tag (COVER / SCREENSHARE) as merged (a, b) windows on the VERTICAL's clock (spine + lead)."""
     lead = _pres_lead(proj)
     rows = sorted((float(l["tIn"]) + lead, float(l["tOut"]) + lead) for l in _pres_cues(proj).get("lines") or []
@@ -173,7 +173,7 @@ def _pres_windows(proj: Path, tag: str):
 PRES_COVER_FADE_OUT_S = 0.3        # card_overlays.py: a cover run fades OUT over its last 0.3 s
 
 
-def _pres_fade_defers(proj: Path):
+def _pres_fade_defers(proj: Path) -> list[tuple[float, float]]:
     """(start, end) zones, on the vertical's clock, where NO caption group may start: the last 0.3 s of a cover run that
     fades into a screen-share window. During that fade neither caption place is clear (the bottom block sits on his mouth in
     the webcam pane showing through, the band sits on the outgoing card's text), so a group said there starts at the
@@ -190,7 +190,7 @@ def _pres_whiteboard_windows(proj: Path):
     (card kind `whiteboard*`, or a card id naming one), or a cards.json / cards-v.json card of that kind."""
     cues = _pres_cues(proj)
     cards = cues.get("cards") or {}
-    is_wb = lambda cid, kind: "whiteboard" in str(kind).lower() or "whiteboard" in str(cid or "").lower()
+    is_wb: Callable[[object, object], bool] = lambda cid, kind: "whiteboard" in str(kind).lower() or "whiteboard" in str(cid or "").lower()
     rows = [(float(l["tIn"]), float(l["tOut"])) for l in cues.get("lines") or []
             if l.get("card") and is_wb(l["card"], (cards.get(l["card"]) or {}).get("kind")) and l.get("tIn") is not None]
     for name in ("cards.json", "cards-v.json"):
@@ -221,7 +221,7 @@ def _pres_caption_band(proj: Path):
     return (bottom - CAPTION_BAND_H, bottom)
 
 
-def _sh_fn(proj: Path, scope: str):
+def _sh_fn(proj: Path, scope: str) -> tuple[Callable[[float], float], list[float], float]:
     """source -> final seconds through EVERY pause's OWN `dur` (the comp's sh()). A clip insert's pause is the clip's length,
     not pause_s: retire-early 2026-10-11 mapped CLIP-2 / CLIP-3 as 1.5 s each and put every word after 94.7 s up to 17.8 s
     early (caught by the short-cut-strategist). card_t lists the chapter CARDS only (clip inserts are not card freezes).
@@ -236,7 +236,7 @@ def _sh_fn(proj: Path, scope: str):
     return (lambda t: t + sum(d for at, d in pauses if at <= t + 1e-6)), card_t, pause
 
 
-def _sh_end_fn(proj: Path, scope: str):
+def _sh_end_fn(proj: Path, scope: str) -> Callable[[float], float]:
     """source -> final seconds for an END time: only the pauses strictly BEFORE it (the comp's shOut). A pause baked AT a word's
     end (a clip insert spliced in the trough right after the word) plays AFTER the word. Mapping the end with `at <= t` stretched
     "market." over the 5.6 s CLIP-7 insert on lets-get-rich (2026-11-01): its midpoint fell outside its span and the short lost
@@ -346,7 +346,7 @@ def _setup_16x9_mode(proj: Path, scope: str, vert: Path):
     return None
 
 
-def s_preflight(state: ShortState) -> ShortState:
+def s_preflight(state: ShortState) -> dict[str, Any]:
     """Phase 0: the delivered vertical + the paused spine share one clock; the CTA take exists; write the FINAL-TIME
     transcript (sh() applied to the word JSON) the strategist works from."""
     node = "s_preflight"
@@ -397,7 +397,7 @@ def s_preflight(state: ShortState) -> ShortState:
     d = json.loads(wj.read_text(encoding="utf-8"))
     segs, lines = [], []
     for s in d.get("segments", []):
-        seg = {"id": s.get("id"), "start": round(sh(float(s["start"])), 3), "end": round(sh_end(float(s["end"])), 3), "text": s.get("text", ""),
+        seg: dict[str, Any] = {"id": s.get("id"), "start": round(sh(float(s["start"])), 3), "end": round(sh_end(float(s["end"])), 3), "text": s.get("text", ""),
                "words": [{"word": w["word"], "start": round(sh(float(w["start"])), 3), "end": round(sh_end(float(w["end"])), 3), "probability": w.get("probability", 1.0)}
                          for w in s.get("words", [])]}
         segs.append(seg)
@@ -439,7 +439,7 @@ def _plan_check(plan: dict, target: float, total: float, faces, sourced=("FACE",
     return None
 
 
-def s_cut_plan(state: ShortState) -> ShortState:
+def s_cut_plan(state: ShortState) -> dict[str, Any]:
     """Phase 1: short-cut-strategist (Fable/max) -> SHORT-CUT-PLAN.json (verified: schema, clock, budget), then the
     lint-short-spans gate SNAPS every boundary to a measured trough -> SHORT-CUT-PLAN.snapped.json (the build input)."""
     node = "s_cut_plan"
@@ -532,7 +532,7 @@ def s_cut_plan(state: ShortState) -> ShortState:
     return {"steps": C._step(state, node, "ran", f"{n} spans, {sum(float(s['end']) - float(s['start']) for s in plan['spans']):.1f}s + {OUTRO_S:.0f}s outro; boundaries snapped to troughs")}
 
 
-def gate_short_plan(state: ShortState) -> ShortState:
+def gate_short_plan(state: ShortState) -> dict[str, Any]:
     # NOT a HITL gate (Mike, 2026-10-29): "There's no gate to ask me if I approve of the plan for the short." He has never
     # rejected a short's cut; he reviews the FINISHED short at the `short` gate and asks for a second or two of change there.
     # The node stays so the plan is still logged (and an old thread's checkpoint still resolves); it never interrupts.
@@ -557,7 +557,7 @@ def _comp_renders_without_captions(proj: Path):
 PAINT_16X9 = C.SCRIPTS / "short_spans_from_16x9.py"
 
 
-def s_paint_16x9(state: ShortState) -> ShortState:
+def s_paint_16x9(state: ShortState) -> dict[str, Any]:
     """16:9-SOURCED MODE only (assets/short/from-16x9.json; longform-to-short.md): paint the APPROVED plan's spans into the
     black adapter master, rendered from the 16:9 comp with captions off and re-framed 9:16 (--face-from-render). A graph node
     since 2026-10-27 (only-18-months-left: Mike pre-approves the plan gate, so the hand step between the gate and the build
@@ -621,7 +621,7 @@ _qa_stem = G._qa_stem   # shared with the longform + vertical asset nodes
 VARIANT_ROUNDS = 2   # source + visual-qa rounds per variant slot before it is auto-waived
 
 
-def s_variants(state: ShortState) -> ShortState:
+def s_variants(state: ShortState) -> dict[str, Any]:
     """Mike's variety rule: for each span that overlaps an Envato or ChatGPT cover beat, source ONE alternative asset
     (a different clip / a differently composed image of the same concept) into assets/short/, visual-qa it, and
     record the overlay windows (SHORT time) in assets/short/variants.json. No such span -> nothing to do."""
@@ -820,7 +820,7 @@ def _span_cover_hits(proj: Path, scope: str, kinds):
     return hits
 
 
-def s_vertical_cards(state: ShortState) -> ShortState:
+def s_vertical_cards(state: ShortState) -> dict[str, Any]:
     """16:9-SOURCED MODE only (Mike, reset 2026-10-30: "if we skip the vertical conversion, we still need to have those checks
     and that type of building process for the short"). Every card / chart / diagram / timeline / receipt that shows inside a
     span is REBUILT native 1080x1920 (slide-builder / chart-builder / receipt-capturer, the vertical-repurpose rules, never a crop
@@ -927,7 +927,7 @@ def s_vertical_cards(state: ShortState) -> ShortState:
     return {"steps": C._step(state, node, "ran", f"{len(cards)} card(s) rebuilt 1080x1920, {len(holds)} face hold(s) -> {vj.name}")}
 
 
-def s_extract(state: ShortState) -> ShortState:
+def s_extract(state: ShortState) -> dict[str, Any]:
     """Stage A: short_extract_spans.py -> frame-exact span intermediates (video from the vertical, VO from the spine)."""
     node = "s_extract"
     proj, scope = _proj(state), state.get("scope", "ALL")
@@ -944,7 +944,7 @@ def s_extract(state: ShortState) -> ShortState:
     return {"steps": C._step(state, node, "ran", f"{len(t['spans'])} intermediates, {t['spans_total_seconds']}s of spans")}
 
 
-def s_captions(state: ShortState) -> ShortState:
+def s_captions(state: ShortState) -> dict[str, Any]:
     """The caption trap: the longform burns captions on FACE beats only, so COVER-sourced frames of the short get the
     house caption track. build_captions.py on the FINAL-TIME words -> groups inside the spans and OUTSIDE the FACE
     windows -> remapped to SHORT seconds -> remotion/src/<Project>ShortCaptions.ts (+ assets/short/captions.json)."""
@@ -1074,7 +1074,7 @@ def _mishear_source(proj: Path) -> str:
     return "\n".join(out)
 
 
-def s_comp(state: ShortState) -> ShortState:
+def s_comp(state: ShortState) -> dict[str, Any]:
     """Stage B: comp-builder in SHORT mode -> remotion/src/<Project>Short.tsx (1080x1920): span intermediates end to end,
     a fast seam hit, captions over the COVER-sourced windows only, the variant overlays, the WATCH THE FULL VIDEO outro card."""
     node = "s_comp"
@@ -1155,7 +1155,7 @@ def s_comp(state: ShortState) -> ShortState:
     return {"steps": C._step(state, node, "ran", f"{comp.name} registered ({total:.1f}s)")}
 
 
-def s_verify_comp(state: ShortState) -> ShortState:
+def s_verify_comp(state: ShortState) -> dict[str, Any]:
     node = "s_verify_comp"
     proj = _proj(state)
     if state.get("stub"):
@@ -1183,7 +1183,7 @@ def _latest_short_video(proj: Path, secs: int):
     return max(c)[1] if c else None
 
 
-def s_render(state: ShortState) -> ShortState:
+def s_render(state: ShortState) -> dict[str, Any]:
     node = "s_render"
     proj = _proj(state)
     if state.get("stub"):
@@ -1203,7 +1203,7 @@ def s_render(state: ShortState) -> ShortState:
     return {"steps": C._step(state, node, "ran", f"{out.name} ({G._duration(out) or 0:.2f}s)")}
 
 
-def s_mix(state: ShortState) -> ShortState:
+def s_mix(state: ShortState) -> dict[str, Any]:
     node = "s_mix"
     proj = _proj(state)
     if state.get("stub"):
@@ -1271,7 +1271,7 @@ def outro_s_eff(state, spans_s: float) -> float:
     return max(OUTRO_S, round(_target(state) - spans_s, 3))
 
 
-def s_verify_final(state: ShortState) -> ShortState:
+def s_verify_final(state: ShortState) -> dict[str, Any]:
     """Runtime == target (+-0.2 s), portrait, audio, no clipping, the CTA present at the outro (energy in the last 3 s),
     a face detected on the hook frame when the hook is FACE-sourced."""
     node = "s_verify_final"
@@ -1371,7 +1371,7 @@ def s_verify_final(state: ShortState) -> ShortState:
     return {"steps": C._step(state, node, "ran", f"{mixed.name}: {d:.2f}s, {lu} LUFS, peak {pk} dBFS" + (f", hook face {face_pct:.0f}%" if face_pct else ""))}
 
 
-def s_qa_final(state: ShortState) -> ShortState:
+def s_qa_final(state: ShortState) -> dict[str, Any]:
     """The finished short is LOOKED AT before delivery (Mike, reset 2026-10-30: "Do you not QA this?"). Frames every 0.5 s are
     tiled into contact sheets and the visual-qa agent judges every frame: text cut at an edge, a cropped 16:9 card / chart /
     b-roll, 16:9 caption remnants, a caption on card text, a face out of frame. A FAIL stops delivery (the supervisor re-drives
@@ -1423,7 +1423,7 @@ def s_qa_final(state: ShortState) -> ShortState:
     return {"steps": C._step(state, node, "ran", f"{mixed.name}: final visual-qa PASS on {len(sheets)} contact sheet(s)")}
 
 
-def gate_short(state: ShortState) -> ShortState:
+def gate_short(state: ShortState) -> dict[str, Any]:
     proj = _proj(state)
     video = _latest_short_video(proj, int(round(_target(state))))
     mixed = video.with_name(video.name.replace("-video.mp4", ".mp4")) if video else _sdir(proj)
@@ -1436,7 +1436,7 @@ def gate_short(state: ShortState) -> ShortState:
     return {"steps": C._step(state, "gate_short", "ran", f"auto-approved: {mixed.name if video else 'short'} passed verify{note}")}
 
 
-def s_deliver(state: ShortState) -> ShortState:
+def s_deliver(state: ShortState) -> dict[str, Any]:
     node = "s_deliver"
     proj = _proj(state)
     if state.get("stub"):
