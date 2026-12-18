@@ -1,4 +1,4 @@
-# Video ideas from the harness work: the harness, the kitchen, the feature map, blast radius, the ontology, tests, MCP
+# Video ideas from the harness work: the harness, the kitchen, the feature map, blast radius, the ontology, tests, MCP, checks
 
 _Ideas 1 and 2 added 2026-12-12, 3 to 5 on 2026-12-15, each at Mike's request. All are for the AI Engineering
 Simplified channel. Counts are as of 2026-12-12:
@@ -190,6 +190,31 @@ it smarter".
 **Where the facts are:** roadmap K24, the plan above, `claude-toolkit/plugins/ontology/` once built, and
 `SHARED-TOOLKIT.md` for the earlier plugin-not-MCP decision.
 
+## 8. Make it a check
+
+**What it is:** when Mike corrects an agent ("don't do X", "always Y"), a sentence in CLAUDE.md is the weakest fix:
+the next agent may not read it or follow it. `/make-it-a-check "<the correction>"` (roadmap K8, a toolkit plugin) hands
+the correction to a fresh agent, `check-maker`, which writes the cheapest check that fails on it (a type, a lint rule,
+a test, a check-script rule, or a blast-radius rule for an action), plants the mistake once to show the check go red,
+takes it out to show green, deletes the prose rule it replaces, and logs the mistake. A mistake log per repo keeps a
+running count of checks added, and lists anything corrected twice that is still only prose: "twice becomes a check".
+
+**Moments worth showing:**
+- The proof run (2026-12-18): "don't use print in lib/, use the logger" became ruff's `T201` for `lib/` only, red on
+  a planted `print()`, green without it, the CLAUDE.md line removed (or cut to a pointer).
+- The honest no: "write commit messages in a friendlier tone" got no check, because no check can tell friendly from
+  not; it was logged as `prose` with the reason, and a second time it shows up in `repeats`.
+- The kitchen made the same mistake the tool exists to catch: the chef wrote "every refusal has a test", a list with
+  no end, and its own taster failed it (the night before, order S12 had stopped on an "anything else" list).
+- The running count, like the chart in video 12. It starts at 0 on 2026-12-18.
+
+**The first real rule (not done yet):** the B1 guard in cryptorich-web, a test that the chatbot's `/api/chat`
+without a login fails before any AI call.
+
+**Where the facts are:** `claude-toolkit/plugins/make-it-a-check/` (README, the agent, `scripts/mistakes.py`), roadmap
+K8, toolkit PRs #58 to #60, each repo's mistake log (the toolkit's is `.claude/agent-mistakes.md`).
+Re-count: `python claude-toolkit/plugins/make-it-a-check/scripts/mistakes.py --root <repo> count`.
+
 ## Open for Mike
 
 - Which track for each: a video he records over the screen (longform-presentation), or the AI voice-over explainer
@@ -197,4 +222,5 @@ it smarter".
 - One video or two. The kitchen runs on the harness, so the harness video can end where the kitchen video starts.
 - Ideas 3 to 5 can stand alone or be one series: the feature map, blast radius, then the ontology that ties them.
   Idea 6 (tests) follows the feature map: its areas name the browser tests. Idea 7 (MCP) can close idea 5 or stand
-  alone as "when to use MCP, and when not".
+  alone as "when to use MCP, and when not". Idea 8 (checks) follows blast radius: the same move, from a
+  sentence to a rule that fails, for code instead of actions.
