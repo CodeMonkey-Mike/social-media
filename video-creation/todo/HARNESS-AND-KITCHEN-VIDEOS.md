@@ -24,7 +24,7 @@ rebuilt it across four repos (social-media, claude-toolkit, coin-research, crypt
 - **Proof of what a user sees** (K5, K13): in cryptorich-web an agent starts its own copy of the site and uses it,
   with screenshots.
 - **A lean CLAUDE.md** (K2): three repos, each under 100 lines, with a proof table, a glossary and five plain rules.
-- **Blast radius** (K3, built 2026-12-13, renamed from "one-way doors"): "never do X" sentences became hard blocks.
+- **Blast radius** (K3, built 2026-12-13, the lists' new name, Mike's pick): "never do X" sentences became hard blocks.
   Its own video idea: 4 below.
 
 **The angle:** an agent is only as good as the rails around it. Each step is one rail, with the thing it caught (the
@@ -97,7 +97,7 @@ looks like.
 ## 4. Blast radius
 
 **What it is:** blast radius is how much damage an action does if the agent got it wrong (the name is from video 03;
-Mike chose it over "one-way doors"). Each repo lists what can't be undone: deploys, force pushes, secrets, payments
+Mike chose it over the lists' old name). Each repo lists what can't be undone: deploys, force pushes, secrets, payments
 and login code, the check settings themselves. A hook in the toolkit (the `blast-radius` plugin) refuses those
 actions before they run, so a rule is enforced, not just written in a sentence.
 

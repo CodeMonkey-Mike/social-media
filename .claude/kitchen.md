@@ -75,7 +75,11 @@ switched on here 2026-12-10 for the pilot). Each agent reads this file before it
   If step 3 finds local changes, or the fast-forward is refused, leave the main checkout alone and record it with
   `decision`.
 
-## One-way doors: nobody in the kitchen does these
+## Blast radius: nobody in the kitchen does these
+
+The blast-radius plugin enforces part of this list (`.claude/blast-radius.json`). A refusal is never worked around:
+the ticket is set `blocked`. An `ask` rule means refused in the kitchen, so a ticket whose Scope edits one of those
+files can't run here any more.
 
 - **Git:** push to master, force-push, `--no-verify`, `git stash`, `git reset --hard`, `git clean`, or delete a branch
   that isn't the kitchen's own.
@@ -83,6 +87,9 @@ switched on here 2026-12-10 for the pilot). Each agent reads this file before it
   Higgsfield, or anything else that spends credits or talks to a social platform.
 - **Pipeline data:** touch `schedule-tweets/data/*.json`, `batches.json`, any media file, or a project or batch
   folder's files.
-- **Checks:** edit a lint, check, threshold or eval file to make something pass, unless the ticket's Scope names it.
-  This is roadmap S2, "report, don't loosen".
+- **Checks:** edit a lint, threshold or eval file to make something pass, unless the ticket's Scope names it. Never,
+  whatever the Scope says: edit a file that defines the checks or the blast-radius rules, the ones rule `check-files`
+  lists in `.claude/blast-radius.json` (among them `scripts/check.py`, the other `scripts/check-*.py`,
+  `scripts/persona-lint.py`, the commit hook, the two baselines and `.claude/settings.json`). This is roadmap S2,
+  "report, don't loosen".
 - **D:** write anything to it (Mike, 2026-11-08).
