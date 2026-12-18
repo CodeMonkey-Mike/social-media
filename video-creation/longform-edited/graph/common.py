@@ -26,8 +26,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, List, Mapping, Optional, Sequence
-__all__ = ["_step", "_fail", "_write_json_atomic", "_now_iso"]   # the helpers the graph modules call as C.<name>
+from functools import partial
+from typing import IO, Any, Callable, List, Mapping, Optional, Sequence, cast
 
 HERE = Path(__file__).resolve().parent            # longform-edited/graph/
 TRACK = HERE.parent                                # longform-edited/
@@ -88,11 +88,9 @@ if str(REPO_ROOT / "scripts") not in sys.path:
 from sibling_repos import headless_agent_dir  # noqa: E402
 if str(headless_agent_dir()) not in sys.path:
     sys.path.insert(0, str(headless_agent_dir()))
-from headless_agent import (  # noqa: E402,F401
-    API_OVERLOAD_RE, API_OVERLOAD_WAIT_S, FABLE_FALLBACK_MODEL, FABLE_LIMIT_RE, agent_cmd, claude_cmd, headless_env,
-    needs_one_line, run_with_fallbacks)
+from headless_agent import agent_cmd, claude_cmd, headless_env, needs_one_line, run_with_fallbacks  # noqa: E402
 
-CURRENT_PROJECT = None
+_current_project: Optional[str] = None
 
 
 # ── tiny io ──────────────────────────────────────────────────────────────────
@@ -289,7 +287,8 @@ MIXED_PLAN_SUPPORT = True    # built 2026-11-10 (canton): the plan / build nodes
 
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
-from window_kinds import KINDS as WINDOW_KINDS, WindowKindError, visible_windows, windows_of  # noqa: E402  (the one window-kind source)
+from window_kinds import KINDS, WindowKindError as WindowKindError, visible_windows as visible_windows, windows_of as windows_of  # noqa: E402  (the one window-kind source; the graph modules read these as C.<name>)
+WINDOW_KINDS = KINDS
 
 
 def face_mode(proj: Path) -> str:
@@ -389,8 +388,8 @@ def mark_manual(proj: Path, node: str, note: str = ""):
 # ── dashboard feed (heartbeat + run log) ─────────────────────────────────────
 
 def set_current_project(project: str):
-    global CURRENT_PROJECT
-    CURRENT_PROJECT = project
+    global _current_project
+    _current_project = project
 
 
 _PROJECT_SLUG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -410,7 +409,7 @@ def write_progress(p: Mapping[str, object]):
     try:
         DATA.mkdir(parents=True, exist_ok=True)
         _write_json_atomic(LANE_PROGRESS, p)
-        pp = project_progress_path(p.get("batch") or CURRENT_PROJECT)
+        pp = project_progress_path(p.get("batch") or _current_project)
         if pp:
             LANE_PROGRESS_DIR.mkdir(parents=True, exist_ok=True)
             _write_json_atomic(pp, p)
@@ -423,11 +422,11 @@ def finish_progress(status: str, error: Optional[str] = None):
     running, the single-slot file may hold the OTHER project's heartbeat, and flipping that one would
     report a wrong state for a video this run never touched."""
     try:
-        pp = project_progress_path(CURRENT_PROJECT)
+        pp = project_progress_path(_current_project)
         p = _read_json(pp, None) if pp else None
         if not isinstance(p, dict):
             p = _read_json(LANE_PROGRESS, None)
-            if not isinstance(p, dict) or (CURRENT_PROJECT and p.get("batch") not in (None, CURRENT_PROJECT)):
+            if not isinstance(p, dict) or (_current_project and p.get("batch") not in (None, _current_project)):
                 return
             pp = project_progress_path(p.get("batch"))
         p["status"] = status
@@ -454,7 +453,7 @@ def _beat(state: Mapping[str, Any], node: str, event: str, index: Optional[int] 
     })
 
 
-def record_run(thread: str, final: dict[str, Any], started_at: str, ended_at: str, duration_s: float,
+def record_run(thread: str, final: Mapping[str, Any], started_at: str, ended_at: str, duration_s: float,
                stub: str = "", requested: Optional[dict[str, Any]] = None) -> dict[str, Any]:
     status = final.get("status", "unknown") if isinstance(final, dict) else "unknown"
     steps = final.get("steps") if isinstance(final, dict) else None
@@ -521,7 +520,7 @@ def run_streaming(cmd: List[str], state: Mapping[str, Any], node: str, env_extra
     p["pid"] = proc.pid
     write_progress(p)
     captured, last_pub = [], 0.0
-    for line in proc.stdout:
+    for line in cast(IO[str], proc.stdout):   # stdout=PIPE, so never None
         print(line, end="", flush=True)
         captured.append(line)
         text = line.strip()
@@ -562,8 +561,8 @@ def spawn_agent(state: Mapping[str, Any], node: str, agent: str, prompt: str, lo
     once more with --model opus (the batch orchestrator's 2026-09-14 rule). Nothing here trusts the chat text."""
     if state.get("stub"):
         return (0 if state["stub"] == "ok" else 1), f"STUB agent {agent}"
-    return run_with_fallbacks(lambda model: _spawn_once(state, node, agent, prompt, log_name, model), agent=agent,
-                              say=lambda m: print(f"[longform] {node}: {m}", flush=True))
+    return run_with_fallbacks(partial(_spawn_once, state, node, agent, prompt, log_name), agent=agent,
+                              say=partial(print, f"[longform] {node}:", flush=True))
 
 
 def spawn_agents_parallel(state: Mapping[str, Any], node: str, specs: Sequence[tuple[str, str, str]]) -> dict[str, tuple[int, str]]:
@@ -612,7 +611,7 @@ def _spawn_once(state: Mapping[str, Any], node: str, agent: str, prompt: str, lo
     try:
         with open(DATA / log_name, "a", encoding="utf-8") as lf:
             lf.write(f"\n===== {agent} @ {_now_iso()} =====\n")
-            for line in proc.stdout:
+            for line in cast(IO[str], proc.stdout):   # stdout=PIPE, so never None
                 lines.append(line)
                 lf.write(line)
                 lf.flush()
@@ -654,8 +653,8 @@ def persist_agent_json(out: str, dest: Path, want_key: Optional[str] = None) -> 
     """Advisor contract (batch_graph.persist_agent_json, 2026-09-14): the read-only strategists
     RETURN their JSON; the orchestrator persists it. If the agent already wrote `dest`, keep it;
     else pull the LAST JSON object out of the output (fenced or bare) and write it."""
-    def _ok(d):
-        return isinstance(d, (dict, list)) and (not want_key or (isinstance(d, dict) and d.get(want_key)))
+    def _ok(d: object) -> bool:
+        return bool(isinstance(d, (dict, list)) and (not want_key or (isinstance(d, dict) and d.get(want_key))))
     if dest.is_file():
         try:
             if _ok(json.loads(dest.read_text(encoding="utf-8"))):
