@@ -41,6 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 sys.path.append(str(C.REPO_ROOT / "scripts"))
 from sibling_repos import chatgpt_image_dir, remotion_dir  # noqa: E402  the toolkit's chatgpt-image + the Remotion repo
+__all__ = ["_duration", "_qa_stem", "_pascal", "_qa_names_id", "_paused_meta", "_reject_qa_fails", "_mid_frame", "_lufs", "_has_audio_stream", "_end_hold_extra", "_asset_files", "_recycle", "_qa_feedback", "_asset_expectations"]   # the helpers short_graph.py and vertical_graph.py call as G.<name>
 
 
 class LongformState(TypedDict, total=False):
