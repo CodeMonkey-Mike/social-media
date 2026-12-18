@@ -145,3 +145,6 @@ logs have no clip numbers. The old prompt versions could not be recovered, so al
 17. **Agents ask the ontology over MCP** (added 2026-12-16, Mike's idea, not ranked yet; film after it's built). An MCP
     server that answers from the certified ontology, and why it gets one when the shared tools didn't: when to use MCP,
     and when not. Same file.
+18. **Make it a check** (added 2026-12-18, roadmap K8, built that day; not ranked yet). A correction to an agent
+    turned into a check that fails, by a fresh agent that proves it red then green and deletes the prose rule;
+    a mistake log counts the checks and flags anything corrected twice. Same file.
