@@ -1,5 +1,5 @@
 {
-  "about": "This repo's rules for the blast-radius plugin (claude-toolkit's plugins/blast-radius/README.md says how each kind is read). They are Mike's list for social-media (roadmap K3, agreed 2026-12-12, order S12 2026-12-17), with the lines of the blast-radius list in .claude/kitchen.md that a hook can check. Mike's own sessions post, render and run the pipelines every day, so those rules are kitchen size: they stop only the kitchen's chef, cook and taster. A relative glob is from the repo's root and covers every checkout of the repo: the main one and each worktree (blast-radius 0.2.0). A runs rule names each script twice, by its folder and as **/<name>.py, so a cd into its folder first still matches (the topic radar's build_dashboard.py is named by its folder only, because **/build_dashboard.py would also name the Kaspa Wise Man's local one); a plugin's script is named as **/<name>.py and as C:/**/<plugin>/**/<name>.py, for the plugin cache, and the higgsfield-voice scripts all at once as C:/**/higgsfield-voice/_*.py, which leaves its local check verify_tts.py open. persona-lint.py is refused only with --fix, by a commands rule, because a runs rule can't see a script's arguments. Every test_*.py stays open, because scripts/check.py runs them all; the one exception is the chatgpt-image plugin's test_chat_lifecycle.py, which drives the live ChatGPT account.",
+  "about": "This repo's rules for the blast-radius plugin (claude-toolkit's plugins/blast-radius/README.md says how each kind is read). They are Mike's list for social-media (roadmap K3, agreed 2026-12-12, order S12 2026-12-17), with the lines of the blast-radius list in .claude/kitchen.md that a hook can check. Mike's own sessions post, render and run the pipelines every day, so those rules are kitchen size: they stop only the kitchen's chef, cook and taster. A relative glob is from the repo's root and covers every checkout of the repo: the main one and each worktree (blast-radius 0.2.0). A runs rule names each script twice, by its folder and as **/<name>.py, so a cd into its folder first still matches (the topic radar's build_dashboard.py is named by its folder only, because **/build_dashboard.py would also name the Kaspa Wise Man's local one); a plugin's script is named as **/<name>.py and as C:/**/<plugin>/**/<name>.py, because the plugin cache and the toolkit repo are outside every checkout and only an absolute glob reaches them (the higgsfield-voice scripts by their folder, C:/**/higgsfield-voice/_*.py). **/_shot.py also names the _shot.py in two project folders here (plan-to-make-millions and solana), which shoot slide images into their project folder, where the kitchen doesn't go anyway, so that refusal is one the list means. persona-lint.py is refused only with --fix, by a commands rule, because a runs rule can't see a script's arguments. Every test_*.py stays open, because scripts/check.py runs them all; the one exception is the chatgpt-image plugin's test_chat_lifecycle.py, which drives the live ChatGPT account. The scripts the rules name are a fixed list (Mike, 2026-12-17): what order S12 names, this repo's scripts listed here, every script of the toolkit's chatgpt-image, higgsfield-voice and watch plugins that spends or talks to a platform, and cleanup.py, longs_append.py and register_batch.py. Eight of those plugins' scripts stay open: chatgpt-open-lint.py (a static lint), chat_delete.py, chat_pool.py and project_folders.py (libraries that do nothing when run), verify_tts.py (a local check of two files that spends nothing), and the watch plugin's frames.py (local ffmpeg), transcribe.py (a subtitle parser; **/transcribe.py would also name this repo's two local transcribe.py) and setup.py (an installer that talks to no platform). A script that isn't named and spends or posts by itself is reported to Mike, not added here without him.",
   "default_branch": "master",
   "rules": [
     {"name": "no-force-push", "size": "deny", "builtin": "force-push",
@@ -88,7 +88,10 @@
      "why": "A Higgsfield generation or Soul ID training spends credits that cost real money."},
 
     {"name": "no-higgsfield-scripts", "size": "kitchen",
-     "runs": ["**/_generate.py", "**/_batch_generate.py", "**/_gen_model.py",
+     "runs": ["**/_generate.py", "**/_batch_generate.py", "**/_gen_model.py", "**/_cdp.py", "**/_click.py",
+              "**/_fill_prompt.py", "**/_grab_history.py", "**/_login_google.py", "**/_login_probe.py",
+              "**/_open_preset.py", "**/_pick_voice.py", "**/_probe.py", "**/_probe_model_pick.py",
+              "**/_probe_models.py", "**/_shot.py",
               "C:/**/higgsfield-voice/_*.py", "**/higgsfield-voice/_*.py",
               "**/gen_keyframes.py", "**/gen_face_swap.py", "**/face_swap_batch.py",
               "video-creation/longform-edited/media/*/assets/face-swap/look/gen_looks.py",
@@ -108,6 +111,11 @@
      "runs": ["**/capture_clip_insert.py", "**/clip_transcript.py", "**/discussion.py",
               "video-creation/topic-radar/build_dashboard.py", "**/fetch-x-policy.py"],
      "why": "These pull videos, captions and posts from YouTube and X (yt-dlp, or Mike's logged-in xbot-profile Chrome), read live market data or open Chrome windows, so they are proved by their tests instead."},
+
+    {"name": "no-watch-downloads", "size": "kitchen",
+     "runs": ["**/watch.py", "**/download.py", "**/whisper.py",
+              "C:/**/watch/**/watch.py", "C:/**/watch/**/download.py", "C:/**/watch/**/whisper.py"],
+     "why": "The watch plugin's watch.py and download.py download videos from YouTube with yt-dlp, and whisper.py sends audio to the paid Groq or OpenAI Whisper API."},
 
     {"name": "no-reply-guy", "size": "kitchen",
      "runs": ["x-reply-guy/scripts/**", "**/auto_reply_post.py", "**/auto_reply_scan.py", "**/post_replies.py",
@@ -156,6 +164,12 @@
     {"name": "no-persona-lint-fix", "size": "kitchen",
      "commands": ["python* *persona-lint.py* --fix*", "py *persona-lint.py* --fix*", "persona-lint.py* --fix*"],
      "why": "persona-lint.py --fix rewrites the posting queues in schedule-tweets/data/ in place, so the kitchen runs the lint only without --fix."},
+
+    {"name": "no-pipeline-data-writers", "size": "kitchen",
+     "runs": ["video-creation/livestream-repurpose/scripts/longs_append.py", "**/longs_append.py",
+              "scripts/register_batch.py", "**/register_batch.py"],
+     "except": ["**/test_*.py"],
+     "why": "longs_append.py writes the long-form posting queue schedule-tweets/data/longs.json and register_batch.py writes batches.json by default, so the kitchen never runs them, not even on a temp copy."},
 
     {"name": "no-pipeline-data", "size": "kitchen",
      "paths": ["schedule-tweets/data/**", "batches.json", "**/progress.json"],
