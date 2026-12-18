@@ -1587,6 +1587,22 @@ def _chapters(proj: Path) -> list[tuple[str, str, float, float, str]]:
             for m in CH_HEADER_RE.finditer(ar.read_text(encoding="utf-8"))]
 
 
+def card_titles(proj: Path) -> tuple[list[tuple[float, str]], list[str]]:
+    """([(tIn, title)] for every chapter header with `card ON "TITLE"`, [ids of the `card ON` headers with no readable
+    title]). An empty title or one not in straight quotes is listed, so card_pauses fails naming the chapter instead
+    of crashing (empty, or a curly closing quote) or dropping the card (curly quotes on both sides)."""
+    cards: list[tuple[float, str]] = []
+    untitled: list[str] = []
+    for cid, _, ta, _, tail in _chapters(proj):
+        if re.search(r"card\s+ON\b", tail):
+            m = re.search(r'card\s+ON\s*"([^"]+)"', tail)
+            if m:
+                cards.append((ta, m.group(1)))
+            else:
+                untitled.append(cid)
+    return cards, untitled
+
+
 def _resolve_music(path_str: str) -> Optional[Path]:
     p = Path(str(path_str))
     for cand in ([p] if p.is_absolute() else [C.REPO_ROOT / p, C.REPO_ROOT / "video-creation" / "assets" / "music" / p]):
@@ -2916,12 +2932,11 @@ def card_pauses(state: LongformState) -> dict[str, Any]:
     if state.get("stub"):
         return {"steps": C._step(state, node, "stub")}
     fs = C.final_spine(proj, scope)   # the SOURCE spine (never the paused one)
-    if not fs:
-        return C._fail(state, node, "final spine missing")
+    cards, untitled = card_titles(proj)
+    if not fs or untitled:
+        return C._fail(state, node, "final spine missing" if not fs else f'card ON without a title in straight quotes (write card ON "THE TITLE") in AS-RECORDED.md: {", ".join(untitled)}')
     source = fs
     pause_s = float(state.get("card_pause") or DEFAULT_CARD_PAUSE)
-    cards = [(ta, re.search(r'card\s+ON\s*"([^"]+)"', tail).group(1))
-             for _, _, ta, _, tail in _chapters(proj) if re.search(r'card\s+ON\s*"', tail)]
     inserts = _plan_inserts(proj)
     beats = _beat_pauses(proj)   # braam pauses between sentences (EDIT-PLAN `[BRAAM] ... spine pause <dur> s`), baked like cards
     if not cards and not inserts and not beats:

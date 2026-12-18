@@ -26138,16 +26138,6 @@
                 }
             }
         ],
-        "./video-creation/longform-edited/graph/longform_graph.py": [
-            {
-                "code": "reportOptionalMemberAccess",
-                "range": {
-                    "startColumn": 60,
-                    "endColumn": 65,
-                    "lineCount": 1
-                }
-            }
-        ],
         "./video-creation/longform-edited/graph/run.py": [
             {
                 "code": "reportAttributeAccessIssue",
