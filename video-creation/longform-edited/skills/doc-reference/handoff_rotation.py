@@ -19,6 +19,7 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[4]
 PERSONA = ROOT / "persona" / "persona.json"
@@ -53,7 +54,7 @@ def _load():
     return json.loads(raw), raw
 
 
-def _variants(d):
+def _variants(d: dict[str, Any]) -> dict[str, Any]:
     return d["spoken_voice"]["signature_devices"]["dive_in_variants"]
 
 
@@ -66,10 +67,10 @@ def _entry_project(entry: str) -> str:
     return entry.split(" (", 1)[0].strip()
 
 
-def blocked(project: str, n: int = WINDOW):
+def blocked(project: str, n: int = WINDOW) -> dict[str, str]:
     """{normalized line: the recent_use entry} for the last n entries that belong to OTHER projects."""
     v = _variants(_load()[0])
-    out = {}
+    out: dict[str, str] = {}
     for e in [e for e in v.get("recent_use", []) if _entry_project(e) != project][:n]:
         out[norm(_entry_line(e))] = e
     return out
