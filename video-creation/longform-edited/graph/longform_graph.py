@@ -33,7 +33,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Callable, Optional, Sequence, TypedDict
+from typing import Any, Callable, Mapping, Optional, Required, Sequence, TypedDict
 
 from langgraph.graph import StateGraph, START, END
 
@@ -45,8 +45,8 @@ from sibling_repos import chatgpt_image_dir, remotion_dir  # noqa: E402  the too
 
 class LongformState(TypedDict, total=False):
     # inputs (set by run.py)
-    project: str            # folder name under longform-edited/media/
-    project_dir: str
+    project: Required[str]  # folder name under longform-edited/media/
+    project_dir: Required[str]
     brief: Optional[str]    # the concept brief (written into PROJECT-LOG by init_project)
     constraints: Optional[str]
     title: Optional[str]
@@ -63,11 +63,11 @@ class LongformState(TypedDict, total=False):
     pad_head: Optional[float]    # spine: BOTH desilence passes, silence kept before the sentence after a cut (default = pad_tail)
     split: Optional[float]       # spine: the hook-end second for the two-zone pass
     bursts: Optional[str]        # spine: Mike's burst timestamps "a-b,c-d" (from the spine review)
-    until: str              # stop after this gate is approved
+    until: Required[str]    # stop after this gate is approved
     approve: list[str]      # gates approved on this invocation
     done: list[str]         # placeholder nodes marked done by hand on this invocation
     redo: list[str]         # nodes to re-run even if their artifact exists
-    stub: str               # "" = real; ok|fail = structural test
+    stub: Required[str]     # "" = real; ok|fail = structural test
     thread: str             # checkpoint thread (for the printed resume command)
     # bookkeeping
     steps: dict[str, dict[str, str]]
@@ -76,7 +76,7 @@ class LongformState(TypedDict, total=False):
     summary: dict[str, object]
 
 
-def _proj(state) -> Path:
+def _proj(state: LongformState) -> Path:
     return Path(state["project_dir"])
 
 
@@ -126,8 +126,8 @@ def init_project(state: LongformState) -> dict[str, Any]:
     proj = _proj(state)
     args = [sys.executable, "-u", str(C.SCRIPTS / "init_project.py"), "--project", str(proj)]
     for k in ("brief", "constraints", "title"):
-        if state.get(k):
-            args += [f"--{k}", state[k]]
+        if v := state.get(k):
+            args += [f"--{k}", v]
     cmd = C.stub_cmd(node, state["stub"], ["INIT ok stub"]) if state.get("stub") else args
     rc, out = C.run_streaming(cmd, state, node)
     if rc != 0:
@@ -228,14 +228,14 @@ LINT_SCREENPLAY = C.SKILLS / "doc-reference" / "lint_screenplay.py"
 LINT_RE = re.compile(r"^SCREENPLAY-LINT (PASS|FAIL) faces=(\d+) fails=(\d+) warns=(\d+)", re.M)
 
 
-def lint_screenplay(state, node: str, dest: Path):
+def lint_screenplay(state: LongformState, node: str, dest: Path):
     """The Convention-5 format gate IN CODE (2026-09-17, after the first graph screenplay shipped
     bare [FACE] tags to Mike's gate). --fix repairs the safe mechanical class (backticks, locked-line
     order, em dashes) so a strategist's formatting slip never costs a re-run; anything else FAILS
     the node. Returns (ok, faces, output)."""
     args = [sys.executable, "-u", str(LINT_SCREENPLAY), str(dest), "--fix"]
-    if state.get("face_max") is not None:
-        args += ["--face-max", str(state["face_max"])]
+    if (face_max := state.get("face_max")) is not None:
+        args += ["--face-max", str(face_max)]
     rc, out = C.run_streaming(args, state, node)
     m = LINT_RE.search(out or "")
     faces = int(m.group(2)) if m else -1
@@ -499,7 +499,7 @@ def compress(state: LongformState) -> dict[str, Any]:
     if not sp["lowbps"].is_file():
         return C._fail(state, node, f"{sp['lowbps']} not written")
     durs = [_duration(t) for t in takes]
-    d_in, d_out = (sum(durs) if all(durs) else None), _duration(sp["lowbps"])
+    d_in, d_out = (sum(filter(None, durs)) if all(durs) else None), _duration(sp["lowbps"])
     if d_in and d_out and abs(d_in - d_out) > 1.0 * len(takes):
         return C._fail(state, node, f"proxy duration {d_out:.2f}s != master {d_in:.2f}s"
                                     + (f" ({len(takes)} takes joined)" if len(takes) > 1 else ""))
@@ -509,7 +509,7 @@ def compress(state: LongformState) -> dict[str, Any]:
     return {"steps": C._step(state, node, "ran", f"{sp['lowbps'].name} ({d_out or 0:.1f}s){joined}")}
 
 
-def _agent_step(state, node: str, agent: str, prompt: str, out_path: Path, check: Callable[[], Optional[str]], skip_detail: str):
+def _agent_step(state: LongformState, node: str, agent: str, prompt: str, out_path: Path, check: Callable[[], Optional[str]], skip_detail: str):
     """Spawn a shared agent for ONE spine step, then verify its artifact from disk.
     `check()` returns None when the artifact is acceptable, else the reason."""
     if not state.get("stub") and out_path.is_file() and not _redo(state, node):
@@ -609,9 +609,9 @@ def _pad_clause(state: LongformState) -> str:
     (Mike, 2026-10-19: "we can't add an additional 100 ms of dead silence to the face scenes"): desilence.py
     --pad-cover-only drops the pad on any cut edge inside a FACE window, so face scenes cut exactly as at pad 0."""
     tail = state.get("pad_tail")
-    head = state.get("pad_head") if state.get("pad_head") is not None else tail
     if not tail:
         return ""
+    head = pad_head if (pad_head := state.get("pad_head")) is not None else tail
     return (f"; PLUS the sentence residual on COVER scenes only, every cut runs with `--pad {float(tail)} --pad-head "
             f"{float(head)} --pad-cover-only` ({float(tail)*1000:.0f} ms kept after the sentence before the cut, "
             f"{float(head)*1000:.0f} ms before the next, on black/cover picture only; a cut edge inside a FACE window "
@@ -659,15 +659,6 @@ def gate_spine_review(state: LongformState) -> dict[str, Any]:
                   "and a fresh listen): the cleanup + the tight two-zone pass + the transcription run right after this gate, "
                   "so a silently defaulted value costs a full redo (Mike, 2026-10-10)",
                   [sp["c"], C.doc(proj, "project_log")])
-
-
-def _latest_letter(proj: Path, scope: str):
-    """(letter, path) of the highest-letter spine file in spine/ (any stage)."""
-    hits = sorted((proj / "spine").glob(f"{scope}.?.*.mp4"))
-    if not hits:
-        return None, None
-    last = hits[-1]
-    return last.name[len(scope) + 1], last
 
 
 def burst_removal(state: LongformState) -> dict[str, Any]:
@@ -904,24 +895,17 @@ def enhance_remux(state: LongformState) -> dict[str, Any]:
 
 # ── PLAN ─────────────────────────────────────────────────────────────────────
 
-def _doc_placeholder(state: LongformState, node: str, key: str, how: str):
-    proj = _proj(state)
-    p = C.doc(proj, key)
-    return C.placeholder(state, node, how=how, artifact=lambda: p.is_file() and p.stat().st_size > 300,
-                         artifact_desc=p.name)
-
-
 LINT_AS_RECORDED = C.SKILLS / "doc-reference" / "lint_as_recorded.py"
 AR_LINT_RE = re.compile(r"^AS-RECORDED-LINT (PASS|FAIL) faces=(\d+) fails=(\d+)", re.M)
 
 
-def _lint_as_recorded(state, node: str, dest: Path, spine: Path):
+def _lint_as_recorded(state: LongformState, node: str, dest: Path, spine: Path):
     args = [sys.executable, "-u", str(LINT_AS_RECORDED), str(dest)]
     d = _duration(spine)
     if d:
         args += ["--duration", f"{d:.3f}"]
-    if state.get("face_max") is not None:
-        args += ["--face-max", str(state["face_max"])]
+    if (face_max := state.get("face_max")) is not None:
+        args += ["--face-max", str(face_max)]
     if C.face_mode(_proj(state)) == "mixed":   # house rule #1c: every FACE-windows row names its kind
         args += ["--face-mode", "mixed"]
     rc, out = C.run_streaming(args, state, node)
@@ -1452,8 +1436,8 @@ def coverage(state: LongformState) -> dict[str, Any]:
     if not (dest.is_file() and not _redo(state, node)):
         env_default, gpt_default = _default_budgets(duration)
         # an explicit 0 is a real value (quant, 2026-11-04: NO Envato, NO ChatGPT); only None falls back to the default
-        envato_max = env_default if state.get("envato_max") is None else int(state["envato_max"])
-        chatgpt_max = gpt_default if state.get("chatgpt_max") is None else int(state["chatgpt_max"])
+        envato_max = env_default if (env_cap := state.get("envato_max")) is None else int(env_cap)
+        chatgpt_max = gpt_default if (gpt_cap := state.get("chatgpt_max")) is None else int(gpt_cap)
         prompt = (f"Propose the COVER plan for the longform-edited project `{proj.name}` (folder `{proj}`).\n"
                   f"FINAL spine: `{fs}` ({duration:.2f}s, 30 fps). Word-level transcript (cue source): `{wj}`. "
                   f"AS-RECORDED (the as-built script; build to THIS): `{ar}`. DATA.md (every number + the CHART-SOURCE INDEX): "
@@ -1742,7 +1726,7 @@ def music_plan(state: LongformState) -> dict[str, Any]:
         if not _no_music_ruled(proj):
             return C._fail(state, node, "MUSIC-PLAN.json says no_music but neither PROJECT-LOG.md nor CONSTRAINTS.md records Mike's "
                                         "no-music ruling: record it there, or re-run with --redo music_plan to get beds")
-        ok, warns, out = run_lint_docset(state, node, "plan")
+        ok, _, out = run_lint_docset(state, node, "plan")
         if not ok:
             return C._fail(state, node, "plan-stage document set incomplete (see FAIL lines above)", out)
         return {"steps": C._step(state, node, "ran", f"MUSIC-PLAN.json = NO MUSIC (Mike's ruling is on record), no bed over "
@@ -1755,7 +1739,7 @@ def music_plan(state: LongformState) -> dict[str, Any]:
     if not v_ok:
         return C._fail(state, node, "MUSIC-PLAN.json repeats the previous video's music (see the USAGE FAIL lines above): pick other "
                                     "tracks (--redo music_plan re-runs the strategist), or record Mike's waiver as `usage_waivers` in the plan")
-    ok, warns, out = run_lint_docset(state, node, "plan")
+    ok, _, out = run_lint_docset(state, node, "plan")
     if not ok:
         return C._fail(state, node, "plan-stage document set incomplete (see FAIL lines above)", out)
     n = len(plan["beds"])
@@ -1859,14 +1843,6 @@ def _asset_expectations(plan: dict[str, Any]) -> list[dict[str, Any]]:
     return exp
 
 
-def _qa_path_exists(proj: Path, raw: str) -> bool:
-    """visual-qa writes paths absolute OR relative to the project folder OR to the repo root; test all three."""
-    p = Path(str(raw))
-    if p.is_absolute():
-        return p.is_file()
-    return (proj / p).is_file() or (C.REPO_ROOT / p).is_file() or p.is_file()
-
-
 def _qa_stem(path: object) -> str:
     """The asset file stem a visual-qa verdict path names: a video is judged by its `<stem>.mid.png` frame, an image by
     itself (`<stem>.png`). Matching the raw name dropped image verdicts (only-18 short 2026-10-27: a Dell-logo FAIL was ignored)."""
@@ -1878,7 +1854,7 @@ def _qa_names_id(stem: str, ident: str) -> bool:
     return stem == ident or stem.startswith(ident + "-") or stem.startswith(ident + "_")
 
 
-def _reject_qa_fails(fails: list, files: list, rej: Path) -> list[str]:
+def _reject_qa_fails(fails: Sequence[Mapping[str, Any]], files: Sequence[tuple[Optional[Path], Path]], rej: Path) -> list[str]:
     """Move every asset file whose visual-qa verdict is a FAIL into `rej` (`files` = (file, shown) pairs; a video is judged by
     its .mid.png), so the run's re-drive rebuilds ONLY that gap with the verdict as the builder's feedback. Left in place, the
     supervisor's automatic re-drive found every file present, re-judged the same file and failed identically: the retry was a
@@ -1886,7 +1862,7 @@ def _reject_qa_fails(fails: list, files: list, rej: Path) -> list[str]:
     bad = {Path(str(a.get("path", ""))).name for a in fails}
     moved = []
     for f, shown in files:
-        if Path(shown).name in bad and f.is_file():
+        if Path(shown).name in bad and f is not None and f.is_file():
             rej.mkdir(parents=True, exist_ok=True)
             dest = rej / f.name
             n = 1
@@ -1956,7 +1932,7 @@ def _container_accent_prompt(proj: Path) -> str:
             "anatomy, the type and the sizes stay the locked stylesheet's. Palette drift is judged against THAT file's tokens.\n")
 
 
-def _builder_prompt(builder: str, proj: Path, fs: Path, todo: list[dict[str, Any]], done: list[str], prev: Optional[dict[str, Any]] = None) -> str:
+def _builder_prompt(builder: str, proj: Path, fs: Optional[Path], todo: list[dict[str, Any]], done: list[str], prev: Optional[dict[str, Any]] = None) -> str:
     plan_p, broll_p = C.doc(proj, "cover_plan"), C.doc(proj, "broll_plan")
     themes = {}
     try:
@@ -2056,7 +2032,7 @@ def _ar_face_windows(proj: Path) -> list[tuple[float, float]]:
 def _wb_words(wj: Optional[Path], a: float, z: float) -> list[tuple[float, str]]:
     """[(spine_s, word)] spoken inside [a, z] from the final spine's Whisper words JSON."""
     try:
-        segs = json.loads(Path(wj).read_text(encoding="utf-8")).get("segments", [])
+        segs = json.loads(Path(wj).read_text(encoding="utf-8")).get("segments", []) if wj else []
     except Exception:
         return []
     out = []
@@ -2113,12 +2089,12 @@ def _wb_brief(proj: Path, row: dict[str, Any], wj: Optional[Path], plan: dict[st
          f"- **Screenplay line:** {row.get('screenplay') or '(see SCREENPLAY.md WHITEBOARD lines)'}", "",
          "## The scene (what is drawn, in what order, the payoff)", "", str(row.get("scene", "")).strip(), ""]
     if cues:
-        L += ["## Draw-on cues the plan proposes (re-derive every time from the word timings below)", ""]
+        L.extend(["## Draw-on cues the plan proposes (re-derive every time from the word timings below)", ""])
         for c in cues:
             L.append(f"- {json.dumps(c, ensure_ascii=False) if isinstance(c, dict) else c}")
         L.append("")
-    L += ["## The words in the window (verbatim)", "", f"> {str(row.get('words', '')).strip()}", "",
-          "| local s | spine s | word |", "|---|---|---|"]
+    L.extend(["## The words in the window (verbatim)", "", f"> {str(row.get('words', '')).strip()}", "",
+              "| local s | spine s | word |", "|---|---|---|"])
     for t, w in _wb_words(wj, a, z):
         L.append(f"| {t - a:.2f} | {t:.2f} | {w} |")
     dest.write_text("\n".join(L).replace("\u2014", ", ") + "\n", encoding="utf-8", newline="\n")
@@ -2216,7 +2192,7 @@ def _whiteboard_lane(state: LongformState, node: str, proj: Path, todo: list[dic
                     aside.mkdir(parents=True, exist_ok=True)
                     for s in old:
                         shutil.move(str(s), str(aside / s.name))
-                rc, txt = C.spawn_agent(state, node, "whiteboard-builder", _wb_builder_prompt(proj, row, brief, wj, qa_dir, feedback),
+                rc, _ = C.spawn_agent(state, node, "whiteboard-builder", _wb_builder_prompt(proj, row, brief, wj, qa_dir, feedback),
                                         f"agent-assets-whiteboard-{wid}-{proj.name}.log")
                 print(f"[longform] {node}: whiteboard-builder {wid} exit {rc}", flush=True)
                 rebuild, verdict, feedback = False, None, ""
@@ -2242,7 +2218,7 @@ def _whiteboard_lane(state: LongformState, node: str, proj: Path, todo: list[dic
         args = [sys.executable, "-u", str(CHUNKED_RENDER), "--comp", comp, "--out", str(out), "--public-dir", str(WB_PUBLIC_DIR),
                 "--crf", "18", "--no-audio", "--label", f"{proj.name}-wb-{wid}"]
         print(f"[longform] {node}: rendering {wid} ({comp}, {want} frames) -> {out}", flush=True)
-        rc, txt = C.run_streaming(args, state, node, env_extra=env_extra)
+        rc, _ = C.run_streaming(args, state, node, env_extra=env_extra)
         if rc != 0 or not out.is_file():
             problems.append(f"{wid}: chunked-render failed (rc {rc}; a re-drive resumes its chunks)")
             continue
@@ -2754,7 +2730,7 @@ def transitions(state: LongformState) -> dict[str, Any]:
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
         return {"steps": C._step(state, node, "stub")}
-    dest, doc = C.doc(proj, "transition_plan"), C.doc(proj, "transitions")
+    dest, _ = C.doc(proj, "transition_plan"), C.doc(proj, "transitions")
     fs = C.final_spine(proj, scope)
     duration = (_duration(fs) or 0.0) if fs else 0.0
     if not (dest.is_file() and not _redo(state, node)):
@@ -2823,7 +2799,7 @@ def reconcile_docs(state: LongformState) -> dict[str, Any]:
     m = RECONCILE_RE.search(out or "")
     if rc != 0 or not m or m.group(1) != "PASS":
         return C._fail(state, node, "blueprint set does not reconcile (see FAIL lines above; fix the named rows by hand, then re-drive)", out)
-    ok, events, warns, out2 = _lint_edit_plan(state, node, proj, duration)
+    ok, _, _, out2 = _lint_edit_plan(state, node, proj, duration)
     if not ok:
         return C._fail(state, node, "EDIT-PLAN.md / CUE-SHEET.md fail lint_edit_plan.py after the fan-in", out2)
     rc, out3 = C.run_streaming([sys.executable, "-u", str(LINT_TRANSITIONS), str(proj)], state, node)
@@ -2913,7 +2889,7 @@ def _beat_pauses(proj: Path) -> list[tuple[float, float, str]]:
             cur = [int(m.group(1)) * 60 + float(m.group(2)), ln]
             blocks.append(cur)
         elif cur is not None and ln.startswith(" ") and ln.strip():
-            cur[1] += " " + ln.strip()
+            cur[1] = f"{cur[1]} {ln.strip()}"
     out = []
     for t_row, text in blocks:
         if "[BRAAM]" not in text:
@@ -2944,7 +2920,7 @@ def card_pauses(state: LongformState) -> dict[str, Any]:
     source = fs
     pause_s = float(state.get("card_pause") or DEFAULT_CARD_PAUSE)
     cards = [(ta, re.search(r'card\s+ON\s*"([^"]+)"', tail).group(1))
-             for cid, title, ta, tz, tail in _chapters(proj) if re.search(r'card\s+ON\s*"', tail)]
+             for _, _, ta, _, tail in _chapters(proj) if re.search(r'card\s+ON\s*"', tail)]
     inserts = _plan_inserts(proj)
     beats = _beat_pauses(proj)   # braam pauses between sentences (EDIT-PLAN `[BRAAM] ... spine pause <dur> s`), baked like cards
     if not cards and not inserts and not beats:
@@ -2991,6 +2967,7 @@ def card_pauses(state: LongformState) -> dict[str, Any]:
         except Exception:
             reuse = False
     if reuse:
+        assert existing   # reuse is only ever True inside `if existing and ...` above
         paused = existing
     else:
         paused = final_out
@@ -3040,8 +3017,7 @@ def card_pauses(state: LongformState) -> dict[str, Any]:
         return C._fail(state, node, f"paused spine is {got:.3f}s, expected {expect:.3f}s")
     # LISTEN, not just measure silence: a plosive closure inside a word is real silence and passes every silence gate.
     # The first word heard after each card must start like the chapter's first word in AS-RECORDED.md.
-    rc, out = C.run_streaming([sys.executable, "-u", str(CHECK_CARD_WORDS), str(proj), "--paused", str(paused), "--sidecar", str(side)],
-                              state, node)
+    rc, out = C.run_streaming([sys.executable, "-u", str(CHECK_CARD_WORDS), str(proj), "--paused", str(paused), "--sidecar", str(side)], state, node)
     if rc != 0:
         return C._fail(state, node, "a chapter card splits a word or sits after the voice (check_card_words.py): set that chapter's "
                                     "AS-RECORDED header start to the first word's TRUE onset (RMS, not Whisper) and re-drive with "
@@ -3074,8 +3050,8 @@ def captions(state: LongformState) -> dict[str, Any]:
     side = proj / "assets" / "captions.json"
     if not (side.is_file() and not _redo(state, node)):
         args = [sys.executable, "-u", str(BUILD_CAPTIONS), str(proj), "--scope", scope]
-        if state.get("caption_windows"):
-            for w in str(state["caption_windows"]).split(","):
+        if caption_windows := state.get("caption_windows"):
+            for w in str(caption_windows).split(","):
                 args += ["--window", w.strip()]
         cscope = C.caption_scope(proj)
         if "none" in cscope:
@@ -3371,6 +3347,7 @@ def verify_comp(state: LongformState) -> dict[str, Any]:
     C._write_json_atomic(proj / "_previews" / "verify-comp.json", {"results": results, "fails": fails, "comp": str(comp)})
     if fails:
         return C._fail(state, node, "comp gates failed: " + ", ".join(fails) + " (see the gate output above; fix the comp, re-render the draft, re-drive)")
+    assert draft   # no fails means d_ok, and d_ok needs a draft
     return {"steps": C._step(state, node, "ran", f"{len(runs)} gate(s) PASS on {comp.name}, draft {draft.name} matches the spine")}
 
 
@@ -3392,7 +3369,7 @@ def mix_audio(state: LongformState) -> dict[str, Any]:
     # ONLY the stitched drafts <project>-draft-vN.mp4: the split-render parts (-v1.part2.mp4) and the -mix outputs do not count
     _vn = re.compile(r"-v(\d+)\.mp4$")
     drafts = sorted([p for p in prev.glob(f"{proj.name}-draft-v*.mp4") if _vn.search(p.name) and not p.stem.endswith("-mix")],
-                    key=lambda p: int(_vn.search(p.name).group(1))) if prev.is_dir() else []
+                    key=lambda p: int(next(_vn.finditer(p.name)).group(1))) if prev.is_dir() else []
     if not drafts:
         return C._fail(state, node, "no draft render to mix")
     draft = drafts[-1]
@@ -3667,8 +3644,8 @@ ORDER = [
 NODES = {n: globals()[n] for n in ORDER}
 
 
-def _after(node: str, next_node: Optional[str]):
-    def route(state) -> str:
+def _after(node: str, next_node: Optional[str]) -> Callable[[LongformState], str]:
+    def route(state: LongformState) -> str:
         if state.get("status") == "failed":
             return END
         if node.startswith("gate_") and state.get("until") == node[len("gate_"):]:

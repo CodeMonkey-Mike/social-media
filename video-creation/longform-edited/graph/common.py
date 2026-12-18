@@ -96,7 +96,7 @@ CURRENT_PROJECT = None
 
 # ── tiny io ──────────────────────────────────────────────────────────────────
 
-def _read_json(path, fallback):
+def _read_json(path: Path | str, fallback: object) -> Any:
     try:
         return json.loads(Path(path).read_text(encoding="utf-8"))
     except Exception:
@@ -106,7 +106,7 @@ def _read_json(path, fallback):
 _WRITE_LOCK = threading.Lock()   # parallel builders heartbeat from threads (assets node, 2026-09-28)
 
 
-def _write_json_atomic(path: Path, data):
+def _write_json_atomic(path: Path, data: object):
     with _WRITE_LOCK:
         tmp = Path(f"{path}.{threading.get_ident()}.tmp")
         tmp.parent.mkdir(parents=True, exist_ok=True)   # a per-video setting on a NEW project lands before init_project
@@ -138,7 +138,7 @@ def doc(proj: Path, key: str) -> Path:
     return proj / DOCS[key]
 
 
-def spine_paths(proj: Path, scope: str) -> dict:
+def spine_paths(proj: Path, scope: str) -> dict[str, Path]:
     s = proj / "spine"
     return {
         "lowbps": s / f"{scope}.lowbps.mp4",
@@ -187,18 +187,18 @@ def prog_path(proj: Path) -> Path:
     return proj / PROGRESS_FILE
 
 
-def prog(proj: Path) -> dict:
+def prog(proj: Path) -> dict[str, Any]:
     d = _read_json(prog_path(proj), {})
     return d if isinstance(d, dict) else {}
 
 
-def prog_write(proj: Path, p: dict):
+def prog_write(proj: Path, p: dict[str, Any]):
     p["project"] = proj.name
     p["updated_at"] = _now_iso()
     _write_json_atomic(prog_path(proj), p)
 
 
-def gate_done(proj: Path, gate: str) -> Optional[dict]:
+def gate_done(proj: Path, gate: str) -> Optional[dict[str, Any]]:
     return (prog(proj).get("gates") or {}).get(gate)
 
 
@@ -208,7 +208,7 @@ def mark_gate(proj: Path, gate: str, note: str = ""):
     prog_write(proj, p)
 
 
-def setting(proj: Path, key: str, default=None):
+def setting(proj: Path, key: str, default: object = None) -> Any:
     """A per-video graph setting persisted in GRAPH-PROGRESS.json `settings` (survives fresh threads)."""
     return (prog(proj).get("settings") or {}).get(key, default)
 
@@ -219,7 +219,7 @@ def enhance_speech(proj: Path) -> bool:
     return bool(setting(proj, "enhance_speech", False))
 
 
-def set_setting(proj: Path, key: str, value):
+def set_setting(proj: Path, key: str, value: object):
     p = prog(proj)
     p.setdefault("settings", {})[key] = value
     prog_write(proj, p)
@@ -254,7 +254,7 @@ def face_style(proj: Path) -> str:
 CAPTION_SCOPES = ("all-faces", "envato", "none")
 
 
-def caption_scope(proj: Path) -> list:
+def caption_scope(proj: Path) -> list[str]:
     return [x for x in (setting(proj, "caption_scope") or []) if x in CAPTION_SCOPES]
 
 
@@ -334,7 +334,7 @@ def container_accent_css(proj: Path) -> Optional[Path]:
 WHITEBOARD_SHARE_TOL = 0.03
 
 
-def parse_whiteboard_share(v) -> Optional[tuple]:
+def parse_whiteboard_share(v: object) -> Optional[tuple[float, float]]:
     """(lo, hi) as fractions of the runtime, or None for no target. Raises ValueError on a malformed value."""
     if v is None or str(v).strip().lower() in ("", "off", "none", "0"):
         return None
@@ -342,7 +342,7 @@ def parse_whiteboard_share(v) -> Optional[tuple]:
     pct = s.endswith("%")
     s = s.rstrip("%").strip()
 
-    def num(x):
+    def num(x: str) -> float:
         f = float(x)
         return f / 100.0 if (pct or f > 1) else f
     if "-" in s:
@@ -355,7 +355,7 @@ def parse_whiteboard_share(v) -> Optional[tuple]:
     return round(lo, 4), round(hi, 4)
 
 
-def whiteboard_share(proj: Path) -> Optional[tuple]:
+def whiteboard_share(proj: Path) -> Optional[tuple[float, float]]:
     try:
         return parse_whiteboard_share(setting(proj, "whiteboard_share"))
     except ValueError:
@@ -396,7 +396,7 @@ def set_current_project(project: str):
 _PROJECT_SLUG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
-def project_progress_path(project) -> Optional[Path]:
+def project_progress_path(project: object) -> Optional[Path]:
     """The PER-PROJECT heartbeat `lane_progress/<project>.json` (2026-10-16, Mike: two videos in flight at
     once, tao-detailed parked at its plan gate while evals starts). The single-slot `lane_progress.json`
     stays as the last-writer feed; the dashboard's In-flight strip reads the per-project files."""
@@ -405,7 +405,7 @@ def project_progress_path(project) -> Optional[Path]:
     return LANE_PROGRESS_DIR / f"{project}.json"
 
 
-def write_progress(p: dict):
+def write_progress(p: Mapping[str, object]):
     """Publish the live heartbeat. A dashboard feed must never fail a real run."""
     try:
         DATA.mkdir(parents=True, exist_ok=True)
@@ -454,8 +454,8 @@ def _beat(state: Mapping[str, Any], node: str, event: str, index: Optional[int] 
     })
 
 
-def record_run(thread: str, final: dict, started_at: str, ended_at: str, duration_s: float,
-               stub: str = "", requested=None) -> dict:
+def record_run(thread: str, final: dict[str, Any], started_at: str, ended_at: str, duration_s: float,
+               stub: str = "", requested: Optional[dict[str, Any]] = None) -> dict[str, Any]:
     status = final.get("status", "unknown") if isinstance(final, dict) else "unknown"
     steps = final.get("steps") if isinstance(final, dict) else None
     last = None
@@ -680,7 +680,7 @@ def persist_agent_json(out: str, dest: Path, want_key: Optional[str] = None) -> 
     return False
 
 
-def doc_check(path: Path, min_bytes: int, patterns: List[str]) -> (bool, List[str]):
+def doc_check(path: Path, min_bytes: int, patterns: List[str]) -> tuple[bool, List[str]]:
     """Verify a document FROM DISK: exists, is not a stub, carries its mandatory sections."""
     if not path.is_file():
         return False, ["missing"]
