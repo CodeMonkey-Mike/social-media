@@ -13,8 +13,7 @@
      "why": "Code reaches master through a pull request that CI checks and claude[bot] reviews, and only a session pushes pipeline output straight to master (CLAUDE.md), so push your own branch instead."},
 
     {"name": "kitchen-branches-only", "size": "kitchen", "builtin": "push-outside-kitchen-branches",
-     "allow": ["kitchen/*", "orders/*"],
-     "why": "The kitchen pushes only its own kitchen/* and orders/* branches, because every other branch is Mike's or a session's."},
+     "why": "The kitchen pushes only its own kitchen/* branches, because every other branch is Mike's or a session's."},
 
     {"name": "no-skipped-hooks", "size": "kitchen", "builtin": "no-verify",
      "why": "The commit hook runs the repo's checks, so fix what it reports instead of skipping it."},
