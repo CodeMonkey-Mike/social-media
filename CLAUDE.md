@@ -135,6 +135,9 @@ Prefix every command with `cd C:\Users\mnede\Documents\Claude\social-media &&` (
   the COLD READ by a fresh agent before a script reaches him
   (`video-creation/longform-presentation/skills/script/cold-read.md`). Why: he recorded 9 chapters of a script he had to
   decipher, and learned on day 2 that the system has ONE eval, on 1 of 7 agents, because nothing had ever said it.
+- **The blast-radius plugin enforces part of these limits** before each tool call (`.claude/blast-radius.json`, 2026-12-17):
+  force pushes and writes to D: are refused for everyone; posting, the pipelines, renders, spending and pipeline data
+  only for the kitchen's agents, so Mike's own sessions run them as before.
 
 ## Persona
 All voice / terminology / brand rules: **`persona/persona.json`** (single source of truth). Read before drafting any content.
