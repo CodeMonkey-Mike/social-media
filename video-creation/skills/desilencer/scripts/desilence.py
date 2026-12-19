@@ -42,6 +42,7 @@ files) still take the original single-pass path, byte-for-byte the same behavior
 line-buffered so long renders stream progress instead of buffering it silently.
 """
 import argparse, json, os, re, subprocess, sys, io
+from typing import Any
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace",
                               line_buffering=True)
 
@@ -134,7 +135,8 @@ def face_windows(src, total):
     return face
 
 
-def zone_cuts(regs, split, sil_pre, sil_post, pad, pad_head=None, face=None):
+def zone_cuts(regs: list[list[Any]], split: float, sil_pre: float, sil_post: float, pad: float,
+              pad_head: float | None = None, face: list[tuple[float, float]] | None = None) -> list[tuple[float, float]]:
     """For each SILENCE region, cut it if it is >= the zone's min-silence. Keep shorter gaps
     (natural cadence). pad leaves a sliver of silence AFTER the word that ends the region (the tail
     pad); pad_head leaves one BEFORE the word that starts the next (default = pad, symmetric).
@@ -148,8 +150,12 @@ def zone_cuts(regs, split, sil_pre, sil_post, pad, pad_head=None, face=None):
     scene gets the plain cut, exactly as with pad 0)."""
     if pad_head is None:
         pad_head = pad
-    in_face = (lambda t: any(fa <= t < fz for fa, fz in face)) if face else (lambda t: False)
-    cuts = []
+    faces = face or []
+
+    def in_face(t: float) -> bool:
+        return any(fa <= t < fz for fa, fz in faces)
+
+    cuts: list[tuple[float, float]] = []
     for typ, s, e in regs:
         if typ != 'sil':
             continue
