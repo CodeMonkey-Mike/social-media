@@ -13,16 +13,17 @@ import json
 import sys
 import tempfile
 from pathlib import Path
+from typing import Sequence, TypedDict
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 import longform_graph as G  # noqa: E402
 import short_graph as S  # noqa: E402
 
-FAILS = []
+FAILS: list[str] = []
 
 
-def check(name, ok, detail=""):
+def check(name: str, ok: bool, detail: str = "") -> None:
     print(("PASS  " if ok else "FAIL  ") + name + (f"  ({detail})" if detail and not ok else ""))
     if not ok:
         FAILS.append(name)
@@ -36,21 +37,31 @@ def make_project(root: Path) -> Path:
     return proj
 
 
-HITS = [{"id": "BR-1", "kind": "envato-video", "a": 1.0, "b": 4.0, "spoken": "", "what": "fog over an empty city street (BR-1)"},
+class Hit(TypedDict):
+    """One cover window, as short_graph.cover_windows_final returns it."""
+    id: str
+    kind: str
+    a: float
+    b: float
+    spoken: str
+    what: str
+
+
+HITS: list[Hit] = [{"id": "BR-1", "kind": "envato-video", "a": 1.0, "b": 4.0, "spoken": "", "what": "fog over an empty city street (BR-1)"},
         {"id": "IMG-1", "kind": "chatgpt-image", "a": 5.0, "b": 8.0, "spoken": "", "what": "an empty writer's desk (IMG-1)"}]
 
 
 class Fakes:
     """policy[(slot_id, attempt)] -> 'PASS' | 'FAIL' | 'NOFILE'; attempt counts per slot from 1."""
 
-    def __init__(self, proj, policy):
+    def __init__(self, proj: Path, policy: dict[tuple[str, int], str]) -> None:
         self.proj, self.policy = proj, policy
-        self.attempt = {}
-        self.qa_calls = []      # list of the file names each visual-qa call was asked to judge
-        self.prompts = []
+        self.attempt: dict[str, int] = {}
+        self.qa_calls: list[list[str]] = []      # list of the file names each visual-qa call was asked to judge
+        self.prompts: list[str] = []
 
-    def spawn_agents_parallel(self, state, node, specs):
-        for builder, prompt, _log in specs:
+    def spawn_agents_parallel(self, state: object, node: str, specs: Sequence[tuple[str, str, str]]) -> dict[str, tuple[int, str]]:
+        for _builder, prompt, _log in specs:
             self.prompts.append(prompt)
             for h in HITS:
                 if f"- {h['id']}:" not in prompt:
@@ -64,7 +75,7 @@ class Fakes:
                 f.write_bytes(b"x")
         return {b: (0, "") for b, _, _ in specs}
 
-    def spawn_agent(self, state, node, agent, prompt, log):
+    def spawn_agent(self, state: object, node: str, agent: str, prompt: str, log: str) -> tuple[int, str]:
         names = [ln.split("`")[1] for ln in prompt.splitlines() if ln.startswith("- `")]
         self.qa_calls.append([Path(n).name for n in names])
         dest = Path(prompt.split("EXACTLY `")[1].split("`")[0])
@@ -80,8 +91,10 @@ class Fakes:
         return 0, ""
 
 
-def run_variants(proj, fakes):
-    S.cover_windows_final = lambda p, scope: [dict(h) for h in HITS]
+def run_variants(proj: Path, fakes: Fakes):
+    def covers(p: Path, scope: str) -> list[dict[str, object]]:
+        return [dict(h) for h in HITS]
+    S.cover_windows_final = covers
     C.spawn_agents_parallel = fakes.spawn_agents_parallel
     C.spawn_agent = fakes.spawn_agent
     G.mid_frame = lambda f, dest: (dest.parent.mkdir(parents=True, exist_ok=True), dest.write_bytes(b"x"), dest)[-1]

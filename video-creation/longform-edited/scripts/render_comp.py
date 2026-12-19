@@ -21,6 +21,7 @@ render_comp.py — render a longform-edited composition the canonical way (comp-
 Machine lines: RENDER-START mode=.. comp=.. out=.. · RENDER-DONE mode=.. out=.. dur=X fps=30 audio=yes · PROGRESS 100%
 """
 import argparse
+import io
 import os
 import re
 import shutil
@@ -29,7 +30,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.append(str(REPO / "scripts"))
@@ -39,16 +41,16 @@ sys.path.insert(0, str(REPO / "video-creation" / "skills" / "chunked-render"))
 import chunked_render as CR  # noqa: E402
 
 
-def pascal(slug):
+def pascal(slug: str) -> str:
     return "".join(p[:1].upper() + p[1:] for p in re.split(r"[^A-Za-z0-9]+", slug) if p)
 
 
-def probe(path, entries, select=None):
+def probe(path: Path, entries: str, select: str | None = None) -> str:
     cmd = ["ffprobe", "-v", "error"] + (["-select_streams", select] if select else []) + ["-show_entries", entries, "-of", "csv=p=0", str(path)]
     return subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
 
 
-def duration(path):
+def duration(path: Path) -> float:
     try:
         return float(probe(path, "format=duration").splitlines()[0])
     except Exception:
