@@ -1809,7 +1809,7 @@ def _container_kind(c: dict[str, Any]) -> str:
     return "card"
 
 
-def _asset_expectations(plan: dict[str, Any]) -> list[dict[str, Any]]:
+def asset_expectations(plan: dict[str, Any]) -> list[dict[str, Any]]:
     """Every renderable the cover plan commits to: [{id, kind, folder, spec}]."""
     exp = []
     for e in plan.get("envato_list") or []:
@@ -2265,7 +2265,7 @@ def assets(state: LongformState) -> dict[str, Any]:
         return C.fail_node(state, node, "COVER-PLAN.json missing")
     plan = json.loads(plan_p.read_text(encoding="utf-8"))
     fs = C.final_spine(proj, scope)
-    exp = _asset_expectations(plan)
+    exp = asset_expectations(plan)
     if not exp:
         return C.fail_node(state, node, "the cover plan commits to no renderable assets")
     for sub in set(ASSET_FOLDERS.values()) | {"slide-sources"}:
@@ -2393,7 +2393,7 @@ def verify_assets(state: LongformState) -> dict[str, Any]:
     if state.get("stub"):
         return {"steps": C.record_step(state, node, "stub")}
     plan = json.loads(C.doc(proj, "cover_plan").read_text(encoding="utf-8"))
-    exp = _asset_expectations(plan)
+    exp = asset_expectations(plan)
     problems = []
     claimed = set()
     for e in exp:

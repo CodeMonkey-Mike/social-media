@@ -143,7 +143,7 @@ def _vexpectations(proj: Path):
     plan = json.loads(C.doc(proj, "cover_plan").read_text(encoding="utf-8"))
     # WHITEBOARD beats have no vertical path yet (a portrait re-draw of the scene at 1080x1920 + its own render); v_assets
     # halts on them with that message instead of shipping a letterboxed 16:9 drawing (2026-11-01)
-    return [e for e in G._asset_expectations(plan) if e["kind"] != "whiteboard"]
+    return [e for e in G.asset_expectations(plan) if e["kind"] != "whiteboard"]
 
 
 def _whiteboard_ids(proj: Path) -> list:
