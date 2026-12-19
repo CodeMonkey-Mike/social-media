@@ -154,33 +154,33 @@ def y_preflight(state: YtPostState) -> YtPostState:
     node = "y_preflight"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     d = _dir(proj)
     vj = d / "video.json"
     prev = json.loads(vj.read_text(encoding="utf-8")) if vj.is_file() else {}
     url = state.get("url") or prev.get("url") or ""
     vid = video_id(url)
     if not vid:
-        return C._fail(state, node, f"no usable YouTube link ({url or 'none given'}): pass --url <youtu.be/... link of the LIVE video>")
+        return C.fail_node(state, node, f"no usable YouTube link ({url or 'none given'}): pass --url <youtu.be/... link of the LIVE video>")
     if not final_of(proj):
-        return C._fail(state, node, f"{proj.name} has no delivered FINAL (`*-FINAL.mp4`, or `<project> FINAL-vN.mp4` in the "
+        return C.fail_node(state, node, f"{proj.name} has no delivered FINAL (`*-FINAL.mp4`, or `<project> FINAL-vN.mp4` in the "
                                     "presentation track): the YT post promotes a finished, live video")
     want = project_title(proj)
     if not want:
-        return C._fail(state, node, "no title in yt-delivery.json / publish-meta.json to check the link against")
+        return C.fail_node(state, node, "no title in yt-delivery.json / publish-meta.json to check the link against")
     try:
         q = urllib.parse.quote(f"https://www.youtube.com/watch?v={vid}", safe="")
         with urllib.request.urlopen(f"https://www.youtube.com/oembed?url={q}&format=json", timeout=20) as r:
             emb = json.loads(r.read().decode("utf-8"))
     except Exception as e:  # noqa: BLE001
-        return C._fail(state, node, f"YouTube oEmbed could not read {vid} ({e}): is the video public / live yet?")
+        return C.fail_node(state, node, f"YouTube oEmbed could not read {vid} ({e}): is the video public / live yet?")
     if _norm(emb.get("title")) != _norm(want):
-        return C._fail(state, node, f"the link {url} plays \"{emb.get('title')}\" ({emb.get('author_name')}), not this video "
+        return C.fail_node(state, node, f"the link {url} plays \"{emb.get('title')}\" ({emb.get('author_name')}), not this video "
                                     f"\"{want}\": pass the link of THIS video")
     handle = "@" + emb.get("author_url", "").rstrip("/").rsplit("@", 1)[-1] if "@" in emb.get("author_url", "") else ""
     ch = channel_of(handle)
     if not ch:
-        return C._fail(state, node, f"the video is on {handle or emb.get('author_url') or 'an unknown channel'} "
+        return C.fail_node(state, node, f"the video is on {handle or emb.get('author_url') or 'an unknown channel'} "
                                     f"({emb.get('author_name')}), which has no YT post queue (known: "
                                     f"{', '.join(c['label'] + ' ' + c['queue'] for c in CHANNELS.values())}; CHANNELS in ytpost_graph.py)")
     face = state.get("face") or prev.get("face") or ""
@@ -189,19 +189,19 @@ def y_preflight(state: YtPostState) -> YtPostState:
         cand = sorted((proj / "thumbnail" / "stills").glob("*next-frame*.jpg")) or sorted((proj / "thumbnail" / "stills").glob("f1-*.jpg"))
         face = str(cand[0].relative_to(proj)).replace("\\", "/") if cand else ""
     if not face or not (proj / face).is_file():
-        return C._fail(state, node, f"no face still for slide 1 ({face or 'none found under thumbnail/stills/'}): pass --face <a real "
+        return C.fail_node(state, node, f"no face still for slide 1 ({face or 'none found under thumbnail/stills/'}): pass --face <a real "
                                     "frame of Mike, project-relative> (never an AI image)")
     logo = state.get("logo") or prev.get("logo") or ""
     if not logo:
         cand = sorted((proj / "thumbnail" / "refs").glob("*logo*400*")) or sorted((proj / "thumbnail" / "refs").glob("*logo*"))
         logo = str(cand[0].relative_to(proj)).replace("\\", "/") if cand else ""
     if logo and not (proj / logo).is_file():
-        return C._fail(state, node, f"logo {logo} not found under the project folder")
+        return C.fail_node(state, node, f"logo {logo} not found under the project folder")
     info = {"url": f"https://youtu.be/{vid}", "id": vid, "title": emb.get("title"), "channel": handle,
             "channel_name": (emb.get("author_name") or "").split(" - ")[0], "queue": ch["queue"], "face": face, "logo": logo,
-            "checked_at": C._now_iso()}
-    C._write_json_atomic(vj, info)
-    return {"steps": C._step(state, node, "ran", f"{info['url']} = \"{info['title']}\" on {handle} (queue {ch['queue']}); "
+            "checked_at": C.now_iso()}
+    C.write_json_atomic(vj, info)
+    return {"steps": C.record_step(state, node, "ran", f"{info['url']} = \"{info['title']}\" on {handle} (queue {ch['queue']}); "
                                                  f"face {face}; logo {logo or 'none'}")}
 
 
@@ -288,7 +288,7 @@ def _stamp(spec_p: Path, info: dict):
                  "channel_name": info["channel_name"], "face": info["face"], "author": spec.get("author") or "Mike"})
     if info.get("logo"):
         spec["logo"] = info["logo"]
-    C._write_json_atomic(spec_p, spec)
+    C.write_json_atomic(spec_p, spec)
     return spec
 
 
@@ -296,7 +296,7 @@ def y_plan(state: YtPostState) -> YtPostState:
     node = "y_plan"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     d = _dir(proj)
     info = json.loads((d / "video.json").read_text(encoding="utf-8"))
     spec_p = d / "YT-POST.json"
@@ -304,16 +304,16 @@ def y_plan(state: YtPostState) -> YtPostState:
         spec_p.unlink(missing_ok=True)
         ok, rc, out = _author(state, node, proj, spec_p, info)
         if not ok:
-            return C._fail(state, node, f"yt-post-author returned no usable YT-POST.json (rc {rc})", out)
+            return C.fail_node(state, node, f"yt-post-author returned no usable YT-POST.json (rc {rc})", out)
     spec = _stamp(spec_p, info)
     if "—" in json.dumps(spec, ensure_ascii=False):
-        return C._fail(state, node, "em dash in YT-POST.json (persona: never; use a comma, colon or period)")
+        return C.fail_node(state, node, "em dash in YT-POST.json (persona: never; use a comma, colon or period)")
     bad = unsaid_numbers(spec, _corpus(proj))
     if bad:
-        return C._fail(state, node, "numbers the video never said or sourced (AS-RECORDED.md / DATA.md): " + "; ".join(bad[:8])
+        return C.fail_node(state, node, "numbers the video never said or sourced (AS-RECORDED.md / DATA.md): " + "; ".join(bad[:8])
                        + " (fix YT-POST.json or --redo y_plan)")
     n = len(spec.get("slides") or [])
-    return {"steps": C._step(state, node, "ran", f"{n} slides; post headline \"{(spec.get('post') or {}).get('headline', '')}\"")}
+    return {"steps": C.record_step(state, node, "ran", f"{n} slides; post headline \"{(spec.get('post') or {}).get('headline', '')}\"")}
 
 
 def _build(state, node, proj: Path):
@@ -324,19 +324,19 @@ def y_build(state: YtPostState) -> YtPostState:
     node = "y_build"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     rc, out = _build(state, node, proj)
     m = re.search(r"^YT-POST-BUILD (PASS|FAIL) slides=(\d+)", out or "", re.M)
     if rc != 0 or not m or m.group(1) != "PASS":
-        return C._fail(state, node, "build_yt_post.py FAILED (layout / spec problems above): fix YT-POST.json and re-drive", out)
-    return {"steps": C._step(state, node, "ran", f"{m.group(2)} slides rendered 1080x1080 -> yt-post/slides/")}
+        return C.fail_node(state, node, "build_yt_post.py FAILED (layout / spec problems above): fix YT-POST.json and re-drive", out)
+    return {"steps": C.record_step(state, node, "ran", f"{m.group(2)} slides rendered 1080x1080 -> yt-post/slides/")}
 
 
 def y_qa(state: YtPostState) -> YtPostState:
     node = "y_qa"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     d = _dir(proj)
     info = json.loads((d / "video.json").read_text(encoding="utf-8"))
     spec_p = d / "YT-POST.json"
@@ -347,7 +347,7 @@ def y_qa(state: YtPostState) -> YtPostState:
         if qa_p.is_file() and not _redo(state, node):
             prev = json.loads(qa_p.read_text(encoding="utf-8"))
             if prev.get("stamp") == stamp and str(prev.get("verdict", "")).upper() == "PASS":
-                return {"steps": C._step(state, node, "skipped", f"{len(slides)} slides already passed visual-qa")}
+                return {"steps": C.record_step(state, node, "skipped", f"{len(slides)} slides already passed visual-qa")}
         new = d / "YT-POST-QA.new.json"
         new.unlink(missing_ok=True)
         spec = json.loads(spec_p.read_text(encoding="utf-8"))
@@ -364,26 +364,26 @@ def y_qa(state: YtPostState) -> YtPostState:
                   + f"to EXACTLY `{new}` with Bash. Every slide appears with PASS or FAIL.")
         rc, out = C.spawn_agent(state, node, "visual-qa", prompt, f"agent-ytpost-qa-{proj.name}.log")
         if not C.persist_agent_json(out, new, want_key="assets"):
-            return C._fail(state, node, f"visual-qa returned no verdict (rc {rc})", out)
+            return C.fail_node(state, node, f"visual-qa returned no verdict (rc {rc})", out)
         qa = json.loads(new.read_text(encoding="utf-8"))
         new.unlink(missing_ok=True)
         fails = [a for a in qa.get("assets") or [] if str(a.get("verdict", "")).upper() != "PASS"]
         verdict = "PASS" if not fails and str(qa.get("verdict", "PASS")).upper() == "PASS" else "FAIL"
-        C._write_json_atomic(qa_p, {**qa, "verdict": verdict, "stamp": stamp, "round": rnd})
+        C.write_json_atomic(qa_p, {**qa, "verdict": verdict, "stamp": stamp, "round": rnd})
         if verdict == "PASS":
-            return {"steps": C._step(state, node, "ran", f"{len(slides)} slides PASS visual-qa (round {rnd})")}
+            return {"steps": C.record_step(state, node, "ran", f"{len(slides)} slides PASS visual-qa (round {rnd})")}
         defects = "\n".join(f"- {Path(str(a.get('path', ''))).name}: {'; '.join(a.get('defects') or [])} (fix: {a.get('fix', '')})"
                             for a in fails)
         if rnd > QA_ROUNDS:
-            return C._fail(state, node, f"visual-qa still FAILS after {QA_ROUNDS} revision(s): {defects[:600]} (see {qa_p.name})")
+            return C.fail_node(state, node, f"visual-qa still FAILS after {QA_ROUNDS} revision(s): {defects[:600]} (see {qa_p.name})")
         ok, rc2, out2 = _author(state, node, proj, spec_p, info, defects)
         if not ok:
-            return C._fail(state, node, f"yt-post-author revision returned nothing usable (rc {rc2})", out2)
+            return C.fail_node(state, node, f"yt-post-author revision returned nothing usable (rc {rc2})", out2)
         _stamp(spec_p, info)
         rc3, out3 = _build(state, node, proj)
         if rc3 != 0:
-            return C._fail(state, node, "build_yt_post.py FAILED on the revised spec", out3)
-    return C._fail(state, node, "visual-qa loop ended without a verdict")
+            return C.fail_node(state, node, "build_yt_post.py FAILED on the revised spec", out3)
+    return C.fail_node(state, node, "visual-qa loop ended without a verdict")
 
 
 _LONE_SURROGATE_RE = re.compile("[\ud800-\udfff]")
@@ -445,26 +445,26 @@ def y_queue(state: YtPostState) -> YtPostState:
     node = "y_queue"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub"), "status": "done"}
+        return {"steps": C.record_step(state, node, "stub"), "status": "done"}
     d = _dir(proj)
     spec = json.loads((d / "YT-POST.json").read_text(encoding="utf-8"))
     ch = channel_of(spec.get("channel"))
     if not ch:
-        return C._fail(state, node, f"no YT post queue for the channel {spec.get('channel')!r} (CHANNELS in ytpost_graph.py): "
+        return C.fail_node(state, node, f"no YT post queue for the channel {spec.get('channel')!r} (CHANNELS in ytpost_graph.py): "
                                     "re-run y_preflight with the live link")
     queue, img_dir = DATA_DIR / ch["queue"], IMAGES_DIR / ch["images"]
     if not queue.is_file():
-        return C._fail(state, node, f"the {ch['label']} queue {queue} does not exist")
+        return C.fail_node(state, node, f"the {ch['label']} queue {queue} does not exist")
     slides = sorted((d / "slides").glob("[0-9][0-9].png"))
     if len(slides) != len(spec.get("slides") or []):
-        return C._fail(state, node, f"{len(slides)} slide PNGs for {len(spec.get('slides') or [])} spec slides: rebuild (--redo y_build)")
+        return C.fail_node(state, node, f"{len(slides)} slide PNGs for {len(spec.get('slides') or [])} spec slides: rebuild (--redo y_build)")
     rid = f"{ch['row']}-{datetime.now():%Y-%m-%d}-{proj.name}-video"
     old = {}
     q = json.loads(queue.read_text(encoding="utf-8"))
     prev = next((p for p in q.get("posts", []) if p.get("id", "").endswith(f"-{proj.name}-video")), None)
     if prev:
         if prev.get("status") != "pending":
-            return {"steps": C._step(state, node, "skipped", f"{prev['id']} is already {prev.get('status')}: not touched"), "status": "done"}
+            return {"steps": C.record_step(state, node, "skipped", f"{prev['id']} is already {prev.get('status')}: not touched"), "status": "done"}
         rid = prev["id"]
         old = {im.get("seq"): im for im in prev.get("images") or []}
     img_dir.mkdir(parents=True, exist_ok=True)
@@ -481,7 +481,7 @@ def y_queue(state: YtPostState) -> YtPostState:
                        "slide_text": re.sub(r"[\[\]{}]", "", text)})
     body = post_body(spec)
     if "—" in body:
-        return C._fail(state, node, "em dash in the post body")
+        return C.fail_node(state, node, "em dash in the post body")
     row = {"id": rid, "topic": f"Promo carousel for the live video \"{spec['video_title']}\"", "source_transcript": None,
            "variation_label": "video promo carousel", "body_style": "watch-the-full-video link + headline + two arrow points + hashtags",
            "cta_target": "watch_video", "created_at": datetime.now().isoformat(timespec="seconds"), "status": "pending",
@@ -489,15 +489,15 @@ def y_queue(state: YtPostState) -> YtPostState:
            "images": images, "carousel_version": "video-promo", "source": f"longform-edited ytpost lane ({proj.name})",
            "video_url": spec["video_url"]}
     rowp = d / "queue-row.json"
-    C._write_json_atomic(rowp, row)
+    C.write_json_atomic(rowp, row)
     try:
         what, detail = upsert_row(queue, row)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
-        return C._fail(state, node, f"the {ch['queue']} upsert failed", f"{type(e).__name__}: {e}")
+        return C.fail_node(state, node, f"the {ch['queue']} upsert failed", f"{type(e).__name__}: {e}")
     if what == "skip":      # the row posted or failed between the check above and this write: it is not touched
-        return {"steps": C._step(state, node, "ran", f"{rid} is already {detail} in {ch['queue']} ({ch['label']}): "
+        return {"steps": C.record_step(state, node, "ran", f"{rid} is already {detail} in {ch['queue']} ({ch['label']}): "
                                                      "not touched"), "status": "done"}
-    return {"steps": C._step(state, node, "ran", f"{rid} {what} in {ch['queue']} ({ch['label']}, dashboard tab "
+    return {"steps": C.record_step(state, node, "ran", f"{rid} {what} in {ch['queue']} ({ch['label']}, dashboard tab "
                                                  f"\"{ch['tab']}\"), {len(images)} images, pending position {detail} "
                                                  f"({ch['posting']})"), "status": "done"}
 

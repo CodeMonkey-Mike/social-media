@@ -13,16 +13,17 @@ import json
 import sys
 import tempfile
 from pathlib import Path
+from typing import Sequence, TypedDict
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 import longform_graph as G  # noqa: E402
 import short_graph as S  # noqa: E402
 
-FAILS = []
+FAILS: list[str] = []
 
 
-def check(name, ok, detail=""):
+def check(name: str, ok: bool, detail: str = "") -> None:
     print(("PASS  " if ok else "FAIL  ") + name + (f"  ({detail})" if detail and not ok else ""))
     if not ok:
         FAILS.append(name)
@@ -36,21 +37,31 @@ def make_project(root: Path) -> Path:
     return proj
 
 
-HITS = [{"id": "BR-1", "kind": "envato-video", "a": 1.0, "b": 4.0, "spoken": "", "what": "fog over an empty city street (BR-1)"},
+class Hit(TypedDict):
+    """One cover window, as short_graph.cover_windows_final returns it."""
+    id: str
+    kind: str
+    a: float
+    b: float
+    spoken: str
+    what: str
+
+
+HITS: list[Hit] = [{"id": "BR-1", "kind": "envato-video", "a": 1.0, "b": 4.0, "spoken": "", "what": "fog over an empty city street (BR-1)"},
         {"id": "IMG-1", "kind": "chatgpt-image", "a": 5.0, "b": 8.0, "spoken": "", "what": "an empty writer's desk (IMG-1)"}]
 
 
 class Fakes:
     """policy[(slot_id, attempt)] -> 'PASS' | 'FAIL' | 'NOFILE'; attempt counts per slot from 1."""
 
-    def __init__(self, proj, policy):
+    def __init__(self, proj: Path, policy: dict[tuple[str, int], str]) -> None:
         self.proj, self.policy = proj, policy
-        self.attempt = {}
-        self.qa_calls = []      # list of the file names each visual-qa call was asked to judge
-        self.prompts = []
+        self.attempt: dict[str, int] = {}
+        self.qa_calls: list[list[str]] = []      # list of the file names each visual-qa call was asked to judge
+        self.prompts: list[str] = []
 
-    def spawn_agents_parallel(self, state, node, specs):
-        for builder, prompt, _log in specs:
+    def spawn_agents_parallel(self, state: object, node: str, specs: Sequence[tuple[str, str, str]]) -> dict[str, tuple[int, str]]:
+        for _builder, prompt, _log in specs:
             self.prompts.append(prompt)
             for h in HITS:
                 if f"- {h['id']}:" not in prompt:
@@ -64,13 +75,13 @@ class Fakes:
                 f.write_bytes(b"x")
         return {b: (0, "") for b, _, _ in specs}
 
-    def spawn_agent(self, state, node, agent, prompt, log):
+    def spawn_agent(self, state: object, node: str, agent: str, prompt: str, log: str) -> tuple[int, str]:
         names = [ln.split("`")[1] for ln in prompt.splitlines() if ln.startswith("- `")]
         self.qa_calls.append([Path(n).name for n in names])
         dest = Path(prompt.split("EXACTLY `")[1].split("`")[0])
         out = []
         for n in names:
-            stem = G._qa_stem(n)
+            stem = G.qa_stem(n)
             sid = "BR-1" if stem.startswith("BR-1") else "IMG-1"
             tryn = int(stem.rsplit("try", 1)[1])
             v = self.policy.get((sid, tryn), "PASS")
@@ -80,13 +91,15 @@ class Fakes:
         return 0, ""
 
 
-def run_variants(proj, fakes):
-    S._cover_windows_final = lambda p, scope: [dict(h) for h in HITS]
+def run_variants(proj: Path, fakes: Fakes):
+    def covers(p: Path, scope: str) -> list[dict[str, object]]:
+        return [dict(h) for h in HITS]
+    S.cover_windows_final = covers
     C.spawn_agents_parallel = fakes.spawn_agents_parallel
     C.spawn_agent = fakes.spawn_agent
-    G._mid_frame = lambda f, dest: (dest.parent.mkdir(parents=True, exist_ok=True), dest.write_bytes(b"x"), dest)[-1]
-    C._fail = lambda state, node, msg, out="": {"status": "failed", "error": f"{node}: {msg}"}
-    C._step = lambda state, node, status, detail="": [{"node": node, "status": status, "detail": detail}]
+    G.mid_frame = lambda f, dest: (dest.parent.mkdir(parents=True, exist_ok=True), dest.write_bytes(b"x"), dest)[-1]
+    C.fail_node = lambda state, node, msg, out="": {"status": "failed", "error": f"{node}: {msg}"}
+    C.record_step = lambda state, node, status, detail="": [{"node": node, "status": status, "detail": detail}]
     return S.s_variants({"project_dir": str(proj), "scope": "ALL"})
 
 
@@ -142,9 +155,9 @@ def scenario_no_file():
 
 
 def scenario_shared_helpers():
-    check("_qa_stem: clip frame", G._qa_stem("x/qa/BR-1-fog.mid.png") == "BR-1-fog")
-    check("_qa_stem: image", G._qa_stem("x/img/IMG-3-desk.png") == "IMG-3-desk")
-    check("_qa_names_id", G._qa_names_id("IMG-3", "IMG-3") and G._qa_names_id("IMG-3-desk", "IMG-3") and not G._qa_names_id("IMG-30", "IMG-3"))
+    check("qa_stem: clip frame", G.qa_stem("x/qa/BR-1-fog.mid.png") == "BR-1-fog")
+    check("qa_stem: image", G.qa_stem("x/img/IMG-3-desk.png") == "IMG-3-desk")
+    check("qa_names_id", G.qa_names_id("IMG-3", "IMG-3") and G.qa_names_id("IMG-3-desk", "IMG-3") and not G.qa_names_id("IMG-30", "IMG-3"))
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
         vid, img, ok = d / "BR-2.mp4", d / "IMG-4.png", d / "IMG-5.png"
@@ -152,12 +165,12 @@ def scenario_shared_helpers():
             f.write_bytes(b"x")
         frame = d / "qa" / "BR-2.mid.png"
         fails = [{"path": str(frame), "verdict": "FAIL"}, {"path": "assets/vertical/img/IMG-4.png", "verdict": "FAIL"}]
-        moved = G._reject_qa_fails(fails, [(vid, frame), (img, img), (ok, ok)], d / "rejected")
-        check("_reject_qa_fails: moves the failing clip (judged by its frame) and image, keeps the PASS",
+        moved = G.reject_qa_fails(fails, [(vid, frame), (img, img), (ok, ok)], d / "rejected")
+        check("reject_qa_fails: moves the failing clip (judged by its frame) and image, keeps the PASS",
               sorted(moved) == ["BR-2.mp4", "IMG-4.png"] and ok.is_file() and not vid.exists() and not img.exists(), str(moved))
         vid.write_bytes(b"y")
-        G._reject_qa_fails([{"path": str(frame), "verdict": "FAIL"}], [(vid, frame)], d / "rejected")
-        check("_reject_qa_fails: a second reject of the same name never overwrites the first", (d / "rejected" / "BR-2.try2.mp4").is_file())
+        G.reject_qa_fails([{"path": str(frame), "verdict": "FAIL"}], [(vid, frame)], d / "rejected")
+        check("reject_qa_fails: a second reject of the same name never overwrites the first", (d / "rejected" / "BR-2.try2.mp4").is_file())
 
 
 if __name__ == "__main__":

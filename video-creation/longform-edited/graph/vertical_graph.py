@@ -67,10 +67,10 @@ def _vprev(proj: Path) -> Path:
 
 
 def _comp_id(proj: Path) -> str:
-    return G._pascal(proj.name) + "Vertical"
+    return G.pascal(proj.name) + "Vertical"
 
 
-def _dims(path: Path):
+def probe_dims(path: Path):
     if path.suffix.lower() in G.VIDEO_EXT:
         r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(path)],
                            capture_output=True, text=True)
@@ -94,15 +94,15 @@ def v_preflight(state: VerticalState) -> VerticalState:
     node = "v_preflight"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     final = proj / f"{proj.name}-FINAL.mp4"
     missing = [p.name for p in (final, C.doc(proj, "edit_plan"), C.doc(proj, "cue_sheet"), C.doc(proj, "transitions"),
                                 C.doc(proj, "transition_plan"), C.doc(proj, "cover_plan"), C.doc(proj, "as_recorded"),
                                 proj / "mix-audio.json", proj / "assets" / "spine.mp4", proj / "assets" / "captions.json") if not p.is_file()]
     if missing:
-        return C._fail(state, node, "vertical needs the delivered 16:9 first; missing: " + ", ".join(missing))
+        return C.fail_node(state, node, "vertical needs the delivered 16:9 first; missing: " + ", ".join(missing))
     if not C.paused_spine(proj, scope):
-        return C._fail(state, node, "paused spine missing")
+        return C.fail_node(state, node, "paused spine missing")
     vd = _vdir(proj)
     for sub in set(G.ASSET_FOLDERS.values()) | {"transitions", "slide-sources"}:
         (vd / sub).mkdir(parents=True, exist_ok=True)
@@ -113,7 +113,7 @@ def v_preflight(state: VerticalState) -> VerticalState:
             os.link(proj / "assets" / "spine.mp4", vs)   # same volume: a hardlink keeps the lean dir lean
         except OSError:
             shutil.copyfile(proj / "assets" / "spine.mp4", vs)
-    return {"steps": C._step(state, node, "ran", f"{final.name} present, vertical asset tree ready under assets/vertical/")}
+    return {"steps": C.record_step(state, node, "ran", f"{final.name} present, vertical asset tree ready under assets/vertical/")}
 
 
 def v_face_crop(state: VerticalState) -> VerticalState:
@@ -121,14 +121,14 @@ def v_face_crop(state: VerticalState) -> VerticalState:
     node = "v_face_crop"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     out = _vdir(proj) / "face-crop.json"
     if not (out.is_file() and not _redo(state, node)):
         rc, res = C.run_streaming([sys.executable, "-u", str(MEASURE_FACE), str(proj), "--scope", scope, "--out", str(out)], state, node)
         if rc != 0 or not out.is_file():
-            return C._fail(state, node, "measure_face_crop.py failed (no green screen and no detectable face?)", res)
+            return C.fail_node(state, node, "measure_face_crop.py failed (no green screen and no detectable face?)", res)
     m = json.loads(out.read_text(encoding="utf-8"))
-    return {"steps": C._step(state, node, "ran", f"face at {m.get('mean_pct')}% (spread {m.get('spread')}), objectPosition '{m.get('objectPosition')}'")}
+    return {"steps": C.record_step(state, node, "ran", f"face at {m.get('mean_pct')}% (spread {m.get('spread')}), objectPosition '{m.get('objectPosition')}'")}
 
 
 def _qa_path_exists(proj: Path, raw: str) -> bool:
@@ -143,7 +143,7 @@ def _vexpectations(proj: Path):
     plan = json.loads(C.doc(proj, "cover_plan").read_text(encoding="utf-8"))
     # WHITEBOARD beats have no vertical path yet (a portrait re-draw of the scene at 1080x1920 + its own render); v_assets
     # halts on them with that message instead of shipping a letterboxed 16:9 drawing (2026-11-01)
-    return [e for e in G._asset_expectations(plan) if e["kind"] != "whiteboard"]
+    return [e for e in G.asset_expectations(plan) if e["kind"] != "whiteboard"]
 
 
 def _whiteboard_ids(proj: Path) -> list:
@@ -154,11 +154,11 @@ def _whiteboard_ids(proj: Path) -> list:
 
 
 def _vfiles(proj: Path, e: dict):
-    return G._asset_files(proj, e, base=_vdir(proj))
+    return G.asset_files(proj, e, base=_vdir(proj))
 
 
 def _hfiles(proj: Path, e: dict):
-    return G._asset_files(proj, e)
+    return G.asset_files(proj, e)
 
 
 VERTICAL_BRIEFS = {
@@ -199,10 +199,10 @@ def v_assets(state: VerticalState) -> VerticalState:
     node = "v_assets"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     wbs = _whiteboard_ids(proj)
     if wbs:
-        return C._fail(state, node, f"this video carries whiteboard beats ({', '.join(wbs)}) and the vertical lane has no whiteboard "
+        return C.fail_node(state, node, f"this video carries whiteboard beats ({', '.join(wbs)}) and the vertical lane has no whiteboard "
                                     "path yet (each needs a portrait re-draw at 1080x1920 by whiteboard-builder + its own render); "
                                     "build that before running the vertical, never a letterboxed 16:9 drawing")
     exp = _vexpectations(proj)
@@ -218,10 +218,10 @@ def v_assets(state: VerticalState) -> VerticalState:
     jobs = {}
     for e in exp:
         have = _vfiles(proj, e)
-        # a FAILED file moved aside (G._reject_qa_fails) while a sibling remains: the id rebuilds with the verdict as feedback
+        # a FAILED file moved aside (G.reject_qa_fails) while a sibling remains: the id rebuilds with the verdict as feedback
         have_stems = {f.stem for f in have}
-        gone = any(str(a.get("verdict", "")).upper() != "PASS" and G._qa_names_id(G._qa_stem(a.get("path", "")), e["id"])
-                   and G._qa_stem(a.get("path", "")) not in have_stems for a in prev.values())
+        gone = any(str(a.get("verdict", "")).upper() != "PASS" and G.qa_names_id(G.qa_stem(a.get("path", "")), e["id"])
+                   and G.qa_stem(a.get("path", "")) not in have_stems for a in prev.values())
         need = redo or not have or gone
         b = G.BUILDER_OF[e["kind"]]
         jobs.setdefault(b, {"todo": [], "done": []})
@@ -238,7 +238,7 @@ def v_assets(state: VerticalState) -> VerticalState:
                       + (f" Already present, leave alone: {', '.join(j['done'])}." if j["done"] else "")
                       + "\nEvery output is 1080x1920 (portrait), named exactly like its 16:9 twin (`<id>.<ext>` / `<id>-<state>.<ext>`), inside the "
                         "vertical folder only. No em dashes on screen. QA-open every file, return your per-id report, and flag every fallback.\n"
-                      + VERTICAL_BRIEFS[b] + G._qa_feedback(prev, j["todo"]))
+                      + VERTICAL_BRIEFS[b] + G.qa_feedback(prev, j["todo"]))
             specs.append((b, prompt, f"agent-vassets-{b}-{proj.name}.log"))
         print(f"[longform] {node}: dispatching {len(specs)} builder(s) in parallel for the vertical: "
               + ", ".join(f"{b} ({len(dispatch[b]['todo'])})" for b in dispatch), flush=True)
@@ -247,14 +247,14 @@ def v_assets(state: VerticalState) -> VerticalState:
             print(f"[longform] {node}: {b} exit {rc}", flush=True)
     missing = [e["id"] for e in exp if not _vfiles(proj, e)]
     if missing:
-        return C._fail(state, node, "vertical assets still missing: " + ", ".join(missing) + " (read graph/data/agent-vassets-<builder>-<project>.log; a re-drive rebuilds only the gap)")
+        return C.fail_node(state, node, "vertical assets still missing: " + ", ".join(missing) + " (read graph/data/agent-vassets-<builder>-<project>.log; a re-drive rebuilds only the gap)")
     # visual-qa on every vertical file lacking a PASS
     lines, carried, pairs = [], [], []
     for e in exp:
         for f in _vfiles(proj, e):
             shown = f
             if f.suffix.lower() in G.VIDEO_EXT:
-                shown = G._mid_frame(f, _vprev(proj) / "qa" / f"{f.stem}.mid.png") or f
+                shown = G.mid_frame(f, _vprev(proj) / "qa" / f"{f.stem}.mid.png") or f
             pairs.append((f, shown))
             pa = prev.get(shown.name)
             if pa and str(pa.get("verdict", "")).upper() == "PASS":
@@ -272,12 +272,12 @@ def v_assets(state: VerticalState) -> VerticalState:
                   + f"\nReturn your JSON verdict AND save it to EXACTLY `{new_dest}` with Bash. Every listed asset appears with PASS or FAIL.")
         rc, out = C.spawn_agent(state, node, "visual-qa", prompt, f"agent-vassets-visual-qa-{proj.name}.log")
         if not C.persist_agent_json(out, new_dest, want_key="assets"):
-            return C._fail(state, node, f"visual-qa returned no usable verdict (rc {rc})", out)
+            return C.fail_node(state, node, f"visual-qa returned no usable verdict (rc {rc})", out)
         fresh = json.loads(new_dest.read_text(encoding="utf-8")).get("assets", [])
         by_name = {Path(a.get("path", "")).name: a for a in carried}
         by_name.update({Path(a.get("path", "")).name: a for a in fresh})
         merged = list(by_name.values())
-        C._write_json_atomic(qa_dest, {"assets": merged, "summary": {"checked": len(merged),
+        C.write_json_atomic(qa_dest, {"assets": merged, "summary": {"checked": len(merged),
                                        "passed": sum(1 for a in merged if str(a.get("verdict", "")).upper() == "PASS"),
                                        "failed": sum(1 for a in merged if str(a.get("verdict", "")).upper() != "PASS")}})
         new_dest.unlink(missing_ok=True)
@@ -285,11 +285,11 @@ def v_assets(state: VerticalState) -> VerticalState:
     current = {Path(s).name for _, s in pairs}   # a verdict on a file already moved aside is not this round's
     fails = [a for a in qa.get("assets", []) if str(a.get("verdict", "")).upper() != "PASS" and Path(str(a.get("path", ""))).name in current]
     if fails:
-        moved = G._reject_qa_fails(fails, pairs, _vprev(proj) / "qa" / "rejected")
-        return C._fail(state, node, f"visual-qa FAILED {len(fails)} vertical asset(s): "
+        moved = G.reject_qa_fails(fails, pairs, _vprev(proj) / "qa" / "rejected")
+        return C.fail_node(state, node, f"visual-qa FAILED {len(fails)} vertical asset(s): "
                        + "; ".join(f"{Path(a.get('path', '?')).name}: {', '.join(a.get('defects') or [])[:120]}" for a in fails[:8])
                        + f" (moved {len(moved)} failing file(s) to _previews/vertical/qa/rejected/: a re-drive rebuilds ONLY those, with the defects as feedback)")
-    return {"steps": C._step(state, node, "ran", f"{len(exp)} vertical asset id(s) built, visual-qa PASS on {len(qa.get('assets', []))} file(s)")}
+    return {"steps": C.record_step(state, node, "ran", f"{len(exp)} vertical asset id(s) built, visual-qa PASS on {len(qa.get('assets', []))} file(s)")}
 
 
 def v_verify_assets(state: VerticalState) -> VerticalState:
@@ -298,7 +298,7 @@ def v_verify_assets(state: VerticalState) -> VerticalState:
     node = "v_verify_assets"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     exp = _vexpectations(proj)
     vd = _vdir(proj)
     problems, claimed = [], set()
@@ -307,7 +307,7 @@ def v_verify_assets(state: VerticalState) -> VerticalState:
         if not files:
             problems.append(f"{e['id']} has no vertical file")
         for f in files:
-            d = _dims(f)
+            d = probe_dims(f)
             if d and not d[1] > d[0]:
                 problems.append(f"{f.name} is not portrait ({d[0]}x{d[1]})")
         claimed.update(files)
@@ -326,8 +326,8 @@ def v_verify_assets(state: VerticalState) -> VerticalState:
             if v != "PASS":
                 problems.append(f"{f.name} visual-qa {v or 'never opened'}")
     if problems:
-        return C._fail(state, node, f"{len(problems)} problem(s): " + " | ".join(problems[:12]))
-    return {"steps": C._step(state, node, "ran", f"{len(exp)} ids / {len(claimed)} portrait files reconciled, zero orphans, visual-qa clean")}
+        return C.fail_node(state, node, f"{len(problems)} problem(s): " + " | ".join(problems[:12]))
+    return {"steps": C.record_step(state, node, "ran", f"{len(exp)} ids / {len(claimed)} portrait files reconciled, zero orphans, visual-qa clean")}
 
 
 def v_comp(state: VerticalState) -> VerticalState:
@@ -336,17 +336,17 @@ def v_comp(state: VerticalState) -> VerticalState:
     node = "v_comp"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     comp_id = _comp_id(proj)
     comp = G.REMOTION / "src" / f"{comp_id}.tsx"
     report = _vprev(proj) / "comp-build-report.json"
-    meta, paused = G._paused_meta(proj, scope)
+    meta, paused = G.paused_meta(proj, scope)
     face = json.loads((_vdir(proj) / "face-crop.json").read_text(encoding="utf-8"))
     if not (comp.is_file() and report.is_file() and not _redo(state, node)):
         prompt = (f"Build the VERTICAL (1080x1920) Remotion composition for the longform-edited project `{proj.name}` (folder `{proj}`) per "
                   f"`video-creation/longform-edited/skills/vertical-repurpose/vertical-repurpose.md` §1b, §2 (read it first) and your VERTICAL "
                   f"section.\nComposition id + file: `{comp_id}` -> `{comp}` (register in Root.tsx at 1080x1920, fps 30, the SAME DUR as the 16:9). "
-                  f"The 16:9 comp `{G.REMOTION / 'src' / (G._pascal(proj.name) + '.tsx')}` is YOUR OWN project file: reuse its constants and COVERS "
+                  f"The 16:9 comp `{G.REMOTION / 'src' / (G.pascal(proj.name) + '.tsx')}` is YOUR OWN project file: reuse its constants and COVERS "
                   "(byte-identical beat times, CARD_T, PAUSE, SPINE_SECS, transition ids, caption windows) by importing or copying them, and put "
                   "the 16:9-ref -> vertical-asset mapping in explicit lookup tables so a missing vertical asset throws at build time.\n"
                   f"Lean public dir (the ONLY --public-dir for this comp): `{_vdir(proj)}` (spine.mp4 + the vertical asset folders). "
@@ -366,14 +366,14 @@ def v_comp(state: VerticalState) -> VerticalState:
         if not report.is_file():
             C.persist_agent_json(out, report, want_key="comp_file")
     if not comp.is_file():
-        return C._fail(state, node, f"vertical composition not written: {comp}")
+        return C.fail_node(state, node, f"vertical composition not written: {comp}")
     root = (G.REMOTION / "src" / "Root.tsx").read_text(encoding="utf-8", errors="replace")
     if f'id="{comp_id}"' not in root:
-        return C._fail(state, node, f"{comp_id} is not registered in Root.tsx")
+        return C.fail_node(state, node, f"{comp_id} is not registered in Root.tsx")
     src = comp.read_text(encoding="utf-8", errors="replace")
     if not re.search(r"1080", src) or not re.search(r"1920", src):
-        return C._fail(state, node, "the vertical comp does not declare 1080x1920")
-    return {"steps": C._step(state, node, "ran", f"{comp.name} registered (1080x1920), face crop {face.get('objectPosition')}")}
+        return C.fail_node(state, node, "the vertical comp does not declare 1080x1920")
+    return {"steps": C.record_step(state, node, "ran", f"{comp.name} registered (1080x1920), face crop {face.get('objectPosition')}")}
 
 
 def v_verify_comp(state: VerticalState) -> VerticalState:
@@ -381,7 +381,7 @@ def v_verify_comp(state: VerticalState) -> VerticalState:
     node = "v_verify_comp"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     comp = G.REMOTION / "src" / f"{_comp_id(proj)}.tsx"
     vd = _vdir(proj)
     runs = [
@@ -402,10 +402,10 @@ def v_verify_comp(state: VerticalState) -> VerticalState:
         results[script] = {"ok": ok, "line": m.group(0) if m else ""}
         if not ok:
             fails.append(script)
-    C._write_json_atomic(_vprev(proj) / "verify-comp.json", {"results": results, "fails": fails, "comp": str(comp)})
+    C.write_json_atomic(_vprev(proj) / "verify-comp.json", {"results": results, "fails": fails, "comp": str(comp)})
     if fails:
-        return C._fail(state, node, "vertical comp gates failed: " + ", ".join(fails))
-    return {"steps": C._step(state, node, "ran", f"{len(runs)} gate(s) PASS on {comp.name}")}
+        return C.fail_node(state, node, "vertical comp gates failed: " + ", ".join(fails))
+    return {"steps": C.record_step(state, node, "ran", f"{len(runs)} gate(s) PASS on {comp.name}")}
 
 
 def v_render(state: VerticalState) -> VerticalState:
@@ -414,12 +414,12 @@ def v_render(state: VerticalState) -> VerticalState:
     node = "v_render"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     comp_id = _comp_id(proj)
     vp = _vprev(proj)
     latest = _latest_vertical_video(proj)
     if latest and not _redo(state, node):
-        return {"steps": C._step(state, node, "skipped", f"{latest.name} present")}
+        return {"steps": C.record_step(state, node, "skipped", f"{latest.name} present")}
     n = 1
     if latest:   # --redo: a NEW -vN so a file Mike is reviewing is never overwritten
         n = int(re.search(r"-v(\d+)-video", latest.name).group(1)) + 1
@@ -427,19 +427,19 @@ def v_render(state: VerticalState) -> VerticalState:
     paused = C.paused_spine(proj, scope)
     # + the approved end-card hold (MUSIC-PLAN end_card_hold), which runs the comp past the spine exactly as in the 16:9
     # (AI vs ML 2026-11-11: a complete 4410-frame render with a 1.8 s hold failed "expected 4356")
-    frames = int(round(((G._duration(paused) or 0.0) + G._end_hold_extra(proj, scope)) * 30))
+    frames = int(round(((G.probe_duration(paused) or 0.0) + G.end_hold_extra(proj, scope)) * 30))
     base = [sys.executable, "-u", str(G.RENDER_COMP), str(proj), "--mode", "final", "--comp", comp_id, "--public-dir", str(_vdir(proj))]
     # ONE call: render_comp.py renders in 1-minute chunks itself (video-creation/skills/chunked-render, 2026-10-27), which
     # also retires the old ~14436-frame stitch-ceiling parts + their re-encoding ffmpeg join (one generation less).
     rc, res = C.run_streaming(base + ["--out", str(out)], state, node)
     if rc != 0:
-        return C._fail(state, node, "vertical render failed", res)
+        return C.fail_node(state, node, "vertical render failed", res)
     got = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries", "stream=nb_read_packets",
                           "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout.strip().strip(",")
     if got != str(frames):
-        return C._fail(state, node, f"the vertical picture has {got} frames, expected {frames}")
-    d = G._duration(out) or 0.0
-    return {"steps": C._step(state, node, "ran", f"{out.name} ({d:.2f}s, {frames} frames, chunked)")}
+        return C.fail_node(state, node, f"the vertical picture has {got} frames, expected {frames}")
+    d = G.probe_duration(out) or 0.0
+    return {"steps": C.record_step(state, node, "ran", f"{out.name} ({d:.2f}s, {frames} frames, chunked)")}
 
 
 def _latest_vertical_video(proj: Path):
@@ -454,16 +454,16 @@ def v_mix(state: VerticalState) -> VerticalState:
     node = "v_mix"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     video = _latest_vertical_video(proj)
     if not video:
-        return C._fail(state, node, "no vertical video render")
+        return C.fail_node(state, node, "no vertical video render")
     out = video.with_name(video.name.replace("-video.mp4", ".mp4"))
     if not (out.is_file() and out.stat().st_mtime >= video.stat().st_mtime and not _redo(state, node)):
         rc, res = C.run_streaming([sys.executable, "-u", str(G.MIX_MUSIC), str(proj), "--video", str(video), "--out", str(out)], state, node)
         if rc != 0 or not out.is_file():
-            return C._fail(state, node, "mix_music.py failed on the vertical", res)
-    return {"steps": C._step(state, node, "ran", f"{out.name} mixed (same beds + SFX as the 16:9)")}
+            return C.fail_node(state, node, "mix_music.py failed on the vertical", res)
+    return {"steps": C.record_step(state, node, "ran", f"{out.name} mixed (same beds + SFX as the 16:9)")}
 
 
 def v_verify_final(state: VerticalState) -> VerticalState:
@@ -472,28 +472,28 @@ def v_verify_final(state: VerticalState) -> VerticalState:
     node = "v_verify_final"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     video = _latest_vertical_video(proj)
     mixed = video.with_name(video.name.replace("-video.mp4", ".mp4")) if video else None
     final169 = proj / f"{proj.name}-FINAL.mp4"
     if not (mixed and mixed.is_file()):
-        return C._fail(state, node, "mixed vertical missing")
+        return C.fail_node(state, node, "mixed vertical missing")
     probs = []
-    d, d169 = G._duration(mixed) or 0.0, G._duration(final169) or 0.0
+    d, d169 = G.probe_duration(mixed) or 0.0, G.probe_duration(final169) or 0.0
     trim = C.setting(proj, "vertical_end_sec")   # Mike trimmed the vertical's end (AI vs ML 2026-11-11: no end-screen lines)
     if abs(d - (float(trim) if trim else d169)) > 0.1:
         probs.append(f"duration {d:.2f}s vs " + (f"the {float(trim):.2f}s vertical_end_sec trim" if trim else f"16:9 {d169:.2f}s"))
-    dims = _dims(mixed)
+    dims = probe_dims(mixed)
     if dims != (VER_W, VER_H):
         probs.append(f"dimensions {dims}")
-    if not G._has_audio_stream(mixed):
+    if not G.has_audio_stream(mixed):
         probs.append("no audio")
-    lv, pv = G._lufs(mixed)
-    l169, _ = G._lufs(final169)
+    lv, pv = G.measure_lufs(mixed)
+    l169, _ = G.measure_lufs(final169)
     if lv is not None and l169 is not None and abs(lv - l169) > 0.5:
         probs.append(f"loudness {lv} vs 16:9 {l169} LUFS")
     # face centring, every FACE window, on the RENDER (paused-spine times)
-    meta, _ = G._paused_meta(proj, scope)
+    meta, _ = G.paused_meta(proj, scope)
     # each pause's own `dur` (the sidecar's note): a clip insert or beat pause is not pause_s long (bullish-on-kaspa, 2026-11-05:
     # 1.0, 10.8 and 3.5 s, and a flat 3.5 s landed the face frames on covers, up to 4.8 s off)
     pause = float(meta.get("pause_s") or 0)
@@ -539,11 +539,11 @@ def v_verify_final(state: VerticalState) -> VerticalState:
             bad = [a for a in v.get("assets", []) if str(a.get("verdict", "")).upper() != "PASS"]
             if bad:
                 probs.append("visual-qa on the face frames: " + "; ".join(f"{Path(a.get('path', '?')).name}: {', '.join(a.get('defects') or [])[:100]}" for a in bad[:4]))
-    C._write_json_atomic(_vprev(proj) / "verify-final.json", {"vertical": str(mixed), "duration_s": d, "final_16x9_s": d169, "dims": dims,
+    C.write_json_atomic(_vprev(proj) / "verify-final.json", {"vertical": str(mixed), "duration_s": d, "final_16x9_s": d169, "dims": dims,
                                                             "lufs": lv, "lufs_16x9": l169, "peak": pv, "faces": face_report, "problems": probs})
     if probs:
-        return C._fail(state, node, "vertical does not verify: " + "; ".join(probs))
-    return {"steps": C._step(state, node, "ran", f"{mixed.name}: {d:.2f}s, 1080x1920, {lv} LUFS, faces "
+        return C.fail_node(state, node, "vertical does not verify: " + "; ".join(probs))
+    return {"steps": C.record_step(state, node, "ran", f"{mixed.name}: {d:.2f}s, 1080x1920, {lv} LUFS, faces "
                               + ", ".join((f"{f['mean_pct']:.0f}%" if f["mean_pct"] is not None else "visual-qa PASS") for f in face_report))}
 
 
@@ -560,18 +560,18 @@ def v_deliver(state: VerticalState) -> VerticalState:
     node = "v_deliver"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub"), "status": "done"}
+        return {"steps": C.record_step(state, node, "stub"), "status": "done"}
     video = _latest_vertical_video(proj)
     mixed = video.with_name(video.name.replace("-video.mp4", ".mp4")) if video else None
     if not (mixed and mixed.is_file()):
-        return C._fail(state, node, "no mixed vertical to promote")
+        return C.fail_node(state, node, "no mixed vertical to promote")
     dest = proj / f"{proj.name}-VERTICAL.mp4"
     if not dest.is_file() or dest.stat().st_size != mixed.stat().st_size:
         shutil.copyfile(mixed, dest)
-    ok, msg = G._recycle([_vprev(proj)])
+    ok, msg = G.recycle_paths([_vprev(proj)])
     if not ok:
-        return C._fail(state, node, f"promoted, but recycling _previews/vertical failed: {msg}")
-    return {"steps": C._step(state, node, "ran", f"promoted -> {dest.name} ({dest.stat().st_size / 1e6:.0f} MB); not queued"), "status": "done"}
+        return C.fail_node(state, node, f"promoted, but recycling _previews/vertical failed: {msg}")
+    return {"steps": C.record_step(state, node, "ran", f"promoted -> {dest.name} ({dest.stat().st_size / 1e6:.0f} MB); not queued"), "status": "done"}
 
 
 ORDER = ["v_preflight", "v_face_crop", "v_assets", "v_verify_assets", "v_comp", "v_verify_comp",

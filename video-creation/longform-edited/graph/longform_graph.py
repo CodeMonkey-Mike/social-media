@@ -111,7 +111,7 @@ def _ffprobe(path: Path, *entries: str) -> list[str]:
         return []
 
 
-def _duration(path: Path) -> Optional[float]:
+def probe_duration(path: Path) -> Optional[float]:
     v = _ffprobe(path, "format=duration")
     try:
         return float(v[0])
@@ -131,13 +131,13 @@ def init_project(state: LongformState) -> dict[str, Any]:
     cmd = C.stub_cmd(node, state["stub"], ["INIT ok stub"]) if state.get("stub") else args
     rc, out = C.run_streaming(cmd, state, node)
     if rc != 0:
-        return C._fail(state, node, "init_project.py failed", out)
+        return C.fail_node(state, node, "init_project.py failed", out)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     missing = [d for d in ("raw", "spine", "assets", "_previews") if not (proj / d).is_dir()]
     if missing or not C.doc(proj, "project_log").is_file():
-        return C._fail(state, node, f"skeleton incomplete: missing {missing or 'PROJECT-LOG.md'}")
-    return {"steps": C._step(state, node, "ran", f"{proj.name}: folder + PROJECT-LOG ready")}
+        return C.fail_node(state, node, f"skeleton incomplete: missing {missing or 'PROJECT-LOG.md'}")
+    return {"steps": C.record_step(state, node, "ran", f"{proj.name}: folder + PROJECT-LOG ready")}
 
 
 RESEARCH_PROMPT = """Project: {project}
@@ -166,18 +166,18 @@ def research(state: LongformState) -> dict[str, Any]:
     if not state.get("stub") and not _redo(state, node):
         ok, _ = C.doc_check(dest, 1500, checks)
         if ok:
-            return {"steps": C._step(state, node, "skipped", "DATA.md present")}
+            return {"steps": C.record_step(state, node, "skipped", "DATA.md present")}
     prompt = RESEARCH_PROMPT.format(project=proj.name, project_dir=proj,
                                     log=C.doc(proj, "project_log"), dest=dest)
     rc, out = C.spawn_agent(state, node, "data-researcher", prompt, f"agent-research-{proj.name}.log")
     if state.get("stub"):
-        return ({"steps": C._step(state, node, "stub")} if rc == 0
-                else C._fail(state, node, "stub agent failure", out))
+        return ({"steps": C.record_step(state, node, "stub")} if rc == 0
+                else C.fail_node(state, node, "stub agent failure", out))
     ok, missing = C.doc_check(dest, 1500, checks + [r"clip candidates"])   # a fresh DATA.md must carry the clip-candidates section
     if not ok:
-        return C._fail(state, node, f"DATA.md not acceptable ({', '.join(missing)}); agent rc {rc}", out)
+        return C.fail_node(state, node, f"DATA.md not acceptable ({', '.join(missing)}); agent rc {rc}", out)
     n_links = len(re.findall(r"https?://", dest.read_text(encoding="utf-8", errors="replace")))
-    return {"steps": C._step(state, node, "ran", f"DATA.md written ({n_links} source links)")}
+    return {"steps": C.record_step(state, node, "ran", f"DATA.md written ({n_links} source links)")}
 
 
 SCREENPLAY_PROMPT = """Author the pre-production SCREENPLAY.md for the longform-edited project `{project}` (folder `{project_dir}`).
@@ -252,8 +252,8 @@ def screenplay(state: LongformState) -> dict[str, Any]:
         if ok:
             lint_ok, faces, lint_out = lint_screenplay(state, node, dest)
             if not lint_ok:
-                return C._fail(state, node, "SCREENPLAY.md on disk fails the Convention-5 format lint", lint_out)
-            return {"steps": C._step(state, node, "skipped", f"SCREENPLAY.md present, lint PASS ({faces} FACE beat(s))")}
+                return C.fail_node(state, node, "SCREENPLAY.md on disk fails the Convention-5 format lint", lint_out)
+            return {"steps": C.record_step(state, node, "skipped", f"SCREENPLAY.md present, lint PASS ({faces} FACE beat(s))")}
     prompt = SCREENPLAY_PROMPT.format(
         project=proj.name, project_dir=proj, log=C.doc(proj, "project_log"),
         data=C.doc(proj, "data"), dest=dest,
@@ -262,19 +262,19 @@ def screenplay(state: LongformState) -> dict[str, Any]:
     rc, out = C.spawn_agent(state, node, "screenplay-strategist", prompt,
                             f"agent-screenplay-{proj.name}.log")
     if state.get("stub"):
-        return ({"steps": C._step(state, node, "stub")} if rc == 0
-                else C._fail(state, node, "stub agent failure", out))
+        return ({"steps": C.record_step(state, node, "stub")} if rc == 0
+                else C.fail_node(state, node, "stub agent failure", out))
     if not C.persist_agent_markdown(out, dest, head_re=r"^#\s.*SCREENPLAY", min_bytes=2000):
         C.persist_agent_markdown(out, dest, head_re=r"^#\s", min_bytes=2000)
     ok, missing = C.doc_check(dest, 2000, checks)
     if not ok:
-        return C._fail(state, node, f"SCREENPLAY.md not acceptable ({', '.join(missing)}); agent rc {rc}", out)
+        return C.fail_node(state, node, f"SCREENPLAY.md not acceptable ({', '.join(missing)}); agent rc {rc}", out)
     # The FORMAT gate (Convention 5 + the FACE budget), in code, every video: lint_screenplay.py.
     lint_ok, faces, lint_out = lint_screenplay(state, node, dest)
     if not lint_ok:
-        return C._fail(state, node, "SCREENPLAY.md failed the Convention-5 format lint (see the FAIL "
+        return C.fail_node(state, node, "SCREENPLAY.md failed the Convention-5 format lint (see the FAIL "
                                     "lines above; fix the file, then --redo screenplay or resume)", lint_out)
-    return {"steps": C._step(state, node, "ran", f"SCREENPLAY.md written, lint PASS ({faces} FACE beat(s))")}
+    return {"steps": C.record_step(state, node, "ran", f"SCREENPLAY.md written, lint PASS ({faces} FACE beat(s))")}
 
 
 # ── CLIPS-TO-WATCH (Mike, 2026-10-29: "if I can get the link to it earlier on, before we even download the clip")
@@ -485,28 +485,28 @@ def compress(state: LongformState) -> dict[str, Any]:
     scope = state.get("scope", "ALL")
     sp = C.spine_paths(proj, scope)
     if not state.get("stub") and sp["lowbps"].is_file() and not _redo(state, node):
-        return {"steps": C._step(state, node, "skipped", f"{sp['lowbps'].name} present")}
+        return {"steps": C.record_step(state, node, "skipped", f"{sp['lowbps'].name} present")}
     takes = [] if state.get("stub") else _raw_for_proxy(proj, scope)
     if not state.get("stub") and not takes:
-        return C._fail(state, node, f"could not pick the raw take in raw/ (name it {scope}.mkv per comp-build.md 13a)")
+        return C.fail_node(state, node, f"could not pick the raw take in raw/ (name it {scope}.mkv per comp-build.md 13a)")
     args = [sys.executable, "-u", str(C.SCRIPTS / "to_low_bps.py"), *[str(t) for t in takes], "--out", str(sp["lowbps"])]
     cmd = C.stub_cmd(node, state["stub"], ["to_low_bps stub"]) if state.get("stub") else args
     rc, out = C.run_streaming(cmd, state, node)
     if rc != 0:
-        return C._fail(state, node, "to_low_bps.py failed", out)
+        return C.fail_node(state, node, "to_low_bps.py failed", out)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     if not sp["lowbps"].is_file():
-        return C._fail(state, node, f"{sp['lowbps']} not written")
-    durs = [_duration(t) for t in takes]
-    d_in, d_out = (sum(filter(None, durs)) if all(durs) else None), _duration(sp["lowbps"])
+        return C.fail_node(state, node, f"{sp['lowbps']} not written")
+    durs = [probe_duration(t) for t in takes]
+    d_in, d_out = (sum(filter(None, durs)) if all(durs) else None), probe_duration(sp["lowbps"])
     if d_in and d_out and abs(d_in - d_out) > 1.0 * len(takes):
-        return C._fail(state, node, f"proxy duration {d_out:.2f}s != master {d_in:.2f}s"
+        return C.fail_node(state, node, f"proxy duration {d_out:.2f}s != master {d_in:.2f}s"
                                     + (f" ({len(takes)} takes joined)" if len(takes) > 1 else ""))
     if len(takes) > 1 and len(_take_boundaries(sp["lowbps"])) != len(takes) - 1:
-        return C._fail(state, node, f"{_takes_json(sp['lowbps']).name} does not list the {len(takes)} joined takes")
+        return C.fail_node(state, node, f"{_takes_json(sp['lowbps']).name} does not list the {len(takes)} joined takes")
     joined = (f" = {len(takes)} takes joined in name order: " + ", ".join(t.name for t in takes)) if len(takes) > 1 else ""
-    return {"steps": C._step(state, node, "ran", f"{sp['lowbps'].name} ({d_out or 0:.1f}s){joined}")}
+    return {"steps": C.record_step(state, node, "ran", f"{sp['lowbps'].name} ({d_out or 0:.1f}s){joined}")}
 
 
 def _agent_step(state: LongformState, node: str, agent: str, prompt: str, out_path: Path, check: Callable[[], Optional[str]], skip_detail: str):
@@ -515,23 +515,23 @@ def _agent_step(state: LongformState, node: str, agent: str, prompt: str, out_pa
     if not state.get("stub") and out_path.is_file() and not _redo(state, node):
         why = check()
         if why is None:
-            return {"steps": C._step(state, node, "skipped", skip_detail)}
-        return C._fail(state, node, f"{out_path.name} on disk is not acceptable: {why}")
+            return {"steps": C.record_step(state, node, "skipped", skip_detail)}
+        return C.fail_node(state, node, f"{out_path.name} on disk is not acceptable: {why}")
     rc, out = C.spawn_agent(state, node, agent, prompt, f"agent-{node}-{state['project']}.log")
     if state.get("stub"):
-        return ({"steps": C._step(state, node, "stub")} if rc == 0
-                else C._fail(state, node, "stub agent failure", out))
+        return ({"steps": C.record_step(state, node, "stub")} if rc == 0
+                else C.fail_node(state, node, "stub agent failure", out))
     if not out_path.is_file():
-        return C._fail(state, node, f"{agent} did not write {out_path} (agent rc {rc})", out)
+        return C.fail_node(state, node, f"{agent} did not write {out_path} (agent rc {rc})", out)
     why = check()
     if why is not None:
-        return C._fail(state, node, f"{out_path.name} failed verification: {why}", out)
-    return {"steps": C._step(state, node, "ran", f"{out_path.name} ({_duration(out_path) or 0:.1f}s)")}
+        return C.fail_node(state, node, f"{out_path.name} failed verification: {why}", out)
+    return {"steps": C.record_step(state, node, "ran", f"{out_path.name} ({probe_duration(out_path) or 0:.1f}s)")}
 
 
 def _spine_check(out_path: Path, shorter_than: Optional[Path] = None, same_as: Optional[Path] = None,
                  sidecars: Sequence[Path] = (), drift_ref: Optional[Path] = None):
-    d = _duration(out_path)
+    d = probe_duration(out_path)
     if not d:
         return "unreadable / zero duration"
     fps = _ffprobe(out_path, "stream=r_frame_rate")
@@ -540,11 +540,11 @@ def _spine_check(out_path: Path, shorter_than: Optional[Path] = None, same_as: O
     if not _av_ok(out_path, ref=drift_ref or shorter_than or same_as):
         return "A/V duration drift over 60 ms (beyond what its input already carried)"
     if shorter_than is not None:
-        ref = _duration(shorter_than)
+        ref = probe_duration(shorter_than)
         if ref and d >= ref:
             return f"{d:.1f}s is not shorter than its input {ref:.1f}s"
     if same_as is not None:
-        ref = _duration(same_as)
+        ref = probe_duration(same_as)
         if ref and abs(d - ref) > 0.05:
             return f"{d:.2f}s != input {ref:.2f}s (blackout paints, never cuts)"
     for sc in sidecars:
@@ -668,9 +668,9 @@ def burst_removal(state: LongformState) -> dict[str, Any]:
     bursts = [x.strip() for x in (state.get("bursts") or "").split(",") if x.strip()]
     cleaned = proj / "spine" / f"{scope}.d.cleaned.mp4"
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     if not bursts and not cleaned.is_file():
-        return {"steps": C._step(state, node, "skipped", "no bursts given at the spine review")}
+        return {"steps": C.record_step(state, node, "skipped", "no bursts given at the spine review")}
     cuts_json = Path(str(cleaned) + ".cuts.json")
     prompt = (f"Burst removal on the coarse spine for project `{proj.name}`.\n"
               f"INPUT: `{sp['c']}` (the COARSE desilenced spine; never go back to the blackout).\n"
@@ -693,7 +693,7 @@ def desilence_final(state: LongformState) -> dict[str, Any]:
     proj, scope = _proj(state), state.get("scope", "ALL")
     sp = C.spine_paths(proj, scope)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     cleaned = proj / "spine" / f"{scope}.d.cleaned.mp4"
     src = cleaned if cleaned.is_file() else sp["c"]
     letter = "e" if cleaned.is_file() else "d"
@@ -707,7 +707,7 @@ def desilence_final(state: LongformState) -> dict[str, Any]:
         # regardless of chapter"): the coarse pass already cut every pause >= that length with the same pads, so a
         # second pass finds nothing to cut (and would fail the shorter-than check). The coarse (or burst-cleaned)
         # spine is the final spine as is: C.final_spine() resolves to it, and it skips one more encode generation.
-        return {"steps": C._step(state, node, "skipped",
+        return {"steps": C.record_step(state, node, "skipped",
                                  f"final definition = the coarse pass ({coarse:.3f} s, whole video): "
                                  f"{src.name} is the final spine")}
     if abs(pre - post) < 1e-6 and not split:
@@ -736,10 +736,10 @@ def transcribe(state: LongformState) -> dict[str, Any]:
     node = "transcribe"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     fs = C.final_spine(proj, scope)
     if not fs:
-        return C._fail(state, node, "no final desilenced spine in spine/")
+        return C.fail_node(state, node, "no final desilenced spine in spine/")
     words = fs.with_name(fs.name[:-4] + ".medium-words.json")
     prompt = (f"Transcribe the FINAL spine for project `{proj.name}` (word-level, Whisper medium, GPU).\n"
               f"INPUT (transcribe THIS file, it is what the comp will load): `{fs}`\n"
@@ -757,15 +757,15 @@ def verify_spine(state: LongformState) -> dict[str, Any]:
     29.97 trap clipped the last words), A/V durations agree, the letter chain is intact."""
     node = "verify_spine"
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     proj, scope = _proj(state), state.get("scope", "ALL")
     fs = C.final_spine(proj, scope)
     wj = C.words_json(proj, scope)
     if not fs or not wj:
-        return C._fail(state, node, "final spine or its .medium-words.json missing")
+        return C.fail_node(state, node, "final spine or its .medium-words.json missing")
     why = _spine_check(fs, drift_ref=C.spine_paths(proj, scope)["lowbps"])  # drift the whole chain ADDED over the proxy
     if why:
-        return C._fail(state, node, f"{fs.name}: {why}")
+        return C.fail_node(state, node, f"{fs.name}: {why}")
     try:
         words = json.loads(wj.read_text(encoding="utf-8"))
         segs = words.get("segments", []) if isinstance(words, dict) else words
@@ -774,7 +774,7 @@ def verify_spine(state: LongformState) -> dict[str, Any]:
         n = "?"
     sp = C.spine_paths(proj, scope)
     chain = [k for k in ("lowbps", "a", "b", "c") if sp[k].is_file()]
-    return {"steps": C._step(state, node, "ran", f"{fs.name} ok ({_duration(fs) or 0:.1f}s), {n} words, "
+    return {"steps": C.record_step(state, node, "ran", f"{fs.name} ok ({probe_duration(fs) or 0:.1f}s), {n} words, "
                                                 f"fps 30, chain {'+'.join(chain)}+{fs.name.split('.')[1]}")}
 
 
@@ -806,14 +806,14 @@ def enhance_handoff(state: LongformState) -> dict[str, Any]:
     node = "enhance_handoff"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     if not C.enhance_speech(proj):
-        return {"steps": C._step(state, node, "skipped", "not requested for this video (run.py --enhance-speech on)")}
+        return {"steps": C.record_step(state, node, "skipped", "not requested for this video (run.py --enhance-speech on)")}
     fs = C.final_spine(proj, scope)
     if not fs:
-        return C._fail(state, node, "final spine missing")
+        return C.fail_node(state, node, "final spine missing")
     if ".enhanced." in fs.name:
-        return {"steps": C._step(state, node, "skipped", f"{fs.name} already carries the enhanced track")}
+        return {"steps": C.record_step(state, node, "skipped", f"{fs.name} already carries the enhanced track")}
     wav = _enhance_wav(proj)
     if not wav.is_file() or wav.stat().st_mtime < fs.stat().st_mtime or _redo(state, node):
         # A decode that HONOURS the timestamps (aresample async): desilence.py renders a long spine in parts and joins them
@@ -824,13 +824,13 @@ def enhance_handoff(state: LongformState) -> dict[str, Any]:
                                    "-af", "aresample=async=1:min_hard_comp=0.010:first_pts=0",
                                    "-c:a", "pcm_s16le", str(wav)], state, node)
         if rc != 0 or not wav.is_file():
-            return C._fail(state, node, f"ffmpeg could not write {wav.name}", out)
-    d_fs, d_wav = _duration(fs) or 0.0, _duration(wav) or 0.0
+            return C.fail_node(state, node, f"ffmpeg could not write {wav.name}", out)
+    d_fs, d_wav = probe_duration(fs) or 0.0, probe_duration(wav) or 0.0
     # the WAV is the AAC stream decoded in full, which runs ~50-100 ms past the stream's declared length (encoder
     # priming + padding): a real mismatch is a whole cut, so the tolerance is ENHANCE_TOL, not a frame (quant, 2026-11-04)
     if abs(d_fs - d_wav) > ENHANCE_TOL:
-        return C._fail(state, node, f"{wav.name} is {d_wav:.3f}s, the spine is {d_fs:.3f}s")
-    return {"steps": C._step(state, node, "ran", f"WAV for Adobe Podcast Studio: {wav} ({d_wav:.1f}s). Enhance it and drop the result "
+        return C.fail_node(state, node, f"{wav.name} is {d_wav:.3f}s, the spine is {d_fs:.3f}s")
+    return {"steps": C.record_step(state, node, "ran", f"WAV for Adobe Podcast Studio: {wav} ({d_wav:.1f}s). Enhance it and drop the result "
                                                 f"into {proj / 'spine'} with 'enhanced' in its name, or Adobe's own export name (wav / mp3 / m4a / mp4, the same length)")}
 
 
@@ -853,14 +853,14 @@ def enhance_remux(state: LongformState) -> dict[str, Any]:
     node = "enhance_remux"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     if not C.enhance_speech(proj):
-        return {"steps": C._step(state, node, "skipped", "not requested for this video")}
+        return {"steps": C.record_step(state, node, "skipped", "not requested for this video")}
     fs = C.final_spine(proj, scope)
     if not fs:
-        return C._fail(state, node, "final spine missing")
+        return C.fail_node(state, node, "final spine missing")
     if ".enhanced." in fs.name:
-        return {"steps": C._step(state, node, "skipped", f"{fs.name} already carries the enhanced track")}
+        return {"steps": C.record_step(state, node, "skipped", f"{fs.name} already carries the enhanced track")}
     found = _enhanced_returns(proj, scope)
     if not found:
         return C.placeholder(state, node,
@@ -875,7 +875,7 @@ def enhance_remux(state: LongformState) -> dict[str, Any]:
                                "--tolerance", str(ENHANCE_TOL)], state, node)
     if rc != 0 or not out.is_file() or "CHECK FAILED" in (log or "") or "OK" not in (log or ""):
         out.unlink(missing_ok=True)
-        return C._fail(state, node, f"remux of {src.name} onto {fs.name} did not verify (length mismatch, or the video stream changed); "
+        return C.fail_node(state, node, f"remux of {src.name} onto {fs.name} did not verify (length mismatch, or the video stream changed); "
                                     "the spine is unchanged", log)
     import shutil
     copied = []
@@ -885,11 +885,11 @@ def enhance_remux(state: LongformState) -> dict[str, Any]:
             shutil.copy2(s_p, out.with_name(out.name[:-4] + sfx))
             copied.append(sfx)
     if C.final_spine(proj, scope) != out:
-        return C._fail(state, node, f"{out.name} is not the highest-letter spine after the remux (chain: {sorted(p.name for p in (proj / 'spine').glob(scope + '.?.*.mp4'))})")
+        return C.fail_node(state, node, f"{out.name} is not the highest-letter spine after the remux (chain: {sorted(p.name for p in (proj / 'spine').glob(scope + '.?.*.mp4'))})")
     why = _spine_check(out, drift_ref=C.spine_paths(proj, scope)["lowbps"])
     if why:
-        return C._fail(state, node, f"{out.name}: {why}")
-    return {"steps": C._step(state, node, "ran", f"{src.name} remuxed onto {fs.name} -> {out.name} (video stream copied, "
+        return C.fail_node(state, node, f"{out.name}: {why}")
+    return {"steps": C.record_step(state, node, "ran", f"{src.name} remuxed onto {fs.name} -> {out.name} (video stream copied, "
                                                 f"sidecars {'+'.join(copied) or 'none'} carried); the FINAL spine is now {out.name}")}
 
 
@@ -901,7 +901,7 @@ AR_LINT_RE = re.compile(r"^AS-RECORDED-LINT (PASS|FAIL) faces=(\d+) fails=(\d+)"
 
 def _lint_as_recorded(state: LongformState, node: str, dest: Path, spine: Path):
     args = [sys.executable, "-u", str(LINT_AS_RECORDED), str(dest)]
-    d = _duration(spine)
+    d = probe_duration(spine)
     if d:
         args += ["--duration", f"{d:.3f}"]
     if (face_max := state.get("face_max")) is not None:
@@ -947,19 +947,19 @@ def as_recorded(state: LongformState) -> dict[str, Any]:
     proj, scope = _proj(state), state.get("scope", "ALL")
     dest = C.doc(proj, "as_recorded")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     fs = C.final_spine(proj, scope)
     wj = C.words_json(proj, scope)
     if not fs or not wj:
-        return C._fail(state, node, "final spine / word JSON missing (verify_spine should have halted)")
+        return C.fail_node(state, node, "final spine / word JSON missing (verify_spine should have halted)")
     if dest.is_file() and dest.stat().st_size > 1500 and not _redo(state, node):
         ok, faces, out = _lint_as_recorded(state, node, dest, fs)
         if not ok:
-            return C._fail(state, node, "AS-RECORDED.md on disk fails its format lint", out)
-        return {"steps": C._step(state, node, "skipped", f"AS-RECORDED.md present, lint PASS ({faces} FACE windows)")}
+            return C.fail_node(state, node, "AS-RECORDED.md on disk fails its format lint", out)
+        return {"steps": C.record_step(state, node, "skipped", f"AS-RECORDED.md present, lint PASS ({faces} FACE windows)")}
     segs = fs.with_name(fs.name[:-4] + ".segments.txt")
     prompt = (f"Author AS-RECORDED.md for the longform-edited project `{proj.name}` (folder `{proj}`).\n"
-              f"FINAL spine: `{fs}` ({_duration(fs) or 0:.2f}s). Word-time JSON (cue source, never edit): `{wj}`. "
+              f"FINAL spine: `{fs}` ({probe_duration(fs) or 0:.2f}s). Word-time JSON (cue source, never edit): `{wj}`. "
               f"Transcriber breakdown + flags: `{segs}`. Screenplay: `{C.doc(proj, 'screenplay')}`. "
               f"Rulings + decisions: `{C.doc(proj, 'project_log')}`. Guards: `{C.doc(proj, 'data')}`.\n"
               f"SHAPE: copy video-creation/longform-edited/skills/doc-reference/AS-RECORDED.reference.md exactly; format owner "
@@ -971,12 +971,12 @@ def as_recorded(state: LongformState) -> dict[str, Any]:
               "No em dashes. Finish by printing: AS-RECORDED-OK path=" + str(dest))
     rc, out = C.spawn_agent(state, node, "as-recorded-author", prompt, f"agent-as_recorded-{proj.name}.log")
     if not dest.is_file():
-        return C._fail(state, node, f"as-recorded-author did not write {dest} (rc {rc})", out)
+        return C.fail_node(state, node, f"as-recorded-author did not write {dest} (rc {rc})", out)
     ok, faces, lint_out = _lint_as_recorded(state, node, dest, fs)
     if not ok:
-        return C._fail(state, node, "AS-RECORDED.md failed its format lint (see FAIL lines above; fix, then "
+        return C.fail_node(state, node, "AS-RECORDED.md failed its format lint (see FAIL lines above; fix, then "
                                     "--redo as_recorded or resume)", lint_out)
-    return {"steps": C._step(state, node, "ran", f"AS-RECORDED.md written, lint PASS ({faces} FACE windows)")}
+    return {"steps": C.record_step(state, node, "ran", f"AS-RECORDED.md written, lint PASS ({faces} FACE windows)")}
 
 
 RENDER_COVER_PLAN = C.SCRIPTS / "render_cover_plan.py"
@@ -1408,15 +1408,15 @@ def coverage(state: LongformState) -> dict[str, Any]:
     proj, scope = _proj(state), state.get("scope", "ALL")
     dest = C.doc(proj, "cover_plan")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     if C.face_mode(proj) == "mixed" and not C.MIXED_PLAN_SUPPORT:
-        return C._fail(state, node, "FACE MODE = mixed (canton, Mike 2026-11-09) is supported through the screenplay and the spine "
+        return C.fail_node(state, node, "FACE MODE = mixed (canton, Mike 2026-11-09) is supported through the screenplay and the spine "
                        "only; build the plan / build support (graph/common.py FACE MODE comment) before this node runs")
     fs = C.final_spine(proj, scope)
     wj = C.words_json(proj, scope)
     if not fs or not wj:
-        return C._fail(state, node, "final spine / word JSON missing")
-    duration = _duration(fs) or 0.0
+        return C.fail_node(state, node, "final spine / word JSON missing")
+    duration = probe_duration(fs) or 0.0
     # face windows from AS-RECORDED (measured from the picture there); fallback: none
     faces = []
     ar = C.doc(proj, "as_recorded")
@@ -1428,7 +1428,7 @@ def coverage(state: LongformState) -> dict[str, Any]:
         try:
             wins = C.visible_windows(proj, scope)
         except C.WindowKindError as e:
-            return C._fail(state, node, f"FACE MODE = mixed: the visible windows' kinds cannot be read: {e} (fix AS-RECORDED.md's "
+            return C.fail_node(state, node, f"FACE MODE = mixed: the visible windows' kinds cannot be read: {e} (fix AS-RECORDED.md's "
                                         "FACE windows rows, then --redo coverage)")
         faces = [(w["a"], w["z"]) for w in wins]
     wb_share = C.whiteboard_share(proj)
@@ -1476,7 +1476,7 @@ def coverage(state: LongformState) -> dict[str, Any]:
                   "chapter, tIn/tOut on the FINAL spine from the word JSON, 15 to 30 s, a MECHANISM or FLOW, self-contained; words = the "
                   "verbatim words in the window; scene = what is drawn, in what order, the payoff; cues = the draw-on events hung on his "
                   "words; numbers = every number drawn + its DATA.md row; do_not_draw; pen (the screenplay's, e.g. paper-pastel); canvas "
-                  f"'{WB_CANVAS}'; comp '{_pascal(proj.name)}WB<n>'; out 'assets/whiteboard/WB<n>.mp4') AND cover_beats rows of cover_type "
+                  f"'{WB_CANVAS}'; comp '{pascal(proj.name)}WB<n>'; out 'assets/whiteboard/WB<n>.mp4') AND cover_beats rows of cover_type "
                   "'whiteboard' with `asset` = the id over that window (split ONLY around a FACE window inside it). Whiteboard seconds are "
                   "budget-exempt (not Envato, not ChatGPT); no other cover overlaps a whiteboard window; no title or clip-insert pause "
                   "inside one. "
@@ -1499,42 +1499,42 @@ def coverage(state: LongformState) -> dict[str, Any]:
                   "The graph verifies the file from disk (schema, coverage of every second, budget) and halts otherwise.")
         rc, out = C.spawn_agent(state, node, "coverage-strategist", prompt, f"agent-coverage-{proj.name}.log")
         if not C.persist_agent_json(out, dest, want_key="cover_beats"):
-            return C._fail(state, node, f"coverage-strategist returned no usable COVER-PLAN.json (rc {rc})", out)
+            return C.fail_node(state, node, f"coverage-strategist returned no usable COVER-PLAN.json (rc {rc})", out)
     try:
         plan = json.loads(dest.read_text(encoding="utf-8"))
     except Exception as e:
-        return C._fail(state, node, f"COVER-PLAN.json invalid JSON: {e}")
+        return C.fail_node(state, node, f"COVER-PLAN.json invalid JSON: {e}")
     if wins is not None:
         # MIXED: stamp every visible window's kind into the plan (from scripts/window_kinds.py, never the strategist) so
         # render_cover_plan, gen_editplan and lint_covers read one record
         stamp = [{"n": w["n"], "tIn": w["a"], "tOut": w["z"], "kind": w["kind"]} for w in wins]
         if plan.get("visible_windows") != stamp:
             plan["visible_windows"] = stamp
-            C._write_json_atomic(dest, plan)
+            C.write_json_atomic(dest, plan)
     why = _cover_plan_check(plan, faces, duration, wb_share, card_pause, face_mode=C.face_mode(proj))
     if why:
-        return C._fail(state, node, f"COVER-PLAN.json failed verification: {why} (fix COVER-PLAN.json and resume; "
+        return C.fail_node(state, node, f"COVER-PLAN.json failed verification: {why} (fix COVER-PLAN.json and resume; "
                                     "--redo coverage re-runs the strategist instead)")
     bad = _insert_troughs(plan, fs)
     if bad:
-        return C._fail(state, node, "clip insert splice point(s) have no silence trough on the final spine: " + "; ".join(bad)
+        return C.fail_node(state, node, "clip insert splice point(s) have no silence trough on the final spine: " + "; ".join(bad)
                        + " (move splice_at to a different sentence boundary in COVER-PLAN.json, e.g. the end of the previous or next "
                          "spoken line, and resume; never mid-word)")
     args = [sys.executable, "-u", str(RENDER_COVER_PLAN), str(proj)] + (["--force"] if _redo(state, node) else [])
     rc, out = C.run_streaming(args, state, node)
     if rc != 0:
-        return C._fail(state, node, "render_cover_plan.py failed", out)
+        return C.fail_node(state, node, "render_cover_plan.py failed", out)
     for k in ("broll_plan", "edit_plan_prep"):
         ok, missing = C.doc_check(C.doc(proj, k), 400, [r"envato", r"chatgpt|image"] if k == "broll_plan" else [r"beat|layer"])
         if not ok:
-            return C._fail(state, node, f"{C.DOCS[k]} not rendered acceptably ({', '.join(missing)})")
+            return C.fail_node(state, node, f"{C.DOCS[k]} not rendered acceptably ({', '.join(missing)})")
     n = len(plan.get("cover_beats") or [])
     n_ins = len(plan.get("clip_inserts") or [])
     n_wb = len(plan.get("whiteboards") or [])
     wb_s = sum(_wb_on_screen(plan).values())
     wb_note = (f", {n_wb} whiteboard beat(s) {wb_s:.0f}s = {wb_s / max(1e-6, _wb_runtime(plan, duration, card_pause)):.0%} of the runtime"
                if n_wb else "")
-    return {"steps": C._step(state, node, "ran", f"COVER-PLAN.json ok ({n} cover beats, {n_ins} clip insert(s){wb_note}), BROLL-PLAN + EDIT-PLAN-prep rendered")}
+    return {"steps": C.record_step(state, node, "ran", f"COVER-PLAN.json ok ({n} cover beats, {n_ins} clip insert(s){wb_note}), BROLL-PLAN + EDIT-PLAN-prep rendered")}
 
 
 LINT_DOCSET = C.SKILLS / "doc-reference" / "lint_docset.py"
@@ -1645,7 +1645,7 @@ def _music_plan_check(plan: dict[str, Any], chapters: list[tuple[str, str, float
         cover = str(b.get("cover", "")).lower()
         if cover not in ("loop", "oneshot", "section"):
             return f"{cid} bed cover must be loop|oneshot|section, got {b.get('cover')!r}"
-        file_len = _duration(src) or 0.0
+        file_len = probe_duration(src) or 0.0
         avail = file_len - float(b.get("source_in") or 0.0)
         if cover != "loop" and avail + 0.25 < (z - a):
             return (f"{cid} bed: {src.name} has {avail:.1f}s from its in-point but the span is {z - a:.1f}s and cover is "
@@ -1696,16 +1696,16 @@ def music_plan(state: LongformState) -> dict[str, Any]:
     proj, scope = _proj(state), state.get("scope", "ALL")
     dest = C.doc(proj, "music_plan")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     fs = C.final_spine(proj, scope)
     if not fs:
-        return C._fail(state, node, "final spine missing")
-    duration = _duration(fs) or 0.0
+        return C.fail_node(state, node, "final spine missing")
+    duration = probe_duration(fs) or 0.0
     chapters = _chapters(proj)
     if not chapters:
-        return C._fail(state, node, "no `### CHn - TITLE (tIn-tOut)` chapter headers in AS-RECORDED.md")
+        return C.fail_node(state, node, "no `### CHn - TITLE (tIn-tOut)` chapter headers in AS-RECORDED.md")
     if not MUSIC_LIB.is_file():
-        return C._fail(state, node, f"music catalog missing: {MUSIC_LIB}")
+        return C.fail_node(state, node, f"music catalog missing: {MUSIC_LIB}")
     if not (dest.is_file() and not _redo(state, node)):
         ch_lines = "\n".join(f"  - {cid} {title}: {a:.2f}-{z:.2f}s {tail}" for cid, title, a, z, tail in chapters)
         prompt = (f"Author the MUSIC bed plan for the longform-edited project `{proj.name}` (folder `{proj}`).\n"
@@ -1730,36 +1730,36 @@ def music_plan(state: LongformState) -> dict[str, Any]:
                   f"Return the JSON per your definition AND also save it to EXACTLY `{dest}` with Bash (a quoted heredoc).")
         rc, out = C.spawn_agent(state, node, "music-placement-strategist", prompt, f"agent-music-{proj.name}.log")
         if not C.persist_agent_json(out, dest, want_key="beds"):
-            return C._fail(state, node, f"music-placement-strategist returned no usable MUSIC-PLAN.json (rc {rc})", out)
+            return C.fail_node(state, node, f"music-placement-strategist returned no usable MUSIC-PLAN.json (rc {rc})", out)
     try:
         plan = json.loads(dest.read_text(encoding="utf-8"))
     except Exception as e:
-        return C._fail(state, node, f"MUSIC-PLAN.json invalid JSON: {e}")
+        return C.fail_node(state, node, f"MUSIC-PLAN.json invalid JSON: {e}")
     if plan.get("no_music") is True:
         # A video Mike ruled NO MUSIC (pieverse, 2026-11-11): the strategist saves an explicit `no_music: true` plan with empty
         # beds instead of inventing beds. Accepted ONLY when the ruling is on record in the project's own docs; an empty plan
         # with no recorded ruling still fails (an empty `beds` otherwise means the strategist skipped the job).
         if not _no_music_ruled(proj):
-            return C._fail(state, node, "MUSIC-PLAN.json says no_music but neither PROJECT-LOG.md nor CONSTRAINTS.md records Mike's "
+            return C.fail_node(state, node, "MUSIC-PLAN.json says no_music but neither PROJECT-LOG.md nor CONSTRAINTS.md records Mike's "
                                         "no-music ruling: record it there, or re-run with --redo music_plan to get beds")
         ok, _, out = run_lint_docset(state, node, "plan")
         if not ok:
-            return C._fail(state, node, "plan-stage document set incomplete (see FAIL lines above)", out)
-        return {"steps": C._step(state, node, "ran", f"MUSIC-PLAN.json = NO MUSIC (Mike's ruling is on record), no bed over "
+            return C.fail_node(state, node, "plan-stage document set incomplete (see FAIL lines above)", out)
+        return {"steps": C.record_step(state, node, "ran", f"MUSIC-PLAN.json = NO MUSIC (Mike's ruling is on record), no bed over "
                                                      f"{len(chapters)} chapters, no ledger entry, plan-stage docset PASS")}
     why = _music_plan_check(plan, chapters, duration)
     if why:
-        return C._fail(state, node, f"MUSIC-PLAN.json failed verification: {why} (fix MUSIC-PLAN.json and re-drive; "
+        return C.fail_node(state, node, f"MUSIC-PLAN.json failed verification: {why} (fix MUSIC-PLAN.json and re-drive; "
                                     "--redo music_plan re-runs the strategist instead)")
     v_ok, v_msg = _usage_check(state, node, proj, "music")
     if not v_ok:
-        return C._fail(state, node, "MUSIC-PLAN.json repeats the previous video's music (see the USAGE FAIL lines above): pick other "
+        return C.fail_node(state, node, "MUSIC-PLAN.json repeats the previous video's music (see the USAGE FAIL lines above): pick other "
                                     "tracks (--redo music_plan re-runs the strategist), or record Mike's waiver as `usage_waivers` in the plan")
     ok, _, out = run_lint_docset(state, node, "plan")
     if not ok:
-        return C._fail(state, node, "plan-stage document set incomplete (see FAIL lines above)", out)
+        return C.fail_node(state, node, "plan-stage document set incomplete (see FAIL lines above)", out)
     n = len(plan["beds"])
-    return {"steps": C._step(state, node, "ran", f"MUSIC-PLAN.json ok ({n} beds over {len(chapters)} chapters), {v_msg}, plan-stage docset PASS")}
+    return {"steps": C.record_step(state, node, "ran", f"MUSIC-PLAN.json ok ({n} beds over {len(chapters)} chapters), {v_msg}, plan-stage docset PASS")}
 
 
 def gate_plan(state: LongformState) -> dict[str, Any]:
@@ -1809,7 +1809,7 @@ def _container_kind(c: dict[str, Any]) -> str:
     return "card"
 
 
-def _asset_expectations(plan: dict[str, Any]) -> list[dict[str, Any]]:
+def asset_expectations(plan: dict[str, Any]) -> list[dict[str, Any]]:
     """Every renderable the cover plan commits to: [{id, kind, folder, spec}]."""
     exp = []
     for e in plan.get("envato_list") or []:
@@ -1859,18 +1859,18 @@ def _asset_expectations(plan: dict[str, Any]) -> list[dict[str, Any]]:
     return exp
 
 
-def _qa_stem(path: object) -> str:
+def qa_stem(path: object) -> str:
     """The asset file stem a visual-qa verdict path names: a video is judged by its `<stem>.mid.png` frame, an image by
     itself (`<stem>.png`). Matching the raw name dropped image verdicts (only-18 short 2026-10-27: a Dell-logo FAIL was ignored)."""
     name = Path(str(path)).name
     return name[: -len(".mid.png")] if name.endswith(".mid.png") else Path(name).stem
 
 
-def _qa_names_id(stem: str, ident: str) -> bool:
+def qa_names_id(stem: str, ident: str) -> bool:
     return stem == ident or stem.startswith(ident + "-") or stem.startswith(ident + "_")
 
 
-def _reject_qa_fails(fails: Sequence[Mapping[str, Any]], files: Sequence[tuple[Optional[Path], Path]], rej: Path) -> list[str]:
+def reject_qa_fails(fails: Sequence[Mapping[str, Any]], files: Sequence[tuple[Optional[Path], Path]], rej: Path) -> list[str]:
     """Move every asset file whose visual-qa verdict is a FAIL into `rej` (`files` = (file, shown) pairs; a video is judged by
     its .mid.png), so the run's re-drive rebuilds ONLY that gap with the verdict as the builder's feedback. Left in place, the
     supervisor's automatic re-drive found every file present, re-judged the same file and failed identically: the retry was a
@@ -1890,7 +1890,7 @@ def _reject_qa_fails(fails: Sequence[Mapping[str, Any]], files: Sequence[tuple[O
     return moved
 
 
-def _asset_files(proj: Path, e: dict[str, Any], base: Optional[Path] = None) -> list[Path]:
+def asset_files(proj: Path, e: dict[str, Any], base: Optional[Path] = None) -> list[Path]:
     """Files on disk for one expectation: <folder>/<id>.<ext> or <folder>/<id>-*.<ext> (states, slugs).
     `base` overrides the asset root (the vertical lane reads assets/vertical/)."""
     d = (base or (proj / "assets")) / e["folder"]
@@ -1908,13 +1908,13 @@ def _asset_files(proj: Path, e: dict[str, Any], base: Optional[Path] = None) -> 
     return out
 
 
-def _qa_feedback(prev: dict[str, Any], todo: Sequence[dict[str, Any]]) -> str:
+def qa_feedback(prev: dict[str, Any], todo: Sequence[dict[str, Any]]) -> str:
     """The prior visual-qa FAIL entries for the ids being rebuilt, as a fix list for the builder."""
     lines = []
     for e in todo:
         for name, a in prev.items():
-            stem = _qa_stem(name)
-            if _qa_names_id(stem, e["id"]) and str(a.get("verdict", "")).upper() != "PASS":
+            stem = qa_stem(name)
+            if qa_names_id(stem, e["id"]) and str(a.get("verdict", "")).upper() != "PASS":
                 lines.append(f"- {stem}: " + "; ".join(a.get("defects") or [])[:500] + f" -> FIX: {str(a.get('fix', ''))[:400]}")
     if not lines:
         return ""
@@ -2005,12 +2005,12 @@ def _builder_prompt(builder: str, proj: Path, fs: Optional[Path], todo: list[dic
             "phrase>\"`. The AUDIO IS KEPT (a muted clip insert is a FAIL; the strip-audio rule is for screen recordings only), the caption is "
             "burned on every frame, 1920x1080 at 30 fps, and Whisper must hear the expected words (the tool prints them: quote them in your "
             "report). FLAG a clip whose heard words differ from the plan or whose source is gone; never trim a clip into a different meaning.")
-    return common + extra.get(builder, "") + _qa_feedback(prev or {}, todo)
+    return common + extra.get(builder, "") + qa_feedback(prev or {}, todo)
 
 
-def _mid_frame(video: Path, dest: Path) -> Optional[Path]:
+def mid_frame(video: Path, dest: Path) -> Optional[Path]:
     dest.parent.mkdir(parents=True, exist_ok=True)
-    d = _duration(video) or 0.0
+    d = probe_duration(video) or 0.0
     r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{d / 2:.3f}", "-i", str(video), "-frames:v", "1", str(dest)],
                        capture_output=True, text=True)
     return dest if r.returncode == 0 and dest.is_file() else None
@@ -2149,8 +2149,8 @@ def _wb_stills_qa(state: LongformState, node: str, proj: Path, row: dict[str, An
             defects.append(f"{s.name}: never opened by visual-qa")
         elif str(v.get("verdict", "")).upper() != "PASS":
             defects.append(f"{s.name}: " + "; ".join(v.get("defects") or [])[:400] + f" -> FIX: {str(v.get('fix', ''))[:300]}")
-    verdict = {"comp_sha": sha, "pass": not defects, "defects": defects, "assets": got, "at": C._now_iso()}
-    C._write_json_atomic(qa_dir / "VISUAL-QA.json", verdict)
+    verdict = {"comp_sha": sha, "pass": not defects, "defects": defects, "assets": got, "at": C.now_iso()}
+    C.write_json_atomic(qa_dir / "VISUAL-QA.json", verdict)
     return verdict
 
 
@@ -2187,7 +2187,7 @@ def _whiteboard_lane(state: LongformState, node: str, proj: Path, todo: list[dic
         qa_dir.mkdir(parents=True, exist_ok=True)
         out = proj / "assets" / "whiteboard" / f"{wid}.mp4"
         brief = _wb_brief(proj, row, wj, plan)
-        feedback = _qa_feedback(prev, [e])          # the rendered clip failed the common visual-qa pass and was moved aside
+        feedback = qa_feedback(prev, [e])          # the rendered clip failed the common visual-qa pass and was moved aside
         rebuild = redo or bool(feedback)
         verdict = None
         for rnd in (1, 2):
@@ -2245,8 +2245,8 @@ def _whiteboard_lane(state: LongformState, node: str, proj: Path, todo: list[dic
             rej.mkdir(parents=True, exist_ok=True)
             shutil.move(str(out), str(rej / f"{out.stem}.frames{got}{out.suffix}"))
             continue
-        C._write_json_atomic(qa_dir / "render.json", {"comp": comp, "comp_sha": _wb_sha(comp_file), "frames": got,
-                                                      "out": str(out), "at": C._now_iso()})
+        C.write_json_atomic(qa_dir / "render.json", {"comp": comp, "comp_sha": _wb_sha(comp_file), "frames": got,
+                                                      "out": str(out), "at": C.now_iso()})
     return problems
 
 
@@ -2259,15 +2259,15 @@ def assets(state: LongformState) -> dict[str, Any]:
     node = "assets"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     plan_p = C.doc(proj, "cover_plan")
     if not plan_p.is_file():
-        return C._fail(state, node, "COVER-PLAN.json missing")
+        return C.fail_node(state, node, "COVER-PLAN.json missing")
     plan = json.loads(plan_p.read_text(encoding="utf-8"))
     fs = C.final_spine(proj, scope)
-    exp = _asset_expectations(plan)
+    exp = asset_expectations(plan)
     if not exp:
-        return C._fail(state, node, "the cover plan commits to no renderable assets")
+        return C.fail_node(state, node, "the cover plan commits to no renderable assets")
     for sub in set(ASSET_FOLDERS.values()) | {"slide-sources"}:
         (proj / "assets" / sub).mkdir(parents=True, exist_ok=True)
     redo = _redo(state, node)
@@ -2280,11 +2280,11 @@ def assets(state: LongformState) -> dict[str, Any]:
             prev = {}
     jobs = {}
     for e in exp:
-        have = _asset_files(proj, e)
+        have = asset_files(proj, e)
         # a partially rejected id (a FAILED state/crop file moved aside for rebuild while a sibling file remains) rebuilds too
         have_stems = {f.stem for f in have}
-        gone = any(str(a.get("verdict", "")).upper() != "PASS" and _qa_names_id(_qa_stem(a.get("path", "")), e["id"])
-                   and _qa_stem(a.get("path", "")) not in have_stems for a in prev.values())
+        gone = any(str(a.get("verdict", "")).upper() != "PASS" and qa_names_id(qa_stem(a.get("path", "")), e["id"])
+                   and qa_stem(a.get("path", "")) not in have_stems for a in prev.values())
         need = redo or not have or gone
         b = BUILDER_OF[e["kind"]]
         jobs.setdefault(b, {"todo": [], "done": []})
@@ -2314,22 +2314,22 @@ def assets(state: LongformState) -> dict[str, Any]:
             dispatch["whiteboard-builder"] = wb_job
     else:
         print(f"[longform] {node}: every asset already on disk; skipping the builders", flush=True)
-    missing = [e for e in exp if not _asset_files(proj, e)]
+    missing = [e for e in exp if not asset_files(proj, e)]
     if missing:
         by_b = {}
         for e in missing:
             by_b.setdefault(BUILDER_OF[e["kind"]], []).append(e["id"])
-        return C._fail(state, node, "assets still missing after the builders ran: "
+        return C.fail_node(state, node, "assets still missing after the builders ran: "
                        + "; ".join(f"{b}: {', '.join(ids)}" for b, ids in by_b.items())
                        + (" | whiteboard lane: " + " | ".join(wb_problems)[:700] if wb_problems else "")
                        + " (read graph/data/agent-assets-<builder>-<project>.log; a re-drive dispatches only the missing ids)")
     # ── visual-qa: every file without a prior PASS (video slots contribute a mid frame); PASSes carry over ──
     lines, carried, pairs = [], [], []
     for e in exp:
-        for f in _asset_files(proj, e):
+        for f in asset_files(proj, e):
             shown = f
             if f.suffix.lower() in VIDEO_EXT:
-                shown = _mid_frame(f, proj / "_previews" / "qa" / "assets" / f"{f.stem}.mid.png") or f
+                shown = mid_frame(f, proj / "_previews" / "qa" / "assets" / f"{f.stem}.mid.png") or f
             pairs.append((f, shown))
             pa = prev.get(shown.name)
             if pa and str(pa.get("verdict", "")).upper() == "PASS":
@@ -2352,7 +2352,7 @@ def assets(state: LongformState) -> dict[str, Any]:
                     "Every asset listed must appear in `assets` with PASS or FAIL.")
         rc, out = C.spawn_agent(state, node, "visual-qa", prompt, f"agent-assets-visual-qa-{proj.name}.log")
         if not C.persist_agent_json(out, new_dest, want_key="assets"):
-            return C._fail(state, node, f"visual-qa returned no usable verdict JSON (rc {rc})", out)
+            return C.fail_node(state, node, f"visual-qa returned no usable verdict JSON (rc {rc})", out)
         fresh = json.loads(new_dest.read_text(encoding="utf-8")).get("assets", [])
         # one entry per file; a fresh verdict (the newest look, even on a file QA re-checked unasked) wins over a carried one
         by_name = {Path(a.get("path", "")).name: a for a in carried}
@@ -2363,7 +2363,7 @@ def assets(state: LongformState) -> dict[str, Any]:
                           "failed": sum(1 for a in merged if str(a.get("verdict", "")).upper() != "PASS"),
                           "carried_over": len(carried), "fresh": len(fresh)},
               "must_fix": [a.get("path") for a in merged if str(a.get("verdict", "")).upper() != "PASS"]}
-        C._write_json_atomic(qa_dest, qa)
+        C.write_json_atomic(qa_dest, qa)
         new_dest.unlink(missing_ok=True)
     else:
         print(f"[longform] {node}: every file already carries a visual-qa PASS", flush=True)
@@ -2371,11 +2371,11 @@ def assets(state: LongformState) -> dict[str, Any]:
     current = {Path(s).name for _, s in pairs}   # a verdict on a file already moved aside is not this round's
     fails = [a for a in qa.get("assets", []) if str(a.get("verdict", "")).upper() != "PASS" and Path(str(a.get("path", ""))).name in current]
     if fails:
-        moved = _reject_qa_fails(fails, pairs, proj / "_previews" / "qa" / "rejected")
-        return C._fail(state, node, f"visual-qa FAILED {len(fails)} asset(s): "
+        moved = reject_qa_fails(fails, pairs, proj / "_previews" / "qa" / "rejected")
+        return C.fail_node(state, node, f"visual-qa FAILED {len(fails)} asset(s): "
                        + "; ".join(f"{Path(a.get('path', '?')).name}: {', '.join(a.get('defects') or [])[:140]}" for a in fails[:8])
                        + f" (moved {len(moved)} failing file(s) to _previews/qa/rejected/: a re-drive rebuilds ONLY those, with these defects as feedback)")
-    return {"steps": C._step(state, node, "ran", f"{len(exp)} asset id(s) built ({len(dispatch)} builder(s) dispatched), visual-qa PASS on {len(qa.get('assets', []))} file(s)")}
+    return {"steps": C.record_step(state, node, "ran", f"{len(exp)} asset id(s) built ({len(dispatch)} builder(s) dispatched), visual-qa PASS on {len(qa.get('assets', []))} file(s)")}
 
 
 def _has_audio(video: Path) -> bool:
@@ -2391,13 +2391,13 @@ def verify_assets(state: LongformState) -> dict[str, Any]:
     node = "verify_assets"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     plan = json.loads(C.doc(proj, "cover_plan").read_text(encoding="utf-8"))
-    exp = _asset_expectations(plan)
+    exp = asset_expectations(plan)
     problems = []
     claimed = set()
     for e in exp:
-        files = _asset_files(proj, e)
+        files = asset_files(proj, e)
         if not files:
             problems.append(f"{e['id']} has no file in assets/{e['folder']}/")
         claimed.update(files)
@@ -2411,7 +2411,7 @@ def verify_assets(state: LongformState) -> dict[str, Any]:
     for e in exp:
         if e["kind"] not in ("envato", "chatgpt"):
             continue
-        for f in _asset_files(proj, e):
+        for f in asset_files(proj, e):
             h = hashlib.sha256(f.read_bytes()).hexdigest()
             if h in seen:
                 problems.append(f"byte-duplicate b-roll: {f.name} == {seen[h]} (house rule #12)")
@@ -2423,16 +2423,16 @@ def verify_assets(state: LongformState) -> dict[str, Any]:
     for e in exp:
         if e["kind"] != "clip-insert":
             continue
-        for f in _asset_files(proj, e):
+        for f in asset_files(proj, e):
             if not _has_audio(f):
                 problems.append(f"{f.name} has NO audio stream (a clip insert plays with its own voice; recapture with capture_clip_insert.py)")
-            elif want_len.get(e["id"]) and abs((_duration(f) or 0) - want_len[e["id"]]) > 0.3:
-                problems.append(f"{f.name} is {(_duration(f) or 0):.2f}s, the plan says {want_len[e['id']]:.2f}s")
+            elif want_len.get(e["id"]) and abs((probe_duration(f) or 0) - want_len[e["id"]]) > 0.3:
+                problems.append(f"{f.name} is {(probe_duration(f) or 0):.2f}s, the plan says {want_len[e['id']]:.2f}s")
     # whiteboard beats: rendered silent (--no-audio; the draw-on SFX are post-mix rows), exactly the window's frames
     for e in exp:
         if e["kind"] != "whiteboard":
             continue
-        for f in _asset_files(proj, e):
+        for f in asset_files(proj, e):
             if f.name != f"{e['id']}.mp4":
                 problems.append(f"{f.name}: a whiteboard clip is assets/whiteboard/{e['id']}.mp4, nothing else")
                 continue
@@ -2454,8 +2454,8 @@ def verify_assets(state: LongformState) -> dict[str, Any]:
             elif v != "PASS":
                 problems.append(f"{f.name} visual-qa {v}")
     if problems:
-        return C._fail(state, node, f"{len(problems)} reconcile problem(s): " + " | ".join(problems[:12]))
-    return {"steps": C._step(state, node, "ran", f"{len(exp)} ids / {len(claimed)} files reconciled, zero orphans, visual-qa clean")}
+        return C.fail_node(state, node, f"{len(problems)} reconcile problem(s): " + " | ".join(problems[:12]))
+    return {"steps": C.record_step(state, node, "ran", f"{len(exp)} ids / {len(claimed)} files reconciled, zero orphans, visual-qa clean")}
 
 
 EP_SKILL = C.SKILLS / "edit-plan-and-cue-sheet"
@@ -2515,18 +2515,18 @@ def edit_plan(state: LongformState) -> dict[str, Any]:
     node = "edit_plan"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     ep, cs = C.doc(proj, "edit_plan"), C.doc(proj, "cue_sheet")
     fs = C.final_spine(proj, scope)
-    duration = (_duration(fs) or 0.0) if fs else 0.0
+    duration = (probe_duration(fs) or 0.0) if fs else 0.0
     if not (ep.is_file() and cs.is_file() and not _redo(state, node)):
         # the joins inside every FACE window (frame-exact): the punch-in + library light leak land ON them (overlays.md 1)
         rc, out = C.run_streaming([sys.executable, "-u", str(LIST_FACE_JOINS), str(proj), "--scope", scope], state, node)
         if rc != 0:
-            return C._fail(state, node, "list_face_joins.py failed to write spine/jumpcuts-final.json", out)
+            return C.fail_node(state, node, "list_face_joins.py failed to write spine/jumpcuts-final.json", out)
         rc, out = C.run_streaming([sys.executable, "-u", str(GEN_EDITPLAN), str(proj), "--scope", scope], state, node)
         if rc != 0:
-            return C._fail(state, node, "gen_editplan.py failed to seed the event log", out)
+            return C.fail_node(state, node, "gen_editplan.py failed to seed the event log", out)
         seed = proj / "_previews" / "EDIT-PLAN.seed.md"
         prompt = (f"Author the pre-build blueprint pair for the longform-edited project `{proj.name}` (folder `{proj}`): "
                   f"`{ep}` and `{cs}`.\nSeed event log (every SAY line, cover beat, bed, duck, hard hit, FACE window and chapter "
@@ -2554,12 +2554,12 @@ def edit_plan(state: LongformState) -> dict[str, Any]:
         rc, out = C.spawn_agent(state, node, "edit-plan-author", prompt, f"agent-edit-plan-{proj.name}.log")
         for p in (ep, cs):
             if not p.is_file() or p.stat().st_size < 1500:
-                return C._fail(state, node, f"edit-plan-author did not write {p.name} (rc {rc})", out)
+                return C.fail_node(state, node, f"edit-plan-author did not write {p.name} (rc {rc})", out)
     ok, events, warns, out = _lint_edit_plan(state, node, proj, duration)
     if not ok:
-        return C._fail(state, node, "EDIT-PLAN.md / CUE-SHEET.md fail lint_edit_plan.py (see FAIL lines above; fix and re-drive, "
+        return C.fail_node(state, node, "EDIT-PLAN.md / CUE-SHEET.md fail lint_edit_plan.py (see FAIL lines above; fix and re-drive, "
                                     "--redo edit_plan re-runs the author)", out)
-    return {"steps": C._step(state, node, "ran", f"EDIT-PLAN.md ({events} events) + CUE-SHEET.md written, lint PASS ({warns} warning(s))")}
+    return {"steps": C.record_step(state, node, "ran", f"EDIT-PLAN.md ({events} events) + CUE-SHEET.md written, lint PASS ({warns} warning(s))")}
 
 
 TRANSITION_LIB = C.REPO_ROOT / "video-creation" / "assets" / "transitions" / "library.json"
@@ -2745,10 +2745,10 @@ def transitions(state: LongformState) -> dict[str, Any]:
     node = "transitions"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     dest, _ = C.doc(proj, "transition_plan"), C.doc(proj, "transitions")
     fs = C.final_spine(proj, scope)
-    duration = (_duration(fs) or 0.0) if fs else 0.0
+    duration = (probe_duration(fs) or 0.0) if fs else 0.0
     if not (dest.is_file() and not _redo(state, node)):
         prompt = (f"Author the TRANSITION plan for the longform-edited project `{proj.name}` (folder `{proj}`).\n"
                   f"FINAL spine: `{fs}` ({duration:.2f}s, 30 fps; every tc is a final-spine second, pre-card-pause).\n"
@@ -2768,31 +2768,31 @@ def transitions(state: LongformState) -> dict[str, Any]:
                   f"Return the JSON per your definition AND also save it to EXACTLY `{dest}` with Bash (a quoted heredoc).")
         rc, out = C.spawn_agent(state, node, "transition-strategist", prompt, f"agent-transitions-{proj.name}.log")
         if not C.persist_agent_json(out, dest, want_key="transitions"):
-            return C._fail(state, node, f"transition-strategist returned no usable TRANSITION-PLAN.json (rc {rc})", out)
+            return C.fail_node(state, node, f"transition-strategist returned no usable TRANSITION-PLAN.json (rc {rc})", out)
     try:
         plan = json.loads(dest.read_text(encoding="utf-8"))
     except Exception as e:
-        return C._fail(state, node, f"TRANSITION-PLAN.json invalid JSON: {e}")
+        return C.fail_node(state, node, f"TRANSITION-PLAN.json invalid JSON: {e}")
     before = json.dumps(plan, sort_keys=True)
     plan = _normalize_transition_ids(plan)
     if json.dumps(plan, sort_keys=True) != before:
-        C._write_json_atomic(dest, plan)
+        C.write_json_atomic(dest, plan)
     why = _transition_plan_check(plan, duration) or _face_style_check(plan, proj)
     if why:
-        return C._fail(state, node, f"TRANSITION-PLAN.json failed verification: {why} (fix the plan and re-drive; --redo transitions re-runs the strategist)")
+        return C.fail_node(state, node, f"TRANSITION-PLAN.json failed verification: {why} (fix the plan and re-drive; --redo transitions re-runs the strategist)")
     v_ok, v_msg = _usage_check(state, node, proj, "transitions")
     if not v_ok:
-        return C._fail(state, node, "TRANSITION-PLAN.json repeats the previous video's card / melt / spin look (see the USAGE FAIL lines "
+        return C.fail_node(state, node, "TRANSITION-PLAN.json repeats the previous video's card / melt / spin look (see the USAGE FAIL lines "
                                     "above): pick another (--redo transitions), or record Mike's waiver as `usage_waivers` in the plan")
     args = [sys.executable, "-u", str(RENDER_TRANSITIONS), str(proj)] + (["--force"] if _redo(state, node) else [])
     rc, out = C.run_streaming(args, state, node)
     if rc != 0:
-        return C._fail(state, node, "render_transitions.py failed", out)
+        return C.fail_node(state, node, "render_transitions.py failed", out)
     rc, out = C.run_streaming([sys.executable, "-u", str(LINT_TRANSITIONS), str(proj)], state, node)
     m = TR_LINT_RE.search(out or "")
     if rc != 0 or not m or m.group(1) != "PASS":
-        return C._fail(state, node, "TRANSITIONS.md fails lint_transitions.py (see FAIL lines above)", out)
-    return {"steps": C._step(state, node, "ran", f"TRANSITION-PLAN.json ok ({m.group(2)} scene changes), {v_msg}, TRANSITIONS.md rendered, lint PASS")}
+        return C.fail_node(state, node, "TRANSITIONS.md fails lint_transitions.py (see FAIL lines above)", out)
+    return {"steps": C.record_step(state, node, "ran", f"TRANSITION-PLAN.json ok ({m.group(2)} scene changes), {v_msg}, TRANSITIONS.md rendered, lint PASS")}
 
 
 RECONCILE_DOCS = EP_SKILL / "reconcile_docs.py"
@@ -2808,20 +2808,20 @@ def reconcile_docs(state: LongformState) -> dict[str, Any]:
     node = "reconcile_docs"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     fs = C.final_spine(proj, scope)
-    duration = (_duration(fs) or 0.0) if fs else 0.0
+    duration = (probe_duration(fs) or 0.0) if fs else 0.0
     rc, out = C.run_streaming([sys.executable, "-u", str(RECONCILE_DOCS), str(proj), "--apply"], state, node)
     m = RECONCILE_RE.search(out or "")
     if rc != 0 or not m or m.group(1) != "PASS":
-        return C._fail(state, node, "blueprint set does not reconcile (see FAIL lines above; fix the named rows by hand, then re-drive)", out)
+        return C.fail_node(state, node, "blueprint set does not reconcile (see FAIL lines above; fix the named rows by hand, then re-drive)", out)
     ok, _, _, out2 = _lint_edit_plan(state, node, proj, duration)
     if not ok:
-        return C._fail(state, node, "EDIT-PLAN.md / CUE-SHEET.md fail lint_edit_plan.py after the fan-in", out2)
+        return C.fail_node(state, node, "EDIT-PLAN.md / CUE-SHEET.md fail lint_edit_plan.py after the fan-in", out2)
     rc, out3 = C.run_streaming([sys.executable, "-u", str(LINT_TRANSITIONS), str(proj)], state, node)
     if rc != 0:
-        return C._fail(state, node, "TRANSITIONS.md fails lint_transitions.py after the fan-in", out3)
-    return {"steps": C._step(state, node, "ran", f"{m.group(2)} transition pick(s) fanned into the event log, cross-check PASS, both lints PASS")}
+        return C.fail_node(state, node, "TRANSITIONS.md fails lint_transitions.py after the fan-in", out3)
+    return {"steps": C.record_step(state, node, "ran", f"{m.group(2)} transition pick(s) fanned into the event log, cross-check PASS, both lints PASS")}
 
 
 def lint_docset(state: LongformState) -> dict[str, Any]:
@@ -2829,11 +2829,11 @@ def lint_docset(state: LongformState) -> dict[str, Any]:
     was deleted 2026-11-27). The full §13 set + §13a naming + the transcript-first order, every video."""
     node = "lint_docset"
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     ok, warns, out = run_lint_docset(state, node, "build")
     if not ok:
-        return C._fail(state, node, "document set fails the pre-build gate (see FAIL lines above)", out)
-    return {"steps": C._step(state, node, "ran", f"docset PASS ({warns} warning(s) to review)")}
+        return C.fail_node(state, node, "document set fails the pre-build gate (see FAIL lines above)", out)
+    return {"steps": C.record_step(state, node, "ran", f"docset PASS ({warns} warning(s) to review)")}
 
 
 def gate_blueprint(state: LongformState) -> dict[str, Any]:
@@ -2864,12 +2864,12 @@ def _plan_inserts(proj: Path) -> list[tuple[float, Optional[Path], str]]:
     out = []
     for ci in plan.get("clip_inserts") or []:
         e = {"id": str(ci.get("id")), "kind": "clip-insert", "folder": ASSET_FOLDERS["clip-insert"]}
-        files = _asset_files(proj, e)
+        files = asset_files(proj, e)
         out.append((float(ci.get("splice_at") or 0), files[0] if files else None, e["id"]))
     return sorted(out, key=lambda x: x[0])
 
 
-def _end_hold_extra(proj: Path, scope: str) -> float:
+def end_hold_extra(proj: Path, scope: str) -> float:
     """Seconds the comp legitimately runs PAST the paused spine: MUSIC-PLAN `end_card_hold.hold_until_sec` (a source-spine
     second, Mike's plan-gate ruling, e.g. the closing chord ringing out on a held end card, tao-detailed 2026-10-16) minus
     the source spine's own length. 0 when the plan holds nothing, or when `trim` is set (Mike 2026-10-22, kcc20: the video
@@ -2880,7 +2880,7 @@ def _end_hold_extra(proj: Path, scope: str) -> float:
     except Exception:
         return 0.0
     fs = C.final_spine(proj, scope)
-    return max(0.0, until - (_duration(fs) or until)) if (until and fs) else 0.0
+    return max(0.0, until - (probe_duration(fs) or until)) if (until and fs) else 0.0
 
 
 def _waived_cards(proj: Path) -> dict[float, tuple[str, str]]:
@@ -2929,11 +2929,11 @@ def card_pauses(state: LongformState) -> dict[str, Any]:
     node = "card_pauses"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     fs = C.final_spine(proj, scope)   # the SOURCE spine (never the paused one)
     cards, untitled = card_titles(proj)
     if not fs or untitled:
-        return C._fail(state, node, "final spine missing" if not fs else f'card ON without a title in straight quotes (write card ON "THE TITLE") in AS-RECORDED.md: {", ".join(untitled)}')
+        return C.fail_node(state, node, "final spine missing" if not fs else f'card ON without a title in straight quotes (write card ON "THE TITLE") in AS-RECORDED.md: {", ".join(untitled)}')
     source = fs
     pause_s = float(state.get("card_pause") or DEFAULT_CARD_PAUSE)
     inserts = _plan_inserts(proj)
@@ -2947,23 +2947,23 @@ def card_pauses(state: LongformState) -> dict[str, Any]:
         paused = fs.with_name(f"{scope}.{chr(ord(letter.group(1)) + 1) if letter else 'g'}.paused.mp4")
         if not paused.is_file() or paused.stat().st_size != fs.stat().st_size:
             shutil.copyfile(fs, paused)
-        d = _duration(paused) or 0.0
-        C._write_json_atomic(paused.with_suffix(".json"), {
+        d = probe_duration(paused) or 0.0
+        C.write_json_atomic(paused.with_suffix(".json"), {
             "pauses": [], "pause_s": pause_s, "source": str(fs), "output": str(paused), "output_duration_s": round(d, 3), "fps": 30.0,
             "note": "no card ON, no clip insert, no beat pause: an identity copy of the final spine, so sh(t) = t"})
         rc, out = C.run_streaming([sys.executable, "-u", str(CHECK_SPINE_FPS), str(paused), "30"], state, node)
         if rc != 0:
-            return C._fail(state, node, "paused spine fps != 30 (check_spine_fps.py)", out)
+            return C.fail_node(state, node, "paused spine fps != 30 (check_spine_fps.py)", out)
         dest = proj / "assets" / "spine.mp4"
         dest.parent.mkdir(parents=True, exist_ok=True)
         if not dest.is_file() or dest.stat().st_size != paused.stat().st_size:
             shutil.copyfile(paused, dest)
         C.mark_manual(proj, node)
-        return {"steps": C._step(state, node, "ran", f"nothing to bake (no card ON, no clip insert, no beat pause): {paused.name} = "
+        return {"steps": C.record_step(state, node, "ran", f"nothing to bake (no card ON, no clip insert, no beat pause): {paused.name} = "
                                                      f"{fs.name} ({d:.2f}s), copied to assets/spine.mp4")}
     missing = [cid for _, f, cid in inserts if f is None]
     if missing:
-        return C._fail(state, node, f"clip insert file(s) missing in assets/clip-inserts/: {', '.join(missing)} "
+        return C.fail_node(state, node, f"clip insert file(s) missing in assets/clip-inserts/: {', '.join(missing)} "
                                     "(the assets node captures them with capture_clip_insert.py; re-drive from assets)")
     letter = re.search(rf"^{re.escape(scope)}\.([a-z])\.", fs.name)
     nxt = chr(ord(letter.group(1)) + 1) if letter else "g"
@@ -2995,10 +2995,10 @@ def card_pauses(state: LongformState) -> dict[str, Any]:
                     "--pause", f"{pause_s}", "--out", str(cards_out), "--json", str(cards_side)]
             rc, out = C.run_streaming(args, state, node)
             if rc != 0:
-                return C._fail(state, node, "bake_card_pauses.py failed (a boundary with no silence trough: move that card per comp-build §5, as kaspa 30bps did)", out)
+                return C.fail_node(state, node, "bake_card_pauses.py failed (a boundary with no silence trough: move that card per comp-build §5, as kaspa 30bps did)", out)
         else:
             cards_side = fs.with_name(f"{scope}.{nxt}.cards.json")   # no title cards: an empty card sidecar for the insert baker
-            C._write_json_atomic(cards_side, {"pauses": [], "pause_s": pause_s, "source": str(source),
+            C.write_json_atomic(cards_side, {"pauses": [], "pause_s": pause_s, "source": str(source),
                                               "note": "no chapter card ON; written so bake_clip_insert.py can bake the clip inserts"})
         if inserts:
             args = [sys.executable, "-u", str(BAKE_CLIP_INSERT), str(source), "--cards-json", str(cards_side),
@@ -3007,7 +3007,7 @@ def card_pauses(state: LongformState) -> dict[str, Any]:
                 args += ["--insert", f"{t}:{f}:{cid}"]
             rc, out = C.run_streaming(args, state, node)
             if rc != 0:
-                return C._fail(state, node, "bake_clip_insert.py failed (a splice point with no silence trough, or a clip without its own "
+                return C.fail_node(state, node, "bake_clip_insert.py failed (a splice point with no silence trough, or a clip without its own "
                                             "audio: see above; move splice_at in COVER-PLAN.json or recapture the clip, then re-drive)", out)
     side = paused.with_suffix(".json")
     meta = json.loads(side.read_text(encoding="utf-8"))
@@ -3021,20 +3021,20 @@ def card_pauses(state: LongformState) -> dict[str, Any]:
     src_for_gate = Path(meta.get("source") or (source or fs))
     rc, out = C.run_streaming([sys.executable, "-u", str(LINT_PAUSE_SILENCE), "--inserts", inserts, str(src_for_gate)], state, node)
     if rc != 0:
-        return C._fail(state, node, "lint-pause-silence.py FAILED on the snapped insert points (see above)", out)
+        return C.fail_node(state, node, "lint-pause-silence.py FAILED on the snapped insert points (see above)", out)
     rc, out = C.run_streaming([sys.executable, "-u", str(CHECK_SPINE_FPS), str(paused), "30"], state, node)
     if rc != 0:
-        return C._fail(state, node, "paused spine fps != 30 (check_spine_fps.py)", out)
+        return C.fail_node(state, node, "paused spine fps != 30 (check_spine_fps.py)", out)
     # every pause's own length: title cards = pause_s, a spliced clip insert = the clip's length (bake_clip_insert.py, 2026-10-08)
-    expect = (_duration(src_for_gate) or 0.0) + sum(float(pz.get("dur") or meta.get("pause_s") or pause_s) for pz in meta.get("pauses") or [])
-    got = _duration(paused) or 0.0
+    expect = (probe_duration(src_for_gate) or 0.0) + sum(float(pz.get("dur") or meta.get("pause_s") or pause_s) for pz in meta.get("pauses") or [])
+    got = probe_duration(paused) or 0.0
     if abs(got - expect) > 0.15:
-        return C._fail(state, node, f"paused spine is {got:.3f}s, expected {expect:.3f}s")
+        return C.fail_node(state, node, f"paused spine is {got:.3f}s, expected {expect:.3f}s")
     # LISTEN, not just measure silence: a plosive closure inside a word is real silence and passes every silence gate.
     # The first word heard after each card must start like the chapter's first word in AS-RECORDED.md.
     rc, out = C.run_streaming([sys.executable, "-u", str(CHECK_CARD_WORDS), str(proj), "--paused", str(paused), "--sidecar", str(side)], state, node)
     if rc != 0:
-        return C._fail(state, node, "a chapter card splits a word or sits after the voice (check_card_words.py): set that chapter's "
+        return C.fail_node(state, node, "a chapter card splits a word or sits after the voice (check_card_words.py): set that chapter's "
                                     "AS-RECORDED header start to the first word's TRUE onset (RMS, not Whisper) and re-drive with "
                                     "--redo card_pauses", out)
     dest = proj / "assets" / "spine.mp4"
@@ -3044,7 +3044,7 @@ def card_pauses(state: LongformState) -> dict[str, Any]:
     C.mark_manual(proj, node)  # the spine letter advanced; downstream nodes read assets/spine.mp4
     n_ins = sum(1 for p in meta.get("pauses") or [] if p.get("clip"))
     n_beat = sum(1 for p in meta.get("pauses") or [] if p.get("beat"))
-    return {"steps": C._step(state, node, "ran", f"{len(cards)} card pause(s) x {pause_s}s + {n_beat} beat pause(s) + {n_ins} clip insert(s) baked -> {paused.name} ({got:.2f}s), gate PASS, copied to assets/spine.mp4")}
+    return {"steps": C.record_step(state, node, "ran", f"{len(cards)} card pause(s) x {pause_s}s + {n_beat} beat pause(s) + {n_ins} clip insert(s) baked -> {paused.name} ({got:.2f}s), gate PASS, copied to assets/spine.mp4")}
 
 
 BUILD_CAPTIONS = C.SCRIPTS / "build_project_captions.py"
@@ -3061,7 +3061,7 @@ def captions(state: LongformState) -> dict[str, Any]:
     node = "captions"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     side = proj / "assets" / "captions.json"
     if not (side.is_file() and not _redo(state, node)):
         args = [sys.executable, "-u", str(BUILD_CAPTIONS), str(proj), "--scope", scope]
@@ -3072,47 +3072,47 @@ def captions(state: LongformState) -> dict[str, Any]:
         if "none" in cscope:
             # CAPTIONS OFF for the whole video (Mike's per-video scope `none`, 2026-11-04 quant): an EMPTY captions module + sidecar so
             # the comp's import resolves and renders nothing; the builder never runs.
-            ts_off = REMOTION / "src" / (_pascal(proj.name) + "Captions.ts")
+            ts_off = REMOTION / "src" / (pascal(proj.name) + "Captions.ts")
             ts_off.write_text("// CAPTIONS OFF for this video (GRAPH-PROGRESS.json settings.caption_scope = none). Generated by the graph.\n"
                               "export const ZCAPTIONS: { t: number; h: string }[] = [];\n"
                               "export const CAPTION_WINDOWS: [number, number][] = [];\n", encoding="utf-8")
             side.parent.mkdir(parents=True, exist_ok=True)
             side.write_text(json.dumps({"file": str(ts_off), "windows": [], "groups": 0, "captions_none": True,
                                         "note": "captions OFF (per-video scope none)"}, indent=1), encoding="utf-8")
-            return {"steps": C._step(state, node, "ran", f"captions OFF for this video (scope none) -> empty {ts_off.name}")}
+            return {"steps": C.record_step(state, node, "ran", f"captions OFF for this video (scope none) -> empty {ts_off.name}")}
         if "all-faces" in cscope:
             args.append("--all-faces")
         if "envato" in cscope:
             args.append("--over-envato")
         rc, out = C.run_streaming(args, state, node)
         if rc != 0:
-            return C._fail(state, node, "build_project_captions.py failed (no FACE hold over 5 s? pass --caption-windows a-b for a cold-open exception)", out)
+            return C.fail_node(state, node, "build_project_captions.py failed (no FACE hold over 5 s? pass --caption-windows a-b for a cold-open exception)", out)
     meta = json.loads(side.read_text(encoding="utf-8"))
     if meta.get("captions_none"):
-        return {"steps": C._step(state, node, "skipped", "captions OFF for this video (scope none)")}
+        return {"steps": C.record_step(state, node, "skipped", "captions OFF for this video (scope none)")}
     ts = Path(meta.get("file", ""))
     if not ts.is_file():
-        return C._fail(state, node, f"captions file missing: {ts}")
+        return C.fail_node(state, node, f"captions file missing: {ts}")
     rows = re.findall(r"\{\s*t:\s*([\d.]+)\s*,\s*h:\s*'((?:[^'\\]|\\.)*)'", ts.read_text(encoding="utf-8"))
     if not rows or int(meta.get("groups", 0)) != len(rows):
-        return C._fail(state, node, f"captions file carries {len(rows)} groups, sidecar says {meta.get('groups')}")
+        return C.fail_node(state, node, f"captions file carries {len(rows)} groups, sidecar says {meta.get('groups')}")
     wins = [(float(a), float(b)) for a, b in meta.get("windows") or []]
     ssw = None
     if C.face_mode(proj) == "mixed":   # house rule #1c: never a caption on a screen share
         if "screenshare_windows" not in meta:
-            return C._fail(state, node, "FACE MODE = mixed but assets/captions.json predates the mixed build (no screenshare_windows): "
+            return C.fail_node(state, node, "FACE MODE = mixed but assets/captions.json predates the mixed build (no screenshare_windows): "
                                         "--redo captions")
         ssw = [(float(a), float(b)) for a, b in meta["screenshare_windows"]]
     for t, h in rows:
         if not any(a - 0.05 <= float(t) <= b for a, b in wins):
-            return C._fail(state, node, f"caption group at {t}s lies outside every caption window")
+            return C.fail_node(state, node, f"caption group at {t}s lies outside every caption window")
         if ssw and any(a + 0.05 < float(t) < b - 0.05 for a, b in ssw):
-            return C._fail(state, node, f"caption group at {t}s lands in a SCREENSHARE window (FACE MODE = mixed: captions on the gated "
+            return C.fail_node(state, node, f"caption group at {t}s lands in a SCREENSHARE window (FACE MODE = mixed: captions on the gated "
                                         "FACE windows only)")
         if re.search(r"\bcasper\b|\u2014", h, re.I):
-            return C._fail(state, node, f"caption text still carries a brand mishear / em dash: {h!r}")
+            return C.fail_node(state, node, f"caption text still carries a brand mishear / em dash: {h!r}")
     covers = meta.get("cover_windows") or []
-    return {"steps": C._step(state, node, "ran", f"{len(rows)} caption groups over {len(wins)} window(s)"
+    return {"steps": C.record_step(state, node, "ran", f"{len(rows)} caption groups over {len(wins)} window(s)"
                              + (" (every FACE hold" if meta.get("all_faces") else " (FACE holds > 5 s")
                              + (f" + {len(covers)} Envato beat(s))" if covers else ")") + f" -> {ts.name}")}
 
@@ -3122,11 +3122,11 @@ COMP_GATES = C.SKILLS / "comp-build"
 BROLL_MOTION = C.SKILLS / "video-qa" / "check_broll_motion.py"
 
 
-def _pascal(slug: str) -> str:
+def pascal(slug: str) -> str:
     return "".join(p[:1].upper() + p[1:] for p in re.split(r"[^A-Za-z0-9]+", slug) if p)
 
 
-def _has_audio_stream(video: Path) -> bool:
+def has_audio_stream(video: Path) -> bool:
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_type",
                         "-of", "csv=p=0", str(video)], capture_output=True, text=True)
     return "audio" in (r.stdout or "")
@@ -3140,7 +3140,7 @@ def _latest_draft(proj: Path) -> Optional[Path]:
     return max(cands)[1] if cands else None
 
 
-def _paused_meta(proj: Path, scope: str) -> tuple[dict[str, Any], Optional[Path]]:
+def paused_meta(proj: Path, scope: str) -> tuple[dict[str, Any], Optional[Path]]:
     fs = C.paused_spine(proj, scope)
     side = fs.with_suffix(".json") if fs else None
     return (json.loads(side.read_text(encoding="utf-8")) if side and side.is_file() else {}), fs
@@ -3154,14 +3154,14 @@ def comp_build(state: LongformState) -> dict[str, Any]:
     node = "comp_build"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
-    comp_id = _pascal(proj.name)
+        return {"steps": C.record_step(state, node, "stub")}
+    comp_id = pascal(proj.name)
     comp = REMOTION / "src" / f"{comp_id}.tsx"
     report = proj / "_previews" / "comp-build-report.json"
-    meta, paused = _paused_meta(proj, scope)
+    meta, paused = paused_meta(proj, scope)
     if not paused or not meta:
-        return C._fail(state, node, "paused spine + sidecar missing (card_pauses must run first)")
-    src_secs = _duration(Path(meta.get("source", ""))) if meta.get("source") else None
+        return C.fail_node(state, node, "paused spine + sidecar missing (card_pauses must run first)")
+    src_secs = probe_duration(Path(meta.get("source", ""))) if meta.get("source") else None
     # FACE REFRAME (comp-build §3a, Mike 2026-10-01): measured in code, never eyeballed by the builder.
     reframe_p = proj / "assets" / "face-reframe.json"
     screenshare = C.face_mode(proj) == "screenshare"
@@ -3171,13 +3171,13 @@ def comp_build(state: LongformState) -> dict[str, Any]:
     if screenshare:
         # house rule #1b: a FACE window is the OBS screen share, played VERBATIM (never re-centred, never punched); the comp
         # declares the identity reframe and the waiver comment, and lint_face_reframe.py passes on the waiver
-        C._write_json_atomic(reframe_p, {"scale": 1, "x": 0, "y": 0, "centered": True, "measured": False,
+        C.write_json_atomic(reframe_p, {"scale": 1, "x": 0, "y": 0, "centered": True, "measured": False,
                                          "waived": "FACE MODE = screenshare (house rule #1b): the screen share plays verbatim",
                                          "face_point_out": {"x": 960, "y": 540}, "windows": []})
     elif not reframe_p.is_file() or _redo(state, node):
         rc, out = C.run_streaming([sys.executable, "-u", str(MEASURE_FACE_REFRAME), str(proj), "--scope", scope], state, node)
         if rc != 0 or not reframe_p.is_file():
-            return C._fail(state, node, "measure_face_reframe.py failed (no face found in the FACE windows? see above)", out)
+            return C.fail_node(state, node, "measure_face_reframe.py failed (no face found in the FACE windows? see above)", out)
     reframe = json.loads(reframe_p.read_text(encoding="utf-8"))
     try:
         fbs = json.loads(C.doc(proj, "cover_plan").read_text(encoding="utf-8")).get("face_body") or []
@@ -3276,21 +3276,21 @@ def comp_build(state: LongformState) -> dict[str, Any]:
             C.persist_agent_json(out, report, want_key="comp_file")
         draft = _latest_draft(proj)
     if not comp.is_file():
-        return C._fail(state, node, f"composition file not written: {comp}")
+        return C.fail_node(state, node, f"composition file not written: {comp}")
     root = (REMOTION / "src" / "Root.tsx").read_text(encoding="utf-8", errors="replace")
     if f'id="{comp_id}"' not in root and f"id={{'{comp_id}'}}" not in root and f"id='{comp_id}'" not in root:
-        return C._fail(state, node, f"{comp_id} is not registered in remotion/src/Root.tsx")
+        return C.fail_node(state, node, f"{comp_id} is not registered in remotion/src/Root.tsx")
     if not draft:
-        return C._fail(state, node, f"no draft render in {proj / '_previews'} ({proj.name}-draft-vN.mp4)")
-    got = _duration(draft) or 0.0
-    hold = _end_hold_extra(proj, scope)
-    want = (_duration(paused) or 0.0) + hold
+        return C.fail_node(state, node, f"no draft render in {proj / '_previews'} ({proj.name}-draft-vN.mp4)")
+    got = probe_duration(draft) or 0.0
+    hold = end_hold_extra(proj, scope)
+    want = (probe_duration(paused) or 0.0) + hold
     if abs(got - want) > 0.3:
-        return C._fail(state, node, f"draft {draft.name} is {got:.2f}s, the paused spine is {want:.2f}s"
+        return C.fail_node(state, node, f"draft {draft.name} is {got:.2f}s, the paused spine is {want:.2f}s"
                                     + (f" (incl. the {hold:.2f}s end-card hold)" if hold else "") + " (every cue must route through sh())")
-    if not _has_audio_stream(draft):
-        return C._fail(state, node, f"draft {draft.name} has no audio stream")
-    return {"steps": C._step(state, node, "ran", f"{comp.name} registered, draft {draft.name} ({got:.2f}s, audio ok)")}
+    if not has_audio_stream(draft):
+        return C.fail_node(state, node, f"draft {draft.name} has no audio stream")
+    return {"steps": C.record_step(state, node, "ran", f"{comp.name} registered, draft {draft.name} ({got:.2f}s, audio ok)")}
 
 
 GATE_LINES = {
@@ -3311,12 +3311,12 @@ def verify_comp(state: LongformState) -> dict[str, Any]:
     node = "verify_comp"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
-    comp_id = _pascal(proj.name)
+        return {"steps": C.record_step(state, node, "stub")}
+    comp_id = pascal(proj.name)
     comp = REMOTION / "src" / f"{comp_id}.tsx"
     assets = proj / "assets"
     if not comp.is_file():
-        return C._fail(state, node, f"composition missing: {comp}")
+        return C.fail_node(state, node, f"composition missing: {comp}")
     results, fails = {}, []
     runs = [
         ("lint_comp_imports.py", [str(comp)]),   # no React file from another project (Mike, 2026-09-28)
@@ -3331,7 +3331,7 @@ def verify_comp(state: LongformState) -> dict[str, Any]:
     ]
     src_text = comp.read_text(encoding="utf-8", errors="replace")
     if re.search(r"INSERTS\s*=\s*\[", src_text):
-        _, paused = _paused_meta(proj, scope)
+        _, paused = paused_meta(proj, scope)
         meta = json.loads(paused.with_suffix(".json").read_text(encoding="utf-8")) if paused else {}
         # the SAME points the card_pauses node gated: the sidecar's pauses minus any card cut Mike waived (card_cut_waivers)
         waived = _waived_cards(proj)
@@ -3352,18 +3352,18 @@ def verify_comp(state: LongformState) -> dict[str, Any]:
             fails.append(script)
     draft = _latest_draft(proj)
     paused = C.paused_spine(proj, scope)
-    hold = _end_hold_extra(proj, scope)   # the approved end-card hold runs the comp past the spine (MUSIC-PLAN end_card_hold)
-    d_ok = bool(draft and paused and abs((_duration(draft) or 0) - (_duration(paused) or 0) - hold) <= 0.3 and _has_audio_stream(draft))
+    hold = end_hold_extra(proj, scope)   # the approved end-card hold runs the comp past the spine (MUSIC-PLAN end_card_hold)
+    d_ok = bool(draft and paused and abs((probe_duration(draft) or 0) - (probe_duration(paused) or 0) - hold) <= 0.3 and has_audio_stream(draft))
     results["draft"] = {"ok": d_ok, "file": str(draft) if draft else None, "end_card_hold_s": round(hold, 3),
-                        "duration_s": _duration(draft) if draft else None, "spine_s": _duration(paused) if paused else None}
+                        "duration_s": probe_duration(draft) if draft else None, "spine_s": probe_duration(paused) if paused else None}
     if not d_ok:
         fails.append("draft")
     (proj / "_previews").mkdir(parents=True, exist_ok=True)
-    C._write_json_atomic(proj / "_previews" / "verify-comp.json", {"results": results, "fails": fails, "comp": str(comp)})
+    C.write_json_atomic(proj / "_previews" / "verify-comp.json", {"results": results, "fails": fails, "comp": str(comp)})
     if fails:
-        return C._fail(state, node, "comp gates failed: " + ", ".join(fails) + " (see the gate output above; fix the comp, re-render the draft, re-drive)")
+        return C.fail_node(state, node, "comp gates failed: " + ", ".join(fails) + " (see the gate output above; fix the comp, re-render the draft, re-drive)")
     assert draft   # no fails means d_ok, and d_ok needs a draft
-    return {"steps": C._step(state, node, "ran", f"{len(runs)} gate(s) PASS on {comp.name}, draft {draft.name} matches the spine")}
+    return {"steps": C.record_step(state, node, "ran", f"{len(runs)} gate(s) PASS on {comp.name}, draft {draft.name} matches the spine")}
 
 
 MIX_MUSIC = C.SCRIPTS / "mix_music.py"
@@ -3379,31 +3379,31 @@ def mix_audio(state: LongformState) -> dict[str, Any]:
     node = "mix_audio"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     prev = proj / "_previews"
     # ONLY the stitched drafts <project>-draft-vN.mp4: the split-render parts (-v1.part2.mp4) and the -mix outputs do not count
     _vn = re.compile(r"-v(\d+)\.mp4$")
     drafts = sorted([p for p in prev.glob(f"{proj.name}-draft-v*.mp4") if _vn.search(p.name) and not p.stem.endswith("-mix")],
                     key=lambda p: int(next(_vn.finditer(p.name)).group(1))) if prev.is_dir() else []
     if not drafts:
-        return C._fail(state, node, "no draft render to mix")
+        return C.fail_node(state, node, "no draft render to mix")
     draft = drafts[-1]
     out = draft.with_name(draft.stem + "-mix.mp4")
     if not (out.is_file() and out.stat().st_mtime >= draft.stat().st_mtime and not _redo(state, node)):
         rc, res = C.run_streaming([sys.executable, "-u", str(MIX_MUSIC), str(proj), "--video", str(draft), "--out", str(out)], state, node)
         m = MIX_RE.search(res or "")
         if rc != 0 or not m:
-            return C._fail(state, node, "mix_music.py failed (see above)", res)
+            return C.fail_node(state, node, "mix_music.py failed (see above)", res)
     if not out.is_file():
-        return C._fail(state, node, f"mixed draft missing: {out}")
-    d_in, d_out = _duration(draft) or 0.0, _duration(out) or 0.0
+        return C.fail_node(state, node, f"mixed draft missing: {out}")
+    d_in, d_out = probe_duration(draft) or 0.0, probe_duration(out) or 0.0
     if abs(d_in - d_out) > 0.1:
-        return C._fail(state, node, f"mixed draft is {d_out:.2f}s, the draft is {d_in:.2f}s")
+        return C.fail_node(state, node, f"mixed draft is {d_out:.2f}s, the draft is {d_in:.2f}s")
     side = proj / "mix-audio.json"
     peak = json.loads(side.read_text(encoding="utf-8")).get("peak_out_dbfs") if side.is_file() else None
     if peak is not None and peak > -0.1:
-        return C._fail(state, node, f"mixed draft clips (peak {peak} dBFS); lower --sfx-db / bed seats and re-drive")
-    return {"steps": C._step(state, node, "ran", f"{out.name} ({d_out:.2f}s, peak {peak} dBFS) from MUSIC-PLAN + event-log SFX")}
+        return C.fail_node(state, node, f"mixed draft clips (peak {peak} dBFS); lower --sfx-db / bed seats and re-drive")
+    return {"steps": C.record_step(state, node, "ran", f"{out.name} ({d_out:.2f}s, peak {peak} dBFS) from MUSIC-PLAN + event-log SFX")}
 
 
 def _mixed_or_plain(draft: Path):
@@ -3437,24 +3437,24 @@ def final_render(state: LongformState) -> dict[str, Any]:
     node = "final_render"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     final = _latest_final(proj)
     if not (final and not _redo(state, node)):
         rc, out = C.run_streaming([sys.executable, "-u", str(RENDER_COMP), str(proj), "--mode", "final"], state, node)
         m = RENDER_RE.search(out or "")
         if rc != 0 or not m:
-            return C._fail(state, node, "render_comp.py --mode final failed (read the render log in _previews/)", out)
+            return C.fail_node(state, node, "render_comp.py --mode final failed (read the render log in _previews/)", out)
         final = Path(m.group(1))
     mixed = final.with_name(final.stem + "-mix.mp4")
     if not (mixed.is_file() and mixed.stat().st_mtime >= final.stat().st_mtime):
         rc, out = C.run_streaming([sys.executable, "-u", str(MIX_MUSIC), str(proj), "--video", str(final), "--out", str(mixed)], state, node)
         if rc != 0 or not mixed.is_file():
-            return C._fail(state, node, "mix_music.py failed on the final render", out)
-    d = _duration(mixed) or 0.0
-    return {"steps": C._step(state, node, "ran", f"{final.name} (crf 18) + music/SFX -> {mixed.name} ({d:.2f}s)")}
+            return C.fail_node(state, node, "mix_music.py failed on the final render", out)
+    d = probe_duration(mixed) or 0.0
+    return {"steps": C.record_step(state, node, "ran", f"{final.name} (crf 18) + music/SFX -> {mixed.name} ({d:.2f}s)")}
 
 
-def _lufs(path: Path):
+def measure_lufs(path: Path):
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True)
     m = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
     p = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", r.stderr)
@@ -3468,32 +3468,32 @@ def verify_final(state: LongformState) -> dict[str, Any]:
     node = "verify_final"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     final = _latest_final(proj)
     mixed = final.with_name(final.stem + "-mix.mp4") if final else None
     paused = C.paused_spine(proj, scope)
     if not (mixed and mixed.is_file() and paused):
-        return C._fail(state, node, "mixed final render or paused spine missing")
+        return C.fail_node(state, node, "mixed final render or paused spine missing")
     probs = []
-    d, ds = _duration(mixed) or 0.0, _duration(paused) or 0.0
-    hold = _end_hold_extra(proj, scope)   # MUSIC-PLAN end_card_hold: the comp legitimately runs past the spine
+    d, ds = probe_duration(mixed) or 0.0, probe_duration(paused) or 0.0
+    hold = end_hold_extra(proj, scope)   # MUSIC-PLAN end_card_hold: the comp legitimately runs past the spine
     if abs(d - ds - hold) > 0.3:
         probs.append(f"duration {d:.2f}s vs spine {ds:.2f}s" + (f" + {hold:.2f}s end-card hold" if hold else ""))
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", str(mixed)], capture_output=True, text=True)
     num, den = (r.stdout.strip().splitlines()[0].strip().strip(",").split(",")[0] if r.stdout.strip() else "0/1").split("/")  # ffprobe csv may trail a comma
     if abs(float(num) / float(den) - 30) > 0.01:
         probs.append(f"fps {num}/{den}")
-    if not _has_audio_stream(mixed):
+    if not has_audio_stream(mixed):
         probs.append("no audio stream")
-    lf, pk = _lufs(mixed)
+    lf, pk = measure_lufs(mixed)
     draft = _latest_draft(proj)
     dm = _mixed_or_plain(draft) if draft else None
-    ld = _lufs(dm)[0] if dm and dm.is_file() else None
+    ld = measure_lufs(dm)[0] if dm and dm.is_file() else None
     if lf is not None and ld is not None and abs(lf - ld) > 1.0:
         probs.append(f"loudness {lf} LUFS vs approved draft {ld} LUFS")
     if pk is not None and pk > -0.1:
         probs.append(f"peak {pk} dBFS (clipping)")
-    comp = REMOTION / "src" / f"{_pascal(proj.name)}.tsx"
+    comp = REMOTION / "src" / f"{pascal(proj.name)}.tsx"
     # WIP as its own token only: a highlight-wipe constant (HL_WIPE, growth-scale-up 10-28) is not a watermark
     if comp.is_file() and re.search(r"(?<![A-Za-z])WIP(?![A-Za-z])|WATERMARK", comp.read_text(encoding="utf-8", errors="replace")):
         probs.append("comp still carries a WIP/WATERMARK marker (remove before a final)")
@@ -3504,11 +3504,11 @@ def verify_final(state: LongformState) -> dict[str, Any]:
         if rc != 0 or not re.search(r"^BROLL-MOTION PASS", out or "", re.M):
             probs.append("b-roll freezes / skips frames in the render (check_broll_motion.py): re-render with render_comp.py's default "
                          "--ov-cache-mb (3072 since 2026-10-20; if 3072 froze it, pass --ov-cache-mb 4096), never the old 400 MB cap")
-    C._write_json_atomic(proj / "_previews" / "verify-final.json", {"final": str(mixed), "duration_s": d, "spine_s": ds, "lufs": lf, "peak_dbfs": pk,
+    C.write_json_atomic(proj / "_previews" / "verify-final.json", {"final": str(mixed), "duration_s": d, "spine_s": ds, "lufs": lf, "peak_dbfs": pk,
                                                                    "draft_lufs": ld, "problems": probs})
     if probs:
-        return C._fail(state, node, "final does not verify: " + "; ".join(probs))
-    return {"steps": C._step(state, node, "ran", f"{mixed.name} verified ({d:.2f}s, {lf} LUFS, peak {pk} dBFS)")}
+        return C.fail_node(state, node, "final does not verify: " + "; ".join(probs))
+    return {"steps": C.record_step(state, node, "ran", f"{mixed.name} verified ({d:.2f}s, {lf} LUFS, peak {pk} dBFS)")}
 
 
 def definition_of_done(state: LongformState) -> dict[str, Any]:
@@ -3518,29 +3518,29 @@ def definition_of_done(state: LongformState) -> dict[str, Any]:
     node = "definition_of_done"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     final = _latest_final(proj)
     mixed = final.with_name(final.stem + "-mix.mp4") if final else None
     if not (mixed and mixed.is_file()):
-        return C._fail(state, node, "no mixed final to promote")
+        return C.fail_node(state, node, "no mixed final to promote")
     dest = proj / f"{proj.name}-FINAL.mp4"
     if not dest.is_file() or dest.stat().st_size != mixed.stat().st_size:
         shutil.copyfile(mixed, dest)
-    if (_duration(dest) or 0) < 1:
-        return C._fail(state, node, f"{dest.name} did not copy cleanly")
+    if (probe_duration(dest) or 0) < 1:
+        return C.fail_node(state, node, f"{dest.name} did not copy cleanly")
     # the YouTube hand-off block (Mike 2026-10-20): chapters + timestamps, the music codes `|`-delimited, 10 keywords;
     # the main loop writes the judgment half (yt-delivery.json) and hands Mike the printed block at every finalize
     rc, out = C.run_streaming([sys.executable, "-u", str(YT_DELIVERY), str(proj)], state, node)
     if rc != 0:
-        return C._fail(state, node, "YT-DELIVERY FAIL: write yt-delivery.json at the project root (the title, a two-sentence "
+        return C.fail_node(state, node, "YT-DELIVERY FAIL: write yt-delivery.json at the project root (the title, a two-sentence "
                                     "description whose first sentence is an open loop, 2-3 hashtags, names for the uncarded chapters, the channel "
                                     "+ its channel keywords, exactly 10 keyword phrases + their common misspellings; scripts/yt_delivery.py docstring), "
                                     "re-drive, then hand Mike the block", out)
-    return {"steps": C._step(state, node, "ran", f"promoted {mixed.name} -> {dest.name} ({dest.stat().st_size / 1e6:.0f} MB); "
+    return {"steps": C.record_step(state, node, "ran", f"promoted {mixed.name} -> {dest.name} ({dest.stat().st_size / 1e6:.0f} MB); "
                                                  "YT-DELIVERY.md written (hand Mike the whole YouTube metadata block as printed)")}
 
 
-def _recycle(paths: Sequence[str | Path]):
+def recycle_paths(paths: Sequence[str | Path]):
     """Recycle Bin, never a hard delete (repo rule). PowerShell's VisualBasic FileSystem does the OS move."""
     import subprocess as sp
     cmds = ["Add-Type -AssemblyName Microsoft.VisualBasic"]
@@ -3567,10 +3567,10 @@ def stage_longform(state: LongformState) -> dict[str, Any]:
     node = "stage_longform"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub"), "status": "done"}
+        return {"steps": C.record_step(state, node, "stub"), "status": "done"}
     final = proj / f"{proj.name}-FINAL.mp4"
     if not final.is_file():
-        return C._fail(state, node, f"{final.name} missing (definition_of_done first)")
+        return C.fail_node(state, node, f"{final.name} missing (definition_of_done first)")
     meta_p = proj / "publish-meta.json"
     if not (meta_p.is_file() and not _redo(state, node)):
         prompt = (f"Author `{meta_p}` for the longform-edited project `{proj.name}` (folder `{proj}`): title, description, tags per "
@@ -3581,10 +3581,10 @@ def stage_longform(state: LongformState) -> dict[str, Any]:
         if not meta_p.is_file():
             C.persist_agent_json(out, meta_p, want_key="title")
         if not meta_p.is_file():
-            return C._fail(state, node, f"longform-meta-author wrote no publish-meta.json (rc {rc})", out)
+            return C.fail_node(state, node, f"longform-meta-author wrote no publish-meta.json (rc {rc})", out)
     meta = json.loads(meta_p.read_text(encoding="utf-8"))
     if "\u2014" in json.dumps(meta, ensure_ascii=False) or not meta.get("title") or not meta.get("description"):
-        return C._fail(state, node, "publish-meta.json incomplete or carries an em dash")
+        return C.fail_node(state, node, "publish-meta.json incomplete or carries an em dash")
 
     def record_usage():
         """the variety ledger: this video's music + transitions are now "used" (None = ok, else the failure)"""
@@ -3597,8 +3597,8 @@ def stage_longform(state: LongformState) -> dict[str, Any]:
     if C.delivery(proj) == "root":
         bad = record_usage()
         if bad is not None:
-            return C._fail(state, node, "usage_ledger.py record failed (the next video would not rotate against this one)", bad)
-        return {"steps": C._step(state, node, "ran", f"root delivery: {final.name} + publish-meta.json stay at the project root, NOT "
+            return C.fail_node(state, node, "usage_ledger.py record failed (the next video would not rotate against this one)", bad)
+        return {"steps": C.record_step(state, node, "ran", f"root delivery: {final.name} + publish-meta.json stay at the project root, NOT "
                                                      "queued (longs.json untouched), usage ledger recorded, _previews kept"),
                 "status": "done"}
     slug = proj.name
@@ -3619,7 +3619,7 @@ def stage_longform(state: LongformState) -> dict[str, Any]:
     longs_p = st / "data" / "longs.json"
     data = json.loads(longs_p.read_text(encoding="utf-8"))
     longs = data.setdefault("longs", [])
-    d = _duration(dest_mp4) or 0.0
+    d = probe_duration(dest_mp4) or 0.0
     if not any(e.get("slug") == slug for e in longs):
         from datetime import datetime, timezone
         now = datetime.now(timezone.utc)
@@ -3633,16 +3633,16 @@ def stage_longform(state: LongformState) -> dict[str, Any]:
                           for p in ("rumble", "bitchute", "facebook")},
             "created_at": now.isoformat().replace("+00:00", "Z"),
         })
-        C._write_json_atomic(longs_p, data)
-    if not (dest_mp4.is_file() and (_duration(dest_mp4) or 0) > 1):
-        return C._fail(state, node, "queue copy did not verify; nothing recycled")
+        C.write_json_atomic(longs_p, data)
+    if not (dest_mp4.is_file() and (probe_duration(dest_mp4) or 0) > 1):
+        return C.fail_node(state, node, "queue copy did not verify; nothing recycled")
     bad = record_usage()
     if bad is not None:
-        return C._fail(state, node, "staged, but usage_ledger.py record failed (the next video would not rotate against this one); nothing recycled", bad)
-    ok, msg = _recycle([proj / "_previews", proj / "_tmp"])
+        return C.fail_node(state, node, "staged, but usage_ledger.py record failed (the next video would not rotate against this one); nothing recycled", bad)
+    ok, msg = recycle_paths([proj / "_previews", proj / "_tmp"])
     if not ok:
-        return C._fail(state, node, f"staged, but the _previews/_tmp recycle failed: {msg}")
-    return {"steps": C._step(state, node, "ran", f"staged {dest_mp4.relative_to(st)} + longs.json entry '{meta['title'][:50]}', usage ledger recorded, _previews recycled"),
+        return C.fail_node(state, node, f"staged, but the _previews/_tmp recycle failed: {msg}")
+    return {"steps": C.record_step(state, node, "ran", f"staged {dest_mp4.relative_to(st)} + longs.json entry '{meta['title'][:50]}', usage ledger recorded, _previews recycled"),
             "status": "done"}
 
 

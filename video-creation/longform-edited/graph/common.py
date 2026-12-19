@@ -105,7 +105,7 @@ def _read_json(path: Path | str, fallback: object) -> Any:
 _WRITE_LOCK = threading.Lock()   # parallel builders heartbeat from threads (assets node, 2026-09-28)
 
 
-def _write_json_atomic(path: Path, data: object):
+def write_json_atomic(path: Path, data: object):
     with _WRITE_LOCK:
         tmp = Path(f"{path}.{threading.get_ident()}.tmp")
         tmp.parent.mkdir(parents=True, exist_ok=True)   # a per-video setting on a NEW project lands before init_project
@@ -113,7 +113,7 @@ def _write_json_atomic(path: Path, data: object):
         os.replace(tmp, path)
 
 
-def _now_iso():
+def now_iso():
     return datetime.now().isoformat(timespec="seconds")
 
 
@@ -192,8 +192,8 @@ def prog(proj: Path) -> dict[str, Any]:
 
 def prog_write(proj: Path, p: dict[str, Any]):
     p["project"] = proj.name
-    p["updated_at"] = _now_iso()
-    _write_json_atomic(prog_path(proj), p)
+    p["updated_at"] = now_iso()
+    write_json_atomic(prog_path(proj), p)
 
 
 def gate_done(proj: Path, gate: str) -> Optional[dict[str, Any]]:
@@ -202,7 +202,7 @@ def gate_done(proj: Path, gate: str) -> Optional[dict[str, Any]]:
 
 def mark_gate(proj: Path, gate: str, note: str = ""):
     p = prog(proj)
-    p.setdefault("gates", {})[gate] = {"approved_at": _now_iso(), "note": note}
+    p.setdefault("gates", {})[gate] = {"approved_at": now_iso(), "note": note}
     prog_write(proj, p)
 
 
@@ -381,7 +381,7 @@ def manual_done(proj: Path, node: str) -> bool:
 
 def mark_manual(proj: Path, node: str, note: str = ""):
     p = prog(proj)
-    p.setdefault("manual_done", {})[node] = {"at": _now_iso(), "note": note}
+    p.setdefault("manual_done", {})[node] = {"at": now_iso(), "note": note}
     prog_write(proj, p)
 
 
@@ -408,11 +408,11 @@ def write_progress(p: Mapping[str, object]):
     """Publish the live heartbeat. A dashboard feed must never fail a real run."""
     try:
         DATA.mkdir(parents=True, exist_ok=True)
-        _write_json_atomic(LANE_PROGRESS, p)
+        write_json_atomic(LANE_PROGRESS, p)
         pp = project_progress_path(p.get("batch") or _current_project)
         if pp:
             LANE_PROGRESS_DIR.mkdir(parents=True, exist_ok=True)
-            _write_json_atomic(pp, p)
+            write_json_atomic(pp, p)
     except Exception:
         pass
 
@@ -430,15 +430,15 @@ def finish_progress(status: str, error: Optional[str] = None):
                 return
             pp = project_progress_path(p.get("batch"))
         p["status"] = status
-        p["updated_at"] = _now_iso()
+        p["updated_at"] = now_iso()
         if error:
             p["error"] = error
         if pp:
             LANE_PROGRESS_DIR.mkdir(parents=True, exist_ok=True)
-            _write_json_atomic(pp, p)
+            write_json_atomic(pp, p)
         single = _read_json(LANE_PROGRESS, None)
         if not isinstance(single, dict) or single.get("batch") == p.get("batch"):
-            _write_json_atomic(LANE_PROGRESS, p)
+            write_json_atomic(LANE_PROGRESS, p)
     except Exception:
         pass
 
@@ -448,7 +448,7 @@ def _beat(state: Mapping[str, Any], node: str, event: str, index: Optional[int] 
         "lane": STAGE_OF.get(node, 1), "lane_name": STAGES.get(STAGE_OF.get(node, 1)),
         "automation": LANE_NAME, "node": node, "batch": state.get("project"),
         "status": "running", "stub": bool(state.get("stub")),
-        "started_at": _now_iso(), "updated_at": _now_iso(), "pid": pid or os.getpid(),
+        "started_at": now_iso(), "updated_at": now_iso(), "pid": pid or os.getpid(),
         "index": index, "total": total, "last_event": (event or "")[:200], "ok": 0, "errors": 0,
     })
 
@@ -478,7 +478,7 @@ def record_run(thread: str, final: Mapping[str, Any], started_at: str, ended_at:
         if not isinstance(runs, list):
             runs = []
         runs.append(record)
-        _write_json_atomic(LANE_RUNS, runs[-LANE_RUNS_KEEP:])
+        write_json_atomic(LANE_RUNS, runs[-LANE_RUNS_KEEP:])
     except Exception as e:
         print(f"[graph] WARNING could not write the run log: {e}", flush=True)
     return record
@@ -486,17 +486,17 @@ def record_run(thread: str, final: Mapping[str, Any], started_at: str, ended_at:
 
 # ── node bookkeeping ─────────────────────────────────────────────────────────
 
-def _step(state: Mapping[str, Any], node: str, status: str, detail: str = "") -> dict[str, dict[str, str]]:
+def record_step(state: Mapping[str, Any], node: str, status: str, detail: str = "") -> dict[str, dict[str, str]]:
     steps = dict(state.get("steps") or {})
-    steps[node] = {"status": status, "detail": detail, "at": _now_iso()}
+    steps[node] = {"status": status, "detail": detail, "at": now_iso()}
     print(f"[longform] {node}: {status}{(' — ' + detail) if detail else ''}", flush=True)
     return steps
 
 
-def _fail(state: Mapping[str, Any], node: str, why: str, output: str = "") -> dict[str, Any]:
+def fail_node(state: Mapping[str, Any], node: str, why: str, output: str = "") -> dict[str, Any]:
     tail = ("\n" + output[-1500:]) if output else ""
     print(f"[longform] {node}: FAILED — {why}", flush=True)
-    return {"steps": _step(state, node, "failed", why), "status": "failed",
+    return {"steps": record_step(state, node, "failed", why), "status": "failed",
             "error": f"{node}: {why}{tail}"}
 
 
@@ -511,7 +511,7 @@ def run_streaming(cmd: List[str], state: Mapping[str, Any], node: str, env_extra
         "lane": STAGE_OF.get(node, 1), "lane_name": STAGES.get(STAGE_OF.get(node, 1)),
         "automation": LANE_NAME, "node": node, "batch": state.get("project"),
         "status": "running", "stub": bool(state.get("stub")),
-        "started_at": _now_iso(), "updated_at": _now_iso(), "pid": None,
+        "started_at": now_iso(), "updated_at": now_iso(), "pid": None,
         "index": None, "total": None, "last_event": "launching...", "ok": 0, "errors": 0,
     }
     write_progress(p)
@@ -530,14 +530,14 @@ def run_streaming(cmd: List[str], state: Mapping[str, Any], node: str, env_extra
         if m:
             p["index"], p["total"] = int(m.group(1)), 100
         p["last_event"] = text[:200]
-        p["updated_at"] = _now_iso()
+        p["updated_at"] = now_iso()
         now = time.monotonic()
         if m or now - last_pub > 1.0:
             write_progress(p)
             last_pub = now
     proc.wait()
     p["status"] = "node_done" if proc.returncode == 0 else "node_failed"
-    p["updated_at"] = _now_iso()
+    p["updated_at"] = now_iso()
     write_progress(p)
     return proc.returncode, "".join(captured)
 
@@ -610,7 +610,7 @@ def _spawn_once(state: Mapping[str, Any], node: str, agent: str, prompt: str, lo
     threading.Thread(target=_keepalive, daemon=True).start()
     try:
         with open(DATA / log_name, "a", encoding="utf-8") as lf:
-            lf.write(f"\n===== {agent} @ {_now_iso()} =====\n")
+            lf.write(f"\n===== {agent} @ {now_iso()} =====\n")
             for line in cast(IO[str], proc.stdout):   # stdout=PIPE, so never None
                 lines.append(line)
                 lf.write(line)
@@ -673,7 +673,7 @@ def persist_agent_json(out: str, dest: Path, want_key: Optional[str] = None) -> 
             continue
         if _ok(data):
             dest.parent.mkdir(parents=True, exist_ok=True)
-            _write_json_atomic(dest, data)
+            write_json_atomic(dest, data)
             print(f"[longform] persisted agent-returned JSON -> {dest}", flush=True)
             return True
     return False
@@ -711,13 +711,13 @@ def gate(state: Mapping[str, Any], name: str, what: str, review: Sequence[str | 
     node = f"gate_{name}"
     proj = Path(state["project_dir"])
     if state.get("stub"):
-        return {"steps": _step(state, node, "stub")}
+        return {"steps": record_step(state, node, "stub")}
     already = gate_done(proj, name)
     if already:
-        return {"steps": _step(state, node, "skipped", f"approved {already.get('approved_at')}")}
+        return {"steps": record_step(state, node, "skipped", f"approved {already.get('approved_at')}")}
     if name in (state.get("approve") or []):
         mark_gate(proj, name, "approved via --approve")
-        return {"steps": _step(state, node, "ran", "approved via flag")}
+        return {"steps": record_step(state, node, "ran", "approved via flag")}
     _beat(state, node, f"WAITING on Mike's {name} review")
     answer = interrupt({
         "gate": name, "project": proj.name, "what": what,
@@ -726,8 +726,8 @@ def gate(state: Mapping[str, Any], name: str, what: str, review: Sequence[str | 
     })
     if name in ((answer or {}).get("approve") or []):
         mark_gate(proj, name, "approved on resume")
-        return {"steps": _step(state, node, "ran", "approved on resume")}
-    return _fail(state, node, f"resumed without --approve {name}")
+        return {"steps": record_step(state, node, "ran", "approved on resume")}
+    return fail_node(state, node, f"resumed without --approve {name}")
 
 
 def placeholder(state: Mapping[str, Any], node: str, how: str, artifact: Optional[Callable[[], bool]] = None,
@@ -739,18 +739,18 @@ def placeholder(state: Mapping[str, Any], node: str, how: str, artifact: Optiona
     from langgraph.types import interrupt
     proj = Path(state["project_dir"])
     if state.get("stub"):
-        return {"steps": _step(state, node, "stub", "placeholder")}
+        return {"steps": record_step(state, node, "stub", "placeholder")}
     if artifact is not None:
         try:
             if artifact():
-                return {"steps": _step(state, node, "ran", f"artifact present: {artifact_desc}")}
+                return {"steps": record_step(state, node, "ran", f"artifact present: {artifact_desc}")}
         except Exception:
             pass
     if manual_done(proj, node):
-        return {"steps": _step(state, node, "skipped", "marked done earlier")}
+        return {"steps": record_step(state, node, "skipped", "marked done earlier")}
     if node in (state.get("done") or []):
         mark_manual(proj, node, "via --done flag")
-        return {"steps": _step(state, node, "ran", "marked done via flag")}
+        return {"steps": record_step(state, node, "ran", "marked done via flag")}
     _beat(state, node, f"WAITING: {node} is not automated yet — do it by hand")
     answer = interrupt({
         "placeholder": node, "project": proj.name, "how": how,
@@ -761,10 +761,10 @@ def placeholder(state: Mapping[str, Any], node: str, how: str, artifact: Optiona
         try:
             if artifact():
                 mark_manual(proj, node, "artifact present on resume")
-                return {"steps": _step(state, node, "ran", f"artifact present: {artifact_desc}")}
+                return {"steps": record_step(state, node, "ran", f"artifact present: {artifact_desc}")}
         except Exception:
             pass
     if node in ((answer or {}).get("done") or []):
         mark_manual(proj, node, "via --done on resume")
-        return {"steps": _step(state, node, "ran", "marked done on resume")}
-    return _fail(state, node, f"resumed without --done {node} and no artifact on disk")
+        return {"steps": record_step(state, node, "ran", "marked done on resume")}
+    return fail_node(state, node, f"resumed without --done {node} and no artifact on disk")
