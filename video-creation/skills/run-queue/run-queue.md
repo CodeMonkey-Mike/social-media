@@ -45,7 +45,7 @@ desktop notification: waiting at a gate / done / failed again. Never retried: ga
 Posting is never retried anywhere (hard rule); no graph node posts.
 
 **A re-drive must be able to change something (2026-10-28).** An asset node that fails visual-qa (`assets`, `v_assets`,
-`s_variants`) MOVES the failing files to `_previews/.../qa/rejected/` before it fails (`longform_graph._reject_qa_fails`), so
+`s_variants`) MOVES the failing files to `_previews/.../qa/rejected/` before it fails (`longform_graph.reject_qa_fails`), so
 the re-drive rebuilds ONLY that gap with the verdict as feedback. Before this, the failing file stayed, the re-drive re-judged
 it and failed identically in seconds: the retry was a no-op and the run sat failed overnight (inference vertical + only-18
 short, 2026-10-27). An OPTIONAL output never fails the run at all: the short's variants auto-waive after 2 rounds

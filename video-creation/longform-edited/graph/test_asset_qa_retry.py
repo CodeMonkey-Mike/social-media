@@ -70,7 +70,7 @@ class Fakes:
         dest = Path(prompt.split("EXACTLY `")[1].split("`")[0])
         out = []
         for n in names:
-            stem = G._qa_stem(n)
+            stem = G.qa_stem(n)
             sid = "BR-1" if stem.startswith("BR-1") else "IMG-1"
             tryn = int(stem.rsplit("try", 1)[1])
             v = self.policy.get((sid, tryn), "PASS")
@@ -81,12 +81,12 @@ class Fakes:
 
 
 def run_variants(proj, fakes):
-    S._cover_windows_final = lambda p, scope: [dict(h) for h in HITS]
+    S.cover_windows_final = lambda p, scope: [dict(h) for h in HITS]
     C.spawn_agents_parallel = fakes.spawn_agents_parallel
     C.spawn_agent = fakes.spawn_agent
-    G._mid_frame = lambda f, dest: (dest.parent.mkdir(parents=True, exist_ok=True), dest.write_bytes(b"x"), dest)[-1]
-    C._fail = lambda state, node, msg, out="": {"status": "failed", "error": f"{node}: {msg}"}
-    C._step = lambda state, node, status, detail="": [{"node": node, "status": status, "detail": detail}]
+    G.mid_frame = lambda f, dest: (dest.parent.mkdir(parents=True, exist_ok=True), dest.write_bytes(b"x"), dest)[-1]
+    C.fail_node = lambda state, node, msg, out="": {"status": "failed", "error": f"{node}: {msg}"}
+    C.record_step = lambda state, node, status, detail="": [{"node": node, "status": status, "detail": detail}]
     return S.s_variants({"project_dir": str(proj), "scope": "ALL"})
 
 
@@ -142,9 +142,9 @@ def scenario_no_file():
 
 
 def scenario_shared_helpers():
-    check("_qa_stem: clip frame", G._qa_stem("x/qa/BR-1-fog.mid.png") == "BR-1-fog")
-    check("_qa_stem: image", G._qa_stem("x/img/IMG-3-desk.png") == "IMG-3-desk")
-    check("_qa_names_id", G._qa_names_id("IMG-3", "IMG-3") and G._qa_names_id("IMG-3-desk", "IMG-3") and not G._qa_names_id("IMG-30", "IMG-3"))
+    check("qa_stem: clip frame", G.qa_stem("x/qa/BR-1-fog.mid.png") == "BR-1-fog")
+    check("qa_stem: image", G.qa_stem("x/img/IMG-3-desk.png") == "IMG-3-desk")
+    check("qa_names_id", G.qa_names_id("IMG-3", "IMG-3") and G.qa_names_id("IMG-3-desk", "IMG-3") and not G.qa_names_id("IMG-30", "IMG-3"))
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
         vid, img, ok = d / "BR-2.mp4", d / "IMG-4.png", d / "IMG-5.png"
@@ -152,12 +152,12 @@ def scenario_shared_helpers():
             f.write_bytes(b"x")
         frame = d / "qa" / "BR-2.mid.png"
         fails = [{"path": str(frame), "verdict": "FAIL"}, {"path": "assets/vertical/img/IMG-4.png", "verdict": "FAIL"}]
-        moved = G._reject_qa_fails(fails, [(vid, frame), (img, img), (ok, ok)], d / "rejected")
-        check("_reject_qa_fails: moves the failing clip (judged by its frame) and image, keeps the PASS",
+        moved = G.reject_qa_fails(fails, [(vid, frame), (img, img), (ok, ok)], d / "rejected")
+        check("reject_qa_fails: moves the failing clip (judged by its frame) and image, keeps the PASS",
               sorted(moved) == ["BR-2.mp4", "IMG-4.png"] and ok.is_file() and not vid.exists() and not img.exists(), str(moved))
         vid.write_bytes(b"y")
-        G._reject_qa_fails([{"path": str(frame), "verdict": "FAIL"}], [(vid, frame)], d / "rejected")
-        check("_reject_qa_fails: a second reject of the same name never overwrites the first", (d / "rejected" / "BR-2.try2.mp4").is_file())
+        G.reject_qa_fails([{"path": str(frame), "verdict": "FAIL"}], [(vid, frame)], d / "rejected")
+        check("reject_qa_fails: a second reject of the same name never overwrites the first", (d / "rejected" / "BR-2.try2.mp4").is_file())
 
 
 if __name__ == "__main__":

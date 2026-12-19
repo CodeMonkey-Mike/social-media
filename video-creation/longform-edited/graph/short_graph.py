@@ -83,7 +83,7 @@ def _target(state: ShortState) -> float:
 
 
 def _comp_id(proj: Path) -> str:
-    return G._pascal(proj.name) + "Short"
+    return G.pascal(proj.name) + "Short"
 
 
 # ── a longform-PRESENTATION project (Mike 2026-11-17; longform-to-short.md "A presentation project") ─────────────────
@@ -229,7 +229,7 @@ def _sh_fn(proj: Path, scope: str) -> tuple[Callable[[float], float], list[float
     if PRES(proj):
         lead = _pres_lead(proj)
         return (lambda t: t + lead), [], 0.0
-    meta, _ = G._paused_meta(proj, scope)
+    meta, _ = G.paused_meta(proj, scope)
     pause = float(meta.get("pause_s") or 0)
     pauses = [(float(p["at"]), float(p.get("dur") or pause)) for p in meta.get("pauses") or []]
     card_t = [float(p["at"]) for p in meta.get("pauses") or [] if not p.get("clip")]
@@ -244,7 +244,7 @@ def _sh_end_fn(proj: Path, scope: str) -> Callable[[float], float]:
     if PRES(proj):
         lead = _pres_lead(proj)
         return lambda t: t + lead
-    meta, _ = G._paused_meta(proj, scope)
+    meta, _ = G.paused_meta(proj, scope)
     pause = float(meta.get("pause_s") or 0)
     pauses = [(float(p["at"]), float(p.get("dur") or pause)) for p in meta.get("pauses") or []]
     return lambda t: t + sum(d for at, d in pauses if at < t - 1e-6)
@@ -331,7 +331,7 @@ def _setup_16x9_mode(proj: Path, scope: str, vert: Path):
     flag.parent.mkdir(parents=True, exist_ok=True)
     flag.write_text(json.dumps({"mode": "16:9-sourced", "set_by": "s_preflight",
                                 "note": f"no full vertical; {vert.name} is the black ADAPTER master (FINAL audio)"}, indent=1), encoding="utf-8")
-    dur = G._duration(final) or 0.0
+    dur = G.probe_duration(final) or 0.0
     r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=black:s=1080x1920:r=30:d={dur}", "-i", str(final),
                         "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "30", "-pix_fmt", "yuv420p",
                         "-c:a", "copy", "-shortest", str(vert)], capture_output=True, text=True)
@@ -352,21 +352,21 @@ def s_preflight(state: ShortState) -> dict[str, Any]:
     node = "s_preflight"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     pres = PRES(proj)
     vert = _vertical_master(proj)
     paused = _vo_spine(proj, scope)
     if pres:
         cues = proj / "overlays" / "cues.json"
         if not cues.is_file():
-            return C._fail(state, node, f"presentation project without {cues.relative_to(proj)}: the short lane runs on a SCRIPTED "
+            return C.fail_node(state, node, f"presentation project without {cues.relative_to(proj)}: the short lane runs on a SCRIPTED "
                            "presentation project (free talk has no cue table yet)")
         if not vert.is_file():
-            return C._fail(state, node, f"no `{proj.name} VERTICAL-vN.mp4`: build the vertical cut first (cover_runs.py ... --vertical); "
+            return C.fail_node(state, node, f"no `{proj.name} VERTICAL-vN.mp4`: build the vertical cut first (cover_runs.py ... --vertical); "
                            "a presentation short is cut from the delivered vertical")
         mp = C.doc(proj, "music_plan")
         if not mp.is_file():   # a presentation project without a music plan has no music and no SFX: the default, written down
-            C._write_json_atomic(mp, {"project": proj.name, "authored": time.strftime("%Y-%m-%d"), "no_music": True, "no_sfx": True,
+            C.write_json_atomic(mp, {"project": proj.name, "authored": time.strftime("%Y-%m-%d"), "no_music": True, "no_sfx": True,
                                       "ruling": "written by the short lane (s_preflight): a presentation project without a MUSIC-PLAN.json "
                                                 "has no music and no SFX, so its short has none either (the VO spans + the shared CTA take)."})
             print(f"[longform] {node}: wrote the no-music default {mp.name}", flush=True)
@@ -375,22 +375,22 @@ def s_preflight(state: ShortState) -> dict[str, Any]:
         if not vert.is_file():   # Mike skipped the full vertical: set up 16:9-SOURCED MODE here (reset, 2026-10-30)
             why = _setup_16x9_mode(proj, scope, vert)
             if why:
-                return C._fail(state, node, why)
+                return C.fail_node(state, node, why)
         need = (vert, CTA, C.doc(proj, "cue_sheet"), C.doc(proj, "transitions"), C.doc(proj, "music_plan"))
     wj = _words(proj, scope)
     missing = [str(p) for p in need if not p.is_file()]
     if missing or not paused or not wj:
-        return C._fail(state, node, "short needs the delivered vertical, the paused spine, the word JSON and the shared CTA take; missing: "
+        return C.fail_node(state, node, "short needs the delivered vertical, the paused spine, the word JSON and the shared CTA take; missing: "
                        + ", ".join(missing + ([] if paused else ["paused spine" if not pres else "the spine cues.json names"])
                                    + ([] if wj else ["word json"])))
-    dv, dp = G._duration(vert) or 0.0, G._duration(paused) or 0.0
+    dv, dp = G.probe_duration(vert) or 0.0, G.probe_duration(paused) or 0.0
     # the vertical runs to the paused spine + the approved end-card hold, or ends EARLY where Mike trimmed it
     # (`vertical_end_sec` setting; AI vs ML 2026-11-11: cut at the last word before the end-screen lines).
     # A presentation vertical runs on the final spine's clock, end to end.
     trim = None if pres else C.setting(proj, "vertical_end_sec")
-    want = dp if pres else (float(trim) if trim else dp + G._end_hold_extra(proj, scope))
+    want = dp if pres else (float(trim) if trim else dp + G.end_hold_extra(proj, scope))
     if abs(dv - want) > 0.2:
-        return C._fail(state, node, f"vertical ({dv:.2f}s) and paused spine ({dp:.2f}s) are not on one clock (expected {want:.2f}s"
+        return C.fail_node(state, node, f"vertical ({dv:.2f}s) and paused spine ({dp:.2f}s) are not on one clock (expected {want:.2f}s"
                        + (" = the vertical_end_sec trim" if trim else "") + ")")
     sh, _, _ = _sh_fn(proj, scope)
     sh_end = _sh_end_fn(proj, scope)   # ENDS through the pauses strictly before them (see _sh_end_fn)
@@ -406,7 +406,7 @@ def s_preflight(state: ShortState) -> dict[str, Any]:
                                                                        "clock": "final-video seconds (sh applied)"}, indent=1, ensure_ascii=False), encoding="utf-8")
     (proj / "spine" / "FINAL-TIME-transcript.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     _work(proj).mkdir(parents=True, exist_ok=True)
-    return {"steps": C._step(state, node, "ran", f"vertical {dv:.2f}s == spine {dp:.2f}s; FINAL-TIME transcript written ({len(segs)} segments)")}
+    return {"steps": C.record_step(state, node, "ran", f"vertical {dv:.2f}s == spine {dp:.2f}s; FINAL-TIME transcript written ({len(segs)} segments)")}
 
 
 def _plan_check(plan: dict, target: float, total: float, faces, sourced=("FACE", "COVER")):
@@ -445,13 +445,13 @@ def s_cut_plan(state: ShortState) -> dict[str, Any]:
     node = "s_cut_plan"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     target = _target(state)
     pres = PRES(proj)
     vert, paused = _vertical_master(proj), _vo_spine(proj, scope)
     plan_p, snapped_p = proj / "SHORT-CUT-PLAN.json", proj / "SHORT-CUT-PLAN.snapped.json"
     faces = _faces_final(proj, scope)
-    total = G._duration(paused) or 0.0
+    total = G.probe_duration(paused) or 0.0
     if not pres and C.setting(proj, "vertical_end_sec"):   # the vertical was trimmed: no span may run past its end
         total = min(total, float(C.setting(proj, "vertical_end_sec")))
     sh, card_t, pause = _sh_fn(proj, scope)
@@ -487,7 +487,7 @@ def s_cut_plan(state: ShortState) -> dict[str, Any]:
                   + f"Return the JSON per your definition AND save it to EXACTLY `{plan_p}` with Bash (a quoted heredoc).")
         rc, out = C.spawn_agent(state, node, "short-cut-strategist", prompt, f"agent-short-plan-{proj.name}.log")
         if not C.persist_agent_json(out, plan_p, want_key="spans"):
-            return C._fail(state, node, f"short-cut-strategist returned no usable plan (rc {rc})", out)
+            return C.fail_node(state, node, f"short-cut-strategist returned no usable plan (rc {rc})", out)
     if not (plan_p.is_file() and not _redo(state, node)) and not pres:
         brief = state.get("brief") or ""
         prompt = (f"Author the cut plan for a {target:.0f}-second short condensed from the DELIVERED vertical of the longform-edited project "
@@ -512,42 +512,42 @@ def s_cut_plan(state: ShortState) -> dict[str, Any]:
                   + f"Return the JSON per your definition AND save it to EXACTLY `{plan_p}` with Bash (a quoted heredoc).")
         rc, out = C.spawn_agent(state, node, "short-cut-strategist", prompt, f"agent-short-plan-{proj.name}.log")
         if not C.persist_agent_json(out, plan_p, want_key="spans"):
-            return C._fail(state, node, f"short-cut-strategist returned no usable plan (rc {rc})", out)
+            return C.fail_node(state, node, f"short-cut-strategist returned no usable plan (rc {rc})", out)
     plan = json.loads(plan_p.read_text(encoding="utf-8"))
     why = _plan_check(plan, target, total, faces, ("COVER", "SCREENSHARE", "FACE") if pres else ("FACE", "COVER"))
     if why:
-        return C._fail(state, node, f"SHORT-CUT-PLAN.json failed verification: {why} (fix the plan and re-drive; --redo s_cut_plan re-runs the strategist)")
+        return C.fail_node(state, node, f"SHORT-CUT-PLAN.json failed verification: {why} (fix the plan and re-drive; --redo s_cut_plan re-runs the strategist)")
     bad = _whiteboard_overlaps(plan, wb_windows)
     if bad:
-        return C._fail(state, node, "SHORT-CUT-PLAN.json puts a span over a WHITEBOARD beat (NO whiteboard in a short, Mike 2026-11-06): "
+        return C.fail_node(state, node, "SHORT-CUT-PLAN.json puts a span over a WHITEBOARD beat (NO whiteboard in a short, Mike 2026-11-06): "
                                     + "; ".join(bad) + " (re-plan with --redo s_cut_plan; longform-to-short.md section 3 rule 8)")
     bad = [b.replace("whiteboard", "screen-share") for b in _whiteboard_overlaps(plan, ss_windows)]
     if bad:
-        return C._fail(state, node, "SHORT-CUT-PLAN.json puts a span over a SCREEN-SHARE window (face mode mixed: no 9:16 face crop): "
+        return C.fail_node(state, node, "SHORT-CUT-PLAN.json puts a span over a SCREEN-SHARE window (face mode mixed: no 9:16 face crop): "
                                     + "; ".join(bad) + " (re-plan with --redo s_cut_plan; longform-to-short.md 16:9-SOURCED MODE)")
     rc, out = C.run_streaming([sys.executable, "-u", str(LINT_SPANS), str(plan_p), str(paused), "--write-snapped", str(snapped_p)], state, node)
     if rc != 0 or not snapped_p.is_file():
-        return C._fail(state, node, "lint-short-spans GATE FAILED: a boundary sits mid-vowel; move that span edge in SHORT-CUT-PLAN.json and re-drive", out)
+        return C.fail_node(state, node, "lint-short-spans GATE FAILED: a boundary sits mid-vowel; move that span edge in SHORT-CUT-PLAN.json and re-drive", out)
     n = len(plan["spans"])
-    return {"steps": C._step(state, node, "ran", f"{n} spans, {sum(float(s['end']) - float(s['start']) for s in plan['spans']):.1f}s + {OUTRO_S:.0f}s outro; boundaries snapped to troughs")}
+    return {"steps": C.record_step(state, node, "ran", f"{n} spans, {sum(float(s['end']) - float(s['start']) for s in plan['spans']):.1f}s + {OUTRO_S:.0f}s outro; boundaries snapped to troughs")}
 
 
 def gate_short_plan(state: ShortState) -> dict[str, Any]:
     # NOT a HITL gate (Mike, 2026-10-29): "There's no gate to ask me if I approve of the plan for the short." He has never
     # rejected a short's cut; he reviews the FINISHED short at the `short` gate and asks for a second or two of change there.
     # The node stays so the plan is still logged (and an old thread's checkpoint still resolves); it never interrupts.
-    return {"steps": C._step(state, "gate_short_plan", "ran", "auto-approved (no plan gate: Mike reviews the finished short)")}
+    return {"steps": C.record_step(state, "gate_short_plan", "ran", "auto-approved (no plan gate: Mike reviews the finished short)")}
 
 
 def _comp_renders_without_captions(proj: Path):
     """(ok, comp file name). The 16:9 comp can be rendered with NO captions: it declares `captions?: boolean` and gates its
     caption track on it, or the video's caption scope is `none` and its generated captions file is EMPTY, so there is no
     caption layer to switch off (pieverse 2026-11-14: captions OFF by Mike's ruling, the comp carries no captions prop)."""
-    src16 = G.REMOTION / "src" / f"{G._pascal(proj.name)}.tsx"
+    src16 = G.REMOTION / "src" / f"{G.pascal(proj.name)}.tsx"
     body = src16.read_text(encoding="utf-8", errors="replace") if src16.is_file() else ""
     if re.search(r"captions\s*\??\s*:\s*boolean", body) and re.search(r"\{\s*captions\s*&&\s*<", body):
         return True, src16.name
-    cap = G.REMOTION / "src" / f"{G._pascal(proj.name)}Captions.ts"
+    cap = G.REMOTION / "src" / f"{G.pascal(proj.name)}Captions.ts"
     cap_body = cap.read_text(encoding="utf-8", errors="replace") if cap.is_file() else ""
     if C.captions_off(proj) and re.search(r"ZCAPTIONS[^=]*=\s*\[\s*\]", cap_body):
         return True, src16.name
@@ -566,22 +566,22 @@ def s_paint_16x9(state: ShortState) -> dict[str, Any]:
     node = "s_paint_16x9"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     if not (proj / "assets" / "short" / "from-16x9.json").is_file():
-        return {"steps": C._step(state, node, "skipped", "not 16:9-sourced (a delivered vertical is the master)")}
+        return {"steps": C.record_step(state, node, "skipped", "not 16:9-sourced (a delivered vertical is the master)")}
     plan_p = proj / "SHORT-CUT-PLAN.snapped.json"
     digest = hashlib.sha256(plan_p.read_bytes()).hexdigest()[:16]
     marker = proj / "assets" / "short" / "painted.json"
     master = proj / f"{proj.name}-VERTICAL.mp4"
     if marker.is_file() and master.is_file() and not _redo(state, node):
         if json.loads(marker.read_text(encoding="utf-8")).get("plan_sha") == digest:
-            return {"steps": C._step(state, node, "skipped", "master already painted from this plan")}
+            return {"steps": C.record_step(state, node, "skipped", "master already painted from this plan")}
     # the 16:9 comp must honor {captions: false} BEFORE its spans are painted (left-behind 2026-11-03: the prop was only added
     # by s_comp 30 min AFTER this node painted, so the burned captions rode into the slices and s_verify_final caught it
     # after the whole build; the same regex as s_verify_final, run where it can still prevent the bad paint)
     ok16, name16 = _comp_renders_without_captions(proj)
     if not ok16:
-        return C._fail(state, node, f"{name16} does not honor inputProps.captions: declare `captions?: boolean` on the "
+        return C.fail_node(state, node, f"{name16} does not honor inputProps.captions: declare `captions?: boolean` on the "
                        "exported comp and render `{captions && <Captions />}`, then re-drive (its burned captions would ride "
                        "into every 9:16 span)")
     # --track-face always (canton 2026-11-10, final visual-qa): it only engages on a FACE span whose sampled face centres spread
@@ -590,12 +590,12 @@ def s_paint_16x9(state: ShortState) -> dict[str, Any]:
                                "--face-from-render", "--track-face"], state, node)
     m = re.search(r"^MASTER-PAINTED .* spans=(\d+)", out or "", re.M)
     if rc != 0 or not m:
-        return C._fail(state, node, "short_spans_from_16x9.py failed (see above)", out)
-    marker.write_text(json.dumps({"plan_sha": digest, "spans": int(m.group(1)), "at": C._now_iso()}, indent=1), encoding="utf-8")
-    return {"steps": C._step(state, node, "ran", f"{m.group(1)} span(s) rendered from the 16:9 comp and painted into {master.name}")}
+        return C.fail_node(state, node, "short_spans_from_16x9.py failed (see above)", out)
+    marker.write_text(json.dumps({"plan_sha": digest, "spans": int(m.group(1)), "at": C.now_iso()}, indent=1), encoding="utf-8")
+    return {"steps": C.record_step(state, node, "ran", f"{m.group(1)} span(s) rendered from the 16:9 comp and painted into {master.name}")}
 
 
-def _cover_windows_final(proj: Path, scope: str):
+def cover_windows_final(proj: Path, scope: str):
     """COVER-PLAN beats of the kinds Mike wants varied, in final time: [{id, kind, a, b, spoken}]."""
     sh, _, _ = _sh_fn(proj, scope)
     plan = json.loads(C.doc(proj, "cover_plan").read_text(encoding="utf-8"))
@@ -615,7 +615,7 @@ def _cover_windows_final(proj: Path, scope: str):
     return out
 
 
-_qa_stem = G._qa_stem   # shared with the longform + vertical asset nodes
+qa_stem = G.qa_stem   # shared with the longform + vertical asset nodes
 
 
 VARIANT_ROUNDS = 2   # source + visual-qa rounds per variant slot before it is auto-waived
@@ -628,11 +628,11 @@ def s_variants(state: ShortState) -> dict[str, Any]:
     node = "s_variants"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     if PRES(proj):
-        return {"steps": C._step(state, node, "skipped", "presentation project: no Envato / ChatGPT covers, its cards are already native vertical")}
+        return {"steps": C.record_step(state, node, "skipped", "presentation project: no Envato / ChatGPT covers, its cards are already native vertical")}
     plan = json.loads((proj / "SHORT-CUT-PLAN.snapped.json").read_text(encoding="utf-8"))
-    covers = _cover_windows_final(proj, scope)
+    covers = cover_windows_final(proj, scope)
     sdir = proj / "assets" / "short"
     (sdir / "vid").mkdir(parents=True, exist_ok=True)
     (sdir / "img").mkdir(parents=True, exist_ok=True)
@@ -660,7 +660,7 @@ def s_variants(state: ShortState) -> dict[str, Any]:
     vjson = sdir / "variants.json"
     if not hits:
         vjson.write_text(json.dumps({"variants": []}, indent=1), encoding="utf-8")
-        return {"steps": C._step(state, node, "ran", "no span carries an Envato clip or ChatGPT image; no variants needed")}
+        return {"steps": C.record_step(state, node, "ran", "no span carries an Envato clip or ChatGPT image; no variants needed")}
     def vfile(h):
         d = sdir / ("vid" if h["kind"] == "envato-video" else "img")
         c = sorted(d.glob(f"{h['id']}-*.*")) + sorted(d.glob(f"{h['id']}.*"))
@@ -681,15 +681,15 @@ def s_variants(state: ShortState) -> dict[str, Any]:
     shown_cache = {}
     def shown(f):   # a clip is judged by its middle frame
         if f not in shown_cache:
-            shown_cache[f] = (G._mid_frame(f, _sdir(proj) / "qa" / f"{f.stem}.mid.png") or f) if f.suffix.lower() in G.VIDEO_EXT else f
+            shown_cache[f] = (G.mid_frame(f, _sdir(proj) / "qa" / f"{f.stem}.mid.png") or f) if f.suffix.lower() in G.VIDEO_EXT else f
         return shown_cache[f]
     def prior_fail(h):
         """Every earlier visual-qa FAIL for this slot (those files sit in _previews/short/qa/rejected/), as the sourcer's feedback."""
-        fs = [a for n, a in verdicts.items() if not passed(a) and G._qa_names_id(G._qa_stem(n), h["id"])]
+        fs = [a for n, a in verdicts.items() if not passed(a) and G.qa_names_id(G.qa_stem(n), h["id"])]
         if not fs:
             return ""
         return (" EARLIER ATTEMPTS FAILED visual-qa (moved to _previews/short/qa/rejected/; pick something visibly different from ALL of them): "
-                + " | ".join(f"{G._qa_stem(a.get('path', ''))}: " + "; ".join(a.get("defects") or [])[:240]
+                + " | ".join(f"{G.qa_stem(a.get('path', ''))}: " + "; ".join(a.get("defects") or [])[:240]
                              + f" -> FIX: {str(a.get('fix', ''))[:160]}" for a in fs[-3:]))
     def open_slots():
         return [h for h in hits if not vfile(h) or not passed(verdicts.get(shown(vfile(h)).name))]
@@ -735,12 +735,12 @@ def s_variants(state: ShortState) -> dict[str, Any]:
                 for a in json.loads(new_dest.read_text(encoding="utf-8")).get("assets", []):
                     verdicts[Path(str(a.get("path", ""))).name] = a
                 new_dest.unlink(missing_ok=True)
-                C._write_json_atomic(qa_dest, {"assets": list(verdicts.values())})
+                C.write_json_atomic(qa_dest, {"assets": list(verdicts.values())})
             else:
                 print(f"[longform] {node}: round {rnd}: visual-qa returned no verdict (rc {rc}); the unjudged files are judged next round", flush=True)
         # every judged FAIL moves aside, so the next round re-sources only that slot
         fails = [verdicts[shown(f).name] for _, f in need if shown(f).name in verdicts and not passed(verdicts[shown(f).name])]
-        for m in G._reject_qa_fails(fails, [(f, shown(f)) for _, f in need], rej):
+        for m in G.reject_qa_fails(fails, [(f, shown(f)) for _, f in need], rej):
             print(f"VARIANT-REJECTED {m} -> {rej}", flush=True)
         if not open_slots():
             break
@@ -749,19 +749,19 @@ def s_variants(state: ShortState) -> dict[str, Any]:
         stamp = time.strftime("%Y-%m-%d %H:%M")
         for h in left:
             f = vfile(h)
-            failed = [n for n, a in verdicts.items() if not passed(a) and G._qa_names_id(G._qa_stem(n), h["id"])]
+            failed = [n for n, a in verdicts.items() if not passed(a) and G.qa_names_id(G.qa_stem(n), h["id"])]
             why = (f"visual-qa FAILED {len(failed)} attempt(s)" if failed else
                    "no file produced" if not f else "never judged by visual-qa")
             waivers[h["id"]] = (f"AUTO-WAIVED {stamp} by s_variants after {VARIANT_ROUNDS} sourcing round(s) ({why}): the short keeps the "
                                 "longform's own asset for this beat. To try again: delete this entry and re-drive s_variants.")
             print(f"VARIANT-AUTO-WAIVED {h['id']}: {why}; the short keeps the longform's own asset", flush=True)
-        C._write_json_atomic(wv, waivers)
+        C.write_json_atomic(wv, waivers)
         hits = [h for h in hits if h not in left]
     variants = [{"id": h["id"], "kind": h["kind"], "file": str(vfile(h)), "overlay_short": h["overlay_short"], "replaces_window_final": [round(h["a"], 3), round(h["b"], 3)]} for h in hits]
     vjson.write_text(json.dumps({"variants": variants}, indent=1), encoding="utf-8")
     note = (f"; {len(left)} slot(s) AUTO-WAIVED, the longform's own asset kept (assets/short/variant-waivers.json): "
             + ", ".join(h["id"] for h in left)) if left else ""
-    return {"steps": C._step(state, node, "ran", f"{len(variants)} variant asset(s) ready: " + (", ".join(v["id"] for v in variants) or "none") + note)}
+    return {"steps": C.record_step(state, node, "ran", f"{len(variants)} variant asset(s) ready: " + (", ".join(v["id"] for v in variants) or "none") + note)}
 
 
 VCARD_KINDS = {"container": "slide-builder", "title": "slide-builder", "diagram": "chart-builder", "animated-chart": "chart-builder",
@@ -831,9 +831,9 @@ def s_vertical_cards(state: ShortState) -> dict[str, Any]:
     node = "s_vertical_cards"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     if not (proj / "assets" / "short" / "from-16x9.json").is_file():
-        return {"steps": C._step(state, node, "skipped", "the delivered vertical already carries native-vertical assets")}
+        return {"steps": C.record_step(state, node, "skipped", "the delivered vertical already carries native-vertical assets")}
     sdir = proj / "assets" / "short"
     vdir = sdir / "vertical-cards"
     vdir.mkdir(parents=True, exist_ok=True)
@@ -904,7 +904,7 @@ def s_vertical_cards(state: ShortState) -> dict[str, Any]:
                 for a in json.loads(new_dest.read_text(encoding="utf-8")).get("assets", []):
                     verdicts[Path(str(a.get("path", ""))).name] = a
                 new_dest.unlink(missing_ok=True)
-                C._write_json_atomic(qa_dest, {"assets": list(verdicts.values())})
+                C.write_json_atomic(qa_dest, {"assets": list(verdicts.values())})
             rej = _sdir(proj) / "qa" / "rejected"
             rej.mkdir(parents=True, exist_ok=True)
             for h, f in judge:
@@ -919,12 +919,12 @@ def s_vertical_cards(state: ShortState) -> dict[str, Any]:
         if f and ok(f):
             cards[h["id"]] = {"id": h["id"], "kind": h["kind"], "file": str(f.relative_to(proj)).replace("\\", "/"),
                               "overlay_short": h["overlay_short"], "replaces": h["what"][:120]}
-    C._write_json_atomic(vj, {"note": "16:9-sourced short: native-vertical rebuilds + face holds the short comp overlays (SHORT seconds); "
+    C.write_json_atomic(vj, {"note": "16:9-sourced short: native-vertical rebuilds + face holds the short comp overlays (SHORT seconds); "
                                       "written by s_vertical_cards", "cards": list(cards.values()), "holds": holds})
     if left:
-        return C._fail(state, node, f"native-vertical rebuild did not pass visual-qa after {VCARD_ROUNDS} round(s): {', '.join(left)} "
+        return C.fail_node(state, node, f"native-vertical rebuild did not pass visual-qa after {VCARD_ROUNDS} round(s): {', '.join(left)} "
                                     f"(see {qa_dest.name}; fix the card or rebuild it by hand, then re-drive)")
-    return {"steps": C._step(state, node, "ran", f"{len(cards)} card(s) rebuilt 1080x1920, {len(holds)} face hold(s) -> {vj.name}")}
+    return {"steps": C.record_step(state, node, "ran", f"{len(cards)} card(s) rebuilt 1080x1920, {len(holds)} face hold(s) -> {vj.name}")}
 
 
 def s_extract(state: ShortState) -> dict[str, Any]:
@@ -932,16 +932,16 @@ def s_extract(state: ShortState) -> dict[str, Any]:
     node = "s_extract"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     work = _work(proj)
     if (work / "spans.json").is_file() and not _redo(state, node):
-        return {"steps": C._step(state, node, "skipped", "spans.json present")}
+        return {"steps": C.record_step(state, node, "skipped", "spans.json present")}
     rc, out = C.run_streaming([sys.executable, "-u", str(EXTRACT), str(proj / "SHORT-CUT-PLAN.snapped.json"), str(_vertical_master(proj)),
                                str(_vo_spine(proj, scope)), str(work)], state, node)
     if rc != 0 or not (work / "spans.json").is_file():
-        return C._fail(state, node, "short_extract_spans.py failed (frame-count mismatch?)", out)
+        return C.fail_node(state, node, "short_extract_spans.py failed (frame-count mismatch?)", out)
     t = json.loads((work / "spans.json").read_text(encoding="utf-8"))
-    return {"steps": C._step(state, node, "ran", f"{len(t['spans'])} intermediates, {t['spans_total_seconds']}s of spans")}
+    return {"steps": C.record_step(state, node, "ran", f"{len(t['spans'])} intermediates, {t['spans_total_seconds']}s of spans")}
 
 
 def s_captions(state: ShortState) -> dict[str, Any]:
@@ -951,7 +951,7 @@ def s_captions(state: ShortState) -> dict[str, Any]:
     node = "s_captions"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     work = _work(proj)
     table = json.loads((work / "spans.json").read_text(encoding="utf-8"))
     name = _comp_id(proj) + "Captions.ts"
@@ -960,7 +960,7 @@ def s_captions(state: ShortState) -> dict[str, Any]:
     # a presentation short's captions file is kept once generated for this span table (clip-evals 2026-11-17: the delivered
     # short was rendered off a hand-run captions file; regenerating it under a finished render would desync the two)
     if pres and dest.is_file() and dest.stat().st_mtime >= (work / "spans.json").stat().st_mtime and not _redo(state, node):
-        return {"steps": C._step(state, node, "skipped", f"{name} present (newer than spans.json); --redo s_captions regenerates it")}
+        return {"steps": C.record_step(state, node, "skipped", f"{name} present (newer than spans.json); --redo s_captions regenerates it")}
     faces = _burned_final(proj, scope)            # the frames that already carry burned captions (not every FACE window)
     # Group ONLY the words the short keeps, and build the groups ONE SPAN AT A TIME so a group never crosses a seam: one run over
     # every span welded a span's last word to words the short never says ('fast i', every-job 2026-10-08; 'even go live. it.',
@@ -969,7 +969,7 @@ def s_captions(state: ShortState) -> dict[str, Any]:
     # wl = every kept word (final time): a group's END is its last word's end (the '353x' hold, lets-get-rich 2026-11-01)
     rows, wl, r = SC.caption_rows(BUILD_CAPTIONS, full, table["spans"], work)   # r = a FAILED builder run, else None
     if r is not None:
-        return C._fail(state, node, "build_captions.py failed on the FINAL-TIME words", (r.stderr or r.stdout)[-600:])
+        return C.fail_node(state, node, "build_captions.py failed on the FINAL-TIME words", (r.stderr or r.stdout)[-600:])
     fixes = _mishear_fixes(_mishear_source(proj), _sh_fn(proj, scope)[0])
     fps = float(table.get("fps") or 30)
     band = _pres_caption_band(proj) if pres else None
@@ -1052,7 +1052,7 @@ def s_captions(state: ShortState) -> dict[str, Any]:
     (proj / "assets" / "short").mkdir(parents=True, exist_ok=True)
     (proj / "assets" / "short" / "captions.json").write_text(json.dumps({"file": str(dest), "groups": len(kept), "cover_windows_short": windows,
                                                                         "style": "montserrat 900 lowercase, 12px black stroke, bottom-center, topmost"}, indent=1), encoding="utf-8")
-    return {"steps": C._step(state, node, "ran", f"{len(kept)} caption groups over {len(windows)} COVER-sourced window(s) -> {name}")}
+    return {"steps": C.record_step(state, node, "ran", f"{len(kept)} caption groups over {len(windows)} COVER-sourced window(s) -> {name}")}
 
 
 def _fsec(f: int, fps: float) -> float:
@@ -1080,7 +1080,7 @@ def s_comp(state: ShortState) -> dict[str, Any]:
     node = "s_comp"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     comp_id = _comp_id(proj)
     comp = G.REMOTION / "src" / f"{comp_id}.tsx"
     report = _sdir(proj) / "comp-build-report.json"
@@ -1149,17 +1149,17 @@ def s_comp(state: ShortState) -> dict[str, Any]:
         if not report.is_file():
             C.persist_agent_json(out, report, want_key="comp_file")
     if not comp.is_file():
-        return C._fail(state, node, f"short composition not written: {comp}")
+        return C.fail_node(state, node, f"short composition not written: {comp}")
     if f'id="{comp_id}"' not in (G.REMOTION / "src" / "Root.tsx").read_text(encoding="utf-8", errors="replace"):
-        return C._fail(state, node, f"{comp_id} is not registered in Root.tsx")
-    return {"steps": C._step(state, node, "ran", f"{comp.name} registered ({total:.1f}s)")}
+        return C.fail_node(state, node, f"{comp_id} is not registered in Root.tsx")
+    return {"steps": C.record_step(state, node, "ran", f"{comp.name} registered ({total:.1f}s)")}
 
 
 def s_verify_comp(state: ShortState) -> dict[str, Any]:
     node = "s_verify_comp"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     comp = G.REMOTION / "src" / f"{_comp_id(proj)}.tsx"
     fails = []
     for script, args in (("lint_comp_imports.py", [str(comp)]), ("lint_covers.py", [str(comp)])):
@@ -1167,8 +1167,8 @@ def s_verify_comp(state: ShortState) -> dict[str, Any]:
         if rc != 0:
             fails.append(script)
     if fails:
-        return C._fail(state, node, "short comp gates failed: " + ", ".join(fails))
-    return {"steps": C._step(state, node, "ran", f"gates PASS on {comp.name}")}
+        return C.fail_node(state, node, "short comp gates failed: " + ", ".join(fails))
+    return {"steps": C.record_step(state, node, "ran", f"gates PASS on {comp.name}")}
 
 
 def _latest_short_video(proj: Path, secs: int):
@@ -1187,11 +1187,11 @@ def s_render(state: ShortState) -> dict[str, Any]:
     node = "s_render"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     secs = int(round(_target(state)))
     latest = _latest_short_video(proj, secs)
     if latest and not _redo(state, node):
-        return {"steps": C._step(state, node, "skipped", f"{latest.name} present")}
+        return {"steps": C.record_step(state, node, "skipped", f"{latest.name} present")}
     mv = re.search(r"-v(\d+)-video", latest.name) if latest else None
     n = (int(mv.group(1)) + 1) if mv else 1
     out = _sdir(proj) / f"{proj.name}-SHORT-{secs}s-v{n}-video.mp4"
@@ -1199,24 +1199,24 @@ def s_render(state: ShortState) -> dict[str, Any]:
     rc, res = C.run_streaming([sys.executable, "-u", str(G.RENDER_COMP), str(proj), "--mode", "final", "--comp", _comp_id(proj),
                                "--public-dir", str(work), "--out", str(out), "--video-only"], state, node)  # the short's comp has no audio; the mix adds it
     if rc != 0 or not out.is_file():
-        return C._fail(state, node, "short render failed", res)
-    return {"steps": C._step(state, node, "ran", f"{out.name} ({G._duration(out) or 0:.2f}s)")}
+        return C.fail_node(state, node, "short render failed", res)
+    return {"steps": C.record_step(state, node, "ran", f"{out.name} ({G.probe_duration(out) or 0:.2f}s)")}
 
 
 def s_mix(state: ShortState) -> dict[str, Any]:
     node = "s_mix"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     video = _latest_short_video(proj, int(round(_target(state))))
     if not video:
-        return C._fail(state, node, "no short render")
+        return C.fail_node(state, node, "no short render")
     out = video.with_name(video.name.replace("-video.mp4", ".mp4"))
     if not (out.is_file() and out.stat().st_mtime >= video.stat().st_mtime and not _redo(state, node)):
         rc, res = C.run_streaming([sys.executable, "-u", str(MIX_SHORT), str(proj), "--video", str(video), "--work", str(_work(proj)), "--out", str(out)], state, node)
         if rc != 0 or not out.is_file():
-            return C._fail(state, node, "mix_short.py failed", res)
-    return {"steps": C._step(state, node, "ran", f"{out.name}: VO spans crossfaded + shared CTA + bed")}
+            return C.fail_node(state, node, "mix_short.py failed", res)
+    return {"steps": C.record_step(state, node, "ran", f"{out.name}: VO spans crossfaded + shared CTA + bed")}
 
 
 def _uncovered_16x9_covers(proj: Path, scope: str, min_frames: float = 1.5):
@@ -1277,14 +1277,14 @@ def s_verify_final(state: ShortState) -> dict[str, Any]:
     node = "s_verify_final"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     secs = int(round(_target(state)))
     video = _latest_short_video(proj, secs)
     mixed = video.with_name(video.name.replace("-video.mp4", ".mp4")) if video else None
     if not (mixed and mixed.is_file()):
-        return C._fail(state, node, "mixed short missing")
+        return C.fail_node(state, node, "mixed short missing")
     probs = []
-    d = G._duration(mixed) or 0.0
+    d = G.probe_duration(mixed) or 0.0
     # The runtime must be what was BUILT (spans + the outro s_comp sized), inside the window the approved plan was allowed
     # (_plan_check: spans within target - outro -3 / +1 s). A flat +-0.25 s around the target failed every plan with more
     # than target - 3 s of spans by construction (retire-early 2026-10-11: 27.8 s of spans + the 3 s CTA = 30.85 s); the
@@ -1293,9 +1293,9 @@ def s_verify_final(state: ShortState) -> dict[str, Any]:
     built = spans_s + max(OUTRO_S, round(_target(state) - spans_s, 3))
     if abs(d - built) > 0.25 or d > _target(state) + 1.25:
         probs.append(f"runtime {d:.2f}s vs built {built:.2f}s (target {_target(state):.1f}s, plan window up to {_target(state) + 1:.1f}s)")
-    if V._dims(mixed) != (1080, 1920):
-        probs.append(f"dims {V._dims(mixed)}")
-    if not G._has_audio_stream(mixed):
+    if V.probe_dims(mixed) != (1080, 1920):
+        probs.append(f"dims {V.probe_dims(mixed)}")
+    if not G.has_audio_stream(mixed):
         probs.append("no audio")
     # the audio stream must run the full picture (a mix that ends with the last spoken span drops the CTA silently)
     ra = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=duration", "-of", "default=nw=1:nk=1", str(mixed)],
@@ -1317,7 +1317,7 @@ def s_verify_final(state: ShortState) -> dict[str, Any]:
             probs.append(f"CTA not heard in the outro (whisper: {heard[:60]!r})")
     except ImportError:
         pass
-    lu, pk = G._lufs(mixed)
+    lu, pk = G.measure_lufs(mixed)
     if pk is not None and pk > -0.1:
         probs.append(f"peak {pk} dBFS")
     r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", f"{max(0, d - OUTRO_S + 0.2):.2f}", "-t", f"{OUTRO_S - 0.4:.2f}", "-i", str(mixed), "-af",
@@ -1364,11 +1364,11 @@ def s_verify_final(state: ShortState) -> dict[str, Any]:
         edge = int(m_edge.group(2))
         probs.append(f"text cut at the left/right edge on {edge} of {m_edge.group(1)} sampled frames (t={', '.join(bad_t[:8])}s; "
                      "16:9 caption burn-in or a cropped card: honor captions:false, give the card a fit_window; see qa/edge-text.json)")
-    C._write_json_atomic(_sdir(proj) / "verify-final.json", {"short": str(mixed), "duration_s": d, "target_s": _target(state), "lufs": lu, "peak": pk,
+    C.write_json_atomic(_sdir(proj) / "verify-final.json", {"short": str(mixed), "duration_s": d, "target_s": _target(state), "lufs": lu, "peak": pk,
                                                              "hook_face_pct": face_pct, "edge_text_bad": edge, "problems": probs})
     if probs:
-        return C._fail(state, node, "short does not verify: " + "; ".join(probs))
-    return {"steps": C._step(state, node, "ran", f"{mixed.name}: {d:.2f}s, {lu} LUFS, peak {pk} dBFS" + (f", hook face {face_pct:.0f}%" if face_pct else ""))}
+        return C.fail_node(state, node, "short does not verify: " + "; ".join(probs))
+    return {"steps": C.record_step(state, node, "ran", f"{mixed.name}: {d:.2f}s, {lu} LUFS, peak {pk} dBFS" + (f", hook face {face_pct:.0f}%" if face_pct else ""))}
 
 
 def s_qa_final(state: ShortState) -> dict[str, Any]:
@@ -1379,11 +1379,11 @@ def s_qa_final(state: ShortState) -> dict[str, Any]:
     node = "s_qa_final"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub")}
+        return {"steps": C.record_step(state, node, "stub")}
     video = _latest_short_video(proj, int(round(_target(state))))
     mixed = video.with_name(video.name.replace("-video.mp4", ".mp4")) if video else None
     if not (mixed and mixed.is_file()):
-        return C._fail(state, node, "mixed short missing")
+        return C.fail_node(state, node, "mixed short missing")
     qa = _sdir(proj) / "qa"
     qa.mkdir(parents=True, exist_ok=True)
     dest = qa / "final-visual-qa.json"
@@ -1391,7 +1391,7 @@ def s_qa_final(state: ShortState) -> dict[str, Any]:
     if dest.is_file() and not _redo(state, node):
         prev = json.loads(dest.read_text(encoding="utf-8"))
         if prev.get("short") == stamp and str(prev.get("verdict", "")).upper() == "PASS":
-            return {"steps": C._step(state, node, "skipped", f"{mixed.name} already passed final visual-qa")}
+            return {"steps": C.record_step(state, node, "skipped", f"{mixed.name} already passed final visual-qa")}
     for old in qa.glob("final-sheet-*.jpg"):
         old.unlink()
     # 2 fps, 270 px wide tiles, 5x4 = 10 s per sheet; each tile is time-stamped so a defect names its second
@@ -1400,7 +1400,7 @@ def s_qa_final(state: ShortState) -> dict[str, Any]:
                     str(qa / "final-sheet-%02d.jpg")], capture_output=True)
     sheets = sorted(qa.glob("final-sheet-*.jpg"))
     if not sheets:
-        return C._fail(state, node, "could not tile the short's frames for visual-qa")
+        return C.fail_node(state, node, "could not tile the short's frames for visual-qa")
     dest.unlink(missing_ok=True)
     prompt = (f"FINAL visual QA of the finished vertical SHORT `{mixed}` (1080x1920, project `{proj.name}`). The contact sheets below hold one "
               "frame every 0.5 s (time-stamped, top-left). OPEN EVERY SHEET and judge EVERY frame for: text or captions cut at the left/right "
@@ -1412,15 +1412,15 @@ def s_qa_final(state: ShortState) -> dict[str, Any]:
               f"EXACTLY `{dest}` with Bash.")
     rc, out = C.spawn_agent(state, node, "visual-qa", prompt, f"agent-short-final-qa-{proj.name}.log")
     if not C.persist_agent_json(out, dest, want_key="verdict"):
-        return C._fail(state, node, f"final visual-qa returned no verdict (rc {rc}); see graph/data/agent-short-final-qa-{proj.name}.log")
+        return C.fail_node(state, node, f"final visual-qa returned no verdict (rc {rc}); see graph/data/agent-short-final-qa-{proj.name}.log")
     v = json.loads(dest.read_text(encoding="utf-8"))
     v["short"] = stamp
-    C._write_json_atomic(dest, v)
+    C.write_json_atomic(dest, v)
     if str(v.get("verdict", "")).upper() != "PASS":
         d = v.get("defects") or []
-        return C._fail(state, node, f"final visual-qa FAILED {len(d)} defect(s): "
+        return C.fail_node(state, node, f"final visual-qa FAILED {len(d)} defect(s): "
                        + "; ".join(f"{x.get('t')}s {str(x.get('what', ''))[:90]}" for x in d[:6]) + f" (full list {dest})")
-    return {"steps": C._step(state, node, "ran", f"{mixed.name}: final visual-qa PASS on {len(sheets)} contact sheet(s)")}
+    return {"steps": C.record_step(state, node, "ran", f"{mixed.name}: final visual-qa PASS on {len(sheets)} contact sheet(s)")}
 
 
 def gate_short(state: ShortState) -> dict[str, Any]:
@@ -1433,24 +1433,24 @@ def gate_short(state: ShortState) -> dict[str, Any]:
     # NOT a HITL gate (Mike, 2026-10-29): "you could have already rendered it ... It could have already been done." A short
     # that passed s_verify_final is DELIVERED; Mike watches it afterwards and asks for a second or two of change if any.
     note = (f"; variant slot(s) {', '.join(auto)} AUTO-WAIVED (show the longform's own asset)" if auto else "")
-    return {"steps": C._step(state, "gate_short", "ran", f"auto-approved: {mixed.name if video else 'short'} passed verify{note}")}
+    return {"steps": C.record_step(state, "gate_short", "ran", f"auto-approved: {mixed.name if video else 'short'} passed verify{note}")}
 
 
 def s_deliver(state: ShortState) -> dict[str, Any]:
     node = "s_deliver"
     proj = _proj(state)
     if state.get("stub"):
-        return {"steps": C._step(state, node, "stub"), "status": "done"}
+        return {"steps": C.record_step(state, node, "stub"), "status": "done"}
     secs = int(round(_target(state)))
     video = _latest_short_video(proj, secs)
     mixed = video.with_name(video.name.replace("-video.mp4", ".mp4")) if video else None
     if not (mixed and mixed.is_file()):
-        return C._fail(state, node, "no mixed short to promote")
+        return C.fail_node(state, node, "no mixed short to promote")
     dest = proj / f"{proj.name}-SHORT-{secs}s.mp4"
     if not dest.is_file() or dest.stat().st_size != mixed.stat().st_size:
         shutil.copyfile(mixed, dest)
     # _previews/short is KEPT (no gate any more): Mike's after-the-fact "a second or two" change is a splice off it
-    return {"steps": C._step(state, node, "ran", f"promoted -> {dest.name} ({dest.stat().st_size / 1e6:.0f} MB); not queued"), "status": "done"}
+    return {"steps": C.record_step(state, node, "ran", f"promoted -> {dest.name} ({dest.stat().st_size / 1e6:.0f} MB); not queued"), "status": "done"}
 
 
 ORDER = ["s_preflight", "s_cut_plan", "gate_short_plan", "s_paint_16x9", "s_variants", "s_vertical_cards", "s_extract", "s_captions", "s_comp", "s_verify_comp",

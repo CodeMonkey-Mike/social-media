@@ -57,7 +57,7 @@ def duration(path):
 
 def end_hold_extra(proj: Path) -> float:
     """Seconds the comp legitimately runs PAST the spine: MUSIC-PLAN `end_card_hold.hold_until_sec` minus the plan's
-    `spine_duration_sec` (the same allowance verify_comp / verify_final take via longform_graph._end_hold_extra; AI vs ML
+    `spine_duration_sec` (the same allowance verify_comp / verify_final take via longform_graph.end_hold_extra; AI vs ML
     2026-11-11: a 2.0 s END HOLD made this check exit 1 on a complete render). 0 when nothing is held or `trim` is set."""
     try:
         import json

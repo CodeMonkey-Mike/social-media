@@ -687,7 +687,7 @@ the root of the project directory?"*) — so run it unprompted, as the last acti
    `--public-dir` and would bundle it into every future render).
 3. **Recycle `_previews/` and `_tmp/` in full** (every `-vN`, `-music`, smoke test, chunk, `patch/` splice
    segment, render log, QA frame). The graph's `stage_longform` node does this itself after it confirms the queue copy
-   (`_recycle()` in `graph/longform_graph.py`, a PowerShell move to the Recycle Bin, never a hard delete); by hand, re-drive
+   (`recycle_paths()` in `graph/longform_graph.py`, a PowerShell move to the Recycle Bin, never a hard delete); by hand, re-drive
    that node instead of deleting files yourself.
    On ethereum-rwa that was 2.0 GB + 66 MB for a 208 MB deliverable.
 4. **Confirm the queue copy is intact BEFORE recycling** (`schedule-tweets/longform/<slug>/`), so the deliverable
