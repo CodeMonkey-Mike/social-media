@@ -39,6 +39,7 @@ from langgraph.graph import StateGraph, START, END
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
+import spine_pads as SP  # noqa: E402
 sys.path.append(str(C.REPO_ROOT / "scripts"))
 from sibling_repos import chatgpt_image_dir, remotion_dir  # noqa: E402  the toolkit's chatgpt-image + the Remotion repo
 
@@ -602,20 +603,11 @@ def cover_blackout(state: LongformState) -> dict[str, Any]:
                        f"{sp['b'].name} present")
 
 
-def _pad_clause(state: LongformState) -> str:
-    """The optional sentence residual (Mike, 2026-10-19, evals): BOTH desilence passes keep it. The coarse
-    pass must carry it too: at pad 0 it cuts every pause >= the coarse min-silence to zero, and the final
-    pass (which runs on the coarse output) can only remove silence, never put it back. COVER scenes only
-    (Mike, 2026-10-19: "we can't add an additional 100 ms of dead silence to the face scenes"): desilence.py
-    --pad-cover-only drops the pad on any cut edge inside a FACE window, so face scenes cut exactly as at pad 0."""
-    tail = state.get("pad_tail")
-    if not tail:
-        return ""
-    head = pad_head if (pad_head := state.get("pad_head")) is not None else tail
-    return (f"; PLUS the sentence residual on COVER scenes only, every cut runs with `--pad {float(tail)} --pad-head "
-            f"{float(head)} --pad-cover-only` ({float(tail)*1000:.0f} ms kept after the sentence before the cut, "
-            f"{float(head)*1000:.0f} ms before the next, on black/cover picture only; a cut edge inside a FACE window "
-            "gets no pad, exactly the normal pad-0 cut)")
+def video_pads(state: LongformState) -> Optional[SP.Pads]:
+    """The sentence residual of BOTH desilence passes (spine_pads.py: the video's pair from --pad-tail / --pad-head,
+    plus the INTRO's own pair when the video has one). The coarse pass must carry it: the final pass runs on the
+    coarse output and can only remove silence, never put it back."""
+    return SP.read(state.get("pad_tail"), state.get("pad_head"), _proj(state))
 
 
 def _face_pause_clause(state: LongformState) -> str:
@@ -635,11 +627,10 @@ def desilence_coarse(state: LongformState) -> dict[str, Any]:
     proj, scope = _proj(state), state.get("scope", "ALL")
     sp = C.spine_paths(proj, scope)
     map_json = Path(str(sp["c"])[:-4] + ".map.json")
-    coarse = float(state.get("coarse_sil") or 0.7)
+    coarse, pads = float(state.get("coarse_sil") or 0.7), video_pads(state)
     prompt = (f"Desilence (COARSE pass) the blacked spine for project `{proj.name}`.\n"
               f"INPUT: `{sp['b']}`\nOUTPUT (fixed 13a path): `{sp['c']}` with the cut map `{map_json}` (--map-out).\n"
-              f"SILENCE DEFINITION for this pass, ONE zone, Mike's knob: min-silence {coarse:.3f} s "
-              f"(`--min-sil {coarse}`; no --split, no two-zone){_pad_clause(state)}{_face_pause_clause(state)}. This is the reviewable spine Mike listens to "
+              f"SILENCE DEFINITION for this pass, {SP.coarse_zone(coarse, pads)}{SP.clause(pads)}{_face_pause_clause(state)}. This is the reviewable spine Mike listens to "
               "for bursts and content; a tighter two-zone pass runs later on the cleaned spine.\n"
               "Follow video-creation/skills/desilencer/desilencer.md exactly (desilence.py, dual-threshold RMS, "
               "--nvenc). Foreground only. Finish with the swallowed-speech QA and print the numbers.")
@@ -656,7 +647,7 @@ def gate_spine_review(state: LongformState) -> dict[str, Any]:
                   "AND give the FINAL silence definition on the same resume (--sil-pre <intro s> --sil-post <body s>, "
                   "defaults 0.25 / 0.5; the sentence residual --pad-tail/--pad-head is NOT given here: it is set at "
                   "launch because the coarse pass already carries it, so changing it now needs --redo desilence_coarse "
-                  "and a fresh listen): the cleanup + the tight two-zone pass + the transcription run right after this gate, "
+                  "and a fresh listen; the same goes for the INTRO's own residual, a setting saved with spine_pads.py): the cleanup + the tight two-zone pass + the transcription run right after this gate, "
                   "so a silently defaulted value costs a full redo (Mike, 2026-10-10)",
                   [sp["c"], C.doc(proj, "project_log")])
 
@@ -710,18 +701,8 @@ def desilence_final(state: LongformState) -> dict[str, Any]:
         return {"steps": C.record_step(state, node, "skipped",
                                  f"final definition = the coarse pass ({coarse:.3f} s, whole video): "
                                  f"{src.name} is the final spine")}
-    if abs(pre - post) < 1e-6 and not split:
-        zone = f"ONE zone: `--min-sil {pre}` (Mike gave one silence definition for the whole video, so no hook split)"
-    elif split:
-        zone = (f"two-zone: `--split {split} --sil-pre {pre} --sil-post {post}` (intro {pre} s / body {post} s, "
-                f"split at the measured hook end {split}s)")
-    else:
-        zone = (f"two-zone with the hook end measured by you: `--split <hook-end> --sil-pre {pre} --sil-post {post}`. The "
-                "hook = the WHOLE of CH1 (the intro chapter): find the last spoken line of CH1 in SCREENPLAY.md on the input "
-                "(a local Whisper pass over the first ~3 min), and split in the pause after it. NEVER a face-window or "
-                "black-picture boundary (evals 2026-10-19: a split at the first face line's end, 4.2 s, left the whole intro "
-                f"on the body setting). If no clear CH1 end exists, ONE zone at `--min-sil {post}`")
-    zone += _pad_clause(state) + _face_pause_clause(state)
+    pads = video_pads(state)
+    zone = SP.final_zone(pre, post, split, pads) + SP.clause(pads) + _face_pause_clause(state)
     prompt = (f"Desilence (FINAL tight pass) for project `{proj.name}`.\n"
               f"INPUT: `{src}`\nOUTPUT (fixed 13a path): `{out}` with the cut map `{map_json}` (--map-out).\n"
               f"SILENCE DEFINITION, Mike's knob: {zone}.\n"

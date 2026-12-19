@@ -26,6 +26,8 @@ Usage:
   python desilence.py in.mp4 --out out.mp4 --min-sil 0.6
   # two zones: 200 ms before 18s, 600 ms after
   python desilence.py in.mp4 --out out.mp4 --split 18 --sil-pre 0.2 --sil-post 0.6
+  # the same, and the intro keeps its own pads: 50 ms a side before 18s, 100 ms a side after
+  python desilence.py in.mp4 --out out.mp4 --split 18 --sil-pre 0.2 --sil-post 0.6 --pad 0.1 --pad-pre 0.05
   # export the cut/keep map so a downstream editor can remap its cue times
   python desilence.py in.mp4 --out out.mp4 --min-sil 0.6 --map-out map.json
 
@@ -42,6 +44,7 @@ files) still take the original single-pass path, byte-for-byte the same behavior
 line-buffered so long renders stream progress instead of buffering it silently.
 """
 import argparse, json, os, re, subprocess, sys, io
+from typing import Any
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace",
                               line_buffering=True)
 
@@ -134,7 +137,22 @@ def face_windows(src, total):
     return face
 
 
-def zone_cuts(regs, split, sil_pre, sil_post, pad, pad_head=None, face=None):
+def zone_pads(pad: float, pad_head: float | None, pad_pre: float | None,
+              pad_head_pre: float | None) -> tuple[tuple[float, float], tuple[float, float]]:
+    """The (tail, head) pads of the zone BEFORE --split and of the zone after it. --pad-head defaults to --pad,
+    --pad-pre to --pad (no pads of its own: one pair for the whole file) and --pad-head-pre to --pad-pre."""
+    if pad_head is None:
+        pad_head = pad
+    if pad_pre is None:
+        pre = (pad, pad_head if pad_head_pre is None else pad_head_pre)
+    else:
+        pre = (pad_pre, pad_pre if pad_head_pre is None else pad_head_pre)
+    return pre, (pad, pad_head)
+
+
+def zone_cuts(regs: list[list[Any]], split: float, sil_pre: float, sil_post: float, pad: float,
+              pad_head: float | None = None, face: list[tuple[float, float]] | None = None,
+              pad_pre: float | None = None, pad_head_pre: float | None = None) -> list[tuple[float, float]]:
     """For each SILENCE region, cut it if it is >= the zone's min-silence. Keep shorter gaps
     (natural cadence). pad leaves a sliver of silence AFTER the word that ends the region (the tail
     pad); pad_head leaves one BEFORE the word that starts the next (default = pad, symmetric).
@@ -145,18 +163,26 @@ def zone_cuts(regs, split, sil_pre, sil_post, pad, pad_head=None, face=None):
     track that cares about word endings runs a 200 ms tail pad (longform-presentation preset).
     face = FACE windows (--pad-cover-only, Mike 2026-10-19): a pad is kept only on COVER picture, so the tail
     pad is dropped when the cut starts inside a face window and the head pad when it ends inside one (a face
-    scene gets the plain cut, exactly as with pad 0)."""
-    if pad_head is None:
-        pad_head = pad
-    in_face = (lambda t: any(fa <= t < fz for fa, fz in face)) if face else (lambda t: False)
-    cuts = []
+    scene gets the plain cut, exactly as with pad 0).
+    pad_pre / pad_head_pre = the pads of the zone BEFORE split, when the intro keeps a different residual from
+    the body (Mike, kitchen 2026-12-19: 50 ms in the intro, 100 ms after it); a region belongs to the zone its
+    START is in, exactly as for the min-silence. Left out, both zones use pad / pad_head."""
+    pre_pads, post_pads = zone_pads(pad, pad_head, pad_pre, pad_head_pre)
+    pads = {True: pre_pads, False: post_pads}   # keyed by: the region starts before the split
+    mins = {True: sil_pre, False: sil_post}
+    faces = face or []
+
+    def in_face(t: float) -> bool:
+        return any(fa <= t < fz for fa, fz in faces)
+
+    cuts: list[tuple[float, float]] = []
     for typ, s, e in regs:
         if typ != 'sil':
             continue
-        zmin = sil_pre if s < split else sil_post
-        if (e - s) >= zmin:
-            a = s + (0.0 if in_face(s) else pad)
-            b = max(a, e - (0.0 if in_face(e) else pad_head))
+        tail, head = pads[s < split]
+        if (e - s) >= mins[s < split]:
+            a = s + (0.0 if in_face(s) else tail)
+            b = max(a, e - (0.0 if in_face(e) else head))
             if b - a > 0.02:
                 cuts.append((a, b))
     return cuts
@@ -314,7 +340,9 @@ def render(src, keeps, out, vid, bps, nvenc, declick, batch=0):
                 pass
 
 
-def main():
+def parse_args() -> argparse.Namespace:
+    """The command line. Two derived fields ride on the result: `any_pad` (some pad is set, in either zone) and
+    `intro_pads` (the zone before --split was given pads of its own)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("--out", required=True)
@@ -329,6 +357,12 @@ def main():
                          "unless --pad-head); default 0")
     ap.add_argument("--pad-head", type=float, default=None,
                     help="silence to leave BEFORE the word after each cut (sec); default = --pad")
+    ap.add_argument("--pad-pre", type=float, default=None,
+                    help="with --split: the pad AFTER the word before each cut in the zone BEFORE the split (the "
+                         "intro keeps its own residual); default = --pad")
+    ap.add_argument("--pad-head-pre", type=float, default=None,
+                    help="with --split: the pad BEFORE the word after each cut in the zone before the split; "
+                         "default = --pad-pre")
     ap.add_argument("--pad-cover-only", action="store_true",
                     help="keep --pad/--pad-head only on COVER (black) picture; a cut edge inside a FACE window "
                          "(non-black, blackdetect) gets no pad. For cover-blacked longform-edited spines.")
@@ -347,6 +381,15 @@ def main():
                     help="force batched-render window size (0 = auto: batch only above "
                          f"{RENDER_BATCH_AUTO} spans; transport only, method unchanged)")
     args = ap.parse_args()
+    args.intro_pads = args.pad_pre is not None or args.pad_head_pre is not None
+    if args.split is None and args.intro_pads:
+        ap.error("--pad-pre / --pad-head-pre are the pads of the zone BEFORE --split: give --split")
+    args.any_pad = bool(args.pad or args.pad_head or args.pad_pre or args.pad_head_pre)
+    return args
+
+
+def main():
+    args = parse_args()
 
     if not os.path.isfile(args.src):
         print("no such file:", args.src); sys.exit(1)
@@ -362,15 +405,15 @@ def main():
     vid = has_video(args.src)
     regs = regions(levels(args.src))
     face = None
-    if (args.pad_cover_only and (args.pad or args.pad_head)) or args.keep_face_pauses:
+    if (args.pad_cover_only and args.any_pad) or args.keep_face_pauses:
         if not vid:
             print("--pad-cover-only / --keep-face-pauses need a video stream (black = cover)"); sys.exit(1)
         face = face_windows(args.src, total)
-    if args.pad_cover_only and (args.pad or args.pad_head):
+    if args.pad_cover_only and args.any_pad:
         print(f"pad-cover-only: {len(face)} FACE window(s) get no pad: "
               + ", ".join(f"{a:.2f}-{b:.2f}" for a, b in face))
     cuts = zone_cuts(regs, split, pre, post, args.pad, args.pad_head,
-                     face if args.pad_cover_only and (args.pad or args.pad_head) else None)
+                     face if args.pad_cover_only and args.any_pad else None, args.pad_pre, args.pad_head_pre)
     kept_face = []
     if args.keep_face_pauses:
         kept_face = face_inner_spans(face, regs, args.face_pause_max)
@@ -382,6 +425,8 @@ def main():
 
     zinfo = (f"zones: <{split}s>={pre*1000:.0f}ms / >={post*1000:.0f}ms"
              if split != float("inf") else f"min-sil {pre*1000:.0f}ms")
+    zinfo += " | pads (tail, head) before / after the split: {} / {}".format(
+        *zone_pads(args.pad, args.pad_head, args.pad_pre, args.pad_head_pre)) if args.intro_pads else ""
     print(f"src {total:.2f}s | {zinfo} | {len(cuts)} silence cuts = {removed:.1f}s removed "
           f"-> {len(keeps)} keeps {'(declicked)' if not args.no_declick else ''}")
 

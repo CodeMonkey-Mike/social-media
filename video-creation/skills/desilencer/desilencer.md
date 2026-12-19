@@ -101,6 +101,18 @@ window and the head pad on one that ends inside it, so face scenes get the norma
 --pad-head 0` (100 ms kept after the sentence, cover only). In a zone whose min-silence is below the residual, a gap
 shorter than the residual stays whole and a longer one is cut down to it.
 
+**The intro can keep its own pads: `--pad-pre` / `--pad-head-pre` (Mike, kitchen 2026-12-19: "300 ms ... and only 50 ms
+of padding when it's a cover scene in the intro ... in the rest of the video, 500 ms and 100 ms of padding").** With
+`--split`, `--pad-pre` is the tail pad and `--pad-head-pre` the head pad of every cut that starts BEFORE the split;
+`--pad` / `--pad-head` are then the pads after it. `--pad-pre` defaults to `--pad` (one pair for the whole file, as
+before) and `--pad-head-pre` to `--pad-pre`. A pause belongs to the zone its start is in, the same rule as for the
+min-silence, and `--pad-cover-only` applies in both zones. His definition is
+`--split <hook-end> --sil-pre 0.3 --sil-post 0.5 --pad 0.1 --pad-pre 0.05 --pad-cover-only`. In the longform graph the
+intro pair is a per-video setting, saved with
+`python video-creation/longform-edited/graph/spine_pads.py --project <name> --intro-tail <s> [--intro-head <s>]`; like
+`--pad-tail` / `--pad-head` it rides BOTH passes, so it is set before the coarse pass, and the coarse pass then runs
+as two zones of the same length (`--split <hook-end> --sil-pre 0.7 --sil-post 0.7 --pad-pre ..`).
+
 **Face scenes paced on purpose: `--keep-face-pauses` (Mike, lets-get-rich 2026-10-31: "I don't want to do that for
 the face scenes. I think the face scenes are intentional").** On a cover-blacked spine it finds the FACE windows the
 same way (blackdetect) and, per window, never cuts a pause between its FIRST audio onset and its LAST audio end: the
