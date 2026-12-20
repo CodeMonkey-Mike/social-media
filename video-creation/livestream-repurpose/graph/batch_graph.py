@@ -88,7 +88,7 @@ if str(headless_agent_dir()) not in sys.path:
 # This file, the longform graph's common.py and linkedin-automation's find_jobs.py each kept a copy until 2026-12-09.
 # FABLE_LIMIT_RE / FABLE_FALLBACK_MODEL stay readable as batch_graph.<name> (clip_evals.py reads them).
 from headless_agent import (  # noqa: E402,F401
-    API_OVERLOAD_RE, API_OVERLOAD_WAIT_S, FABLE_FALLBACK_MODEL, FABLE_LIMIT_RE, agent_cmd, claude_cmd, headless_env,
+    FABLE_FALLBACK_MODEL, FABLE_LIMIT_RE, agent_cmd, claude_cmd, headless_env,
     needs_one_line, one_line, run_with_fallbacks)
 LANE3_OUT = REPO_ROOT / "repurpose" / "output"
 SHORTS_QUEUE = REPO_ROOT / "schedule-tweets" / "data" / "shorts.json"
@@ -345,8 +345,10 @@ def spawn_agent(state: Mapping[str, object], node: str, agent: str, prompt: str,
     agent frontmatter; the definitions are never edited)."""
     if state.get("stub"):
         return (0 if state["stub"] == "ok" else 1), f"STUB agent {agent}"
-    once: Callable[[Optional[str]], tuple[int, str]] = lambda model: _spawn_agent_once(state, node, agent, prompt, log_name, marker, model=model)  # noqa: E731
-    say: Callable[[str], None] = lambda m: print(f"[batch] {node}: {m}", flush=True)  # noqa: E731
+    def once(model: Optional[str]) -> tuple[int, str]:
+        return _spawn_agent_once(state, node, agent, prompt, log_name, marker, model=model)
+    def say(m: str) -> None:
+        print(f"[batch] {node}: {m}", flush=True)
     return run_with_fallbacks(once, agent=agent, say=say)
 
 
@@ -362,8 +364,7 @@ def _spawn_agent_once(state: Mapping[str, object], node: str, agent: str, prompt
     started = time.monotonic()
     env = headless_env()
     proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True, encoding="utf-8", errors="replace", env=env,
-                            cwd=str(REPO_ROOT))
+                            text=True, encoding="utf-8", errors="replace", env=env, cwd=str(REPO_ROOT))
     if marker is not None:
         try:
             marker.parent.mkdir(parents=True, exist_ok=True)
@@ -728,8 +729,7 @@ def gate_4b(state: BatchState) -> BatchUpdate:
 def _tighten_prompt(state: BatchState, group: List[dict[str, Any]], part: Path) -> str:
     batch = state["batch"]
     mp = media_paths(state)
-    rows = "\n".join(f"{c['clip_id']}. `{c['slug']}` ({c.get('variant', 'full')})"
-                     for c in group)
+    rows = "\n".join(f"{c['clip_id']}. `{c['slug']}` ({c.get('variant', 'full')})" for c in group)
     return (
         f"Author the Phase 5 tighten removal spans for batch `{batch}`, ONLY these clips:\n{rows}\n\n"
         f"INPUTS: clip plan `{clip_plan_path(batch)}`; word timings `{mp['words']}`; words JSON "
