@@ -131,6 +131,8 @@ python video-creation/longform-edited/skills/board-camera/motion_read.py <render
 ```
 
 `BOARD-MOTION PASS` is required on every board passage before Mike sees it. A FAIL names the reason in plain words.
+On a draft the graph runs it for you: `verify_comp` measures every passage the cover plan lists, and fails on one
+that does not move like a board.
 Then the usual frame check: an overview sheet at 2 frames a second, and every frame of the moves that matter.
 
 ### 6. Into the composition
@@ -161,7 +163,7 @@ The assets a world loads sit in the video's `assets/board/`.
 | A comp may import the shared kit `./board/*`, and still no other project's file | `comp-build/lint_comp_imports.py`. Tests: `comp-build/test_lint_comp_imports.py` |
 | A video with board passages has its camera plan, a section per passage | `doc-reference/lint_docset.py` rule 6 (the graph's `lint_docset` node). Tests: `doc-reference/test_lint_docset.py` |
 | The motion test happens before the build | **nothing yet: this file and the session.** Open item: a gate in the longform graph that a pre-approval cannot pass |
-| The draft's board passages are measured automatically | **nothing yet.** Open item: `verify_comp` runs the gate on every passage the cover plan marks as a board |
+| The draft's board passages are measured automatically | the graph's `verify_comp` node, through `graph/board_gate.py`: every passage of `COVER-PLAN.json` `board_passages`, on each side of a face scene or a card pause; a FAIL blocks the draft gate. Tests: `graph/test_board_gate.py` |
 
 ## History
 

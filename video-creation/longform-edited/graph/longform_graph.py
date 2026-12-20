@@ -40,6 +40,8 @@ from langgraph.graph import StateGraph, START, END
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 import spine_pads as SP  # noqa: E402
+import board_gate  # noqa: E402  the motion gate of a draft's board passages
+from recycle import recycle_paths  # noqa: E402,F401  (vertical_graph reaches it through this module)
 sys.path.append(str(C.REPO_ROOT / "scripts"))
 from sibling_repos import chatgpt_image_dir, remotion_dir  # noqa: E402  the toolkit's chatgpt-image + the Remotion repo
 
@@ -3339,6 +3341,9 @@ def verify_comp(state: LongformState) -> C.NodeUpdate:
                         "duration_s": probe_duration(draft) if draft else None, "spine_s": probe_duration(paused) if paused else None}
     if not d_ok:
         fails.append("draft")
+    board = board_gate.results(C.doc(proj, "cover_plan"), draft, paused)   # every board passage moves like one world, not like slides
+    results.update(board)
+    fails.extend(board_gate.failed(board))
     (proj / "_previews").mkdir(parents=True, exist_ok=True)
     C.write_json_atomic(proj / "_previews" / "verify-comp.json", {"results": results, "fails": fails, "comp": str(comp)})
     if fails:
@@ -3519,23 +3524,6 @@ def definition_of_done(state: LongformState) -> C.NodeUpdate:
                                     "re-drive, then hand Mike the block", out)
     return {"steps": C.record_step(state, node, "ran", f"promoted {mixed.name} -> {dest.name} ({dest.stat().st_size / 1e6:.0f} MB); "
                                                  "YT-DELIVERY.md written (hand Mike the whole YouTube metadata block as printed)")}
-
-
-def recycle_paths(paths: Sequence[str | Path]):
-    """Recycle Bin, never a hard delete (repo rule). PowerShell's VisualBasic FileSystem does the OS move."""
-    import subprocess as sp
-    cmds = ["Add-Type -AssemblyName Microsoft.VisualBasic"]
-    for p in paths:
-        p = Path(p)
-        if not p.exists():
-            continue
-        esc = str(p).replace("'", "''")
-        if p.is_dir():
-            cmds.append(f"[Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory('{esc}','OnlyErrorDialogs','SendToRecycleBin')")
-        else:
-            cmds.append(f"[Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile('{esc}','OnlyErrorDialogs','SendToRecycleBin')")
-    r = sp.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", "; ".join(cmds)], capture_output=True, text=True)
-    return r.returncode == 0, (r.stderr or r.stdout)[-400:]
 
 
 def stage_longform(state: LongformState) -> C.NodeUpdate:
