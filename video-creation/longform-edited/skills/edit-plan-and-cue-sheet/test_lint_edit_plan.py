@@ -56,12 +56,12 @@ def build_project(root: Path, place_asset: bool) -> Path:
     return proj
 
 
-def run_grader(proj: Path) -> subprocess.CompletedProcess:
+def run_grader(proj: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run([sys.executable, str(GRADER), str(proj)], capture_output=True,
                           text=True, encoding="utf-8", errors="replace")
 
 
-def test_orphan_asset_fails_the_zero_orphans_rule(tmp_path):
+def test_orphan_asset_fails_the_zero_orphans_rule(tmp_path: Path):
     proj = build_project(tmp_path, place_asset=False)
     assert "IMG-01" not in (proj / "EDIT-PLAN.md").read_text(encoding="utf-8")
     r = run_grader(proj)
@@ -72,7 +72,7 @@ def test_orphan_asset_fails_the_zero_orphans_rule(tmp_path):
     assert "EDIT-PLAN-LINT FAIL" in out and "fails=1 " in out, out
 
 
-def test_placed_asset_passes(tmp_path):
+def test_placed_asset_passes(tmp_path: Path):
     proj = build_project(tmp_path, place_asset=True)
     r = run_grader(proj)
     out = r.stdout + r.stderr

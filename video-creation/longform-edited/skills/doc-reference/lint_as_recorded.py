@@ -21,11 +21,13 @@ Usage:
 Exit: 0 = PASS · 1 = FAIL · 2 = usage. Machine line: AS-RECORDED-LINT PASS|FAIL faces=N fails=N
 """
 import argparse
+import io
 import re
 import sys
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from window_kinds import WindowKindError, ar_rows, row_kind  # noqa: E402
 
@@ -44,8 +46,8 @@ TC_ROW = re.compile(r"^\|\s*(\d+(?:\.\d+)?)\s*\|")
 FACE_ROW = re.compile(r"^\|\s*\d+\s*\|\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*\|")
 
 
-def lint(text, duration=None, face_max=None):
-    fails = []
+def lint(text: str, duration: float | None = None, face_max: int | None = None) -> tuple[list[str], int]:
+    fails: list[str] = []
     lines = text.splitlines()
     for pat, what in REQUIRED:
         if not re.search(pat, text, flags=re.I | re.M):
@@ -96,9 +98,9 @@ def lint(text, duration=None, face_max=None):
     return fails, faces
 
 
-def lint_kinds(text):
+def lint_kinds(text: str) -> list[str]:
     """FACE MODE = mixed: every FACE-windows row names exactly one kind (the window_kinds.row_kind parser)."""
-    fails = []
+    fails: list[str] = []
     for n, a, z, cells in ar_rows(text):
         try:
             k = row_kind(cells)

@@ -30,11 +30,16 @@ window (CAPTION_SRC, or the CAPTION_WINDOWS of the captions file the comp import
 A derived comp (the VERTICAL cut) that IMPORTS COVERS from its 16:9 parent is followed to that file.
 Exit: 0 = OK (warnings allowed) · 1 = violations · 2 = could not parse.
 """
+import io
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+from comp_build_types import Cover, FaceBodyRow
+
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 BROLL = {"still", "stillglitch", "vid", "vidglitch"}
 CONTAINER = {"deck", "receipt", "chart"}
@@ -43,7 +48,7 @@ WB_MAX_SPAN = 30.5   # whiteboard-beat.md: a beat is 15 to 30 s
 ROW = re.compile(r"\{\s*tIn:\s*([\d.]+)\s*,\s*tOut:\s*([\d.]+)\s*,\s*kind:\s*'([^']+)'(?:\s*,\s*ref:\s*'([^']+)')?([^}]*)\}")
 
 
-def load_source(path: Path):
+def load_source(path: Path) -> str:
     src = path.read_text(encoding="utf-8")
     if not re.search(r"COVERS[^=]*=\s*\[", src):
         imp = re.search(r"import\s*\{[^}]*\bCOVERS\b[^}]*\}\s*from\s*['\"]\./([\w.-]+)['\"]", src)
@@ -55,10 +60,10 @@ def load_source(path: Path):
     return src
 
 
-def parse_covers(src: str):
+def parse_covers(src: str) -> list[Cover]:
     m = re.search(r"COVERS[^=]*=\s*\[([\s\S]*?)\];", src)
     block = m.group(1) if m else ""
-    covers = []
+    covers: list[Cover] = []
     for r in ROW.finditer(block):
         extra = r.group(5) or ""
         st = re.search(r"state:\s*'([^']+)'", extra)
@@ -70,16 +75,16 @@ def parse_covers(src: str):
     return covers
 
 
-def parse_caption_windows(src: str):
+def parse_caption_windows(src: str) -> list[tuple[float, float]]:
     m = re.search(r"CAPTION_SRC[^=]*=\s*\[([\s\S]*?)\]\s*;", src)
     block = m.group(1) if m else ""
     return [(float(a), float(b)) for a, b in re.findall(r"\[\s*([\d.]+)\s*,\s*([\d.]+)\s*\]", block)]
 
 
-def lint_whiteboards(covers, plan=None):
+def lint_whiteboards(covers: list[Cover], plan: dict[str, Any] | None = None) -> tuple[list[str], int]:
     """WHITEBOARD rows: #12 with the FACE-split continuation exception, and (with a plan) every planned beat placed."""
-    errs = []
-    by_ref = {}
+    errs: list[str] = []
+    by_ref: dict[str, list[Cover]] = {}
     for c in covers:
         if c["kind"] in WHITEBOARD:
             if not c["ref"]:
@@ -110,11 +115,11 @@ def lint_whiteboards(covers, plan=None):
     return errs, len(by_ref)
 
 
-def parse_face_body(src: str):
+def parse_face_body(src: str) -> list[FaceBodyRow] | None:
     m = re.search(r"FACE_BODY[^=]*=\s*\[([\s\S]*?)\];", src)
     if not m:
         return None
-    rows = []
+    rows: list[FaceBodyRow] = []
     for r in ROW.finditer(m.group(1)):
         fr = re.search(r"\bfrom:\s*([\d.]+)", r.group(5) or "")
         rows.append({"tIn": float(r.group(1)), "tOut": float(r.group(2)), "kind": r.group(3), "ref": r.group(4),
@@ -122,9 +127,9 @@ def parse_face_body(src: str):
     return rows
 
 
-def lint_face_body(fb, covers, plan=None):
+def lint_face_body(fb: list[FaceBodyRow] | None, covers: list[Cover], plan: dict[str, Any] | None = None) -> list[str]:
     """Screen-share deck-area rows (house rule #1b): inside a FACE window, clear of every cover and of each other, all planned rows placed."""
-    errs = []
+    errs: list[str] = []
     planned = (plan or {}).get("face_body") or []
     faces = [(float(a), float(z)) for a, z in ((plan or {}).get("face_windows") or [])]
     vis = mixed_windows(plan)
@@ -165,18 +170,18 @@ def lint_face_body(fb, covers, plan=None):
     return errs
 
 
-def mixed_windows(plan):
+def mixed_windows(plan: dict[str, Any] | None) -> dict[str, list[tuple[float, float]]] | None:
     """{'face': [(a, z)], 'screenshare': [(a, z)]} from the plan's `visible_windows` (FACE MODE = mixed), else None."""
     vw = (plan or {}).get("visible_windows")
     if not vw:
         return None
-    out = {"face": [], "screenshare": []}
+    out: dict[str, list[tuple[float, float]]] = {"face": [], "screenshare": []}
     for w in vw:
         out.setdefault(str(w.get("kind")), []).append((float(w["tIn"]), float(w["tOut"])))
     return out
 
 
-def lint_mixed(src: str, path: Path, plan):
+def lint_mixed(src: str, path: Path, plan: dict[str, Any] | None) -> list[str]:
     """MIXED: no caption window and no punch-in inside a SCREENSHARE window (the screen share plays verbatim)."""
     vis = mixed_windows(plan)
     if vis is None or not vis["screenshare"]:
@@ -202,7 +207,7 @@ def lint_mixed(src: str, path: Path, plan):
     return errs
 
 
-def lint(covers, cap_wins):
+def lint(covers: list[Cover], cap_wins: list[tuple[float, float]]) -> tuple[list[str], list[str], int]:
     errs, warns = [], []
     seen = {}
     for c in covers:                                        # #12

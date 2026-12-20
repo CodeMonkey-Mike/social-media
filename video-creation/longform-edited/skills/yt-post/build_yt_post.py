@@ -23,7 +23,9 @@ import io
 import json
 import re
 import sys
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -43,14 +45,14 @@ CTA_FACE = (470, 0.5, 0.31)
 
 # ── Mike's picture: a REAL frame, code-only finishing (the thumbnail's "natural" level, canton B4) ──────────────
 
-def finish_natural(img: Image.Image) -> Image.Image:
+def finish_natural(img: Any) -> Any:
     """Pixel-wise finishing only, no geometry, no generation: blended 4x4 CLAHE -> a little warmth + saturation ->
     two unsharp passes. Same numbers as the canton thumbnail Mike picked (B4, 2026-11-10); no denoise (it went painterly)."""
     import cv2
     bgr = cv2.cvtColor(np.asarray(img.convert("RGB")), cv2.COLOR_RGB2BGR)
-    L, A, B = cv2.split(cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB))
-    L = cv2.addWeighted(L, 0.5, cv2.createCLAHE(clipLimit=1.3, tileGridSize=(4, 4)).apply(L), 0.5, 0)
-    bgr = cv2.cvtColor(cv2.merge((L, cv2.add(A, 2), cv2.add(B, 3))), cv2.COLOR_LAB2BGR)
+    lum, A, B = cv2.split(cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB))
+    lum = cv2.addWeighted(lum, 0.5, cv2.createCLAHE(clipLimit=1.3, tileGridSize=(4, 4)).apply(lum), 0.5, 0)
+    bgr = cv2.cvtColor(cv2.merge((lum, cv2.add(A, 2), cv2.add(B, 3))), cv2.COLOR_LAB2BGR)
     hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV).astype(np.float32)
     hsv[..., 1] = np.clip(hsv[..., 1] * 1.12, 0, 255)
     out = Image.fromarray(cv2.cvtColor(cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR), cv2.COLOR_BGR2RGB))
@@ -58,19 +60,19 @@ def finish_natural(img: Image.Image) -> Image.Image:
     return out.filter(ImageFilter.UnsharpMask(radius=0.7, percent=45, threshold=1))
 
 
-def find_face(img: Image.Image):
+def find_face(img: Any) -> tuple[float, float, float] | None:
     """(cx, cy, w) of the biggest frontal face in pixels (OpenCV Haar), or None."""
     import cv2
     g = cv2.cvtColor(np.asarray(img.convert("RGB")), cv2.COLOR_RGB2GRAY)
     cas = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-    faces = cas.detectMultiScale(g, 1.1, 5, minSize=(80, 80))
+    faces: Sequence[Sequence[int]] = cas.detectMultiScale(g, 1.1, 5, minSize=(80, 80))   # cv2's own stub: Sequence[Rect]
     if not len(faces):
         return None
     x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
     return x + w / 2, y + h / 2, w
 
 
-def face_crop(img: Image.Image, face, out_w: int, out_h: int, face_w: int, at_x: float, at_y: float) -> Image.Image:
+def face_crop(img: Any, face: tuple[float, float, float], out_w: int, out_h: int, face_w: int, at_x: float, at_y: float) -> Any:
     """Scale `img` so the face is `face_w` px wide and its centre lands at (at_x, at_y) of an out_w x out_h box; the box
     is always fully covered (the scale grows and the face slides if the frame would run out). A rectangle, never a matte."""
     cx, cy, fw = face
@@ -81,13 +83,13 @@ def face_crop(img: Image.Image, face, out_w: int, out_h: int, face_w: int, at_x:
     return big.crop((round(x0), round(y0), round(x0) + out_w, round(y0) + out_h))
 
 
-def data_uri(img: Image.Image, fmt="JPEG") -> str:
+def data_uri(img: Any, fmt: str = "JPEG") -> str:
     buf = io.BytesIO()
     img.convert("RGB").save(buf, format=fmt, quality=93)
     return f"data:image/{fmt.lower()};base64," + base64.b64encode(buf.getvalue()).decode()
 
 
-def file_uri(path: Path, crop=None, max_w=1900) -> str:
+def file_uri(path: Path, crop: list[float] | None = None, max_w: int = 1900) -> str:
     im = Image.open(path).convert("RGB")
     if crop:
         x0, y0, x1, y1 = crop
@@ -197,7 +199,7 @@ LIGHT_ONPIC_ACCENT = """
 """
 
 
-def header(spec, i, n, imgs):
+def header(spec: dict[str, Any], i: int, n: int, imgs: dict[str, str | None]) -> str:
     logo = f'<img class="logo" src="{imgs["logo"]}">' if imgs.get("logo") else ""
     return (f'<div class="hdr"><div class="tag">{logo}<span class="lab">{html.escape(spec["label"])}</span>'
             f'<span class="pg">{i}/{n}</span></div><div class="who"><div><b>{html.escape(spec["author"])}</b>'
@@ -205,13 +207,13 @@ def header(spec, i, n, imgs):
             f'<img class="av" src="{imgs["avatar"]}"></div></div>')
 
 
-def footer(spec, i, n, swipe=True):
+def footer(spec: dict[str, Any], i: int, n: int, swipe: bool = True) -> str:
     bar = "".join(f'<span class="{"on" if k < i else ""}"></span>' for k in range(n))
     return (f'<div class="bar">{bar}</div><div class="ftr"><span class="yt">youtube.com/{html.escape(spec["channel"])}</span>'
             + ('<span class="sw">Swipe &rarr;</span>' if swipe else "") + "</div>")
 
 
-def slide_html(spec, s, i, n, imgs, proj: Path) -> str:
+def slide_html(spec: dict[str, Any], s: dict[str, Any], i: int, n: int, imgs: dict[str, str | None], proj: Path) -> str:
     k = s["kind"]
     if k == "hook":
         return (f'<img class="pic" src="{imgs["hook"]}"><div class="ramp" style="background:'
@@ -293,8 +295,8 @@ CHECK = """(el) => {
 }"""
 
 
-def validate(spec, proj: Path):
-    probs = []
+def validate(spec: dict[str, Any], proj: Path) -> list[str]:
+    probs: list[str] = []
     for k in ("label", "face", "channel", "author", "video_url", "video_title", "slides", "post"):   # logo is optional
         if not spec.get(k):
             probs.append(f"spec lacks `{k}`")
@@ -356,7 +358,7 @@ def main():
         settings = json.loads((proj / "GRAPH-PROGRESS.json").read_text(encoding="utf-8")).get("settings") or {}
     except (OSError, ValueError):
         pass
-    sheets = ["container-canonical.css"]
+    sheets: list[str | None] = ["container-canonical.css"]
     light = settings.get("container_theme") == "light" and (REF / "container-canonical-light.css").is_file()
     if light:
         sheets.append("container-canonical-light.css")

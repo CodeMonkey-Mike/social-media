@@ -15,7 +15,7 @@ from pathlib import Path
 GRADER = Path(__file__).resolve().parent / "lint_transitions.py"
 
 
-def write_plan(project, two_card_picks):
+def write_plan(project: Path, two_card_picks: bool) -> Path:
     """A TRANSITIONS.md that passes every other rule; with two_card_picks, §1 names two different card picks."""
     cards = "This video = **rmn:slide** (from-right, every card).\n"
     if two_card_picks:
@@ -36,12 +36,12 @@ def write_plan(project, two_card_picks):
     return project
 
 
-def run_grader(project):
+def run_grader(project: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run([sys.executable, str(GRADER), str(project)], capture_output=True,
                           text=True, encoding="utf-8", errors="replace")
 
 
-def test_two_card_picks_fail(tmp_path):
+def test_two_card_picks_fail(tmp_path: Path) -> None:
     result = run_grader(write_plan(tmp_path / "proj", two_card_picks=True))
     assert result.returncode == 1, result.stdout + result.stderr
     assert "must name exactly ONE" in result.stdout
@@ -49,7 +49,7 @@ def test_two_card_picks_fail(tmp_path):
     assert "TRANSITIONS-LINT FAIL" in result.stdout
 
 
-def test_one_card_pick_passes(tmp_path):
+def test_one_card_pick_passes(tmp_path: Path) -> None:
     result = run_grader(write_plan(tmp_path / "proj", two_card_picks=False))
     assert result.returncode == 0, result.stdout + result.stderr
     assert "TRANSITIONS-LINT PASS" in result.stdout

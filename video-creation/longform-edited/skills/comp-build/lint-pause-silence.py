@@ -26,7 +26,7 @@ if sys.argv[1] == '--inserts':
 else:
     comp, spine = sys.argv[1], sys.argv[2]
     src = open(comp, encoding='utf-8').read()
-    blk = (re.search(r'INSERTS\s*=\s*\[(.*?)\];', src, re.S) or [None, ''])[1]
+    blk = (re.search(r'INSERTS\s*=\s*\[(.*?)\];', src, re.S) or ['', ''])[1]
     inserts = [(float(a), float(d)) for a, d in re.findall(r'at:\s*([\d.]+)\s*,\s*dur:\s*([\d.]+)', blk)]
 if not inserts:
     print('lint-pause-silence: no INSERTS found in ' + comp); sys.exit(2)

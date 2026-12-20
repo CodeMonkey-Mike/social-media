@@ -21,13 +21,15 @@ Usage: python gen_editplan.py <media/<project>> [--out <file>] [--scope ALL]
 Machine lines: EDITPLAN-SEED events=N say=N covers=N hits=N · WROTE <file>
 """
 import argparse
+import io
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 CH_RE = re.compile(r"^###\s+(CH\s*\d+)\s*[-:]\s*([^(\n]+?)\s*\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)([^\n]*)", re.M)
 FACE_RE = re.compile(r"^\|\s*\d+\s*\|\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*\|\s*([^|]*)\|", re.M)
@@ -37,13 +39,13 @@ LAYER_OF = {"receipt": "RECEIPT", "real-chart": "RECEIPT", "animated-chart": "CH
             "card": "CONTAINER", "title": "CARD", "clip-insert": "INSERT", "whiteboard": "WHITEBOARD"}
 
 
-def fmt(t):
+def fmt(t: float | str) -> str:
     t = float(t)
     m = int(t // 60)
     return f"{m}:{t - m * 60:04.1f}"
 
 
-def final_spine(proj: Path, scope: str):
+def final_spine(proj: Path, scope: str) -> Path | None:
     sp = proj / "spine"
     cands = sorted(sp.glob(f"{scope}.*.mp4"), key=lambda p: p.name)
     lettered = [p for p in cands if re.match(rf"^{re.escape(scope)}\.[c-z]\.", p.name)]
@@ -67,6 +69,7 @@ def main():
     if not words_p or not words_p.is_file():
         print("FATAL: final spine word JSON missing", file=sys.stderr)
         sys.exit(2)
+    assert fs is not None   # words_p is made from fs, so a missing fs has exited just above
     ar = ar_p.read_text(encoding="utf-8")
     cover = json.loads(cp_p.read_text(encoding="utf-8"))
     music = json.loads(mp_p.read_text(encoding="utf-8"))
@@ -77,9 +80,9 @@ def main():
                 for m in CH_RE.finditer(ar)]
     sec = re.search(r"^##\s+FACE windows.*?(?=^##\s|\Z)", ar, re.M | re.S)
     faces = [(float(m.group(1)), float(m.group(2)), m.group(3).strip()) for m in FACE_RE.finditer(sec.group(0) if sec else "")]
-    ev = []  # (t, order, tag, text)
+    ev: list[tuple[float, int, str, str]] = []  # (t, order, tag, text)
 
-    def add(t, tag, text, order=0):
+    def add(t: float | str, tag: str, text: str, order: int = 0) -> None:
         ev.append((round(float(t), 2), order, tag, text))
 
     # SAY lines (segment text, mishears corrected)
@@ -95,8 +98,7 @@ def main():
     # scenes, never the Remotion-synthetic glow; a hold with no interior join gets no punch and no leak)
     joins_p = proj / "spine" / "jumpcuts-final.json"
     if not joins_p.is_file():
-        subprocess.run([sys.executable, str(Path(__file__).resolve().parents[2] / "scripts" / "list_face_joins.py"), str(proj), "--scope", a.scope],
-                       check=False)
+        subprocess.run([sys.executable, str(Path(__file__).resolve().parents[2] / "scripts" / "list_face_joins.py"), str(proj), "--scope", a.scope], check=False)
     # the per-video FACE transition style (graph/common.py FACE_STYLES, `run.py --face-style`, GRAPH-PROGRESS.json settings)
     try:
         _settings = json.loads((proj / "GRAPH-PROGRESS.json").read_text(encoding="utf-8")).get("settings") or {}
@@ -144,7 +146,7 @@ def main():
                 add(pj, "LIGHTLEAK", f"F{i} library light leak ON the same join (lib:lightleaks-*, the video's set of 3-4; overlays.md) →TRANSITIONS.md (punch-leak)")
         add(fz, "TRANSITION", f"face→cover F{i} out →TRANSITIONS.md")
     # chapter cards + bed changes
-    for cid, title, ta, tz, tail in chapters:
+    for cid, _, ta, _, tail in chapters:
         card = re.search(r'card\s+ON\s*"([^"]+)"', tail)
         if card:
             add(ta, "CARD", f"{cid} title card \"{card.group(1)}\" (edit-time pause >= 1 s, zero spine time) · "
@@ -211,7 +213,7 @@ def main():
     cur = next(ch_iter, None)
     nxt = next(ch_iter, None)
     opened = False
-    for t, order, tag, text in ev:
+    for t, _, tag, text in ev:
         while nxt and t >= nxt[2] - 1e-6:
             cur, nxt = nxt, next(ch_iter, None)
             opened = False

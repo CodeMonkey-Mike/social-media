@@ -11,11 +11,13 @@ for the animated-component routes (`c.ref === 'X'` returning a component). FAILS
 chart ref has no component route (it would fall through to the static-PNG branch). Origin: zebec
 CH1 buyback-flywheel shipped as a static PNG in the draft (Mike, 2026-07-12).
 """
+import io
 import re
 import sys
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
 def main():

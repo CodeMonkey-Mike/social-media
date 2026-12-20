@@ -17,26 +17,29 @@ Usage: python check_broll_motion.py <render.mp4> <Comp.tsx> <assets dir> [--fps 
 Machine line: BROLL-MOTION PASS|FAIL clips=N fails=M
 """
 import argparse
+import io
 import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 FROZEN = 0.05
 N = 37            # frames sampled -> 36 steps
 
 
-def frames(v, ss, n):
+def frames(v: str | Path, ss: float, n: int) -> Any:
     p = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, ss):.3f}", "-i", str(v), "-frames:v", str(n),
                         "-vf", "scale=160:90,format=gray", "-f", "rawvideo", "-"], capture_output=True)
     a = np.frombuffer(p.stdout, dtype=np.uint8)
     return a.reshape(-1, 90 * 160).astype(float) if a.size else np.zeros((0, 90 * 160))
 
 
-def frozen(a):
+def frozen(a: Any) -> int:
     return int(sum(np.abs(a[i] - a[i - 1]).mean() < FROZEN for i in range(1, len(a))))
 
 
@@ -51,7 +54,7 @@ def main():
     ins = [(float(x), float(d)) for x, d in re.findall(r"\{\s*at:\s*([\d.]+),\s*dur:\s*([\d.]+)\s*\}", src.split("INSERTS", 1)[1].split("];", 1)[0])] \
         if "INSERTS" in src else []
 
-    def sh(t):
+    def sh(t: float) -> float:
         return t + sum(d for x, d in ins if x <= t)
     vfps = {}
     m = re.search(r"VID_FPS[^=]*=\s*\{(.*?)\};", src, re.S)
