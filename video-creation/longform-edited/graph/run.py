@@ -25,7 +25,7 @@ from typing import Any, Callable, Mapping, NoReturn, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
-from longform_graph import ORDER, build_longform_graph  # noqa: E402
+from longform_graph import ORDER, LongformState, build_longform_graph  # noqa: E402
 from vertical_graph import VerticalState, build_vertical_graph  # noqa: E402
 from short_graph import ShortState, build_short_graph  # noqa: E402
 from ytpost_graph import YtPostState, build_ytpost_graph  # noqa: E402
@@ -219,7 +219,7 @@ def main_longform() -> NoReturn:
     if args.stub:
         project = "stub-project"
         proj = Path(C.DATA) / "stub-project"
-        init: dict[str, Any] = {"project": project, "project_dir": str(proj), "scope": "ALL", "stub": args.stub,
+        init: LongformState = {"project": project, "project_dir": str(proj), "scope": "ALL", "stub": args.stub,
                 "until": args.until, "approve": approve, "done": done, "redo": redo,
                 "steps": {}, "status": "running"}
         thread = args.thread or f"longform-stub-{datetime.now():%Y%m%d-%H%M%S}"
