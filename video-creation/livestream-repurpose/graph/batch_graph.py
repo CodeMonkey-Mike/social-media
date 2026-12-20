@@ -60,7 +60,7 @@ import time
 from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
-from typing import Annotated, List, Optional, TypedDict
+from typing import IO, Annotated, Any, Callable, List, Mapping, Optional, Required, TypedDict, cast
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Overwrite, Send, interrupt
@@ -70,6 +70,7 @@ from intake_graph import (  # noqa: F401
     DATA, LONGS_FILE, REPO_ROOT, TRANSCRIPTS, _now_iso, _read_json, _write_json_atomic,
     write_progress,
 )
+from livestream_types import BatchUpdate, ClipSlots, ClipUpdate, LanesStatus, MediaPaths, NodeUpdate
 
 HERE = Path(__file__).resolve().parent
 RUN_PY = HERE / "run.py"
@@ -97,20 +98,20 @@ UNTIL_STAGES = ["4b", "2nd", "finish", "build", "publish"]
 GATE_EXIT_CODE = 2      # "waiting on a human gate" — distinct from 1 = failed
 
 # Windows creation flags so a detached child survives this process ending at a gate.
-_DETACHED = 0
+_detached = 0
 if os.name == "nt":
-    _DETACHED = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "DETACHED_PROCESS", 0x8)
+    _detached = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "DETACHED_PROCESS", 0x8)
 
 
-def _add_clip_results(old: Optional[list], new: Optional[list]) -> list:
+def _add_clip_results(old: Optional[List[dict[str, Any]]], new: Optional[List[dict[str, Any]]]) -> List[dict[str, Any]]:
     """Reducer for `clip_results`: every clip_build run adds its row. lane2_build clears the list with
     Overwrite([]) before each fan-out, so a re-drive on the same thread never sees the last run's rows."""
     return list(old or []) + list(new or [])
 
 
 class BatchState(TypedDict, total=False):
-    batch: str
-    source: str
+    batch: Required[str]
+    source: Required[str]
     media_dir: str
     min_sil: float               # Lane 1 longform desilence knob (canonical 0.5)
     shorts_min_sil: float        # Lane 2 5B knob (canonical 0.25)
@@ -126,17 +127,17 @@ class BatchState(TypedDict, total=False):
     max_builders: int
     max_prep: int                # clips in steps 1-3 (plan, images, image check) at once; env BATCH_MAX_PREP
     build_clips: List[int]       # per-run --clips scope for lane2_build (empty = every surviving clip)
-    build_plan: dict             # lane2_build -> lane2_build_join: the shorts sent to clip_build, awaited, verified
-    clip_results: Annotated[List[dict], _add_clip_results]   # one {n, slug, error} row per clip_build run
+    build_plan: dict[str, Any]   # lane2_build -> lane2_build_join: the shorts sent to clip_build, awaited, verified
+    clip_results: Annotated[List[dict[str, Any]], _add_clip_results]   # one {n, slug, error} row per clip_build run
     lane3_brief: Optional[str]
     clip_brief: Optional[str]
     stub: str
-    steps: dict
+    steps: dict[str, dict[str, str]]
     lane3_pid: Optional[int]
     status: str
     error: str
     waiting_gate: str
-    summary: dict
+    summary: dict[str, object]
 
 
 # ── small disk helpers ───────────────────────────────────────────────────────
@@ -146,7 +147,7 @@ def slugify(stem: str) -> str:
     return re.sub(r"-{2,}", "-", s).strip("-")
 
 
-def reg_entry(batch: str) -> Optional[dict]:
+def reg_entry(batch: str) -> Optional[dict[str, Any]]:
     d = _read_json(BATCHES, None)
     if not isinstance(d, dict):
         return None
@@ -156,7 +157,7 @@ def reg_entry(batch: str) -> Optional[dict]:
     return None
 
 
-def reg_write(entry: dict):
+def reg_write(entry: dict[str, Any]):
     raw = BATCHES.read_text(encoding="utf-8")
     d = json.loads(raw)
     m = re.search(r'\n( +)"', raw)
@@ -176,12 +177,12 @@ def prog_path(batch: str) -> Path:
     return SHORTS / batch / "progress.json"
 
 
-def prog(batch: str) -> dict:
+def prog(batch: str) -> dict[str, Any]:
     p = _read_json(prog_path(batch), None)
     return p if isinstance(p, dict) else {}
 
 
-def prog_write(batch: str, p: dict):
+def prog_write(batch: str, p: dict[str, Any]):
     p["last_updated"] = datetime.now().isoformat(timespec="seconds")
     _write_json_atomic(prog_path(batch), p)
 
@@ -206,7 +207,7 @@ def lane3_pid_path(batch: str) -> Path:
     return DATA / f"lane3-{batch}.pid"
 
 
-def media_paths(state: BatchState) -> dict:
+def media_paths(state: BatchState) -> MediaPaths:
     """Derive every intake artifact path from the media folder (the folder name is the
     artifact name — the intake graph's own rule)."""
     e = reg_entry(state["batch"])
@@ -248,7 +249,7 @@ def intake_done(state: BatchState) -> bool:
     return ok
 
 
-def pipelines(batch: str) -> dict:
+def pipelines(batch: str) -> dict[str, Any]:
     e = reg_entry(batch)
     return (e or {}).get("pipelines", {}) or {}
 
@@ -257,8 +258,7 @@ def pid_alive(pid: Optional[int]) -> bool:
     if not pid:
         return False
     if os.name == "nt":
-        r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"],
-                           capture_output=True, text=True)
+        r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True)
         return str(pid) in r.stdout
     try:
         os.kill(pid, 0)
@@ -275,7 +275,7 @@ def shorts_queued(batch: str) -> int:
     return sum(1 for x in items if isinstance(x, dict) and x.get("batch") == batch)
 
 
-def queue_counts(batch: str) -> dict:
+def queue_counts(batch: str) -> dict[str, int]:
     """How many of this batch's Lane 3 entries sit in each queue file (pending or posted).
 
     Lane 3 rows carry no `batch` field: the queue writer writes the plan's own entries, keyed
@@ -302,14 +302,14 @@ def queue_counts(batch: str) -> dict:
 
 # ── running things ───────────────────────────────────────────────────────────
 
-def _step(state: BatchState, node: str, status: str, detail: str = "") -> dict:
+def _step(state: BatchState | Lane3State, node: str, status: str, detail: str = "") -> dict[str, dict[str, str]]:
     steps = dict(state.get("steps") or {})
     steps[node] = {"status": status, "detail": detail, "at": _now_iso()}
     print(f"[batch] {node}: {status}{(' — ' + detail) if detail else ''}", flush=True)
     return steps
 
 
-def _beat(state: BatchState, node: str, event: str):
+def _beat(state: Mapping[str, object], node: str, event: str):
     if state.get("no_heartbeat"):        # an evals replay (clip_evals.py replay) is not a batch run
         return
     write_progress({
@@ -320,7 +320,7 @@ def _beat(state: BatchState, node: str, event: str):
     })
 
 
-def run_segment(state: BatchState, node: str, args: List[str]):
+def run_segment(state: Mapping[str, object], node: str, args: List[str]):
     """Run one `run.py <segment> ...` as a subprocess, streamed + heartbeat. Returns
     (rc, output). Stub mode never launches anything."""
     if state.get("stub"):
@@ -330,8 +330,8 @@ def run_segment(state: BatchState, node: str, args: List[str]):
     return ig._run_streaming(cmd, lane=LANE_BATCH, node=node)
 
 
-def spawn_agent(state: BatchState, node: str, agent: str, prompt: str, log_name: str,
-                marker: Optional[Path] = None):
+def spawn_agent(state: Mapping[str, object], node: str, agent: str, prompt: str, log_name: str,
+                marker: Optional[Path] = None) -> tuple[int, str]:
     """Spawn a headless Claude agent (`claude -p --agent <name>`) like any other tool,
     tee its output to graph/data/<log_name>, and return (rc, output). The CALLER verifies
     the agent's artifact from disk; nothing here trusts the chat text. `marker` = a file
@@ -345,11 +345,12 @@ def spawn_agent(state: BatchState, node: str, agent: str, prompt: str, log_name:
     agent frontmatter; the definitions are never edited)."""
     if state.get("stub"):
         return (0 if state["stub"] == "ok" else 1), f"STUB agent {agent}"
-    return run_with_fallbacks(lambda model: _spawn_agent_once(state, node, agent, prompt, log_name, marker, model=model),
-                              agent=agent, say=lambda m: print(f"[batch] {node}: {m}", flush=True))
+    once: Callable[[Optional[str]], tuple[int, str]] = lambda model: _spawn_agent_once(state, node, agent, prompt, log_name, marker, model=model)  # noqa: E731
+    say: Callable[[str], None] = lambda m: print(f"[batch] {node}: {m}", flush=True)  # noqa: E731
+    return run_with_fallbacks(once, agent=agent, say=say)
 
 
-def _spawn_agent_once(state: BatchState, node: str, agent: str, prompt: str, log_name: str,
+def _spawn_agent_once(state: Mapping[str, object], node: str, agent: str, prompt: str, log_name: str,
                       marker: Optional[Path], model: Optional[str]):
     base = claude_cmd()
     if needs_one_line(base):
@@ -374,7 +375,7 @@ def _spawn_agent_once(state: BatchState, node: str, agent: str, prompt: str, log
     DATA.mkdir(parents=True, exist_ok=True)
     with open(log, "a", encoding="utf-8") as lf:
         lf.write(f"\n===== {agent} @ {_now_iso()} =====\n")
-        for line in proc.stdout:
+        for line in cast(IO[str], proc.stdout):   # stdout=PIPE, so never None
             lines.append(line)
             lf.write(line)
             lf.flush()
@@ -397,7 +398,7 @@ def persist_agent_json(out: str, dest: Path, want_key: Optional[str] = None) -> 
     "clip-plan.json missing" (2026-09-14). So: when the agent did not write `dest`, pull the
     LAST JSON object out of its output (fenced or bare) and write it. Returns True if `dest`
     now holds a JSON object (with `want_key`, when given)."""
-    def _ok(d):
+    def _ok(d: object) -> object:
         return isinstance(d, (dict, list)) and (not want_key or (isinstance(d, dict) and d.get(want_key)))
     if dest.is_file() and _ok(_read_json(dest, None)):
         return True
@@ -469,7 +470,7 @@ def _evals():
     return clip_evals
 
 
-def _evals_selected(state: BatchState, master_len, log: Path, log_offset: int) -> str:
+def _evals_selected(state: BatchState, master_len: float, log: Path, log_offset: int) -> str:
     batch = state["batch"]
     try:
         ce, mp = _evals(), media_paths(state)
@@ -498,15 +499,14 @@ def _evals_gate(batch: str, gate: str, missed: Optional[str]) -> str:
         return f"evals: NOT RECORDED ({e!r})"
 
 
-def _gate(state: BatchState, gate: str, delete_key: str) -> BatchState:
+def _gate(state: BatchState, gate: str, delete_key: str) -> BatchUpdate:
     node = f"gate_{gate}"
     batch = state["batch"]
     if state.get("stub"):
         return {"steps": _step(state, node, "stub")}
     already = (prog(batch).get("gates") or {}).get(gate)
     if already:
-        return {"steps": _step(state, node, "skipped",
-                               f"approved {already.get('approved_at')}")}
+        return {"steps": _step(state, node, "skipped", f"approved {already.get('approved_at')}")}
     if gate in (state.get("approve") or []):
         applied = _apply_deletes(batch, gate, state.get(delete_key) or [])
         missed = state.get("missed") if state.get("missed_gate") == gate else None
@@ -529,7 +529,7 @@ def _gate(state: BatchState, gate: str, delete_key: str) -> BatchState:
 
 # ── nodes ────────────────────────────────────────────────────────────────────
 
-def intake(state: BatchState) -> BatchState:
+def intake(state: BatchState) -> BatchUpdate:
     node = "intake"
     _beat(state, node, "checking intake artifacts")
     if state.get("stub"):
@@ -552,14 +552,14 @@ def intake(state: BatchState) -> BatchState:
     return {"steps": _step(state, node, "ran")}
 
 
-def register(state: BatchState) -> BatchState:
+def register(state: BatchState) -> BatchUpdate:
     node = "register"
     batch = state["batch"]
     if state.get("stub"):
         return {"steps": _step(state, node, "stub")}
     e = reg_entry(batch)
     mp = media_paths(state)
-    rel = lambda p: os.path.relpath(str(p), str(REPO_ROOT)).replace("\\", "/")  # noqa: E731
+    rel: Callable[[Path], str] = lambda p: os.path.relpath(str(p), str(REPO_ROOT)).replace("\\", "/")  # noqa: E731
     if not e:
         meta = _read_json(mp["meta"], {}) or {}
         e = {
@@ -615,13 +615,13 @@ def _launch_lane3_process(state: BatchState) -> int:
     proc = subprocess.Popen(
         [sys.executable, "-u", str(RUN_PY), "lane3", "--batch", batch, "--resume"],
         stdout=lf, stderr=subprocess.STDOUT, cwd=str(REPO_ROOT), env=headless_env(),
-        creationflags=_DETACHED, close_fds=True)
+        creationflags=_detached, close_fds=True)
     lane3_pid_path(batch).write_text(str(proc.pid), encoding="utf-8")
     print(f"[batch] lane3 running concurrently: pid {proc.pid}, log {log}", flush=True)
     return proc.pid
 
 
-def launch_lane3(state: BatchState) -> BatchState:
+def launch_lane3(state: BatchState) -> BatchUpdate:
     node = "launch_lane3"
     batch = state["batch"]
     if state.get("stub"):
@@ -638,7 +638,8 @@ def launch_lane3(state: BatchState) -> BatchState:
     return {"lane3_pid": pid, "steps": _step(state, node, "ran", f"pid {pid}")}
 
 
-def clip_prompt_text(batch, chunks, plain, words, vertical, out_path, brief) -> str:
+def clip_prompt_text(batch: str, chunks: str | Path, plain: str | Path, words: str | Path, vertical: str | Path,
+                     out_path: str | Path, brief: str) -> str:
     """The clip-strategist's instructions. ONE text for the live run (`_clip_prompt`) and for an evals replay
     (skills/clip-evals/clip_evals.py replay), so a replay asks exactly what a real batch asks. Editing this
     wording is a PROMPT CHANGE: it is part of the prompt version the evals record stores."""
@@ -676,7 +677,7 @@ def _clip_prompt(state: BatchState) -> str:
                             clip_plan_path(batch), brief)
 
 
-def lane2_select(state: BatchState) -> BatchState:
+def lane2_select(state: BatchState) -> BatchUpdate:
     node = "lane2_select"
     batch = state["batch"]
     cp = clip_plan_path(batch)
@@ -704,7 +705,7 @@ def lane2_select(state: BatchState) -> BatchState:
                            f"{len(_read_json(cp, {})['clips'])} clips planned; {note}")}
 
 
-def lane2_cut(state: BatchState) -> BatchState:
+def lane2_cut(state: BatchState) -> BatchUpdate:
     node = "lane2_cut"
     batch = state["batch"]
     if state.get("stub"):
@@ -720,11 +721,11 @@ def lane2_cut(state: BatchState) -> BatchState:
     return {"steps": _step(state, node, "ran", f"{len(prog(batch)['clips'])} clips cut")}
 
 
-def gate_4b(state: BatchState) -> BatchState:
+def gate_4b(state: BatchState) -> BatchUpdate:
     return _gate(state, "4b", "delete_4b")
 
 
-def _tighten_prompt(state: BatchState, group: List[dict], part: Path) -> str:
+def _tighten_prompt(state: BatchState, group: List[dict[str, Any]], part: Path) -> str:
     batch = state["batch"]
     mp = media_paths(state)
     rows = "\n".join(f"{c['clip_id']}. `{c['slug']}` ({c.get('variant', 'full')})"
@@ -751,7 +752,7 @@ def _tighten_prompt(state: BatchState, group: List[dict], part: Path) -> str:
     )
 
 
-def lane2_tighten_plan(state: BatchState) -> BatchState:
+def lane2_tighten_plan(state: BatchState) -> BatchUpdate:
     node = "lane2_tighten_plan"
     batch = state["batch"]
     tp = tighten_plan_path(batch)
@@ -802,7 +803,7 @@ def lane2_tighten_plan(state: BatchState) -> BatchState:
     return {"steps": _step(state, node, "ran", f"{len(merged)} clips planned from {len(parts)} part(s)")}
 
 
-def lane2_tighten(state: BatchState) -> BatchState:
+def lane2_tighten(state: BatchState) -> BatchUpdate:
     node = "lane2_tighten"
     batch = state["batch"]
     if state.get("stub"):
@@ -820,11 +821,11 @@ def lane2_tighten(state: BatchState) -> BatchState:
     return {"steps": _step(state, node, "ran", "5B-desilenced")}
 
 
-def gate_2nd(state: BatchState) -> BatchState:
+def gate_2nd(state: BatchState) -> BatchUpdate:
     return _gate(state, "2nd", "delete_2nd")
 
 
-def lane2_finish(state: BatchState) -> BatchState:
+def lane2_finish(state: BatchState) -> BatchUpdate:
     node = "lane2_finish"
     batch = state["batch"]
     if state.get("stub"):
@@ -841,7 +842,7 @@ def lane2_finish(state: BatchState) -> BatchState:
     return {"steps": _step(state, node, "ran", "6-transcribed, render-assets staged")}
 
 
-def _built(c: dict) -> bool:
+def _built(c: dict[str, Any]) -> bool:
     return str(c.get("phase", "")) == "7-built" and "PASS" in str(c.get("gate", ""))
 
 
@@ -896,7 +897,7 @@ def broll_qa_path(batch: str, slug: str) -> Path:
     return clip_dir(batch, slug) / "broll-visual-qa.md"
 
 
-def broll_items(batch: str, slug: str) -> Optional[List[dict]]:
+def broll_items(batch: str, slug: str) -> Optional[List[dict[str, Any]]]:
     """The clip's image worklist, or None when it is missing or malformed. An EMPTY list is
     valid: a clip whose scoped directive exempts it from coverage needs no images."""
     d = _read_json(broll_list_path(batch, slug), None)
@@ -910,11 +911,11 @@ def broll_items(batch: str, slug: str) -> Optional[List[dict]]:
     return d
 
 
-def _broll_missing(items: List[dict]) -> List[str]:
+def _broll_missing(items: List[dict[str, Any]]) -> List[str]:
     return [it["file"] for it in items if not Path(it["file"]).is_file()]
 
 
-def _plan_prompt(state: BatchState, c: dict) -> str:
+def _plan_prompt(state: ClipBuildState, c: dict[str, Any]) -> str:
     batch = state["batch"]
     return (
         f"STAGE 1 of 2 (PLAN ONLY) for vertical short clip {c['n']} `{c['slug']}` of batch `{batch}`. "
@@ -935,7 +936,7 @@ def _plan_prompt(state: BatchState, c: dict) -> str:
     )
 
 
-def _fix_prompts_prompt(state: BatchState, c: dict, report: Path, moved: List[str]) -> str:
+def _fix_prompts_prompt(state: ClipBuildState, c: dict[str, Any], report: Path, moved: List[str]) -> str:
     """The fix round's ONE judgment step: rewrite the failed items' prompts. The agent never runs
     the generator (the graph does, in code, right after) and never moves files (done in code)."""
     batch = state["batch"]
@@ -955,7 +956,7 @@ def _fix_prompts_prompt(state: BatchState, c: dict, report: Path, moved: List[st
     )
 
 
-def _broll_qa_prompt(state: BatchState, c: dict, items: List[dict]) -> str:
+def _broll_qa_prompt(state: ClipBuildState, c: dict[str, Any], items: List[dict[str, Any]]) -> str:
     batch = state["batch"]
     files = "\n".join(it["file"] for it in items if Path(it["file"]).is_file())
     return (
@@ -972,7 +973,7 @@ def _broll_qa_prompt(state: BatchState, c: dict, items: List[dict]) -> str:
     )
 
 
-def _build_prompt(state: BatchState, c: dict, notes: str = "") -> str:
+def _build_prompt(state: ClipBuildState, c: dict[str, Any], notes: str = "") -> str:
     batch = state["batch"]
     return (
         f"STAGE 2 of 2 (BUILD) for vertical short clip {c['n']} `{c['slug']}` of batch `{batch}`: build it to "
@@ -1022,7 +1023,7 @@ class ChatGPTTurns:
 
     def __init__(self):
         self._cv = threading.Condition()
-        self._waiting: List[tuple] = []          # heap of (priority, seq)
+        self._waiting: List[tuple[int, int]] = []  # heap of (priority, seq)
         self._seq = itertools.count()
         self._busy = False
 
@@ -1051,7 +1052,7 @@ def _qa_verdict(out: str) -> Optional[str]:
     return m[-1].upper() if m else None
 
 
-def _failed_files(report_text: str, items: List[dict]) -> List[str]:
+def _failed_files(report_text: str, items: List[dict[str, Any]]) -> List[str]:
     """The worklist `file` paths visual-qa FAILED (`FAIL: <file name> | <defect> | <fix>`)."""
     names = {m.strip() for m in re.findall(r"^\W*FAIL:\s*([^|\n]+?)\s*\|", report_text or "", flags=re.M)}
     return [it["file"] for it in items if Path(it["file"]).name in names]
@@ -1083,7 +1084,7 @@ def _kill_tree(pid: int) -> None:
             pass
 
 
-def _run_generator(state: BatchState, node: str, c: dict, n_missing: int,
+def _run_generator(state: ClipBuildState, node: str, c: dict[str, Any], n_missing: int,
                    marker: Optional[Path] = None) -> int:
     """Step 2 in CODE: run gen_batch.py on the clip's worklist, caller holding the chatgpt lock.
     No agent wraps it any more (2026-11-23): the image-gen agent ran it in a tool call that its
@@ -1185,37 +1186,37 @@ CLIP_NODE = "lane2_build"   # the label in the batch log and on the dashboard he
 
 class ClipBuildState(TypedDict, total=False):
     # sent in by lane2_build (the Send payload)
-    batch: str
+    batch: Required[str]
     stub: str
-    clip: dict                   # the short's progress.json row (n, slug, ...)
+    clip: Required[dict[str, Any]]   # the short's progress.json row (n, slug, ...)
     max_prep: int
     max_builders: int
     # the short's own working state
     round: int                   # the image round last started (0 = none yet in this run)
     remake: bool                 # the next images visit is a fix round
     verdict: Optional[str]       # the last image check's verdict in this run
-    items: List[dict]            # the last valid image worklist (if a fix agent breaks the file)
+    items: List[dict[str, Any]]  # the last valid image worklist (if a fix agent breaks the file)
     images_done: bool            # the images are settled: go build
     notes: str                   # what the builder is told about the images
     error: Optional[str]
     # handed back to the batch graph: the ONLY key that leaves the subgraph
-    clip_results: Annotated[List[dict], _add_clip_results]
+    clip_results: Annotated[List[dict[str, Any]], _add_clip_results]
 
 
 class ClipBuildOutput(TypedDict, total=False):
-    clip_results: Annotated[List[dict], _add_clip_results]
+    clip_results: Annotated[List[dict[str, Any]], _add_clip_results]
 
 
-_SLOTS: dict = {}                # batch -> {"prep": semaphore, "build": semaphore, "held": {clip n}}
+_SLOTS: dict[str, ClipSlots] = {}   # batch -> {"prep": semaphore, "build": semaphore, "held": {clip n}}
 _SLOTS_GUARD = threading.Lock()
 
 
-def _new_slots(max_prep: int, max_builders: int) -> dict:
+def _new_slots(max_prep: int, max_builders: int) -> ClipSlots:
     return {"prep": threading.BoundedSemaphore(max(1, int(max_prep))),
             "build": threading.BoundedSemaphore(max(1, int(max_builders))), "held": set()}
 
 
-def _slots(state: ClipBuildState) -> dict:
+def _slots(state: ClipBuildState) -> ClipSlots:
     """This batch's two limits. lane2_build makes them fresh before every fan-out (a re-driven batch
     with a new --max-prep / --max-builders gets the new numbers); a run resumed from a checkpoint
     straight into clip_build makes them from the numbers its Send carried."""
@@ -1248,7 +1249,7 @@ def _free_prep(state: ClipBuildState) -> None:
     s["prep"].release()
 
 
-def _clip_failed(state: ClipBuildState, error: str) -> dict:
+def _clip_failed(state: ClipBuildState, error: str) -> ClipUpdate:
     """End this short's run with an error row; the other shorts go on."""
     _free_prep(state)
     c = state["clip"]
@@ -1256,11 +1257,10 @@ def _clip_failed(state: ClipBuildState, error: str) -> dict:
 
 
 def _enter(state: ClipBuildState, step: str, detail: str = "") -> None:
-    print(f"[batch] {CLIP_NODE}: clip {state['clip']['n']} -> {step}" + (f" ({detail})" if detail else ""),
-          flush=True)
+    print(f"[batch] {CLIP_NODE}: clip {state['clip']['n']} -> {step}" + (f" ({detail})" if detail else ""), flush=True)
 
 
-def clip_plan(state: ClipBuildState) -> dict:
+def clip_plan(state: ClipBuildState) -> ClipUpdate:
     """Node `plan` (step 1): the builder writes BROLL-PLAN.md + broll-images.json and stops. Skipped
     when both are on disk."""
     c = state["clip"]
@@ -1282,7 +1282,7 @@ def clip_plan(state: ClipBuildState) -> dict:
         return _clip_failed(state, f"clip {n}: {type(e).__name__}: {e}")
 
 
-def clip_images(state: ClipBuildState) -> dict:
+def clip_images(state: ClipBuildState) -> ClipUpdate:
     """Node `images` (step 2, one round): on a fix round, move the failed images aside and have
     image-gen rewrite ONLY their prompts; then make every missing image with gen_batch.py, in code,
     in this short's ChatGPT turn and under the cross-process `chatgpt` lock. Its first visit resumes
@@ -1351,7 +1351,7 @@ def clip_images(state: ClipBuildState) -> dict:
         return _clip_failed(state, f"clip {n}: {type(e).__name__}: {e}")
 
 
-def clip_image_check(state: ClipBuildState) -> dict:
+def clip_image_check(state: ClipBuildState) -> ClipUpdate:
     """Node `image_check` (step 3, one round): visual-qa opens every image against its prompt. PASS
     -> build. FAIL with rounds left -> back to images for a fix round (the conditional edge after
     this node is the evaluator-optimizer loop). No verdict to act on, or no rounds left -> build,
@@ -1388,7 +1388,7 @@ def clip_image_check(state: ClipBuildState) -> dict:
         return _clip_failed(state, f"clip {n}: {type(e).__name__}: {e}")
 
 
-def clip_build_short(state: ClipBuildState) -> dict:
+def clip_build_short(state: ClipBuildState) -> ClipUpdate:
     """Node `build` (step 4): the builder builds and renders the short from what is on disk, at most
     `max_builders` at once. Success is verified later from progress.json (lane2_build_join)."""
     c = state["clip"]
@@ -1422,7 +1422,7 @@ def _after_image_check(state: ClipBuildState) -> str:
     return "build" if state.get("images_done") else "images"
 
 
-def build_clip_graph():
+def build_clip_graph() -> Any:
     """ONE short: plan -> images -> image_check -> build, image_check -> images being the fix round."""
     g = StateGraph(ClipBuildState, output_schema=ClipBuildOutput)
     g.add_node("plan", clip_plan)
@@ -1437,7 +1437,7 @@ def build_clip_graph():
     return g.compile()
 
 
-def lane2_build(state: BatchState) -> BatchState:
+def lane2_build(state: BatchState) -> BatchUpdate:
     """FAN-OUT: pick the shorts to build and send each to its own clip_build run (`_send_clips`).
     Up to `max_prep` shorts are in plan / images / image_check at once (env BATCH_MAX_PREP, default
     4) and at most `max_builders` build at once (env BATCH_MAX_BUILDERS, default 2), each
@@ -1489,7 +1489,7 @@ def lane2_build(state: BatchState) -> BatchState:
     return {"build_plan": plan, "clip_results": Overwrite([])}
 
 
-def _send_clips(state: BatchState):
+def _send_clips(state: BatchState) -> str | List[object]:
     """The conditional edge after lane2_build: one Send per short to build, else straight to the join."""
     plan = state.get("build_plan") or {}
     if not plan.get("todo"):
@@ -1499,7 +1499,7 @@ def _send_clips(state: BatchState):
             for c in plan["todo"]]
 
 
-def lane2_build_join(state: BatchState) -> BatchState:
+def lane2_build_join(state: BatchState) -> BatchUpdate:
     """FAN-IN: runs once every clip_build run has ended. Waits for the shorts outside builders are
     building, then verifies EVERY surviving short from progress.json. The step keeps the name
     `lane2_build` (run.py's re-drive list, the run queue and the dashboard read that name)."""
@@ -1536,7 +1536,7 @@ def lane2_build_join(state: BatchState) -> BatchState:
                            f"all {len(surviving)} 7-built PASS")}
 
 
-def _queued_slugs(batch: str) -> set:
+def _queued_slugs(batch: str) -> set[str]:
     d = _read_json(SHORTS_QUEUE, None)
     items = d.get("shorts", d) if isinstance(d, dict) else d
     out = set()
@@ -1563,7 +1563,7 @@ def _queued_date(batch: str) -> Optional[str]:
     return None
 
 
-def lane2_publish(state: BatchState) -> BatchState:
+def lane2_publish(state: BatchState) -> BatchUpdate:
     """INCREMENTAL: stage every 7-built PASS clip that is not in shorts.json yet (the
     publish segment is idempotent per clip and names the stragglers). Never skips just
     because something is already queued (Mike, 2026-09-10: clip 4 went to review while
@@ -1613,7 +1613,7 @@ def lane2_publish(state: BatchState) -> BatchState:
                            f"{len(now)} queued total")}
 
 
-def join_lane3(state: BatchState) -> BatchState:
+def join_lane3(state: BatchState) -> BatchUpdate:
     """Wait for the concurrent Lane 3 process; relaunch it ONCE per invocation if it died
     before finishing. Lane 3 can never be silently forgotten past this node."""
     node = "join_lane3"
@@ -1643,7 +1643,7 @@ def join_lane3(state: BatchState) -> BatchState:
         relaunched = True
 
 
-def verify_batch(state: BatchState) -> BatchState:
+def verify_batch(state: BatchState) -> BatchUpdate:
     node = "verify_batch"
     batch = state["batch"]
     if state.get("stub"):
@@ -1658,7 +1658,7 @@ def verify_batch(state: BatchState) -> BatchState:
         if queued else
         "built" if clips and all(_built(c) for c in clips) else
         str(p.get("phase") or ("cut" if clips else "not started")))
-    summary = {
+    summary: dict[str, object] = {
         "batch": batch,
         "lane1_longform": "queued" if longs_has(batch) else
                           ("skipped" if state.get("skip_longform") else "MISSING"),
@@ -1704,7 +1704,7 @@ def _after(node: str, next_node: str, until_key: Optional[str] = None):
     return route
 
 
-def build_batch_graph(checkpointer=None):
+def build_batch_graph(checkpointer: Any = None) -> Any:
     g = StateGraph(BatchState)
     for name, fn in [("intake", intake), ("register", register),
                      ("launch_lane3", launch_lane3), ("lane2_select", lane2_select),
@@ -1739,9 +1739,9 @@ def build_batch_graph(checkpointer=None):
 # ── Lane 3 wrapper graph: draft (agent) -> repurpose (segment) -> visual-qa (agent) ─
 
 class Lane3State(TypedDict, total=False):
-    batch: str
+    batch: Required[str]
     stub: str
-    steps: dict
+    steps: dict[str, dict[str, str]]
     status: str
     error: str
 
@@ -1770,7 +1770,7 @@ def _plan_valid(batch: str) -> Optional[str]:
     return None
 
 
-def l3_draft(state: Lane3State) -> Lane3State:
+def l3_draft(state: Lane3State) -> NodeUpdate:
     node = "draft"
     batch = state["batch"]
     if state.get("stub"):
@@ -1790,7 +1790,7 @@ def l3_draft(state: Lane3State) -> Lane3State:
     return {"steps": _step(state, node, "ran", "plan validated")}
 
 
-def l3_repurpose(state: Lane3State) -> Lane3State:
+def l3_repurpose(state: Lane3State) -> NodeUpdate:
     node = "repurpose"
     batch = state["batch"]
     if state.get("stub"):
@@ -1815,7 +1815,7 @@ def l3_repurpose(state: Lane3State) -> Lane3State:
     return {"steps": _step(state, node, "ran", json.dumps(queue_counts(batch)))}
 
 
-def l3_visual_qa(state: Lane3State) -> Lane3State:
+def l3_visual_qa(state: Lane3State) -> NodeUpdate:
     """Report-only gate: opens every generated image and writes a PASS/FAIL report for
     Mike. A FAIL never fails the lane (the copy is queued; a bad image is a regen call)."""
     node = "visual_qa"
@@ -1847,7 +1847,7 @@ def l3_visual_qa(state: Lane3State) -> Lane3State:
     return {"steps": _step(state, node, "ran", detail)}
 
 
-def build_lane3_graph(checkpointer=None):
+def build_lane3_graph(checkpointer: Any = None) -> Any:
     g = StateGraph(Lane3State)
     g.add_node("draft", l3_draft)
     g.add_node("repurpose", l3_repurpose)
@@ -1861,7 +1861,7 @@ def build_lane3_graph(checkpointer=None):
 
 # ── the pending-lanes footer (printed by EVERY segment report + `run.py status`) ──
 
-def lanes_status(batch: str) -> dict:
+def lanes_status(batch: str) -> LanesStatus:
     e = reg_entry(batch) or {}
     p = prog(batch)
     clips = [c for c in p.get("clips", []) if not str(c.get("gate", "")).startswith("deleted")]
