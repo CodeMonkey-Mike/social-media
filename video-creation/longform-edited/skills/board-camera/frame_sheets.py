@@ -11,12 +11,16 @@ Two ways to read a reference, and both are needed:
 A motion is never written down from the first kind alone: that is how "81 camera moves, 51 of them zooms" was once
 read as "a card slides out as the next slides in" (kitchen, 2026-12-19).
 
-Writes <out prefix>-01.jpg, -02.jpg ... and prints each path. Exit 0 · 2 usage.
+A window may run past the end of the video: the frames that exist are shown, the last sheet is written even when it
+is not full, and a window with no frame in it at all is an error.
+
+Writes <out prefix>-01.jpg, -02.jpg ... and prints each path. Exit 0 · 1 no frame in the window · 2 usage.
 """
 from __future__ import annotations
 
 import argparse
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -58,32 +62,54 @@ def paste_tile(sheet: Picture, frame: Picture, slot: int, cols: int, label: str,
     draw.rectangle((x, y, x + w - 1, y + h - 1), outline=(60, 60, 60))
 
 
-def make_sheets(video: Path, numbers: list[int], prefix: Path, cols: int, rows: int, tile_w: int) -> list[Path]:
+def read_tiles(video: Path, numbers: list[int], tile_w: int) -> Iterator[tuple[Picture, str]]:
+    """Each wanted frame that the video really has, scaled to a tile, with its time stamp. It stops at the video's end."""
     cap = cv2.VideoCapture(str(video))
     if not cap.isOpened():
         raise SystemExit(f"frame_sheets: cannot open {video}")
     native = float(cap.get(cv2.CAP_PROP_FPS)) or 30.0
     tile_h = int(round(tile_w * cap.get(cv2.CAP_PROP_FRAME_HEIGHT) / cap.get(cv2.CAP_PROP_FRAME_WIDTH)))
-    font, per = label_font(tile_w), cols * rows
-    prefix.parent.mkdir(parents=True, exist_ok=True)
-    written: list[Path] = []
-    sheet = Image.new("RGB", (cols * tile_w, rows * tile_h), (20, 20, 20))
     at = -2
-    for n, idx in enumerate(numbers):
+    for idx in numbers:
         if idx != at + 1:
             cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
         ok, frame = cap.read()
         at = idx
-        if not ok:
+        if not ok:                  # past the last frame: what was read so far still goes on a sheet
             break
         tile = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)).resize((tile_w, tile_h), Image.Resampling.LANCZOS)
-        paste_tile(sheet, tile, n % per, cols, stamp(idx / native), font)
-        if n % per == per - 1 or n == len(numbers) - 1:
-            out = prefix.with_name(f"{prefix.name}-{len(written) + 1:02d}.jpg")
-            sheet.save(out, quality=88)
-            written.append(out)
-            sheet = Image.new("RGB", (cols * tile_w, rows * tile_h), (20, 20, 20))
+        yield tile, stamp(idx / native)
     cap.release()
+
+
+def save_sheet(tiles: list[tuple[Picture, str]], out: Path, cols: int, rows: int, font: Font) -> None:
+    """One sheet of cols x rows, filled left to right, top to bottom; the slots after the last tile stay dark."""
+    w, h = tiles[0][0].size
+    sheet = Image.new("RGB", (cols * w, rows * h), (20, 20, 20))
+    for slot, (tile, label) in enumerate(tiles):
+        paste_tile(sheet, tile, slot, cols, label, font)
+    sheet.save(out, quality=88)
+
+
+def make_sheets(video: Path, numbers: list[int], prefix: Path, cols: int, rows: int, tile_w: int) -> list[Path]:
+    """Every tile on a sheet, the last sheet included when it is not full. An empty list = no frame in the window."""
+    font, per = label_font(tile_w), cols * rows
+    prefix.parent.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    batch: list[tuple[Picture, str]] = []
+
+    def flush() -> None:
+        out = prefix.with_name(f"{prefix.name}-{len(written) + 1:02d}.jpg")
+        save_sheet(batch, out, cols, rows, font)
+        written.append(out)
+        batch.clear()
+
+    for tile in read_tiles(video, numbers, tile_w):
+        batch.append(tile)
+        if len(batch) == per:
+            flush()
+    if batch:
+        flush()
     return written
 
 
@@ -107,7 +133,11 @@ def main() -> int:
     native = float(cap.get(cv2.CAP_PROP_FPS)) or 30.0
     cap.release()
     numbers = frame_numbers(args.start, args.end, native, args.fps, args.every)
-    for path in make_sheets(args.video, numbers, args.prefix, args.cols, args.rows, args.tile):
+    sheets = make_sheets(args.video, numbers, args.prefix, args.cols, args.rows, args.tile)
+    if not sheets:
+        print(f"frame_sheets: no frame of {args.video.name} between {args.start} s and {args.end} s", file=sys.stderr)
+        return 1
+    for path in sheets:
         print(path)
     return 0
 

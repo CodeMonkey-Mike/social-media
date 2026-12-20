@@ -8,7 +8,7 @@ live one level up in `video-creation/skills/`, not here.
 
 | Skill | Doc | Also in the folder | What it does |
 |---|---|---|---|
-| `board-camera/` | `board-camera.md` | `motion_read.py` (reads a video's camera frame by frame; `--gate board` fails pages joined by slides) · `frame_sheets.py` (timed contact sheets) · `test_motion_read.py` | The ANIMATION-FIRST rule (Mike, 2026-12-20): one world of objects, one camera that never cuts; the measured reference, the order of work (a motion test BEFORE the build), the shared camera `src/board/camera.tsx`. |
+| `board-camera/` | `board-camera.md` | `motion_read.py` (reads a video's camera frame by frame; `--gate board` fails pages joined by slides) · `frame_sheets.py` (timed contact sheets) · `test_motion_read.py` · `test_frame_sheets.py` | The ANIMATION-FIRST rule (Mike, 2026-12-20): one world of objects, one camera that never cuts; the measured reference, the order of work (a motion test BEFORE the build), the shared camera `src/board/camera.tsx`. |
 | `broll-and-containers/` | `broll-and-containers.md` | | The b-roll + container rules: budget, no reuse, THE BALANCE (rich slide once, then spotlight containers), Reference column for real things. |
 | `captions/` | `captions.md` | | Where captions are ON (FACE beats) and the render-style block the comp copies; the build itself is the shared `video-creation/skills/captions/`. |
 | `charts/` | `charts.md` | | Data charts + animated data-graphics: DATA.md CHART-SOURCE INDEX, code / screencap / restyle decision, never AI as the source of a number. |

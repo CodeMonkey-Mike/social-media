@@ -146,6 +146,7 @@ travel, never a slide.
 | Rule | Enforced by |
 |---|---|
 | A board passage moves like the reference | `motion_read.py --gate board`, run by hand (step 5). Tests: `test_motion_read.py` |
+| A frame sheet never loses frames at a video's end, and an empty window is an error | `frame_sheets.py`. Tests: `test_frame_sheets.py` |
 | A camera plan cannot overlap its own moves | `checkKeys` in `src/board/camera.tsx`, at bundle time |
 | A comp may import the shared kit `./board/*`, and still no other project's file | `comp-build/lint_comp_imports.py`. Tests: `comp-build/test_lint_comp_imports.py` |
 | The motion test happens before the build | **nothing yet: this file and the session.** Open item: a gate in the longform graph that a pre-approval cannot pass |
