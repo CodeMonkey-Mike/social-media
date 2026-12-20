@@ -23,7 +23,9 @@ if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 WHISPER = Path.home() / "AppData/Local/Programs/Python/Python312/Scripts/whisper"
 HEADER_RE = re.compile(r"^###\s+(CH\s*\d+)\s*[-:]\s*([^(\n]+?)\s*\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)([^\n]*)", re.M)
-ROW_RE = re.compile(r'^\|\s*\d+(?:\.\d+)?\s*\|\s*"([^"]+)"', re.M)
+# a beat row: | 136.08 | "the words" | ... |, or with a tag before the words: | 136.08 | [FACE] "the words" | ... |
+# (kitchen 2026-12-20: CH3 opens on a FACE line, the tagged row was skipped and the NEXT row's first word was expected)
+ROW_RE = re.compile(r'^\|\s*\d+(?:\.\d+)?\s*\|\s*(?:`?\[[A-Z][A-Z -]*\]`?\s*)*"([^"]+)"', re.M)
 # first-sound classes: letters that START the same sound when Whisper respells a word (Casper / Kaspa, TOW / TAO, ...)
 SOUND = {"c": "k", "k": "k", "q": "k", "g": "g", "t": "t", "d": "t", "p": "p", "b": "p", "a": "V", "e": "V", "i": "V",
          "o": "V", "u": "V", "y": "V", "f": "f", "v": "f", "s": "s", "z": "s", "x": "s"}
