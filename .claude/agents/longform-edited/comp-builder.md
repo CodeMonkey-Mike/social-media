@@ -66,6 +66,10 @@ You operate inside the `social-media` repo (working directory is the repo root).
    the paused spine is `assets/spine.mp4`. Every cue you write is a SOURCE time routed through `sh()`/`F()`.
 5. `assets/captions.json` + the generated `remotion/src/<Project>Captions.ts`: import `ZCAPTIONS` and
    `CAPTION_WINDOWS`; render only inside the windows, topmost, the §8 Montserrat style verbatim.
+5b. `video-creation/longform-edited/skills/board-camera/board-camera.md`, ONLY when the plan has a board passage:
+   it is built with the shared camera `./board/camera` (one world, a list of views that land on the word), never as
+   pages joined by a slide, and `motion_read.py --gate board` must print `BOARD-MOTION PASS` on that passage of the
+   draft. If the plan has a board and Mike has not approved its motion test, STOP and say so: no pre-approval covers it.
 6. `video-creation/assets/transitions/README.md` + `library.json` for the engines; copy each used id's plates /
    tiles / masks / sfx into the project's `assets/transitions/` (lint_transition_assets.py checks `row.params`).
 
