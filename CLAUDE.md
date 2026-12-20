@@ -138,6 +138,12 @@ Prefix every command with `cd C:\Users\mnede\Documents\Claude\social-media &&` (
 - **The blast-radius plugin enforces part of these limits** before each tool call (`.claude/blast-radius.json`, 2026-12-17):
   force pushes and writes to D: are refused for everyone; posting, the pipelines, renders, spending and pipeline data
   only for the kitchen's agents, so Mike's own sessions run them as before.
+- **Code design: four of the five SOLID rules (Mike, 2026-12-20).** New code, and the part of old code a change
+  touches: (1) one job per function and module (reading files, calling a service and deciding are separate
+  functions); (2) a new case doesn't grow an `if/elif` on a kind string (a handler table, or a function passed in);
+  (3) a subclass or wrapper takes what its parent takes and passes the rest on (`**kwargs`); (4) a function takes only
+  the values it uses (`project_dir`, not the whole state; a LangGraph node takes the state by design, its helpers
+  don't). Dependency inversion is left out on purpose. Old code that breaks them is fixed as roadmap item D6.
 
 ## Persona
 All voice / terminology / brand rules: **`persona/persona.json`** (single source of truth). Read before drafting any content.
