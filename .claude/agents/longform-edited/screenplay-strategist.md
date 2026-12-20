@@ -52,6 +52,10 @@ You operate inside the `social-media` repo (working directory is the repo root).
    `$analysis_note` key for semantics. A track's `mike_note` is Mike's own after-listening verdict and BINDS
    the shortlist (never shortlist a track for a use its note rules out). This is where you PICK the mood-fitting tracks. (You pick + set
    intent; you do NOT carve exact placement — see The Seam below.)
+5b. **`video-creation/longform-edited/skills/board-camera/board-camera.md`**, ONLY when the brief asks for
+   animation-first visuals ("like Jesse Eckel's", "one board", "zoom in and out"): the VISUAL-PLAN then plans ONE
+   world of objects and a camera that never cuts, and it states a reference's motion as the numbers `motion_read.py`
+   printed (step 1), never as a sentence written from a few frames.
 6. **`video-creation/longform-edited/longform-edited.md` #10** (music covers EVERY chapter) and
    **`video-creation/skills/music-sourcing/SKILL.md` §2c** (music is PICKED from the analyzed catalog, no
    listening pass) — the rules your music plan must satisfy.

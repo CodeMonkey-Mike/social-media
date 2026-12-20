@@ -8,3 +8,6 @@ basedpyright==1.40.2
 # Pillow), at this machine's versions.
 langgraph==1.2.10
 pillow==12.2.0
+# The board-camera tools read video frames (skills/board-camera/test_motion_read.py makes its own small clips).
+numpy==2.4.3
+opencv-python-headless==4.13.0.92

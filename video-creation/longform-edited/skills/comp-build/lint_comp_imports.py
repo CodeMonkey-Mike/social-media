@@ -8,18 +8,21 @@ and their comps are recycled after publish, so a cross-project import is a time 
   python video-creation/longform-edited/skills/comp-build/lint_comp_imports.py <comp.tsx>
 
 Walks every relative import starting at <comp.tsx>. ALLOWED targets: package imports (react, remotion,
-@remotion/*, ...), `./transitions/*`, `./captions/*` and `./effects/*` (the shared engines, caption infra and effect engines under
-remotion/src/), and the comp's OWN files (same PascalCase prefix as the comp: `<Project>*.ts[x]`).
+@remotion/*, ...), `./transitions/*`, `./captions/*`, `./effects/*` and `./board/*` (the shared engines, caption infra, effect
+engines and the board camera under remotion/src/; board = skills/board-camera/board-camera.md, 2026-12-20), and the comp's OWN
+files (same PascalCase prefix as the comp: `<Project>*.ts[x]`).
 FAILS on any relative import outside that set (e.g. `./Kaspa40Charts`, `./EthereumRwa`, `./SmkFull`).
 Exit 0 = PASS · 1 = FAIL · 2 = usage. Machine line: COMP-IMPORTS-LINT PASS|FAIL files=N fails=N
 """
+import io
 import re
 import sys
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 IMPORT_RE = re.compile(r"""(?:import|export)\s+(?:[^'";]*?\s+from\s+)?['"]([^'"]+)['"]|require\(\s*['"]([^'"]+)['"]\s*\)""")
-SHARED_DIRS = ("transitions", "captions", "effects")
+SHARED_DIRS = ("transitions", "captions", "effects", "board")
 
 
 def resolve(base: Path, spec: str):
@@ -67,7 +70,7 @@ def main():
             own = len(rel.parts) == 1 and (rel.stem.startswith(prefix) or common >= 6)
             shared = top in SHARED_DIRS
             if not (own or shared):
-                fails.append(f"{f.name}: imports another project's file `{spec}` -> {rel.as_posix()} (only ./transitions/*, ./captions/*, ./effects/* and {prefix}* are allowed)")
+                fails.append(f"{f.name}: imports another project's file `{spec}` -> {rel.as_posix()} (only ./transitions/*, ./captions/*, ./effects/*, ./board/* and {prefix}* are allowed)")
                 continue
             if target.is_file() and own:
                 queue.append(target)

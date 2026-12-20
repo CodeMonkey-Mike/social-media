@@ -41,6 +41,10 @@ the row's beat (CHn@...). Receipts and real marks keep their real pixels.
    often committed there) + **DATA.md** (every number + the do-not-air guards; on-screen wording obeys
    them exactly) + TRANSITIONS.md (marquee moves that constrain state design, e.g. a MELT between two
    states means state B must open post-transform).
+5. **`video-creation/longform-edited/skills/board-camera/board-camera.md`**, ONLY when the dispatch says the video
+   is a BOARD (one world, one camera): you then draw PARTS as they sit on the wall (a ticket, a station, a card), each
+   on its own, never a finished 1920x1080 screen, and the review page says in its first line that these are parts,
+   not screens (step 2).
 - Explainer graphics are SYSTEM-DESIGN views (nodes + arrows + labeled flows), never tables and never
   AI imagery. No em dashes on screen.
 

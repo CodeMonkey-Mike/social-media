@@ -104,6 +104,7 @@ repairs only. Background + ledger: `ORCHESTRATOR-PLAN.md` (its appendix is claud
 | **Repurposing a finished 16:9 into a vertical (9:16) cut** | **`skills/vertical-repurpose/vertical-repurpose.md`** — run it with the slash command **`/vertical-repurpose <project folder>`** (`.claude/commands/vertical-repurpose.md`) |
 | **Condensing a finished VERTICAL cut into a ~40s short** | **`skills/longform-to-short/longform-to-short.md`** — run it with the slash command **`/longform-short <project folder> [seconds]`** (`.claude/commands/longform-short.md`) |
 | **Splicing a third-party clip (its OWN voice) into a video, or deciding whether one belongs** | **`skills/clip-inserts/clip-inserts.md`** (considered on EVERY video, NONE written down otherwise; `screenplay.md` Convention 6; comp recipe `skills/comp-build/comp-build.md` §3d) |
+| **Planning or building ANIMATION-FIRST visuals** ("like Jesse Eckel's", "one board", "zoom in and out") | **`skills/board-camera/board-camera.md`**: one world of objects and one camera that never cuts. A still is approved as a LOOK, never as a screen, and a ~10 s motion test comes BEFORE the build; no pre-approval covers it |
 | **Resuming a specific video** | that video's `media/<project>/SCREENPLAY.md` + `PROJECT-LOG.md` |
 
 `screenplay.md` governs the SCRIPT; `longform-edited.md` governs the EDIT. They are siblings.
@@ -167,6 +168,11 @@ reference files inside the same folder, no orphan files at the `skills/` level (
   gate (`skills/longform-to-short/lint-short-spans.py`), the burned-caption trap (the longform captions FACE beats only, so
   COVER-sourced spans need a caption track added), and the Higgsfield MIKE-CLONE outro line. The cut plan
   is authored by the **`short-cut-strategist`** agent (fable/max), NOT inline.
+- **`skills/board-camera/board-camera.md`** (2026-12-20, Mike, after the kitchen draft built as slides) — the rule for an
+  ANIMATION-FIRST video: ONE world of separate objects and ONE camera that never cuts (a push into the thing he names, a
+  pull back for the next), never full-screen pages joined by a slide or lit up from grey. The order of work (measure the
+  reference with `motion_read.py` and `frame_sheets.py`, parts not screens, the camera plan, a motion test before the
+  build, `motion_read.py --gate board` on our render) and the shared camera `src/board/camera.tsx` in the Remotion repo.
 - **`skills/charts/charts.md`** — the canonical method for **data charts / animated data-graphics** (DATA.md
   chart-source index · the code/screencap/restyle build-mode decision · the never-AI-as-the-source-of-a-number
   guardrail · animate-for-real vs reveal-a-bitmap). Durable so it survives a project folder being deleted;
