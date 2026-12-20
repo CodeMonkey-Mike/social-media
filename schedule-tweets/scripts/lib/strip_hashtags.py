@@ -30,7 +30,7 @@ PLATFORM_HASHTAG_LIMITS = {
 }
 
 
-def strip_hashtags(text):
+def strip_hashtags(text: str | None) -> str | None:
     """Tidy whitespace only. Kept for backward compat (some callers/tools may still import it)."""
     if not text:
         return text
@@ -41,7 +41,7 @@ def strip_hashtags(text):
     return out.strip()
 
 
-def remove_hashtags(text):
+def remove_hashtags(text: str | None) -> str | None:
     """Remove #hashtag tokens (NOT $cashtags), then tidy whitespace."""
     if not text:
         return text
@@ -55,14 +55,14 @@ def remove_hashtags(text):
     return out.strip()
 
 
-def to_hashtag(tag):
+def to_hashtag(tag: str | None) -> str:
     """Convert a raw tag to a hashtag form: "KaspaWiseman" -> "#KaspaWiseman"
     (strip any spaces/punctuation; tag boxes keep spaces, captions don't)."""
     clean = re.sub(r"[^A-Za-z0-9]", "", str(tag or ""))
     return ("#" + clean) if clean else ""
 
 
-def build_caption(text, tags, platform):
+def build_caption(text: str | None, tags: list[str] | None, platform: str) -> str | None:
     """Build the final caption/description for a platform: hashtag-free base +
     the first N tags as #Hashtags."""
     base = remove_hashtags(text)
