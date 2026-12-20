@@ -126,8 +126,7 @@ def _pres_path(proj: Path, v: object) -> Optional[Path]:
 def _vertical_master(proj: Path) -> Path:
     """The delivered vertical: `<p>-VERTICAL.mp4` (longform-edited), or the newest `<p> VERTICAL-vN.mp4` (presentation)."""
     if PRES(proj):
-        c = [(int(m.group(1)), p) for p in proj.glob(f"{proj.name} VERTICAL-v*.mp4")
-             for m in [re.fullmatch(re.escape(proj.name) + r" VERTICAL-v(\d+)\.mp4", p.name)] if m]
+        c = [(int(m.group(1)), p) for p in proj.glob(f"{proj.name} VERTICAL-v*.mp4") for m in [re.fullmatch(re.escape(proj.name) + r" VERTICAL-v(\d+)\.mp4", p.name)] if m]
         if c:
             return max(c)[1]
         return proj / f"{proj.name} VERTICAL-v1.mp4"
@@ -141,6 +140,10 @@ def _vo_spine(proj: Path, scope: str) -> Optional[Path]:
         p = _pres_path(proj, _pres_clock(proj).get("vo") or _pres_cues(proj).get("spine"))
         return p if p and p.is_file() else None
     return C.paused_spine(proj, scope)
+
+
+def _duration_or_none(p: Optional[Path]) -> Optional[float]:
+    return G.probe_duration(p) if p else None   # kept out of s_cut_plan (held at its complexity); None skips an ffprobe of "None", which gave None too
 
 
 def _words(proj: Path, scope: str) -> Optional[Path]:
@@ -181,11 +184,10 @@ def _pres_fade_defers(proj: Path) -> list[tuple[float, float]]:
     his mouth for frames 336-344 then jumped it into the band; v2 (the band widened 0.3 s back) put it on the card's text."""
     lead = _pres_lead(proj)
     ends = [float(r["tOut"]) + lead for r in _pres_cues(proj).get("runs") or [] if r.get("tOut") is not None]
-    return [(round(a - PRES_COVER_FADE_OUT_S, 3), a) for a, _ in _pres_windows(proj, "SCREENSHARE")
-            if any(abs(e - a) < 0.06 for e in ends)]
+    return [(round(a - PRES_COVER_FADE_OUT_S, 3), a) for a, _ in _pres_windows(proj, "SCREENSHARE") if any(abs(e - a) < 0.06 for e in ends)]
 
 
-def _pres_whiteboard_windows(proj: Path):
+def _pres_whiteboard_windows(proj: Path) -> list[tuple[float, float]]:
     """A whiteboard beat in a presentation project (none in a scripted video yet): a cue line whose card is a whiteboard
     (card kind `whiteboard*`, or a card id naming one), or a cards.json / cards-v.json card of that kind."""
     cues = _pres_cues(proj)
@@ -205,7 +207,7 @@ def _pres_whiteboard_windows(proj: Path):
     return sorted((round(a + lead, 2), round(b + lead, 2)) for a, b in rows)
 
 
-def _pres_caption_band(proj: Path):
+def _pres_caption_band(proj: Path) -> Optional[tuple[int, int]]:
     """(top, bottom) px of the caption band for a SCREENSHARE span of the stacked vertical: the usual bottom block sits on
     Mike's mouth in the webcam pane, so the caption goes in the strip just above that pane (derived from the layout the cover
     render recorded, overlays/cards-v.json). None when the layout has no webcam pane."""
@@ -256,7 +258,7 @@ MISHEAR_TC_RE = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)(?![\w.])")
 MISHEAR_TOL_S = 0.3
 
 
-def _mishear_fixes(ar: str, sh):
+def _mishear_fixes(ar: str, sh: Callable[[float], float]) -> list[tuple[str, str, Optional[list[float]]]]:
     """AS-RECORDED mishear fixes as [(wrong, right, [final-video seconds] | None)]. A fix written with timecodes (`- 115.08 "and"
     -> "in"`, FINAL-spine seconds, mapped through sh) applies ONLY to the caption group holding one of those moments; a fix with
     no timecode applies everywhere. canton 2026-11-10 (final visual-qa): the one-word fix 115.08 "and" -> "in" ("a 6x in three
@@ -272,7 +274,7 @@ def _mishear_fixes(ar: str, sh):
     return out
 
 
-def _burned_final(proj: Path, scope: str):
+def _burned_final(proj: Path, scope: str) -> list[tuple[float, float]]:
     """The windows where the delivered picture ALREADY carries burned captions, in FINAL-video seconds: the project's
     captions node output (assets/captions.json `windows`, source-spine seconds through sh). Only these are exempt from
     the short's caption track. NOT every FACE window: the house rule burns captions on face holds over 5 s only, so a
@@ -294,7 +296,7 @@ def _burned_final(proj: Path, scope: str):
     return _faces_final(proj, scope)
 
 
-def _faces_final(proj: Path, scope: str):
+def _faces_final(proj: Path, scope: str) -> list[tuple[float, float]]:
     """AS-RECORDED FACE windows in FINAL-video seconds (sh applied). Face mode `mixed`: the `face` kind only (the screen-share
     windows are in the same table; window_kinds.py reads the kind per row, canton 2026-11-10). A presentation project: the
     SCREENSHARE lines of overlays/cues.json (Mike's webcam is visible there; there is no FACE table)."""
@@ -308,7 +310,7 @@ def _faces_final(proj: Path, scope: str):
     return [(sh(float(m.group(1))), sh(float(m.group(2)))) for m in FACE_ROW_RE.finditer(sec.group(0) if sec else "")]
 
 
-def _screenshare_final(proj: Path, scope: str):
+def _screenshare_final(proj: Path, scope: str) -> list[tuple[float, float]]:
     """Face mode `mixed` only: the SCREENSHARE windows in FINAL-video seconds, else []. A short may not use one (canton
     2026-11-10, the default until Mike rules otherwise): the OBS layout (deck area + webcam bottom-right + CTA box) has no
     608 px face crop and the lane has no native-vertical rebuild of a painted deck area. Pick the gated FACE windows.
@@ -320,7 +322,7 @@ def _screenshare_final(proj: Path, scope: str):
 
 
 # ── nodes ────────────────────────────────────────────────────────────────────────────
-def _setup_16x9_mode(proj: Path, scope: str, vert: Path):
+def _setup_16x9_mode(proj: Path, scope: str, vert: Path) -> Optional[str]:
     """16:9-SOURCED MODE setup (longform-to-short.md): the flag file, the black ADAPTER master (1080x1920 on the FINAL's
     clock, carrying the FINAL audio) and the measured face crop. Done by hand on every-job / only-18 / reset until
     2026-10-30; now automatic when no <project>-VERTICAL.mp4 exists. Returns a failure reason or None."""
@@ -338,8 +340,7 @@ def _setup_16x9_mode(proj: Path, scope: str, vert: Path):
     if r.returncode != 0 or not vert.is_file():
         return f"could not build the 16:9 adapter master: {r.stderr[-400:]}"
     if not (proj / "assets" / "vertical" / "face-crop.json").is_file():
-        r = subprocess.run([sys.executable, str(C.SCRIPTS / "measure_face_crop.py"), str(proj), "--scope", scope],
-                           capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(C.SCRIPTS / "measure_face_crop.py"), str(proj), "--scope", scope], capture_output=True, text=True)
         if r.returncode != 0:
             return f"measure_face_crop.py failed: {(r.stdout + r.stderr)[-400:]}"
     print(f"[longform] s_preflight: 16:9-SOURCED MODE set up ({vert.name} adapter + flag + face crop)")
@@ -409,7 +410,7 @@ def s_preflight(state: ShortState) -> C.NodeUpdate:
     return {"steps": C.record_step(state, node, "ran", f"vertical {dv:.2f}s == spine {dp:.2f}s; FINAL-TIME transcript written ({len(segs)} segments)")}
 
 
-def _plan_check(plan: dict, target: float, total: float, faces, sourced=("FACE", "COVER")):
+def _plan_check(plan: dict[str, Any], target: float, total: float, faces: list[tuple[float, float]], sourced: tuple[str, ...] = ("FACE", "COVER")) -> Optional[str]:
     for k in ("claim", "spans", "assembled_read", "outro"):
         if k not in plan:
             return f"missing key {k}"
@@ -451,7 +452,7 @@ def s_cut_plan(state: ShortState) -> C.NodeUpdate:
     vert, paused = _vertical_master(proj), _vo_spine(proj, scope)
     plan_p, snapped_p = proj / "SHORT-CUT-PLAN.json", proj / "SHORT-CUT-PLAN.snapped.json"
     faces = _faces_final(proj, scope)
-    total = G.probe_duration(paused) or 0.0
+    total = _duration_or_none(paused) or 0.0
     if not pres and C.setting(proj, "vertical_end_sec"):   # the vertical was trimmed: no span may run past its end
         total = min(total, float(C.setting(proj, "vertical_end_sec")))
     sh, card_t, pause = _sh_fn(proj, scope)
@@ -532,14 +533,14 @@ def s_cut_plan(state: ShortState) -> C.NodeUpdate:
     return {"steps": C.record_step(state, node, "ran", f"{n} spans, {sum(float(s['end']) - float(s['start']) for s in plan['spans']):.1f}s + {OUTRO_S:.0f}s outro; boundaries snapped to troughs")}
 
 
-def gate_short_plan(state: ShortState) -> dict[str, Any]:
+def gate_short_plan(state: ShortState) -> C.NodeUpdate:
     # NOT a HITL gate (Mike, 2026-10-29): "There's no gate to ask me if I approve of the plan for the short." He has never
     # rejected a short's cut; he reviews the FINISHED short at the `short` gate and asks for a second or two of change there.
     # The node stays so the plan is still logged (and an old thread's checkpoint still resolves); it never interrupts.
     return {"steps": C.record_step(state, "gate_short_plan", "ran", "auto-approved (no plan gate: Mike reviews the finished short)")}
 
 
-def _comp_renders_without_captions(proj: Path):
+def _comp_renders_without_captions(proj: Path) -> tuple[bool, str]:
     """(ok, comp file name). The 16:9 comp can be rendered with NO captions: it declares `captions?: boolean` and gates its
     caption track on it, or the video's caption scope is `none` and its generated captions file is EMPTY, so there is no
     caption layer to switch off (pieverse 2026-11-14: captions OFF by Mike's ruling, the comp carries no captions prop)."""
@@ -595,7 +596,7 @@ def s_paint_16x9(state: ShortState) -> C.NodeUpdate:
     return {"steps": C.record_step(state, node, "ran", f"{m.group(1)} span(s) rendered from the 16:9 comp and painted into {master.name}")}
 
 
-def cover_windows_final(proj: Path, scope: str):
+def cover_windows_final(proj: Path, scope: str) -> list[dict[str, Any]]:
     """COVER-PLAN beats of the kinds Mike wants varied, in final time: [{id, kind, a, b, spoken}]."""
     sh, _, _ = _sh_fn(proj, scope)
     plan = json.loads(C.doc(proj, "cover_plan").read_text(encoding="utf-8"))
@@ -661,7 +662,7 @@ def s_variants(state: ShortState) -> dict[str, Any]:
     if not hits:
         vjson.write_text(json.dumps({"variants": []}, indent=1), encoding="utf-8")
         return {"steps": C.record_step(state, node, "ran", "no span carries an Envato clip or ChatGPT image; no variants needed")}
-    def vfile(h):
+    def vfile(h: dict[str, Any]) -> Optional[Path]:
         d = sdir / ("vid" if h["kind"] == "envato-video" else "img")
         c = sorted(d.glob(f"{h['id']}-*.*")) + sorted(d.glob(f"{h['id']}.*"))
         return c[0] if c else None
@@ -676,14 +677,14 @@ def s_variants(state: ShortState) -> dict[str, Any]:
             verdicts = {Path(str(a.get("path", ""))).name: a for a in json.loads(qa_dest.read_text(encoding="utf-8")).get("assets", [])}
         except Exception:
             verdicts = {}
-    def passed(a):
+    def passed(a: Optional[dict[str, Any]]) -> bool:
         return bool(a) and str(a.get("verdict", "")).upper() == "PASS"
-    shown_cache = {}
-    def shown(f):   # a clip is judged by its middle frame
+    shown_cache: dict[Path, Path] = {}
+    def shown(f: Path) -> Path:   # a clip is judged by its middle frame
         if f not in shown_cache:
             shown_cache[f] = (G.mid_frame(f, _sdir(proj) / "qa" / f"{f.stem}.mid.png") or f) if f.suffix.lower() in G.VIDEO_EXT else f
         return shown_cache[f]
-    def prior_fail(h):
+    def prior_fail(h: dict[str, Any]) -> str:
         """Every earlier visual-qa FAIL for this slot (those files sit in _previews/short/qa/rejected/), as the sourcer's feedback."""
         fs = [a for n, a in verdicts.items() if not passed(a) and G.qa_names_id(G.qa_stem(n), h["id"])]
         if not fs:
@@ -691,8 +692,8 @@ def s_variants(state: ShortState) -> dict[str, Any]:
         return (" EARLIER ATTEMPTS FAILED visual-qa (moved to _previews/short/qa/rejected/; pick something visibly different from ALL of them): "
                 + " | ".join(f"{G.qa_stem(a.get('path', ''))}: " + "; ".join(a.get("defects") or [])[:240]
                              + f" -> FIX: {str(a.get('fix', ''))[:160]}" for a in fs[-3:]))
-    def open_slots():
-        return [h for h in hits if not vfile(h) or not passed(verdicts.get(shown(vfile(h)).name))]
+    def open_slots() -> list[dict[str, Any]]:
+        return [h for h in hits if not (f := vfile(h)) or not passed(verdicts.get(shown(f).name))]
     # A variant is OPTIONAL (without one the short shows the longform's own asset), so it never stops the run: up to
     # VARIANT_ROUNDS source + visual-qa rounds, a FAIL moved aside and re-sourced with the verdict as feedback, then any slot still
     # open is AUTO-WAIVED. (only-18 2026-10-27: one Envato slot failed visual-qa three times and the run sat failed overnight
@@ -722,7 +723,7 @@ def s_variants(state: ShortState) -> dict[str, Any]:
                               + f"\nWorklist rows: `{C.doc(proj, 'broll_plan')}`. Every image unique; QA-open; report per slot.", f"agent-short-img-{proj.name}.log"))
             C.spawn_agents_parallel(state, node, specs)
         # visual-qa on every variant file without a PASS (only those: the passed ones carry over)
-        need = [(h, vfile(h)) for h in hits if vfile(h) and not passed(verdicts.get(shown(vfile(h)).name))]
+        need = [(h, f) for h in hits if (f := vfile(h)) and not passed(verdicts.get(shown(f).name))]
         if need:
             new_dest = sdir / "VISUAL-QA.new.json"
             new_dest.unlink(missing_ok=True)
@@ -757,7 +758,7 @@ def s_variants(state: ShortState) -> dict[str, Any]:
             print(f"VARIANT-AUTO-WAIVED {h['id']}: {why}; the short keeps the longform's own asset", flush=True)
         C.write_json_atomic(wv, waivers)
         hits = [h for h in hits if h not in left]
-    variants = [{"id": h["id"], "kind": h["kind"], "file": str(vfile(h)), "overlay_short": h["overlay_short"], "replaces_window_final": [round(h["a"], 3), round(h["b"], 3)]} for h in hits]
+    variants: list[dict[str, Any]] = [{"id": h["id"], "kind": h["kind"], "file": str(vfile(h)), "overlay_short": h["overlay_short"], "replaces_window_final": [round(h["a"], 3), round(h["b"], 3)]} for h in hits]
     vjson.write_text(json.dumps({"variants": variants}, indent=1), encoding="utf-8")
     note = (f"; {len(left)} slot(s) AUTO-WAIVED, the longform's own asset kept (assets/short/variant-waivers.json): "
             + ", ".join(h["id"] for h in left)) if left else ""
@@ -770,7 +771,7 @@ VCARD_ROUNDS = 2
 SLIVER_S = 0.5   # a cover overlap this short at a span edge is a burn sliver: a held face frame, not a rebuilt card
 
 
-def _whiteboard_windows_final(proj: Path, scope: str):
+def _whiteboard_windows_final(proj: Path, scope: str) -> list[tuple[float, float]]:
     """COVER-PLAN whiteboard rows (cover beats AND screen-share bodies) as (a, b) windows in FINAL seconds (a presentation
     project: its cue table's whiteboard cards)."""
     if PRES(proj):
@@ -782,7 +783,7 @@ def _whiteboard_windows_final(proj: Path, scope: str):
     return sorted((round(sh(float(r["tIn"])), 2), round(sh(float(r["tOut"])), 2)) for r in rows)
 
 
-def _whiteboard_overlaps(plan: dict, wbs) -> list:
+def _whiteboard_overlaps(plan: dict[str, Any], wbs: list[tuple[float, float]]) -> list[str]:
     """Plan spans that overlap a whiteboard window by more than a frame: NO WHITEBOARD in a short (Mike, 2026-11-06, quant:
     the 9:16 crop slices the drawing and there is no native-vertical rebuild for a hand-drawn scene)."""
     bad = []
@@ -794,7 +795,7 @@ def _whiteboard_overlaps(plan: dict, wbs) -> list:
     return bad
 
 
-def _span_cover_hits(proj: Path, scope: str, kinds):
+def _span_cover_hits(proj: Path, scope: str, kinds: set[str]) -> list[dict[str, Any]]:
     """COVER-PLAN beats of `kinds` that show inside the approved spans, as [{id, kind, what, a, b, overlay_short, edge}] (final + SHORT
     seconds). `edge` = the overlap touches the span start/end (a burn sliver candidate)."""
     sh, _, _ = _sh_fn(proj, scope)
@@ -848,7 +849,7 @@ def s_vertical_cards(state: ShortState) -> C.NodeUpdate:
     for h in [h for h in hits if h["edge"]]:
         if tuple(h["overlay_short"]) in held:
             continue
-        a, b = h["span_ab"]
+        a, _ = h["span_ab"]
         t = h["b"] + 2 / 30 if abs(h["a"] - a) < 0.05 else h["a"] - 2 / 30
         png = vdir / f"hold-{h['overlay_short'][0]:.2f}.png"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", str(master), "-frames:v", "1", str(png)], capture_output=True)
@@ -862,22 +863,22 @@ def s_vertical_cards(state: ShortState) -> C.NodeUpdate:
             seen.add(h["id"])
             todo.append(h)
 
-    def vfile(h):
+    def vfile(h: dict[str, Any]) -> Optional[Path]:
         c = sorted(vdir.glob(f"{h['id']}-*v.png")) + sorted(vdir.glob(f"{h['id']}-v*.png"))
         return c[0] if c else None
     qa_dest = sdir / "VERTICAL-CARDS-QA.json"
     verdicts = {}
     if qa_dest.is_file() and not _redo(state, node):
         verdicts = {Path(str(a.get("path", ""))).name: a for a in json.loads(qa_dest.read_text(encoding="utf-8")).get("assets", [])}
-    ok = lambda f: bool(f) and str((verdicts.get(f.name) or {}).get("verdict", "")).upper() == "PASS"
-    for rnd in range(1, VCARD_ROUNDS + 1):
+    ok: Callable[[Optional[Path]], bool] = lambda f: bool(f) and str((verdicts.get(f.name) or {}).get("verdict", "")).upper() == "PASS"
+    for _ in range(1, VCARD_ROUNDS + 1):
         need = [h for h in todo if not vfile(h)]
         by_agent = {}
         for h in need:
             by_agent.setdefault(VCARD_KINDS[h["kind"]], []).append(h)
         specs = []
         for agent, hs in by_agent.items():
-            fails = lambda h: "; ".join(f"{n}: {'; '.join(a.get('defects') or [])[:200]}" for n, a in verdicts.items()
+            fails: Callable[[dict[str, Any]], str] = lambda h: "; ".join(f"{n}: {'; '.join(a.get('defects') or [])[:200]}" for n, a in verdicts.items()
                                         if n.startswith(h["id"] + "-") and str(a.get("verdict", "")).upper() != "PASS")
             specs.append((agent,
                           f"NATIVE VERTICAL rebuilds for the SHORT of `{proj.name}` (folder `{proj}`), 16:9-sourced mode: the short shows these "
@@ -891,7 +892,7 @@ def s_vertical_cards(state: ShortState) -> C.NodeUpdate:
                           + "\nOpen every PNG you write; report per asset.", f"agent-short-vcards-{agent}-{proj.name}.log"))
         if specs:
             C.spawn_agents_parallel(state, node, specs)
-        judge = [(h, vfile(h)) for h in todo if vfile(h) and not ok(vfile(h))]
+        judge = [(h, f) for h in todo if (f := vfile(h)) and not ok(f)]
         if judge:
             new_dest = sdir / "VERTICAL-CARDS-QA.new.json"
             new_dest.unlink(missing_ok=True)
@@ -899,7 +900,7 @@ def s_vertical_cards(state: ShortState) -> C.NodeUpdate:
                       "stylesheet, the named content complete and legible, nothing cut at any edge, no overflow). Check ONLY these files.\n"
                       + "\n".join(f"- `{f}`  [{h['kind']} {h['id']}] content: {h['what'][:160]}" for h, f in judge)
                       + f"\nReturn your JSON verdict AND save it to EXACTLY `{new_dest}` with Bash. Every listed file appears with PASS or FAIL.")
-            rc, out = C.spawn_agent(state, node, "visual-qa", prompt, f"agent-short-vcards-qa-{proj.name}.log")
+            _, out = C.spawn_agent(state, node, "visual-qa", prompt, f"agent-short-vcards-qa-{proj.name}.log")
             if C.persist_agent_json(out, new_dest, want_key="assets"):
                 for a in json.loads(new_dest.read_text(encoding="utf-8")).get("assets", []):
                     verdicts[Path(str(a.get("path", ""))).name] = a
@@ -984,7 +985,7 @@ def s_captions(state: ShortState) -> C.NodeUpdate:
         # 131/30 = 4.36667 s and the caption sat on the next span's card): the span's frames come from the frame table
         f0 = int(round(o * fps))
         f1 = f0 + int(s.get("frames") or round((b - a) * fps))
-        to_f = lambda t: min(f1, max(f0, int(round((o + t - a) * fps))))
+        to_f: Callable[[float], int] = lambda t: min(f1, max(f0, int(round((o + t - a) * fps))))
         # the part(s) of this span with NO burned captions = the span minus the burned-caption windows
         segs = [(a, b)]
         for fa, fz in faces:
@@ -1118,7 +1119,7 @@ def s_comp(state: ShortState) -> C.NodeUpdate:
                   "Run lint_comp_imports.py + lint_covers.py on the comp, bundle once and smoke-test one still per span, each seam frame and the "
                   f"outro, LOOK at them, then save your JSON report to EXACTLY `{report}` (draft may be null). Do NOT run the full render. "
                   "Never end your turn mid-command.")
-        rc, out = C.spawn_agent(state, node, "comp-builder", prompt, f"agent-short-comp-{proj.name}.log")
+        _, out = C.spawn_agent(state, node, "comp-builder", prompt, f"agent-short-comp-{proj.name}.log")
         if not report.is_file():
             C.persist_agent_json(out, report, want_key="comp_file")
     if not (comp.is_file() and report.is_file() and not _redo(state, node)) and not PRES(proj):
@@ -1145,7 +1146,7 @@ def s_comp(state: ShortState) -> C.NodeUpdate:
                   "downward arrow glyph; the CTA voice is mixed later, the comp has no audio.\n"
                   "Run lint_comp_imports.py + lint_covers.py on the comp, bundle once and smoke-test one still per span + the outro, LOOK at them, "
                   f"then save your JSON report to EXACTLY `{report}` (draft may be null). Do NOT run the full render. Never end your turn mid-command.")
-        rc, out = C.spawn_agent(state, node, "comp-builder", prompt, f"agent-short-comp-{proj.name}.log")
+        _, out = C.spawn_agent(state, node, "comp-builder", prompt, f"agent-short-comp-{proj.name}.log")
         if not report.is_file():
             C.persist_agent_json(out, report, want_key="comp_file")
     if not comp.is_file():
@@ -1163,7 +1164,7 @@ def s_verify_comp(state: ShortState) -> C.NodeUpdate:
     comp = G.REMOTION / "src" / f"{_comp_id(proj)}.tsx"
     fails = []
     for script, args in (("lint_comp_imports.py", [str(comp)]), ("lint_covers.py", [str(comp)])):
-        rc, out = C.run_streaming([sys.executable, "-u", str(G.COMP_GATES / script), *args], state, node)
+        rc, _ = C.run_streaming([sys.executable, "-u", str(G.COMP_GATES / script), *args], state, node)
         if rc != 0:
             fails.append(script)
     if fails:
@@ -1171,10 +1172,9 @@ def s_verify_comp(state: ShortState) -> C.NodeUpdate:
     return {"steps": C.record_step(state, node, "ran", f"gates PASS on {comp.name}")}
 
 
-def _latest_short_video(proj: Path, secs: int):
+def _latest_short_video(proj: Path, secs: int) -> Optional[Path]:
     d = _sdir(proj)
-    c = [(int(m.group(1)), p) for p in (d.glob(f"{proj.name}-SHORT-{secs}s-v*-video.mp4") if d.is_dir() else [])
-         for m in [re.search(r"-v(\d+)-video\.mp4$", p.name)] if m]
+    c = [(int(m.group(1)), p) for p in (d.glob(f"{proj.name}-SHORT-{secs}s-v*-video.mp4") if d.is_dir() else []) for m in [re.search(r"-v(\d+)-video\.mp4$", p.name)] if m]
     if not c and PRES(proj):
         # the first presentation short (clip-evals 2026-11-17) was rendered by hand as `<p>-SHORT-video.mp4`: adopt it as v0
         legacy = d / f"{proj.name}-SHORT-video.mp4"
@@ -1219,7 +1219,7 @@ def s_mix(state: ShortState) -> C.NodeUpdate:
     return {"steps": C.record_step(state, node, "ran", f"{out.name}: VO spans crossfaded + shared CTA + bed")}
 
 
-def _uncovered_16x9_covers(proj: Path, scope: str, min_frames: float = 1.5):
+def _uncovered_16x9_covers(proj: Path, scope: str, min_frames: float = 1.5) -> list[tuple[float, float]]:
     """16:9-SOURCED mode: every non-FACE frame of every span is a 608 px slice of a 16:9 cover asset (card, chart, receipt,
     b-roll), which Mike rejected (reset 2026-10-30). Such frames must be covered in the short by a native-vertical overlay:
     a variant (assets/short/variants.json) or a re-shot card / face hold (assets/short/vertical-cards.json). Returns the
@@ -1266,7 +1266,7 @@ def _uncovered_16x9_covers(proj: Path, scope: str, min_frames: float = 1.5):
     return bad
 
 
-def outro_s_eff(state, spans_s: float) -> float:
+def outro_s_eff(state: ShortState, spans_s: float) -> float:
     """The outro length s_comp built (target - spans, never under OUTRO_S)."""
     return max(OUTRO_S, round(_target(state) - spans_s, 3))
 
@@ -1309,7 +1309,7 @@ def s_verify_final(state: ShortState) -> C.NodeUpdate:
     # the CTA words must actually be in the outro (local whisper on the tail; energy alone can be the bed)
     try:
         import whisper as _wh
-        tail = qa_tail = _sdir(proj) / "qa" / "cta-tail.wav"
+        tail = _sdir(proj) / "qa" / "cta-tail.wav"
         tail.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{max(0, d - OUTRO_S - 0.3):.2f}", "-t", f"{OUTRO_S + 0.3:.2f}", "-i", str(mixed), "-vn", "-ac", "1", "-ar", "16000", str(tail)], capture_output=True)
         heard = _wh.load_model("small.en").transcribe(str(tail)).get("text", "").strip().lower()
@@ -1423,7 +1423,7 @@ def s_qa_final(state: ShortState) -> C.NodeUpdate:
     return {"steps": C.record_step(state, node, "ran", f"{mixed.name}: final visual-qa PASS on {len(sheets)} contact sheet(s)")}
 
 
-def gate_short(state: ShortState) -> dict[str, Any]:
+def gate_short(state: ShortState) -> C.NodeUpdate:
     proj = _proj(state)
     video = _latest_short_video(proj, int(round(_target(state))))
     mixed = video.with_name(video.name.replace("-video.mp4", ".mp4")) if video else _sdir(proj)
@@ -1458,15 +1458,15 @@ ORDER = ["s_preflight", "s_cut_plan", "gate_short_plan", "s_paint_16x9", "s_vari
 NODES = {n: globals()[n] for n in ORDER}
 
 
-def _after(node: str, next_node: Optional[str]):
-    def route(state):
+def _after(node: str, next_node: Optional[str]) -> Callable[[ShortState], str]:
+    def route(state: ShortState) -> str:
         if state.get("status") == "failed":
             return END
         return next_node or END
     return route
 
 
-def build_short_graph(checkpointer=None):
+def build_short_graph(checkpointer: Any = None) -> Any:
     g = StateGraph(ShortState)
     for n in ORDER:
         g.add_node(n, NODES[n])
