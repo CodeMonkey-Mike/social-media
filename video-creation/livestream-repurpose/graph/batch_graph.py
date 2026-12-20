@@ -60,7 +60,7 @@ import time
 from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
-from typing import IO, Annotated, Any, Callable, List, Mapping, Optional, Required, TypedDict, cast
+from typing import IO, Annotated, Any, List, Mapping, Optional, Required, TypedDict, cast
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Overwrite, Send, interrupt
@@ -560,12 +560,12 @@ def register(state: BatchState) -> BatchUpdate:
         return {"steps": _step(state, node, "stub")}
     e = reg_entry(batch)
     mp = media_paths(state)
-    rel: Callable[[Path], str] = lambda p: os.path.relpath(str(p), str(REPO_ROOT)).replace("\\", "/")  # noqa: E731
+    def rel(p: Path) -> str:
+        return os.path.relpath(str(p), str(REPO_ROOT)).replace("\\", "/")
     if not e:
         meta = _read_json(mp["meta"], {}) or {}
         e = {
-            "batch": batch, "track": "livestream-repurpose", "status": "active",
-            "date": str(date.today()),
+            "batch": batch, "track": "livestream-repurpose", "status": "active", "date": str(date.today()),
             "livestream_title": f"{mp['name']} LOW BPS VERTICAL",
             "title": meta.get("title"), "shorts_source": None,
             "source_media": rel(mp["vertical"]),
