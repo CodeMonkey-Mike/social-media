@@ -346,7 +346,7 @@ def _setup_16x9_mode(proj: Path, scope: str, vert: Path):
     return None
 
 
-def s_preflight(state: ShortState) -> dict[str, Any]:
+def s_preflight(state: ShortState) -> C.NodeUpdate:
     """Phase 0: the delivered vertical + the paused spine share one clock; the CTA take exists; write the FINAL-TIME
     transcript (sh() applied to the word JSON) the strategist works from."""
     node = "s_preflight"
@@ -439,7 +439,7 @@ def _plan_check(plan: dict, target: float, total: float, faces, sourced=("FACE",
     return None
 
 
-def s_cut_plan(state: ShortState) -> dict[str, Any]:
+def s_cut_plan(state: ShortState) -> C.NodeUpdate:
     """Phase 1: short-cut-strategist (Fable/max) -> SHORT-CUT-PLAN.json (verified: schema, clock, budget), then the
     lint-short-spans gate SNAPS every boundary to a measured trough -> SHORT-CUT-PLAN.snapped.json (the build input)."""
     node = "s_cut_plan"
@@ -557,7 +557,7 @@ def _comp_renders_without_captions(proj: Path):
 PAINT_16X9 = C.SCRIPTS / "short_spans_from_16x9.py"
 
 
-def s_paint_16x9(state: ShortState) -> dict[str, Any]:
+def s_paint_16x9(state: ShortState) -> C.NodeUpdate:
     """16:9-SOURCED MODE only (assets/short/from-16x9.json; longform-to-short.md): paint the APPROVED plan's spans into the
     black adapter master, rendered from the 16:9 comp with captions off and re-framed 9:16 (--face-from-render). A graph node
     since 2026-10-27 (only-18-months-left: Mike pre-approves the plan gate, so the hand step between the gate and the build
@@ -820,7 +820,7 @@ def _span_cover_hits(proj: Path, scope: str, kinds):
     return hits
 
 
-def s_vertical_cards(state: ShortState) -> dict[str, Any]:
+def s_vertical_cards(state: ShortState) -> C.NodeUpdate:
     """16:9-SOURCED MODE only (Mike, reset 2026-10-30: "if we skip the vertical conversion, we still need to have those checks
     and that type of building process for the short"). Every card / chart / diagram / timeline / receipt that shows inside a
     span is REBUILT native 1080x1920 (slide-builder / chart-builder / receipt-capturer, the vertical-repurpose rules, never a crop
@@ -927,7 +927,7 @@ def s_vertical_cards(state: ShortState) -> dict[str, Any]:
     return {"steps": C.record_step(state, node, "ran", f"{len(cards)} card(s) rebuilt 1080x1920, {len(holds)} face hold(s) -> {vj.name}")}
 
 
-def s_extract(state: ShortState) -> dict[str, Any]:
+def s_extract(state: ShortState) -> C.NodeUpdate:
     """Stage A: short_extract_spans.py -> frame-exact span intermediates (video from the vertical, VO from the spine)."""
     node = "s_extract"
     proj, scope = _proj(state), state.get("scope", "ALL")
@@ -944,7 +944,7 @@ def s_extract(state: ShortState) -> dict[str, Any]:
     return {"steps": C.record_step(state, node, "ran", f"{len(t['spans'])} intermediates, {t['spans_total_seconds']}s of spans")}
 
 
-def s_captions(state: ShortState) -> dict[str, Any]:
+def s_captions(state: ShortState) -> C.NodeUpdate:
     """The caption trap: the longform burns captions on FACE beats only, so COVER-sourced frames of the short get the
     house caption track. build_captions.py on the FINAL-TIME words -> groups inside the spans and OUTSIDE the FACE
     windows -> remapped to SHORT seconds -> remotion/src/<Project>ShortCaptions.ts (+ assets/short/captions.json)."""
@@ -1074,7 +1074,7 @@ def _mishear_source(proj: Path) -> str:
     return "\n".join(out)
 
 
-def s_comp(state: ShortState) -> dict[str, Any]:
+def s_comp(state: ShortState) -> C.NodeUpdate:
     """Stage B: comp-builder in SHORT mode -> remotion/src/<Project>Short.tsx (1080x1920): span intermediates end to end,
     a fast seam hit, captions over the COVER-sourced windows only, the variant overlays, the WATCH THE FULL VIDEO outro card."""
     node = "s_comp"
@@ -1155,7 +1155,7 @@ def s_comp(state: ShortState) -> dict[str, Any]:
     return {"steps": C.record_step(state, node, "ran", f"{comp.name} registered ({total:.1f}s)")}
 
 
-def s_verify_comp(state: ShortState) -> dict[str, Any]:
+def s_verify_comp(state: ShortState) -> C.NodeUpdate:
     node = "s_verify_comp"
     proj = _proj(state)
     if state.get("stub"):
@@ -1183,7 +1183,7 @@ def _latest_short_video(proj: Path, secs: int):
     return max(c)[1] if c else None
 
 
-def s_render(state: ShortState) -> dict[str, Any]:
+def s_render(state: ShortState) -> C.NodeUpdate:
     node = "s_render"
     proj = _proj(state)
     if state.get("stub"):
@@ -1203,7 +1203,7 @@ def s_render(state: ShortState) -> dict[str, Any]:
     return {"steps": C.record_step(state, node, "ran", f"{out.name} ({G.probe_duration(out) or 0:.2f}s)")}
 
 
-def s_mix(state: ShortState) -> dict[str, Any]:
+def s_mix(state: ShortState) -> C.NodeUpdate:
     node = "s_mix"
     proj = _proj(state)
     if state.get("stub"):
@@ -1271,7 +1271,7 @@ def outro_s_eff(state, spans_s: float) -> float:
     return max(OUTRO_S, round(_target(state) - spans_s, 3))
 
 
-def s_verify_final(state: ShortState) -> dict[str, Any]:
+def s_verify_final(state: ShortState) -> C.NodeUpdate:
     """Runtime == target (+-0.2 s), portrait, audio, no clipping, the CTA present at the outro (energy in the last 3 s),
     a face detected on the hook frame when the hook is FACE-sourced."""
     node = "s_verify_final"
@@ -1371,7 +1371,7 @@ def s_verify_final(state: ShortState) -> dict[str, Any]:
     return {"steps": C.record_step(state, node, "ran", f"{mixed.name}: {d:.2f}s, {lu} LUFS, peak {pk} dBFS" + (f", hook face {face_pct:.0f}%" if face_pct else ""))}
 
 
-def s_qa_final(state: ShortState) -> dict[str, Any]:
+def s_qa_final(state: ShortState) -> C.NodeUpdate:
     """The finished short is LOOKED AT before delivery (Mike, reset 2026-10-30: "Do you not QA this?"). Frames every 0.5 s are
     tiled into contact sheets and the visual-qa agent judges every frame: text cut at an edge, a cropped 16:9 card / chart /
     b-roll, 16:9 caption remnants, a caption on card text, a face out of frame. A FAIL stops delivery (the supervisor re-drives
@@ -1436,7 +1436,7 @@ def gate_short(state: ShortState) -> dict[str, Any]:
     return {"steps": C.record_step(state, "gate_short", "ran", f"auto-approved: {mixed.name if video else 'short'} passed verify{note}")}
 
 
-def s_deliver(state: ShortState) -> dict[str, Any]:
+def s_deliver(state: ShortState) -> C.NodeUpdate:
     node = "s_deliver"
     proj = _proj(state)
     if state.get("stub"):

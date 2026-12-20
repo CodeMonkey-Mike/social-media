@@ -122,7 +122,7 @@ def probe_duration(path: Path) -> Optional[float]:
 
 # ── PRE-PRODUCTION ───────────────────────────────────────────────────────────
 
-def init_project(state: LongformState) -> dict[str, Any]:
+def init_project(state: LongformState) -> C.NodeUpdate:
     node = "init_project"
     proj = _proj(state)
     args = [sys.executable, "-u", str(C.SCRIPTS / "init_project.py"), "--project", str(proj)]
@@ -159,7 +159,7 @@ When the file is written, print exactly one line: DATA-OK path={dest}
 """
 
 
-def research(state: LongformState) -> dict[str, Any]:
+def research(state: LongformState) -> C.NodeUpdate:
     node = "research"
     proj = _proj(state)
     dest = C.doc(proj, "data")
@@ -243,7 +243,7 @@ def lint_screenplay(state: LongformState, node: str, dest: Path):
     return (rc == 0 and bool(m) and m.group(1) == "PASS"), faces, out
 
 
-def screenplay(state: LongformState) -> dict[str, Any]:
+def screenplay(state: LongformState) -> C.NodeUpdate:
     node = "screenplay"
     proj = _proj(state)
     dest = C.doc(proj, "screenplay")
@@ -361,7 +361,7 @@ def _with_clips(proj: Path, review: list[str | Path]) -> list[str | Path]:
     return review + ([str(p)] if p else [])
 
 
-def gate_screenplay(state: LongformState) -> dict[str, Any]:
+def gate_screenplay(state: LongformState) -> C.NodeUpdate:
     proj = _proj(state)
     out = C.gate(state, "screenplay", "the concept brief, DATA.md and SCREENPLAY.md",
                  _with_clips(proj, [C.doc(proj, "project_log"), C.doc(proj, "data"), C.doc(proj, "screenplay")]))
@@ -389,7 +389,7 @@ def _record_handoff(proj: Path):
         print(f"[longform] handoff rotation: not recorded ({e})")
 
 
-def await_recording(state: LongformState) -> dict[str, Any]:
+def await_recording(state: LongformState) -> C.NodeUpdate:
     proj = _proj(state)
     return C.placeholder(
         state, "await_recording",
@@ -479,7 +479,7 @@ def _av_ok(path: Path, tol: float = 0.06, ref: Optional[Path] = None):
     return abs(d - (base or 0.0)) <= tol
 
 
-def compress(state: LongformState) -> dict[str, Any]:
+def compress(state: LongformState) -> C.NodeUpdate:
     """Phase 1: the low-bitrate working proxy (`scripts/to_low_bps.py`, NVENC, no cutting)."""
     node = "compress"
     proj = _proj(state)
@@ -510,7 +510,7 @@ def compress(state: LongformState) -> dict[str, Any]:
     return {"steps": C.record_step(state, node, "ran", f"{sp['lowbps'].name} ({d_out or 0:.1f}s){joined}")}
 
 
-def _agent_step(state: LongformState, node: str, agent: str, prompt: str, out_path: Path, check: Callable[[], Optional[str]], skip_detail: str):
+def _agent_step(state: LongformState, node: str, agent: str, prompt: str, out_path: Path, check: Callable[[], Optional[str]], skip_detail: str) -> C.NodeUpdate:
     """Spawn a shared agent for ONE spine step, then verify its artifact from disk.
     `check()` returns None when the artifact is acceptable, else the reason."""
     if not state.get("stub") and out_path.is_file() and not _redo(state, node):
@@ -554,7 +554,7 @@ def _spine_check(out_path: Path, shorter_than: Optional[Path] = None, same_as: O
     return None
 
 
-def defumble(state: LongformState) -> dict[str, Any]:
+def defumble(state: LongformState) -> C.NodeUpdate:
     node = "defumble"
     proj, scope = _proj(state), state.get("scope", "ALL")
     sp = C.spine_paths(proj, scope)
@@ -582,7 +582,7 @@ def defumble(state: LongformState) -> dict[str, Any]:
                        f"{sp['a'].name} present")
 
 
-def cover_blackout(state: LongformState) -> dict[str, Any]:
+def cover_blackout(state: LongformState) -> C.NodeUpdate:
     node = "cover_blackout"
     proj, scope = _proj(state), state.get("scope", "ALL")
     sp = C.spine_paths(proj, scope)
@@ -622,7 +622,7 @@ def _face_pause_clause(state: LongformState) -> str:
             "edges are desilenced); report the `keep-face-pauses:` line it prints")
 
 
-def desilence_coarse(state: LongformState) -> dict[str, Any]:
+def desilence_coarse(state: LongformState) -> C.NodeUpdate:
     node = "desilence_coarse"
     proj, scope = _proj(state), state.get("scope", "ALL")
     sp = C.spine_paths(proj, scope)
@@ -639,7 +639,7 @@ def desilence_coarse(state: LongformState) -> dict[str, Any]:
                        f"{sp['c'].name} present")
 
 
-def gate_spine_review(state: LongformState) -> dict[str, Any]:
+def gate_spine_review(state: LongformState) -> C.NodeUpdate:
     proj, scope = _proj(state), state.get("scope", "ALL")
     sp = C.spine_paths(proj, scope)
     return C.gate(state, "spine_review",
@@ -652,7 +652,7 @@ def gate_spine_review(state: LongformState) -> dict[str, Any]:
                   [sp["c"], C.doc(proj, "project_log")])
 
 
-def burst_removal(state: LongformState) -> dict[str, Any]:
+def burst_removal(state: LongformState) -> C.NodeUpdate:
     node = "burst_removal"
     proj, scope = _proj(state), state.get("scope", "ALL")
     sp = C.spine_paths(proj, scope)
@@ -679,7 +679,7 @@ def burst_removal(state: LongformState) -> dict[str, Any]:
                        f"{cleaned.name} present")
 
 
-def desilence_final(state: LongformState) -> dict[str, Any]:
+def desilence_final(state: LongformState) -> C.NodeUpdate:
     node = "desilence_final"
     proj, scope = _proj(state), state.get("scope", "ALL")
     sp = C.spine_paths(proj, scope)
@@ -713,7 +713,7 @@ def desilence_final(state: LongformState) -> dict[str, Any]:
                        f"{out.name} present")
 
 
-def transcribe(state: LongformState) -> dict[str, Any]:
+def transcribe(state: LongformState) -> C.NodeUpdate:
     node = "transcribe"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
@@ -733,7 +733,7 @@ def transcribe(state: LongformState) -> dict[str, Any]:
                        f"{words.name} present")
 
 
-def verify_spine(state: LongformState) -> dict[str, Any]:
+def verify_spine(state: LongformState) -> C.NodeUpdate:
     """Mechanical: the FINAL spine + its word JSON exist, fps is 30/1 (the ethereum-rwa
     29.97 trap clipped the last words), A/V durations agree, the letter chain is intact."""
     node = "verify_spine"
@@ -781,7 +781,7 @@ def _enhanced_returns(proj: Path, scope: str) -> list[Path]:
                    and not re.match(rf"^{re.escape(scope)}\.[a-z]\.enhanced\.mp4$", p.name)), key=lambda p: p.stat().st_mtime)
 
 
-def enhance_handoff(state: LongformState) -> dict[str, Any]:
+def enhance_handoff(state: LongformState) -> C.NodeUpdate:
     """Drops the FINAL spine's audio as `spine/<project> FINAL.wav` (pcm_s16le, the spine's own rate and channels) for Mike's
     Adobe Podcast Studio pass. Skipped unless the video runs with --enhance-speech on."""
     node = "enhance_handoff"
@@ -815,7 +815,7 @@ def enhance_handoff(state: LongformState) -> dict[str, Any]:
                                                 f"into {proj / 'spine'} with 'enhanced' in its name, or Adobe's own export name (wav / mp3 / m4a / mp4, the same length)")}
 
 
-def gate_spine(state: LongformState) -> dict[str, Any]:
+def gate_spine(state: LongformState) -> C.NodeUpdate:
     proj, scope = _proj(state), state.get("scope", "ALL")
     fs = C.final_spine(proj, scope)
     what = "the FINAL spine, its transcript, and the review flags in PROJECT-LOG"
@@ -827,7 +827,7 @@ def gate_spine(state: LongformState) -> dict[str, Any]:
     return C.gate(state, "spine", what, review)
 
 
-def enhance_remux(state: LongformState) -> dict[str, Any]:
+def enhance_remux(state: LongformState) -> C.NodeUpdate:
     """After GATE spine: Mike's enhanced track goes back onto the FINAL spine's video stream (copied, never re-encoded) as the
     next spine letter `<scope>.<x>.enhanced.mp4`, the transcript sidecars copied to the new stem (same timeline, the remux tool
     refuses a length mismatch). Waits (exit 2, the how-to printed) while the enhanced file is not in spine/ yet."""
@@ -920,7 +920,7 @@ def _as_recorded_mixed_clause(proj: Path, scope: str) -> str:
             + "\"` before you finish: it must print WINDOW-KINDS PASS.\n")
 
 
-def as_recorded(state: LongformState) -> dict[str, Any]:
+def as_recorded(state: LongformState) -> C.NodeUpdate:
     """Wave C node 1 (2026-09-27): the as-recorded-author agent writes AS-RECORDED.md off the FINAL
     spine + transcript; the node verifies the SHAPE with lint_as_recorded.py (sections, beat verdicts,
     timecodes within the spine, the FACE budget). Every later plan step is built to this file."""
@@ -1380,7 +1380,7 @@ def _face_body_prompt(proj: Path, faces: list[tuple[float, float]], wins: Option
             f"The FACE windows are {[(round(a, 2), round(z, 2)) for a, z in (faces or [])]}.\n")
 
 
-def coverage(state: LongformState) -> dict[str, Any]:
+def coverage(state: LongformState) -> C.NodeUpdate:
     """Wave C node 2 (2026-09-28): the coverage-strategist (Fable/max, read-only) proposes what is on
     screen for every cover second; the node persists COVER-PLAN.json, verifies it from disk (schema,
     consecutive beats, every non-FACE second covered, budget), then renders the canonical BROLL-PLAN.md
@@ -1667,7 +1667,7 @@ def _no_music_ruled(proj: Path) -> bool:
     return False
 
 
-def music_plan(state: LongformState) -> dict[str, Any]:
+def music_plan(state: LongformState) -> C.NodeUpdate:
     """Wave C node 3 (2026-09-28): the music-placement-strategist (Fable/max, read-only) carves the beds
     against the FINAL spine's chapter map + the catalog's waveform analysis; the node persists MUSIC-PLAN.json
     and verifies it from disk (every chapter has a bed, beds cover the spine with at most a breath between,
@@ -1743,7 +1743,7 @@ def music_plan(state: LongformState) -> dict[str, Any]:
     return {"steps": C.record_step(state, node, "ran", f"MUSIC-PLAN.json ok ({n} beds over {len(chapters)} chapters), {v_msg}, plan-stage docset PASS")}
 
 
-def gate_plan(state: LongformState) -> dict[str, Any]:
+def gate_plan(state: LongformState) -> C.NodeUpdate:
     proj = _proj(state)
     return C.gate(state, "plan", "the cover plan, the music plan and the BROLL-PLAN worklists",
                   _with_clips(proj, [C.doc(proj, "cover_plan"), C.doc(proj, "music_plan"), C.doc(proj, "broll_plan")]))
@@ -2236,7 +2236,7 @@ def _wb_stamp() -> str:
     return datetime.now().strftime("%Y%m%d-%H%M%S")
 
 
-def assets(state: LongformState) -> dict[str, Any]:
+def assets(state: LongformState) -> C.NodeUpdate:
     node = "assets"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
@@ -2365,7 +2365,7 @@ def _has_audio(video: Path) -> bool:
     return "audio" in (r.stdout or "")
 
 
-def verify_assets(state: LongformState) -> dict[str, Any]:
+def verify_assets(state: LongformState) -> C.NodeUpdate:
     """Pure-code reconcile of BROLL-PLAN/COVER-PLAN against assets/: every id has its file, zero orphan
     renderables in the asset folders, no byte-duplicate b-roll (house rule #12), b-roll audio stripped,
     every file cleared by visual-qa."""
@@ -2486,7 +2486,7 @@ def _edit_plan_face_mode_clause(proj: Path) -> str:
             "screen-share beat's body change beyond what the CUE-SHEET's container rules allow.\n")
 
 
-def edit_plan(state: LongformState) -> dict[str, Any]:
+def edit_plan(state: LongformState) -> C.NodeUpdate:
     """Wave D node 3 (2026-09-28): the pre-build BLUEPRINT pair. gen_editplan.py (the Python port of the
     retired _gen_editplan.example.js, now PRE-build from the verified plans) seeds the event log; the
     edit-plan-author agent (opus/high) refines it into EDIT-PLAN.md + authors CUE-SHEET.md (sub-point
@@ -2717,7 +2717,7 @@ def _optics_face_check(plan: dict[str, Any], proj: Path):
     return None
 
 
-def transitions(state: LongformState) -> dict[str, Any]:
+def transitions(state: LongformState) -> C.NodeUpdate:
     """Wave D node 4 (2026-09-28): the transition-strategist (Fable/max, read-only) assigns every scene change
     in the cue sheet across the three buckets and reserves MELT/SPIN for the marquees; the node persists
     TRANSITION-PLAN.json, verifies it from disk, renders TRANSITIONS.md (comp-build §14 skeleton) with
@@ -2780,7 +2780,7 @@ RECONCILE_DOCS = EP_SKILL / "reconcile_docs.py"
 RECONCILE_RE = re.compile(r"^RECONCILE (PASS|FAIL) resolved=(\d+) placeholders_left=(\d+) fails=(\d+)", re.M)
 
 
-def reconcile_docs(state: LongformState) -> dict[str, Any]:
+def reconcile_docs(state: LongformState) -> C.NodeUpdate:
     """Wave D node 5 (2026-09-28): pure code. reconcile_docs.py fans the TRANSITION-PLAN.json picks back into
     the EDIT-PLAN.md / CUE-SHEET.md rows still marked `→TRANSITIONS.md` (matched by timecode + role), then
     CROSS-CHECKS the blueprint set (zero placeholders, every plan row / cover beat / bed start has its event,
@@ -2805,7 +2805,7 @@ def reconcile_docs(state: LongformState) -> dict[str, Any]:
     return {"steps": C.record_step(state, node, "ran", f"{m.group(2)} transition pick(s) fanned into the event log, cross-check PASS, both lints PASS")}
 
 
-def lint_docset(state: LongformState) -> dict[str, Any]:
+def lint_docset(state: LongformState) -> C.NodeUpdate:
     """The PRE-BUILD gate in code: skills/doc-reference/lint_docset.py (ported from lint-docset.js 2026-09-28; the JS
     was deleted 2026-11-27). The full §13 set + §13a naming + the transcript-first order, every video."""
     node = "lint_docset"
@@ -2817,7 +2817,7 @@ def lint_docset(state: LongformState) -> dict[str, Any]:
     return {"steps": C.record_step(state, node, "ran", f"docset PASS ({warns} warning(s) to review)")}
 
 
-def gate_blueprint(state: LongformState) -> dict[str, Any]:
+def gate_blueprint(state: LongformState) -> C.NodeUpdate:
     proj = _proj(state)
     return C.gate(state, "blueprint", "the pre-build blueprint: EDIT-PLAN, CUE-SHEET, TRANSITIONS",
                   _with_clips(proj, [C.doc(proj, "edit_plan"), C.doc(proj, "cue_sheet"), C.doc(proj, "transitions")]))
@@ -2897,7 +2897,7 @@ def _beat_pauses(proj: Path) -> list[tuple[float, float, str]]:
     return out
 
 
-def card_pauses(state: LongformState) -> dict[str, Any]:
+def card_pauses(state: LongformState) -> C.NodeUpdate:
     """Wave E node 1 (2026-09-28; clip inserts 2026-10-09): bake the title-card pauses AND the clip inserts into the
     FINAL spine. Cards ON come from AS-RECORDED's chapter headers; bake_card_pauses.py SNAPS each to the silence
     trough at the chapter boundary (RMS scan, the lint's method) and inserts freeze + silence (sync-safe
@@ -3032,7 +3032,7 @@ BUILD_CAPTIONS = C.SCRIPTS / "build_project_captions.py"
 CAPTIONS_RE = re.compile(r"^CAPTIONS-BUILT groups=(\d+) windows=(\d+) file=(.+)$", re.M)
 
 
-def captions(state: LongformState) -> dict[str, Any]:
+def captions(state: LongformState) -> C.NodeUpdate:
     """Wave E node 2 (2026-09-28): pure code. build_project_captions.py runs the ONE caption tool
     (skills/captions/build_captions.py, montserrat 2/4) on the FINAL word JSON, filters to the FACE holds
     over 5 s (captions.md: never over a cover, never over short face punctuation), applies the project's
@@ -3127,7 +3127,7 @@ def paused_meta(proj: Path, scope: str) -> tuple[dict[str, Any], Optional[Path]]
     return (json.loads(side.read_text(encoding="utf-8")) if side and side.is_file() else {}), fs
 
 
-def comp_build(state: LongformState) -> dict[str, Any]:
+def comp_build(state: LongformState) -> C.NodeUpdate:
     """Wave E node 3 (2026-09-28): the comp-builder executor (opus/xhigh) builds the Remotion composition TO the
     approved blueprint per comp-build.md, runs the Python gates, chunk-QAs, and renders the FULL draft at low
     bitrate into _previews/. The node verifies from disk: comp file + Root registration, the draft mp4 (duration
@@ -3284,7 +3284,7 @@ GATE_LINES = {
 MEASURE_FACE_REFRAME = C.SCRIPTS / "measure_face_reframe.py"
 
 
-def verify_comp(state: LongformState) -> dict[str, Any]:
+def verify_comp(state: LongformState) -> C.NodeUpdate:
     """Wave E node 4 (2026-09-28): pure code. Every Python comp gate must PASS on the built composition
     (covers, deck containers, slide balance, animated charts, transition assets, spine fps; pause-silence when
     the comp declares INSERTS), and the draft must match the paused spine (duration, fps, audio). Results are
@@ -3351,7 +3351,7 @@ MIX_MUSIC = C.SCRIPTS / "mix_music.py"
 MIX_RE = re.compile(r"^MIX-DONE out=(.+?) dur=([\d.]+) lufs_in=(\S+) lufs_out=(\S+) peak_out=(\S+)", re.M)
 
 
-def mix_audio(state: LongformState) -> dict[str, Any]:
+def mix_audio(state: LongformState) -> C.NodeUpdate:
     """Wave E node 5 (2026-09-28, Mike: "there is no music, can you add it to the draft?"): pure code. mix_music.py
     lays the MUSIC-PLAN beds (sh()-mapped, breath at each card, the plan's seats and automation dips), the event
     log's impacts/risers and the library transitions' SFX onto the latest draft with ONE sync-safe filter_complex
@@ -3392,7 +3392,7 @@ def _mixed_or_plain(draft: Path):
     return mixed if mixed.is_file() else draft
 
 
-def gate_draft(state: LongformState) -> dict[str, Any]:
+def gate_draft(state: LongformState) -> C.NodeUpdate:
     proj = _proj(state)
     draft = _latest_draft(proj)
     return C.gate(state, "draft", "the MIXED draft render (music + SFX on; Mike's review, notes drive fix rounds)",
@@ -3411,7 +3411,7 @@ def _latest_final(proj: Path) -> Optional[Path]:
     return max(cands)[1] if cands else None
 
 
-def final_render(state: LongformState) -> dict[str, Any]:
+def final_render(state: LongformState) -> C.NodeUpdate:
     """Wave F node 1 (2026-09-28): the production render, as code. render_comp.py --mode final (crf 18, the §11
     flags, disk sweep, log beside the file) -> _previews/<project>-final-vN.mp4, then mix_music.py lays the
     same beds + SFX onto it -> -mix.mp4. Verified: duration == paused spine, fps 30, audio, peak under 0."""
@@ -3442,7 +3442,7 @@ def measure_lufs(path: Path):
     return (float(m[-1]) if m else None), (float(p[-1]) if p else None)
 
 
-def verify_final(state: LongformState) -> dict[str, Any]:
+def verify_final(state: LongformState) -> C.NodeUpdate:
     """Wave F node 2: pure code. The mixed final == the paused spine (duration +-0.3 s), fps 30, audio present,
     loudness within 1 dB of the approved mixed draft (audio parity), peak under 0 dBFS, no WIP watermark marker
     in the comp (comp-build §11). Persisted to _previews/verify-final.json."""
@@ -3492,7 +3492,7 @@ def verify_final(state: LongformState) -> dict[str, Any]:
     return {"steps": C.record_step(state, node, "ran", f"{mixed.name} verified ({d:.2f}s, {lf} LUFS, peak {pk} dBFS)")}
 
 
-def definition_of_done(state: LongformState) -> dict[str, Any]:
+def definition_of_done(state: LongformState) -> C.NodeUpdate:
     """Wave F node 3 (comp-build §12a): promote the verified mixed final to the project ROOT as <project>-FINAL.mp4.
     The music bed needs no rescue (the mix is code + mix-audio.json). The _previews/_tmp recycle happens in
     stage_longform AFTER the queue copy exists (§12a step 4: the deliverable exists in two places first)."""
@@ -3538,7 +3538,7 @@ def recycle_paths(paths: Sequence[str | Path]):
     return r.returncode == 0, (r.stderr or r.stdout)[-400:]
 
 
-def stage_longform(state: LongformState) -> dict[str, Any]:
+def stage_longform(state: LongformState) -> C.NodeUpdate:
     """Wave F node 4: the longform-meta-author writes publish-meta.json (title / description / tags in Mike's voice);
     the node copies <project>-FINAL.mp4 + the thumbnail into schedule-tweets/longform/<slug>/, appends the
     longs.json entry (rumble / bitchute / facebook pending; never YouTube; batch null = longform-edited original),

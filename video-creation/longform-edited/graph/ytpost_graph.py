@@ -31,7 +31,7 @@ import urllib.request
 import uuid
 from datetime import datetime
 from pathlib import Path
-from typing import TypedDict
+from typing import Any, Callable, Iterator, Mapping, Optional, Required, TypedDict
 
 from langgraph.graph import StateGraph, START, END
 
@@ -59,7 +59,7 @@ NUM_RE = re.compile(r"\d+(?:[.,]\d+)*")
 
 class YtPostState(TypedDict, total=False):
     project: str
-    project_dir: str
+    project_dir: Required[str]
     scope: str
     thread: str
     lane: str
@@ -67,19 +67,19 @@ class YtPostState(TypedDict, total=False):
     url: str
     face: str
     logo: str
-    approve: list
-    done: list
-    redo: list
-    steps: dict
+    approve: list[str]
+    done: list[str]
+    redo: list[str]
+    steps: dict[str, dict[str, str]]
     status: str
     error: str
 
 
-def _proj(state) -> Path:
+def _proj(state: YtPostState) -> Path:
     return Path(state["project_dir"])
 
 
-def _redo(state, node) -> bool:
+def _redo(state: YtPostState, node: str) -> bool:
     return node in (state.get("redo") or [])
 
 
@@ -93,7 +93,7 @@ def _norm(t: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", (t or "").lower())
 
 
-def channel_of(handle: str):
+def channel_of(handle: Optional[str]):
     """The CHANNELS entry for a channel handle ("@aiEngineeringSimplified"), else None."""
     return CHANNELS.get((handle or "").strip().lower())
 
@@ -149,7 +149,7 @@ def project_title(proj: Path) -> str:
 
 # ── nodes ────────────────────────────────────────────────────────────────────────────
 
-def y_preflight(state: YtPostState) -> YtPostState:
+def y_preflight(state: YtPostState) -> C.NodeUpdate:
     """The video is delivered AND the link plays THIS video (oEmbed), plus the face still and the logo exist."""
     node = "y_preflight"
     proj = _proj(state)
@@ -241,7 +241,7 @@ def _sources_brief(proj: Path) -> str:
             "stays the canonical one.\n")
 
 
-def _spec_strings(spec: dict):
+def _spec_strings(spec: dict[str, Any]) -> Iterator[tuple[str, str]]:
     for s in spec.get("slides") or []:
         for k in ("headline", "body", "stat", "stat_sub", "caption", "sub"):
             if s.get(k):
@@ -256,7 +256,7 @@ def _spec_strings(spec: dict):
         yield "post point", x
 
 
-def unsaid_numbers(spec: dict, corpus: str) -> list:
+def unsaid_numbers(spec: dict[str, Any], corpus: str) -> list[str]:
     """Numbers on a slide / in the post that appear nowhere in what the video said or sourced (AS-RECORDED, DATA.md)."""
     flat = corpus.replace(",", "")
     bad = []
@@ -267,7 +267,7 @@ def unsaid_numbers(spec: dict, corpus: str) -> list:
     return bad
 
 
-def _author(state, node, proj: Path, spec_p: Path, info: dict, defects: str = ""):
+def _author(state: YtPostState, node: str, proj: Path, spec_p: Path, info: dict[str, Any], defects: str = "") -> tuple[bool, int, str]:
     ch = channel_of(info.get("channel")) or {}
     prompt = (f"Author the YouTube PROMO CAROUSEL for the delivered video `{proj.name}` (folder `{proj}`), "
               f"live at {info['url']} as \"{info['title']}\" on the channel {info.get('channel_name') or ch.get('label', '')} "
@@ -281,7 +281,7 @@ def _author(state, node, proj: Path, spec_p: Path, info: dict, defects: str = ""
     return C.persist_agent_json(out, spec_p, want_key="slides"), rc, out
 
 
-def _stamp(spec_p: Path, info: dict):
+def _stamp(spec_p: Path, info: dict[str, Any]):
     """The fixed fields come from preflight, never from the agent: link, title, channel, face, logo."""
     spec = json.loads(spec_p.read_text(encoding="utf-8"))
     spec.update({"video_url": info["url"], "video_title": info["title"], "channel": info["channel"],
@@ -292,7 +292,7 @@ def _stamp(spec_p: Path, info: dict):
     return spec
 
 
-def y_plan(state: YtPostState) -> YtPostState:
+def y_plan(state: YtPostState) -> C.NodeUpdate:
     node = "y_plan"
     proj = _proj(state)
     if state.get("stub"):
@@ -316,11 +316,11 @@ def y_plan(state: YtPostState) -> YtPostState:
     return {"steps": C.record_step(state, node, "ran", f"{n} slides; post headline \"{(spec.get('post') or {}).get('headline', '')}\"")}
 
 
-def _build(state, node, proj: Path):
+def _build(state: YtPostState, node: str, proj: Path) -> tuple[int, str]:
     return C.run_streaming([sys.executable, "-u", str(BUILD), str(_dir(proj) / "YT-POST.json")], state, node)
 
 
-def y_build(state: YtPostState) -> YtPostState:
+def y_build(state: YtPostState) -> C.NodeUpdate:
     node = "y_build"
     proj = _proj(state)
     if state.get("stub"):
@@ -332,7 +332,7 @@ def y_build(state: YtPostState) -> YtPostState:
     return {"steps": C.record_step(state, node, "ran", f"{m.group(2)} slides rendered 1080x1080 -> yt-post/slides/")}
 
 
-def y_qa(state: YtPostState) -> YtPostState:
+def y_qa(state: YtPostState) -> C.NodeUpdate:
     node = "y_qa"
     proj = _proj(state)
     if state.get("stub"):
@@ -389,7 +389,7 @@ def y_qa(state: YtPostState) -> YtPostState:
 _LONE_SURROGATE_RE = re.compile("[\ud800-\udfff]")
 
 
-def upsert_row(queue: Path, row: dict) -> tuple[str, str]:
+def upsert_row(queue: Path, row: Mapping[str, object]) -> tuple[str, str]:
     """Put `row` into a YT post queue file: appended, or in place of the row with the same id while that row is pending.
 
     Returns ("appended" | "replaced", "<position among the pending rows>/<pending rows>"), or ("skip", "<its status>")
@@ -425,7 +425,7 @@ def upsert_row(queue: Path, row: dict) -> tuple[str, str]:
     return what, f"{pend.index(rid) + 1 if rid in pend else 0}/{len(pend)}"
 
 
-def post_body(spec: dict) -> str:
+def post_body(spec: dict[str, Any]) -> str:
     p = spec.get("post") or {}
     parts = [f"▶ Watch the full video: {spec['video_url']}", p.get("headline", "").strip()]
     pts = "\n".join(f"→ {x.strip()}" for x in p.get("points") or [] if x.strip())
@@ -440,7 +440,7 @@ def _slug(t: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", (t or "").lower()).strip("-")[:28].strip("-") or "slide"
 
 
-def y_queue(state: YtPostState) -> YtPostState:
+def y_queue(state: YtPostState) -> C.NodeUpdate:
     """The carousel joins the YT post queue OF ITS CHANNEL as a `pending` row (nothing posts here)."""
     node = "y_queue"
     proj = _proj(state)
@@ -506,13 +506,13 @@ ORDER = ["y_preflight", "y_plan", "y_build", "y_qa", "y_queue"]
 NODES = {n: globals()[n] for n in ORDER}
 
 
-def _after(next_node):
-    def route(state):
+def _after(next_node: Optional[str]) -> Callable[[YtPostState], str]:
+    def route(state: YtPostState) -> str:
         return END if state.get("status") == "failed" else (next_node or END)
     return route
 
 
-def build_ytpost_graph(checkpointer=None):
+def build_ytpost_graph(checkpointer: Any = None) -> Any:
     g = StateGraph(YtPostState)
     for n in ORDER:
         g.add_node(n, NODES[n])

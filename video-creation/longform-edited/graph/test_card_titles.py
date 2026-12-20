@@ -38,11 +38,11 @@ def test_card_pauses_fails_naming_the_chapter(tmp_path: Path) -> None:
     (proj / "spine" / "ALL.c.desilenced.mp4").write_bytes(b"")
     state: G.LongformState = {"project": "t", "project_dir": str(proj), "until": "", "stub": "", "scope": "ALL"}
     out = G.card_pauses(state)
-    assert out["status"] == "failed"
-    assert "CH3" in out["error"] and "straight quotes" in out["error"]
+    assert out.get("status") == "failed"
+    assert "CH3" in out.get("error", "") and "straight quotes" in out.get("error", "")
 
 
 def test_a_missing_spine_is_still_named_first(tmp_path: Path) -> None:
     proj = _project(tmp_path, "### CH3 - THE TRADES (265.72-372.32) · card ON \"\" · Bed C\n")
     state: G.LongformState = {"project": "t", "project_dir": str(proj), "until": "", "stub": "", "scope": "ALL"}
-    assert G.card_pauses(state)["error"] == "card_pauses: final spine missing"
+    assert G.card_pauses(state).get("error") == "card_pauses: final spine missing"
