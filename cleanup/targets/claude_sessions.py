@@ -23,11 +23,11 @@ import re
 import sys
 import time
 from typing import cast
+from .cleanup_types import Plan
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))   # cleanup/, for lib
 from lib import entry_kind, scan, walk_files  # noqa: E402
-from .cleanup_types import Plan  # noqa: E402
 
 NAME = "claude-sessions"
 NEEDS_BATCH_SYNC = False

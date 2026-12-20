@@ -34,10 +34,10 @@ import os
 import re
 import sys
 from typing import Any
+from .cleanup_types import Entry, Plan
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # cleanup/, for lib
 from lib import MISSING, age_days, entry_kind, js_str, read_json, scan, walk_files  # noqa: E402
-from .cleanup_types import Entry, Plan  # noqa: E402
 sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "scripts"))
 from sibling_repos import remotion_dir, repo_path  # noqa: E402  the Remotion repo + the batches.json translation
 

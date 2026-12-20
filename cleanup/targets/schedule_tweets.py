@@ -19,10 +19,10 @@ import re
 import stat
 import sys
 from collections.abc import Callable
+from .cleanup_types import Entry, Plan
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # cleanup/, for lib
 from lib import age_days, entry_kind, read_json, scan, walk_files  # noqa: E402
-from .cleanup_types import Entry, Plan  # noqa: E402
 
 NAME = "schedule-tweets"
 

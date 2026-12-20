@@ -31,11 +31,11 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from .cleanup_types import PlanDict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))   # cleanup/, for lib
 from lib import age_days, entry_kind, read_json, scan, walk_files  # noqa: E402
-from .cleanup_types import PlanDict  # noqa: E402
 
 # the cache-cleanup skill: the one definition of a batch or project in progress
 sys.path.append(os.path.join(os.path.dirname(os.path.dirname(HERE)), "video-creation", "skills", "cache-cleanup"))
