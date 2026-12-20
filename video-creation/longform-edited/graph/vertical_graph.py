@@ -22,7 +22,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Optional, TypedDict
+from typing import Any, Callable, Optional, Required, TypedDict
 
 from langgraph.graph import StateGraph, START, END
 
@@ -37,24 +37,24 @@ MEASURE_FACE = C.SCRIPTS / "measure_face_crop.py"
 
 class VerticalState(TypedDict, total=False):
     project: str
-    project_dir: str
+    project_dir: Required[str]
     scope: str
     thread: str
     lane: str
     stub: str
-    approve: list
-    done: list
-    redo: list
-    steps: dict
+    approve: list[str]
+    done: list[str]
+    redo: list[str]
+    steps: dict[str, dict[str, str]]
     status: str
     error: str
 
 
-def _proj(state) -> Path:
+def _proj(state: VerticalState) -> Path:
     return Path(state["project_dir"])
 
 
-def _redo(state, node) -> bool:
+def _redo(state: VerticalState, node: str) -> bool:
     return node in (state.get("redo") or [])
 
 
@@ -70,7 +70,7 @@ def _comp_id(proj: Path) -> str:
     return G.pascal(proj.name) + "Vertical"
 
 
-def probe_dims(path: Path):
+def probe_dims(path: Path) -> Optional[tuple[int, int]]:
     if path.suffix.lower() in G.VIDEO_EXT:
         r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(path)],
                            capture_output=True, text=True)
@@ -88,7 +88,7 @@ def probe_dims(path: Path):
 
 
 # ── nodes ────────────────────────────────────────────────────────────────────────────
-def v_preflight(state: VerticalState) -> VerticalState:
+def v_preflight(state: VerticalState) -> C.NodeUpdate:
     """Phase 0: the 16:9 FINAL exists (Mike approved it), the blueprint + paused spine + mix record are on disk;
     create the lean vertical asset tree with its own spine hardlink."""
     node = "v_preflight"
@@ -116,7 +116,7 @@ def v_preflight(state: VerticalState) -> VerticalState:
     return {"steps": C.record_step(state, node, "ran", f"{final.name} present, vertical asset tree ready under assets/vertical/")}
 
 
-def v_face_crop(state: VerticalState) -> VerticalState:
+def v_face_crop(state: VerticalState) -> C.NodeUpdate:
     """§1b: the face crop is MEASURED (face detection, never a whole-frame centroid) -> assets/vertical/face-crop.json."""
     node = "v_face_crop"
     proj, scope = _proj(state), state.get("scope", "ALL")
@@ -131,14 +131,6 @@ def v_face_crop(state: VerticalState) -> VerticalState:
     return {"steps": C.record_step(state, node, "ran", f"face at {m.get('mean_pct')}% (spread {m.get('spread')}), objectPosition '{m.get('objectPosition')}'")}
 
 
-def _qa_path_exists(proj: Path, raw: str) -> bool:
-    """visual-qa writes paths absolute OR relative to the project folder OR to the repo root; test all three."""
-    p = Path(str(raw))
-    if p.is_absolute():
-        return p.is_file()
-    return (proj / p).is_file() or (C.REPO_ROOT / p).is_file() or p.is_file()
-
-
 def _vexpectations(proj: Path):
     plan = json.loads(C.doc(proj, "cover_plan").read_text(encoding="utf-8"))
     # WHITEBOARD beats have no vertical path yet (a portrait re-draw of the scene at 1080x1920 + its own render); v_assets
@@ -146,19 +138,15 @@ def _vexpectations(proj: Path):
     return [e for e in G.asset_expectations(plan) if e["kind"] != "whiteboard"]
 
 
-def _whiteboard_ids(proj: Path) -> list:
+def _whiteboard_ids(proj: Path) -> list[str]:
     try:
         return [str(w.get("id")) for w in json.loads(C.doc(proj, "cover_plan").read_text(encoding="utf-8")).get("whiteboards") or []]
     except Exception:
         return []
 
 
-def _vfiles(proj: Path, e: dict):
+def _vfiles(proj: Path, e: dict[str, Any]) -> list[Path]:
     return G.asset_files(proj, e, base=_vdir(proj))
-
-
-def _hfiles(proj: Path, e: dict):
-    return G.asset_files(proj, e)
 
 
 VERTICAL_BRIEFS = {
@@ -193,7 +181,7 @@ VERTICAL_BRIEFS = {
 }
 
 
-def v_assets(state: VerticalState) -> VerticalState:
+def v_assets(state: VerticalState) -> C.NodeUpdate:
     """Phase 1: every 16:9 asset id rebuilt native-vertical by the same five builders (in parallel, each with the
     vertical brief), only the ids still missing under assets/vertical/, then visual-qa over every vertical file."""
     node = "v_assets"
@@ -292,7 +280,7 @@ def v_assets(state: VerticalState) -> VerticalState:
     return {"steps": C.record_step(state, node, "ran", f"{len(exp)} vertical asset id(s) built, visual-qa PASS on {len(qa.get('assets', []))} file(s)")}
 
 
-def v_verify_assets(state: VerticalState) -> VerticalState:
+def v_verify_assets(state: VerticalState) -> C.NodeUpdate:
     """Pure code: every id has a vertical file, every renderable is PORTRAIT (h > w), no orphans in assets/vertical/,
     every file PASS in the vertical visual-qa."""
     node = "v_verify_assets"
@@ -330,7 +318,7 @@ def v_verify_assets(state: VerticalState) -> VerticalState:
     return {"steps": C.record_step(state, node, "ran", f"{len(exp)} ids / {len(claimed)} portrait files reconciled, zero orphans, visual-qa clean")}
 
 
-def v_comp(state: VerticalState) -> VerticalState:
+def v_comp(state: VerticalState) -> C.NodeUpdate:
     """Phase 2: the comp-builder builds <Project>Vertical.tsx (1080x1920, same fps/DUR/CARD_T/COVERS/captions/transitions,
     a 16:9-ref -> vertical-asset lookup, the MEASURED face crop, the lean public dir), gates it, smoke-tests stills."""
     node = "v_comp"
@@ -340,7 +328,7 @@ def v_comp(state: VerticalState) -> VerticalState:
     comp_id = _comp_id(proj)
     comp = G.REMOTION / "src" / f"{comp_id}.tsx"
     report = _vprev(proj) / "comp-build-report.json"
-    meta, paused = G.paused_meta(proj, scope)
+    _, _ = G.paused_meta(proj, scope)
     face = json.loads((_vdir(proj) / "face-crop.json").read_text(encoding="utf-8"))
     if not (comp.is_file() and report.is_file() and not _redo(state, node)):
         prompt = (f"Build the VERTICAL (1080x1920) Remotion composition for the longform-edited project `{proj.name}` (folder `{proj}`) per "
@@ -362,7 +350,7 @@ def v_comp(state: VerticalState) -> VerticalState:
                   "face cuts and both cards. Do NOT run the full render (the graph renders). "
                   f"Save your JSON report to EXACTLY `{report}` (fields as in your definition; `draft` may be null). Never end your turn "
                   "while a command runs.")
-        rc, out = C.spawn_agent(state, node, "comp-builder", prompt, f"agent-vcomp-{proj.name}.log")
+        _, out = C.spawn_agent(state, node, "comp-builder", prompt, f"agent-vcomp-{proj.name}.log")
         if not report.is_file():
             C.persist_agent_json(out, report, want_key="comp_file")
     if not comp.is_file():
@@ -376,7 +364,7 @@ def v_comp(state: VerticalState) -> VerticalState:
     return {"steps": C.record_step(state, node, "ran", f"{comp.name} registered (1080x1920), face crop {face.get('objectPosition')}")}
 
 
-def v_verify_comp(state: VerticalState) -> VerticalState:
+def v_verify_comp(state: VerticalState) -> C.NodeUpdate:
     """Pure code: the Python comp gates on the vertical comp with the vertical asset dirs."""
     node = "v_verify_comp"
     proj = _proj(state)
@@ -408,7 +396,7 @@ def v_verify_comp(state: VerticalState) -> VerticalState:
     return {"steps": C.record_step(state, node, "ran", f"{len(runs)} gate(s) PASS on {comp.name}")}
 
 
-def v_render(state: VerticalState) -> VerticalState:
+def v_render(state: VerticalState) -> C.NodeUpdate:
     """Phase 3: render_comp.py --mode final on the vertical comp with the lean public dir (chunked + watched inside
     render_comp.py, so no parts here), then the frame count is verified."""
     node = "v_render"
@@ -422,12 +410,12 @@ def v_render(state: VerticalState) -> VerticalState:
         return {"steps": C.record_step(state, node, "skipped", f"{latest.name} present")}
     n = 1
     if latest:   # --redo: a NEW -vN so a file Mike is reviewing is never overwritten
-        n = int(re.search(r"-v(\d+)-video", latest.name).group(1)) + 1
+        n = int(next(re.finditer(r"-v(\d+)-video", latest.name)).group(1)) + 1
     out = vp / f"{proj.name}-VERTICAL-v{n}-video.mp4"
     paused = C.paused_spine(proj, scope)
     # + the approved end-card hold (MUSIC-PLAN end_card_hold), which runs the comp past the spine exactly as in the 16:9
     # (AI vs ML 2026-11-11: a complete 4410-frame render with a 1.8 s hold failed "expected 4356")
-    frames = int(round(((G.probe_duration(paused) or 0.0) + G.end_hold_extra(proj, scope)) * 30))
+    frames = int(round((((G.probe_duration(paused) if paused else None) or 0.0) + G.end_hold_extra(proj, scope)) * 30))
     base = [sys.executable, "-u", str(G.RENDER_COMP), str(proj), "--mode", "final", "--comp", comp_id, "--public-dir", str(_vdir(proj))]
     # ONE call: render_comp.py renders in 1-minute chunks itself (video-creation/skills/chunked-render, 2026-10-27), which
     # also retires the old ~14436-frame stitch-ceiling parts + their re-encoding ffmpeg join (one generation less).
@@ -442,14 +430,14 @@ def v_render(state: VerticalState) -> VerticalState:
     return {"steps": C.record_step(state, node, "ran", f"{out.name} ({d:.2f}s, {frames} frames, chunked)")}
 
 
-def _latest_vertical_video(proj: Path):
+def _latest_vertical_video(proj: Path) -> Optional[Path]:
     vp = _vprev(proj)
     c = [(int(m.group(1)), p) for p in (vp.glob(f"{proj.name}-VERTICAL-v*-video.mp4") if vp.is_dir() else [])
          for m in [re.search(r"-v(\d+)-video\.mp4$", p.name)] if m]
     return max(c)[1] if c else None
 
 
-def v_mix(state: VerticalState) -> VerticalState:
+def v_mix(state: VerticalState) -> C.NodeUpdate:
     """Phase 4: the SAME mix (mix_music.py resolves the same plan onto the vertical video; the VO is identical)."""
     node = "v_mix"
     proj = _proj(state)
@@ -466,7 +454,7 @@ def v_mix(state: VerticalState) -> VerticalState:
     return {"steps": C.record_step(state, node, "ran", f"{out.name} mixed (same beds + SFX as the 16:9)")}
 
 
-def v_verify_final(state: VerticalState) -> VerticalState:
+def v_verify_final(state: VerticalState) -> C.NodeUpdate:
     """Phase 5: duration/fps/audio parity with the 16:9 FINAL, portrait dimensions, and the MANDATORY face-centring
     check: one frame from EVERY face window of the rendered vertical, face detected and centred (35-65% of width)."""
     node = "v_verify_final"
@@ -498,7 +486,7 @@ def v_verify_final(state: VerticalState) -> VerticalState:
     # 1.0, 10.8 and 3.5 s, and a flat 3.5 s landed the face frames on covers, up to 4.8 s off)
     pause = float(meta.get("pause_s") or 0)
     pauses = [(float(p["at"]), float(p.get("dur", pause))) for p in meta.get("pauses") or []]
-    sh = lambda t: t + sum(d for a, d in pauses if a <= t + 1e-6)
+    sh: Callable[[float], float] = lambda t: t + sum(d for a, d in pauses if a <= t + 1e-6)
     qa = _vprev(proj) / "qa"
     qa.mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(C.SCRIPTS))
@@ -530,7 +518,7 @@ def v_verify_final(state: VerticalState) -> VerticalState:
                   "at face-window times). Verdict PASS only if Mike's face is visible, horizontally centred (not jammed against either "
                   "edge) and nothing of the head is clipped by the left/right edge; FAIL otherwise with the defect. Return your JSON "
                   f"verdict and save it to EXACTLY `{qa / 'face-visual-qa.json'}` with Bash.\n" + lines)
-        rc, out = C.spawn_agent(state, node, "visual-qa", prompt, f"agent-vface-visual-qa-{proj.name}.log")
+        _, out = C.spawn_agent(state, node, "visual-qa", prompt, f"agent-vface-visual-qa-{proj.name}.log")
         dest = qa / "face-visual-qa.json"
         if not C.persist_agent_json(out, dest, want_key="assets"):
             probs.append("face windows " + ", ".join(f"F{i}" for i, _ in undetected) + ": detector found no face and visual-qa returned no verdict")
@@ -547,14 +535,14 @@ def v_verify_final(state: VerticalState) -> VerticalState:
                               + ", ".join((f"{f['mean_pct']:.0f}%" if f["mean_pct"] is not None else "visual-qa PASS") for f in face_report))}
 
 
-def gate_vertical(state: VerticalState) -> VerticalState:
+def gate_vertical(state: VerticalState) -> C.NodeUpdate:
     proj = _proj(state)
     video = _latest_vertical_video(proj)
     mixed = video.with_name(video.name.replace("-video.mp4", ".mp4")) if video else _vprev(proj)
     return C.gate(state, "vertical", "the mixed VERTICAL render (face centring, framing at phone size, audio parity)", [mixed])
 
 
-def v_deliver(state: VerticalState) -> VerticalState:
+def v_deliver(state: VerticalState) -> C.NodeUpdate:
     """Promote the approved vertical to the project root as <project>-VERTICAL.mp4. NOT queued: a separate deliverable
     (vertical-repurpose.md §6), staged only when Mike says so. Vertical previews are recycled after the promote."""
     node = "v_deliver"
@@ -579,15 +567,15 @@ ORDER = ["v_preflight", "v_face_crop", "v_assets", "v_verify_assets", "v_comp", 
 NODES = {n: globals()[n] for n in ORDER}
 
 
-def _after(node: str, next_node: Optional[str]):
-    def route(state):
+def _after(node: str, next_node: Optional[str]) -> Callable[[VerticalState], str]:
+    def route(state: VerticalState) -> str:
         if state.get("status") == "failed":
             return END
         return next_node or END
     return route
 
 
-def build_vertical_graph(checkpointer=None):
+def build_vertical_graph(checkpointer: Any = None) -> Any:
     g = StateGraph(VerticalState)
     for n in ORDER:
         g.add_node(n, NODES[n])
