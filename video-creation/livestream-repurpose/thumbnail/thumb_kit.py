@@ -4,6 +4,9 @@ Every thumbnail is composed in code, never by an image model: the layout is exac
 re-runs are instant. A stream's own build.py (one subfolder per stream) imports this.
 """
 import math
+from collections.abc import Callable, Iterable, Sequence
+from pathlib import Path
+from typing import Any
 
 import cv2
 import numpy as np
@@ -17,8 +20,16 @@ HEADLINE_FONT = 'C:/Windows/Fonts/impact.ttf'
 GOLD_TOP, GOLD_MID, GOLD_BOT = (250, 222, 120), (247, 205, 80), (250, 180, 8)
 OUTLINE = (12, 8, 2)
 
+# Types: the type checker's environment has no Pillow, cv2 or numpy, so a Pillow image, draw or font is typed Any.
 
-def clean_left(source, mask_boxes, feather_x=1130, top_clear=(1290, 250)):
+
+def _times(k: float) -> Callable[[int], int]:
+    """An Image.point() table function: each 0-255 value v becomes int(v * k)."""
+    return lambda v: int(v * k)
+
+
+def clean_left(source: Any, mask_boxes: Iterable[tuple[int, int, int, int]], feather_x: float = 1130,
+               top_clear: tuple[int, int] | None = (1290, 250)) -> Any:
     """Upscale `source` to 1920x1080 and replace the left side with a clean, blurred backdrop.
 
     mask_boxes: (x0, y0, x1, y1) boxes in SOURCE pixels covering whatever must disappear
@@ -55,7 +66,7 @@ def clean_left(source, mask_boxes, feather_x=1130, top_clear=(1290, 250)):
     return Image.composite(big, bg, mask).convert('RGBA')
 
 
-def make_plate(example, out_path, text_until_x=760):
+def make_plate(example: Any, out_path: str | Path, text_until_x: int = 760) -> None:
     """Turn a reference thumbnail into a reusable empty background plate (1920x1080).
 
     Removes the person (rembg human seg) and the headline (anything not blue-dominant left of
@@ -91,7 +102,7 @@ def make_plate(example, out_path, text_until_x=760):
     print('wrote', out_path)
 
 
-def cut_person(photo, erode=2, feather=1.2):
+def cut_person(photo: Any, erode: int = 2, feather: float = 1.2) -> Any:
     """Cut Mike out of a 16:9 photo, scaled to the 1920x1080 frame. isnet-general-use gave the
     cleanest curly-hair edge on a real photo (u2net_human_seg dragged in a door behind him)."""
     from rembg import new_session, remove
@@ -103,7 +114,7 @@ def cut_person(photo, erode=2, feather=1.2):
     return cut
 
 
-def place_person(canvas, cut, scale=1.0, dx=0):
+def place_person(canvas: Any, cut: Any, scale: float = 1.0, dx: int = 0) -> None:
     """Composite a full-frame cutout scaled about the bottom-right corner, then shifted dx px
     right (pushing the far shoulder off-frame) to clear the headline and coins."""
     c = cut.resize((round(W * scale), round(H * scale)), Image.LANCZOS)
@@ -114,7 +125,8 @@ def place_person(canvas, cut, scale=1.0, dx=0):
 
 # ---- coin badges -------------------------------------------------------------------------
 
-def badge(D, fill_top, fill_bot, icon=None, frac=.56, dy=0, ring=(235, 240, 240), ring_w=7):
+def badge(D: int, fill_top: tuple[int, int, int], fill_bot: tuple[int, int, int], icon: Any = None, frac: float = .56,
+          dy: int = 0, ring: tuple[int, int, int] = (235, 240, 240), ring_w: int = 7) -> Any:
     """A round DxD coin: vertical-gradient disc, light ring, `icon` centred at `frac` of D."""
     sz = D * SS
     grad = Image.new('RGB', (sz, sz))
@@ -136,14 +148,14 @@ def badge(D, fill_top, fill_bot, icon=None, frac=.56, dy=0, ring=(235, 240, 240)
     return im.resize((D, D), Image.LANCZOS)
 
 
-def icon_text(ch, font='C:/Windows/Fonts/ariblk.ttf', color=(255, 255, 255)):
+def icon_text(ch: str, font: str = 'C:/Windows/Fonts/ariblk.ttf', color: tuple[int, int, int] = (255, 255, 255)) -> Any:
     """A single character as an icon, e.g. '?'."""
     im = Image.new('RGBA', (1000, 1000), (0, 0, 0, 0))
     ImageDraw.Draw(im).text((500, 500), ch, font=ImageFont.truetype(font, 620), fill=color, anchor='mm')
     return im
 
 
-def icon_kaspa():
+def icon_kaspa() -> Any:
     """Kaspa K, flat white: stem on the right, two square-ended arms pointing left."""
     kk = Image.new('RGBA', (1000, 1000), (0, 0, 0, 0))
     kd = ImageDraw.Draw(kk)
@@ -159,7 +171,13 @@ def icon_kaspa():
     return kk.rotate(3, resample=Image.BICUBIC)
 
 
-def icon_glyph(source, box, chan='m', lo=110, hi=190, grow=0):
+def _glyph_alpha(p: int) -> int:
+    """icon_glyph's Image.point() table function: 0 below 90, 255 above 165, a straight ramp between."""
+    return 0 if p < 90 else (255 if p > 165 else int((p - 90) * 255 / 75))
+
+
+def icon_glyph(source: Any, box: tuple[int, int, int, int], chan: str = 'm', lo: float = 110, hi: float = 190,
+               grow: int = 0) -> Any:
     """Lift a light glyph (logo letter) off a darker coin in `source` as a clean white icon.
 
     chan 'r' thresholds the red channel (white glyph on teal/green), 'm' the mean (on dark).
@@ -169,7 +187,7 @@ def icon_glyph(source, box, chan='m', lo=110, hi=190, grow=0):
     v = a[:, :, 0] if chan == 'r' else a.mean(-1)
     al = cv2.GaussianBlur(np.clip((v - lo) / (hi - lo), 0, 1), (0, 0), 0.6)
     up = Image.fromarray((al * 255).astype(np.uint8)).resize((a.shape[1] * 4, a.shape[0] * 4), Image.BICUBIC)
-    up = up.filter(ImageFilter.GaussianBlur(2)).point(lambda p: 0 if p < 90 else (255 if p > 165 else int((p - 90) * 255 / 75)))
+    up = up.filter(ImageFilter.GaussianBlur(2)).point(_glyph_alpha)
     if grow:
         up = up.filter(ImageFilter.MaxFilter(grow)).filter(ImageFilter.GaussianBlur(1.5))
     g = Image.new('RGBA', up.size, (255, 255, 255, 255))
@@ -177,7 +195,7 @@ def icon_glyph(source, box, chan='m', lo=110, hi=190, grow=0):
     return g
 
 
-def cutout(source, box, out_path=None):
+def cutout(source: Any, box: tuple[int, int, int, int], out_path: str | Path | None = None) -> Any:
     """Cut an object out of `source` with rembg (works when it contrasts with its background;
     a teal coin on a teal backdrop fails, draw that one instead)."""
     from rembg import remove
@@ -187,7 +205,8 @@ def cutout(source, box, out_path=None):
     return im
 
 
-def rows_layout(D, counts=(3, 2), x0=64, y0=552, gap=40, rgap=14, stagger=True):
+def rows_layout(D: int, counts: Iterable[int] = (3, 2), x0: int = 64, y0: int = 552, gap: int = 40, rgap: int = 14,
+                stagger: bool = True) -> list[tuple[int, int]]:
     """Top-left positions for coins in rows; with stagger each next row shifts half a step."""
     pos = []
     for r, n in enumerate(counts):
@@ -196,12 +215,12 @@ def rows_layout(D, counts=(3, 2), x0=64, y0=552, gap=40, rgap=14, stagger=True):
     return pos
 
 
-def place(canvas, coins, positions):
+def place(canvas: Any, coins: Iterable[Any], positions: Iterable[tuple[int, int]]) -> None:
     layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     for cc, (px, py) in zip(coins, positions):
         s_ = Image.new('RGBA', cc.size, (0, 0, 0, 0))
-        s_.putalpha(cc.split()[3].point(lambda v: int(v * .7)))
+        s_.putalpha(cc.split()[3].point(_times(.7)))
         sh.alpha_composite(s_, (px + 8, py + 14))
         layer.alpha_composite(cc, (px, py))
     canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
@@ -210,7 +229,8 @@ def place(canvas, coins, positions):
 
 # ---- headline ----------------------------------------------------------------------------
 
-def headline(canvas, lines, x=60, y=30, max_w=1090, max_h=590, line_gap=34):
+def headline(canvas: Any, lines: Sequence[str], x: int = 60, y: int = 30, max_w: int = 1090, max_h: int = 590,
+             line_gap: int = 34) -> int:
     """Gold-gradient Impact headline, dark outline + glow + drop shadow. Font size is the
     largest that keeps every line within max_w and the block within max_h. Returns the
     bottom y of the block."""
@@ -240,10 +260,10 @@ def headline(canvas, lines, x=60, y=30, max_w=1090, max_h=590, line_gap=34):
             gdr.line([(0, yy), (W, yy)], fill=tuple(int(a_[k] * (1 - u) + b_[k] * u) for k in range(3)))
         y = y2 + line_gap
     glow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    glow.putalpha(stroke.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * .85)))
+    glow.putalpha(stroke.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(14)).point(_times(.85)))
     canvas.alpha_composite(glow)
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    sh.putalpha(stroke.point(lambda v: int(v * .8)))
+    sh.putalpha(stroke.point(_times(.8)))
     canvas.alpha_composite(ImageChops.offset(sh, 5, 7).filter(ImageFilter.GaussianBlur(3)))
     ol = Image.new('RGBA', (W, H), OUTLINE + (255,))
     ol.putalpha(stroke)
@@ -255,7 +275,7 @@ def headline(canvas, lines, x=60, y=30, max_w=1090, max_h=590, line_gap=34):
     return y - line_gap
 
 
-def export(canvas, path):
+def export(canvas: Any, path: str | Path) -> None:
     """1920x1080 JPG, q94 4:4:4 (~600 KB, under YouTube's 2 MB cap)."""
     canvas.convert('RGB').save(path, quality=94, subsampling=0)
     print('wrote', path)
@@ -263,10 +283,17 @@ def export(canvas, path):
 
 # ---- arrow -------------------------------------------------------------------------------
 
-def arrow(canvas, p0, p1, p2, width=30, head=(96, 104), fill=(255, 255, 255), outline=OUTLINE, ow=7):
+def _arrow_solid(v: int) -> int:
+    """arrow's Image.point() table function: the shape's mask made hard-edged (255 above 100, else 0)."""
+    return 255 if v > 100 else 0
+
+
+def arrow(canvas: Any, p0: tuple[float, float], p1: tuple[float, float], p2: tuple[float, float], width: int = 30,
+          head: tuple[int, int] = (96, 104), fill: tuple[int, int, int] = (255, 255, 255),
+          outline: tuple[int, int, int] = OUTLINE, ow: int = 7) -> None:
     """A curved callout arrow: quadratic Bezier p0 -> p2 bent toward control point p1, with a
     triangular head at p2 pointing along the curve. Dark outline + drop shadow like the headline."""
-    def pt(t):
+    def pt(t: float) -> tuple[float, ...]:
         return tuple((1 - t) ** 2 * p0[k] + 2 * (1 - t) * t * p1[k] + t ** 2 * p2[k] for k in range(2))
     hl, hw = head
     tx, ty = p2[0] - pt(.97)[0], p2[1] - pt(.97)[1]
@@ -278,9 +305,9 @@ def arrow(canvas, p0, p1, p2, width=30, head=(96, 104), fill=(255, 255, 255), ou
     shaft = [pt(t) for t in ts if math.hypot(pt(t)[0] - p2[0], pt(t)[1] - p2[1]) > hl * .7]
     tri = [p2, (base[0] - uy * hw / 2, base[1] + ux * hw / 2), (base[0] + uy * hw / 2, base[1] - ux * hw / 2)]
     S = SS
-    sc = lambda pts: [(x * S, y * S) for x, y in pts]
+    sc: Callable[[Iterable[tuple[float, ...]]], list[tuple[float, float]]] = lambda pts: [(x * S, y * S) for x, y in pts]
 
-    def mask(grow):
+    def mask(grow: int) -> Any:
         m = Image.new('L', (W * S, H * S), 0)
         d = ImageDraw.Draw(m)
         w = (width + 2 * grow) * S
@@ -298,9 +325,9 @@ def arrow(canvas, p0, p1, p2, width=30, head=(96, 104), fill=(255, 255, 255), ou
 
     inner = mask(0)
     # outline = the shape grown by dilation (a wide-stroked curve frays at this size)
-    outer = inner.point(lambda v: 255 if v > 100 else 0).filter(ImageFilter.MaxFilter(2 * ow + 1)).filter(ImageFilter.GaussianBlur(1))
+    outer = inner.point(_arrow_solid).filter(ImageFilter.MaxFilter(2 * ow + 1)).filter(ImageFilter.GaussianBlur(1))
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    sh.putalpha(outer.point(lambda v: int(v * .75)))
+    sh.putalpha(outer.point(_times(.75)))
     canvas.alpha_composite(ImageChops.offset(sh, 6, 9).filter(ImageFilter.GaussianBlur(6)))
     ol = Image.new('RGBA', (W, H), outline + (255,))
     ol.putalpha(outer)
@@ -310,14 +337,14 @@ def arrow(canvas, p0, p1, p2, width=30, head=(96, 104), fill=(255, 255, 255), ou
     canvas.alpha_composite(fl)
 
 
-def _band(d, a, b, w, fill):
+def _band(d: Any, a: tuple[float, float], b: tuple[float, float], w: float, fill: str | tuple[int, int, int]) -> None:
     """A straight square-ended stroke from a to b, w wide."""
     ang = math.atan2(b[1] - a[1], b[0] - a[0])
     nx, ny = -math.sin(ang) * w / 2, math.cos(ang) * w / 2
     d.polygon([(a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny), (b[0] - nx, b[1] - ny), (a[0] - nx, a[1] - ny)], fill=fill)
 
 
-def icon_litecoin():
+def icon_litecoin() -> Any:
     """Litecoin's slashed L (Ł), flat white, with a slight forward slant."""
     im = Image.new('RGBA', (1000, 1000), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -327,7 +354,8 @@ def icon_litecoin():
     return im.transform(im.size, Image.AFFINE, (1, .12, -60, 0, 1, 0), Image.BICUBIC)
 
 
-def icon_arbitrum(blue=(18, 170, 255), edge=(150, 190, 220), navy=(33, 49, 71)):
+def icon_arbitrum(blue: tuple[int, int, int] = (18, 170, 255), edge: tuple[int, int, int] = (150, 190, 220),
+                  navy: tuple[int, int, int] = (33, 49, 71)) -> Any:
     """Arbitrum mark redrawn: a rounded navy hexagon with a light edge, a white A-frame and a blue
     stroke running parallel to its right leg."""
     S_ = 1000
