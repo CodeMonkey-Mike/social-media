@@ -10,7 +10,7 @@ Sources (all SOURCE-spine seconds, routed through sh() with CARD_T/PAUSE from sp
   MUSIC-PLAN.json      beds (source_file, source_in, span, cover, remotion_gain_db, fade_in_sec, automation windows)
   EDIT-PLAN.md         every SFX row ([IMPACT] [RISER] [BRAAM] [DRONE] [ACCENT] [DOWNSHIFTER] [WHOOSH] [TEXTURE]):
                        `<file>` + `file start <t>` (else the row's own time), `play A-B`, `X s fade-in/out`
-  TRANSITION-PLAN.json lib:<id> rows -> the library row's sfx, placed at the engine-window start sh(tc) - dur/2
+  TRANSITION-PLAN.json lib:<id> rows -> the library row's sfx, placed at the engine-window start (mix_timing.py)
 Bed timing rules (music.md): a bed whose span starts at a title card fades IN so it is full on the chapter's
 first word (i.e. starts fade_in_sec before the pause ends); a bed ending at a card fades OUT over 0.4 s from
 the card start; the last bed fades over 0.25 s to the last frame. Gains = the plan's remotion_gain_db
@@ -29,6 +29,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from mix_timing import lib_sfx_start
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -469,7 +470,6 @@ def main():
             if not p:
                 print(f"  warn  library sfx missing on disk: {rel}")
                 continue
-            dur = float(r.get("duration_s") or 0.5)
             if a.lib_sfx_db is not None:
                 g = a.lib_sfx_db
             else:
@@ -478,7 +478,7 @@ def main():
                 g = round(a.lib_sfx_peak - lib_peak[str(p)], 1) if lib_peak[str(p)] is not None else -9.0
             # a per-row trim from the TRANSITION-PLAN (`sfx_rel_db`, Mike's draft note: reset 2026-10-30, the melt SFX too loud)
             g = round(g + float(r.get("sfx_rel_db") or 0.0), 1)
-            lib_sfx.append({"id": tid, "file": str(p), "t": round(max(0.0, sh(float(r["tc"])) - dur / 2), 3), "gain_db": g})
+            lib_sfx.append({"id": tid, "file": str(p), "t": lib_sfx_start(r, sh(float(r["tc"]))), "gain_db": g})
     print(f"MIX-PLAN beds={len(resolved_beds)} sfx={len(sfx)} lib_sfx={len(lib_sfx)}")
     if a.dry_run:      # resolve only: show where every bed starts and stops, render nothing, write nothing
         for b in resolved_beds:

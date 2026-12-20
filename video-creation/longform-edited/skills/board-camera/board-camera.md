@@ -135,11 +135,21 @@ Then the usual frame check: an overview sheet at 2 frames a second, and every fr
 
 ### 6. Into the composition
 
-NOT BUILT YET (2026-12-20: the kitchen's minute is rendered on its own for Mike's review; it is mounted in the comp
-after he approves it). The plan, to be replaced by what is built: the world mounts as ONE cover over its whole
-passage, never one row per stop; the comp converts its paused-timeline frame to spine seconds and passes `t`; the
-assets the world loads sit in the video's `assets/board/`; the passage starts and ends on a matched frame or a fast
-travel, never a slide.
+Built on the kitchen video (2026-12-20). A world is not a new kind of cover: the cover rows it replaces KEEP their
+row, their ref and their times in `COVER-PLAN.json` and in the comp's `COVERS`, so every plan document and every lint
+still lines up. Three things change:
+
+- **The comp** marks those rows `world: '<id>'` and draws the world at the SPINE second that is airing: the inverse
+  of `sh()`, which holds still through a card pause (`spineAt` in `Kitchen.tsx`). Consecutive rows of one world need
+  nothing between them: the world's own camera travels, so every in-chapter slide inside the passage is deleted.
+- **`COVER-PLAN.json`** lists the passages: `board_passages: [{world, tIn, tOut, comp, plan: "CAMERA-PLAN.md, section X"}]`.
+  `lint_docset.py` then requires `CAMERA-PLAN.md` at the project root with a section for each one.
+- **The joins.** Into a world from an old page: match the frame (the world's first view is the page's last framing,
+  measured, not guessed) and use a plain fade, or the house cross-fade when the two pictures differ. Out of a world:
+  the next cover's own move. A library engine or a slide that used to show the old page on one side must show the
+  world, held on the frame at the cut (`ChartFor` with `lo` / `hi` does both).
+
+The assets a world loads sit in the video's `assets/board/`.
 
 ## What code enforces today, and what it does not
 
@@ -149,6 +159,7 @@ travel, never a slide.
 | A frame sheet never loses frames at a video's end, and an empty window is an error | `frame_sheets.py`. Tests: `test_frame_sheets.py` |
 | A camera plan cannot overlap its own moves | `checkKeys` in `src/board/camera.tsx`, at bundle time |
 | A comp may import the shared kit `./board/*`, and still no other project's file | `comp-build/lint_comp_imports.py`. Tests: `comp-build/test_lint_comp_imports.py` |
+| A video with board passages has its camera plan, a section per passage | `doc-reference/lint_docset.py` rule 6 (the graph's `lint_docset` node). Tests: `doc-reference/test_lint_docset.py` |
 | The motion test happens before the build | **nothing yet: this file and the session.** Open item: a gate in the longform graph that a pre-approval cannot pass |
 | The draft's board passages are measured automatically | **nothing yet.** Open item: `verify_comp` runs the gate on every passage the cover plan marks as a board |
 
@@ -157,3 +168,6 @@ travel, never a slide.
 - **2026-12-20, kitchen.** Draft v1 built as pages and slides; Mike's review; the frame study of the reference (5,132
   frames); the 14 s test ("this is excellent"); the minute rebuilt (36 moves in 63 s). This file, the two tools and
   the shared camera come from that day.
+- **2026-12-20, kitchen, later the same day.** "Now that we have this style under control": the rest of Chapter 2,
+  rules 1, 2, 4 and 6, hands and eyes and the correction rebuilt as worlds and mounted (step 6). The night-kitchen look
+  is copied out of the approved chart HTML by a generator, never retyped.
