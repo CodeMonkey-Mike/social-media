@@ -15,28 +15,32 @@
 # Gates: screenplay · spine · plan · blueprint · draft.
 
 import argparse
+import io
 import sqlite3
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Callable, Mapping, NoReturn, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
-from longform_graph import ORDER, build_longform_graph  # noqa: E402
-from vertical_graph import build_vertical_graph  # noqa: E402
-from short_graph import build_short_graph  # noqa: E402
-from ytpost_graph import build_ytpost_graph  # noqa: E402
+from longform_graph import ORDER, LongformState, build_longform_graph  # noqa: E402
+from vertical_graph import VerticalState, build_vertical_graph  # noqa: E402
+from short_graph import ShortState, build_short_graph  # noqa: E402
+from ytpost_graph import YtPostState, build_ytpost_graph  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 
-def _parse_list(csv):
+def _parse_list(csv: Optional[str]) -> list[str]:
     return [x.strip() for x in (csv or "").split(",") if x.strip()]
 
 
-def _now_run():
+def _now_run() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
@@ -48,14 +52,13 @@ def _now_run():
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills" / "run-queue"))
 import run_queue as RQ  # noqa: E402
 
-RETRY_LONGFORM = {"compress", "transcribe", "as_recorded", "coverage", "music_plan", "assets", "edit_plan", "transitions",
-                  "card_pauses", "captions", "comp_build", "mix_audio", "final_render", "definition_of_done"}
+RETRY_LONGFORM = {"compress", "transcribe", "as_recorded", "coverage", "music_plan", "assets", "edit_plan", "transitions", "card_pauses", "captions", "comp_build", "mix_audio", "final_render", "definition_of_done"}
 RETRY_VERTICAL = {"v_face_crop", "v_assets", "v_comp", "v_render", "v_mix"}
 RETRY_SHORT = {"s_paint_16x9", "s_variants", "s_vertical_cards", "s_qa_final", "s_extract", "s_captions", "s_comp", "s_render", "s_mix"}
 RETRY_YTPOST = {"y_build", "y_qa"}
 
 
-def _gate_name(final):
+def _gate_name(final: dict[str, Any]) -> Optional[str]:
     intr = final.get("__interrupt__")
     if not intr:
         return None
@@ -64,18 +67,19 @@ def _gate_name(final):
     return v.get("gate") or (f"'{v.get('placeholder')}' (a by-hand step)" if v.get("placeholder") else "next")
 
 
-def _supervised(label, kind, project, app, config, first_input, init, retry_nodes, stub, skip_queue):
+def _supervised(label: str, kind: str, project: str, app: Any, config: Mapping[str, object], first_input: object, init: Mapping[str, object], retry_nodes: set[str], stub: str, skip_queue: bool) -> dict[str, Any]:
     """One graph invocation under the run queue + supervisor. The re-drive is a FRESH run on the same thread from
     `init` (artifacts on disk skip; approvals live in GRAPH-PROGRESS.json), exactly the documented manual re-drive."""
-    def invoke(retry):
+    def invoke(retry: bool) -> dict[str, Any]:
         try:
             return app.invoke(init if retry else first_input, config)
         except Exception as e:  # noqa: BLE001
             return {"status": "failed", "error": f"graph crashed: {e!r}", "steps": {}}
+    def is_gate(f: dict[str, Any]) -> bool:
+        return bool(f.get("__interrupt__"))
     if stub:
         return invoke(False)           # stub runs never queue or notify
-    return RQ.supervise(label, kind, project, invoke, retry_nodes, lambda f: bool(f.get("__interrupt__")),
-                        skip=skip_queue, describe_gate=_gate_name)
+    return RQ.supervise(label, kind, project, invoke, retry_nodes, is_gate, skip=skip_queue, describe_gate=_gate_name)
 
 
 # ── the footer: where THIS video stands (every report ends with it) ───────────
@@ -94,12 +98,9 @@ def print_project_footer(proj: Path, scope: str = "ALL"):
     sp = C.spine_paths(proj, scope)
     chain = [k for k in ("lowbps", "a", "b", "c", "paused") if sp[k].is_file()]
     fs = C.final_spine(proj, scope)
-    print(f"  spine  : {', '.join(chain) or 'none'}"
-          + (f" · final {fs.name}" if fs else "")
-          + (" · words json" if C.words_json(proj, scope) else ""))
+    print(f"  spine  : {', '.join(chain) or 'none'}" + (f" · final {fs.name}" if fs else "") + (" · words json" if C.words_json(proj, scope) else ""))
     print(f"  raw    : {len(C.raw_takes(proj))} master(s)")
-    print(f"  gates  : " + (", ".join(f"{g} ✓" for g in C.GATES if g in gates) or "none approved")
-          + " · pending " + (", ".join(g for g in C.GATES if g not in gates) or "none"))
+    print(f"  gates  : " + (", ".join(f"{g} ✓" for g in C.GATES if g in gates) or "none approved") + " · pending " + (", ".join(g for g in C.GATES if g not in gates) or "none"))
     if manual:
         print(f"  by hand: {', '.join(manual)}")
     finals = list(proj.glob("*-FINAL.mp4"))
@@ -109,7 +110,7 @@ def print_project_footer(proj: Path, scope: str = "ALL"):
             print(f"  YT POST: optional, once it is live: run.py ytpost --project {proj.name} --url <youtube link>")
 
 
-def report(final: dict, proj: Path, scope: str) -> int:
+def report(final: dict[str, Any], proj: Path, scope: str) -> int:
     status = final.get("status", "?")
     intr = final.get("__interrupt__")
     steps = final.get("steps") or {}
@@ -140,7 +141,7 @@ def report(final: dict, proj: Path, scope: str) -> int:
     return 0
 
 
-def main_longform():
+def main_longform() -> NoReturn:
     ap = argparse.ArgumentParser(prog="run.py longform",
                                  description="Drive a longform-edited video through the graph.")
     ap.add_argument("--project", required=False, help="folder name under longform-edited/media/ (or a path)")
@@ -218,7 +219,7 @@ def main_longform():
     if args.stub:
         project = "stub-project"
         proj = Path(C.DATA) / "stub-project"
-        init = {"project": project, "project_dir": str(proj), "scope": "ALL", "stub": args.stub,
+        init: LongformState = {"project": project, "project_dir": str(proj), "scope": "ALL", "stub": args.stub,
                 "until": args.until, "approve": approve, "done": done, "redo": redo,
                 "steps": {}, "status": "running"}
         thread = args.thread or f"longform-stub-{datetime.now():%Y%m%d-%H%M%S}"
@@ -335,7 +336,7 @@ def main_longform():
     sys.exit(rc)
 
 
-def main_status():
+def main_status() -> None:
     ap = argparse.ArgumentParser(prog="run.py status")
     ap.add_argument("--project", required=True)
     ap.add_argument("--scope", default="ALL")
@@ -343,7 +344,7 @@ def main_status():
     print_project_footer(C.project_dir(args.project), args.scope)
 
 
-def main_vertical():
+def main_vertical() -> NoReturn:
     """The OPTIONAL 9:16 lane (vertical_graph.py): runs after the 16:9 FINAL is delivered."""
     ap = argparse.ArgumentParser(prog="run.py vertical", description="Build the vertical (1080x1920) cut of a delivered longform-edited video.")
     ap.add_argument("--project", required=True)
@@ -365,7 +366,7 @@ def main_vertical():
         project = proj.name
     thread = args.thread or (f"vertical-stub-{datetime.now():%Y%m%d-%H%M%S}" if args.stub else f"vertical-{project}")
     C.set_current_project(project)   # keys the per-project heartbeat (lane_progress/<project>.json)
-    init = {"project": project, "project_dir": str(proj), "scope": args.scope, "thread": thread, "lane": "vertical",
+    init: VerticalState = {"project": project, "project_dir": str(proj), "scope": args.scope, "thread": thread, "lane": "vertical",
             "stub": args.stub, "approve": approve, "done": [], "redo": redo, "steps": {}, "status": "running"}
     print(f"Vertical graph | {project} | thread {thread}" + (" | STUB " + args.stub if args.stub else "")
           + (f" | approve {approve}" if approve else "") + (f" | redo {redo}" if redo else ""))
@@ -394,7 +395,7 @@ def main_vertical():
     sys.exit(rc)
 
 
-def main_short():
+def main_short() -> NoReturn:
     """The OPTIONAL short lane (short_graph.py): a ~30 s condensation of the delivered vertical."""
     ap = argparse.ArgumentParser(prog="run.py short", description="Cut the best moments of a delivered vertical into a short with the CTA outro.")
     ap.add_argument("--project", required=True)
@@ -421,7 +422,7 @@ def main_short():
         project = proj.name
     thread = args.thread or (f"short-stub-{datetime.now():%Y%m%d-%H%M%S}" if args.stub else f"short-{project}")
     C.set_current_project(project)   # keys the per-project heartbeat (lane_progress/<project>.json)
-    init = {"project": project, "project_dir": str(proj), "scope": args.scope, "thread": thread, "lane": "short", "seconds": args.seconds,
+    init: ShortState = {"project": project, "project_dir": str(proj), "scope": args.scope, "thread": thread, "lane": "short", "seconds": args.seconds,
             "brief": args.brief, "stub": args.stub, "approve": approve, "done": [], "redo": redo, "steps": {}, "status": "running"}
     print(f"Short graph | {project} | {args.seconds:.0f}s | thread {thread}" + (" | STUB " + args.stub if args.stub else "")
           + (f" | approve {approve}" if approve else "") + (f" | redo {redo}" if redo else ""))
@@ -452,7 +453,7 @@ def main_short():
     sys.exit(rc)
 
 
-def main_ytpost():
+def main_ytpost() -> NoReturn:
     """The OPTIONAL last step once the video is LIVE (ytpost_graph.py, Mike 2026-11-11): a YouTube community post that
     promotes it, a square carousel in the video's own look with Mike's picture on slide 1, queued in the YT post queue of
     the channel the video is on (yt-posts.json = crypto, ai-yt-posts.json = AI Engineering Simplified, Mike 2026-11-17)."""
@@ -471,7 +472,7 @@ def main_ytpost():
     project = proj.name
     thread = args.thread or f"ytpost-{project}-{datetime.now():%Y%m%d-%H%M%S}"
     C.set_current_project(project)
-    init = {"project": project, "project_dir": str(proj), "scope": "ALL", "thread": thread, "lane": "ytpost", "url": args.url,
+    init: YtPostState = {"project": project, "project_dir": str(proj), "scope": "ALL", "thread": thread, "lane": "ytpost", "url": args.url,
             "face": args.face, "logo": args.logo, "stub": "", "approve": [], "done": [], "redo": redo, "steps": {}, "status": "running"}
     print(f"YT post graph | {project} | thread {thread}" + (f" | redo {redo}" if redo else ""))
     from langgraph.checkpoint.sqlite import SqliteSaver
@@ -484,15 +485,14 @@ def main_ytpost():
     rc = report(final, proj, "ALL")
     status = final.get("status", "failed")
     C.finish_progress(status, None if rc == 0 else str(final.get("error") or "failed"))
-    C.record_run(thread, {**final, "status": status}, started_at, _now_run(), time.monotonic() - t0, stub="",
-                 requested={"lane": "ytpost", "project": project, "url": args.url, "redo": redo})
+    C.record_run(thread, {**final, "status": status}, started_at, _now_run(), time.monotonic() - t0, stub="", requested={"lane": "ytpost", "project": project, "url": args.url, "redo": redo})
     slides = sorted((proj / "yt-post" / "slides").glob("[0-9][0-9].png"))
     if slides:
         print(f"  YT POST: {len(slides)} slides in {proj / 'yt-post' / 'slides'}")
     sys.exit(rc)
 
 
-COMMANDS = {"longform": main_longform, "vertical": main_vertical, "short": main_short, "ytpost": main_ytpost, "status": main_status}
+COMMANDS: dict[str, Callable[[], None]] = {"longform": main_longform, "vertical": main_vertical, "short": main_short, "ytpost": main_ytpost, "status": main_status}
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] in COMMANDS:
