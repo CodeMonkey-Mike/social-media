@@ -10,6 +10,8 @@ Enforces, in CODE (not memory), the things that keep getting bypassed before the
   3. ORDER: CUE-SHEET / EDIT-PLAN can only exist after the word-level transcript (they're timecoded off it)
   4. no invented / non-canonical docs (WARN: e.g. a stray DOSSIER.md)
   5. MUSIC-PLAN.json + COVER-PLAN.json exist and parse (the strategists' handoff artifacts)
+  6. a video with BOARD passages (COVER-PLAN.json `board_passages`) carries its CAMERA-PLAN.md, with a section for
+     every passage (skills/board-camera/board-camera.md step 3: the plan in words is what Mike corrects)
 
 Usage:  python video-creation/longform-edited/skills/doc-reference/lint_docset.py <media/<project> dir> [--stage plan|build]
         --stage plan  = the PLAN-stage subset (before EDIT-PLAN/CUE-SHEET/TRANSITIONS exist):
@@ -21,10 +23,13 @@ Exit:   0 = PASS (may have WARNs) · 1 = FAIL (blocking) · 2 = bad usage
 import argparse
 import json
 import re
+import io
 import sys
 from pathlib import Path
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 # Required document set (comp-build.md §13) + the mandatory section(s)/marker(s) each must carry.
 REQUIRED_ALL = {
@@ -40,9 +45,46 @@ REQUIRED_ALL = {
 }
 PLAN_STAGE = ["SCREENPLAY.md", "AS-RECORDED.md", "DATA.md", "BROLL-PLAN.md", "EDIT-PLAN-prep.md", "PROJECT-LOG.md"]
 JSON_ALL = {"MUSIC-PLAN.json": "music-placement-strategist output", "COVER-PLAN.json": "coverage-strategist output"}
-CANON_MD = set(REQUIRED_ALL) | {"GRAPH-PROGRESS.md", "YT-DELIVERY.md"}   # YT-DELIVERY: the finalize hand-off (comp-build §12a.5)
+CAMERA_PLAN = "CAMERA-PLAN.md"   # the camera plans of a board video (skills/board-camera/board-camera.md step 3)
+CANON_MD = set(REQUIRED_ALL) | {"GRAPH-PROGRESS.md", "YT-DELIVERY.md", CAMERA_PLAN}   # YT-DELIVERY: the finalize hand-off (comp-build §12a.5)
 LOOSE_SPINE = re.compile(r"\.(defumbled|blackout|blacked|desilenced|cleaned|paused|cut)\.[^/]*\.(mp4|json|txt)$", re.I)
 OBS_NAME = re.compile(r"^\d{4}-\d\d-\d\d \d\d-\d\d-\d\d\.")
+
+
+def board_passages(project_dir: Path) -> list[dict[str, Any]]:
+    """The board passages the cover plan declares: `board_passages` of COVER-PLAN.json. None when it is absent or unreadable."""
+    try:
+        plan = json.loads((project_dir / "COVER-PLAN.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    rows = plan.get("board_passages") if isinstance(plan, dict) else None
+    return [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
+
+
+def camera_plan_fails(project_dir: Path) -> list[str]:
+    """Rule 6: every board passage has its section in CAMERA-PLAN.md. A passage names it as `plan: "CAMERA-PLAN.md, section X"`."""
+    passages = board_passages(project_dir)
+    if not passages:
+        return []
+    plan = project_dir / CAMERA_PLAN
+    if not plan.is_file():
+        return [f"MISSING {CAMERA_PLAN}: COVER-PLAN.json declares {len(passages)} board passage(s) and none has a camera plan "
+                "(skills/board-camera/board-camera.md step 3: written before the code)"]
+    headings = [h.lower() for h in re.findall(r"^##\s+(.+)$", plan.read_text(encoding="utf-8", errors="replace"), flags=re.M)]
+    fails: list[str] = []
+    for row in passages:
+        named = re.search(r"section\s+(.+)$", str(row.get("plan", "")), flags=re.I)
+        section = named.group(1).split("(")[0].split(" and ")[0].strip().lower() if named else ""
+        if not section or not any(re.match(rf"{re.escape(section)}(\W|$)", h) for h in headings):
+            fails.append(f"{CAMERA_PLAN}: no section for the board passage '{row.get('world')}' at {row.get('tIn')} s "
+                         f"(its plan field says {row.get('plan')!r}; a section heading must start with that name)")
+    return fails
+
+
+def stray_docs(project_dir: Path) -> list[str]:
+    """Rule 4 (WARN): markdown files in the project root that are not part of the document set. Invented files are how conventions drift."""
+    return [f"non-canonical doc in root: {p.name}  (verified research belongs in DATA.md, comp-build §13)"
+            for p in sorted(project_dir.iterdir()) if p.suffix.lower() == ".md" and p.name not in CANON_MD]
 
 
 def main():
@@ -86,10 +128,8 @@ def main():
         except Exception as e:
             fails.append(f"{f} invalid JSON: {e}")
 
-    # 4. non-canonical docs in the project root (WARN: invented files are how conventions drift)
-    for p in sorted(d.iterdir()):
-        if p.suffix.lower() == ".md" and p.name not in CANON_MD:
-            warns.append(f"non-canonical doc in root: {p.name}  (verified research belongs in DATA.md, comp-build §13)")
+    fails.extend(camera_plan_fails(d))   # 6. a board video carries its camera plan
+    warns.extend(stray_docs(d))          # 4. non-canonical docs in the project root
 
     # 2 + 3. spine/ folder + naming + the ORDER gate
     spine = d / "spine"
