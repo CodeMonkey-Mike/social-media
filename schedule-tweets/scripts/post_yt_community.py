@@ -31,6 +31,7 @@
 # UgkxGCVWtK3K2PQoaVcU6L147fneXwkssnse). The crypto channel posts through this script too since
 # 2026-11-22 (JS twin deleted); it has not completed a real crypto post yet.
 import argparse
+import io
 import json
 import math
 import os
@@ -42,9 +43,14 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any, cast
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+from poster_types import Channel
+
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 CHROME_EXE = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -54,7 +60,7 @@ WORKSPACE_ROOT = r"C:\Users\mnede\Documents\Claude\social-media\schedule-tweets"
 # One row per YouTube channel (Mike, 2026-11-17). A profile and its debug port belong to ONE channel:
 # never point two channels at the same profile or port (9223 is the crypto channel's, shared with its
 # poll / quiz posters).
-CHANNELS = {
+CHANNELS: dict[str, Channel] = {
     "crypto": {"queue": "yt-posts.json", "profile": "ytbot-profile", "port": 9223, "handle": "CodeMonkeyMike",
                "image_dirs": ["images/yt", "images/ig", "images/x"], "platform": "yt-community"},
     "ai": {"queue": "ai-yt-posts.json", "profile": "ai-ytbot-profile", "port": 9225,
@@ -62,7 +68,7 @@ CHANNELS = {
 }
 
 
-def configure(name):
+def configure(name: str) -> None:
     """Point the module at one channel's queue, profile, port and posts page."""
     global CHANNEL, YT_JSON, PROFILE_NAME, CHROME_PROFILE, CDP_PORT, CHANNEL_HANDLE, POSTS_URL, IMAGE_DIRS, PLATFORM
     ch = CHANNELS[name]
@@ -86,31 +92,31 @@ PRE_COMPOSE_MIN = int(os.environ.get("YTC_PRE_COMPOSE_MIN", 30000))
 PRE_COMPOSE_MAX = int(os.environ.get("YTC_PRE_COMPOSE_MAX", 90000))
 
 
-def js_round(x):
+def js_round(x: float) -> int:
     """Match JS Math.round (half rounds up) instead of Python's round-half-to-even."""
     return math.floor(x + 0.5)
 
 
-def random_between(a, b):
+def random_between(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def now_iso_z():
+def now_iso_z() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def save(data):
+def save(data: dict[str, Any]) -> None:
     YT_JSON.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = random_between(ACTION_MIN, ACTION_MAX)
     suffix = f" ({label})" if label else ""
     print(f"  ~ {ms / 1000:.1f}s pause{suffix}")
     page.wait_for_timeout(ms)
 
 
-def long_wait(page, min_ms, max_ms, label=""):
+def long_wait(page: Any, min_ms: int, max_ms: int, label: str = "") -> None:
     ms = random_between(min_ms, max_ms)
     suffix = f" ({label})" if label else ""
     print(f"  waiting {js_round(ms / 1000)}s{suffix}...", flush=True)
@@ -118,7 +124,7 @@ def long_wait(page, min_ms, max_ms, label=""):
 
 
 # Check if Chrome's remote debugging port is already listening
-def is_cdp_ready():
+def is_cdp_ready() -> bool:
     try:
         with socket.create_connection(("127.0.0.1", CDP_PORT), timeout=0.6):
             return True
@@ -128,7 +134,7 @@ def is_cdp_ready():
 
 # Spawn Chrome with the ytbot-profile and remote debugging port.
 # Returns the child process (or None if Chrome was already running on the port).
-def start_chrome():
+def start_chrome() -> subprocess.Popen[bytes] | None:
     if is_cdp_ready():
         print(f"Chrome already listening on CDP port {CDP_PORT} \u2713")
         return None
@@ -144,8 +150,7 @@ def start_chrome():
             "--disable-sync",
             "about:blank",
         ],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
-    )
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
 
     # Wait up to 12s for the port to open
     for _ in range(24):
@@ -157,11 +162,10 @@ def start_chrome():
     raise RuntimeError(
         f"Chrome did not open remote debugging port {CDP_PORT} within 12 seconds.\n"
         f"This usually means the {PROFILE_NAME} is still locked by another Chrome process.\n"
-        "Close all Chrome windows (including background Chrome) and re-run."
-    )
+        "Close all Chrome windows (including background Chrome) and re-run.")
 
 
-def resolve_image_path(img):
+def resolve_image_path(img: dict[str, Any]) -> Path | None:
     if img.get("image_path"):
         rel = re.sub(r"^schedule-tweets[\\/]", "", img["image_path"])
         abs_path = Path(WORKSPACE_ROOT) / rel
@@ -180,7 +184,7 @@ def resolve_image_path(img):
 
 
 # Scrape the most recent post URLs from the community posts page
-def get_recent_post_urls(page, count=5):
+def get_recent_post_urls(page: Any, count: int = 5) -> list[str]:
     # domcontentloaded + 60 s: the full "load" event can hang past 30 s on a cold profile (the documented pre-check
     # timeout, 2026-08-19; hit again on the AI channel's posts page, 2026-11-17, before the composer opened).
     page.goto(POSTS_URL, wait_until="domcontentloaded", timeout=60000)
@@ -208,7 +212,7 @@ def get_recent_post_urls(page, count=5):
 
 
 # Visit a post URL and read its body text and image count
-def inspect_post(page, url):
+def inspect_post(page: Any, url: str) -> dict[str, Any]:
     page.goto(url)
     try:
         page.wait_for_load_state("domcontentloaded", timeout=20000)
@@ -247,7 +251,7 @@ def inspect_post(page, url):
 
 
 # PRE-CHECK: scan last 5 community posts for matching body -> returns url or None
-def check_already_posted(page, body):
+def check_already_posted(page: Any, body: str) -> str | None:
     print("\nPre-check: scanning recent community posts for duplicates...")
     snippet = body[:50]
     urls = get_recent_post_urls(page, 5)
@@ -264,7 +268,7 @@ def check_already_posted(page, body):
 
 
 # POST-CHECK: find the new post URL (not in preUrls), verify body + images
-def verify_posted(page, pre_urls, post):
+def verify_posted(page: Any, pre_urls: list[str], post: dict[str, Any]) -> dict[str, Any]:
     print("\nPost-check: verifying post on community page...")
 
     # YouTube's feed can take several seconds to reflect a new post.
@@ -306,7 +310,7 @@ def verify_posted(page, pre_urls, post):
 # ACTIVE-CHANNEL GUARD (2026-11-17): two signed-in YouTube profiles exist, so read the account menu and refuse
 # to go on when it shows a DIFFERENT channel. An unreadable menu (a UI change) is not a failure by itself: the
 # composer only renders for the channel's owner, so a wrong login still fails before the Post click.
-def check_active_channel(page):
+def check_active_channel(page: Any) -> None:
     expected = f"@{CHANNEL_HANDLE}".lower()
     header = ""
     try:
@@ -328,12 +332,11 @@ def check_active_channel(page):
     if expected not in header.lower():
         raise RuntimeError(
             f"Signed in as the wrong channel: the account menu shows \"{header}\", expected @{CHANNEL_HANDLE}. "
-            f"Nothing was posted. Re-login the {PROFILE_NAME} as @{CHANNEL_HANDLE}."
-        )
+            f"Nothing was posted. Re-login the {PROFILE_NAME} as @{CHANNEL_HANDLE}.")
     print(f"  Active channel confirmed: {header} \u2713")
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Post the next pending YouTube community post of ONE channel's queue.")
     ap.add_argument("--channel", choices=sorted(CHANNELS), default="crypto",
                     help="crypto (default) = @CodeMonkeyMike, data/yt-posts.json; "
@@ -354,9 +357,9 @@ def main():
     print(f"Body: {post['char_count']} chars")
 
     # Resolve image paths up front
-    image_paths = []
+    image_paths: list[Path] = []
     if post.get("images") and len(post["images"]) > 0:
-        post["images"].sort(key=lambda a: a["seq"])
+        cast(list[dict[str, Any]], post["images"]).sort(key=lambda a: a["seq"])
         for img in post["images"]:
             abs_path = resolve_image_path(img)
             if not abs_path:
@@ -394,8 +397,7 @@ def main():
             if avatar == 0:
                 raise RuntimeError(
                     f"Not logged in to YouTube in the {PROFILE_NAME}.\n"
-                    f"Close Chrome, open it manually with --user-data-dir={PROFILE_NAME}, log in, then re-run."
-                )
+                    f"Close Chrome, open it manually with --user-data-dir={PROFILE_NAME}, log in, then re-run.")
             print("YouTube loaded and logged in \u2713")
             check_active_channel(page)
 
@@ -476,8 +478,7 @@ def main():
             if not text_area:
                 raise RuntimeError(
                     "Could not find a visible YouTube composer text area after expanding. "
-                    f"Check that the {PROFILE_NAME} is logged in as @{CHANNEL_HANDLE} and on the posts page."
-                )
+                    f"Check that the {PROFILE_NAME} is logged in as @{CHANNEL_HANDLE} and on the posts page.")
 
             # -- Paste body text ------------------------------------------------------
             print(f"Pasting body ({post['char_count']} chars)...")
@@ -492,8 +493,7 @@ def main():
             pasted_length = text_area.evaluate("el => el.innerText.length")
             if pasted_length < len(post["body"]) * 0.9:
                 raise RuntimeError(
-                    f"Pasted text appears truncated: expected ~{len(post['body'])} chars, got {pasted_length}"
-                )
+                    f"Pasted text appears truncated: expected ~{len(post['body'])} chars, got {pasted_length}")
             print(f"Body length verified in composer: {pasted_length} chars \u2713")
 
             # -- Upload images (if any) ------------------------------------------------

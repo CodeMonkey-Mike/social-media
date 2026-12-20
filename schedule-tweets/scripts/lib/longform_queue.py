@@ -10,6 +10,9 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
+
+from queue_types import LongformJob
 
 # __file__ = schedule-tweets/scripts/lib/longform_queue.py -> ST_ROOT = schedule-tweets
 ST_ROOT = Path(__file__).resolve().parents[2]
@@ -20,7 +23,7 @@ LONGS_JSON = ST_ROOT / "data" / "longs.json"
 ALLOWED_PLATFORMS = {"rumble", "bitchute", "facebook"}
 
 
-def assert_allowed_platforms(longs):
+def assert_allowed_platforms(longs: list[dict[str, Any]]) -> None:
     bad = []
     for entry in longs or []:
         for plat in (entry.get("platforms") or {}):
@@ -34,7 +37,7 @@ def assert_allowed_platforms(longs):
             + "\n  ".join(bad))
 
 
-def resolve_rel(rel):
+def resolve_rel(rel: str | None) -> Path | None:
     """Queue paths (video_path / thumbnail_path) are relative to the schedule-tweets root."""
     if not rel:
         return None
@@ -42,7 +45,7 @@ def resolve_rel(rel):
     return ST_ROOT / rel.replace("/", "\\")
 
 
-def pick_next_longform(platform):
+def pick_next_longform(platform: str) -> LongformJob | None:
     """Return {entry, metadata, video_path, thumb_path} for the first long whose
     platforms[platform].status == 'pending', or None. thumb_path is None when
     absent or missing on disk."""
@@ -61,7 +64,7 @@ def pick_next_longform(platform):
             "video_path": video_path, "thumb_path": thumb_path}
 
 
-def strip_music_credits(desc):
+def strip_music_credits(desc: str) -> str:
     """Music-license credits belong ONLY in the YouTube description. Drop any
     paragraph whose first line is a 'Music ... Soundstripe' header."""
     if not desc:
@@ -71,11 +74,11 @@ def strip_music_credits(desc):
     return "\n\n".join(kept).strip()
 
 
-def _now_iso_z():
+def _now_iso_z() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def record_longform_post(platform, title, url, status="posted"):
+def record_longform_post(platform: str, title: str | None, url: str | None, status: str = "posted") -> bool:
     """Record a completed upload back into longs.json (title-keyed row). Without
     this a successful upload leaves the row pending and the NEXT RUN RE-UPLOADS
     THE SAME VIDEO — the duplicate-post near-miss class this write-back closed

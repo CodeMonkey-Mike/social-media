@@ -9,18 +9,22 @@
 # same title-keyed longs.json write-back with posted vs posted_unverified.
 # Documented divergences ONLY: machine lines (POST OK/FAIL); no interactive hold
 # (the JS closed immediately after verify too).
+import io
 import os
 import random
 import re
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from longform_queue import pick_next_longform, record_longform_post, strip_music_credits  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 MIN_FILE_SIZE = 1_000_000
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\fbbot-profile"
@@ -39,35 +43,34 @@ PRE_POST_MIN = int(os.environ.get("LFB_PRE_POST_MIN") or 60000)
 PRE_POST_MAX = int(os.environ.get("LFB_PRE_POST_MAX") or 180000)
 VIDEOS_TAB_WAIT_MIN, VIDEOS_TAB_WAIT_MAX = 5000, 9000
 
-UPSELL_LABELS = [r"^not now$", r"^no thanks$", r"^maybe later$", r"^skip$",
-                 r"^close$", r"^dismiss$"]
+UPSELL_LABELS = [r"^not now$", r"^no thanks$", r"^maybe later$", r"^skip$", r"^close$", r"^dismiss$"]
 
 DEBUG_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def rnd(a, b):
+def rnd(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = rnd(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {ms / 1000:.1f}s pause{' (' + label + ')' if label else ''}", flush=True)
     page.wait_for_timeout(ms)
 
 
-def long_wait(page, a, b, label=""):
+def long_wait(page: Any, a: int, b: int, label: str = "") -> None:
     ms = rnd(a, b)
     print(f"  waiting {round(ms / 1000)}s{' (' + label + ')' if label else ''}...", flush=True)
     page.wait_for_timeout(ms)
 
 
-def type_human(page, text):
+def type_human(page: Any, text: str) -> None:
     for ch in text:
         page.keyboard.type(ch)
         page.wait_for_timeout(rnd(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
-def dismiss_upsells(page, quiet=False):
+def dismiss_upsells(page: Any, quiet: bool = False) -> bool:
     any_dismissed = False
     for _ in range(3):
         dismissed = False
@@ -90,7 +93,7 @@ def dismiss_upsells(page, quiet=False):
     return any_dismissed
 
 
-def dismiss_shortcuts_nag(page):
+def dismiss_shortcuts_nag(page: Any) -> bool:
     """Facebook occasionally stacks a 'Keep single-character shortcuts turned on?'
     dialog on top of the composer, which becomes the last [role="dialog"] in DOM
     order and blocks snapshot()/click_by_label_in_dialog() from seeing the real
@@ -118,7 +121,7 @@ def dismiss_shortcuts_nag(page):
     return dismissed
 
 
-def mouse_click(page, locator):
+def mouse_click(page: Any, locator: Any) -> None:
     b = locator.bounding_box()
     if b and b["width"] > 0:
         page.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
@@ -126,7 +129,7 @@ def mouse_click(page, locator):
         locator.click()
 
 
-def snapshot(page, label):
+def snapshot(page: Any, label: str) -> dict[str, Any]:
     state = page.evaluate(
         "() => { const big = [...document.querySelectorAll('[role=\"dialog\"]')]"
         ".filter(d => { const r = d.getBoundingClientRect(); return r.width > 100 && r.height > 100; });"
@@ -148,7 +151,7 @@ def snapshot(page, label):
     return state
 
 
-def click_by_label_in_dialog(page, label):
+def click_by_label_in_dialog(page: Any, label: str) -> dict[str, Any]:
     return page.evaluate(
         "(lbl) => { const ds = [...document.querySelectorAll('[role=\"dialog\"]')]"
         ".filter(d => { const r = d.getBoundingClientRect(); return r.width > 100 && r.height > 100; });"
@@ -168,7 +171,7 @@ def click_by_label_in_dialog(page, label):
         " return { ok: true, matches: matches.length }; }", label)
 
 
-def wait_for_upload_complete(page, timeout_ms=1_200_000, min_wait_ms=45_000):
+def wait_for_upload_complete(page: Any, timeout_ms: int = 1_200_000, min_wait_ms: int = 45_000) -> bool:
     start = time.monotonic()
     stable, last_log = 0, -999
     while (time.monotonic() - start) * 1000 < timeout_ms:
@@ -205,7 +208,7 @@ def wait_for_upload_complete(page, timeout_ms=1_200_000, min_wait_ms=45_000):
     return False
 
 
-def get_video_ids(page):
+def get_video_ids(page: Any) -> list[str]:
     return page.evaluate(
         "() => { const ids = new Set();"
         " for (const a of document.querySelectorAll('a[href*=\"/videos/\"], a[href*=\"/reel/\"]')) {"
@@ -213,12 +216,12 @@ def get_video_ids(page):
         " if (m) ids.add(m[1]); } return [...ids]; }")
 
 
-def poll_for_new_video(page, baseline_set, timeout_ms=720_000, interval_ms=30_000):
+def poll_for_new_video(page: Any, baseline_set: set[str], timeout_ms: int = 720_000,
+                       interval_ms: int = 30_000) -> str | None:
     start = time.monotonic()
     while (time.monotonic() - start) * 1000 < timeout_ms:
         try:
-            page.goto(f"https://www.facebook.com/{FB_PAGE}/videos",
-                      wait_until="domcontentloaded")
+            page.goto(f"https://www.facebook.com/{FB_PAGE}/videos", wait_until="domcontentloaded")
             page.wait_for_timeout(rnd(VIDEOS_TAB_WAIT_MIN, VIDEOS_TAB_WAIT_MAX))
             hrefs = page.evaluate(
                 "() => [...document.querySelectorAll('a[href*=\"/videos/\"], "
@@ -236,11 +239,10 @@ def poll_for_new_video(page, baseline_set, timeout_ms=720_000, interval_ms=30_00
     return None
 
 
-def main():
+def main() -> None:
     job = pick_next_longform("facebook")
     if not job:
-        print("No pending Facebook longform in longs.json (every entry already posted/skipped).",
-              file=sys.stderr)
+        print("No pending Facebook longform in longs.json (every entry already posted/skipped).", file=sys.stderr)
         sys.exit(1)
     meta, video_path = job["metadata"], job["video_path"]
     if not video_path or not video_path.exists():
@@ -267,8 +269,7 @@ def main():
             CHROME_PROFILE, channel="chrome", headless=False, slow_mo=50,
             ignore_default_args=["--enable-automation"],
             args=["--disable-blink-features=AutomationControlled"], no_viewport=True)
-        browser.add_init_script(
-            "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+        browser.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
         page = browser.pages[0] if browser.pages else browser.new_page()
         try:
             print(f"\nNavigating to {PAGE_URL}...", flush=True)
@@ -278,7 +279,7 @@ def main():
             page.goto(PAGE_URL, wait_until="domcontentloaded", timeout=60000)
             action_pause(page, "page settled")
 
-            def is_logged_out():
+            def is_logged_out() -> bool:
                 url = page.url
                 if any(x in url for x in ["/login", "two_step", "checkpoint",
                                           "verification", "recover"]):
@@ -289,7 +290,7 @@ def main():
                 raise RuntimeError("Not logged in — sign in to fbbot-profile manually")
 
             print("Capturing baseline video IDs...", flush=True)
-            baseline_ids = set()
+            baseline_ids: set[str] = set()
             try:
                 page.goto(f"https://www.facebook.com/{FB_PAGE}/videos",
                           wait_until="domcontentloaded")
@@ -471,8 +472,7 @@ def main():
                 print("  WARNING: composer never closed — submit may have failed.")
 
             print("\nPolling for the new video (baseline diff; up to 25 min)...", flush=True)
-            video_url = poll_for_new_video(page, baseline_ids,
-                                           timeout_ms=1_500_000, interval_ms=30_000)
+            video_url = poll_for_new_video(page, baseline_ids, timeout_ms=1_500_000, interval_ms=30_000)
 
             verified = False
             if video_url:

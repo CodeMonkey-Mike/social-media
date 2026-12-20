@@ -24,6 +24,7 @@
 #   - Final machine line: POST OK/FAIL platform=yt_shorts.
 import html as _html
 import http.server
+import io
 import json
 import os
 import re
@@ -34,14 +35,19 @@ import time
 import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any, BinaryIO
 
 import requests
+
+from poster_types import Hit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from strip_hashtags import build_caption  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 SHORTS_JSON = HERE.parent / "data" / "shorts.json"
@@ -67,16 +73,15 @@ UPLOAD_URL = ("https://www.googleapis.com/upload/youtube/v3/videos"
               "?uploadType=resumable&part=snippet,status")
 
 
-def save(data):
-    SHORTS_JSON.write_text(json.dumps(data, indent=2, ensure_ascii=False),
-                           encoding="utf-8")
+def save(data: dict[str, Any]) -> None:
+    SHORTS_JSON.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def now_iso_z():
+def now_iso_z() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def load_oauth_client():
+def load_oauth_client() -> tuple[str, str]:
     if not OAUTH_FILE.exists():
         print(f"OAuth credentials not found at {OAUTH_FILE}.", file=sys.stderr)
         print("Download the JSON from Google Cloud Console → Credentials → your "
@@ -91,17 +96,17 @@ def load_oauth_client():
     return client_id, client_secret
 
 
-def do_initial_auth(client_id, client_secret):
+def do_initial_auth(client_id: str, client_secret: str) -> dict[str, Any]:
     """One-time consent: open browser, capture code via localhost redirect,
     exchange for a refresh token, write TOKEN_FILE."""
-    result = {}
+    result: dict[str, str | None] = {}
     done = threading.Event()
 
     class Handler(http.server.BaseHTTPRequestHandler):
-        def log_message(self, *a):
+        def log_message(self, format: str, *a: Any) -> None:
             pass
 
-        def do_GET(self):
+        def do_GET(self) -> None:
             u = urllib.parse.urlparse(self.path)
             if u.path != "/oauth2callback":
                 self.send_response(404)
@@ -156,7 +161,7 @@ def do_initial_auth(client_id, client_secret):
     return tokens
 
 
-def get_access_token():
+def get_access_token() -> str:
     """Refresh-token → access-token. An expired/revoked token surfaces as
     invalid_grant — that is Mike's re-auth signal, never worked around."""
     client_id, client_secret = load_oauth_client()
@@ -180,7 +185,7 @@ def get_access_token():
     return body["access_token"]
 
 
-def get_channel_id():
+def get_channel_id() -> str:
     if not CHANNEL_FILE.exists():
         raise RuntimeError(
             f'Missing {CHANNEL_FILE}. Create it with {{"channelId":"UC..."}} — fetch '
@@ -191,16 +196,16 @@ def get_channel_id():
     return cached["channelId"]
 
 
-def norm(s):
+def norm(s: str | None) -> str:
     return re.sub(r"\s+", " ", (s or "").strip().lower())
 
 
-def _hit(video_id, title, published_at, source):
+def _hit(video_id: str, title: str | None, published_at: str | None, source: str) -> Hit:
     return {"videoId": video_id, "url": f"https://www.youtube.com/shorts/{video_id}",
             "title": title, "publishedAt": published_at, "source": source}
 
 
-def _fetch(url):
+def _fetch(url: str) -> str:
     resp = requests.get(url, timeout=30, headers={
         "User-Agent": BROWSER_UA, "Accept-Language": "en-US,en;q=0.9"})
     if resp.status_code != 200:
@@ -215,7 +220,7 @@ def _fetch(url):
 # upload. Added 2026-09-11 after YouTube's public RSS feed 404/500'd for ~3 hours and blocked
 # three shorts that had already gone out to the other six platforms.
 
-def find_via_data_api(access_token, channel_id, target):
+def find_via_data_api(access_token: str, channel_id: str, target: str) -> Hit | None:
     """Source 1: authenticated Data API. Uploads playlist id = channel id with UC -> UU
     (documented YouTube convention). 1 quota unit. Needs youtube.readonly on the token; an
     upload-only token gets a 403 and the caller falls through to the public sources."""
@@ -239,11 +244,11 @@ def find_via_data_api(access_token, channel_id, target):
     return None
 
 
-def find_via_rss(channel_id, target, attempts=5, base_delay=3.0):
+def find_via_rss(channel_id: str, target: str, attempts: int = 5, base_delay: float = 3.0) -> Hit | None:
     """Source 2: the channel's public RSS feed (last ~15 uploads, no auth). It transient-404s and
     can stay down for a stretch, so retry with backoff (3+6+12+24 s, ~45 s worst case)."""
     rss_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
-    last_err = None
+    last_err: Exception | None = None
     for i in range(attempts):
         try:
             xml = _fetch(rss_url)
@@ -265,10 +270,10 @@ def find_via_rss(channel_id, target, attempts=5, base_delay=3.0):
                 print(f"    RSS attempt {i + 1}/{attempts} failed ({err}); retrying in {wait:g}s",
                       flush=True)
                 time.sleep(wait)
-    raise last_err
+    raise last_err if last_err is not None else TypeError("exceptions must derive from BaseException")
 
 
-def _walk_initial_data(obj, out):
+def _walk_initial_data(obj: object, out: list[dict[str, str]]) -> None:
     if isinstance(obj, list):
         for v in obj:
             _walk_initial_data(v, out)
@@ -299,11 +304,11 @@ def _walk_initial_data(obj, out):
         _walk_initial_data(v, out)
 
 
-def find_via_channel_page(channel_id, target):
+def find_via_channel_page(channel_id: str, target: str) -> Hit | None:
     """Source 3: the public channel page (/shorts, then /videos), parsing the embedded
     ytInitialData JSON (parsed, not regexed). A page that parses but yields ZERO videos means
     the layout changed: treated as unavailable, never as "no match"."""
-    failures = []
+    failures: list[str] = []
     for tab in ("shorts", "videos"):
         page_url = f"https://www.youtube.com/channel/{channel_id}/{tab}"
         try:
@@ -311,7 +316,7 @@ def find_via_channel_page(channel_id, target):
             m = re.search(r"ytInitialData\s*=\s*(\{[\s\S]*?\});\s*</script>", html)
             if not m:
                 raise RuntimeError("ytInitialData not found in page")
-            items = []
+            items: list[dict[str, str]] = []
             _walk_initial_data(json.loads(m.group(1)), items)
             if not items:
                 raise RuntimeError("page parsed but yielded 0 videos (layout changed?)")
@@ -324,7 +329,7 @@ def find_via_channel_page(channel_id, target):
     raise RuntimeError(" | ".join(failures))
 
 
-def find_existing_upload(access_token, channel_id, target_title):
+def find_existing_upload(access_token: str, channel_id: str, target_title: str) -> Hit | None:
     """Returns a hit dict or None. Raises only when every source failed."""
     target = norm(target_title[:100])
     sources = [
@@ -332,7 +337,7 @@ def find_existing_upload(access_token, channel_id, target_title):
         ("public RSS feed", lambda: find_via_rss(channel_id, target)),
         ("public channel page", lambda: find_via_channel_page(channel_id, target)),
     ]
-    failures = []
+    failures: list[str] = []
     for name, fn in sources:
         try:
             found = fn()
@@ -345,10 +350,9 @@ def find_existing_upload(access_token, channel_id, target_title):
     raise RuntimeError("every duplicate-check source failed:\n  " + "\n  ".join(failures))
 
 
-def upload_video(access_token, video_path, title, description, tags):
+def upload_video(access_token: str, video_path: str, title: str, description: str, tags: list[str]) -> dict[str, Any]:
     size = Path(video_path).stat().st_size
-    print(f"Uploading {Path(video_path).name} ({size / 1024 / 1024:.2f} MB)...",
-          flush=True)
+    print(f"Uploading {Path(video_path).name} ({size / 1024 / 1024:.2f} MB)...", flush=True)
     body = {
         "snippet": {
             "title": title[:100],          # YT title limit is 100 chars
@@ -363,8 +367,7 @@ def upload_video(access_token, video_path, title, description, tags):
         headers={"Authorization": f"Bearer {access_token}",
                  "Content-Type": "application/json; charset=UTF-8",
                  "X-Upload-Content-Type": "video/mp4",
-                 "X-Upload-Content-Length": str(size)},
-        data=json.dumps(body))
+                 "X-Upload-Content-Length": str(size)}, data=json.dumps(body))
     if start.status_code != 200 or "Location" not in start.headers:
         raise RuntimeError(f"resumable-session start failed: HTTP "
                            f"{start.status_code} {start.text[:300]}")
@@ -377,13 +380,13 @@ def upload_video(access_token, video_path, title, description, tags):
     # SSLEOFError at "uploaded 8.0 MB", nothing published (2026-11-22, first live run).
     # A reader with __len__ gives requests a plain Content-Length upload.
     class _ProgressReader:
-        def __init__(self, f, total):
+        def __init__(self, f: BinaryIO, total: int) -> None:
             self._f, self._total, self._sent, self._last = f, total, 0, 0
 
-        def __len__(self):
+        def __len__(self) -> int:
             return self._total
 
-        def read(self, n=-1):
+        def read(self, n: int = -1) -> bytes:
             b = self._f.read(n)
             self._sent += len(b)
             if self._sent - self._last >= 8 * 1024 * 1024 or self._sent == self._total:
@@ -401,7 +404,7 @@ def upload_video(access_token, video_path, title, description, tags):
     return put.json()   # { id, snippet: {...}, ... }
 
 
-def main():
+def main() -> None:
     data = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
 
     # Bail if anything is stuck in 'posting' — those need manual review (the old
@@ -419,8 +422,7 @@ def main():
         sys.exit(2)
 
     short = next((s for s in data["shorts"]
-                  if (s["platforms"].get(PLATFORM) or {}).get("status") == "pending"),
-                 None)
+                  if (s["platforms"].get(PLATFORM) or {}).get("status") == "pending"), None)
     if not short:
         print("No pending YT shorts. Exiting.")
         sys.exit(0)
@@ -460,8 +462,7 @@ def main():
         access_token = get_access_token()
     except Exception as err:
         print(f"\nFailed: {err}", file=sys.stderr, flush=True)
-        print(f"POST FAIL platform=yt_shorts reason={str(err).splitlines()[0][:120]}",
-              flush=True)
+        print(f"POST FAIL platform=yt_shorts reason={str(err).splitlines()[0][:120]}", flush=True)
         sys.exit(1)
 
     try:
@@ -519,8 +520,7 @@ def main():
         short["platforms"][PLATFORM]["error"] = str(err)
         save(data)
         print(f"\nFailed: {err}", file=sys.stderr, flush=True)
-        print(f"POST FAIL platform=yt_shorts reason={str(err).splitlines()[0][:120]}",
-              flush=True)
+        print(f"POST FAIL platform=yt_shorts reason={str(err).splitlines()[0][:120]}", flush=True)
         sys.exit(1)
 
 

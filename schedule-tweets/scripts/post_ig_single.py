@@ -14,6 +14,7 @@
 # check), same pending -> posting -> posted/failed write-back to
 # ig-single-image.json. Documented divergences ONLY: the final machine line
 # (POST OK/FAIL) + this header comment.
+import io
 import json
 import os
 import random
@@ -22,11 +23,14 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from playwright.sync_api import sync_playwright
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 IG_JSON = SCRIPT_DIR.parent / "data" / "ig-single-image.json"
@@ -43,23 +47,23 @@ PRE_COMPOSE_MIN = int(os.environ.get("IGS_PRE_COMPOSE_MIN") or 1000)
 PRE_COMPOSE_MAX = int(os.environ.get("IGS_PRE_COMPOSE_MAX") or 15000)
 
 
-def random_between(min_ms, max_ms):
+def random_between(min_ms: int, max_ms: int) -> int:
     return random.randint(min_ms, max_ms)
 
 
-def long_wait(page, min_ms, max_ms, label=""):
+def long_wait(page: Any, min_ms: int, max_ms: int, label: str = "") -> None:
     ms = random_between(min_ms, max_ms)
     print(f"  waiting {round(ms / 1000)}s{f' ({label})' if label else ''}...")
     page.wait_for_timeout(ms)
 
 
-def type_human(page, text):
+def type_human(page: Any, text: str) -> None:
     for ch in text:
         page.keyboard.type(ch)
         page.wait_for_timeout(random_between(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
-def resolve_image_path(post):
+def resolve_image_path(post: dict[str, Any]) -> str | None:
     image_path = post.get("image_path")
     if image_path:
         rel = re.sub(r"^schedule-tweets[\\/]", "", image_path)
@@ -86,7 +90,7 @@ IG_LOGGED_OUT = 'input[name="username"], input[autocomplete="username"], a[href*
 IG_LOGGED_IN = 'a[href="/create/select-type/"], [aria-label="New post"], [aria-label="Create"], svg[aria-label="Home"]'
 
 
-def check_logged_in(page):
+def check_logged_in(page: Any) -> None:
     """Fail fast when Instagram is logged out, before any wait. Waits up to 15 s for either side to draw, then looks
     for the logged-out markers: the login form, or the sign-up link on the "Continue as <account>" screen, which has
     no username field (2026-12-10: the field-only check passed that screen as logged in, and the run timed out at
@@ -100,7 +104,7 @@ def check_logged_in(page):
                            "Sign in to igbot-profile manually (nothing was posted).")
 
 
-def dismiss_blocking_dialogs(page):
+def dismiss_blocking_dialogs(page: Any) -> None:
     for _ in range(2):
         btn = page.get_by_role("button", name=re.compile(r"^Not Now$", re.IGNORECASE)).first
         if btn.count() > 0:
@@ -114,7 +118,7 @@ def dismiss_blocking_dialogs(page):
             break
 
 
-def mouse_click(page, locator):
+def mouse_click(page: Any, locator: Any) -> None:
     bbox = locator.bounding_box()
     if bbox and bbox["width"] > 0:
         page.mouse.click(bbox["x"] + bbox["width"] / 2, bbox["y"] + bbox["height"] / 2)
@@ -122,7 +126,7 @@ def mouse_click(page, locator):
         locator.click()
 
 
-def click_next(page, step_label):
+def click_next(page: Any, step_label: str) -> None:
     print(f"  Clicking Next ({step_label})...")
     btn = page.get_by_role("button", name="Next")
     if btn.count() == 0:
@@ -133,7 +137,7 @@ def click_next(page, step_label):
 
 
 # Returns the most recent post URLs from the profile grid (up to `count`)
-def get_recent_post_urls(page, count=5):
+def get_recent_post_urls(page: Any, count: int = 5) -> list[str]:
     page.goto(f"https://www.instagram.com/{IG_USERNAME}/")
     try:
         page.wait_for_load_state("domcontentloaded", timeout=20000)
@@ -147,7 +151,7 @@ def get_recent_post_urls(page, count=5):
 
 
 # Fetches caption, timestamp, and slide count from a post's og:description and DOM
-def inspect_post(page, url):
+def inspect_post(page: Any, url: str) -> dict[str, Any]:
     page.goto(url)
     try:
         page.wait_for_load_state("domcontentloaded", timeout=20000)
@@ -171,7 +175,7 @@ def inspect_post(page, url):
 
 
 # PRE-CHECK: scan last 5 posts on profile for a matching hook -> returns url or None
-def check_already_posted(page, hook):
+def check_already_posted(page: Any, hook: str) -> str | None:
     print("\nPre-check: scanning recent profile posts for duplicates...")
     hook_snippet = hook[:40]
     urls = get_recent_post_urls(page, 5)
@@ -187,11 +191,11 @@ def check_already_posted(page, hook):
     return None
 
 
-def _now_ms():
+def _now_ms() -> float:
     return time.time() * 1000
 
 
-def _parse_iso_ms(iso_str):
+def _parse_iso_ms(iso_str: str) -> float:
     s = iso_str.strip()
     if s.endswith("Z"):
         s = s[:-1] + "+00:00"
@@ -200,7 +204,7 @@ def _parse_iso_ms(iso_str):
 
 # POST-CHECK: after posting, find the new post URL, verify caption + freshness
 # expectedSlides: 1 for single image
-def verify_posted(page, pre_urls, post, expected_slides):
+def verify_posted(page: Any, pre_urls: list[str], post: dict[str, Any], expected_slides: int) -> dict[str, Any]:
     print("\nPost-check: verifying post on profile...")
 
     new_urls = get_recent_post_urls(page, 5)
@@ -250,11 +254,11 @@ def verify_posted(page, pre_urls, post, expected_slides):
     return {"ok": True, "url": new_url, "info": info}
 
 
-def _now_iso():
+def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def main():
+def main() -> None:
     data = json.loads(IG_JSON.read_text(encoding="utf-8"))
     post = next((p for p in data["posts"] if p.get("status") == "pending"), None)
 

@@ -23,6 +23,7 @@
 #     catch) — NOT on the early "no pending polls" / stuck-in-'posting' exits, which
 #     the JS treats as distinct non-error exits that never touch poll.status.
 
+import io
 import json
 import math
 import os
@@ -32,9 +33,12 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 POLLS_JSON = SCRIPT_DIR.parent / "data" / "x-polls.json"
@@ -45,7 +49,7 @@ CHAR_DELAY_MIN = 60
 CHAR_DELAY_MAX = 150
 
 
-def env_int(name, default):
+def env_int(name: str, default: int) -> int:
     v = os.environ.get(name)
     return int(v) if v else default
 
@@ -66,31 +70,31 @@ DURATION_MAP = {
 }
 
 
-def js_round(x):
+def js_round(x: float) -> int:
     return math.floor(x + 0.5)
 
 
-def now_iso_z():
+def now_iso_z() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def random_between(a, b):
+def random_between(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = random_between(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {ms / 1000:.1f}s pause{f' ({label})' if label else ''}", flush=True)
     page.wait_for_timeout(ms)
 
 
-def long_wait(page, min_ms, max_ms, label=""):
+def long_wait(page: Any, min_ms: int, max_ms: int, label: str = "") -> None:
     ms = random_between(min_ms, max_ms)
     print(f"  waiting {js_round(ms / 1000)}s{f' ({label})' if label else ''}...", flush=True)
     page.wait_for_timeout(ms)
 
 
-def mouse_click(page, locator):
+def mouse_click(page: Any, locator: Any) -> None:
     bbox = locator.bounding_box()
     if bbox and bbox["width"] > 0:
         page.mouse.click(bbox["x"] + bbox["width"] / 2, bbox["y"] + bbox["height"] / 2)
@@ -105,7 +109,7 @@ def mouse_click(page, locator):
 # 2026-06-07/08. So: try a normal click briefly, then fall back to the element's
 # native .click() via JS, which dispatches straight to the button (React's delegated
 # onClick still fires) and bypasses the overlay entirely.
-def robust_click(locator, label="element"):
+def robust_click(locator: Any, label: str = "element") -> None:
     try:
         locator.click(timeout=5000)
     except Exception as err:
@@ -113,21 +117,21 @@ def robust_click(locator, label="element"):
         locator.evaluate("el => el.click()")
 
 
-def type_human(page, text):
+def type_human(page: Any, text: str) -> None:
     for ch in text:
         page.keyboard.type(ch)
         page.wait_for_timeout(random_between(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
-def texts_match(a, b):
-    def normalize(s):
+def texts_match(a: str, b: str) -> bool:
+    def normalize(s: str) -> str:
         s = re.sub(r"\n{3,}", "\n\n", s)
         s = re.sub(r"\n+$", "", s)
         return s.strip()
     return normalize(a) == normalize(b)
 
 
-def wait_for_home_or_login(page, timeout_ms=30000):
+def wait_for_home_or_login(page: Any, timeout_ms: int = 30000) -> str:
     # Sync-API stand-in for the JS `Promise.race` between two waitForSelector calls:
     # polls both selectors for visibility (matching waitForSelector's default
     # 'visible' state) until one appears or timeout_ms elapses.
@@ -142,7 +146,7 @@ def wait_for_home_or_login(page, timeout_ms=30000):
         page.wait_for_timeout(250)
 
 
-def check_already_posted(page, poll):
+def check_already_posted(page: Any, poll: dict[str, Any]) -> bool:
     print("Pre-check: scanning profile for duplicate...")
     try:
         page.goto(PROFILE_URL)
@@ -204,7 +208,7 @@ def check_already_posted(page, poll):
         return False
 
 
-def set_poll_duration(page, duration):
+def set_poll_duration(page: Any, duration: str) -> None:
     days, hours, minutes = DURATION_MAP.get(duration, DURATION_MAP["1d"])
     print(f"  Setting duration: {duration} \u2192 {days}d {hours}h {minutes}m")
 
@@ -246,7 +250,7 @@ def set_poll_duration(page, duration):
     print("  Warning: duration selects not found \u2014 using default (1d)")
 
 
-def main():
+def main() -> None:
     data = json.loads(POLLS_JSON.read_text(encoding="utf-8"))
 
     # Bail if anything is stuck in 'posting' — those need manual review. The
