@@ -21,7 +21,7 @@
 # 'posted' status write-back to shorts.json even when the URL scrape comes up
 # empty. Also preserves two JS dead-code quirks verbatim: `preShareReelUrls`
 # is computed and logged but never compared, and the hover-strategy's
-# `tcx`/`tcy` trigger-center coords are computed but never used (the actual
+# `tcx`/`tcy` trigger-center coords are computed but never used (into `_` now; the actual
 # hover targets the trigger locator directly). Documented divergences ONLY:
 # the final machine line (POST OK/FAIL) + this header comment.
 #
@@ -44,6 +44,7 @@
 #      error (lost response); error + no new reel -> failed, verified absent
 #      (safe to reset to pending); no error + no new reel -> posted_unverified,
 #      url null (never failed: a failed row invites a duplicate re-post).
+import io
 import json
 import os
 import random
@@ -52,14 +53,17 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from strip_hashtags import strip_hashtags, build_caption  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SHORTS_JSON = SCRIPT_DIR.parent / "data" / "shorts.json"
@@ -85,29 +89,29 @@ SCOPED_TEXT_JS = """() => [...document.querySelectorAll('div[role="dialog"], [ro
     .map(e => e.innerText || '').join('\\n')"""
 
 
-def rnd(min_ms, max_ms):
+def rnd(min_ms: int, max_ms: int) -> int:
     return random.randint(min_ms, max_ms)
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = rnd(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {ms / 1000:.1f}s{' (' + label + ')' if label else ''}")
     page.wait_for_timeout(ms)
 
 
-def long_wait(page, min_ms, max_ms, label=""):
+def long_wait(page: Any, min_ms: int, max_ms: int, label: str = "") -> None:
     ms = rnd(min_ms, max_ms)
     print(f"  waiting {round(ms / 1000)}s{' (' + label + ')' if label else ''}...")
     page.wait_for_timeout(ms)
 
 
-def type_human(page, text):
+def type_human(page: Any, text: str) -> None:
     for ch in text:
         page.keyboard.type(ch)
         page.wait_for_timeout(rnd(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
-def mouse_click(page, locator):
+def mouse_click(page: Any, locator: Any) -> None:
     bbox = locator.bounding_box()
     if bbox and bbox["width"] > 0:
         page.mouse.click(bbox["x"] + bbox["width"] / 2, bbox["y"] + bbox["height"] / 2)
@@ -122,7 +126,7 @@ IG_LOGGED_OUT = 'input[name="username"], input[autocomplete="username"], a[href*
 IG_LOGGED_IN = 'a[href="/create/select-type/"], [aria-label="New post"], [aria-label="Create"], svg[aria-label="Home"]'
 
 
-def check_logged_in(page):
+def check_logged_in(page: Any) -> None:
     """Fail fast when Instagram is logged out, before any wait. Waits up to 15 s for either side to draw, then looks
     for the logged-out markers: the login form, or the sign-up link on the "Continue as <account>" screen, which has
     no username field (2026-12-10: the field-only check passed that screen as logged in, and the run timed out at
@@ -136,7 +140,7 @@ def check_logged_in(page):
                            "Sign in to igbot-profile manually (nothing was posted).")
 
 
-def dismiss_blocking_dialogs(page):
+def dismiss_blocking_dialogs(page: Any) -> None:
     for _ in range(2):
         btn = page.get_by_role("button", name=re.compile(r"^Not Now$", re.IGNORECASE)).first
         if btn.count() > 0:
@@ -150,7 +154,7 @@ def dismiss_blocking_dialogs(page):
             break
 
 
-def click_next(page, step_label):
+def click_next(page: Any, step_label: str) -> None:
     print(f"  Clicking Next ({step_label})...")
     btn = page.get_by_role("button", name="Next")
     if btn.count() == 0:
@@ -160,7 +164,7 @@ def click_next(page, step_label):
     page.wait_for_timeout(2000)
 
 
-def get_recent_reel_urls(page, count=3):
+def get_recent_reel_urls(page: Any, count: int = 3) -> list[str]:
     page.goto(f"https://www.instagram.com/{IG_USERNAME}/reels/")
     try:
         page.wait_for_load_state("domcontentloaded", timeout=20000)
@@ -173,10 +177,10 @@ def get_recent_reel_urls(page, count=3):
     )
 
 
-def scrape_reel_ids(page):
+def scrape_reel_ids(page: Any) -> list[str]:
     """Every /reel/<id> on the profile's Reels tab, as bare canonical URLs."""
     urls = get_recent_reel_urls(page, 50)
-    out = []
+    out: list[str] = []
     for u in urls:
         m = re.search(r"/reel/([A-Za-z0-9_-]+)", u or "")
         if m:
@@ -186,7 +190,7 @@ def scrape_reel_ids(page):
     return out
 
 
-def find_new_reel(page, baseline, timeout_ms):
+def find_new_reel(page: Any, baseline: list[str], timeout_ms: int) -> str | None:
     """Poll the Reels tab until a reel NOT in the baseline appears. Returns its
     URL or None. Cannot return a pre-existing reel by construction."""
     start = time.monotonic()
@@ -207,7 +211,7 @@ def find_new_reel(page, baseline, timeout_ms):
         page.wait_for_timeout(GRID_POLL_INTERVAL_MS)
 
 
-def save_error_evidence(page, label):
+def save_error_evidence(page: Any, label: str) -> Path:
     DEBUG_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     png = DEBUG_DIR / f"{label}-{stamp}.png"
@@ -224,11 +228,11 @@ def save_error_evidence(page, label):
     return png
 
 
-def _now_iso():
+def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def main():
+def main() -> None:
     data = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
 
     # Bail if anything is stuck in 'posting' — those need manual review. Prior
@@ -279,9 +283,7 @@ def main():
             args=["--disable-blink-features=AutomationControlled"],
             no_viewport=True,
         )
-        browser.add_init_script(
-            "Object.defineProperty(navigator, 'webdriver', { get: () => undefined });"
-        )
+        browser.add_init_script("Object.defineProperty(navigator, 'webdriver', { get: () => undefined });")
         page = browser.pages[0] if browser.pages else browser.new_page()
 
         try:
@@ -395,8 +397,8 @@ def main():
                 # Stay on the trigger via hover, then keep mouse inside the menu region
                 # while moving to the option, then click WITHOUT leaving the menu.
                 trig_bbox = crop_trigger.bounding_box()
-                tcx = trig_bbox["x"] + trig_bbox["width"] / 2
-                tcy = trig_bbox["y"] + trig_bbox["height"] / 2
+                _ = trig_bbox["x"] + trig_bbox["width"] / 2
+                _ = trig_bbox["y"] + trig_bbox["height"] / 2
                 try:
                     # Hover the trigger — opens menu if it's hover-driven
                     crop_trigger.hover()
@@ -555,12 +557,10 @@ def main():
                 if baseline:
                     raise RuntimeError(
                         f"IG returned an error after Share: {err_body} "
-                        "(verified NOT on the Reels grid, safe to reset to pending)"
-                    )
+                        "(verified NOT on the Reels grid, safe to reset to pending)")
                 raise RuntimeError(
                     f"IG returned an error after Share: {err_body} "
-                    "(grid diff skipped, empty baseline: CHECK THE GRID before re-posting)"
-                )
+                    "(grid diff skipped, empty baseline: CHECK THE GRID before re-posting)")
 
             p_row = short["platforms"][PLATFORM]
             p_row["posted_at"] = _now_iso()
