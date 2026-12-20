@@ -1,0 +1,35 @@
+{
+  "about": "The sign-ins the away-check plugin (claude-toolkit, plugins/away-check) checks when Mike says he is leaving, so a run left alone doesn't stop on a signed-out profile (the kitchen video, 2026-12-19: Envato). By hand, from the folder that holds both repos: python claude-toolkit/plugins/away-check/scripts/away_check.py run. A cookie check reads the Chrome profile's cookie file and opens no window. Not covered yet: the YouTube API token and the posting profiles.",
+  "checks": [
+    {
+      "name": "Claude (every headless agent)",
+      "run": ["claude", "auth", "status"],
+      "pass_if": "\"loggedIn\": true",
+      "expires_field": "loginExpiresAt",
+      "min_hours": 24,
+      "fix": "claude auth login"
+    },
+    {
+      "name": "Envato (video b-roll)",
+      "cookie": {"chrome_profile": "envato-profile", "host": "envato.com", "name": "envatoid", "min_hours": 12},
+      "fix": "python video-creation/skills/envato-broll/setup_envato.py, sign in, close the window"
+    },
+    {
+      "name": "ChatGPT (images)",
+      "cookie": {"chrome_profile": "chatgpt-profile", "host": "chatgpt.com", "name": "__Secure-next-auth.session-token", "min_hours": 12},
+      "fix": "python claude-toolkit/plugins/chatgpt-image/scripts/setup_chatgpt.py, sign in, close the window"
+    },
+    {
+      "name": "Higgsfield CLI (image and video generation)",
+      "run": ["higgsfield", "account", "status"],
+      "pass_if": "credits",
+      "fail_if": "Session expired|Not authenticated",
+      "fix": "higgsfield auth login"
+    },
+    {
+      "name": "Higgsfield web (the voice skill)",
+      "cookie": {"chrome_profile": "hfbot-profile", "host": "higgsfield.ai", "name": "__session", "min_hours": 12},
+      "fix": "sign in to higgsfield.ai in the hfbot-profile Chrome (claude-toolkit/plugins/higgsfield/README.md)"
+    }
+  ]
+}
