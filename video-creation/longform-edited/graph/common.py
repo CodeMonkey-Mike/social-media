@@ -28,6 +28,7 @@ from datetime import datetime
 from pathlib import Path
 from functools import partial
 from typing import IO, Any, Callable, List, Mapping, Optional, Sequence, cast
+from graph_types import NodeUpdate
 
 HERE = Path(__file__).resolve().parent            # longform-edited/graph/
 TRACK = HERE.parent                                # longform-edited/
@@ -493,7 +494,7 @@ def record_step(state: Mapping[str, Any], node: str, status: str, detail: str = 
     return steps
 
 
-def fail_node(state: Mapping[str, Any], node: str, why: str, output: str = "") -> dict[str, Any]:
+def fail_node(state: Mapping[str, Any], node: str, why: str, output: str = "") -> NodeUpdate:
     tail = ("\n" + output[-1500:]) if output else ""
     print(f"[longform] {node}: FAILED — {why}", flush=True)
     return {"steps": record_step(state, node, "failed", why), "status": "failed",
@@ -703,7 +704,7 @@ def resume_cmd(state: Mapping[str, Any], extra: str) -> str:
             f"\"{state.get('project')}\"{t} --resume {extra}")
 
 
-def gate(state: Mapping[str, Any], name: str, what: str, review: Sequence[str | Path]) -> dict[str, Any]:
+def gate(state: Mapping[str, Any], name: str, what: str, review: Sequence[str | Path]) -> NodeUpdate:
     """Mike's approval gate. Approved earlier (GRAPH-PROGRESS.json) or via --approve on
     this invocation -> pass. Otherwise interrupt: the run stops here (exit 2) and prints
     the resume command; the resumed node records the approval on disk."""
@@ -730,8 +731,7 @@ def gate(state: Mapping[str, Any], name: str, what: str, review: Sequence[str | 
     return fail_node(state, node, f"resumed without --approve {name}")
 
 
-def placeholder(state: Mapping[str, Any], node: str, how: str, artifact: Optional[Callable[[], bool]] = None,
-                artifact_desc: str = "") -> dict[str, Any]:
+def placeholder(state: Mapping[str, Any], node: str, how: str, artifact: Optional[Callable[[], bool]] = None, artifact_desc: str = "") -> NodeUpdate:
     """A step the graph does not automate YET (full-span topology from day one, per
     ORCHESTRATOR-PLAN: un-migrated steps are interrupt placeholders). If the step's
     ARTIFACT is already on disk (done by hand, or by an earlier run) it passes silently;
