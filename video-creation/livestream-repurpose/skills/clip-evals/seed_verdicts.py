@@ -124,8 +124,8 @@ def build(dry_run: bool) -> int:
                     break
                 dead = set(g[gate]["deleted"])
                 for c in alive:
-                    lines.append(ce._verdict_line(batch, gate, c, "killed" if c["clip_id"] in dead else "kept",
-                                                  g[gate]["at"], meta, gate == "4b", "seed"))
+                    lines.append(ce.verdict_line(batch, gate, c, "killed" if c["clip_id"] in dead else "kept",
+                                                 g[gate]["at"], meta, gate == "4b", "seed"))
                 alive = [c for c in alive if c["clip_id"] not in dead]
             note = f"{len(clips)} proposed, {len(killed_all)} killed"
         else:
@@ -133,8 +133,8 @@ def build(dry_run: bool) -> int:
             # keep the kills as facts, tie them to nothing
             for gate in ce.GATES:
                 for cid in (g.get(gate) or {}).get("deleted") or []:
-                    lines.append(ce._verdict_line(batch, gate, {"clip_id": cid}, "killed", g[gate]["at"], meta,
-                                                  False, "seed"))
+                    lines.append(ce.verdict_line(batch, gate, {"clip_id": cid}, "killed", g[gate]["at"], meta,
+                                                 False, "seed"))
             note = f"UNMATCHED: {len(lines)} kill(s) kept as facts, the batch is left out of scores"
         fresh = [x for x in lines if (x["batch"], x["clip_id"], x["gate"]) not in have]
         new.extend(fresh)

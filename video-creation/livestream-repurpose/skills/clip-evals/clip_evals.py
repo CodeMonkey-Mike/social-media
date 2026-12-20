@@ -284,7 +284,7 @@ def stamp_selection(batch: str, plan_path: Path, template: str, brief, sources: 
     return info["prompt_version"]
 
 
-def _verdict_line(batch, gate, clip, verdict, at, meta, with_proposal, source) -> dict:
+def verdict_line(batch, gate, clip, verdict, at, meta, with_proposal, source) -> dict:
     segs = segs_of(clip)
     line = {
         "v": SCHEMA, "type": "verdict", "batch": batch, "clip_id": clip.get("clip_id"),
@@ -318,8 +318,8 @@ def record_gate(batch: str, gate: str, plan: dict, missed: Optional[str] = None,
             counts["already"] += 1
             return
         have.add(key)
-        new.append(_verdict_line(batch, gate, clip, verdict, when, meta,
-                                 (batch, clip.get("clip_id")) not in has_proposal, source))
+        new.append(verdict_line(batch, gate, clip, verdict, when, meta,
+                                (batch, clip.get("clip_id")) not in has_proposal, source))
         counts[verdict] += 1
 
     for clip in plan.get("clips") or []:
