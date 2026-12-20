@@ -28144,16 +28144,6 @@
                 }
             }
         ],
-        "./video-creation/longform-edited/skills/doc-reference/lint_docset.py": [
-            {
-                "code": "reportAttributeAccessIssue",
-                "range": {
-                    "startColumn": 11,
-                    "endColumn": 22,
-                    "lineCount": 1
-                }
-            }
-        ],
         "./video-creation/longform-edited/skills/doc-reference/lint_screenplay.py": [
             {
                 "code": "reportAttributeAccessIssue",

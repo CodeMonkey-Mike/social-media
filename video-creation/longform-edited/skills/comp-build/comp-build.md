@@ -459,6 +459,17 @@ scale-in on each container/sub-point swap (hand-rolled `interpolate`, NOT `Trans
   Mechanically: the node is correct when a frame just BEFORE the engine window and a frame just INSIDE it are
   identical except for the effect. Extract both and compare — that one check catches all four. Run it on EVERY
   face-side window (each face whip, leak, face-out), not a sample: the Freeze clamp above only bites past the midpoint.
+- **A cut INTO a live face freezes the face (Mike, kitchen 2026-12-20: "my face freezes for about half a second when the
+  glitch happens in an opening face scene").** An engine works on still frames, so after its swap it shows ONE frame of
+  the incoming scene until its window ends: `blocks-max-3` holds the face for 19 frames (0.63 s) while he is already
+  talking. It is the video's face pick and Mike may keep it (kitchen keeps it at 2:16 and 12:16). When he wants the face
+  live from his first word, two ways, both his call per cut:
+  - **the window ENDS on the cut**: `<Sequence from={F(cut) - win} durationInFrames={win}>`, the incoming still = the
+    face's FIRST frame (so the hand-over to the live face is the same picture), and the TRANSITION-PLAN row carries
+    `"ends_on_cut": true`, which `mix_music.py` reads to start the sound with the picture (`lib_sfx_start`). kitchen
+    uses `lib:spin-twirl-short-cw` this way on its three intro cut-ins (he picked it from four rendered side by side);
+  - **a plain cross dissolve** (`hand:fade`, 12 frames centred on the cut, the face's first frame waiting under the
+    cover): kitchen 9:39.8 and 11:45.2.
 - **⛔ A transition PLANNED in `TRANSITIONS.md` is not a transition WIRED in the comp**, and a wired one whose
   plates/tiles/SFX were never copied into the lean project `assets/transitions/` renders as a plain cut. Neither
   errors: the effect is just silently missing (ethereum-rwa shipped v6+v7 with `STILL_FX` declared but never
