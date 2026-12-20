@@ -15,14 +15,17 @@ Usage: python mix_short.py <media/<project>> --video <short-video.mp4> --work <_
 Machine lines: SHORT-MIX spans=N cta=<file> bed=<chapter> · SHORT-MIX-DONE out=<file> dur=X lufs=Y peak=Z · PROGRESS 100%
 """
 import argparse
+import io
 import json
 import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 CTA = REPO / "video-creation" / "assets" / "vo" / "cta-watch-full.mp3"
@@ -32,7 +35,7 @@ LIBRARY = REPO / "video-creation" / "assets" / "music" / "library.json"
 UNDER_LU = 17.0   # a bed with no measured seat sits this far under the voice (longform-presentation drone_bed.py's level)
 
 
-def duration(p):
+def duration(p: Path) -> float:
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)], capture_output=True, text=True)
     try:
         return float(r.stdout.strip().splitlines()[0])
@@ -40,20 +43,20 @@ def duration(p):
         return 0.0
 
 
-def lufs_peak(p):
+def lufs_peak(p: Path) -> tuple[float | None, float | None]:
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(p), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True)
     m = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
     k = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", r.stderr)
     return (float(m[-1]) if m else None), (float(k[-1]) if k else None)
 
 
-def library_file(track_id):
+def library_file(track_id: str) -> Path | None:
     """The audio file of a music-library track id (a presentation drone plan names the track, not a repo path)."""
     row = next((r for r in json.loads(LIBRARY.read_text(encoding="utf-8"))["tracks"] if r["id"] == track_id), None)
     return REPO / "video-creation" / row["folder"] / row["primary_file"] if row else None
 
 
-def seat_db(bed_file, bed_in, total, wavs):
+def seat_db(bed_file: Path, bed_in: float, total: float, wavs: list[Path]) -> float:
     """Gain that puts the bed's cut UNDER_LU below the integrated loudness of the VO spans."""
     with tempfile.TemporaryDirectory() as tmp:
         vo, cut = Path(tmp) / "vo.wav", Path(tmp) / "bed.wav"
@@ -67,7 +70,7 @@ def seat_db(bed_file, bed_in, total, wavs):
     return round(v - UNDER_LU - b, 2)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project_dir")
     ap.add_argument("--video", required=True)
@@ -89,10 +92,10 @@ def main():
     # the bed: the chapter the hook (first span) came from, per MUSIC-PLAN (final-time span -> source time)
     plan = json.loads((proj / "MUSIC-PLAN.json").read_text(encoding="utf-8"))
     paused = sorted(proj.glob("spine/*.paused.json"))
-    meta = json.loads(paused[-1].read_text(encoding="utf-8")) if paused else {"pauses": [], "pause_s": 0}
+    meta: dict[str, Any] = json.loads(paused[-1].read_text(encoding="utf-8")) if paused else {"pauses": [], "pause_s": 0}
     card_t, pause = [float(p["at"]) for p in meta.get("pauses") or []], float(meta.get("pause_s") or 0)
 
-    def unsh(t_final):  # final -> source seconds (undo the card pauses)
+    def unsh(t_final: float) -> float:  # final -> source seconds (undo the card pauses)
         t = t_final
         for c in sorted(card_t):
             if t > c + pause:
@@ -112,7 +115,7 @@ def main():
     if no_music:
         bed = None
     no_whoosh = a.no_whoosh or plan.get("no_sfx") is True
-    bed_file = bed_db = None
+    bed_file, bed_db = Path(), 0.0   # both set below when there is a bed, and read only then
     bed_in = 0.0
     if bed:
         bed_file = REPO / bed["source_file"] if not Path(bed["source_file"]).is_absolute() else Path(bed["source_file"])

@@ -15,25 +15,25 @@ Usage:
 import argparse, os, re, subprocess, sys
 
 
-def dur(p):
+def dur(p: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "csv=p=0", p]).decode().strip())
 
 
-def stream_dur(p, kind):
+def stream_dur(p: str, kind: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-select_streams", f"{kind}:0",
          "-show_entries", "stream=duration", "-of", "csv=p=0", p]).decode().strip())
 
 
-def detect_silences(src, noise, d):
+def detect_silences(src: str, noise: str, d: float) -> list[tuple[float, float]]:
     r = subprocess.run(["ffmpeg", "-i", src, "-af",
                         f"silencedetect=noise={noise}:d={d}", "-f", "null", "-"],
                        capture_output=True, text=True)
     starts = [float(x) for x in re.findall(r"silence_start:\s*([\d.]+)", r.stderr)]
     ends = [float(x) for x in re.findall(r"silence_end:\s*([\d.]+)", r.stderr)]
-    spans = []
+    spans: list[tuple[float, float]] = []
     for s in starts:
         e = next((e for e in ends if e > s), None)
         if e is not None:
@@ -41,7 +41,7 @@ def detect_silences(src, noise, d):
     return spans
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("--out", required=True)

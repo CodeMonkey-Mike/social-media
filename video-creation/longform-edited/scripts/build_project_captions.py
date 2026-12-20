@@ -22,6 +22,7 @@ Usage: python build_project_captions.py <media/<project>> [--scope ALL] [--min-h
 Machine line: CAPTIONS-BUILT groups=N windows=N file=<ts>
 """
 import argparse
+import io
 import json
 import re
 import subprocess
@@ -29,7 +30,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = Path(__file__).resolve().parent
 TRACK = HERE.parent
 REPO = TRACK.parents[1]
@@ -54,13 +56,13 @@ def pascal(slug: str) -> str:
 MIN_TAIL = 0.30   # seconds a caption group needs before its window's end to be worth showing
 
 
-def subtract(windows, offs):
+def subtract(windows: list[tuple[float, float]], offs: list[tuple[float, float]]) -> list[tuple[float, float]]:
     """windows minus every OFF span (a window split by a span keeps both sides; slivers under 50 ms dropped)."""
-    out = []
+    out: list[tuple[float, float]] = []
     for a, b in windows:
         pieces = [(a, b)]
         for x, y in offs:
-            nxt = []
+            nxt: list[tuple[float, float]] = []
             for p, q in pieces:
                 if y <= p or x >= q:
                     nxt.append((p, q))
@@ -74,14 +76,14 @@ def subtract(windows, offs):
     return out
 
 
-def words_json(proj: Path, scope: str):
+def words_json(proj: Path, scope: str) -> Path | None:
     sp = proj / "spine"
     cands = sorted(sp.glob(f"{scope}.*.medium-words.json"), key=lambda p: p.name)
     cands = [c for c in cands if ".paused." not in c.name]  # captions are SOURCE times, pre-pause
     return cands[-1] if cands else None
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project_dir")
     ap.add_argument("--scope", default="ALL")
