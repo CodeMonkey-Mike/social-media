@@ -12,11 +12,13 @@
 # dated entry (the log is a decision trail). Prints INIT ok ... + PROGRESS 100%.
 
 import argparse
+import io
 import sys
 from datetime import date
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 TRACK = HERE.parent

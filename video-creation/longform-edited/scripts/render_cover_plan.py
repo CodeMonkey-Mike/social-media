@@ -18,24 +18,27 @@ The CLIP INSERTS worklist (skills/clip-inserts, 2026-10-09) renders on every vid
 "(none this video)" row carrying `clip_inserts_note`, so the consideration is visible at GATE 3 either way.
 """
 import argparse
+import io
 import json
 import re
 import sys
 from datetime import date
 from pathlib import Path
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 REF_LIB = "schedule-tweets/images/reference/"
 
 
-def mmss(t):
+def mmss(t: float | str) -> str:
     t = float(t)
     return f"{int(t // 60)}:{t % 60:05.2f}"
 
 
-def chapter_titles(proj: Path):
+def chapter_titles(proj: Path) -> dict[str, str]:
     """CH -> title from AS-RECORDED.md's `### CHn - TITLE (...)` headers (falls back to the id)."""
-    out = {}
+    out: dict[str, str] = {}
     p = proj / "AS-RECORDED.md"
     if p.is_file():
         for m in re.finditer(r"^###\s+(CH\s*\d+)\s*[-:]\s*([^(\n]+)", p.read_text(encoding="utf-8"), re.M):
@@ -43,7 +46,7 @@ def chapter_titles(proj: Path):
     return out
 
 
-def render_broll(plan: dict, proj: Path) -> str:
+def render_broll(plan: dict[str, Any], proj: Path) -> str:
     L = []
     L.append(f"# {proj.name} - BROLL-PLAN (acquisition + build worklists)")
     L.append(f"_Rendered {date.today().isoformat()} from `COVER-PLAN.json` (the coverage-strategist's proposal, gated by Mike at GATE 3) "
@@ -67,7 +70,7 @@ def render_broll(plan: dict, proj: Path) -> str:
              "set per video with `run.py --container-theme dark|light`; receipts, b-roll and images are unaffected).")
     L.append("")
     themes = plan.get("chapter_themes") or {}
-    def ch_of(beat):
+    def ch_of(beat: object) -> str | None:
         m = re.match(r"\s*(CH\d+)", str(beat or ""))
         return m.group(1) if m else None
     if themes:
@@ -162,7 +165,7 @@ def render_broll(plan: dict, proj: Path) -> str:
     slides = [c for c in conts if c.get("kind") in ("card", "title", "slide", "container")]
     L.append(f"## CHARTS build worklist ({len(charts)}) - Type 1 ANIMATED (code, animates for real) · Type 2 SYSTEM-DESIGN (code-rendered stills) (agent: chart-builder)")
     L.append("")
-    def accent_of(beats):
+    def accent_of(beats: list[str] | None) -> str:
         th = themes.get(ch_of((beats or [""])[0]) or "", {}) if themes else {}
         return f"{th.get('accent', '')} ({th.get('accent_name', '')})" if th else "stylesheet default"
     L.append("| id | Type | What moves / which states | Placement (beats) | Data source | Chapter accent | Status |")
@@ -236,7 +239,7 @@ def render_broll(plan: dict, proj: Path) -> str:
     return "\n".join(L) + "\n"
 
 
-def render_prep(plan: dict, proj: Path) -> str:
+def render_prep(plan: dict[str, Any], proj: Path) -> str:
     titles = chapter_titles(proj)
     L = []
     L.append(f"# {proj.name} - EDIT-PLAN-prep (beat-indexed layer plan)")
@@ -267,7 +270,7 @@ def render_prep(plan: dict, proj: Path) -> str:
                  + "; ".join(f"{r.get('id')} {mmss(float(r.get('tIn') or 0))}-{mmss(float(r.get('tOut') or 0))} "
                              f"{str(r.get('cover_type', '')).upper()} {r.get('asset', '')}" for r in fbs))
         L.append("")
-    beats = sorted(plan.get("cover_beats") or [], key=lambda x: float(x["tIn"]))
+    beats: list[dict[str, Any]] = sorted(plan.get("cover_beats") or [], key=lambda x: float(x["tIn"]))
     by_ch = {}
     for b in beats:
         by_ch.setdefault(b.get("chapter", "CH?"), []).append(b)
@@ -287,7 +290,7 @@ def render_prep(plan: dict, proj: Path) -> str:
     return "\n".join(L) + "\n"
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project_dir")
     ap.add_argument("--force", action="store_true")

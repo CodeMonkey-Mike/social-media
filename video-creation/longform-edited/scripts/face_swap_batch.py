@@ -20,19 +20,22 @@ Machine lines: SWAP-WINDOW ok|FAIL name=<n> ... and a final SWAP-BATCH ok|FAIL s
 import argparse, json, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Any
+
+from script_types import SwapSidecar
 
 HERE = Path(__file__).resolve().parent
 FPS = 30
 
 
-def run(cmd, **kw):
+def run(cmd: list[str], **kw: Any) -> tuple[int, str]:
     # stdin closed for every child (and the ffmpeg they start, which inherit it): ffmpeg without -nostdin blocked for minutes on an
     # inherited stdin when the batch ran from a background shell (only-18-months-left F7 source, 2026-10-26: 0.6 s CPU in 7 min)
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, **kw)
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 
-def map_out_to_src(t, cuts):
+def map_out_to_src(t: float, cuts: list[list[float]]) -> float:
     """out-time -> source-time for a cut list expressed in SOURCE time ([start, end] removed)."""
     src = t
     for s, e in sorted(cuts):
@@ -43,20 +46,20 @@ def map_out_to_src(t, cuts):
     return src
 
 
-def cut_list(p):
+def cut_list(p: Path) -> list[list[float]]:
     """the removed spans [[start, end], ...] in the stage's INPUT time, from a desilencer map (`cuts`: [[s, e]]) or a
     burst-removal sidecar (`cuts`: [{"cut_start", "cut_end", ...}])."""
     return [[float(c["cut_start"]), float(c["cut_end"])] if isinstance(c, dict) else [float(c[0]), float(c[1])]
             for c in json.loads(p.read_text(encoding="utf-8"))["cuts"]]
 
 
-def insert_stages(S, scope, above):
+def insert_stages(S: Path, scope: str, above: str) -> list[tuple[str, float, float, str]]:
     """the INSERT stages lettered above `above` (the final desilence letter) -> [(letter, at, dur, file)]: a sidecar
     `<scope>.<x>.<name>.json` whose `insert` names the point it went in at, in the previous stage's time (`at_<letter>_s`), and
     the time it added (`shift_after_s`, else the insert's `dur_s`). First one: only-18-months-left `ALL.f.restored.json`
     (2026-10-26, 0.233 s of the clipped "nothing" put back at e 332.5). A sidecar of any other shape (a lead-in offset, the evals
     breath insert with `at_s`, card pauses, an audio-only pickup) is not read, so those chains map exactly as before."""
-    out = []
+    out: list[tuple[str, float, float, str]] = []
     for p in sorted(S.glob(f"{scope}.?.*.json")):
         x = p.name[len(scope) + 1]
         if x <= above or p.name.endswith(("-words.json", ".map.json", ".cuts.json")):
@@ -75,7 +78,7 @@ def insert_stages(S, scope, above):
     return out
 
 
-def approx_src_for(P, scope, t_final):
+def approx_src_for(P: Path, scope: str, t_final: float) -> float:
     """final-spine time -> a.defumbled time, back through the time-moving stages ON DISK (same chain rule as list_face_joins.py):
     first any INSERT stage lettered above the final desilence (insert_stages: t after the insert moves back by its length, t
     inside it maps to the insert point), then the FINAL desilence map = the highest-letter `<scope>.<x>.desilenced.map.json`
@@ -106,14 +109,14 @@ def approx_src_for(P, scope, t_final):
     return round(t_b, 3)          # blackout does not move time: b == a
 
 
-def final_spine_of(P, scope):
+def final_spine_of(P: Path, scope: str) -> Path | None:
     """the FINAL spine: highest letter from c up, never a lowbps / paused file (same rule as build_face_swap_source.final_spine)."""
     hits = sorted(h for h in (P / "spine").glob(f"{scope}.?.*.mp4")
                   if h.name[len(scope) + 1] >= "c" and ".lowbps." not in h.name and ".paused." not in h.name)
     return hits[-1] if hits else None
 
 
-def prebuilt(P, scope, name, w0, w1, handle):
+def prebuilt(P: Path, scope: str, name: str, w0: float, w1: float, handle: float | None) -> dict[str, Any] | None:
     """the source + voice reference already built for EXACTLY this window (--reuse-sources): the same window frames, the
     current final spine, the same head handle, the clip on disk and a voice reference written after it; else None (rebuild)."""
     sj = P / "assets/face-swap" / f"{name}-raw-for-higgsfield.json"
@@ -130,18 +133,18 @@ def prebuilt(P, scope, name, w0, w1, handle):
     return src
 
 
-def sidecar_single(P, name, w0, w1):
+def sidecar_single(P: Path, name: str, w0: float, w1: float) -> SwapSidecar:
     D = P / "assets/face-swap"
     src = json.loads((D / f"{name}-raw-for-higgsfield.json").read_text(encoding="utf-8"))
     clip = D / f"{name}-higgsfield-bg-swap.mp4"
-    rc, out = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=nb_frames,duration", "-of", "csv=p=0", str(clip)])
+    _, out = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=nb_frames,duration", "-of", "csv=p=0", str(clip)])
     dur, nb = out.strip().split(",")[0], out.strip().split(",")[1] if "," in out else ""
-    rep = {}
+    rep: dict[str, Any] = {}
     rj = clip.with_suffix(".retime.json")
     if rj.is_file():
         rep = json.loads(rj.read_text(encoding="utf-8"))
     at = float(src["window_starts_at_clip_s"])
-    side = {"name": name, "clip": str(clip), "clip_frames": int(nb) if nb.isdigit() else None, "clip_s": round(float(dur), 3), "fps": FPS,
+    side: SwapSidecar = {"name": name, "clip": str(clip), "clip_frames": int(nb) if nb.isdigit() else None, "clip_s": round(float(dur), 3), "fps": FPS,
             "window_s": [w0, w1], "window_frames": [round(w0 * FPS), round(w1 * FPS)],
             "window_starts_at_clip_s": at, "window_starts_at_clip_frame": round(at * FPS),
             "built_from": "one generation (window under ~8 s)", "retime": rep}
@@ -149,7 +152,7 @@ def sidecar_single(P, name, w0, w1):
     return side
 
 
-def preview(P, scope, name, side):
+def preview(P: Path, scope: str, name: str, side: SwapSidecar) -> Path:
     Q = P / "_previews/qa/bg-swap"; Q.mkdir(parents=True, exist_ok=True)
     at = side["window_starts_at_clip_s"]; w0, w1 = side["window_s"]; L = w1 - w0
     # the FINAL spine (highest letter from c up), not a fixed d.desilenced: a burst-removal / lead-in / breath stage
@@ -178,7 +181,7 @@ def preview(P, scope, name, side):
     return prev
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project"); ap.add_argument("--windows", required=True); ap.add_argument("--backdrop", required=True)
     ap.add_argument("--prompt-file", required=True); ap.add_argument("--look-ref", default=None)
@@ -192,14 +195,14 @@ def main():
     wins = json.loads(Path(a.windows).read_text(encoding="utf-8"))
     if a.only:
         keep = {s.strip() for s in a.only.split(",")}; wins = [w for w in wins if w["name"] in keep]
-    results = {}
+    results: dict[str, tuple[str, str]] = {}
 
     # A prompt file holding `{line}` is a TEMPLATE: every window gets its own prompt, assets/face-swap/<name>-prompt.txt,
     # with ITS spoken words pinned (windows.json "line"). Without them Seedance re-synthesises the speech and can invent
     # dialogue that the lips then follow (only-18-months-left F1 v1, 2026-10-26: "...the first wave of Jack's attack on the
     # Citadel", retime residual 280 ms, FAIL). Checked here, before any credit is spent. No `{line}`: one prompt for all, as before.
     template = Path(a.prompt_file).read_text(encoding="utf-8")
-    prompt_for = {}
+    prompt_for: dict[str, str] = {}
     for w in wins:
         n = w["name"]
         if "{line}" not in template:
@@ -263,7 +266,7 @@ def main():
     # 3: generations, --parallel at a time
     todo = [w["name"] for w in wins if w["name"] not in results]
 
-    def gen(n):
+    def gen(n: str) -> tuple[str, bool, str]:
         cmd = [sys.executable, str(HERE / "gen_face_swap.py"), str(P), n, "--backdrop", a.backdrop, "--prompt-file", prompt_for[n]]
         if a.look_ref: cmd += ["--look-ref", a.look_ref]
         rc, out = run(cmd)
