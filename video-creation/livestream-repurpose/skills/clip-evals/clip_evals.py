@@ -29,14 +29,18 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
 import shutil
 import sys
+from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
+
+from clip_evals_types import MissItem, NoiseRow, PromptInfo, ReasonResult, RecordRow, RecordScore
 
 HERE = Path(__file__).resolve().parent
 LSR = HERE.parents[1]                       # video-creation/livestream-repurpose
@@ -83,11 +87,11 @@ def now_iso() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
-def _warn(msg: str):
+def _warn(msg: str) -> None:
     print(f"[clip-evals] WARNING: {msg}", file=sys.stderr, flush=True)
 
 
-def _write_json_atomic(path: Path, data):
+def _write_json_atomic(path: Path, data: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
@@ -96,7 +100,7 @@ def _write_json_atomic(path: Path, data):
 
 # ── the record (append-only) ─────────────────────────────────────────────────
 
-def read_jsonl(path: Path) -> list:
+def read_jsonl(path: Path) -> list[dict[str, Any]]:
     if not path.is_file():
         return []
     out = []
@@ -111,11 +115,11 @@ def read_jsonl(path: Path) -> list:
     return out
 
 
-def read_record() -> list:
+def read_record() -> list[dict[str, Any]]:
     return read_jsonl(record_path())
 
 
-def append_jsonl(path: Path, lines: list):
+def append_jsonl(path: Path, lines: list[dict[str, Any]]) -> None:
     """Append only. Nothing in this module rewrites or trims a .jsonl file."""
     if not lines:
         return
@@ -134,7 +138,7 @@ def append_jsonl(path: Path, lines: list):
 
 # ── clips, segments, matching ────────────────────────────────────────────────
 
-def segs_of(clip) -> list:
+def segs_of(clip: Optional[dict[str, Any]]) -> list[list[float]]:
     """A clip's segments as [[start, end], ...] seconds on the vertical master."""
     out = []
     for s in (clip or {}).get("segments") or []:
@@ -147,7 +151,7 @@ def segs_of(clip) -> list:
     return out
 
 
-def _merge(segs: list) -> list:
+def _merge(segs: list[list[float]]) -> list[list[float]]:
     out = []
     for a, b in sorted(segs):
         if out and a <= out[-1][1]:
@@ -157,11 +161,11 @@ def _merge(segs: list) -> list:
     return out
 
 
-def seconds(segs: list) -> float:
+def seconds(segs: list[list[float]]) -> float:
     return round(sum(b - a for a, b in _merge(segs)), 2)
 
 
-def overlap(x: list, y: list) -> float:
+def overlap(x: list[list[float]], y: list[list[float]]) -> float:
     """Seconds two clips have in common (each clip may be several segments)."""
     x, y = _merge(x), _merge(y)
     i = j = 0
@@ -177,7 +181,7 @@ def overlap(x: list, y: list) -> float:
     return total
 
 
-def match_score(x: list, y: list) -> tuple:
+def match_score(x: list[list[float]], y: list[list[float]]) -> tuple[float, float]:
     """(share of the SHORTER clip that is common, intersection over union)."""
     inter, dx, dy = overlap(x, y), seconds(x), seconds(y)
     if not inter or not dx or not dy:
@@ -185,7 +189,7 @@ def match_score(x: list, y: list) -> tuple:
     return inter / min(dx, dy), inter / (dx + dy - inter)
 
 
-def best_match(pick_segs: list, judged: list) -> Optional[dict]:
+def best_match(pick_segs: list[list[float]], judged: list[dict[str, Any]]) -> Optional[dict[str, Any]]:
     """The judged clip a new pick corresponds to, or None. A candidate must share >= MATCH_MIN of the shorter
     clip; among candidates the highest intersection-over-union wins, which tells a long clip from the short
     impact clip cut out of it."""
@@ -218,7 +222,7 @@ def agent_model() -> Optional[str]:
     return "/".join(v for v in (got["model"], got["effort"]) if v) or None
 
 
-def prompt_info(template: str) -> dict:
+def prompt_info(template: str) -> PromptInfo:
     """The version of everything that steers the strategist: its agent file, the two doctrine skills it reads,
     and the instruction text the graph sends (`template` = that text with placeholders for the paths)."""
     parts = {k: (git_blob_hash(p) if p.is_file() else None) for k, p in PROMPT_FILES.items()}
@@ -228,7 +232,7 @@ def prompt_info(template: str) -> dict:
             "prompt_parts": parts, "model": agent_model()}
 
 
-def fell_back(log: Path, offset: int, limit_re) -> bool:
+def fell_back(log: Path, offset: int, limit_re: re.Pattern[str]) -> bool:
     """True when the agent log shows the Fable-limit refusal since `offset` (so the run finished on Opus)."""
     try:
         with open(log, "rb") as f:
@@ -240,7 +244,8 @@ def fell_back(log: Path, offset: int, limit_re) -> bool:
 
 # ── what the batch graph calls ───────────────────────────────────────────────
 
-def save_transcripts(batch: str, sources: dict, master_seconds=None, brief=None) -> int:
+def save_transcripts(batch: str, sources: dict[str, Optional[Path]], master_seconds: Optional[float] = None,
+                     brief: Optional[str] = None) -> int:
     """Keep the transcript files the strategist read (cleanup recycles the originals with the batch)."""
     dest = transcripts_dir(batch)
     copied = 0
@@ -256,8 +261,7 @@ def save_transcripts(batch: str, sources: dict, master_seconds=None, brief=None)
             "v": SCHEMA, "batch": batch, "saved_at": now_iso(),
             "master_seconds": round(float(master_seconds), 2) if master_seconds else None,
             "last_word_seconds": last_word_seconds(dest / TRANSCRIPT_FILES["words"]),
-            "brief": brief if brief and brief != "none" else None,
-        })
+            "brief": brief if brief and brief != "none" else None})
     return copied
 
 
@@ -270,8 +274,8 @@ def last_word_seconds(words_file: Path) -> Optional[float]:
     return clock_to_seconds(stamps[-1]) if stamps else None
 
 
-def stamp_selection(batch: str, plan_path: Path, template: str, brief, sources: dict,
-                    master_seconds=None, fallback_model: Optional[str] = None) -> str:
+def stamp_selection(batch: str, plan_path: Path, template: str, brief: Optional[str], sources: dict[str, Optional[Path]],
+                    master_seconds: Optional[float] = None, fallback_model: Optional[str] = None) -> str:
     """Right after the strategist's plan validates: write WHICH PROMPT produced it into clip-plan.json (the
     prompt can change before the gate is approved, hours later) and keep the transcripts."""
     info = prompt_info(template)
@@ -284,7 +288,8 @@ def stamp_selection(batch: str, plan_path: Path, template: str, brief, sources: 
     return info["prompt_version"]
 
 
-def verdict_line(batch, gate, clip, verdict, at, meta, with_proposal, source) -> dict:
+def verdict_line(batch: str, gate: str, clip: dict[str, Any], verdict: str, at: Optional[str], meta: dict[str, Any],
+                 with_proposal: bool, source: str) -> dict[str, Any]:
     segs = segs_of(clip)
     line = {
         "v": SCHEMA, "type": "verdict", "batch": batch, "clip_id": clip.get("clip_id"),
@@ -300,8 +305,8 @@ def verdict_line(batch, gate, clip, verdict, at, meta, with_proposal, source) ->
     return line
 
 
-def record_gate(batch: str, gate: str, plan: dict, missed: Optional[str] = None, at: Optional[str] = None,
-                source: str = "gate") -> dict:
+def record_gate(batch: str, gate: str, plan: dict[str, Any], missed: Optional[str] = None, at: Optional[str] = None,
+                source: str = "gate") -> dict[str, int]:
     """Write one gate's verdicts. `plan` is clip-plan.json AFTER the gate's deletes were applied: `clips` are the
     survivors ("kept"), and `deleted_at_gate` rows for this gate are the kills (they carry the full clip).
     Safe to call twice: a (batch, clip, gate) already on record is skipped."""
@@ -312,7 +317,7 @@ def record_gate(batch: str, gate: str, plan: dict, missed: Optional[str] = None,
     meta = plan.get("eval") or {}
     new, counts = [], {"kept": 0, "killed": 0, "already": 0, "missed": 0}
 
-    def add(clip, verdict, when):
+    def add(clip: dict[str, Any], verdict: str, when: Optional[str]) -> None:
         key = (batch, clip.get("clip_id"), gate)
         if key in have:
             counts["already"] += 1
@@ -344,7 +349,7 @@ _SPAN_RE = re.compile(rf"^\s*({_CLOCK})(?:\s*(?:-|to)\s*({_CLOCK}))?\s*")
 _NEXT_SPAN_RE = re.compile(r"^\s*(?:,|and|&)\s*")
 
 
-def _lead_spans(raw: str) -> tuple:
+def _lead_spans(raw: str) -> tuple[list[list[Optional[float]]], str]:
     """The times an item starts with, and the note after them:
     "2:44-6:44, 28:04-28:53 the IPO talk" -> ([[164.0, 404.0], [1684.0, 1733.0]], "the IPO talk").
     A single timestamp is [start, None]."""
@@ -364,14 +369,14 @@ def _lead_spans(raw: str) -> tuple:
     return spans, re.sub(r"^\s*[,:]\s*", "", rest).strip()
 
 
-def _spans_of(line: dict) -> list:
+def _spans_of(line: Mapping[str, Any]) -> list[list[Any]]:
     """The stretches of a "missed" line. Lines written before 2026-11-16 carry only start / end."""
     if line.get("spans") is not None:
         return [list(sp) for sp in line["spans"]]
     return [[line["start"], line.get("end")]] if line.get("start") is not None else []
 
 
-def parse_missed(text: str) -> list:
+def parse_missed(text: str) -> list[MissItem]:
     """"12:30-14:10 the ETF rant; 45:00 kaspa hashrate" -> one item per `;` or line. An item may start with one time,
     one range, or SEVERAL separated by commas when the topic comes back more than once
     ("2:44-6:44, 28:04-28:53 the IPO talk" is ONE miss with two stretches). Times are optional; they are the
@@ -379,7 +384,7 @@ def parse_missed(text: str) -> list:
     which is what lets recall be 100% instead of unknown."""
     if (text or "").strip().lower() in ("none", "no", "nothing", "0"):
         return [{"none": True, "start": None, "end": None, "spans": [], "note": None}]
-    items = []
+    items: list[MissItem] = []
     for raw in re.split(r"[;\n]+", text or ""):
         raw = raw.strip()
         if not raw:
@@ -394,7 +399,7 @@ def record_missed(batch: str, text: str, gate: Optional[str] = None, at: Optiona
                   source: str = "cli") -> int:
     """Append "missed" lines. To add stretches to a miss ALREADY on record, record them again with the SAME note:
     lines of one batch that share a note are one miss (see miss_table), so recall still counts it once."""
-    def key(b, x):
+    def key(b: Optional[str], x: Mapping[str, Any]) -> tuple[Optional[str], bool, tuple[tuple[Any, ...], ...], Any]:
         return (b, bool(x.get("none")), tuple(tuple(sp) for sp in _spans_of(x)), x.get("note"))
     old = read_record()
     have = {key(x.get("batch"), x) for x in old if x.get("type") == "missed"}
@@ -413,7 +418,7 @@ def record_missed(batch: str, text: str, gate: Optional[str] = None, at: Optiona
 _REASON_RE = re.compile(r"^\s*(\d+)\s*[:=]\s*(.+?)\s*$", re.S)
 
 
-def parse_reasons(text: str) -> tuple:
+def parse_reasons(text: str) -> tuple[list[tuple[int, str]], list[str]]:
     """"2: duplicate of clip 1; 5: weak hook" -> ([(2, "duplicate of clip 1"), (5, "weak hook")], [unreadable items]).
     One item per `;` or line, each written as <clip number>: <reason>."""
     items, bad = [], []
@@ -429,7 +434,7 @@ def parse_reasons(text: str) -> tuple:
     return items, bad
 
 
-def record_reasons(batch: str, text: str, at: Optional[str] = None, source: str = "cli") -> dict:
+def record_reasons(batch: str, text: str, at: Optional[str] = None, source: str = "cli") -> ReasonResult:
     """WHY a clip was killed, in Mike's words. A kill counts in every score without one; the reason is what tells a
     prompt edit what to fix (a duplicate, a weak cut and an off-topic pick each need a different edit). All or
     nothing: if any item is unreadable or names a clip that is not a kill on record, nothing is written."""
@@ -459,7 +464,7 @@ def record_reasons(batch: str, text: str, at: Optional[str] = None, source: str 
     return {"recorded": len(new), "already": already, "problems": []}
 
 
-def reason_table(lines: list, batch: Optional[str] = None) -> dict:
+def reason_table(lines: list[dict[str, Any]], batch: Optional[str] = None) -> dict[tuple[Any, Any], list[Any]]:
     """{(batch, clip_id): [reason, ...]} in the order they were given."""
     out = {}
     for x in lines:
@@ -470,7 +475,7 @@ def reason_table(lines: list, batch: Optional[str] = None) -> dict:
 
 # ── scoring ──────────────────────────────────────────────────────────────────
 
-def clip_table(lines: list, batch: Optional[str] = None) -> dict:
+def clip_table(lines: list[dict[str, Any]], batch: Optional[str] = None) -> dict[tuple[Any, Any], dict[str, Any]]:
     """The record folded to one row per clip: {(batch, clip_id): {gates: {"4b": "kept", ...}, segments, ...}}."""
     clips = {}
     for x in lines:
@@ -488,7 +493,7 @@ def clip_table(lines: list, batch: Optional[str] = None) -> dict:
     return clips
 
 
-def miss_table(lines: list, batch: Optional[str] = None) -> dict:
+def miss_table(lines: list[dict[str, Any]], batch: Optional[str] = None) -> dict[Any, list[dict[str, Any]]]:
     """{batch: [miss, ...]}. A batch is in here only when a miss review was recorded (the list may be empty).
     Lines of one batch with the SAME note are ONE miss with several stretches, so a topic that keeps coming back
     is counted once in recall and can be found by a replay at any of its stretches."""
@@ -500,7 +505,7 @@ def miss_table(lines: list, batch: Optional[str] = None) -> dict:
         if x.get("none"):
             continue
         note = x.get("note")
-        item = by_note.get((x["batch"], note)) if note else None
+        item: Optional[dict[str, Any]] = by_note.get((x["batch"], note)) if note else None
         if item is None:
             item = {"note": note, "gate": x.get("gate"), "at": x.get("at"), "start": x.get("start"),
                     "end": x.get("end"), "spans": []}
@@ -513,11 +518,11 @@ def miss_table(lines: list, batch: Optional[str] = None) -> dict:
     return out
 
 
-def _pct(num, den):
+def _pct(num: float, den: float) -> Optional[float]:
     return round(100.0 * num / den, 1) if den else None
 
 
-def score_record(lines: list, batch: Optional[str] = None) -> dict:
+def score_record(lines: list[dict[str, Any]], batch: Optional[str] = None) -> RecordScore:
     """Precision and recall straight from the gate record, per prompt version (and model)."""
     clips, misses = clip_table(lines, batch), miss_table(lines, batch)
     groups, unmatched = {}, []
@@ -532,7 +537,7 @@ def score_record(lines: list, batch: Optional[str] = None) -> dict:
         g["clips"].append(c)
     # a batch whose kills cannot be tied to a proposal has no trustworthy "kept" list either: leave it out whole
     bad_batches = {c["batch"] for c in unmatched}
-    rows = []
+    rows: list[RecordRow] = []
     for key in sorted(groups):
         g = groups[key]
         cl = [c for c in g["clips"] if c["batch"] not in bad_batches and "4b" in c["gates"]]
@@ -548,16 +553,13 @@ def score_record(lines: list, batch: Optional[str] = None) -> dict:
             "group": key, "prompt_version": g["prompt_version"], "model": g["model"],
             "batches": len({c["batch"] for c in cl}), "judged": len(cl), "kept_4b": len(kept),
             "killed_4b": len(cl) - len(kept), "selection_precision": _pct(len(kept), len(cl)),
-            "killed_2nd": len(second) - len(final_kept),
-            "final_precision": _pct(len(final_kept), len(judged_reached)),
-            "recall_batches": len(rb), "missed": n_missed, "recall": _pct(kept_rb, kept_rb + n_missed),
-        })
-    return {"rows": rows,
-            "unmatched": sorted({(c["batch"], c["clip_id"]) for c in unmatched}, key=str),
+            "killed_2nd": len(second) - len(final_kept), "final_precision": _pct(len(final_kept), len(judged_reached)),
+            "recall_batches": len(rb), "missed": n_missed, "recall": _pct(kept_rb, kept_rb + n_missed)})
+    return {"rows": rows, "unmatched": sorted({(c["batch"], c["clip_id"]) for c in unmatched}, key=str),
             "left_out_batches": sorted(bad_batches)}
 
 
-def load_replays(batch: Optional[str] = None) -> list:
+def load_replays(batch: Optional[str] = None) -> list[dict[str, Any]]:
     out = []
     for p in sorted(replays_dir().glob("*.json")) if replays_dir().is_dir() else []:
         try:
@@ -571,7 +573,7 @@ def load_replays(batch: Optional[str] = None) -> list:
     return out
 
 
-def _found_miss(segs: list, items: list) -> Optional[dict]:
+def _found_miss(segs: list[list[float]], items: list[dict[str, Any]]) -> Optional[dict[str, Any]]:
     for m in items:
         for start, end in m.get("spans") or []:
             if end is not None:
@@ -583,17 +585,18 @@ def _found_miss(segs: list, items: list) -> Optional[dict]:
     return None
 
 
-def score_replay(rep: dict, clips: dict, misses: dict) -> dict:
+def score_replay(rep: dict[str, Any], clips: dict[tuple[Any, Any], dict[str, Any]],
+                 misses: dict[Any, list[dict[str, Any]]]) -> dict[str, Any]:
     """One replay against the recorded verdicts of its batch. The 4b verdict is the answer key: 4b judges the
     CHOICE of clip, while a 2nd-gate kill may judge the edit."""
     batch = rep.get("batch")
     judged = [c for c in clips.values() if c["batch"] == batch and c["matched"] and "4b" in c["gates"]]
     kept = {c["clip_id"] for c in judged if c["gates"]["4b"] == "kept"}
     killed = {c["clip_id"] for c in judged if c["gates"]["4b"] == "killed"}
-    res = {"file": rep.get("file"), "batch": batch, "prompt_version": rep.get("prompt_version"),
-           "model": rep.get("model"), "picks": 0, "hit": 0, "bad": 0, "found_miss": 0, "unjudged": 0,
-           "kept_total": len(kept), "killed_total": len(killed), "kept_refound": set(), "killed_repicked": set(),
-           "reuses_killed": 0, "detail": []}
+    res: dict[str, Any] = {"file": rep.get("file"), "batch": batch, "prompt_version": rep.get("prompt_version"),
+                           "model": rep.get("model"), "picks": 0, "hit": 0, "bad": 0, "found_miss": 0, "unjudged": 0,
+                           "kept_total": len(kept), "killed_total": len(killed), "kept_refound": set(),
+                           "killed_repicked": set(), "reuses_killed": 0, "detail": []}
     for p in (rep.get("plan") or {}).get("clips") or []:
         segs = segs_of(p)
         if not segs:
@@ -624,13 +627,12 @@ def score_replay(rep: dict, clips: dict, misses: dict) -> dict:
         if reused:
             res["reuses_killed"] += 1
             what += "; also reuses " + ", ".join(f"{r['seconds']:.0f} s of killed clip {r['clip_id']}" for r in reused)
-        res["detail"].append({"slug": p.get("slug"), "title": p.get("title"), "seconds": seconds(segs),
-                              "segments": segs, "kind": kind, "match": m["clip_id"] if m else None,
-                              "reuses_killed": reused, "result": what})
+        res["detail"].append({"slug": p.get("slug"), "title": p.get("title"), "seconds": seconds(segs), "segments": segs,
+                              "kind": kind, "match": m["clip_id"] if m else None, "reuses_killed": reused, "result": what})
     return res
 
 
-def score_replays(lines: list, batch: Optional[str] = None) -> dict:
+def score_replays(lines: list[dict[str, Any]], batch: Optional[str] = None) -> dict[str, list[dict[str, Any]]]:
     clips, misses = clip_table(lines), miss_table(lines)
     per = [score_replay(r, clips, misses) for r in load_replays(batch)]
     groups = {}
@@ -657,7 +659,7 @@ def score_replays(lines: list, batch: Optional[str] = None) -> dict:
     return {"rows": rows, "replays": per}
 
 
-def pick_agreement(a: dict, b: dict) -> Optional[float]:
+def pick_agreement(a: dict[str, Any], b: dict[str, Any]) -> Optional[float]:
     """How alike two replays' picks are, 0 to 100. Picks are paired ONE TO ONE (best intersection-over-union
     first, and a pair must pass the usual match rule), then: 2 x pairs / all picks of both runs. One to one
     matters: a run that adds a short impact clip beside the same long clip has made one more pick, and a looser
@@ -680,14 +682,14 @@ def pick_agreement(a: dict, b: dict) -> Optional[float]:
     return _pct(2 * len(used_a), len(sa) + len(sb))
 
 
-def noise_table(replays: list, scored: list) -> list:
+def noise_table(replays: list[dict[str, Any]], scored: list[dict[str, Any]]) -> list[NoiseRow]:
     """The noise floor: for every batch replayed MORE THAN ONCE under one prompt and model, how much the runs
     differ from each other. A prompt edit only counts when it moves the score by more than this."""
     by_file = {r["file"]: r for r in scored}
     groups = {}
     for r in replays:
         groups.setdefault((r.get("batch"), r.get("prompt_version"), r.get("model")), []).append(r)
-    rows = []
+    rows: list[NoiseRow] = []
     for (batch, version, model), runs in sorted(groups.items(), key=str):
         if len(runs) < 2:
             continue
@@ -702,14 +704,12 @@ def noise_table(replays: list, scored: list) -> list:
         rows.append({
             "batch": batch, "prompt_version": version, "model": model, "runs": len(runs),
             "picks": [len((r.get("plan") or {}).get("clips") or []) for r in runs],
-            "agreement": round(sum(pairs) / len(pairs), 1) if pairs else None,
-            "precisions": precisions,
-            "precision_spread": round(max(known) - min(known), 1) if len(known) >= 2 else None,
-        })
+            "agreement": round(sum(pairs) / len(pairs), 1) if pairs else None, "precisions": precisions,
+            "precision_spread": round(max(known) - min(known), 1) if len(known) >= 2 else None})
     return rows
 
 
-def dashboard_data() -> dict:
+def dashboard_data() -> dict[str, Any]:
     """Everything the dashboard's Evals page shows, in one object (served by
     schedule-tweets/scripts/serve_dashboard.py at /evals/data.json). Read-only: it computes, it writes nothing."""
     lines = read_record()
@@ -718,13 +718,12 @@ def dashboard_data() -> dict:
     replays = load_replays()
     reasons = reason_table(lines)
     left_out = set(rec["left_out_batches"])
-    batches = {}
+    batches: dict[Any, dict[str, Any]] = {}
     for x in lines:
         if x.get("type") != "verdict":
             continue
-        b = batches.setdefault(x["batch"], {
-            "batch": x["batch"], "prompt_version": None, "model": None, "brief": None, "source": x.get("source"),
-            "first_at": x.get("at"), "gates": {}, "clips": {}})
+        b = batches.setdefault(x["batch"], {"batch": x["batch"], "prompt_version": None, "model": None, "brief": None,
+                                            "source": x.get("source"), "first_at": x.get("at"), "gates": {}, "clips": {}})
         for f in ("prompt_version", "model", "brief"):
             if x.get(f) and not b[f]:
                 b[f] = x[f]
@@ -746,7 +745,7 @@ def dashboard_data() -> dict:
         if prop:
             c["notes"] = prop.get("notes")
             c["why"] = [s.get("why") for s in prop.get("segments") or [] if isinstance(s, dict)]
-    out_batches = []
+    out_batches: list[dict[str, Any]] = []
     for name, b in batches.items():
         b["clips"] = sorted(b["clips"].values(), key=lambda c: (c["clip_id"] is None, c["clip_id"]))
         for c in b["clips"]:
@@ -767,7 +766,7 @@ def dashboard_data() -> dict:
     when = {r.get("file"): {"replayed_at": r.get("replayed_at"), "brief": r.get("brief")} for r in replays}
     for r in rep["replays"]:
         r.update(when.get(r["file"], {}))
-    verdict_times = [x.get("at") for x in lines if x.get("at")]
+    verdict_times: list[Any] = [x.get("at") for x in lines if x.get("at")]
     return {
         "generated_at": now_iso(), "match_min": MATCH_MIN,
         "totals": {
@@ -790,11 +789,11 @@ def dashboard_data() -> dict:
     }
 
 
-def _fmt(v, suffix="%"):
+def _fmt(v: Optional[float], suffix: str = "%") -> str:
     return "-" if v is None else f"{v}{suffix}"
 
 
-def print_score(rec: dict, rep: dict, detail: bool = True):
+def print_score(rec: RecordScore, rep: dict[str, list[dict[str, Any]]], detail: bool = True) -> None:
     print("FROM THE GATE RECORD (what was proposed, and what was kept or killed)")
     print(f"  {'prompt version | model':44s} {'batches':>7s} {'judged':>6s} {'kept':>5s} {'kill 4b':>7s} "
           f"{'precision':>9s} {'kill 2nd':>8s} {'final':>7s} {'recall':>14s}")
@@ -823,7 +822,7 @@ def print_score(rec: dict, rep: dict, detail: bool = True):
                 print(f"    {d['seconds']:6.1f}s  {str(d['slug'])[:46]:46s} {d['result']}")
 
 
-def save_score(rec: dict, rep: dict) -> bool:
+def save_score(rec: RecordScore, rep: dict[str, list[dict[str, Any]]]) -> bool:
     """Append this score to scores.jsonl, unless it is identical to the last one saved."""
     body = {"record": rec["rows"], "replays": [{k: v for k, v in g.items()} for g in rep["rows"]]}
     old = read_jsonl(scores_path())
@@ -835,7 +834,7 @@ def save_score(rec: dict, rep: dict) -> bool:
 
 # ── commands ─────────────────────────────────────────────────────────────────
 
-def cmd_score(args) -> int:
+def cmd_score(args: argparse.Namespace) -> int:
     lines = read_record()
     rec, rep = score_record(lines, args.batch), score_replays(lines, args.batch)
     if args.json:
@@ -847,7 +846,7 @@ def cmd_score(args) -> int:
     return 0
 
 
-def cmd_list(args) -> int:
+def cmd_list(args: argparse.Namespace) -> int:
     lines = read_record()
     clips, misses, reps = clip_table(lines), miss_table(lines), load_replays()
     reasons = reason_table(lines)
@@ -858,7 +857,7 @@ def cmd_list(args) -> int:
     for b in batches:
         cl = [c for c in clips.values() if c["batch"] == b]
 
-        def tally(gate):
+        def tally(gate: str) -> str:
             got = [c["gates"][gate] for c in cl if gate in c["gates"]]
             return f"{got.count('kept')}/{got.count('killed')}" if got else "-"
         pv = next((c["prompt_version"] for c in cl if c["prompt_version"]), None) or "not recorded"
@@ -872,18 +871,18 @@ def cmd_list(args) -> int:
     return 0
 
 
-def cmd_dashboard_data(args) -> int:
+def cmd_dashboard_data(args: argparse.Namespace) -> int:
     print(json.dumps(dashboard_data(), indent=2, ensure_ascii=False))
     return 0
 
 
-def cmd_missed(args) -> int:
+def cmd_missed(args: argparse.Namespace) -> int:
     n = record_missed(args.batch, args.text, gate=args.gate, source="cli")
     print(f"recorded {n} new missed line(s) for {args.batch}")
     return 0
 
 
-def cmd_why(args) -> int:
+def cmd_why(args: argparse.Namespace) -> int:
     res = record_reasons(args.batch, args.text)
     if res["problems"]:
         print("nothing recorded:\n  " + "\n  ".join(res["problems"]), file=sys.stderr)
@@ -893,7 +892,7 @@ def cmd_why(args) -> int:
     return 0
 
 
-def cmd_record(args) -> int:
+def cmd_record(args: argparse.Namespace) -> int:
     plan_path = SHORTS / args.batch / "clip-plan.json"
     if not plan_path.is_file():
         print(f"no plan on disk: {plan_path}", file=sys.stderr)
@@ -913,7 +912,7 @@ REPLAY_NOTE = (
 )
 
 
-def check_replay_plan(plan, limit: Optional[float]) -> Optional[str]:
+def check_replay_plan(plan: object, limit: Optional[float]) -> Optional[str]:
     clips = plan.get("clips") if isinstance(plan, dict) else None
     if not isinstance(clips, list) or not clips:
         return "the plan has no clips[]"
@@ -926,7 +925,7 @@ def check_replay_plan(plan, limit: Optional[float]) -> Optional[str]:
     return None
 
 
-def cmd_replay(args) -> int:
+def cmd_replay(args: argparse.Namespace) -> int:
     batch = args.batch
     tdir = transcripts_dir(batch)
     files = {k: tdir / name for k, name in TRANSCRIPT_FILES.items()}
@@ -984,7 +983,8 @@ def cmd_replay(args) -> int:
 
 def main() -> int:
     try:
-        sys.stdout.reconfigure(encoding="utf-8")
+        if isinstance(sys.stdout, io.TextIOWrapper):
+            sys.stdout.reconfigure(encoding="utf-8")
     except AttributeError:
         pass
     ap = argparse.ArgumentParser(description="The eval score layer for the livestream clip-strategist.")

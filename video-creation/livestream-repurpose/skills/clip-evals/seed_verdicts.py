@@ -20,6 +20,7 @@ Safe to run again: a (batch, clip, gate) already on record is skipped.
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import re
 import shutil
@@ -27,6 +28,7 @@ import sqlite3
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any, Optional
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -42,7 +44,7 @@ DELETED_RE = re.compile(r"deleted \[([0-9, ]*)\]")
 FABLE_LIMIT_RE = re.compile(r"\bFable\b[^\n]{0,40}\blimit\b|\blimit\b[^\n]{0,40}\bFable\b", re.I)
 
 
-def plan_from_log(log: Path):
+def plan_from_log(log: Path) -> tuple[Optional[dict[str, Any]], bool]:
     """(plan, fell_back): the last JSON object with clips[] in the strategist's log."""
     text = log.read_text(encoding="utf-8", errors="replace")
     cands = re.findall(r"```(?:json)?\s*([\{\[].*?[\}\]])\s*```", text, flags=re.S)
@@ -59,7 +61,7 @@ def plan_from_log(log: Path):
     return None, bool(FABLE_LIMIT_RE.search(text))
 
 
-def gates_from_checkpoints() -> dict:
+def gates_from_checkpoints() -> dict[str, dict[str, dict[str, Any]]]:
     """{batch: {"4b": {"at": iso, "deleted": [ids]}, "2nd": {...}}} read from a temp COPY of the checkpoint DB
     (a batch may be running against the real one)."""
     from langgraph.checkpoint.sqlite import SqliteSaver
@@ -88,7 +90,7 @@ def gates_from_checkpoints() -> dict:
     return out
 
 
-def briefs() -> dict:
+def briefs() -> dict[str, Any]:
     try:
         d = json.loads(BATCHES.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -155,7 +157,8 @@ def build(dry_run: bool) -> int:
 
 if __name__ == "__main__":
     try:
-        sys.stdout.reconfigure(encoding="utf-8")
+        if isinstance(sys.stdout, io.TextIOWrapper):
+            sys.stdout.reconfigure(encoding="utf-8")
     except AttributeError:
         pass
     ap = argparse.ArgumentParser(description="One-time backfill of the clip verdict record.")
