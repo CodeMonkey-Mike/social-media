@@ -20,7 +20,7 @@ from pathlib import Path
 FPS = 30
 
 
-def removed_before(t, cuts):
+def removed_before(t: float, cuts: list[list[float]]) -> float | None:
     """how much source time the cut list removes before source time t (t itself must be outside every cut)."""
     r = 0.0
     for s, e in sorted(cuts):
@@ -31,12 +31,12 @@ def removed_before(t, cuts):
     return r
 
 
-def src_to_out(t, cuts):
+def src_to_out(t: float, cuts: list[list[float]]) -> float | None:
     r = removed_before(t, cuts)
     return None if r is None else t - r
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project"); ap.add_argument("--scope", default="ALL"); ap.add_argument("--out", default=None)
     ap.add_argument("--edge-margin", type=float, default=0.5, help="a join closer than this to a window edge is listed but is not a punch candidate (s)")
@@ -63,14 +63,14 @@ def main():
     post_ps = sorted(p for p in S.glob(f"{sc}.?.cut.*map.json") if p.name[len(sc) + 1] > final_letter)
     post_cuts = [json.loads(p.read_text(encoding="utf-8"))["cuts"] for p in post_ps]
 
-    def through_post(t, start=0):
+    def through_post(t: float | None, start: int = 0) -> float | None:
         for cuts in post_cuts[start:]:
             if t is None:
                 return None
             t = src_to_out(t, cuts)
         return t
 
-    def c_to_final(t_c):
+    def c_to_final(t_c: float | None) -> float | None:
         """c-time -> final-spine time, through the burst cuts, the final pass and any later cut when the chain has them."""
         if t_c is None:
             return None
@@ -78,35 +78,35 @@ def main():
         return None if t_d is None else through_post(src_to_out(t_d, d_map["cuts"]))
     spans_p = S / f"{sc}.a.defumbled.mp4.spans.json"
     a_cuts = json.loads(spans_p.read_text(encoding="utf-8"))["cuts"] if spans_p.is_file() else []
-    joins = {}                                    # final-spine frame -> set(sources)
+    joins: dict[int, set[str]] = {}               # final-spine frame -> set(sources)
 
-    def add(t_final, src):
+    def add(t_final: float | None, src: str) -> None:
         if t_final is None or t_final < 0:
             return
         f = int(round(t_final * FPS))
         joins.setdefault(f, set()).add(src)
 
     # defumble joins: lowbps cut [s, e] -> a-time s - removed_before(s) ; then b == a ; -> c -> d
-    for s, e in a_cuts:
+    for s, _ in a_cuts:
         t_a = s - sum(e2 - s2 for s2, e2 in a_cuts if e2 <= s + 1e-6)
         t_c = src_to_out(t_a, c_map["cuts"])
         add(c_to_final(t_c), "defumble")
     # coarse desilence joins: b-cut [s, e] -> c-time s - removed_before(s) -> d
-    for s, e in c_map["cuts"]:
+    for s, _ in c_map["cuts"]:
         t_c = s - sum(e2 - s2 for s2, e2 in c_map["cuts"] if e2 <= s + 1e-6)
         add(c_to_final(t_c), "desilence-coarse")
     # burst-removal joins: c-cut [s, e] -> d-time (a cut at the very head is a trim, not a join)
-    for s, e in burst_cuts:
+    for s, _ in burst_cuts:
         if s <= 1e-6:
             continue
         t_d = s - sum(e2 - s2 for s2, e2 in burst_cuts if e2 <= s + 1e-6)
         add(through_post(src_to_out(t_d, d_map["cuts"])), "burst-removal")
     # final desilence joins: a cut in the final pass's input time -> final-spine time
-    for s, e in d_map["cuts"]:
+    for s, _ in d_map["cuts"]:
         add(through_post(s - sum(e2 - s2 for s2, e2 in d_map["cuts"] if e2 <= s + 1e-6)), "desilence-final")
     # later cut joins (the post maps): a cut in its input's time -> its output time -> the later post maps
     for i, cuts in enumerate(post_cuts):
-        for s, e in cuts:
+        for s, _ in cuts:
             add(through_post(s - sum(e2 - s2 for s2, e2 in cuts if e2 <= s + 1e-6), i + 1), "cut")
 
     # FACE windows from AS-RECORDED.md

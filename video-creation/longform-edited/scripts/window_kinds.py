@@ -26,10 +26,14 @@ CLI:  python window_kinds.py <media/<project>> [--scope ALL] [--json]
 Machine line: WINDOW-KINDS PASS|FAIL mode=<m> windows=N face=N screenshare=N
 """
 import argparse
+import io
 import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
+
+from script_types import WindowRow
 
 KINDS = ("face", "screenshare")
 FACE_MODES = ("gated", "screenshare", "mixed")
@@ -44,7 +48,7 @@ class WindowKindError(ValueError):
     """The visible windows' kinds cannot be read without guessing (face mode mixed)."""
 
 
-def settings(proj: Path) -> dict:
+def settings(proj: Path) -> dict[str, Any]:
     try:
         d = json.loads((Path(proj) / "GRAPH-PROGRESS.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -66,14 +70,14 @@ def row_kind(cells: str):
     return "screenshare" if ss else ("face" if fc else None)
 
 
-def ar_rows(text: str) -> list:
+def ar_rows(text: str) -> list[tuple[int, float, float, str]]:
     """[(n, a, z, cells)] from the `## FACE windows` section of AS-RECORDED.md."""
     sec = SECTION_RE.search(text or "")
     return [(int(m.group(1)), float(m.group(2)), float(m.group(3)), m.group(4))
             for m in FACE_ROW_RE.finditer(sec.group(0) if sec else "")]
 
 
-def _start_of(d: dict):
+def _start_of(d: dict[str, Any]) -> float | None:
     for k in _START_KEYS:
         v = d.get(k)
         if isinstance(v, (list, tuple)) and v and isinstance(v[0], (int, float)):
@@ -89,7 +93,7 @@ def cover_map(proj: Path, scope: str = "ALL"):
     return hits[-1] if hits else None
 
 
-def map_kinds(proj: Path, scope: str = "ALL"):
+def map_kinds(proj: Path, scope: str = "ALL") -> list[str] | None:
     """The kind sequence the cover-blackout map carries, in time order, or None when it carries none."""
     p = cover_map(proj, scope)
     if not p:
@@ -98,9 +102,9 @@ def map_kinds(proj: Path, scope: str = "ALL"):
         data = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    found = {}
+    found: dict[float, str] = {}
 
-    def walk(x):
+    def walk(x: object) -> None:
         if isinstance(x, dict):
             k = str(x.get("kind", "")).strip().lower().replace("-", "").replace(" ", "")
             if k in KINDS:
@@ -116,7 +120,7 @@ def map_kinds(proj: Path, scope: str = "ALL"):
     return [found[t] for t in sorted(found)] or None
 
 
-def visible_windows(proj: Path, scope: str = "ALL", ar_text: str = None, mode: str = None) -> list:
+def visible_windows(proj: Path, scope: str = "ALL", ar_text: str | None = None, mode: str | None = None) -> list[WindowRow]:
     """Every visible window of the FINAL spine with its kind: [{'n', 'a', 'z', 'kind'}] in AS-RECORDED order.
     gated -> all 'face', screenshare -> all 'screenshare'; mixed -> per row (see the module docstring), WindowKindError on
     a row with no readable kind, a row naming both, or a disagreement with the cover-blackout map."""
@@ -161,15 +165,15 @@ def visible_windows(proj: Path, scope: str = "ALL", ar_text: str = None, mode: s
     return out
 
 
-def windows_of(wins: list, kind: str) -> list:
+def windows_of(wins: list[WindowRow], kind: str) -> list[tuple[float, float]]:
     return [(float(w["a"]), float(w["z"])) for w in wins if w.get("kind") == kind]
 
 
-def inside(t: float, wins, tol: float = 0.05) -> bool:
+def inside(t: float, wins: list[tuple[float, float]], tol: float = 0.05) -> bool:
     return any(a - tol <= float(t) <= z + tol for a, z in wins)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project_dir")
     ap.add_argument("--scope", default="ALL")
@@ -193,5 +197,6 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     main()

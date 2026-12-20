@@ -17,11 +17,11 @@ Usage:
 import argparse, json, re, sys
 
 
-def norm(w):
+def norm(w: str) -> str:
     return re.sub(r"[^a-z0-9']", "", w.lower())
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("words_json")
     ap.add_argument("--window", type=int, default=22)
@@ -40,7 +40,7 @@ def main():
     if not words:
         print("no words found"); sys.exit(1)
 
-    def ctx(i, n=8):
+    def ctx(i: int, n: int = 8) -> str:
         lo, hi = max(0, i - n), min(len(words), i + n + 1)
         return " ".join(w["word"].strip() for w in words[lo:hi])
 

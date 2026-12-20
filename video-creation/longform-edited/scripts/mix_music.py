@@ -23,14 +23,17 @@ MIX-DONE out=<file> dur=X lufs_in=A lufs_out=B peak_out=P · PROGRESS 100%
 A GATE-plan listening copy of the beds alone: --plan-preview [--plan <alternative MUSIC-PLAN.json>] (music.md ONE TRACK, CARVED).
 """
 import argparse
+import io
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 from mix_timing import lib_sfx_start
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 SFX_ROOT = REPO / "video-creation" / "assets" / "sfx"
@@ -40,26 +43,26 @@ SFX_ROW_RE = re.compile(r"\[(IMPACT|RISER)[^\]]*\]\s*(?:[^\n]{0,80}?)?([A-Za-z0-
 EVENT_RE = re.compile(r"^(\d+):(\d{2}\.\d)\s+")
 
 
-def probe(path, entries, select=None):
+def probe(path: str | Path, entries: str, select: str | None = None) -> str:
     cmd = ["ffprobe", "-v", "error"] + (["-select_streams", select] if select else []) + ["-show_entries", entries, "-of", "csv=p=0", str(path)]
     return subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
 
 
-def duration(path):
+def duration(path: str | Path) -> float:
     try:
         return float(probe(path, "format=duration").splitlines()[0])
     except Exception:
         return 0.0
 
 
-def lufs_and_peak(path):
+def lufs_and_peak(path: Path) -> tuple[float | None, float | None]:
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True)
     m = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
     p = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", r.stderr)
     return (float(m[-1]) if m else None), (float(p[-1]) if p else None)
 
 
-def window_lufs(path, start=None, end=None, exclude=()):
+def window_lufs(path: Path, start: float | None = None, end: float | None = None, exclude: list[tuple[float, float]] | tuple[()] = ()) -> float | None:
     """Integrated LUFS of one window of `path` (start..end), or of the whole file with the `exclude` windows dropped
     (aselect on t, so the excluded audio never enters the meter). None when unmeasurable."""
     af = ""
@@ -74,21 +77,21 @@ def window_lufs(path, start=None, end=None, exclude=()):
     return float(m[-1]) if m else None
 
 
-def _num(v):
+def _num(v: Any) -> float | None:
     try:
         return None if v is None else float(v)
     except (TypeError, ValueError):
         return None
 
 
-def tc(s):
+def tc(s: str) -> float:
     if ":" in s:
         m, sec = s.split(":")
         return int(m) * 60 + float(sec)
     return float(s)
 
 
-def bed_chain(k, b, file_len):
+def bed_chain(k: int, b: dict[str, Any], file_len: float) -> str:
     """The filter chain for one resolved bed. REMIX LOOP (music.md section LOOP, Mike 2026-10-06): when the bed names a
     bar-aligned region loop_in/loop_out (file seconds), the region is repeated with aloop as many times as the span
     needs (N extra passes) and the file's real ending stays in place; nothing restarts from the top. A right-aligned
@@ -124,11 +127,11 @@ def bed_chain(k, b, file_len):
             f"aformat=sample_rates=48000:channel_layouts=stereo," + tail)
 
 
-def insert_windows(pauses, beats=()):
+def insert_windows(pauses: list[tuple[float, float, bool]], beats: dict[float, float] | tuple[()] = ()) -> list[tuple[float, float, float, float, int]]:
     """The paused-time window of every CLIP INSERT: [(start, end, source at, dur, row index)], in play order. `pauses` = the sidecar's
     rows as (at, dur, is_card). An insert begins after every pause at an earlier source time AND after every pause listed
     before it at its OWN source time (several clips spliced back to back at one point play in list order)."""
-    out = []
+    out: list[tuple[float, float, float, float, int]] = []
     for i, (at, dur, is_card) in enumerate(pauses):
         if is_card or round(at, 3) in beats:
             continue
@@ -141,14 +144,14 @@ def insert_windows(pauses, beats=()):
 SFX_ALIAS = {"punch-1-2023": "punch-1"}
 
 
-def find_sfx(name):
+def find_sfx(name: str) -> Path | None:
     for p in SFX_ROOT.rglob(name):
         if "_source" not in p.parts:
             return p
     return None
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project_dir")
     ap.add_argument("--video", required=True)
@@ -170,11 +173,9 @@ def main():
     # measured on canton's paused spine, Mike's voice sat at -23.4 LUFS and the two clip inserts at -18.1 / -16.6, so even
     # after +3 dB on the voice the clips stayed 2 to 4 dB louder. Each clip-insert window is measured and LOWERED to the
     # raised voice's loudness (never raised). Default ON; --no-clip-match restores unity gain in the clip windows.
-    ap.add_argument("--no-clip-match", action="store_true",
-                    help="leave the clip-insert windows at unity instead of matching them to the raised voice")
+    ap.add_argument("--no-clip-match", action="store_true", help="leave the clip-insert windows at unity instead of matching them to the raised voice")
     # PEAK SAFETY (same note): a brick-wall limiter on the final sum so the mix never peaks above --peak-ceiling dBFS
-    ap.add_argument("--peak-ceiling", type=float, default=-1.5,
-                    help="final limiter ceiling in dBFS (true peak lands <= -1 dBFS after AAC); 0 disables")
+    ap.add_argument("--peak-ceiling", type=float, default=-1.5, help="final limiter ceiling in dBFS (true peak lands <= -1 dBFS after AAC); 0 disables")
     ap.add_argument("--dry-run", action="store_true", help="resolve and print the beds, render nothing")
     ap.add_argument("--vo", default=None,
                     help="the VOICE track to mix under (default: the project's paused spine assets/spine.mp4 when its length matches "
@@ -185,8 +186,7 @@ def main():
                          "under the given spine's own voice, no SFX rows, no transition SFX, no paused sidecar needed (sh() is the "
                          "identity), written to _previews/<project>-music-preview[-<plan stem>].mp4 plus its .json; mix-audio.json is "
                          "NOT touched, this is never the mix")
-    ap.add_argument("--plan", default=None,
-                    help="an alternative MUSIC-PLAN json to lay instead of the project's MUSIC-PLAN.json (A/B listening copies at the gate)")
+    ap.add_argument("--plan", default=None, help="an alternative MUSIC-PLAN json to lay instead of the project's MUSIC-PLAN.json (A/B listening copies at the gate)")
     a = ap.parse_args()
     proj = Path(a.project_dir).resolve()
     if a.voice_db is None:   # per-video voice level (Mike 2026-11-02, left-behind draft: "raise the volume of my voice by 2 dB")
@@ -202,7 +202,7 @@ def main():
         tag = "" if mp_p == proj / "MUSIC-PLAN.json" else "-" + re.sub(r"^MUSIC-PLAN\.?", "", mp_p.stem).strip("-.") or ""
         out = Path(a.out).resolve() if a.out else proj / "_previews" / f"{proj.name}-music-preview{tag}.mp4"
         out.parent.mkdir(parents=True, exist_ok=True)
-        meta, PAUSE, PAUSES, BEATS, CARD_T = {}, 1.0, [], {}, []
+        meta, pause, pauses, beats, card_t = {}, 1.0, [], {}, []
     else:
         out = Path(a.out).resolve() if a.out else video.with_name(video.stem + "-mix.mp4")
         paused = sorted(proj.glob(f"spine/{a.scope}.*.paused.json"), key=lambda p: p.name)
@@ -210,13 +210,13 @@ def main():
             print("FATAL: no paused sidecar in spine/", file=sys.stderr)
             sys.exit(2)
         meta = json.loads(paused[-1].read_text(encoding="utf-8"))
-        PAUSE = float(meta.get("pause_s") or 1.0)
+        pause = float(meta.get("pause_s") or 1.0)
         # every baked pause: title cards (dur = pause_s, a bed breathes at them) AND clip inserts (their own dur, e.g. a 10 s
         # spliced clip whose audio sits in the VO track; no card breath, the plan's automation ducks the bed). 2026-10-08.
-        PAUSES = [(float(p["at"]), float(p.get("dur") or PAUSE), bool(p.get("card"))) for p in meta.get("pauses") or []]
+        pauses = [(float(p["at"]), float(p.get("dur") or pause), bool(p.get("card"))) for p in meta.get("pauses") or []]
         # BEAT pauses (a braam between sentences, Mike 2026-10-17): silence in the VO for the braam, the bed plays on, no duck
-        BEATS = {round(float(p["at"]), 3): float(p["dur"]) for p in meta.get("pauses") or [] if p.get("beat")}
-        CARD_T = [at for at, _, is_card in PAUSES if is_card]
+        beats = {round(float(p["at"]), 3): float(p["dur"]) for p in meta.get("pauses") or [] if p.get("beat")}
+        card_t = [at for at, _, is_card in pauses if is_card]
     total = duration(video)
     vo = Path(a.vo).resolve() if a.vo else (proj / "assets" / "spine.mp4")
     # MUSIC-PLAN `end_card_hold` (Mike's plan-gate ruling, tao-detailed 2026-10-16): the comp holds an end card PAST the spine,
@@ -233,8 +233,8 @@ def main():
             sys.exit(2)
         vo, vo_pad = video, 0.0             # no matching spine: the video's own audio is the VO
 
-    def sh(t):
-        return t + sum(dur for at, dur, _ in PAUSES if at <= t + 1e-6)
+    def sh(t: float) -> float:
+        return t + sum(dur for at, dur, _ in pauses if at <= t + 1e-6)
 
     # `end_card_hold.trim` (Mike 2026-10-22, kcc20: "cut off the video after I say later"): the video ends at the spine's end,
     # but the music is still placed as if the hold existed (the end-pinned last bed keeps its chord on the last word), and the
@@ -243,8 +243,8 @@ def main():
     if hold.get("trim") and hold.get("hold_until_sec"):
         mtotal = max(total, sh(float(hold["hold_until_sec"])))
 
-    def card_start(t):  # paused-spine time where the card at source t begins
-        return sh(t) - PAUSE
+    def card_start(t: float) -> float:  # paused-spine time where the card at source t begins
+        return sh(t) - pause
 
     plan = json.loads(mp_p.read_text(encoding="utf-8"))          # the project's MUSIC-PLAN.json, or --plan
     beds = sorted(plan.get("beds") or [], key=lambda b: float(b["span"][0]))
@@ -253,14 +253,14 @@ def main():
     for i, b in enumerate(beds):
         s0, s1 = float(b["span"][0]), float(b["span"][1])
         # a card may have been trough-snapped a few hundred ms off the plan's chapter time (137.58 -> 137.46)
-        card0 = next((c for c in CARD_T if abs(s0 - c) < 0.35), None)
-        card1 = next((c for c in CARD_T if abs(s1 - c) < 0.35), None)
+        card0 = next((c for c in card_t if abs(s0 - c) < 0.35), None)
+        card1 = next((c for c in card_t if abs(s1 - c) < 0.35), None)
         starts_at_card, ends_at_card = card0 is not None, card1 is not None
         last = i == len(beds) - 1
         # fade_out_sec (optional, golden-kitty 2026-10-02): a bed that hands over to another bed MID-chapter, with no card,
         # needs a real fade for the crossfade; the default 0.25 s is only right for the last bed's stop
         fo = float(b.get("fade_out_sec") or (0.4 if ends_at_card else 0.25))
-        t_end_full = card_start(card1) if ends_at_card else min(sh(s1), mtotal)
+        t_end_full = card_start(card1) if card1 is not None else min(sh(s1), mtotal)
         t_end = min(mtotal, t_end_full + (fo if ends_at_card else 0.0))
         if not ends_at_card:
             # only the LAST bed runs to the end of the file. A mid-video bed that does not end on a card stops at
@@ -316,7 +316,7 @@ def main():
     # `at + pauses before at` put all four on the first clip's start: four ducks stacked on 3.6 s, none under the other 9 s.
     # Back-to-back windows are MERGED into one duck, so the bed never swells back up at a cut between two clips.
     INSERT_DUCK_DB, INSERT_RAMP = -14.0, 0.3
-    INSERT_WIN = insert_windows(PAUSES, BEATS)       # [(paused start, paused end, source at, dur, row index)] per insert
+    INSERT_WIN = insert_windows(pauses, beats)       # [(paused start, paused end, source at, dur, row index)] per insert
     ducks = []
     for ps, pe, at, dur, _ in INSERT_WIN:
         if ducks and ps - ducks[-1][1] < 0.05:
@@ -353,13 +353,13 @@ def main():
     for ln in ep_lines:
         e = EVENT_RE.match(ln)
         if e:
-            cur = [int(e.group(1)) * 60 + float(e.group(2)), ln]
+            cur: list[Any] | None = [int(e.group(1)) * 60 + float(e.group(2)), ln]
             blocks.append(cur)
         elif cur is not None and ln.startswith(" ") and ln.strip():
             # a filename wrapped at its hyphen ("downshifter-slow-" / "downlifter-3.wav") rejoins WITHOUT a space
             cur[1] += ("" if cur[1].endswith("-") else " ") + ln.strip()
     vo_lufs = None
-    sfx = []
+    sfx: list[dict[str, Any]] = []
     for t_row, text in blocks:
         for m in tag_re.finditer(text):
             kind, body = m.group(1), m.group(2)
@@ -391,13 +391,13 @@ def main():
             t_src = tc(st.group(1)) if st else t_row
             card = None
             if "[CARD]" in text and not st:
-                card = next((c for c in CARD_T if abs(c - t_row) < 0.35), None)
+                card = next((c for c in card_t if abs(c - t_row) < 0.35), None)
             t_out = (card_start(card) + card_turn) if card is not None else sh(t_src)
             placed = "card landing" if card is not None else ("file start" if st else "row time")
             # a braam with a `spine pause`: it starts ON the first frame of its beat pause (the voice is silent until it ends)
-            beat = next((b for b in BEATS if abs(b - t_row) < 0.35), None) if (kind == "BRAAM" and "spine pause" in body) else None
+            beat = next((b for b in beats if abs(b - t_row) < 0.35), None) if (kind == "BRAAM" and "spine pause" in body) else None
             if beat is not None:
-                t_out = beat + sum(d for a2, d, _ in PAUSES if a2 < beat - 1e-6)
+                t_out = beat + sum(d for a2, d, _ in pauses if a2 < beat - 1e-6)
                 placed = "beat pause start"
             # `in-pause +X s [at <source s>]` (lets-get-rich FINAL note 2026-11-01): a sound placed INSIDE a beat pause, X s after
             # its first frame (source time holds during a pause, so a `file start` cannot name a moment in it). The order Mike
@@ -406,11 +406,11 @@ def main():
             if ip:
                 ref = float(ip.group(2)) if ip.group(2) else t_row
                 # a card pause is a pause too (bullish-on-kaspa 2026-11-05: the text wall's sounds sit inside its card pause)
-                bp = next((b for b in [*BEATS, *CARD_T] if abs(b - ref) < 0.35), None)
+                bp = next((b for b in [*beats, *card_t] if abs(b - ref) < 0.35), None)
                 if bp is None:
                     print(f"  warn  [{kind}] row at {t_row:.1f}s says in-pause but no beat pause sits at {ref:.2f}, NOT mixed")
                     continue
-                t_out = bp + sum(d for a2, d, _ in PAUSES if a2 < bp - 1e-6) + float(ip.group(1))
+                t_out = bp + sum(d for a2, d, _ in pauses if a2 < bp - 1e-6) + float(ip.group(1))
                 placed = f"beat pause +{float(ip.group(1)):.2f}s"
             row = {"kind": kind, "file": str(path), "t": round(t_out, 3), "source_t": t_src, "gain_db": a.sfx_db, "placed": placed}
             # a row-level `MIX GAIN -24 dB` overrides --sfx-db (Mike's draft note: one riser buried the VO)
@@ -434,10 +434,7 @@ def main():
                 if vo_lufs is None:
                     vo_lufs, _ = lufs_and_peak(vo)
                 fl, _ = lufs_and_peak(path)
-                try:
-                    row["gain_db"] = round(float(vo_lufs) - 23.0 - 8.0 - float(fl), 1)
-                except (TypeError, ValueError):
-                    row["gain_db"] = -30.0
+                row["gain_db"] = -30.0 if vo_lufs is None or fl is None else round(vo_lufs - 23.0 - 8.0 - fl, 1)
             sfx.append(row)
     # NEVER A SILENT DROP (growth-scale-up 2026-10-28: a stray BACKSPACE byte in tag_re, where a word boundary was meant,
     # swallowed every second sound on an event line, 7 of 85 on that video): count the tags with an independent pattern
@@ -579,7 +576,7 @@ def main():
     side = out.with_suffix(".json") if a.plan_preview else proj / "mix-audio.json"
     flags = (" --plan-preview" if a.plan_preview else "") + (f" --plan \"{mp_p}\"" if a.plan else "")
     side.write_text(json.dumps({"video": str(video), "vo": str(vo), "out": str(out), "plan": str(mp_p), "plan_preview": a.plan_preview,
-                                "card_t": CARD_T, "pause_s": PAUSE, "pauses": [{"at": a_, "dur": d, "card": c} for a_, d, c in PAUSES], "beds": resolved_beds,
+                                "card_t": card_t, "pause_s": pause, "pauses": [{"at": a_, "dur": d, "card": c} for a_, d, c in pauses], "beds": resolved_beds,
                                 "sfx": sfx, "lib_sfx": lib_sfx, "voice_db": a.voice_db, "voice_clip_windows": clip_win if not a.plan_preview else [],
                                 "clip_match": clip_match,
                                 "peak_ceiling_dbfs": a.peak_ceiling, "lufs_in": li, "lufs_out": lo, "peak_out_dbfs": po,

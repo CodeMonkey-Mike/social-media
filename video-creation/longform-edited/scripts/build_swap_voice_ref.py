@@ -16,17 +16,20 @@ Usage: python build_swap_voice_ref.py <media/<project>> <name> [<name> ...]
   writes _previews/qa/bg-swap/<name>-audio.mp3
 Machine line per clip: SWAP-VOICE-REF ok|FAIL name=<n> clip=<s> head=<s> window=<s>
 """
+import io
 import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
-def envelope(path, sr=8000):
+def envelope(path: Path, sr: int = 8000) -> Any:
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"], capture_output=True).stdout
     x = np.frombuffer(raw, dtype=np.int16).astype(np.float32)
     hop = sr // 100
@@ -34,7 +37,7 @@ def envelope(path, sr=8000):
     return np.sqrt((x[: n * hop].reshape(n, hop) ** 2).mean(1))
 
 
-def main():
+def main() -> None:
     if len(sys.argv) < 3:
         print(__doc__)
         sys.exit(2)

@@ -23,14 +23,17 @@ Writes assets/face-swap/<name>-raw-for-higgsfield.mp4 + .json (its own folder: a
 cover plan and would call these orphans). Machine line: FACE-SWAP-SOURCE ...
 """
 import argparse
+import io
 import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 FPS = 30
 TW, TH = 96, 54          # match size
 EPS = 0.004               # the trims select by TIMESTAMP, exactly like the matcher's seeks, then each segment is CAPPED to its
@@ -39,13 +42,13 @@ EPS = 0.004               # the trims select by TIMESTAMP, exactly like the matc
 #                           (`between(n, ...)`) landed two frames late on this footage and pulled black frames into the window.
 
 
-def final_spine(proj: Path, scope: str):
+def final_spine(proj: Path, scope: str) -> Path | None:
     hits = sorted(h for h in (proj / "spine").glob(f"{scope}.?.*.mp4")
                   if h.name[len(scope) + 1] >= "c" and ".lowbps." not in h.name and ".paused." not in h.name)
     return hits[-1] if hits else None
 
 
-def frames(video: Path, f0: int, n: int, crop: str = ""):
+def frames(video: Path, f0: int, n: int, crop: str = "") -> Any:
     """n small grey frames starting at frame f0 (frame-accurate: -ss after -i). `crop` = the builder's ",crop=w:h:x:y"
     so a pre-cropped output clip can be compared with the uncropped spine (the alignment check)."""
     cmd = ["ffmpeg", "-v", "error", "-i", str(video), "-ss", f"{max(0, f0) / FPS:.4f}", "-frames:v", str(n), "-vf",
@@ -59,7 +62,7 @@ def duration(p: Path) -> float:
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)]).decode().strip())
 
 
-def best_start(seq, src: Path, lo: int, hi: int):
+def best_start(seq: Any, src: Path, lo: int, hi: int) -> tuple[int, float]:
     """the source frame index in [lo, hi] where `seq` (k frames) matches best as a sequence -> (index, mse)."""
     k = len(seq)
     A = frames(src, lo, hi - lo + k)
@@ -71,7 +74,7 @@ def best_start(seq, src: Path, lo: int, hi: int):
     return best, best_e
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project_dir")
     ap.add_argument("--window", required=True, help="a-b seconds on the FINAL spine")
@@ -118,7 +121,7 @@ def main():
         m0, e0 = best_start(G[:k], src, max(0, hint - 3 * FPS), min(src_total - k, hint + 3 * FPS))
     # where the window's LAST frames sit: the take only moves forward, so search from m0 + (window length - k)
     # (a join may sit inside the last second, so shorten the sequence until it is one continuous run)
-    m1, e1 = None, 1e9
+    m1, e1 = 0, 1e9
     if reuse:
         m1, e1 = int(reuse["source_index_of_last_window_frame"]), float(reuse["match_mse"]["tail"])
     for kt in (() if reuse else (k, 15, 8, 5)):

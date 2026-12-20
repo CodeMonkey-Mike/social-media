@@ -21,7 +21,9 @@ import argparse
 import json
 import subprocess
 import sys
+from collections.abc import Collection
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 FPS = 30
@@ -36,7 +38,7 @@ def probe_dur(p: Path) -> float:
         return 0.0
 
 
-def face_pct_from_render(path: Path, samples: int = 9):
+def face_pct_from_render(path: Path, samples: int = 9) -> tuple[float | None, list[float]]:
     """Median horizontal face centre (percent of width) over `samples` frames of a rendered 16:9 span; None when no face."""
     import cv2
     import numpy as np
@@ -45,16 +47,16 @@ def face_pct_from_render(path: Path, samples: int = 9):
     if n <= 0:
         return None, []
     cas = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-    pcts = []
+    pcts: list[float] = []
     for k in range(samples):
         cap.set(cv2.CAP_PROP_POS_FRAMES, int((k + 0.5) * n / samples))
         ok, fr = cap.read()
         if not ok:
             continue
         g = cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)
-        faces = cas.detectMultiScale(g, 1.1, 5, minSize=(110, 110))
+        faces: Collection[Any] = cas.detectMultiScale(g, 1.1, 5, minSize=(110, 110))
         if len(faces):
-            x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
+            x, _, w, _ = max(faces, key=lambda f: f[2] * f[3])
             pcts.append(round(100.0 * (x + w / 2) / fr.shape[1], 2))
     cap.release()
     return (float(np.median(pcts)) if pcts else None), pcts
@@ -72,9 +74,9 @@ def track_crop(out16: Path, out9: Path, fps: int, smooth_frames: int = 21):
         if not ok:
             break
         g = cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)
-        faces = cas.detectMultiScale(g, 1.1, 5, minSize=(110, 110))
+        faces: Collection[Any] = cas.detectMultiScale(g, 1.1, 5, minSize=(110, 110))
         if len(faces):
-            x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
+            x, _, w, _ = max(faces, key=lambda f: f[2] * f[3])
             cxs.append(x + w / 2)
         else:
             cxs.append(np.nan)
@@ -94,6 +96,7 @@ def track_crop(out16: Path, out9: Path, fps: int, smooth_frames: int = 21):
     xs = (xs // 2) * 2
     enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1080x1920", "-r", str(fps), "-i", "-",
                             "-an", "-c:v", "libx264", "-crf", "16", "-preset", "slow", "-pix_fmt", "yuv420p", str(out9)], stdin=subprocess.PIPE)
+    assert enc.stdin is not None   # stdin=PIPE above
     cap = cv2.VideoCapture(str(out16))
     i = 0
     while True:
@@ -113,7 +116,7 @@ def track_crop(out16: Path, out9: Path, fps: int, smooth_frames: int = 21):
     return n, int(det.sum()), float(pct.min()), float(pct.max())
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project"); ap.add_argument("--plan", default=None); ap.add_argument("--comp", default=None)
     ap.add_argument("--scope", default="ALL"); ap.add_argument("--dry-run", action="store_true")
@@ -138,13 +141,13 @@ def main():
     if not master.is_file():
         print(f"FATAL: adapter master missing: {master} (a black 1080x1920 canvas on the paused spine's clock)"); sys.exit(2)
     fc = json.loads((P / "assets" / "vertical" / "face-crop.json").read_text(encoding="utf-8"))
-    mean_pct = float(fc.get("mean_pct") or 62.0)
+    float(fc.get("mean_pct") or 62.0)
     # the face windows are SOURCE-spine seconds; the plan is FINAL-video seconds: map through the paused sidecar
     paused = sorted((P / "spine").glob(f"{a.scope}.?.paused.json"))
     pauses = json.loads(paused[-1].read_text(encoding="utf-8"))["pauses"] if paused else []
-    def sh(t):
+    def sh(t: float) -> float:
         return t + sum(float(p.get("dur") or 1.5) for p in pauses if float(p["at"]) <= t + 1e-6)
-    wins = [(sh(float(w["window"][0])), sh(float(w["window"][1])), float(w["mean_pct"])) for w in fc.get("windows") or []]
+    [(sh(float(w["window"][0])), sh(float(w["window"][1])), float(w["mean_pct"])) for w in fc.get("windows") or []]
 
     work = P / "_previews" / "short-16x9"; work.mkdir(parents=True, exist_ok=True)
     # captions OFF (the short captions every span itself) AND pops OFF (longform-to-short.md: a 1920-wide kinetic word pop is cut

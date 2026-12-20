@@ -14,32 +14,32 @@ Usage:
 import argparse, json, os, re, subprocess, sys
 
 
-def dur(p):
+def dur(p: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "csv=p=0", p]).decode().strip())
 
 
-def stream_dur(p, kind):  # kind = 'v' or 'a'
+def stream_dur(p: str, kind: str) -> float:  # kind = 'v' or 'a'
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-select_streams", f"{kind}:0",
          "-show_entries", "stream=duration", "-of", "csv=p=0", p]).decode().strip())
 
 
-def detect_silences(src, noise, min_sil, total, pad):
+def detect_silences(src: str, noise: str, min_sil: float, total: float, pad: float) -> list[tuple[float, float]]:
     r = subprocess.run(["ffmpeg", "-i", src, "-af",
                         f"silencedetect=noise={noise}:d={min_sil}", "-f", "null", "-"],
                        capture_output=True, text=True)
     starts = [float(x) for x in re.findall(r"silence_start:\s*([\d.]+)", r.stderr)]
     ends = [float(x) for x in re.findall(r"silence_end:\s*([\d.]+)", r.stderr)]
-    sils = []
+    sils: list[tuple[float, float]] = []
     for s in starts:
         e = next((e for e in ends if e > s), total)
         sils.append((s + pad, max(s + pad, e - pad)))
     return [(a, b) for a, b in sils if b - a > 0.05]
 
 
-def keep_spans(sils, total):
+def keep_spans(sils: list[tuple[float, float]], total: float) -> list[tuple[float, float]]:
     keeps, cur = [], 0.0
     for a, b in sils:
         if a > cur:
@@ -50,7 +50,7 @@ def keep_spans(sils, total):
     return keeps
 
 
-def transcribe(src, out_json):
+def transcribe(src: str, out_json: str) -> tuple[str, int]:
     import whisper
     model = whisper.load_model("base")
     result = model.transcribe(src, word_timestamps=True, language="en")
@@ -60,7 +60,7 @@ def transcribe(src, out_json):
     return result["text"].strip(), nwords
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("--out", default=None)
@@ -106,7 +106,7 @@ def main():
     fc_path = out + ".filter.txt"
     with open(fc_path, "w", encoding="utf-8") as f:
         f.write(fc)
-    maxrate = args.bps.replace("M", "") and args.bps  # keep simple; cap below
+    _ = args.bps.replace("M", "") and args.bps  # keep simple; cap below
     r = subprocess.run(["ffmpeg", "-y", "-i", src,
                         "-filter_complex_script", fc_path,
                         "-map", "[outv]", "-map", "[outa]",

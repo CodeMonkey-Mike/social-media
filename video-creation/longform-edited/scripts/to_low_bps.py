@@ -24,20 +24,20 @@ Usage:
 import argparse, json, os, subprocess, sys
 
 
-def dur(p):
+def dur(p: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "csv=p=0", p]).decode().strip())
 
 
-def _stream(p, sel, entries):
+def _stream(p: str, sel: str, entries: str) -> list[str]:
     """One stream's fields as a list of strings (ffprobe csv), [] when the stream is missing."""
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", sel, "-show_entries",
                         f"stream={entries}", "-of", "csv=p=0", p], capture_output=True, text=True)
     return [x for x in r.stdout.strip().split("\n")[0].split(",") if x] if r.stdout.strip() else []
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Transcode a recording to a lower-bitrate mp4 (no silence cutting).")
     ap.add_argument("src", nargs="+",
                     help="source video (e.g. an OBS .mkv). Several sources = the takes of one recording, "
@@ -61,7 +61,7 @@ def main():
         os.path.splitext(os.path.basename(src))[0] + " LOW BPS.mp4")
 
     # maxrate/bufsize scale off the target so the cap tracks --bps (VBR with headroom for text/motion).
-    def _to_bits(s):
+    def _to_bits(s: str) -> int:
         s = s.strip().upper()
         if s.endswith("M"):
             return int(float(s[:-1]) * 1_000_000)

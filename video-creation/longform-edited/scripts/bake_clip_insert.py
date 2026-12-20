@@ -21,18 +21,21 @@ per-pause `dur` (cards = pause_s, inserts = the clip length) plus `clip` on the 
 BAKED <out> dur=X · PROGRESS 100%
 """
 import argparse
+import io
 import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bake_card_pauses import probe, snap  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
-def decoded_excess(path, sr):
+def decoded_excess(path: Path, sr: int) -> float:
     """seconds of audio the file DECODES beyond its frame timestamps (overlapping decoded frames add samples, gaps remove
     them). A clean encode returns 0; a desilencer join can leave a few tens of ms (retire-early 2026-10-11)."""
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "frame=pts,nb_samples", "-of", "csv=p=0",
@@ -49,7 +52,7 @@ def decoded_excess(path, sr):
     return -jumps / float(sr)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("spine", help="the FINAL (source) spine, e.g. spine/ALL.d.desilenced.mp4")
     ap.add_argument("--cards-json", required=True, help="the card sidecar written by bake_card_pauses.py (snapped card times reused)")
@@ -64,7 +67,7 @@ def main():
     cards_meta = json.loads(Path(a.cards_json).read_text(encoding="utf-8"))
     pause_s = float(cards_meta.get("pause_s") or 1.5)
     # a card pause carries {"card": label}, a beat pause (a braam between sentences) {"beat": label}: both pass through
-    pauses = [{"at": float(p["at"]), "planned": p.get("planned"), "dur": float(p.get("dur") or pause_s),
+    pauses: list[dict[str, Any]] = [{"at": float(p["at"]), "planned": p.get("planned"), "dur": float(p.get("dur") or pause_s),
                **{k: p[k] for k in ("card", "beat") if k in p}, "sits_in": p.get("sits_in")} for p in cards_meta.get("pauses") or []]
     bad = []
     for item in a.insert:
@@ -115,7 +118,7 @@ def main():
                          str(spine)], capture_output=True, text=True)
     vts = sorted(float(x) for x in pr.stdout.split() if x.strip() and x.strip() != "N/A")
 
-    def fr(t):
+    def fr(t: float) -> int:
         """the index of the source frame nearest to time t by its real timestamp (video cuts land here; the audio cut
         stays at t). Past the last frame it returns the frame count, so fr(src_v) ends the last segment."""
         if not vts:
@@ -124,7 +127,7 @@ def main():
     sr = probe(spine, "stream=sample_rate", "a:0").splitlines()[0] or "48000"
     ch = probe(spine, "stream=channel_layout", "a:0").splitlines()[0] or "stereo"
     inputs = ["-i", str(spine)]
-    clip_index = {}
+    clip_index: dict[str, int] = {}
     for p in pauses:
         if p.get("clip") and p["clip"] not in clip_index:
             clip_index[p["clip"]] = len(inputs) // 2

@@ -19,22 +19,24 @@ source, output, output_duration_s}. Machine lines: PAUSE-SNAP <card> planned=t a
 BAKED <out> dur=X (+N*P) · PROGRESS 100%
 """
 import argparse
+import io
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 THRESH = -45.0
 
 
-def probe(path, entries, select=None):
+def probe(path: Path, entries: str, select: str | None = None) -> str:
     cmd = ["ffprobe", "-v", "error"] + (["-select_streams", select] if select else []) + ["-show_entries", entries, "-of", "csv=p=0", str(path)]
     return subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
 
 
-def rms_bins(spine, start, length):
+def rms_bins(spine: Path, start: float, length: float) -> list[tuple[float, float]]:
     p = subprocess.run(["ffmpeg", "-hide_banner", "-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", str(spine), "-af",
                         "asetnsamples=n=441:p=0,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.RMS_level",
                         "-f", "null", "-"], capture_output=True, text=True)
@@ -42,7 +44,7 @@ def rms_bins(spine, start, length):
     return [(start + i * 0.01, v) for i, v in enumerate(vals)]
 
 
-def snap(spine, t):
+def snap(spine: Path, t: float) -> tuple[float | None, str]:
     """Center of the silence trough nearest the planned time t (search [t-0.8, t+0.3])."""
     bins = rms_bins(spine, max(0.0, t - 0.8), 1.1)
     runs, cur = [], None
@@ -54,14 +56,14 @@ def snap(spine, t):
             cur = None
     if cur:
         runs.append(cur)
-    runs = [r for r in runs if r[1] - r[0] >= 0.029]  # at least 3 bins (the lint's 30 ms guard; float-safe)
+    runs: list[list[float]] = [r for r in runs if r[1] - r[0] >= 0.029]  # at least 3 bins (the lint's 30 ms guard; float-safe)
     if not runs:
         deepest = min(bins, key=lambda b: b[1]) if bins else (t, 0.0)
         return None, f"no silence trough (<= {THRESH} dB, >= 30 ms) within [{t - 0.8:.2f}, {t + 0.3:.2f}]; deepest bin {deepest[1]:.1f} dB @{deepest[0]:.2f}"
     best = min(runs, key=lambda r: min(abs(t - r[0]), abs(t - r[1]), 0 if r[0] <= t <= r[1] else 9))
     # refine INSIDE the trough with the gate's own containment metric (its bins start at at-0.15, so a
     # 30 ms trough only passes at the point whose 3-bin guard is entirely inside it): pick the quietest
-    cands = []
+    cands: list[tuple[float, float]] = []
     x = best[0]
     while x <= best[1] + 1e-9:
         cands.append((containment(spine, round(x, 3)), round(x, 3)))
@@ -72,7 +74,7 @@ def snap(spine, t):
     return at, f"trough {best[0]:.3f}-{best[1]:.3f}, gate guard {guard:.1f} dB"
 
 
-def containment(spine, at):
+def containment(spine: Path, at: float) -> float:
     """lint-pause-silence.py's load-bearing check, verbatim: max RMS of the bin holding `at` and its two
     neighbours, measured on bins that start at at-0.15 (must be <= THRESH)."""
     bins = rms_bins(spine, max(0.0, at - 0.15), 0.30)
@@ -85,7 +87,7 @@ def containment(spine, at):
     return max(guard) if guard else 0.0
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("spine")
     ap.add_argument("--cards", required=True, help='"t:label,t:label" planned insert times (chapter first-word onsets)')
@@ -103,7 +105,7 @@ def main():
     fps = float(num) / float(den)
     sr = probe(spine, "stream=sample_rate", "a:0").splitlines()[0] or "48000"
     ch = probe(spine, "stream=channel_layout", "a:0").splitlines()[0] or "stereo"
-    cards = []
+    cards: list[tuple[str, str, float | None]] = []
     # split only on a comma that starts a new "<t>[!|@dur]:" entry: a card title may carry its own comma
     # (evals 2026-10-20 "FIVE PRODUCTS, FIVE EVAL SETS" crashed the plain split)
     for item in re.split(r",\s*(?=\d+(?:\.\d+)?(?:!|@\d+(?:\.\d+)?)?:)", a.cards):
@@ -137,7 +139,7 @@ def main():
         sys.exit(1)
     # sync-safe filter_complex: segments + (freeze frame + silence) per pause, one concat
     fparts, order, prev, k = [], [], 0.0, 0
-    for i, pz in enumerate(pauses):
+    for _, pz in enumerate(pauses):
         at, P = pz["at"], pz["dur"]
         fparts.append(f"[0:v]trim=start={prev:.3f}:end={at:.3f},setpts=PTS-STARTPTS[v{k}];"
                       f"[0:a]atrim=start={prev:.3f}:end={at:.3f},asetpts=PTS-STARTPTS[a{k}]")
