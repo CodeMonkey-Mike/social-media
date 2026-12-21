@@ -43,6 +43,7 @@ Usage:
 Exit code: 0 = clean, 1 = violations found (so it can gate a posting step).
 """
 import argparse
+import io
 import json
 import re
 import sys
@@ -50,7 +51,8 @@ from pathlib import Path
 
 # Windows consoles are cp1252 by default and choke on em dashes / emojis we report.
 try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
 
@@ -91,7 +93,7 @@ KASPA_RX = re.compile(
 IG_SUBJECT_FIELDS = ("caption", "hook", "id", "image_path", "source_post")
 
 
-def lint_ig_kaspa_only(fp, data):
+def lint_ig_kaspa_only(fp: Path, data: object) -> int:
     """Flag any PENDING ig-single-image.json entry whose subject is not Kaspa."""
     if fp.name != "ig-single-image.json":
         return 0
@@ -113,7 +115,7 @@ def lint_ig_kaspa_only(fp, data):
     return violations
 
 
-def lint_longs_platforms(fp, data):
+def lint_longs_platforms(fp: Path, data: object) -> int:
     """Flag any longs.json entry declaring a platform outside the longform allow-list."""
     if not (isinstance(data, dict) and isinstance(data.get("longs"), list)):
         return 0
@@ -138,7 +140,7 @@ MACHINE_FIELDS = {"error", "note"}
 ACTIONABLE_STATUS = "pending"
 
 
-def walk(node, path, hits):
+def walk(node: object, path: str, hits: list[tuple[str, str]]) -> None:
     """Recursively collect (json_path, string_value) for every LINTABLE string in the JSON.
 
     Skips MACHINE_FIELDS and `$`-prefixed metadata keys (see the module docstring)."""
@@ -154,7 +156,7 @@ def walk(node, path, hits):
         hits.append((path, node))
 
 
-def entry_list(data):
+def entry_list(data: object) -> list[object] | None:
     """The file's entry list whatever the wrapper key is (shorts/longs/posts/tweets/...).
 
     Returns None for a shape we don't recognise, in which case the caller lints the WHOLE
@@ -168,7 +170,7 @@ def entry_list(data):
     return None
 
 
-def is_actionable(entry):
+def is_actionable(entry: dict[str, object]) -> bool:
     """True if this entry's copy can still change what gets posted.
 
     Per-platform entries (shorts/longs) are actionable while ANY platform is still pending;
@@ -180,7 +182,7 @@ def is_actionable(entry):
     return entry.get("status") == ACTIONABLE_STATUS
 
 
-def lint_file(fp, fix):
+def lint_file(fp: Path, fix: bool) -> tuple[int, int]:
     try:
         text = fp.read_text(encoding="utf-8")
         data = json.loads(text)
@@ -200,7 +202,7 @@ def lint_file(fp, fix):
             walk(entry, f"{fp.name}[{i}]", strings)
 
     violations = 0
-    fixable = set()                            # distinct strings an autofix would repair
+    fixable: set[str] = set()                  # distinct strings an autofix would repair
     for jpath, val in strings:
         for label, rx, repl in CHECKS:
             for m in rx.finditer(val):
