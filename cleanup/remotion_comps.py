@@ -124,6 +124,15 @@ def import_locals(clause: str) -> list[str]:
     return names
 
 
+def import_statement(stmt: str) -> re.Match[str] | None:
+    """The match of one Root.tsx import statement (its lines joined): group 1 is what it imports (None for
+    `import './x'`), group 2 the module it names. None when `stmt` is not an import statement. The spaced reading is
+    tried first, so a statement that reads that way reads as it always has; then the one TypeScript also allows, with no
+    space after `import` or before `from`: `import{X}from'./y'`, `import*as N from './y'`, `import"./x"`."""
+    return (re.match(r"""\s*import\s+(?:(.*?)\s+from\s*)?['"]([^'"]+)['"]""", stmt, re.S)
+            or re.match(r"""\s*import(?=[\s{*'"])\s*(?:(\S.*?)\s*(?<![\w$])from\s*)?['"]([^'"]+)['"]""", stmt, re.S))
+
+
 def element_end(text: str, i: int) -> int:
     """End offset of the self-closing <Composition ... /> that starts at i (brace- and string-aware)."""
     depth, quote, j = 0, None, i
@@ -164,7 +173,7 @@ def parse_root(text: str) -> tuple[list[RootImport], list[Element]]:
                 if j >= len(lines):
                     raise Abort(f"Root.tsx: unterminated import at line {i + 1}")
                 stmt += lines[j]
-            mm = re.match(r"""\s*import\s+(?:(.*?)\s+from\s*)?['"]([^'"]+)['"]""", stmt, re.S)
+            mm = import_statement(stmt)
             assert mm is not None
             spec = mm.group(2)
             imports.append({"start": pos, "end": pos + len(stmt), "first": pos if comment_at is None else comment_at,
