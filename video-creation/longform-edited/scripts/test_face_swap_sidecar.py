@@ -46,7 +46,8 @@ def sidecar(proj: Path, rc: int, said: str) -> object:
 def test_a_failed_ffprobe_stops_with_the_fail_line_and_writes_no_sidecar(tmp_path: Path) -> None:
     proj = project(tmp_path)
     clip = proj / "assets" / "face-swap" / f"{NAME}-higgsfield-bg-swap.mp4"
-    for rc, said in ((1, f"{clip}: No such file or directory\n"), (0, ""), (0, "N/A,240\n")):
+    # the last case fails ffprobe's exit code alone: its answer parses, so only the return-code check can stop it
+    for rc, said in ((1, f"{clip}: No such file or directory\n"), (0, ""), (0, "N/A,240\n"), (1, "8.008000,240\n")):
         out = io.StringIO()
         try:
             with redirect_stdout(out):
