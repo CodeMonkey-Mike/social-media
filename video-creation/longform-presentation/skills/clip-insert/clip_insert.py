@@ -92,7 +92,9 @@ def find_clips(clips_dir: Path, cid: str) -> list[Path]:
 
 
 def splice_point(parsed: ParsedScript, words_path: Path, ins: Insert) -> tuple[float, float, str]:
-    """(at seconds, the set-up line's text, the aligned last word's end, the next word's start) for one `[INSERT]`."""
+    """(w_end, n_start, tail) for one `[INSERT]`: the end of the set-up line's aligned last word (seconds), the start of the
+    word after it (seconds; w_end + 1 when it is the transcript's last word), and the transcript's words that end with it,
+    six at most, joined (bake prints them)."""
     lines = parsed["lines"]
     words: list[Word] = CS.load_words(words_path)
     res, T = CS.align(lines, words)
@@ -128,18 +130,28 @@ def shift_words(src: Path, dst: Path, at: float, dur: float) -> None:
     Path(dst).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
-def bake(a: argparse.Namespace) -> None:
-    script, spine, words = Path(a.script).resolve(), Path(a.spine).resolve(), Path(a.words).resolve()
-    proj = script.parent
-    parsed = SC.parse(script.read_text(encoding="utf-8"))
+def one_insert(parsed: ParsedScript) -> tuple[Insert, str]:
+    """The script's one `[INSERT]` line and its clip id. Stops when there is none, more than one, or the line has no id
+    (script_common.parse gives a malformed line the id None; lint_script.py fails it too)."""
     if not parsed["inserts"]:
         sys.exit("the script has no `[INSERT]` line")
     if len(parsed["inserts"]) > 1:
         sys.exit("one `[INSERT]` per video for now: clip_insert.py splices one montage (script.md 'The extras')")
     ins = parsed["inserts"][0]
+    if ins["id"] is None:
+        sys.exit(f"script line {ins['n']}: this `[INSERT]` line has no clip id. A well-formed one starts with the id, then "
+                 "a colon: `[INSERT]` CLIP-<NAME>: what plays (clip-insert.md)")
+    return ins, ins["id"]
+
+
+def bake(a: argparse.Namespace) -> None:
+    script, spine, words = Path(a.script).resolve(), Path(a.spine).resolve(), Path(a.words).resolve()
+    proj = script.parent
+    parsed = SC.parse(script.read_text(encoding="utf-8"))
+    ins, cid = one_insert(parsed)
     clips_dir = Path(a.clips_dir) if a.clips_dir else proj / "assets" / "clip-inserts"
     out_dir = Path(a.out_dir) if a.out_dir else proj / "overlays"
-    clips = find_clips(clips_dir, ins["id"])
+    clips = find_clips(clips_dir, cid)
     if not clips:
         sys.exit(f"no clips: expected {clips_dir}/{ins['id']}-<n>-<slug>.mp4 (captured with capture_clip_insert.py --no-caption)")
     fps = fps_of(spine)

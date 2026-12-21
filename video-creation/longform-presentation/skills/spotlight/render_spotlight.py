@@ -76,7 +76,6 @@ def _main():
     spec = load_resolved(project)
     tl = timeline(spec)                      # head/tail (EDIT s), chapter pauses, middle_frames (paused timeline)
     total = tl["middle_frames"]
-    assert isinstance(total, int)            # timeline() always makes it an int (int() or round())
     public_dir = os.path.join(project, "render-assets")
     previews = os.path.join(project, "_previews")
     os.makedirs(public_dir, exist_ok=True); os.makedirs(previews, exist_ok=True)

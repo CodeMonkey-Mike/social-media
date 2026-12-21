@@ -62,8 +62,7 @@ TAB_KINDS = {"article", "chart", "clip", "x-post", "odds", "local", "code"}
 # coin rules and the "We are here" chart do not apply, and a `code` tab (a repo file at a line, opened in VS Code) is allowed.
 CHANNELS = {"crypto", "ai"}
 REPO = ROOT.parents[1]   # the repo root: a code tab's `path` is relative to it
-CHECK_TYPES = {"always", "manual", "midterm_window", "fed_hike_within", "drawdown", "day_drop", "day_jump",
-               "level_above", "level_below", "near_sma", "near_low"}
+CHECK_TYPES = {"always", "manual", "midterm_window", "fed_hike_within", "drawdown", "day_drop", "day_jump", "level_above", "level_below", "near_sma", "near_low"}
 TOPIC_STATUS = {"PROPOSED", "APPROVED", "REJECTED"}
 LONG_CLIP_S = 30.0   # a window longer than this is flagged: Mike asked for "that 15 seconds", not a segment
 # A "plan" is a session he named himself: its doc is close to the video. A "menu" is a broad list he narrows.
@@ -195,8 +194,7 @@ def scan_entries(entries: list[Json], today: str) -> list[ScanRow]:
             state = "MANUAL"
         else:
             state = "QUIET"
-        out.append({"id": e["id"], "title": e["title"], "state": state, "readings": [r[1] for r in results],
-                    "mike_flagged": bool(e.get("mike_note"))})
+        out.append({"id": e["id"], "title": e["title"], "state": state, "readings": [r[1] for r in results], "mike_flagged": bool(e.get("mike_note"))})
     return out
 
 
@@ -670,9 +668,7 @@ def cmd_clips(a: argparse.Namespace) -> int:
 
 
 def find_chrome():
-    for c in (Path("C:/Program Files/Google/Chrome/Application/chrome.exe"),
-              Path("C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"),
-              Path.home() / "AppData/Local/Google/Chrome/Application/chrome.exe"):
+    for c in (Path("C:/Program Files/Google/Chrome/Application/chrome.exe"), Path("C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"), Path.home() / "AppData/Local/Google/Chrome/Application/chrome.exe"):
         if c.is_file():
             return str(c)
     return shutil.which("chrome")
@@ -711,6 +707,11 @@ def tab_target(tab: Json) -> str | None:
             return None
         return write_player(Path(f).resolve(), tab["label"]).as_uri()
     return None if tab["url"].startswith("pending") else tab["url"]
+
+
+def tab_targets(rows: list[tuple[int, Json, Json]]) -> list[str | None]:
+    """tab_target of each row, in row order, worked out once: it looks at the disk and writes a clip's player page."""
+    return [tab_target(tab) for _, _, tab in rows]
 
 
 # A page that needs Mike's login or a subscription looks fine to a status code, so the text is read too.
@@ -765,28 +766,27 @@ def cmd_tabs(a: argparse.Namespace) -> int:
     p, s = load_session(a.session)
     require_gate(s, a.session)
     rows = number_tabs(s)
-    for n, t, tab in rows:
-        print(f"{n:>2}. [{tab['kind']}] {t['title'][:38]} :: {tab['label']} :: {tab_target(tab) or '(not ready: no local file yet)'}")
+    targets = tab_targets(rows)   # one answer per tab, for the listing, the `missing` check and the tabs it opens
+    for (n, t, tab), target in zip(rows, targets):
+        print(f"{n:>2}. [{tab['kind']}] {t['title'][:38]} :: {tab['label']} :: {target or '(not ready: no local file yet)'}")
     bad = 0
     if a.check:
         bad = check_tabs(rows, p.parent / "_tab-check")
         print(f"TABS-CHECK {'PASS' if not bad else f'{bad} problem(s)'} screenshots={p.parent / '_tab-check'}")
     if a.open:
-        missing = [tab["label"] for _, _, tab in rows if not tab_target(tab)]
+        missing = [tab["label"] for (_, _, tab), target in zip(rows, targets) if not target]
         chrome = find_chrome()
         if missing or not chrome:
             print(f"FAIL not opening, not ready: {missing}" if missing else "FAIL Chrome not found")
             return 1
-        # Code tabs open in VS Code at their line (Chrome would only ask what to do with a vscode:// link).
-        code_tabs = [tab for _, _, tab in rows if tab["kind"] == "code"]
+        code_tabs = [tab for _, _, tab in rows if tab["kind"] == "code"]   # Code tabs open in VS Code at their line (Chrome would only ask what to do with a vscode:// link).
         editor = shutil.which("code") if code_tabs else None
         if code_tabs and not editor:
             print("FAIL not opening: VS Code's `code` command is not on PATH, and this session has code tabs")
             return 1
-        # a NEW window in Mike's normal Chrome, so his logins apply. Never closes or restarts anything.
-        web = [tab_target(tab) for _, _, tab in rows if tab["kind"] != "code"]
-        assert all_set(web)   # the missing check above found every one of these targets
-        subprocess.Popen([chrome, "--new-window"] + web)
+        web = [target for (_, _, tab), target in zip(rows, targets) if tab["kind"] != "code"]
+        assert all_set(web)   # can't fire: `missing` read these same answers and found none of them empty
+        subprocess.Popen([chrome, "--new-window"] + web)   # a NEW window in Mike's normal Chrome, so his logins apply. Never closes or restarts anything.
         for tab in code_tabs:
             assert editor   # code_tabs is not empty here, so `code` was found or this returned above
             subprocess.Popen([editor, "--goto", f"{REPO / tab['path']}:{tab['line']}"])
