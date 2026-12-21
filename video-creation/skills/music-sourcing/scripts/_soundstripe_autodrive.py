@@ -11,6 +11,7 @@ video-creation/cache/music-sourcing/recon/. Python port of _soundstripe-autodriv
 import json
 import re
 import sys
+from typing import Any  # a Playwright page or response: the type checker's environment has no Playwright
 
 from soundstripe import cache_dir, launch
 
@@ -36,12 +37,12 @@ PROBE_JS = """() => { const out = [];
   return out.slice(0, 40); }"""
 
 
-def sanitize(u):
+def sanitize(u: str) -> str:
     return re.sub(r"[^a-zA-Z0-9]+", "_", re.sub(r"^https?://", "", u))[:120]
 
 
-def wire_page(page):
-    def on_response(resp):
+def wire_page(page: Any) -> None:
+    def on_response(resp: Any) -> None:
         try:
             url = resp.url
             # skip known analytics / noise; capture every other JSON host so the search backend shows up
@@ -75,7 +76,7 @@ def wire_page(page):
     page.on("response", on_response)
 
 
-def shot(page, name):
+def shot(page: Any, name: str) -> None:
     try:
         page.screenshot(path=str(SHOT_DIR / name), full_page=False)
         print("  shot:", name)
@@ -83,7 +84,7 @@ def shot(page, name):
         print("  shot failed", name, str(e).splitlines()[0])
 
 
-def dump(name, text):
+def dump(name: str, text: str) -> None:
     try:
         (DOM_DIR / name).write_text(text or "", encoding="utf-8", newline="\n")
         print("  dom:", name, len(text or ""), "bytes")

@@ -12,15 +12,17 @@ The per-folder library.json files are the hand-edited SOURCE (descriptions, trig
 the root file's `loose` list (hand-edited) because comps and scripts reference them by that path.
 """
 import argparse
+import io
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any  # parsed JSON: a library.json file, or one of its entries
 
 import numpy as np
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
@@ -32,7 +34,7 @@ MEASURE_FIELDS = ("duration_sec", "attack_sec", "peak_dbfs", "tail_sec")
 PICK_FIELDS = ("type", "mood_class", "character", "trigger", "best_for", "used_in", "source", "license")
 
 
-def measure(path: Path) -> dict:
+def measure(path: Path) -> dict[str, float]:
     """duration, attack (s to the loudest sample), peak dBFS, tail (s the sound rings after the peak, 30 dB down)."""
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "44100", "-f", "f32le", "-"],
                          capture_output=True).stdout
@@ -47,22 +49,22 @@ def measure(path: Path) -> dict:
             "peak_dbfs": round(20 * np.log10(peak), 1), "tail_sec": round((after[-1] / 44100) if after.size else 0.0, 2)}
 
 
-def load(p: Path) -> dict:
+def load(p: Path) -> dict[str, Any]:
     return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
 
 
-def save(p: Path, d: dict):
+def save(p: Path, d: dict[str, Any]) -> None:
     p.write_text(json.dumps(d, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
-def list_key(lib: dict):
+def list_key(lib: dict[str, Any]) -> str | None:
     for k, v in lib.items():
         if not k.startswith("$") and isinstance(v, list):
             return k
     return None
 
 
-def folder_libraries():
+def folder_libraries() -> list[tuple[str, Path, dict[str, Any], str]]:
     """(folder name, library path, library dict, list key) for every <folder>/library.json."""
     out = []
     for d in sorted(p for p in SFX.iterdir() if p.is_dir() and p.name not in SKIP_DIRS):
@@ -73,7 +75,7 @@ def folder_libraries():
     return out
 
 
-def ensure_measured(entry: dict, path: Path) -> bool:
+def ensure_measured(entry: dict[str, Any], path: Path) -> bool:
     if all(entry.get(f) is not None for f in MEASURE_FIELDS):
         return False
     if not path.is_file():
@@ -82,10 +84,10 @@ def ensure_measured(entry: dict, path: Path) -> bool:
     return True
 
 
-def cmd_build(_args):
+def cmd_build(_args: argparse.Namespace) -> int:
     root = load(ROOT_LIB)
     root.setdefault("loose", [])
-    index = []
+    index: list[dict[str, Any]] = []
     # per-folder libraries are the source; measure what they lack and write them back
     for folder, libpath, lib, key in folder_libraries():
         changed = False
@@ -112,8 +114,8 @@ def cmd_build(_args):
     return 0
 
 
-def known_files():
-    known = set()
+def known_files() -> set[Path]:
+    known: set[Path] = set()
     for folder, _p, lib, key in folder_libraries():
         for e in lib[key]:
             known.add((SFX / folder / e.get("file", "")).resolve())
@@ -122,7 +124,7 @@ def known_files():
     return known
 
 
-def cmd_check(_args):
+def cmd_check(_args: argparse.Namespace) -> int:
     known = known_files()
     orphans, missing = [], []
     for p in SFX.rglob("*"):
@@ -140,7 +142,7 @@ def cmd_check(_args):
     return 0 if not orphans and not missing else 1
 
 
-def cmd_report(args):
+def cmd_report(args: argparse.Namespace) -> int:
     idx = load(ROOT_LIB).get("index", [])
     rows = []
     for e in idx:

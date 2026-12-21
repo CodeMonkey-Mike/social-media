@@ -43,8 +43,10 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any  # a numpy audio array: the type checker's environment has no numpy
 
 import numpy as np
+from music_sourcing_types import FileAnalysis, Segment
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 VC_ROOT = SCRIPT_DIR.parent.parent.parent          # .../video-creation
@@ -78,7 +80,7 @@ ANALYSIS_NOTE = (
 # (no mono downmix; ffmpeg's default downmix normalization inflates correlated content
 # ~2-3 dB, which would break comparability with the catalog's historical numbers).
 
-def decode_audio(path: Path) -> np.ndarray:
+def decode_audio(path: Path) -> Any:
     """Decode to float32 at SR, native channels, shaped (n_frames, ch)."""
     probe = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "a:0",
@@ -92,11 +94,11 @@ def decode_audio(path: Path) -> np.ndarray:
     return x[: len(x) - len(x) % ch].reshape(-1, ch)
 
 
-def rms_db(x: np.ndarray) -> float:
+def rms_db(x: Any) -> float:
     return 10.0 * math.log10(float(np.mean(x.astype(np.float64) ** 2)) + EPS)
 
 
-def env_digits(x: np.ndarray) -> list[int]:
+def env_digits(x: Any) -> list[int]:
     """RMS dB per ENV_WIN_SEC window -> digit 0-9 on the absolute scale."""
     win = SR * ENV_WIN_SEC
     digits = []
@@ -109,7 +111,7 @@ def env_digits(x: np.ndarray) -> list[int]:
     return digits
 
 
-def onset_rate(x: np.ndarray) -> float:
+def onset_rate(x: Any) -> float:
     """Transients/sec. Detected on the first-differenced signal (a 6 dB/oct high-pass)
     so drum/pluck attacks register even when sustained pads fill the mix floor."""
     d = np.diff(x.astype(np.float64), axis=0)
@@ -149,7 +151,7 @@ def level_of(digit: int) -> str:
     return "low" if digit <= 3 else ("mid" if digit <= 6 else "high")
 
 
-def segment_runs(digits: list[int]) -> list[dict]:
+def segment_runs(digits: list[int]) -> list[Segment]:
     n = len(digits)
     if n == 0:
         return []
@@ -176,7 +178,7 @@ def segment_runs(digits: list[int]) -> list[dict]:
             dedup[-1][2] = r[2]
         else:
             dedup.append(r)
-    segs = []
+    segs: list[Segment] = []
     for i, (lv, a, b) in enumerate(dedup):
         last = i == len(dedup) - 1
         if last and i > 0 and LEVEL_RANK[lv] < LEVEL_RANK[dedup[i - 1][0]]:
@@ -196,7 +198,7 @@ def segment_runs(digits: list[int]) -> list[dict]:
     return segs
 
 
-def classify_opening(digits: list[int], x: np.ndarray, track_mean_db: float,
+def classify_opening(digits: list[int], x: Any, track_mean_db: float,
                      aggression: int) -> str:
     if digits and digits[0] >= 7 and aggression >= 60:
         return "cold_hot"                                  # slams in at full level from bar 1
@@ -230,7 +232,7 @@ def classify_ending(digits: list[int]) -> str:
 
 # ---------- per-file + per-track ----------
 
-def analyze_file(path: Path) -> dict:
+def analyze_file(path: Path) -> FileAnalysis:
     x = decode_audio(path)
     digits = env_digits(x)
     mean = rms_db(x)
@@ -268,7 +270,7 @@ def parse_role(name: str, dur: int, primary_dur: int | None) -> str | None:
     return None
 
 
-def derive_roles(track: dict) -> list[str]:
+def derive_roles(track: dict[str, Any]) -> list[str]:
     roles = set()
     files = [("primary", track.get("analysis"), parse_mix(track.get("primary_file", "")))]
     for s in track.get("sections", []):
@@ -292,7 +294,7 @@ def derive_roles(track: dict) -> list[str]:
     return sorted(roles)
 
 
-def analyze_track(track: dict, dry: bool) -> None:
+def analyze_track(track: dict[str, Any], dry: bool) -> None:
     folder_rel = track.get("folder")
     primary = track.get("primary_file")
     if not folder_rel and "/" in (track.get("file") or ""):
