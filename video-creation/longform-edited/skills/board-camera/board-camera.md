@@ -94,21 +94,22 @@ textures. It fixes no framing.
 
 ### 3. The world file and the camera plan
 
-In the Remotion repo, four files per video (the kitchen's are the worked example, `src/KitchenWorld*.ts[x]`):
+In the Remotion repo, three files per PASSAGE and one look kit per look (the kitchen's seven worlds are
+`src/KitchenWorld*`, `KitchenRule1*`, `KitchenRule2*` ...; rule 1 is kept in `reference/` beside this file):
 
 | File | Holds |
 |---|---|
-| `<Project>WorldCues.ts` | where every object sits (world pixels) and when it arrives (spine seconds), each cue beside the word it lands on |
-| `<Project>WorldTheme.tsx` | the look: the approved CSS, scoped; no motion |
-| `<Project>WorldParts.tsx` | one component per object, drawn at second `t` |
-| `<Project>World.tsx` | the camera plan (`KEYS`) and the assembly; review compositions |
+| `<Project><Passage>Cues.ts` | where every object sits (world pixels) and when it arrives (spine seconds), each cue beside the word it lands on |
+| `<Project><Passage>Parts.tsx` | one component per object, drawn at second `t` |
+| `<Project><Passage>World.tsx` | the camera plan (`KEYS`) and the assembly; the review composition |
+| `<Project>...Theme.tsx` | the look kit, shared by the video's passages in that look: the approved CSS, scoped; fonts, glyphs, palette; no motion |
 
 The camera plan is a list of `CamKey` for `BoardCamera` (`src/board/camera.tsx`): the view to rest on
 (`[centre x, centre y, visible width]`) and the second the move LANDS, which is the start of the word. `checkKeys`
 refuses a plan where a move starts before the one before it has landed.
 
-The same plan, in words, is the video's `CAMERA-PLAN.md` at the project root: one row per beat, four columns (draft
-time, what he says, what the camera does and in which direction, what arrives). It is written BEFORE the code and it
+The same plan, in words, is the video's `CAMERA-PLAN.md` at the project root: one row per beat, five columns (the
+beat's number, draft time, what he says, what the camera does and in which direction, what arrives). It is written BEFORE the code and it
 is what Mike corrects. (The kitchen's first one was written beside its test, in `_previews/board-proof/`.)
 
 Rules for the world:
@@ -158,6 +159,34 @@ still lines up. Three things change:
 
 The assets a world loads sit in the video's `assets/board/`.
 
+## Who builds a world: the `board-builder` agent
+
+`.claude/agents/longform-edited/board-builder.md` (Fable at max effort; the Opus fallback is automatic). It builds ONE
+passage: the camera plan in words first, then the world's three files, then its own check on still frames. It never
+renders video and never touches the composition. On the kitchen video four of the seven worlds were built in the main
+session and three by general agents from a written brief; that brief is now this agent, so it outlives the video's
+folder. What it builds on is shared kit in the Remotion repo, `src/board/`: `camera.tsx`, `ease.ts` (the maths),
+`review.tsx` (the review composition) and `demo.tsx` (the smallest world, runnable on its own). A full-size world to
+read: `reference/` beside this file.
+
+The session that drives the video does the rest, in this order:
+
+1. **Brief it.** One prompt per passage: the project folder and its prefix, the passage's name, its window on the
+   spine and its draft offset, the word-timings JSON and the spine file, where the approved look lives (and the
+   project's look kit in Remotion when it has one), the fact source, and what the passage replaces and joins.
+2. **The first passage goes alone, and it is the motion test** (step 4): the hardest 10 to 15 s, or the first whole
+   passage. It also creates the project's look kit when there is none. Mike approves it before any other passage is
+   dispatched. No pre-approval covers that.
+3. **Then the rest, side by side if you like.** Each builder has its own files and its own bundle entry, so two
+   builders do not collide. Check the run queue first: they bundle and shoot stills.
+4. **When a builder reports:** register its review composition in `Root.tsx`, render it with the chunked renderer
+   (`--comp <Project><Passage>Review`, `--public-dir <project>/_previews/board/public`, `--crf 18`), run
+   `motion_read.py <clip> --gate board`, look at an overview sheet (`frame_sheets.py`), and send what you find back to
+   the same builder. Then Mike sees it.
+5. **Mount it** (step 6) and merge the builder's plan file into the project's `CAMERA-PLAN.md`, one section a passage.
+
+The longform graph does not spawn this agent: the session dispatches it. (Open, like the motion-test gate below.)
+
 ## What code enforces today, and what it does not
 
 | Rule | Enforced by |
@@ -180,3 +209,6 @@ The assets a world loads sit in the video's `assets/board/`.
   is copied out of the approved chart HTML by a generator, never retyped.
 - **2026-12-20, kitchen delivered.** Mike: "this video is amazing". The look entered the effects library as the theme
   `board-camera-2026` (10 devices, 21 examples, the kitchen's six music beds), at his request.
+- **2026-12-20, the `board-builder` agent.** Mike: "yes, we need a dedicated agent for it". The brief three of the
+  kitchen's worlds were built from became the agent; the maths, the review composition and a demo world moved into
+  the shared kit `src/board/`; rule 1 of the kitchen was kept in `reference/` as the full-size example.
