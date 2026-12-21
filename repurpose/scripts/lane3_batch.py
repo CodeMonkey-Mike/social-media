@@ -27,11 +27,15 @@
 # entry ADDED/SKIP · QUEUE <file> added= · REGISTERED=<batch> · STAGE-DONE <stage>
 
 import argparse
+import io
 import json
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+from typing import Any
+
+from lane3_types import HeldLedger
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]                 # repurpose/scripts/ -> the repo
@@ -44,21 +48,23 @@ import queue_writer as qw  # noqa: E402
 from gen_images import Generator, subdir_for, sweep_once  # noqa: E402
 import chat_pool  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 STAGE_LOCK = REPO_ROOT / "video-creation" / "shorts" / "_tooling" / "stage_lock.py"
 RATIO = {"x-tweets": 1.0, "yt-posts": 1.0, "ig-single": 0.8, "ig-carousel": 1.0}
 RATIO_TOL = 0.10
 
 
-def held_path(args, plan) -> Path:
+def held_path(args: argparse.Namespace, plan: dict[str, Any]) -> Path:
     """The HELD ledger next to the plan: entries whose images did not verify. Written by
     verify, consumed by queues/finalize (partial-append, 2026-09-10)."""
     return Path(args.plan).resolve().with_name(f"{plan['batch']}-lane3-held.json")
 
 
-def load_plan(path: Path) -> dict:
+def load_plan(path: Path) -> dict[str, Any]:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -76,7 +82,7 @@ def _lock(action: str, owner: str):
         raise SystemExit(f"could not acquire the chatgpt stage lock (rc {r.returncode})")
 
 
-def _render_code_slides(items, base, args) -> int:
+def _render_code_slides(items: list[dict[str, Any]], base: Path, args: argparse.Namespace) -> int:
     """Render the plan's `render: "code-v2"` slides (no browser chat, no lock). Returns the number that failed.
     Same machine lines as the ChatGPT path (IMG OK / SKIP / FAIL) so the graph's accounting is unchanged."""
     if not items:
@@ -101,7 +107,7 @@ def _render_code_slides(items, base, args) -> int:
     return fails
 
 
-def stage_generate(plan, args) -> int:
+def stage_generate(plan: dict[str, Any], args: argparse.Namespace) -> int:
     images = plan.get("images") or []
     if not images:
         print("no images in plan — nothing to generate")
@@ -126,7 +132,7 @@ def stage_generate(plan, args) -> int:
     for im in images:
         by_purpose.setdefault(im["purpose"], []).append(im)
     ordered = []
-    for purpose, items in by_purpose.items():
+    for _, items in by_purpose.items():
         ordered += [i for i in items if not i.get("ref")]
         ordered += [i for i in items if i.get("ref")]
 
@@ -208,7 +214,7 @@ def stage_generate(plan, args) -> int:
 
 # ── verify ───────────────────────────────────────────────────────────────────
 
-def verify_images(plan, images_base=None) -> list:
+def verify_images(plan: dict[str, Any], images_base: str | None = None) -> list[str]:
     """Return a list of problem strings (empty = clean). Shared with the graph's
     verify node via lane3_batch --stage verify (rc 1 on any problem)."""
     from PIL import Image
@@ -265,10 +271,10 @@ def verify_images(plan, images_base=None) -> list:
     return problems
 
 
-def compute_held(plan, problems) -> dict:
+def compute_held(plan: dict[str, Any], problems: list[str]) -> HeldLedger:
     """Which plan entries depend on an image that did not verify."""
     import re as _re
-    blocked = set()
+    blocked: set[str] = set()
     for pr in problems:
         head = pr.split(":", 1)[0].strip()
         first = head.split(" ")[0]
@@ -276,7 +282,7 @@ def compute_held(plan, problems) -> dict:
             blocked.add(first)
         for m in _re.finditer(r"-([0-9a-f]{8})-", pr):     # byte-dup lines name files
             blocked.add(m.group(1))
-    held = {"x_tweets": [], "ig_single": [], "yt_posts": []}
+    held: dict[str, list[str]] = {"x_tweets": [], "ig_single": [], "yt_posts": []}
     for t in plan.get("x_tweets") or []:
         if t.get("image_id") in blocked:
             held["x_tweets"].append(t["image_id"])
@@ -290,7 +296,7 @@ def compute_held(plan, problems) -> dict:
             "blocked_images": sorted(blocked), "problems": problems, "held": held}
 
 
-def stage_verify(plan, args) -> int:
+def stage_verify(plan: dict[str, Any], args: argparse.Namespace) -> int:
     problems = verify_images(plan, args.images_base)
     hp = held_path(args, plan)
     if not problems:
@@ -320,7 +326,7 @@ def stage_verify(plan, args) -> int:
 
 # ── queues ───────────────────────────────────────────────────────────────────
 
-def reduced_plan(plan, ledger) -> dict:
+def reduced_plan(plan: dict[str, Any], ledger: dict[str, Any]) -> dict[str, Any]:
     h = ledger.get("held") or {}
     blocked = set(ledger.get("blocked_images") or [])
     held_posts = set(h.get("yt_posts") or [])
@@ -337,7 +343,7 @@ def reduced_plan(plan, ledger) -> dict:
     return red
 
 
-def stage_queues(plan, args) -> int:
+def stage_queues(plan: dict[str, Any], args: argparse.Namespace) -> int:
     hp = held_path(args, plan)
     ledger = None
     if hp.is_file():
@@ -357,14 +363,14 @@ def stage_queues(plan, args) -> int:
 
 # ── finalize (batches.json) ──────────────────────────────────────────────────
 
-def stage_finalize(plan, args) -> int:
+def stage_finalize(plan: dict[str, Any], args: argparse.Namespace) -> int:
     root = Path(args.registry_root) if args.registry_root else REPO_ROOT
     reg_path = root / "batches.json"
     reg = qw.load_queue(reg_path, "batches") if reg_path.is_file() else \
         ({"batches": []}, 1)
     data, indent = reg
     batch = plan["batch"]
-    entry = next((b for b in data["batches"] if b.get("batch") == batch), None)
+    entry: dict[str, Any] | None = next((b for b in data["batches"] if b.get("batch") == batch), None)
     if entry is None:
         media = f"video-creation/livestream-repurpose/media/{batch}/"
         tplain = plan["source_transcript"]

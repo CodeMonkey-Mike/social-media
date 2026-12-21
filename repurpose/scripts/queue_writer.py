@@ -34,8 +34,12 @@
 import json
 import re
 import sys
+from collections.abc import Iterator, Mapping, Set
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
+
+from lane3_types import QueueEntry, QueueTally
 
 REPO_ROOT = Path(__file__).resolve().parents[2]        # repurpose/scripts/ -> the repo
 DATA_DIR_DEFAULT = REPO_ROOT / "schedule-tweets" / "data"
@@ -72,7 +76,7 @@ def sniff_indent(raw: str) -> int:
     return len(m.group(1)) if m else 2
 
 
-def load_queue(path: Path, listkey: str):
+def load_queue(path: Path, listkey: str) -> tuple[dict[str, Any], int]:
     raw = path.read_text(encoding="utf-8")
     data = json.loads(raw)
     if not isinstance(data, dict) or not isinstance(data.get(listkey), list):
@@ -80,14 +84,14 @@ def load_queue(path: Path, listkey: str):
     return data, sniff_indent(raw)
 
 
-def save_queue(path: Path, data: dict, indent: int):
+def save_queue(path: Path, data: dict[str, Any], indent: int):
     txt = json.dumps(data, indent=indent, ensure_ascii=False)
     path.write_text(txt, encoding="utf-8", newline="\n")
 
 
 # ── plan-wide helpers ────────────────────────────────────────────────────────
 
-def _walk_strings(obj):
+def _walk_strings(obj: object) -> Iterator[str]:
     if isinstance(obj, str):
         yield obj
     elif isinstance(obj, dict):
@@ -104,12 +108,12 @@ def image_out_rel(purpose: str, image_id: str, slug: str) -> str:
 
 
 def existing_image_ids(data_dir: Path, images_base: Path,
-                       own_filenames=frozenset(), own_entry_keys=frozenset()):
+                       own_filenames: Set[str] = frozenset(), own_entry_keys: Set[str | None] = frozenset()) -> set[str]:
     """Every image_id already spoken for: any queue file mention + any file on disk in
     the images dirs (the every-image-unique hard rule). `own_filenames` /
     `own_entry_keys` exclude THIS plan's own artifacts so an idempotent re-run of a
     partially-completed batch does not read its own output as a collision."""
-    ids = set()
+    ids: set[str] = set()
     for fname, listkey in QUEUE_FILES.values():
         p = data_dir / fname
         if not p.is_file():
@@ -145,15 +149,15 @@ def existing_image_ids(data_dir: Path, images_base: Path,
 
 # ── the lane3-plan validator (one source of truth) ───────────────────────────
 
-def validate_lane3_plan(plan: dict, data_dir: Path = None,
-                        images_base: Path = None) -> list:
+def validate_lane3_plan(plan: dict[str, Any], data_dir: Path | str | None = None,
+                        images_base: Path | str | None = None) -> list[dict[str, Any]]:
     """Die loudly (SystemExit) on any violation; return the plan's image list on
     success. Mirrors validate_meta/validate_plan: called fail-fast by run.py BEFORE the
     graph, and again by lane3_batch.py before any work."""
     data_dir = Path(data_dir) if data_dir else DATA_DIR_DEFAULT
     images_base = Path(images_base) if images_base else IMAGES_BASE_DEFAULT
 
-    def die(msg):
+    def die(msg: str):
         raise SystemExit(f"lane3-plan INVALID: {msg}")
 
     for k in ("batch", "date", "source_transcript"):
@@ -236,9 +240,9 @@ def validate_lane3_plan(plan: dict, data_dir: Path = None,
             continue
         die(f"duplicate image_id in plan: {iid} (only an x-tweets + ig-single "
             "companion pair with the same slug may share an id)")
-    by_id = {im["image_id"]: im for im in images}
+    _ = {im["image_id"]: im for im in images}
 
-    def need_image(image_id, want_purpose, where):
+    def need_image(image_id: str, want_purpose: str, where: str):
         im = next((x for x in images if x["image_id"] == image_id
                    and x["purpose"] == want_purpose), None)
         if not im:
@@ -336,10 +340,10 @@ def _now_z_ms() -> str:
                    .replace("+00:00", "Z")
 
 
-def build_entries(plan: dict) -> dict:
+def build_entries(plan: dict[str, Any]) -> dict[str, list[QueueEntry]]:
     """plan -> {plan_key: [full queue entries]} exactly to each file's schema."""
     src = plan["source_transcript"]
-    out = {}
+    out: dict[str, list[QueueEntry]] = {}
 
     out["x_tweets"] = [{
         "tweet": t["tweet"], "hook": t["hook"], "status": "pending",
@@ -409,7 +413,7 @@ def build_entries(plan: dict) -> dict:
     return out
 
 
-def _slug_for(plan: dict, image_id: str, purpose: str) -> str:
+def _slug_for(plan: dict[str, Any], image_id: str, purpose: str) -> str:
     im = next(x for x in plan["images"]
               if x["image_id"] == image_id and x["purpose"] == purpose)
     return im["slug"]
@@ -417,17 +421,17 @@ def _slug_for(plan: dict, image_id: str, purpose: str) -> str:
 
 # ── the idempotent append ────────────────────────────────────────────────────
 
-def _entry_key(plan_key: str, entry: dict):
+def _entry_key(plan_key: str, entry: Mapping[str, object]):
     return entry.get("id") or entry.get("image_id") or entry.get("tweet")
 
 
-def append_to_queues(plan: dict, data_dir: Path = None) -> dict:
+def append_to_queues(plan: dict[str, Any], data_dir: Path | str | None = None) -> dict[str, QueueTally]:
     """Append every plan entry to its queue file. Existing ids are SKIPPED and never
     touched. Prints the ENTRY machine lines the graph parses. Returns per-queue
     {added, skipped}."""
     data_dir = Path(data_dir) if data_dir else DATA_DIR_DEFAULT
     entries = build_entries(plan)
-    summary = {}
+    summary: dict[str, QueueTally] = {}
     for plan_key, built in entries.items():
         fname, listkey = QUEUE_FILES[plan_key]
         path = data_dir / fname

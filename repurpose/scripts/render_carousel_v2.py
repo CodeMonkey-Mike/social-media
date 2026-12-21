@@ -36,7 +36,9 @@ import html
 import json
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]  # repurpose/scripts/ -> the repo
@@ -50,9 +52,9 @@ FIELDS = ("label", "title", "accent", "box_label", "box")
 FONTS = ("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap")
 
 
-def validate_spec(spec: dict, where: str = "spec") -> list:
+def validate_spec(spec: object, where: str = "spec") -> list[str]:
     """Return a list of problem strings (empty = clean). Mirrors the persona hard rules the plan gate also enforces."""
-    bad = []
+    bad: list[str] = []
     if not isinstance(spec, dict):
         return [f"{where}: not an object"]
     for k in FIELDS:
@@ -85,8 +87,8 @@ def validate_spec(spec: dict, where: str = "spec") -> list:
     return bad
 
 
-def _page_html(spec: dict) -> str:
-    esc = lambda s: html.escape(str(s))
+def _page_html(spec: dict[str, Any]) -> str:
+    esc: Callable[[object], str] = lambda s: html.escape(str(s))
     title = "<br>".join(esc(x) for x in str(spec["title"]).split("\n"))
     box = "<br>".join(esc(x) for x in spec["box"])
     return f"""<!doctype html><html><head><meta charset="utf-8"><link href="{FONTS}" rel="stylesheet">
@@ -146,8 +148,10 @@ _FIT_JS = """
 }
 """
 
+# Types: a slide spec is parsed JSON, and a fit report is Playwright's evaluate() result (the checker has no Playwright): Any.
 
-def render_slides(items, headless=True):
+
+def render_slides(items: list[tuple[Any, Path]], headless: bool = True) -> list[tuple[Path, Any, list[str]]]:
     """items: [(spec, out_path)]. One browser for the lot. Returns [(out_path, report_or_None, [problems])]."""
     from playwright.sync_api import sync_playwright
     out = []
@@ -185,7 +189,7 @@ def render_slides(items, headless=True):
     return out
 
 
-def render_item(item: dict, out_path: Path):
+def render_item(item: dict[str, Any], out_path: Path):
     """The lane3_batch hook: render ONE plan image item. Returns (ok, message)."""
     (path, rep, problems), = render_slides([(item["spec"], Path(out_path))])
     if problems:
@@ -194,6 +198,7 @@ def render_item(item: dict, out_path: Path):
 
 
 def main():
+    assert __doc__ is not None   # the module docstring (python -OO drops it, and every assert with it)
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--spec")
     ap.add_argument("--out")
