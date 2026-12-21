@@ -55,8 +55,8 @@
 #   invocation; the invocation IS Mike's decision to post. SEQUENTIAL ONLY, one
 #   attempt: on failure READ THE LOG, never relaunch — the post may have landed.
 #   --kind longform = rumble | bitchute | facebook off longs.json; --kind short =
-#   blessed shorts posters off shorts.json (bitchute so far). Ported Python
-#   uploaders; the JS twins are frozen rollback):
+#   blessed shorts posters off shorts.json (bitchute so far). Python
+#   uploaders; the JS twins were deleted 2026-11-22):
 #   python video-creation/livestream-repurpose/graph/run.py post
 #       --platform rumble|bitchute|facebook [--kind longform|short] [--thread ID]
 #       [--resume] [--stub ok|fail]
@@ -1432,11 +1432,11 @@ def main_post():
             print("--platform is required for a real run.", file=sys.stderr)
             sys.exit(1)
         if args.kind == "short":
-            # Ported shorts posters only — anything else still posts via its JS twin.
+            # The shorts posters wired into SHORT_SCRIPTS only; any other one runs on its own.
             if args.platform not in SHORT_SCRIPTS:
                 print(f"--kind short is wired for {sorted(SHORT_SCRIPTS)} only so far "
-                      "(bless-pending doctrine: the JS twin posts until the port is "
-                      "blessed).", file=sys.stderr)
+                      "(another platform's short is posted by running its Python poster "
+                      "on its own: schedule-tweets/skills/SKILL.md).", file=sys.stderr)
                 sys.exit(1)
             # Mirror the poster's own pick: first entry whose platform block is
             # 'pending' (a missing block is schema-added as pending by the script).
