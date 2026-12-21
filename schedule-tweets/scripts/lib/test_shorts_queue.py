@@ -14,22 +14,21 @@ import json
 import sys
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
-from typing import Any
 
 SCRIPT = Path(__file__).resolve().parent.parent / "recapture_rumble_url.py"
 SHORT_ID = "p-20261221-demo"
 URL = "https://rumble.com/shorts/vDEMO1"
 NO_BROWSER = {"browser", "page", "p", "sync_playwright"}
-ROWS: list[dict[str, Any]] = [   # the short's rumble row before the write-back: parsed queue JSON, any shape
+ROWS: list[dict[str, object]] = [   # the short's rumble row before the write-back, in two shapes
     {"status": "posted_unverified", "posted_at": "2026-12-20T10:00:00.000Z", "url": None, "views": None,
      "error": "Upload submitted but short not found on /account/content within retry window"},
     {"status": "posted_unverified", "url": "https://rumble.com/shorts/vOLD", "caption_override": None},
 ]
 
 
-def made_up_queue(folder: Path, rumble: dict[str, Any] | None) -> Path:
+def made_up_queue(folder: Path, rumble: dict[str, object] | None) -> Path:
     """A shorts.json with another short, and ours when `rumble` is given (None = ours was removed)."""
-    shorts: list[dict[str, Any]] = [{"id": "p-other", "title": "Other", "platforms": {
+    shorts: list[dict[str, object]] = [{"id": "p-other", "title": "Other", "platforms": {
         "rumble": {"status": "posted", "url": "https://rumble.com/shorts/vOTHER"}}}]
     if rumble is not None:
         shorts.insert(0, {"id": SHORT_ID, "title": "Demo — ünïcode 🚀", "caption": "Words $KAS",
