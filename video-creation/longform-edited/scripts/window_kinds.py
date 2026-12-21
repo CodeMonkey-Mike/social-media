@@ -133,7 +133,8 @@ def visible_windows(proj: Path, scope: str = "ALL", ar_text: str | None = None, 
     if mode != "mixed":
         k = "screenshare" if mode == "screenshare" else "face"
         return [{"n": n, "a": a, "z": z, "kind": k} for n, a, z, _ in rows]
-    out, problems = [], []
+    out: list[WindowRow] = []           # a row's kind is None until the cover-blackout map settles it, below
+    problems: list[str] = []
     for n, a, z, cells in rows:
         try:
             k = row_kind(cells)
