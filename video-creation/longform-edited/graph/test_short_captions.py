@@ -70,7 +70,9 @@ def test_caption_rows_never_cross_a_span_seam(tmp_path: Path) -> None:
     spans = [{"src_start": 0.0, "src_end": 5.0}, {"src_start": 5.0, "src_end": 8.0}]
     rows, wl, failed = SC.caption_rows(BUILDER, full, spans, tmp_path)
     assert failed is None
+    assert rows, "no caption row was parsed from the builder's output, so the checks below would prove nothing"
     said = " | ".join(h.lower() for _, h in rows)
+    assert "live" in said and "dtcc" in said, said
     assert "it." not in said.split() and " it" not in said, said
     assert not any("live" in h.lower() and "dtcc" in h.lower() for _, h in rows), said
     assert len(wl) == 6
