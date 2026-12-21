@@ -106,7 +106,7 @@ def require_remotion_dir() -> Path:
     return d
 
 
-def repo_path(rel, root=None) -> Path:
+def repo_path(rel: str | Path, root: str | Path | None = None) -> Path:
     """A path as batches.json stores it (relative to this repo, or to `root`) -> where it is on disk.
 
     The Remotion project's old place, 'video-creation/remotion/...', maps into remotion_dir(). Mike's call
@@ -124,7 +124,7 @@ def video_assets_dir() -> Path:
     return REPO_ROOT / "video-creation" / "assets"
 
 
-def _protected_assets() -> list:
+def _protected_assets() -> list[Path]:
     """Every shared assets folder a render from here could reach: this checkout's, the main checkout's when this is
     a worktree (a parent folder holding video-creation/assets), the one the Remotion repo uses by default (beside
     it), and VIDEO_ASSETS_DIR when set."""
@@ -141,7 +141,7 @@ def _protected_assets() -> list:
     return out
 
 
-def check_public_dir(public_dir) -> Path:
+def check_public_dir(public_dir: str | Path) -> Path:
     """The resolved public folder, or SharedAssetsAsPublicDir when it is a shared assets folder or a folder that
     contains one (video-creation/, a repo root, a drive root). A folder INSIDE the assets tree is allowed: the effects
     demo renders with assets/effects/_demo/pub. Call it before any `remotion bundle`, `render` or `still`."""

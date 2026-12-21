@@ -46,6 +46,7 @@ import subprocess
 import sys
 from collections import OrderedDict
 from pathlib import Path
+from typing import Any
 
 # scripts/ lives directly under the social-media repo root.
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -70,7 +71,7 @@ def sort_key(p: Path):
     return (int(m.group(1)) if m else 9999, p.stem)
 
 
-def ffprobe_dims_duration(mp4: Path):
+def ffprobe_dims_duration(mp4: Path) -> tuple[int | None, int | None, float | None]:
     """Return (width, height, duration_seconds) via ffprobe, or (None, None, None)."""
     if not shutil.which("ffprobe"):
         return None, None, None
@@ -103,10 +104,10 @@ def platform_block():
     ])
 
 
-def build_entry(*, id_, batch, slug, source_livestream, video_path, duration, width, height,
-                title, meta=None):
+def build_entry(*, id_: str, batch: str, slug: str, source_livestream: str, video_path: str, duration: float | None, width: int | None, height: int | None,
+                title: str, meta: dict[str, Any] | None = None) -> OrderedDict[str, object]:
     meta = meta or {}
-    entry = OrderedDict([
+    entry: OrderedDict[str, object] = OrderedDict([
         ("id", id_),
         ("batch", batch),
         ("slug", slug),
@@ -129,7 +130,7 @@ def build_entry(*, id_, batch, slug, source_livestream, video_path, duration, wi
     return entry
 
 
-def load_meta(meta_path: Path):
+def load_meta(meta_path: Path) -> dict[str, dict[str, Any]]:
     """slug -> judgment fields from publish-meta.json, validated HARD up front.
     Keyed on both raw and number-stripped slugs (same trap as load_titles)."""
     if not meta_path.is_file():
@@ -158,7 +159,7 @@ def load_meta(meta_path: Path):
     return out
 
 
-def load_titles(progress_json: Path):
+def load_titles(progress_json: Path) -> dict[str, str]:
     """slug -> title from the batch progress JSON, if it exists.
 
     Keyed on the NUMBER-STRIPPED slug, and stored under both the raw and stripped forms.

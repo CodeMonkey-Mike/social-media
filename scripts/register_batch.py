@@ -21,15 +21,49 @@ Or from the CLI:
 Idempotent: upserts by `batch` name (replaces an existing entry, never duplicates).
 """
 import json, os, argparse
+from typing import NotRequired, Required, TypedDict, Unpack
+
+
+class BatchEntry(TypedDict):
+    """A batches.json entry as make_entry builds it; upsert merges it into the registry."""
+    batch: str
+    status: str
+    date: str
+    livestream_title: str
+    shorts_source: str | None
+    source_media: str | None
+    transcript_plain: str | None
+    transcripts_dir: str | None
+    dashboard: str | None
+    directories: list[str]
+    pipelines: dict[str, str]     # lane -> its status: shorts always, repurpose when the caller owns it
+    note: NotRequired[str]
+
+
+class EntryArgs(TypedDict, total=False):
+    """make_entry's arguments, which register_batch passes on."""
+    batch: Required[str]
+    date: Required[str]
+    livestream_title: Required[str]
+    source_media: str | None
+    transcript_plain: str | None
+    transcripts_dir: str | None
+    dashboard: str | None
+    status: str
+    shorts: str
+    repurpose: str | None
+    shorts_source: str | None
+    note: str | None
+    directories: list[str] | None
 
 
 def repo_root():
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # scripts/ -> repo root
 
 
-def make_entry(batch, date, livestream_title, *, source_media=None, transcript_plain=None,
-               transcripts_dir=None, dashboard=None, status="active", shorts="active",
-               repurpose=None, shorts_source=None, note=None, directories=None):
+def make_entry(batch: str, date: str, livestream_title: str, *, source_media: str | None = None, transcript_plain: str | None = None,
+               transcripts_dir: str | None = None, dashboard: str | None = None, status: str = "active", shorts: str = "active",
+               repurpose: str | None = None, shorts_source: str | None = None, note: str | None = None, directories: list[str] | None = None) -> BatchEntry:
     # default transcript_plain from the transcripts_dir (the standard naming)
     if transcript_plain is None and transcripts_dir:
         leaf = os.path.basename(transcripts_dir.rstrip("/"))
@@ -45,7 +79,7 @@ def make_entry(batch, date, livestream_title, *, source_media=None, transcript_p
     pipelines = {"shorts": shorts}
     if repurpose is not None:
         pipelines["repurpose"] = repurpose
-    entry = {
+    entry: BatchEntry = {
         "batch": batch, "status": status, "date": date,
         "livestream_title": livestream_title, "shorts_source": shorts_source,
         "source_media": source_media, "transcript_plain": transcript_plain,
@@ -58,7 +92,7 @@ def make_entry(batch, date, livestream_title, *, source_media=None, transcript_p
     return entry
 
 
-def upsert(entry, root=None):
+def upsert(entry: BatchEntry, root: str | None = None):
     root = root or repo_root()
     p = os.path.join(root, "batches.json")
     d = json.load(open(p, encoding="utf-8"))
@@ -91,7 +125,7 @@ def upsert(entry, root=None):
     return p
 
 
-def register_batch(**kwargs):
+def register_batch(**kwargs: Unpack[EntryArgs]):
     """Convenience: build + upsert in one call. Same kwargs as make_entry."""
     return upsert(make_entry(**kwargs))
 

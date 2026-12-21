@@ -21,6 +21,7 @@ Chrome (xbot-profile) must be fully closed before running.
 import io, json, os, sys, random, time
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 AR_JITTER_MIN = int(os.environ.get("AR_JITTER_MIN", 5))
 AR_JITTER_MAX = int(os.environ.get("AR_JITTER_MAX", 20))
@@ -36,7 +37,7 @@ PENDING_FILE = ROOT / "data" / "auto_reply_pending.json"
 POSTED_FILE  = ROOT / "data" / "posted_replies.json"
 
 
-def archive(entry: dict):
+def archive(entry: dict[str, Any]):
     log = []
     if POSTED_FILE.exists():
         try:

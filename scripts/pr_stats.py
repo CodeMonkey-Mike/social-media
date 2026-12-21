@@ -28,6 +28,7 @@ import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any, TypedDict
 
 REPO = Path(__file__).resolve().parent.parent
 BOT_LOGINS = {"claude", "claude[bot]"}  # GitHub's GraphQL API names the app "claude", its REST API "claude[bot]"
@@ -35,6 +36,29 @@ FIELDS = "number,state,createdAt,mergedAt,closedAt,reviews,comments"  # commits:
 COLUMNS = ("opened", "merged", "closed", "reviewed", "first_pass", "changes", "fixed")
 VERDICT_STATES = {"APPROVED": "approved", "CHANGES_REQUESTED": "changes"}
 VERDICT_COMMENTS = (("Claude review: approved", "approved"), ("Claude review: changes requested", "changes"))
+
+# Types: a pull request, a review, a comment and a commit are gh's parsed JSON, so they are dict[str, Any].
+
+
+class PrFacts(TypedDict):
+    """What pr_facts reads off one pull request."""
+    number: int
+    opened: str | None      # the month it opened, YYYY-MM in UTC (None only for a PR with no createdAt)
+    merged: str | None      # the month it merged, None when it didn't
+    closed: str | None      # the month it was closed without merging, None otherwise
+    open: bool
+    verdicts: int
+    first_pass: bool
+    changes: bool
+    fixed: bool
+
+
+class Summary(TypedDict):
+    """summarize's numbers, which render prints and --json dumps."""
+    months: dict[str | None, dict[str, int]]   # opened month -> one count per COLUMNS name
+    total: dict[str, int]                      # one count per COLUMNS name
+    open_now: list[int]
+    merged_without_verdict: list[int]
 
 
 def when(ts: str | None) -> datetime | None:
@@ -47,11 +71,11 @@ def month(ts: str | None) -> str | None:
     return t.astimezone(timezone.utc).strftime("%Y-%m") if t else None
 
 
-def is_bot(item: dict) -> bool:
+def is_bot(item: dict[str, Any]) -> bool:
     return (item.get("author") or {}).get("login") in BOT_LOGINS
 
 
-def verdicts(pr: dict) -> list[tuple[datetime, str]]:
+def verdicts(pr: dict[str, Any]) -> list[tuple[datetime, str]]:
     """The second reviewer's verdicts on one PR, oldest first: (time, "approved" or "changes"). Its inline comments
     arrive as reviews in the COMMENTED state: those are findings, not verdicts."""
     out = []
@@ -67,11 +91,11 @@ def verdicts(pr: dict) -> list[tuple[datetime, str]]:
     return sorted(out)
 
 
-def pr_facts(pr: dict) -> dict:
+def pr_facts(pr: dict[str, Any]) -> PrFacts:
     v = verdicts(pr)
     first_request = next((t for t, kind in v if kind == "changes"), None)
     fixed = first_request is not None and any(
-        when(c.get("committedDate")) and when(c["committedDate"]) > first_request for c in pr.get("commits") or [])
+        (at := when(c.get("committedDate"))) and at > first_request for c in pr.get("commits") or [])
     return {
         "number": pr["number"],
         "opened": month(pr.get("createdAt")),
@@ -85,9 +109,9 @@ def pr_facts(pr: dict) -> dict:
     }
 
 
-def summarize(prs: list[dict]) -> dict:
+def summarize(prs: list[dict[str, Any]]) -> Summary:
     facts = [pr_facts(p) for p in prs]
-    months: dict[str, dict] = defaultdict(lambda: dict.fromkeys(COLUMNS, 0))
+    months: dict[str | None, dict[str, int]] = defaultdict(lambda: dict.fromkeys(COLUMNS, 0))
     for f in facts:
         months[f["opened"]]["opened"] += 1
         if f["merged"]:
@@ -108,8 +132,8 @@ def summarize(prs: list[dict]) -> dict:
     }
 
 
-def render(s: dict, repo: str) -> str:
-    def row(label: str, r: dict) -> str:
+def render(s: Summary, repo: str) -> str:
+    def row(label: str | None, r: dict[str, int]) -> str:
         return (f"{label:<8} {r['opened']:>6} {r['merged']:>6} {r['closed']:>6} | {r['reviewed']:>8} "
                 f"{r['first_pass']:>9} {r['changes']:>7} {r['fixed']:>5}")
 
@@ -139,7 +163,7 @@ def gh(*args: str) -> str:
     return r.stdout
 
 
-def fetch(repo: str) -> list[dict]:
+def fetch(repo: str) -> list[dict[str, Any]]:
     """Every PR of the repo. Commit times are fetched only for the PRs the bot asked to change, the only ones that
     need them: asking for every PR's commits in the list query breaks GitHub's limit of 500,000 nodes per query."""
     prs = json.loads(gh("pr", "list", "--repo", repo, "--state", "all", "--limit", "1000", "--json", FIELDS))

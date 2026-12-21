@@ -28,6 +28,7 @@ pytestmark = pytest.mark.skipif(not CHECK.is_file(), reason="the claude-toolkit 
 
 def load_check():
     spec = importlib.util.spec_from_file_location("check_file_placement", CHECK)
+    assert spec is not None and spec.loader is not None   # a .py path always has a spec and a loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

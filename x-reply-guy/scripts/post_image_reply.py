@@ -22,14 +22,19 @@ Post. Verification mirrors the GIF path: composer-closed is the success
 signal; "uncertain" almost always means it posted (do not blind-retry).
 """
 
+import io
 import os
 import random
 import sys
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 import time
 from pathlib import Path
+from typing import Any
 
 from reply_verify import outcome, wait_for_sent
+
+# Types: the type checker's environment has no Playwright, so a Playwright page or locator is typed Any.
 
 try:
     from playwright.sync_api import TimeoutError as PWTimeout
@@ -45,13 +50,13 @@ ROOT      = Path(__file__).resolve().parent.parent  # x-reply-guy/ (the scripts 
 DEBUG_DIR = ROOT / "tmp" / "image-debug"   # dry-run composer screenshots (git ignores x-reply-guy/tmp/)
 
 
-def human_pause(label=""):
+def human_pause(label: str = ""):
     delay = random.uniform(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {delay:.2g}s pause {f'({label})' if label else ''}")
     time.sleep(delay)
 
 
-def mouse_click(page, locator):
+def mouse_click(page: Any, locator: Any):
     bbox = locator.bounding_box()
     if bbox and bbox["width"] > 0:
         page.mouse.click(bbox["x"] + bbox["width"] / 2, bbox["y"] + bbox["height"] / 2)
@@ -59,7 +64,7 @@ def mouse_click(page, locator):
         locator.click()
 
 
-def shot(page, name):
+def shot(page: Any, name: str):
     DEBUG_DIR.mkdir(parents=True, exist_ok=True)
     path = DEBUG_DIR / f"{name}.png"
     try:
@@ -69,7 +74,7 @@ def shot(page, name):
         print(f"  [screenshot failed] {e}")
 
 
-def composer_has_media(page) -> bool:
+def composer_has_media(page: Any) -> bool:
     """True if media is attached to the reply composer."""
     return page.evaluate("""
         () => {
@@ -80,7 +85,7 @@ def composer_has_media(page) -> bool:
     """)
 
 
-def click_post(page) -> str | None:
+def click_post(page: Any) -> str | None:
     return page.evaluate("""
         () => {
             for (const tid of ['tweetButtonInline','tweetButton']) {
@@ -94,7 +99,7 @@ def click_post(page) -> str | None:
     """)
 
 
-def post_image_reply(page, entry: dict, dry_run: bool) -> str:
+def post_image_reply(page: Any, entry: dict[str, Any], dry_run: bool) -> str:
     tweet_url  = entry["tweet_url"]
     image_path = entry["image_path"]
     reply_text = (entry.get("reply_text") or "").strip()

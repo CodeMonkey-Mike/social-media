@@ -18,7 +18,7 @@ GRADER = Path(__file__).resolve().parent / "persona-lint.py"
 EM_DASH = "—"
 
 
-def queue_file(tmp_path, dash):
+def queue_file(tmp_path: Path, dash: bool):
     """A tweets.json with one pending entry; the only difference between the two inputs is the dash in its text."""
     sep = EM_DASH if dash else "-"
     data = {"tweets": [{"id": "t1", "status": "pending", "text": f"Kaspa is fast {sep} really fast"}]}
@@ -27,20 +27,20 @@ def queue_file(tmp_path, dash):
     return fp
 
 
-def lint(fp):
+def lint(fp: Path):
     p = subprocess.run([sys.executable, str(GRADER), "--file", str(fp)], capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=60)
     return p.returncode, (p.stdout or "") + (p.stderr or "")
 
 
-def test_em_dash_in_a_pending_entry_fails_the_lint(tmp_path):
+def test_em_dash_in_a_pending_entry_fails_the_lint(tmp_path: Path):
     code, out = lint(queue_file(tmp_path, dash=True))
     assert code == 1, out
     assert "[em/en dash] tweets.json[0].text" in out, out
     assert f"fast {EM_DASH} really" in out, out
 
 
-def test_the_same_entry_with_a_hyphen_passes(tmp_path):
+def test_the_same_entry_with_a_hyphen_passes(tmp_path: Path):
     code, out = lint(queue_file(tmp_path, dash=False))
     assert code == 0, out
     assert "=== tweets.json ===" in out, out
