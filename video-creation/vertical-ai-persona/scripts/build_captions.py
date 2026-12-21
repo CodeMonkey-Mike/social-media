@@ -14,6 +14,7 @@ final timeline, groups words into short caption groups (Mother-Satori style:
 Run from crypto-promo/. Uses local whisper.exe (offline).
 """
 import json, os, re, subprocess, sys
+from typing import Any  # Any: a word's values, read from whisper's JSON
 
 WHISPER = r"C:/Users/mnede/AppData/Local/Programs/Python/Python312/Scripts/whisper.exe"
 CLIPS = [
@@ -24,13 +25,13 @@ CLIPS = [
 MAX_WORDS = 4          # max words per caption group
 MAX_GROUP_SECS = 1.6   # force a new group if it would run longer than this
 
-def dur(path):
+def dur(path: str) -> float:
     r = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration",
                         "-of","default=noprint_wrappers=1:nokey=1", path],
                        capture_output=True, text=True)
     return float(r.stdout.strip())
 
-def transcribe_words(clip_path, outdir):
+def transcribe_words(clip_path: str, outdir: str) -> list[dict[str, Any]]:
     wav = os.path.join(outdir, "a.wav")
     subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",clip_path,
                     "-vn","-ar","16000","-ac","1",wav], check=True)
@@ -39,7 +40,7 @@ def transcribe_words(clip_path, outdir):
                     "--output_dir",outdir,"--fp16","False"],
                    capture_output=True, text=True)
     j = json.load(open(os.path.join(outdir,"a.json"), encoding="utf-8"))
-    words = []
+    words: list[dict[str, Any]] = []
     for seg in j["segments"]:
         for w in seg.get("words", []):
             tok = w["word"].strip()

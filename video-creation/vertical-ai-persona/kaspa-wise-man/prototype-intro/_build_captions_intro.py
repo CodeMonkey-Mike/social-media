@@ -9,6 +9,7 @@ AND emit remotion/src/wiseManIntroCaptions.ts (consumed by WiseManIntro.tsx).
 Run: python _build_captions_intro.py   (offline local whisper)
 """
 import json, os, re, subprocess, sys
+from typing import Any, cast  # Any: a word's values, read from whisper's JSON (cast: a word's text, which is a str)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_VIDEO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))   # video-creation/
@@ -33,11 +34,11 @@ SUBS = {
     "-TIME": "TIME",
 }
 
-def apply_subs(words):
+def apply_subs(words: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Return a new word list with SUBS applied, splitting multi-word replacements."""
-    out = []
+    out: list[dict[str, Any]] = []
     for w in words:
-        repl = SUBS.get(w["w"], w["w"])
+        repl = SUBS.get(w["w"], cast(str, w["w"]))
         parts = repl.split()
         if len(parts) <= 1:
             out.append({"w": repl, "start": w["start"], "end": w["end"]})
@@ -48,13 +49,13 @@ def apply_subs(words):
                             "end": round(w["start"] + (k + 1) * span, 3)})
     return out
 
-def dur(path):
+def dur(path: str) -> float:
     r = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration",
                         "-of","default=noprint_wrappers=1:nokey=1", path],
                        capture_output=True, text=True)
     return float(r.stdout.strip())
 
-def transcribe_words(clip_path, outdir):
+def transcribe_words(clip_path: str, outdir: str) -> list[dict[str, Any]]:
     wav = os.path.join(outdir, "a.wav")
     subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",clip_path,
                     "-vn","-ar","16000","-ac","1",wav], check=True)
@@ -63,7 +64,7 @@ def transcribe_words(clip_path, outdir):
                     "--output_dir",outdir,"--fp16","False"],
                    capture_output=True, text=True)
     j = json.load(open(os.path.join(outdir,"a.json"), encoding="utf-8"))
-    words = []
+    words: list[dict[str, Any]] = []
     for seg in j["segments"]:
         for w in seg.get("words", []):
             tok = w["word"].strip()
