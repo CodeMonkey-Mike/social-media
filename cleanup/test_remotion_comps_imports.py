@@ -3,12 +3,14 @@ ticket T15, 2026-12-21).
 
 TypeScript lets an import go without the space after `import` (`import{X} from './y'`, `import*as N from './y'`,
 `import"./side"`) and before `from` (`import {X}from'./y'`). parse_root, which reads the imports at the top of the
-Remotion repo's Root.tsx, stopped on such a line with an AssertionError.
+Remotion repo's Root.tsx, stopped on such a line with an AssertionError. IMPORT_RE, which build_graph uses to find which
+file under src/ imports which, found no edge for it (nor for `export{X}from'./y'` or `from'./y'`), so a file only such a
+line imports looked imported by nothing.
 
 remotion_comps.py is never imported: its top level finds the Remotion repo beside this one and builds paths into it, and
 the module moves files to the Recycle Bin. The names in LIFTED are defined from its source with ast in a namespace of
-their own, with SRC (the Remotion repo's src/) pointed at a stand-in folder made in a temp folder. Every Root.tsx text
-here is made up: nothing reads the Remotion repo, and nothing moves.
+their own, with SRC (the Remotion repo's src/) pointed at a stand-in folder made in a temp folder. Every Root.tsx and
+.ts text here is made up: nothing reads the Remotion repo, and nothing moves.
 
 Run: python -m pytest -q -p no:cacheprovider cleanup/test_remotion_comps_imports.py
 """
@@ -19,8 +21,8 @@ import re
 from pathlib import Path
 
 COMPS = Path(__file__).resolve().parent / "remotion_comps.py"
-LIFTED = {"Abort", "read", "resolve", "import_locals", "import_statement", "element_end", "parse_root", "IDENT_RE",
-          "STRING_RE"}
+LIFTED = {"Abort", "read", "resolve", "build_graph", "import_locals", "import_statement", "element_end", "parse_root",
+          "IMPORT_RE", "IDENT_RE", "STRING_RE"}
 ROOT_BODY = "\nexport const RemotionRoot: React.FC = () => {\n  return (\n    <>\n    </>\n  );\n};\n"
 HEAD = "// the comment above the import\n"
 TAIL = "\nimport Kept from './y';\n"
@@ -37,6 +39,20 @@ PAIRS = [
     ("import\"./side\";", "import \"./side\";"),
     ("import'./side'", "import './side'"),
     ("import{\n  A,\n  B,\n}from'./dir';", "import {\n  A,\n  B,\n} from './dir';"),
+]
+
+# for the import graph: (written without a space, the same line with the spaces written), each naming ./y
+EDGE_PAIRS = [
+    ("import{X} from './y';", "import {X} from './y';"),
+    ("import{X}from'./y';", "import {X} from './y';"),
+    ("import {X}from'./y';", "import {X} from './y';"),
+    ("import X from'./y';", "import X from './y';"),
+    ("import*as N from './y';", "import * as N from './y';"),
+    ("import type{T}from'./y';", "import type {T} from './y';"),
+    ("import\"./y\";", "import \"./y\";"),
+    ("export{X} from './y';", "export {X} from './y';"),
+    ("export{X}from\"./y\"", "export {X} from \"./y\""),
+    ("export*from'./y';", "export * from './y';"),
 ]
 
 
@@ -90,6 +106,15 @@ def stops(namespace: dict[str, object], imports_text: str) -> str:
     raise AssertionError(f"parse_root read {imports_text!r} as an import")
 
 
+def graph_of(namespace: dict[str, object]) -> dict[str, object]:
+    """build_graph over the stand-in src/: {file: the src/ files it imports}."""
+    build_graph = namespace["build_graph"]
+    assert callable(build_graph)
+    graph = build_graph()
+    assert isinstance(graph, dict)
+    return graph
+
+
 def moved(imp: dict[str, object], by: int, after: int) -> dict[str, object]:
     """`imp` with each offset past `after` moved back `by` characters."""
     return {k: v - by if k in ("start", "end", "first") and isinstance(v, int) and v > after else v for k, v in imp.items()}
@@ -128,3 +153,27 @@ def test_a_line_that_only_starts_with_the_letters_import_still_stops(tmp_path: P
     assert stops(namespace, "import from './y';\n") == "AssertionError: "
     assert stops(namespace, "importantThing();\nimport Y from './y';\n") == "AssertionError: "
     assert stops(namespace, "importantThing();\n") == "Abort: Root.tsx: unterminated import at line 1"
+
+
+def test_an_import_without_a_space_is_an_edge_of_the_graph(tmp_path: Path) -> None:
+    src = stand_in_src(tmp_path)
+    for n, (tight, spaced) in enumerate(EDGE_PAIRS):
+        (src / f"tight{n}.ts").write_text(tight + "\nexport const A = 1;\n", encoding="utf-8")
+        (src / f"spaced{n}.ts").write_text(spaced + "\nexport const A = 1;\n", encoding="utf-8")
+    graph = graph_of(lifted(src))
+    for n, (tight, spaced) in enumerate(EDGE_PAIRS):
+        assert graph[f"spaced{n}.ts"] == ["y.tsx"], spaced
+        assert graph[f"tight{n}.ts"] == ["y.tsx"], tight
+
+
+def test_the_edges_written_with_spaces_stay(tmp_path: Path) -> None:
+    src = stand_in_src(tmp_path)
+    (src / "comp.tsx").write_text("import React from 'react';\nimport {A} from './y';\nexport * from './dir';\n"
+                                  "const s = require('./side');\nconst later = () => import(\"./dir/index\");\n"
+                                  "import type {T} from '../outside';\n", encoding="utf-8")
+    # master reads `import './side'` inside this comment, not the first import's text: that one is kept too
+    (src / "note.ts").write_text("// import{x}from'./y, then import './side'\nexport const B = 2;\n", encoding="utf-8")
+    graph = graph_of(lifted(src))
+    assert graph["comp.tsx"] == ["dir/index.ts", "side.ts", "y.tsx"]
+    assert graph["note.ts"] == ["side.ts"]
+    assert graph["y.tsx"] == graph["side.ts"] == graph["dir/index.ts"] == []

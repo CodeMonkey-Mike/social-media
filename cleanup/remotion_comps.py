@@ -61,7 +61,10 @@ PROTECTED = {"Root.tsx", "index.ts"} | KIT
 FRESH_HOURS = float(os.environ.get("COMP_FRESH_HOURS", "24"))
 STALE_LOCK_MIN = 90                            # stage_lock.py's own stale threshold
 ORPHAN_RE = re.compile(r"^(constants.*\.ts|captions[A-Z0-9].*\.ts|data[A-Z0-9].*\.ts|_index-.*\.tsx|_gen_.*\.py)$")
-IMPORT_RE = re.compile(r"""(?:import|export)\s+(?:[^'";]*?\s+from\s+)?['"](\.{1,2}/[^'"]+)['"]|(?:require|import)\(\s*['"](\.{1,2}/[^'"]+)['"]\s*\)""")
+# No space is needed after `import` / `export` or around `from` (`import{X}from'./y'`, `export*from'./y'`, `import"./y"`:
+# TypeScript allows them all). The whole pattern is a lookahead, so a match that starts inside another one's text is
+# found too, and no match can hide one written with the spaces.
+IMPORT_RE = re.compile(r"""(?=(?:import|export)(?=[\s{*'"])\s*(?:[^'";]*?(?<![\w$])from\s*)?['"](\.{1,2}/[^'"]+)['"]|(?:require|import)\(\s*['"](\.{1,2}/[^'"]+)['"]\s*\))""")
 IDENT_RE = re.compile(r"[A-Za-z_$][\w$]*")
 STRING_RE = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`(?:\\.|[^`\\])*`")
 
