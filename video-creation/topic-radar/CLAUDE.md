@@ -55,6 +55,7 @@ two CAPS power words, an active verb with teeth, a parenthetical second hook, **
 | `PLAYBOOK.md` | The doctrine: lanes, case studies, selection filter, watchlists |
 | `build_dashboard.py` | The builder → writes `dashboard.html` (Python since 2026-11-23; its page was checked byte for byte against the JS builder it replaced, on that day's live data and on stress inputs) |
 | `fetch-x-policy.py` | Recaches X policy-reporter posts → `x-policy.json` (shared xbot-profile) |
+| `radar_types.py` | The type shapes `build_dashboard.py` and `fetch-x-policy.py` build and read (types only: importing it runs nothing) |
 | `dashboard.html` | **Generated.** Never hand-edit; rebuild instead |
 | `creators.json` · `outlets.json` · `sites.json` · `polymarket.json` · `x-accounts.json` | Source config (hand-edited) |
 | `video-ideas.json` | **Curated by hand.** Survives rebuilds; the real output of the curation pass |
