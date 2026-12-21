@@ -43,13 +43,16 @@
 # Documented divergences ONLY: (a) final machine line (POST OK/FAIL) for the
 # LangGraph wrapper to parse, emitted only at the JS's own explicit exit
 # points (never inside a fabricated catch-all); (b) this header/status block.
+import io
 import json
 import re
 import sys
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 SHORTS_JSON = HERE.parent / "data" / "shorts.json"
@@ -63,7 +66,7 @@ if not short_id:
     sys.exit(1)
 
 
-def norm(s):
+def norm(s: str) -> str:
     s = (s or "").lower()
     s = re.sub(r"&#0?39;|&apos;", "'", s)
     s = re.sub(r"&amp;", "&", s)
@@ -71,11 +74,11 @@ def norm(s):
     return s.strip()
 
 
-def json_dumps(data):
+def json_dumps(data: object) -> str:
     return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
 
-def main():
+def main() -> None:
     data = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
     shorts_list = data.get("shorts") or data
     short = next((s for s in shorts_list if s.get("id") == short_id), None)
@@ -117,15 +120,13 @@ def main():
                 if attempt < 6:
                     page.wait_for_timeout(20000)
             if not short_url:
-                print("Could not find the short on /account/content. Leaving shorts.json unchanged.",
-                      file=sys.stderr)
+                print("Could not find the short on /account/content. Leaving shorts.json unchanged.", file=sys.stderr)
                 print("POST FAIL platform=rumble reason=not-found-on-account-content", flush=True)
                 sys.exit(2)
 
             # Liveness: confirm the public page title matches.
             want = norm(title)[:25]
-            ua = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/120 Safari/537.36")
+            ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
             live = False
             for i in range(1, 6):
                 try:
@@ -135,6 +136,7 @@ def main():
                         or re.search(r'og:title"\s+content="([^"]*)"', html, re.I)
                     got = norm(m.group(1) if m else "")
                     if got and want and want in got:
+                        assert m is not None, "got is empty when m is None"
                         print(f'  Liveness \u2713 (title="{m.group(1)}")')
                         live = True
                         break
@@ -147,6 +149,7 @@ def main():
             data2 = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
             shorts_list2 = data2.get("shorts") or data2
             short2 = next((s for s in shorts_list2 if s.get("id") == short_id), None)
+            assert short2 is not None
             short2["platforms"][PLATFORM]["url"] = short_url
             short2["platforms"][PLATFORM]["status"] = "posted" if live else "posted_unverified"
             if live:

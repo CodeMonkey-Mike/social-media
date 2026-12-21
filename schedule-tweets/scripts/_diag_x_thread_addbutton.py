@@ -7,6 +7,8 @@ what replaces addButton after the 5th tweet. Closes and discards the draft.
 """
 import json
 import sys
+from typing import Any
+
 from playwright.sync_api import sync_playwright
 
 PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\xbot-profile"
@@ -24,7 +26,7 @@ DUMP_JS = """() => {
 }"""
 
 
-def dump(page, label):
+def dump(page: Any, label: str) -> None:
     d = page.evaluate(DUMP_JS)
     print(f"\n=== {label} (viewport h={d['vh']}) ===")
     for o in d["items"]:

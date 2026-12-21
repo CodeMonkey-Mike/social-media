@@ -23,14 +23,18 @@ Usage:
     python scripts/reconcile_short_urls.py --platform both --apply
 """
 import argparse
+import io
 import json
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from playwright.sync_api import sync_playwright
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ST_ROOT = Path(__file__).resolve().parents[1]
 SHORTS_JSON = ST_ROOT / "data" / "shorts.json"
@@ -48,7 +52,7 @@ LINK_RE = {
     "rumble": r"/shorts/(v[\w]+)",
     "bitchute": r"/video/([\w-]+)",
 }
-PUBLIC_URL = {
+PUBLIC_URL: dict[str, Callable[[str], str]] = {
     "rumble": lambda i: f"https://rumble.com/shorts/{i}",
     "bitchute": lambda i: f"https://www.bitchute.com/video/{i}/",
 }
@@ -63,7 +67,7 @@ def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-def scrape_content_page(page, platform: str) -> dict:
+def scrape_content_page(page: Any, platform: str) -> dict[str, str]:
     """Return {video_id: row_text}. ANCHOR-ANCHORED: the row text is only taken from
     ancestors that contain exactly ONE video id, so a container spanning several rows can
     never attribute a neighbour's title to this anchor (that was the Rumble bug)."""
@@ -102,7 +106,7 @@ def scrape_content_page(page, platform: str) -> dict:
         ["/shorts/v" if platform == "rumble" else "/video/", LINK_RE[platform]])
 
 
-def public_title(ctx, url: str) -> str:
+def public_title(ctx: Any, url: str) -> str:
     """Fetch the public page and return its normalised title ('' if unavailable)."""
     try:
         resp = ctx.request.get(url, timeout=20000, headers={"User-Agent": UA})
@@ -191,7 +195,8 @@ def reconcile(platform: str, apply: bool) -> int:
     return 0
 
 
-def main():
+def main() -> int:
+    assert __doc__ is not None  # None only under python -OO, which drops this assert too
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--platform", required=True, choices=["rumble", "bitchute", "both"])
     ap.add_argument("--apply", action="store_true",

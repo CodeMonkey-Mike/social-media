@@ -58,7 +58,7 @@ from typing import Any
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from strip_hashtags import strip_hashtags, build_caption  # noqa: E402
+from strip_hashtags import build_caption  # noqa: E402
 
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")

@@ -260,6 +260,109 @@
     "sfx/": "15 sound files of the 2022 project (swooshes, whooshes, paper, chalk, fire, a sonic boom, a reversed accent, T2 / T7): reference only, none fires in the window, none catalogued"
    },
    "placement_043": "V4 67.200-87.020 final\\Main.avi: Motion scale 201 percent (a 1 percent overscan in the 4K sequence), centred, rotation 0, Opacity default (no keys), NO transition at either end (hard cut in from Mike's face, hard cut out to b-roll + keyed Mike), speed 118.96 percent (709 / 596: rate-stretched, then 2 frames trimmed), source in 0 -> out 23.578 s: the whole render plays except its last 0.079 s. The a-roll runs on underneath on V1-V3 (hidden)."
+  },
+  "board-camera-2026": {
+   "name": "The board camera ('kitchen', AI Engineering Simplified, 2026-12-20): ONE world of separate objects and ONE camera that never cuts",
+   "label": "Board camera",
+   "label_note": "Proposed 2026-12-20, Mike's to rename (he asked 'What do we call this type of effect?'; the repo's working name is the board camera, and one passage built this way is a board world). The id board-camera-2026 stays the stable key every doc names; the label is what the browse dashboard, the reports and new screenplays say.",
+   "source": "the 'kitchen' video, AI Engineering Simplified (longform-edited, delivered 2026-12-20; 1920x1080 @ 30 fps, 12:27.33 = 747.33 s; the file with fix round 1 spliced in). SEVEN passages of it are board worlds, 3 min 57 s in all, 153 camera keys: Chapter 2 'the restaurant' (0:45.3-2:17.8, 51 keys), rule 1 (3:12.3-3:33.8 plus a 2.8 s return at 4:18.5, 18 keys), rule 2 (3:36.9-3:56.0, 12), rule 4 (4:43.6-5:10.0, 19), rule 6 (6:02.9-6:33.2, 21), hands and eyes (9:34.0-10:05.8 with a face scene inside it, 20) and the correction (10:27.6-10:41.8, 12). The rest of that video (face scenes, full-screen pages, whiteboard beats, b-roll) is NOT this theme. The reference the style was measured from is Jesse Eckel's video youtu.be/cNTmqT14EoU, 2:48-6:22: 71 camera moves in 214 s, 72 percent of them zooms, no hard cut.",
+   "cue_sheet": "themes/board-camera-2026/CUE-SHEET.md",
+   "skill": "video-creation/longform-edited/skills/board-camera/board-camera.md = THE RULES of this look (what it is and is not, the order of work, the motion test BEFORE the build, how a world is mounted in a composition). This row is the catalog entry and the playable examples; it does not restate the rules.",
+   "gate": "python video-creation/longform-edited/skills/board-camera/motion_read.py <render> --start S --end S --gate board -> BOARD-MOTION PASS needs a camera move at least every 4 s, at least half of the moves a zoom, no rest over 15 s and no hard cut. The longform graph runs it on every board passage of a draft (graph/board_gate.py, in verify_comp).",
+   "measured_2026": {
+    "$note": "motion_read.py on the finished kitchen file, one line per passage (moves / zooms / a move every N s / longest rest); every passage PASSES the gate, and the first draft of the same video, built as pages joined by slides, failed it on all 8 stretches",
+    "chapter_2": "49 moves, 40 zooms, every 1.86 s, longest rest 3.43 s",
+    "rule_1": "14 moves, 9 zooms, every 1.44 s, longest rest 2.27 s",
+    "rule_2": "9 moves, 9 zooms, every 1.99 s, longest rest 3.60 s",
+    "rule_4": "18 moves, 16 zooms, every 1.40 s, longest rest 2.43 s",
+    "rule_6": "17 moves, 12 zooms, every 1.71 s, longest rest 3.77 s",
+    "hands_and_eyes": "9 and 10 moves on the two sides of its face scene, 6 and 7 zooms, every 1.17 s and 1.67 s",
+    "the_correction": "10 moves, 8 zooms, every 1.31 s, longest rest 1.70 s"
+   },
+   "camera_2026": "every device below except the last three is ONE component, BoardCamera: the plan is a list of keys, each the view to rest on ([centre x, centre y, visible width] in world pixels; zoom = 1920 / visible width) and the second the move LANDS, which is the start of the word. A move takes 0.34 to 1.7 s in the kitchen video (median 0.56 s), eased cubic-bezier(0.62, 0, 0.2, 1): quick away, a long soft landing. The path between two views is the smooth zoom-and-pan curve of van Wijk and Nuij (the maths of d3.interpolateZoom); `rho` (default 0.85) says how far a long travel pulls back on the way (0.5 to 1.2 used). `roll` tilts the frame up to 0.9 degrees at the middle of a move (set on about half the moves). While it rests the view keeps pushing in, `drift` = 0.004 to 0.022 of the width a second (default 0.012). A fast move is smeared along its direction, 0.045 px of blur per px of screen travel in a frame, never more than 7 px. checkKeys refuses a plan in which a move starts before the one before it has landed.",
+   "look_2026": "TWO looks were used on the same camera, one per chapter family, switched at a chapter card. ORDER TICKETS (Chapter 2): a dark steel-grey wall #17191C with brushed panels #22262B, steel rails #9AA3AD, torn paper tickets #F3EEE2 printed in ink #1C1B19, a yellow highlighter #FFD84D, rubber stamps PASS #2FA36B and FAIL #D7423B; type Barlow Condensed (plates) and IBM Plex Mono (ticket text). NIGHT KITCHEN (the rules, hands and eyes, the correction): a near-black wall #050505 with one warm spotlight, glass tiles, chips and pills, routes that draw themselves as a blurred line under a crisp one; role colours amber #FFB020, gold #FFE08A, flame #FF7A1A, mint #2EE6A6, red #FF4D4D, violet #A78BFA, sand #D9CFC3, paper #F4ECE2, stone #8C8177; type Poppins (labels) and JetBrains Mono (code). Text is real HTML text, so it stays sharp at any zoom; film grain and the vignette are fixed to the screen. A house video keeps the CAMERA and the on-word arrivals and may bring its own look.",
+   "sfx_folder": "none of its own: the camera moves are silent. The one sound that sits on a move is a catalog whoosh (cinematic-whoosh-06, assets/sfx/, on bc-big-pull-back)",
+   "textures": {},
+   "graphics": {},
+   "assets_note": "no plates extracted: every object is HTML / SVG drawn by the video's own parts. The two looks' stylesheets live in the kitchen project's Remotion files (KitchenWorldTheme.tsx, KitchenNightTheme.tsx + the generated KitchenNightSystem.ts), which are that project's and are not copied by a later video; they are NOT promoted to shared kit yet. The shared part is the camera.",
+   "devices": [
+    "bc-push-in",
+    "bc-pull-back-aside",
+    "bc-into-the-picture",
+    "bc-fast-travel",
+    "bc-big-pull-back",
+    "bc-follow",
+    "bc-rest-drift",
+    "bc-arrive-on-word",
+    "bc-marks",
+    "bc-process-runs"
+   ],
+   "used_in": [
+    "kitchen (AI Engineering Simplified, 2026-12-20): Chapter 2, rules 1, 2, 4 and 6, hands and eyes, the correction"
+   ],
+   "rule": "pick it for an ANIMATION-FIRST explainer of how a system works: parts that hand work to one another, a process that runs, one thing that becomes many. The viewer is walked through ONE place and never shown a new slide. It is a whole-passage look, 15 seconds or more: never one move dropped on a page, never mixed with another theme inside a passage. Not for a list of unrelated facts (a page or a card does that better) and not over Mike's face. Building it follows board-camera.md step by step: the look approved as PARTS (never as screens), the camera plan written in words first, a 10 to 15 s motion test Mike approves before the rest is built, then the gate on our own render. Reference move (d) of board-camera.md, a detail that flies out of an item to fill the frame and goes back, has no example in the kitchen video.",
+   "sources": {
+    "kitchen": {
+     "video": "video-creation/assets/effects/themes/board-camera-2026/_source/kitchen/kitchen-FINAL.mp4",
+     "duration_sec": 747.33,
+     "project": "longform-edited/media/kitchen (composition Kitchen.tsx + Kitchen*World*.tsx in the Remotion repo; CAMERA-PLAN.md copied to this theme's CUE-SHEET.md)",
+     "note": "the finished 16:9 file with its mix, copied here 2026-12-20 (git-ignored) so the examples can be re-cut after the project folder is deleted. Seconds in every browse cue are this file's."
+    }
+   },
+   "music": {
+    "rule": "what carried this look in the kitchen video (its MUSIC-PLAN, Mike 2026-12-20: 'your choice of music for this type of video is awesome'): calm instrumental beds with few transients, seated about 23 dB under the voice (5 to 7 dB lower than the videos before it) so the music never pulls attention from the information; the few lifts held to 21 to 22 under. One bed per chapter card, six tracks for six cards, each carved on its own measured bars. A new look gets a new sound (the order-tickets chapter has its own lounge vamp). The one lift of a chapter is placed on its biggest camera move. The tracks themselves are rows of the music catalog (assets/music/library.json); the usage ledger still asks a new video not to repeat the tracks of the video before it unless Mike waives it, so take the KIND of bed from here first.",
+    "source_plan": "longform-edited/media/kitchen/MUSIC-PLAN.json (2026-12-19), levels measured against the voice at -20.7 LUFS",
+    "tracks": [
+     {
+      "id": "slide",
+      "bed": "A",
+      "role": "the hook (Chapter 1)",
+      "play_from_sec": 0.47,
+      "seat": "24 dB under the voice, the build 23.7, the one drop 20.9 for 1.7 s",
+      "why": "a quiet, curious synth pulse that starts on frame 0, already sounding; it lifts under 'it took me nearly the entire year' and drops once, on 'I have like 30 of them'"
+     },
+     {
+      "id": "tiki-time",
+      "bed": "B",
+      "role": "Chapter 2, the order-tickets world (the longest board passage)",
+      "play_from_sec": 1.08,
+      "seat": "23 under; the lift 21.5 under",
+      "why": "a sparse lounge vamp, organ and mallets, low transients: a new look and a new sound. Percussion joins as the chapter grows, and its one lift, the full band, lands on the biggest camera move of the video, the pull back to nine kitchens"
+     },
+     {
+      "id": "grains-of-hope",
+      "bed": "C",
+      "role": "Chapter 3, the six rules (night kitchen)",
+      "play_from_sec": 5.01,
+      "seat": "23 under",
+      "why": "cool and minimal: a pad and a slow pulse at 74 bpm, the lowest transient density so far. Its two accents land on 'six' and 'rules', and its own sections mark the list of rules"
+     },
+     {
+      "id": "soft-focus",
+      "bed": "D",
+      "role": "Chapter 4, the chapter that is all definitions",
+      "play_from_sec": 8.44,
+      "seat": "23 under",
+      "why": "light, airy, major: one calm synth groove that steps back to its calmest bars when the densest topic (the ontology) starts"
+     },
+     {
+      "id": "mellow-glow",
+      "bed": "E",
+      "role": "Chapter 5, hands and eyes",
+      "play_from_sec": 124.25,
+      "seat": "23 under; the first 7 s 26.6 under, the close 21.5 under",
+      "why": "brighter, with a little motion: guitars and piano. A single guitar figure under the chapter's first line, the verse as the site boots, the chorus right-aligned to the end of the chapter"
+     },
+     {
+      "id": "divine-land",
+      "bed": "F",
+      "role": "Chapters 6 and 7, the close",
+      "play_from_sec": 28.88,
+      "seat": "24 under on the verse, 22 under on the chorus",
+      "why": "the rising bed of the close: it starts almost from nothing, the strings enter on 'So instead, I type a command', the full band arrives for 'my job is deciding', and a held chord lands on the last word"
+     }
+    ]
+   }
   }
  },
  "devices": {
@@ -2766,6 +2869,439 @@
     "how the bar's width is set (scene 1 693 px, scene 2 708 px, scene 3 1076 px: not fitted to the visible text)"
    ],
    "decoded": "2026-11-09 from energy-crisis-final.prproj (the render's project) + the three .aep saves (strings) + measurements of render/Main-avi-crf6.mp4"
+  },
+  "bc-push-in": {
+   "name": "PUSH IN: the camera goes into the thing he names until it fills the frame",
+   "trigger": "the word that NAMES an object: the view lands on it as the word starts. The most common move of the look (about four moves in five carry a zoom)",
+   "motion": {
+    "push": "one camera key: the view narrows onto the object, 1.5x to 2x closer in 0.40 to 0.60 s (the chef: visible width 1800 -> 1000 px in 0.60 s, landing 0:56.45; the repo's terminal in rule 1: 1560 -> 780 in 0.46 s), eased quick away, soft landing; a nudge closer (1.1x to 1.6x in 0.40 s) on the next word keeps it alive",
+    "hardest": "'A cook,' at 1:07.46: 3.4x in 0.40 s (1900 -> 560 px) with a 0.9 degree roll, the hardest push of the video",
+    "rule": "push only into something that just arrived or was just named; the object must still read at the landing width (its smallest label at 24 px or more on screen)"
+   },
+   "dive": {
+    "name": "THE DIVE: from the whole world into one detail in a single move",
+    "trigger": "the last beat of a wide shot: 'one of these', the proof inside the big picture",
+    "motion": "ONE key from the widest view to a close-up: 9x in 0.90 s (visible width 6300 -> 700 px, 2376 px of travel) with rho 1.2 so the path arcs, a 0.5 degree roll, then the normal drift; a stamp lands on the detail 0.4 s after it arrives",
+    "browse_cues": [
+     {
+      "src": "kitchen",
+      "t0": 135.4,
+      "t1": 137.6,
+      "label": "'that they're given': from nine kitchens into one cook's task, PASS stamps (the chapter card follows)"
+     }
+    ]
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: no sound fires on the move, the music bed carries it (besides its transition sounds the kitchen mix places 8 sound effects in 12:27, and only one of them sits on a camera move: see bc-big-pull-back). A screenplay may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:55.85-0:56.45 'The chef is a delegator agent': 1.8x onto the CHEF station; 'delegator agent' prints, the chip FABLE stamps on at 0:57.9",
+    "1:07.06-1:07.46 'A cook,': 3.4x, the cook pops in on the word",
+    "3:14.20-3:14.66 'has one command': 2x onto the repo, the terminal lands inside it; 3:15.48-3:15.88 a nudge as `$ check` types",
+    "2:15.70-2:16.60 the dive (variant)"
+   ],
+   "browse_cues": [
+    {
+     "src": "kitchen",
+     "t0": 55.0,
+     "t1": 58.8,
+     "label": "'The chef is a delegator agent': 1.8x onto the chef, the chip stamps on"
+    },
+    {
+     "src": "kitchen",
+     "t0": 66.6,
+     "t1": 69.2,
+     "label": "'A cook,': the hardest push, 3.4x in 0.4 s"
+    },
+    {
+     "src": "kitchen",
+     "t0": 192.6,
+     "t1": 196.8,
+     "label": "rule 1 opens: into the badge, back, into the repo, a nudge on `$ check`"
+    }
+   ],
+   "used_in": [
+    "kitchen (AI Engineering Simplified, 2026-12-20)"
+   ],
+   "engine": "../board/camera.tsx",
+   "engine_note": "the shared travelling camera in the Remotion repo, src/board/camera.tsx (the path is written from src/effects/, where the check looks): BoardCamera + CamKey {land, dur, view, rho, roll, drift, pan}, cameraAt, checkKeys",
+   "confidence": "READ from the camera keys (KitchenWorld.tsx, KitchenRule1World.tsx): landing second, duration, both views",
+   "decoded": "2026-12-20 from the kitchen composition's own code (the camera keys of the seven worlds, 153 in all, and src/board/camera.tsx) and from motion_read.py on the finished file; times are the finished video's seconds"
+  },
+  "bc-pull-back-aside": {
+   "name": "PULL BACK AND ASIDE: the object shrinks to one side and the next object arrives in the freed space",
+   "trigger": "a SECOND thing is named that belongs beside the first: 'and the chef receives the order', 'and hands back its answer'",
+   "motion": {
+    "pull": "one key: the view widens about 2x and shifts toward the empty side in 0.50 to 0.70 s (the order ticket to ticket + chef: visible width 860 -> 1800 px, 405 px of travel, 0.50 s, a 0.4 degree roll)",
+    "arrival": "the new object lands in the freed space ON its word, while the camera is still settling (the CHEF station drops in on 'chef')",
+    "rule": "the first object stays in frame, so the viewer sees the two are connected; bare wall between them, never edge to edge"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: no sound fires on the move, the music bed carries it (besides its transition sounds the kitchen mix places 8 sound effects in 12:27, and only one of them sits on a camera move: see bc-big-pull-back). A screenplay may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:53.38-0:53.88 'and the chef receives and reviews the order.': back and right, the chef drops in beside the ticket, a highlighter runs down its rows",
+    "3:43.8-3:44.3 rule 2, 'and hands back its answer': back and right, the answer slip slides out of the agent",
+    "3:16.70-3:17.42 rule 1, 'That one command runs': back and right, an arrow shoots out of the repo and a tray of 30 slots unfolds"
+   ],
+   "browse_cues": [
+    {
+     "src": "kitchen",
+     "t0": 52.6,
+     "t1": 55.8,
+     "label": "'and the chef receives and reviews the order': the chef drops in beside the ticket"
+    },
+    {
+     "src": "kitchen",
+     "t0": 223.2,
+     "t1": 226.6,
+     "label": "rule 2, 'and hands back its answer': room is made for the answer slip"
+    }
+   ],
+   "used_in": [
+    "kitchen (AI Engineering Simplified, 2026-12-20)"
+   ],
+   "engine": "../board/camera.tsx",
+   "engine_note": "the shared travelling camera in the Remotion repo, src/board/camera.tsx (the path is written from src/effects/, where the check looks): BoardCamera + CamKey {land, dur, view, rho, roll, drift, pan}, cameraAt, checkKeys",
+   "confidence": "READ from the camera keys",
+   "decoded": "2026-12-20 from the kitchen composition's own code (the camera keys of the seven worlds, 153 in all, and src/board/camera.tsx) and from motion_read.py on the finished file; times are the finished video's seconds"
+  },
+  "bc-into-the-picture": {
+   "name": "INTO THE PICTURE: the camera goes inside an object, and the object opens up to make room",
+   "trigger": "the talk moves INSIDE something already on the wall: 'inside the kitchen', 'what is in that file'",
+   "motion": {
+    "open": "the object GROWS while the camera moves onto it (kitchen 1's panel gets taller and its neighbours move out of the way), 0.76 s, then a push onto the new empty spot inside it (1.85x in 0.52 s)",
+    "inside": "what is inside arrives on its own words; the object's name plate stays in frame as the anchor",
+    "rule": "the parts inside are separate objects with wall between them, the same as outside; leaving is a pull back, never a cut"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: no sound fires on the move, the music bed carries it (besides its transition sounds the kitchen mix places 8 sound effects in 12:27, and only one of them sits on a camera move: see bc-big-pull-back). A screenplay may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "1:21.86-1:22.62 'I started to develop other terminology here': down into kitchen 1 as it opens; 1:23.20-1:23.72 onto the empty spot under the cook, where TESTER? lands"
+   ],
+   "browse_cues": [
+    {
+     "src": "kitchen",
+     "t0": 80.4,
+     "t1": 85.2,
+     "label": "kitchen 1 opens, the camera goes in, the nameless tester arrives"
+    }
+   ],
+   "used_in": [
+    "kitchen (AI Engineering Simplified, 2026-12-20)"
+   ],
+   "engine": "../board/camera.tsx",
+   "engine_note": "the shared travelling camera in the Remotion repo, src/board/camera.tsx (the path is written from src/effects/, where the check looks): BoardCamera + CamKey {land, dur, view, rho, roll, drift, pan}, cameraAt, checkKeys",
+   "confidence": "READ from the camera keys; the object's own growth is the project's part code",
+   "decoded": "2026-12-20 from the kitchen composition's own code (the camera keys of the seven worlds, 153 in all, and src/board/camera.tsx) and from motion_read.py on the finished file; times are the finished video's seconds"
+  },
+  "bc-fast-travel": {
+   "name": "FAST TRAVEL: across bare wall to the next object, the world passing by",
+   "trigger": "a NEW SUBJECT that sits elsewhere on the wall: 'here's where the terminology comes from', 'and it either passes'",
+   "motion": {
+    "travel": "one key with `rho` set (0.9 to 1.1): the view pulls back a little on the way and lands on the far object; 723 px in 0.62 s at almost the same zoom (rule 1, the tray to the switch) up to 3015 px in 1.50 s (the kitchens to Lauren Tan's card)",
+    "blur": "the frame is smeared along the travel (the camera's own blur, 7 px at most), so it reads as a camera crossing a room, not a slide",
+    "rule": "the objects passed on the way are real ones the viewer has met; the landing is on the word"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: no sound fires on the move, the music bed carries it (besides its transition sounds the kitchen mix places 8 sound effects in 12:27, and only one of them sits on a camera move: see bc-big-pull-back). A screenplay may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "1:13.86-1:15.36 'Here's where the terminology comes from.': left across the whole restaurant, lands on Lauren Tan's card",
+    "3:20.12-3:20.74 rule 1, 'and it either passes': right along the line to the switch, PASS lights",
+    "1:54.80-1:56.10 'And finally, when the code': right across the restaurant to its way out (2523 px in 1.30 s)"
+   ],
+   "browse_cues": [
+    {
+     "src": "kitchen",
+     "t0": 73.0,
+     "t1": 76.2,
+     "label": "'Here's where the terminology comes from': 3015 px in 1.5 s, onto her card"
+    },
+    {
+     "src": "kitchen",
+     "t0": 200.0,
+     "t1": 202.4,
+     "label": "rule 1, 'and it either passes or fails': along the line to the switch"
+    }
+   ],
+   "used_in": [
+    "kitchen (AI Engineering Simplified, 2026-12-20)"
+   ],
+   "engine": "../board/camera.tsx",
+   "engine_note": "the shared travelling camera in the Remotion repo, src/board/camera.tsx (the path is written from src/effects/, where the check looks): BoardCamera + CamKey {land, dur, view, rho, roll, drift, pan}, cameraAt, checkKeys",
+   "confidence": "READ from the camera keys",
+   "decoded": "2026-12-20 from the kitchen composition's own code (the camera keys of the seven worlds, 153 in all, and src/board/camera.tsx) and from motion_read.py on the finished file; times are the finished video's seconds"
+  },
+  "bc-big-pull-back": {
+   "name": "THE BIG PULL BACK: what we were looking at becomes a small part of the whole picture",
+   "trigger": "ONE BECOMES MANY, or the whole picture: 'now imagine three of these', 'it's essentially a chain'. Once or twice a video, the biggest move it has",
+   "motion": {
+    "step_1": "from the closest shot to the whole of what was built so far: visible width 430 -> 2950 px (7x wider) in 1.20 s, 3447 px of travel, a 0.5 degree roll",
+    "step_2": "then wider again as the copies arrive: 2950 -> 6480 px in 1.50 s; two more restaurants slide in from below and from the right, already at work; a header lands",
+    "after": "a slow push on the wide shot while marks land in one copy after another, then bc-push-in's dive into one of them",
+    "rule": "the widest shot must still read: labels of the copies are drawn larger for it, and nothing the viewer has not met is introduced at that size"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "cinematic-whoosh-06",
+     "when": "starts 0.50 s before the second step lands (file start 2:11.50, the step lands 2:12.00), 2.1 s long, under the voice: the only sound on a camera move in the whole video"
+    }
+   ],
+   "music_note": "the chapter's one music lift is placed on this move (the tiki-time fill and full band, 21.5 dB under the voice instead of 23)",
+   "reference_cues_main_sequence": [
+    "2:07.02-2:08.22 'Now imagine open up three kitchens per repo': from the critic's close-up back to the whole restaurant, a yellow ring on each kitchen",
+    "2:10.50-2:12.00 'and having my agents work on three different repos.': back again to three restaurants, nine kitchens",
+    "2:14.1 'It's essentially a restaurant chain,': the header lands"
+   ],
+   "browse_cues": [
+    {
+     "src": "kitchen",
+     "t0": 126.6,
+     "t1": 135.4,
+     "label": "one kitchen's critic -> the whole restaurant -> three restaurants (the whoosh at 2:11.5)"
+    }
+   ],
+   "used_in": [
+    "kitchen (AI Engineering Simplified, 2026-12-20)"
+   ],
+   "engine": "../board/camera.tsx",
+   "engine_note": "the shared travelling camera in the Remotion repo, src/board/camera.tsx (the path is written from src/effects/, where the check looks): BoardCamera + CamKey {land, dur, view, rho, roll, drift, pan}, cameraAt, checkKeys",
+   "confidence": "READ from the camera keys; the whoosh from the video's EDIT-PLAN row and found in the mix",
+   "decoded": "2026-12-20 from the kitchen composition's own code (the camera keys of the seven worlds, 153 in all, and src/board/camera.tsx) and from motion_read.py on the finished file; times are the finished video's seconds"
+  },
+  "bc-follow": {
+   "name": "FOLLOW: the camera rides with a moving part until it arrives",
+   "trigger": "something is HANDED ON: a task goes to a kitchen, an answer leaves an agent, the code goes out to GitHub",
+   "motion": {
+    "ride": "the part flies or slides along a route that draws itself ahead of it; the camera key lands where the part lands, at the same moment (the first task into kitchen 1: 3.4x and 767 px in 0.74 s, rho 1.15)",
+    "long": "a long hand-off is two or three keys in a row, the part always in frame (out to GitHub: 2523 px in 1.30 s, then 552 px in 0.90 s, then a push into the station it enters)",
+    "rule": "the part is lit so the eye can stay on it (yellow in the order-tickets look, flame in the night kitchen); the camera never arrives before the part"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: no sound fires on the move, the music bed carries it (besides its transition sounds the kitchen mix places 8 sound effects in 12:27, and only one of them sits on a camera move: see bc-big-pull-back). A screenplay may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "1:03.08-1:03.82 (the pause after 'kitchen'): the chef pulls T1 off the stack, it flies over the chef and hooks onto kitchen 1's rail",
+    "1:56.5-2:00.0 'gets pushed out to the remote repo, it goes into the CI/CD pipelines': the passed task rides the lane into CI/CD",
+    "6:09.5-6:10.4 rule 6, 'if an agent gets it wrong': the big action flies to the repo, its ring growing until it swallows it",
+    "3:45.4-3:46.3 rule 2, 'right at that moment': the answer slip to the mark"
+   ],
+   "browse_cues": [
+    {
+     "src": "kitchen",
+     "t0": 62.4,
+     "t1": 65.2,
+     "label": "the first task flies into kitchen 1 and hooks on"
+    },
+    {
+     "src": "kitchen",
+     "t0": 115.6,
+     "t1": 120.4,
+     "label": "'gets pushed out to the remote repo': the task rides out to GitHub and into CI/CD"
+    },
+    {
+     "src": "kitchen",
+     "t0": 368.8,
+     "t1": 371.6,
+     "label": "rule 6: the action flies to the repo, its blast radius grows"
+    }
+   ],
+   "used_in": [
+    "kitchen (AI Engineering Simplified, 2026-12-20)"
+   ],
+   "engine": "../board/camera.tsx",
+   "engine_note": "the shared travelling camera in the Remotion repo, src/board/camera.tsx (the path is written from src/effects/, where the check looks): BoardCamera + CamKey {land, dur, view, rho, roll, drift, pan}, cameraAt, checkKeys",
+   "confidence": "READ from the camera keys; the part's own flight is the project's part code, cued to the same second",
+   "decoded": "2026-12-20 from the kitchen composition's own code (the camera keys of the seven worlds, 153 in all, and src/board/camera.tsx) and from motion_read.py on the finished file; times are the finished video's seconds"
+  },
+  "bc-rest-drift": {
+   "name": "REST DRIFT: the picture never stands still (a modifier every key carries)",
+   "trigger": "every rest between two moves: while he finishes the sentence the move landed on",
+   "motion": {
+    "drift": "after a key lands the view keeps pushing in, 0.4 to 2.2 percent of the visible width a second (default 1.2), for up to 10 s; a `pan` (world px a second) can replace or join it",
+    "life": "objects keep moving under a rest: a cursor blinks, slots fill, a pan flares, dots run along a route",
+    "rule": "the reference rests 13.8 s at the longest and only 19 percent of its frames are nearly still; the gate allows no rest over 15 s, and the kitchen's longest is 3.8 s"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: no sound fires on the move, the music bed carries it (besides its transition sounds the kitchen mix places 8 sound effects in 12:27, and only one of them sits on a camera move: see bc-big-pull-back). A screenplay may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "3:18.02-3:20.12 rule 1, 'every test and every other check in the repo': the camera holds on the tray, drifting 1.4 percent a second, while the slots fill",
+    "1:04.0-1:05.8 'which are worktrees that get created on the repo': tight on kitchen 1, drifting, as its tags slide out"
+   ],
+   "browse_cues": [
+    {
+     "src": "kitchen",
+     "t0": 198.2,
+     "t1": 200.2,
+     "label": "rule 1: holding on the tray while it fills (drift 1.4 percent a second)"
+    }
+   ],
+   "used_in": [
+    "kitchen (AI Engineering Simplified, 2026-12-20)"
+   ],
+   "engine": "../board/camera.tsx",
+   "engine_note": "the shared travelling camera in the Remotion repo, src/board/camera.tsx (the path is written from src/effects/, where the check looks): BoardCamera + CamKey {land, dur, view, rho, roll, drift, pan}, cameraAt, checkKeys",
+   "confidence": "READ from the camera code (`rested`) and the keys' drift values",
+   "decoded": "2026-12-20 from the kitchen composition's own code (the camera keys of the seven worlds, 153 in all, and src/board/camera.tsx) and from motion_read.py on the finished file; times are the finished video's seconds"
+  },
+  "bc-arrive-on-word": {
+   "name": "ARRIVE ON THE WORD: a thing is not on screen before it is named",
+   "trigger": "EVERY object, label and list line: it lands as its word starts, and nothing waits greyed out",
+   "motion": {
+    "ways_in": "it drops in and settles (a station, a tile: about 6 frames of fall and a small settle), slides out of the thing it belongs to (a tag out of a plate), is carried in along a rail or a route (a ticket, a task), opens (a kitchen's panel rolls down), or types (a line of mono text, letter by letter)",
+    "list": "a list builds one line per item, each line landing on the first word of its item (rule 6: five lines in 6.4 s, each with its own small event, a refused action)",
+    "cue": "the cue is the word's start measured in the audio, not the transcript's word time (the kitchen's fix round found transcript times up to 0.2 s off); a light on a part may lead its word by 2 frames, never trail it",
+    "rule": "text never scales in (it bounces): opacity or position only"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: no sound fires on the move, the music bed carries it (besides its transition sounds the kitchen mix places 8 sound effects in 12:27, and only one of them sits on a camera move: see bc-big-pull-back). A screenplay may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "6:20.6-6:27.0 rule 6, 'force pushes, deploys, posts into social media, spending money, and touching files that hold my secrets': one line per item, each on its word",
+    "1:01.9-1:03.0 'and open up a kitchen,': three kitchens open one after another (the plate lands, the panel rolls down, its rail slides in)",
+    "0:49.2 'which in this case is a repo': the tag '= a repo' slides out of the plate on 'repo'"
+   ],
+   "browse_cues": [
+    {
+     "src": "kitchen",
+     "t0": 380.2,
+     "t1": 388.0,
+     "label": "rule 6: the refusal list, one line on each item's first word"
+    },
+    {
+     "src": "kitchen",
+     "t0": 61.2,
+     "t1": 63.4,
+     "label": "'and open up a kitchen': three kitchens open one after another"
+    }
+   ],
+   "used_in": [
+    "kitchen (AI Engineering Simplified, 2026-12-20)"
+   ],
+   "build": "no shared engine: each video draws its own parts at second t (<Project>WorldParts.tsx, one component per object) to its look; the cues sit in <Project>WorldCues.ts beside the word each lands on",
+   "confidence": "READ from the kitchen's cue files and part code",
+   "decoded": "2026-12-20 from the kitchen composition's own code (the camera keys of the seven worlds, 153 in all, and src/board/camera.tsx) and from motion_read.py on the finished file; times are the finished video's seconds"
+  },
+  "bc-marks": {
+   "name": "MARKS: a stamp, a ring, a highlighter or a pen line drawn on while the camera moves",
+   "trigger": "a VERDICT or an emphasis on something already on the wall: it passed, it failed, it was refused, 'this one', 'which is the same as'",
+   "motion": {
+    "stamp": "a rubber stamp lands hard, slightly rotated, and stays (PASS, FAIL, REFUSED, '= a Jira story'): scale from large to 1 in a few frames, ink colour by meaning (green / mint pass, red fail)",
+    "ring": "a yellow ring is drawn round the object being named, one per word in a quick run of moves ('a kitchen, a restaurant, a chef, as well as a cook': four moves and four rings in 3.3 s)",
+    "highlighter_pen": "a highlighter stroke runs over a word, or a pen line under a phrase, left to right, as he says it",
+    "rule": "a mark is drawn ON its word and never fades back out inside the passage; one mark per event"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: no sound fires on the move, the music bed carries it (besides its transition sounds the kitchen mix places 8 sound effects in 12:27, and only one of them sits on a camera move: see bc-big-pull-back). A screenplay may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "1:44.3-1:48.0 'that's going into a verification loop to review and test the code': the slip comes out stamped FAIL, goes back to the cook, comes out stamped PASS",
+    "1:17.1-1:20.4 'a kitchen, a restaurant, a chef, as well as a cook.': a ring on each, one camera move per word",
+    "1:53.6 'as writing a Jira story.': a pen line under 'a project story', then the stamp '= a Jira story'",
+    "6:13.0 rule 6, 'gets refused': REFUSED stamps on the action as it hits the shield"
+   ],
+   "browse_cues": [
+    {
+     "src": "kitchen",
+     "t0": 104.0,
+     "t1": 108.8,
+     "label": "the verification loop: FAIL, back to the cook, PASS"
+    },
+    {
+     "src": "kitchen",
+     "t0": 76.9,
+     "t1": 80.6,
+     "label": "four words, four moves, four rings"
+    },
+    {
+     "src": "kitchen",
+     "t0": 112.8,
+     "t1": 115.2,
+     "label": "the highlighter, the pen line and the stamp '= a Jira story'"
+    }
+   ],
+   "used_in": [
+    "kitchen (AI Engineering Simplified, 2026-12-20)"
+   ],
+   "build": "no shared engine: drawn by the video's own parts in its look (the order-tickets stamps and highlighter; the night kitchen's pills and rings)",
+   "confidence": "READ from the kitchen's part code and its camera plan",
+   "decoded": "2026-12-20 from the kitchen composition's own code (the camera keys of the seven worlds, 153 in all, and src/board/camera.tsx) and from motion_read.py on the finished file; times are the finished video's seconds"
+  },
+  "bc-process-runs": {
+   "name": "A PROCESS RUNS: the system is shown working, and then the camera goes into one part of it",
+   "trigger": "he describes WHAT HAPPENS, step after step: a command runs its checks, an order is split into tasks, an answer is stopped at a hook",
+   "motion": {
+    "run": "the parts act in the order he says it: slots tick one after another, a stopwatch runs and stops, a switch flips to PASS; each step on its own word, the camera travelling to each as it happens (rule 1: three keys in 2.4 s across the tray, the stopwatch and the switch)",
+    "then_in": "when the run is over the camera goes into one part of it, or pulls back to show the whole line",
+    "rule": "show it running before explaining a part of it; a number on screen is the number he says, at the moment he says it"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: no sound fires on the move, the music bed carries it (besides its transition sounds the kitchen mix places 8 sound effects in 12:27, and only one of them sits on a camera move: see bc-big-pull-back). A screenplay may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "3:27.5-3:31.3 rule 1, 'The check command runs 30 separate checks and around 106 seconds.': enter, 30 slots tick mint, the stopwatch stops on AROUND 106 SECONDS, PASS lights, then the pull back to the whole line",
+    "0:59.6-1:03.8 'He'll divide up the order into different tasks and open up a kitchen': the order rips into five task slips, kitchens open, the first task is carried in"
+   ],
+   "browse_cues": [
+    {
+     "src": "kitchen",
+     "t0": 207.0,
+     "t1": 211.6,
+     "label": "rule 1: the check runs, 30 slots, the stopwatch, PASS, then the whole line"
+    },
+    {
+     "src": "kitchen",
+     "t0": 59.4,
+     "t1": 63.9,
+     "label": "the order is torn into tasks, kitchens open, the first task is carried in"
+    }
+   ],
+   "used_in": [
+    "kitchen (AI Engineering Simplified, 2026-12-20)"
+   ],
+   "build": "no shared engine: the steps are the video's own parts; the camera under them is bc-push-in, bc-fast-travel and bc-pull-back-aside keys",
+   "confidence": "READ from the kitchen's camera plan and cue files",
+   "decoded": "2026-12-20 from the kitchen composition's own code (the camera keys of the seven worlds, 153 in all, and src/board/camera.tsx) and from motion_read.py on the finished file; times are the finished video's seconds"
   }
  }
 }

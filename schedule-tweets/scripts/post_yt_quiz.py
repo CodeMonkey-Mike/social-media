@@ -57,6 +57,7 @@
 # input_value() matches, fall back to .fill() once, and if STILL mismatched, ABORT (raise) BEFORE
 # Post so a quiz is never published missing its intended explanation.
 # Documented divergence from the JS twin ONLY: final machine line (POST OK/FAIL platform=yt-quiz).
+import io
 import json
 import math
 import os
@@ -67,9 +68,12 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 YT_JSON = Path(__file__).resolve().parent.parent / "data" / "yt-quizzes.json"
 CHROME_EXE = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -97,24 +101,24 @@ PRE_POST_MIN = int(os.environ.get("YTQ_PRE_POST_MIN", 30000))
 PRE_POST_MAX = int(os.environ.get("YTQ_PRE_POST_MAX", 90000))
 
 
-def js_round(x):
+def js_round(x: float) -> int:
     """Match JS Math.round (half rounds up) instead of Python's round-half-to-even."""
     return math.floor(x + 0.5)
 
 
-def random_between(a, b):
+def random_between(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def now_iso_z():
+def now_iso_z() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def save(data):
+def save(data: dict[str, Any]) -> None:
     YT_JSON.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def js_str(v):
+def js_str(v: object) -> object:
     """Render a value the way a JS template literal would (true/false/null)."""
     if v is None:
         return "null"
@@ -125,28 +129,28 @@ def js_str(v):
     return v
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = random_between(ACTION_MIN, ACTION_MAX)
     suffix = f" ({label})" if label else ""
     print(f"  ~ {ms / 1000:.1f}s pause{suffix}")
     page.wait_for_timeout(ms)
 
 
-def long_wait(page, min_ms, max_ms, label=""):
+def long_wait(page: Any, min_ms: int, max_ms: int, label: str = "") -> None:
     ms = random_between(min_ms, max_ms)
     suffix = f" ({label})" if label else ""
     print(f"  waiting {js_round(ms / 1000)}s{suffix}...", flush=True)
     page.wait_for_timeout(ms)
 
 
-def type_human(page, text):
+def type_human(page: Any, text: str) -> None:
     for ch in text:
         page.keyboard.type(ch)
         page.wait_for_timeout(random_between(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
 # Click that survives composer overlays / custom Polymer handlers.
-def robust_click(locator, label=""):
+def robust_click(locator: Any, label: str = "") -> None:
     try:
         locator.click(timeout=5000)
     except Exception:
@@ -154,7 +158,7 @@ def robust_click(locator, label=""):
         locator.evaluate("el => el.click()")
 
 
-def is_cdp_ready():
+def is_cdp_ready() -> bool:
     try:
         with socket.create_connection(("127.0.0.1", CDP_PORT), timeout=0.6):
             return True
@@ -162,7 +166,7 @@ def is_cdp_ready():
         return False
 
 
-def start_chrome():
+def start_chrome() -> subprocess.Popen[bytes] | None:
     if is_cdp_ready():
         print(f"Chrome already on port {CDP_PORT} \u2713")
         return None
@@ -188,7 +192,7 @@ def start_chrome():
     raise RuntimeError(f"Chrome did not open port {CDP_PORT} within 12s. Close all Chrome windows and re-run.")
 
 
-def get_recent_post_urls(page, count=5):
+def get_recent_post_urls(page: Any, count: int = 5) -> list[str]:
     page.goto(POSTS_URL)
     try:
         page.wait_for_load_state("domcontentloaded", timeout=30000)
@@ -211,7 +215,7 @@ def get_recent_post_urls(page, count=5):
 
 # -- Main --------------------------------------------------------------------------
 
-def main():
+def main() -> None:
     data = json.loads(YT_JSON.read_text(encoding="utf-8"))
     quiz = next((q for q in data["quizzes"] if q["status"] == "pending"), None)
     if not quiz:
@@ -342,8 +346,7 @@ def main():
                     # which no quiz had reached while the composer bug blocked the run entirely.
                     page.wait_for_function(
                         "({ sel, n }) => document.querySelectorAll(sel).length > n",
-                        arg={"sel": OPT_TEXTAREA, "n": current_inputs},
-                        timeout=8000,
+                        arg={"sel": OPT_TEXTAREA, "n": current_inputs}, timeout=8000,
                     )
                     current_inputs = page.locator(OPT_TEXTAREA).count()
                     action_pause(page, f"field {i + 1} added")
@@ -394,7 +397,7 @@ def main():
             # the wrapper's inner <button> ("Marked as correct" / "Mark as correct answer"). Reading
             # aria-pressed off the wrapper returns None for every row, which reads as "nothing is
             # marked" and would abort every run. Gate on the class; log the inner aria for humans.
-            def selector_state():
+            def selector_state() -> list[dict[str, Any]]:
                 return page.evaluate(
                     """(sel) => [...document.querySelectorAll(sel)].map((el, i) => {
                         const inner = el.querySelector('button');
@@ -408,7 +411,7 @@ def main():
                     CORRECT_BTN,
                 )
 
-            def marked_indices():
+            def marked_indices() -> list[int]:
                 return [s["i"] for s in selector_state() if s["correct"]]
 
             before = marked_indices()
@@ -429,8 +432,7 @@ def main():
             after = [s["i"] for s in state if s["correct"]]
             print(f"  Correct-answer state: marked={after}, expected=[{ci}]")
             for s in state:
-                print(f"    option {s['i'] + 1}: correct={s['correct']} aria={js_str(s['aria'])} "
-                      f"aria-pressed={js_str(s['pressed'])}")
+                print(f"    option {s['i'] + 1}: correct={s['correct']} aria={js_str(s['aria'])} " f"aria-pressed={js_str(s['pressed'])}")
             if after != [ci]:
                 raise RuntimeError(
                     f"Correct answer is not set as intended (marked={after}, expected=[{ci}]). "
@@ -474,8 +476,7 @@ def main():
                 if av != quiz["explanation"]:
                     preview_av = (av or "")[:40]
                     raise RuntimeError(
-                        f'Explanation did not register (got "{preview_av}"). '
-                        "Aborting BEFORE Post so the quiz is not published without its explanation."
+                        f'Explanation did not register (got "{preview_av}"). ' "Aborting BEFORE Post so the quiz is not published without its explanation."
                     )
                 print("  Explanation \u2713")
                 action_pause(page, "after explanation")
@@ -511,8 +512,7 @@ def main():
                 )
                 print(f"  Post button candidates: {json.dumps(info, separators=(',', ':'))}")
                 raise RuntimeError("No enabled visible Post button found within 10s (is the correct answer marked?)")
-            print(f"  Visible Post button at ({js_round(post_coords['x'])},{js_round(post_coords['y'])}) "
-                  f"{js_round(post_coords['w'])}x{js_round(post_coords['h'])} \u2713")
+            print(f"  Visible Post button at ({js_round(post_coords['x'])},{js_round(post_coords['y'])}) " f"{js_round(post_coords['w'])}x{js_round(post_coords['h'])} \u2713")
 
             print("Pre-post wait (30–90s)...")
             long_wait(page, PRE_POST_MIN, PRE_POST_MAX, "before Post")

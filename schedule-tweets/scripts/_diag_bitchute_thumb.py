@@ -7,13 +7,15 @@
 #  hardcoded one clip's path; the video to attach is now the first argument.)
 #
 # Usage:  python scripts/_diag_bitchute_thumb.py "<path to any short .mp4>"
+import io
 import json
 import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\bitchutebot-profile"
 BITCHUTE_HOME = "https://www.bitchute.com/"
@@ -48,7 +50,7 @@ DUMP_JS = r"""
 """
 
 
-def main(video):
+def main(video: str) -> None:
     with sync_playwright() as p:
         context = p.chromium.launch_persistent_context(
             CHROME_PROFILE,
