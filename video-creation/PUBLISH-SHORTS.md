@@ -166,7 +166,7 @@ The **title is the hook**: a curiosity gap that stops the scroll and is only res
 
 - **Store captions HASHTAG-FREE.** The `tags` array is the single source of truth for hashtags; the
   poster scripts auto-append the right number per platform at post time via
-  `scripts/lib/strip_hashtags.py` → `buildCaption()` (X **2**, BitChute **3**, TikTok/IG/Facebook
+  `scripts/lib/strip_hashtags.py` → `caption_or_stop()`, or `build_caption()` on YouTube (X **2**, BitChute **3**, TikTok/IG/Facebook
   **5**, YouTube **3** in the description + the full array to the YT tags field, Rumble **0** in the
   description because it fills its dedicated tags box from `short.tags`). So you no longer hand-write
   or count hashtags — just write a clean caption and **populate `tags`** (order = relevance; the first

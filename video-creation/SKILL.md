@@ -750,8 +750,8 @@ For a full vertical livestream (not just a single clip segment):
 2. **Extract topics with the CHUNK METHOD** (90s windows → tag → group by topic across the stream) → `topics.md`. See **TOPIC EXTRACTION — CHUNK METHOD** in Step 1 above. Never pick topics by reading the transcript as one blob — it misses recurring topics.
 
 3. **Cut topic clips** using word-level phrase search (`cut_clips.py`):
-   - `find_phrase_start(phrase, after=Ns)` → exact start timestamp of first word
-   - `find_phrase_end(phrase, after=Ns)` → exact end timestamp of last word
+   - `find_phrase_start(all_words, phrase, after=Ns)` → exact start timestamp of first word
+   - `find_phrase_end(all_words, phrase, after=Ns)` → exact end timestamp of last word
    - Re-encode every segment at cut time (never copy) — see A/V sync rule above
 
 4. **Editorial edits** (`edit_clips.py`): cherry-pick best sub-segments, concatenate with re-encode

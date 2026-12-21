@@ -3,7 +3,7 @@ _el.py: what every ElevenLabs lip-sync script shares (added with the Python port
 scripts each carried their own copy): the dedicated Chrome profile, the anti-automation launch, the
 History tab, small helpers.
 
-    from _el import launch, open_history, rnd, vis, shot, fail
+    from _el import launch, open_history, rnd, vis, shot, run
     with launch() as (ctx, page):
         ...
 
