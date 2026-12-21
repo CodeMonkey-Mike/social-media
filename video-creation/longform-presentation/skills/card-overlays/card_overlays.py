@@ -29,7 +29,11 @@
 # cubic: the spotlight look), clips an 11-frame alpha fade-in (a drawn-on clip starts blank anyway); all hold, then
 # a 0.3 s alpha fade out. Audio is stream-copied; the picture keeps the spine's own frame timestamps.
 import argparse, json, os, subprocess, sys, tempfile
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
+
+from card_overlays_types import Layout, Rect
 
 IN_FRAMES, OUT_S = 11, 0.3
 FULL = {'x': 0, 'y': 0, 'w': 1920, 'h': 1080}
@@ -46,7 +50,7 @@ html,body{scroll-snap-type:none;overflow:hidden;margin:0}
 """
 
 
-def load(spec_path):
+def load(spec_path: str | Path) -> dict[str, Any]:
     spec_path = Path(spec_path).resolve()
     spec = json.loads(spec_path.read_text(encoding='utf-8'))
     d = spec_path.parent
@@ -67,28 +71,28 @@ def load(spec_path):
     return spec
 
 
-def ffprobe(path, entries):
+def ffprobe(path: Path, entries: str) -> list[str]:
     r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', entries,
                         '-of', 'default=nw=1:nk=1', str(path)], capture_output=True, text=True)
     return r.stdout.split()
 
 
-def card_region(spec, c):
+def card_region(spec: dict[str, Any], c: dict[str, Any]) -> Rect:
     """OPT-IN per-card "region": {x, y, w, h} (written only by cover_runs.py for a share page, 2026-11-25): a card that
     sits in the deck area of a screen-share scene while the covers fill the whole frame. Absent = the spec's region."""
     return c.get('region') or spec['region']
 
 
-def still_path(spec, c):
+def still_path(spec: dict[str, Any], c: dict[str, Any]) -> Path:
     return c['src'] if c['kind'] == 'image' else spec['dir'] / f"{c['id']}.png"
 
 
-def check(spec, strict=True):
+def check(spec: dict[str, Any], strict: bool = True) -> int:
     """strict: every image / clip src must exist and fit (render); pages / shoot only warn (the agents may still be building)."""
     num, den = ffprobe(spec['spine'], 'stream=r_frame_rate')[0].split('/')
     fps = round(int(num) / int(den))
     dur = float(ffprobe(spec['spine'], 'format=duration')[0])
-    R = spec['region']
+    _ = spec['region']
     for a, b in (spec.get('face_reframe') or {}).get('windows', []):
         if not (0 <= a < b <= dur + 0.05):
             sys.exit(f"face_reframe window {a}-{b} must be ascending and inside 0-{dur:.2f}")
@@ -122,7 +126,7 @@ def check(spec, strict=True):
     return fps
 
 
-def pages(spec):
+def pages(spec: dict[str, Any]) -> None:
     h = spec['deck'].read_text(encoding='utf-8')
     head, css = h[:h.find('<style>')], h[h.find('<style>') + 7:h.find('</style>')]
     R = spec['region']
@@ -140,7 +144,7 @@ def pages(spec):
         print('page', c['id'] + '.html')
 
 
-def shoot(spec):
+def shoot(spec: dict[str, Any]) -> None:
     from playwright.sync_api import sync_playwright
     R = spec['region']
     with sync_playwright() as p:
@@ -161,7 +165,12 @@ def shoot(spec):
         b.close()
 
 
-def entrance(spec, c):
+def _alpha_times(e: float) -> Callable[[int], int]:
+    """An Image.point() table function for entrance(): each 0-255 alpha value v becomes round(v * e)."""
+    return lambda v: round(v * e)
+
+
+def entrance(spec: dict[str, Any], c: dict[str, Any]) -> str:
     from PIL import Image
     d = spec['dir'] / '_frames' / c['id']
     d.mkdir(parents=True, exist_ok=True)
@@ -172,14 +181,14 @@ def entrance(spec, c):
         s = 0.93 + 0.07 * e
         w, h = round(W * s), round(H * s)
         sc = card.resize((w, h), Image.LANCZOS)
-        sc.putalpha(sc.getchannel('A').point(lambda v: round(v * e)))
+        sc.putalpha(sc.getchannel('A').point(_alpha_times(e)))
         fr = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         fr.paste(sc, ((W - w) // 2, (H - h) // 2), sc)
         fr.save(d / f'in_{i:02d}.png')
     return str(d / 'in_%02d.png')
 
 
-def layout_graph(lay, src='0:v'):
+def layout_graph(lay: Layout, src: str = '0:v') -> str:
     """OPT-IN (cover_runs.py --vertical, 2026-11-15): a spec with a "layout" re-stacks the recording onto a frame of
     another shape BEFORE any overlay, in the same single encode:
       "layout": {"w": 1080, "h": 1920, "bg": "0x0a0c10",
@@ -210,8 +219,8 @@ def layout_graph(lay, src='0:v'):
     return ';'.join(g)
 
 
-def render(spec, fps):
-    R = spec['region']
+def render(spec: dict[str, Any], fps: int) -> None:
+    _ = spec['region']
     args = ['ffmpeg', '-v', 'error', '-stats', '-y', '-i', str(spec['spine'])]
     graph, last, n_in = [], '0:v', 1
     fr = spec.get('face_reframe') or {}
@@ -269,7 +278,7 @@ def render(spec, fps):
     print(f'frames: spine {n_spine}  out {n_out}', 'OK' if n_spine == n_out else 'MISMATCH (timing drifted, do not deliver)')
 
 
-def qa(spec):
+def qa(spec: dict[str, Any]) -> None:
     """Contact sheet: per card the frame before it, mid-entrance, the hold, mid-exit and after (one row each)."""
     from PIL import Image, ImageDraw
     out = spec['out']
@@ -292,7 +301,7 @@ def qa(spec):
     print('qa sheet ->', dst)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('spec', help='media/standard/<project>/overlays/cards.json')
     ap.add_argument('--step', choices=['pages', 'shoot', 'render', 'qa', 'all'], default='all')

@@ -20,9 +20,10 @@ looks soft; lower it only for a 1080p source). The machine line is `CROP-CLIP PA
 import argparse
 import subprocess
 import sys
+from typing import NoReturn
 
 
-def probe(path, entries, stream="v:0"):
+def probe(path: str, entries: str, stream: str = "v:0") -> str:
     cmd = ["ffprobe", "-v", "error"]
     if stream:
         cmd += ["-select_streams", stream]
@@ -30,12 +31,12 @@ def probe(path, entries, stream="v:0"):
     return subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
 
 
-def fail(msg, code=1):
+def fail(msg: str, code: int = 1) -> NoReturn:
     print(f"CROP-CLIP FAIL {msg}")
     sys.exit(code)
 
 
-def rect4(text, what):
+def rect4(text: str, what: str) -> tuple[int, int, int, int]:
     try:
         x, y, w, h = (int(v) for v in text.split(":"))
     except ValueError:
@@ -45,15 +46,15 @@ def rect4(text, what):
     return x, y, w, h
 
 
-def check_crop(r, min_w, what):
-    x, y, w, h = r
+def check_crop(r: tuple[int, int, int, int], min_w: int, what: str) -> None:
+    _, _, w, h = r
     if w < min_w:
         fail(f"{what} is {w} px wide, under --min-w {min_w} (a bigger zoom looks soft)")
     if abs(w / h - 16 / 9) > 0.01 * 16 / 9:
         fail(f"{what} {w}x{h} is not 16:9 ({w / h:.3f})")
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("--out", required=True)

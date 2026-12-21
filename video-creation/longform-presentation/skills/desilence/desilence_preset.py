@@ -61,6 +61,7 @@ video side of a join rounds up to the next frame and the concat pads the audio w
 map's arithmetic.
 """
 import argparse, json, os, subprocess, sys, time
+from typing import Any
 
 MIN_SIL = 0.8        # s: a pause this long or longer is dead air -> cut
 PAD_TAIL = 0.2       # s kept AFTER the sentence that ends a cut pause (word-final releases live here)
@@ -77,7 +78,7 @@ import desilence as d  # noqa: E402  the ONE silence tool; nothing here re-imple
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "script")))
 
 
-def script_has_face(folder):
+def script_has_face(folder: str) -> str | None:
     """The project's SCRIPT.md (in the input's folder or up to two folders above it: the input may sit in spine/ or
     raw/) has `[FACE]` lines -> its path, else None."""
     import script_common as SC
@@ -92,19 +93,19 @@ def script_has_face(folder):
     return None
 
 
-def tc(t):
+def tc(t: float) -> str:
     m, s = divmod(max(0.0, t), 60)
     return f"{int(m)}:{s:05.2f}"
 
 
-def stream_dur(p, kind):
+def stream_dur(p: str, kind: str) -> float:
     out = subprocess.check_output(
         ["ffprobe", "-v", "error", "-select_streams", f"{kind}:0", "-show_entries",
          "stream=duration", "-of", "csv=p=0", p]).decode().strip().rstrip(",")
     return float(out) if out else float("nan")
 
 
-def qa_swallowed(lv, cuts):
+def qa_swallowed(lv: list[tuple[float, float]], cuts: list[tuple[float, float]]) -> list[tuple[float, float, float, float]]:
     """desilencer.md QA: longest run of > AUD_TH audio inside each planned cut; flag >= SPEECH_FLAG."""
     flags = []
     for a, b in cuts:
@@ -124,7 +125,7 @@ SLIDE_FPS, SLIDE_W, SLIDE_H = 5, 96, 54   # slide-change scan: tiny grayscale fr
 SLIDE_DIFF = 2.5     # mean abs luma change over 0.4 s that marks a slide transition (fades measure 4-7, a still slide < 0.3)
 
 
-def slide_changes(src):
+def slide_changes(src: str) -> list[float]:
     """Times where the deck changes slide (deck screen captures only). The deck fades/slides between slides
     over ~0.5-1 s, which a frame-to-frame scene score misses; a 0.4 s-apart luma diff on tiny frames catches it.
     Marks within 2 s are one transition; its time is the fade's start."""
@@ -144,7 +145,7 @@ def slide_changes(src):
     return [round(a, 2) for a, _ in out]
 
 
-def widen_at_slides(cuts, regs, changes, pad_tail, pad_head, slide_pause):
+def widen_at_slides(cuts: list[tuple[float, float]], regs: list[list[Any]], changes: list[float], pad_tail: float, pad_head: float, slide_pause: float) -> tuple[list[tuple[float, float]], list[tuple[float, str, float]]]:
     """A cut pause that holds a slide change keeps slide_pause of air instead of pad_tail + pad_head: the extra
     is split evenly between the end of the old slide's last sentence and the start of the new one's first.
     Returns (cuts, report rows). A change inside speech or inside an uncut (< min-sil) pause is reported, untouched."""
@@ -169,7 +170,7 @@ def widen_at_slides(cuts, regs, changes, pad_tail, pad_head, slide_pause):
     return out, sorted(rows)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(
         description="longform-presentation desilence preset (wraps the canonical desilencer)")
     ap.add_argument("src", help="recording to tighten (<project> DEFUMBLED.mp4, or the master .mkv when no defumble was needed)")
@@ -236,9 +237,9 @@ def main():
     vid = d.has_video(src)
     t0 = time.time()
     print(f"analyzing {os.path.basename(src)} ({tc(total)}) ...")
-    lv = d.levels(src)
-    regs = d.regions(lv)
-    cuts = d.zone_cuts(regs, float("inf"), min_sil, min_sil, pad_tail, pad_head)
+    lv: list[tuple[float, float]] = d.levels(src)
+    regs: list[list[Any]] = d.regions(lv)
+    cuts: list[tuple[float, float]] = d.zone_cuts(regs, float("inf"), min_sil, min_sil, pad_tail, pad_head)
     slide_rows = []
     if slide_pause:
         if not (pad_tail + pad_head <= slide_pause < min_sil * 4):

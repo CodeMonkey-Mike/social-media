@@ -6,15 +6,19 @@
 #
 #   python remux_enhanced.py "media/standard/<p>/spine/<p> EDIT.mp4" "<enhanced file>" --out "media/standard/<p>/spine/<p> EDIT.enhanced.mp4"
 import argparse, subprocess, sys
+from collections.abc import Callable
+from typing import Any
+
+# Types: the checker's environment has no numpy, so a decoded audio array is typed Any.
 
 
-def probe(path, stream, entries):
+def probe(path: str, stream: str, entries: str) -> list[str]:
     r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', stream, '-show_entries', entries,
                         '-of', 'default=nw=1:nk=1', path], capture_output=True, text=True)
     return r.stdout.split()
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('edit')
     ap.add_argument('enhanced')
@@ -36,7 +40,7 @@ def main():
     if rc:
         sys.exit(rc)
     n_edit, n_out = probe(a.edit, 'v:0', 'stream=nb_frames')[0], probe(a.out, 'v:0', 'stream=nb_frames')[0]
-    md5 = lambda p: subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-map', '0:v:0', '-c', 'copy', '-f', 'md5', '-'],
+    md5: Callable[[str], str] = lambda p: subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-map', '0:v:0', '-c', 'copy', '-f', 'md5', '-'],
                                    capture_output=True, text=True).stdout.strip()
     same = md5(a.edit) == md5(a.out)
     print(f'frames EDIT {n_edit} out {n_out}; video stream identical: {same}')
@@ -51,7 +55,7 @@ def main():
     # 0.0 ms everywhere with timestamps; the WAV was checked against the raw masters and it is the true timeline).
     # A spine with no part joins decodes the same either way.
     import numpy as np
-    def full(p):
+    def full(p: str) -> Any:
         r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-vn', '-map', '0:a:0',
                             '-af', 'aresample=async=1:min_hard_comp=0.010:first_pts=0',
                             '-ac', '1', '-ar', '48000', '-f', 's16le', '-'], capture_output=True)
