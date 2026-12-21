@@ -21,6 +21,9 @@ parse(text) -> {
   "shows":    [ {"n", "card", "state", "text", "lines": [n, ..]} ]   every `[SHOW]` line + the `[COVER]` lines it covers
   "tagged":   [ (n, tag, written) ]   every known tag, and whether it is written the screenplay way (emoji + code ticks)
   "problems": [ (n, message) ]        structural problems found while reading (lint turns them into FAILs)
+  "inserts":  [ {"n", "id", "text", "after", "after_tag"} ]   every `[INSERT]` line: its clip id (None on a malformed
+                                      line, a problem above), what plays, and the n and tag of the last spoken line before
+                                      it (None when there is none)
 }
 `text` is what Mike says: the line after its tag with every `(parenthesis)` direction removed.
 """
