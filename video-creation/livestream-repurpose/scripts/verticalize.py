@@ -18,12 +18,14 @@ The probe is not optional: output must read 1080x1920, SAR 1:1 (scale_cuda stamp
 SAR 256:81 without the final setsar=1 and the video renders STRETCHED).
 """
 import argparse
+import io
 import os
 import re
 import subprocess
 import sys
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 CUDA_FILTER = (
     "color=c=black:s=1080x1920,format=nv12,hwupload[bg];"
@@ -39,13 +41,13 @@ CPU_FILTER = (
 )
 
 
-def dur(p):
+def dur(p: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]
     ).decode().strip())
 
 
-def probe_geometry(p):
+def probe_geometry(p: str) -> tuple[int, int, str, str]:
     out = subprocess.check_output(
         ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
          "stream=width,height,sample_aspect_ratio,display_aspect_ratio",
@@ -55,10 +57,11 @@ def probe_geometry(p):
             parts[2] if len(parts) > 2 else "?", parts[3] if len(parts) > 3 else "?")
 
 
-def run_ffmpeg_with_progress(cmd, total_s, label):
+def run_ffmpeg_with_progress(cmd: list[str], total_s: float, label: str) -> tuple[int, str]:
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace")
-    tail = []
+    assert proc.stdout is not None   # stdout=PIPE above
+    tail: list[str] = []
     last_pct = -5
     for line in proc.stdout:
         line = line.strip()
@@ -78,7 +81,7 @@ def run_ffmpeg_with_progress(cmd, total_s, label):
     return proc.returncode, "\n".join(tail)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Phase 1 Step 1B: LOW BPS -> VERTICAL (9:16).")
     ap.add_argument("master", help='the "<name> LOW BPS.mp4" file')
     ap.add_argument("--out", default=None, help="override output path (default: derived)")

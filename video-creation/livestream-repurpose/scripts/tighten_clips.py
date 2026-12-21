@@ -52,6 +52,7 @@ Prints `PROGRESS n%` + per-clip `TIGHT ...` lines (graph heartbeat) and machine-
 `LOG=` / `DASHBOARD=` / `PROGRESSFILE=` lines (graph verification).
 """
 import argparse
+import io
 import json
 import os
 import subprocess
@@ -59,9 +60,14 @@ import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from typing import Any, NoReturn
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+from livestream_script_types import ClipMeasures, Span, TightenLogRow
+
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 REPO_ROOT = Path(__file__).resolve().parents[3]           # scripts/ -> livestream-repurpose -> video-creation -> repo
 sys.path.insert(0, str(REPO_ROOT / "video-creation" / "shorts" / "_tooling"))
@@ -79,22 +85,22 @@ ENC = ["-c:v", "libx264", "-preset", "fast", "-crf", "18",
 NOT_PAST_5B = (None, "cut", "tightened", "5B-desilenced")   # any other phase = past this stage
 
 
-def dur(p):
+def dur(p: str | Path) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
          str(p)]).decode().strip())
 
 
-def die(msg):
+def die(msg: str) -> NoReturn:
     print(f"ABORT: {msg}", file=sys.stderr)
     sys.exit(1)
 
 
-def overlap(a1, a2, b1, b2):
+def overlap(a1: float, a2: float, b1: float, b2: float) -> float:
     return max(0.0, min(a2, b2) - max(a1, b1))
 
 
-def complement(s, e, removes):
+def complement(s: float, e: float, removes: list[Span]) -> list[Span]:
     """Keep spans = [s,e] minus the removal spans."""
     rs = sorted((max(s, a), min(e, b)) for a, b in removes if b > s and a < e)
     keeps, cur = [], s
@@ -107,14 +113,14 @@ def complement(s, e, removes):
     return [(a, b) for a, b in keeps if b - a > 0.05]
 
 
-def load_words(transcript_path):
+def load_words(transcript_path: str | Path) -> list[Span]:
     """Whisper word spans: the source of truth for what counts as 'content'."""
     with open(transcript_path, encoding="utf-8") as f:
         return [(w.get("start", seg["start"]), w.get("end", seg["end"]))
                 for seg in json.load(f)["segments"] for w in seg.get("words", [])]
 
 
-def assembled_segments(cp_clip, t_clip):
+def assembled_segments(cp_clip: dict[str, Any], t_clip: dict[str, Any]) -> tuple[list[Span], float, float]:
     """The clip's master-time segments IN assembly order, with the strategist's
     boundary re-locks applied. Returns (segs, raw_dur, relocked_dur)."""
     segs_src = cp_clip["segments"]
@@ -130,7 +136,7 @@ def assembled_segments(cp_clip, t_clip):
     return segs, raw_dur, relocked_dur
 
 
-def clip_measures(cp_clip, t_clip, words):
+def clip_measures(cp_clip: dict[str, Any], t_clip: dict[str, Any], words: list[Span]) -> ClipMeasures:
     """Everything the ceiling gate and the verify nodes need, computed one way:
     keeps, expected tightened duration, voiced totals. Never trusts the plan's
     own est_removed_pct."""
@@ -142,7 +148,7 @@ def clip_measures(cp_clip, t_clip, words):
             die(f"{t_clip['id']}: removal {a:.2f}-{b:.2f} falls outside every kept segment "
                 f"{[(round(x, 2), round(y, 2)) for x, y in segs]}. Planning error, not a no-op. "
                 "Have the strategist re-author.")
-    keeps = []
+    keeps: list[Span] = []
     for a, b in segs:
         keeps.extend(complement(a, b, removals))
     if not keeps:
@@ -160,7 +166,7 @@ def clip_measures(cp_clip, t_clip, words):
             "pct_voiced": pct_voiced}
 
 
-def validate_tighten_plan(tighten, clip_plan, master_len, words):
+def validate_tighten_plan(tighten: dict[str, Any], clip_plan: dict[str, Any], master_len: float, words: list[Span]) -> dict[str, ClipMeasures]:
     """Fail fast with a planning-error message instead of a mid-render surprise.
     Returns {slug: measures} for every clip in the tighten plan (the runner derives
     its `expected` from this — one source of truth)."""
@@ -168,7 +174,7 @@ def validate_tighten_plan(tighten, clip_plan, master_len, words):
         die("tighten-plan.json has no clips[]")
     cp_by_slug = {c["slug"]: c for c in clip_plan.get("clips", [])}
     seen = set()
-    measures = {}
+    measures: dict[str, ClipMeasures] = {}
     for t in tighten["clips"]:
         slug = t.get("id")
         if not slug or not isinstance(t.get("n"), int):
@@ -207,10 +213,10 @@ def validate_tighten_plan(tighten, clip_plan, master_len, words):
     return measures
 
 
-def render(master, keeps, out_path):
+def render(master: Path, keeps: list[Span], out_path: Path) -> None:
     """Cut each keep span from the MASTER with an 8 ms declick, then concat."""
     with tempfile.TemporaryDirectory() as work:
-        parts = []
+        parts: list[str] = []
         for i, (a, b) in enumerate(keeps):
             d = b - a
             fo = max(0.0, d - FADE)
@@ -233,7 +239,7 @@ def render(master, keeps, out_path):
             die(f"ffmpeg concat failed for {out_path}:\n{r.stderr[-600:]}")
 
 
-def desilence(tight_path, desil_path, min_sil):
+def desilence(tight_path: Path, desil_path: Path, min_sil: float) -> None:
     """5B via the ONE canonical desilencer, at the caller's min-sil. Renders to a
     temp name in the same folder, then replaces atomically."""
     tmp = str(desil_path) + ".part.mp4"
@@ -247,7 +253,7 @@ def desilence(tight_path, desil_path, min_sil):
     os.replace(tmp, desil_path)
 
 
-def stage_tighten(args, clip_plan, tighten, master, out_base, measures):
+def stage_tighten(args: argparse.Namespace, clip_plan: dict[str, Any], tighten: dict[str, Any], master: Path, out_base: Path, measures: dict[str, ClipMeasures]) -> list[TightenLogRow]:
     cp_by_slug = {c["slug"]: c for c in clip_plan["clips"]}
     clips = tighten["clips"]
     only = set(args.only or [])
@@ -261,7 +267,7 @@ def stage_tighten(args, clip_plan, tighten, master, out_base, measures):
         prev_log = {e["slug"]: e for e in json.loads(log_path.read_text(encoding="utf-8"))}
         print(f"re-rendering ONLY: {', '.join(sorted(only))}", flush=True)
 
-    log = []
+    log: list[TightenLogRow] = []
     for ci, t in enumerate(clips):
         slug = t["id"]
         cp = cp_by_slug[slug]
@@ -314,7 +320,7 @@ def stage_tighten(args, clip_plan, tighten, master, out_base, measures):
     return log
 
 
-def stage_finalize(args, clip_plan, tighten, out_base):
+def stage_finalize(args: argparse.Namespace, clip_plan: dict[str, Any], tighten: dict[str, Any], out_base: Path) -> None:
     log_path = out_base / "tighten_log.json"
     if not log_path.is_file():
         die(f"finalize needs {log_path} — run --stage tighten first")
@@ -387,7 +393,7 @@ def stage_finalize(args, clip_plan, tighten, out_base):
     print("STAGE-DONE finalize", flush=True)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Canonical Phase 5 tighten + 5B desilence (Wave 3).")
     ap.add_argument("--batch", required=True)
     ap.add_argument("--stage", choices=["all", "tighten", "finalize"], default="all")

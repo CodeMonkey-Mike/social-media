@@ -13,7 +13,7 @@ META = [
     ("eth-flips-btc",       "ETH Flips Bitcoin, Then Kaspa Flips ETH",               "filler trimmed ~10% + silences removed", "trim"),
 ]
 
-def dur(p):
+def dur(p: str) -> float:
     try: return float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",p]).decode().strip())
     except: return 0.0
 

@@ -30,6 +30,7 @@ Prints `PROGRESS n%` + per-clip `CUT ...` lines (graph heartbeat) and machine-re
 `RESULTS=` / `DASHBOARD=` / `REGISTERED=` / `PROGRESSFILE=` lines (graph verification).
 """
 import argparse
+import io
 import json
 import os
 import subprocess
@@ -37,9 +38,14 @@ import sys
 import tempfile
 from datetime import date, datetime
 from pathlib import Path
+from typing import Any, NoReturn
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+from livestream_script_types import CutResult
+
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 REPO_ROOT = Path(__file__).resolve().parents[3]           # scripts/ -> livestream-repurpose -> video-creation -> repo
 sys.path.insert(0, str(REPO_ROOT / "video-creation" / "shorts" / "_tooling"))
@@ -51,22 +57,22 @@ ENC = ["-c:v", "libx264", "-preset", "fast", "-crf", "18",
        "-c:a", "aac", "-b:a", "192k", "-avoid_negative_ts", "make_zero"]
 
 
-def dur(p):
+def dur(p: str | Path) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
          str(p)]).decode().strip())
 
 
-def mmss(t):
+def mmss(t: float) -> str:
     return f"{int(t // 60):02d}:{t % 60:05.2f}"
 
 
-def die(msg):
+def die(msg: str) -> NoReturn:
     print(f"ABORT: {msg}", file=sys.stderr)
     sys.exit(1)
 
 
-def validate_plan(plan, master):
+def validate_plan(plan: dict[str, Any], master: str | Path) -> float:
     """Fail fast with a planning-error message instead of a mid-cut ffmpeg surprise."""
     if not isinstance(plan.get("topics"), list) or not plan["topics"]:
         die("clip-plan.json has no topics[]")
@@ -86,7 +92,8 @@ def validate_plan(plan, master):
             die(f"clip missing clip_id/slug/title: {c}")
         if cid in seen_ids or slug in seen_slugs:
             die(f"duplicate clip_id/slug: {cid} {slug}")
-        seen_ids.add(cid), seen_slugs.add(slug)
+        seen_ids.add(cid)
+        seen_slugs.add(slug)
         if c.get("topic_id") not in tids:
             die(f"clip {slug}: unknown topic_id {c.get('topic_id')!r}")
         segs = c.get("segments")
@@ -104,9 +111,9 @@ def validate_plan(plan, master):
     return master_len
 
 
-def stage_cut(plan, master, out_base):
+def stage_cut(plan: dict[str, Any], master: Path, out_base: Path) -> list[CutResult]:
     clips = plan["clips"]
-    results = []
+    results: list[CutResult] = []
     for ci, clip in enumerate(clips):
         slug = clip["slug"]
         d = out_base / slug
@@ -151,7 +158,7 @@ def stage_cut(plan, master, out_base):
     return results
 
 
-def stage_finalize(args, plan, master, out_base, registry_root):
+def stage_finalize(args: argparse.Namespace, plan: dict[str, Any], master: Path, out_base: Path, registry_root: Path) -> None:
     results_path = out_base / "_cut_results.json"
     if not results_path.is_file():
         die(f"finalize needs {results_path} — run --stage cut first")
@@ -227,7 +234,7 @@ def stage_finalize(args, plan, master, out_base, registry_root):
     print("STAGE-DONE finalize", flush=True)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Canonical Phase 4 clip cutter (Wave 2).")
     ap.add_argument("--batch", required=True)
     ap.add_argument("--stage", choices=["all", "cut", "finalize"], default="all")

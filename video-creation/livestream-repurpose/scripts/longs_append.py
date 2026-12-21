@@ -17,12 +17,15 @@ PowerShell ConvertTo-Json).
         --duration 1088.3 [--date 2026-08-02] [--longs-file <path>] [--if-absent]
 """
 import argparse
+import io
 import json
 import os
 import sys
 from datetime import date
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
@@ -32,14 +35,14 @@ PLATFORM_BLOCK = {"status": "pending", "posted_at": None, "url": None,
                   "views": None, "views_captured_at": None}
 
 
-def write_json_atomic(path, data):
+def write_json_atomic(path: str, data: dict[str, Any]) -> None:
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
     os.replace(tmp, path)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Append a staged long-form to longs.json.")
     ap.add_argument("--slug", required=True)
     ap.add_argument("--meta", required=True,

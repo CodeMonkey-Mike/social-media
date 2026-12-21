@@ -43,15 +43,18 @@ Machine lines (the graph parses these):
     STAGE-DONE assets
 """
 import argparse
-import json
+import io
 import shutil
 import subprocess
 import sys
 import re
 from pathlib import Path
+from typing import NoReturn
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -61,12 +64,12 @@ SPINE_CANDIDATES = ["{slug}-final.mp4", "{slug}-tightened-desilenced.mp4", "tigh
 STATICFILE_RE = re.compile(r"staticFile\(\s*[`'\"]([^`'\"]+)[`'\"]\s*\)")
 
 
-def die(msg):
+def die(msg: str) -> NoReturn:
     print(f"FATAL: {msg}", file=sys.stderr, flush=True)
     sys.exit(2)
 
 
-def ffprobe_duration(path):
+def ffprobe_duration(path: Path) -> float | None:
     try:
         return float(subprocess.check_output(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -75,7 +78,7 @@ def ffprobe_duration(path):
         return None
 
 
-def verify_gop(path):
+def verify_gop(path: Path) -> str | None:
     """Seek-friendliness: no B-frames, and a keyframe at least every 25 packets
     across the first ~300 video packets. Returns an error string or None."""
     try:
@@ -105,7 +108,7 @@ def verify_gop(path):
         return f"gop probe failed: {e}"
 
 
-def find_spine(clip_dir: Path, slug: str):
+def find_spine(clip_dir: Path, slug: str) -> Path | None:
     for pat in SPINE_CANDIDATES:
         p = clip_dir / pat.format(slug=slug)
         if p.is_file():
@@ -113,7 +116,7 @@ def find_spine(clip_dir: Path, slug: str):
     return None
 
 
-def stage_spine(src: Path, dest: Path, crf: int, force: bool):
+def stage_spine(src: Path, dest: Path, crf: int, force: bool) -> tuple[float, bool]:
     """GOP re-encode src -> dest (render copy only). Returns (duration, reused)."""
     sdur = ffprobe_duration(src)
     if sdur is None:
@@ -143,7 +146,7 @@ def stage_spine(src: Path, dest: Path, crf: int, force: bool):
     return ddur, False
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(
         description="Stage a shorts batch's render-assets (final spines GOP re-encoded, "
                     "shared staticFile refs copied).")

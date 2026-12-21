@@ -4,7 +4,7 @@ The --teal/--yellow/--green/--red colour lists map to the montserrat preset's `-
 Generate caption groups from a Whisper JSON file.
 Usage: python gen_captions_generic.py <json_path> [--teal w1,w2,...] [--yellow w1,w2,...] [--green w1,w2,...]
 """
-import json, sys, argparse
+import json, argparse
 
 ap = argparse.ArgumentParser()
 ap.add_argument("json_path")
@@ -34,7 +34,7 @@ for seg in data["segments"]:
     for w in seg.get("words", []):
         words.append({"word": w["word"].strip(), "start": w.get("start", seg["start"]), "end": w.get("end", seg["end"])})
 
-def colorize(word):
+def colorize(word: str) -> str:
     clean = word.lower().strip(".,!?'\"")
     if clean in TEAL_WORDS:   return f'<g>{word}</g>'
     if clean in YELLOW_WORDS: return f'<y>{word}</y>'
@@ -43,7 +43,7 @@ def colorize(word):
     return word
 
 SHORT = 4
-def is_short(w): return len(w.strip(".,!?'\"")) <= SHORT
+def is_short(w: str) -> bool: return len(w.strip(".,!?'\"")) <= SHORT
 
 groups = []
 current = []
