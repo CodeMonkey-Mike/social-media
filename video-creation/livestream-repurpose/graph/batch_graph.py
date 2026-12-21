@@ -169,8 +169,7 @@ def reg_write(entry: dict[str, Any]):
             found = True
     if not found:
         d["batches"].append(entry)
-    BATCHES.write_text(json.dumps(d, indent=indent, ensure_ascii=False),
-                       encoding="utf-8", newline="\n")
+    BATCHES.write_text(json.dumps(d, indent=indent, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
 def prog_path(batch: str) -> Path:
@@ -915,6 +914,12 @@ def _broll_missing(items: List[dict[str, Any]]) -> List[str]:
     return [it["file"] for it in items if not Path(it["file"]).is_file()]
 
 
+def _worklist(batch: str, slug: str, last: Optional[List[dict[str, Any]]]) -> List[dict[str, Any]]:
+    """The worklist on disk; if it is missing or malformed, the last good one (a fix agent may break it), else []."""
+    on_disk = broll_items(batch, slug)
+    return (last or []) if on_disk is None else on_disk
+
+
 def _plan_prompt(state: ClipBuildState, c: dict[str, Any]) -> str:
     batch = state["batch"]
     return (
@@ -1132,8 +1137,7 @@ def _run_generator(state: ClipBuildState, node: str, c: dict[str, Any], n_missin
                     marker.unlink()
                 except OSError:
                     pass
-    print(f"[batch] {node}: clip {n} generator exit {rc} after {(time.monotonic() - t0) / 60:.1f} min",
-          flush=True)
+    print(f"[batch] {node}: clip {n} generator exit {rc} after {(time.monotonic() - t0) / 60:.1f} min", flush=True)
     return rc
 
 
@@ -1291,7 +1295,7 @@ def clip_images(state: ClipBuildState) -> ClipUpdate:
     batch, slug, n = state["batch"], c["slug"], c["n"]
     _hold_prep(state)
     try:
-        items = broll_items(batch, slug)
+        items = _worklist(batch, slug, state.get("items"))
         report = broll_qa_path(batch, slug)
         rnd, remake, verdict = int(state.get("round") or 0), bool(state.get("remake")), state.get("verdict")
         if rnd == 0:
@@ -1450,10 +1454,8 @@ def lane2_build(state: BatchState) -> BatchUpdate:
         return {"build_plan": {"stub": True}, "clip_results": Overwrite([])}
     workers = int(os.environ.get("BATCH_MAX_BUILDERS") or state.get("max_builders") or 2)
     workers = max(1, workers)
-    prep_workers = max(1, int(os.environ.get("BATCH_MAX_PREP") or state.get("max_prep")
-                              or PREP_WORKERS_DEFAULT))
-    surviving = [c for c in prog(batch).get("clips", [])
-                 if not str(c.get("gate", "")).startswith("deleted")]
+    prep_workers = max(1, int(os.environ.get("BATCH_MAX_PREP") or state.get("max_prep") or PREP_WORKERS_DEFAULT))
+    surviving = [c for c in prog(batch).get("clips", []) if not str(c.get("gate", "")).startswith("deleted")]
     # --clips scope (Mike, 2026-11-02, batch kaspa-cocktails: "only clip 1 into the queue, the others later",
     # so the shorts do not hog the run queue while a longform has priority). Held clips are NOT deleted:
     # a later `run.py batch --batch <b> --clips N,N --until build` builds them.
@@ -1542,8 +1544,7 @@ def _queued_slugs(batch: str) -> set[str]:
     out = set()
     for x in items or []:
         if isinstance(x, dict) and x.get("batch") == batch:
-            out.add(x.get("source_clip") or x.get("slug")
-                    or Path(str(x.get("video_path", ""))).stem)
+            out.add(x.get("source_clip") or x.get("slug") or Path(str(x.get("video_path", ""))).stem)
     return out
 
 
@@ -1647,8 +1648,7 @@ def verify_batch(state: BatchState) -> BatchUpdate:
     node = "verify_batch"
     batch = state["batch"]
     if state.get("stub"):
-        return {"status": "done", "summary": {"stub": True},
-                "steps": _step(state, node, "stub")}
+        return {"status": "done", "summary": {"stub": True}, "steps": _step(state, node, "stub")}
     p = prog(batch)
     clips = [c for c in p.get("clips", []) if not str(c.get("gate", "")).startswith("deleted")]
     queued = _queued_slugs(batch)
