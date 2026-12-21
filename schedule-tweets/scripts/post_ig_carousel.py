@@ -33,6 +33,9 @@ from typing import TYPE_CHECKING, Any
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from ig_composer import open_new_post_dialog  # noqa: E402
+
 if TYPE_CHECKING:  # types only, nothing here runs: the ig-carousel.json row this script reads and writes back
     from typing import NotRequired, TypedDict
 
@@ -377,28 +380,7 @@ def main() -> None:
 
             # -- Open Create -> Post --------------------------------------------------
             print("Looking for Create button...")
-            create_btn = None
-            for sel in ['a[href="/create/select-type/"]', '[aria-label="New post"]', '[aria-label="Create"]']:
-                el = page.locator(sel).first
-                if el.count() > 0:
-                    create_btn = el
-                    print(f"  Found via: {sel}")
-                    break
-            if not create_btn:
-                create_btn = page.locator('text="Create"').first
-            mouse_click(page, create_btn)
-            page.wait_for_timeout(2000)
-
-            print("  Clicking Post from expanded sidebar...")
-            post_link = page.get_by_role("link", name=re.compile(r"^Post$")).or_(
-                page.get_by_role("button", name=re.compile(r"^Post$"))
-            ).first
-            if post_link.count() == 0:
-                post_link = page.locator("a, button, span, div").filter(has_text=re.compile(r"^Post$")).first
-            if post_link.count() > 0:
-                mouse_click(page, post_link)
-                print("  Clicked Post \u2713")
-            page.wait_for_timeout(1500)
+            open_new_post_dialog(page, mouse_click)
 
             # -- Upload all slides at once ---------------------------------------------
             print(f"Uploading {len(image_paths)} images...")

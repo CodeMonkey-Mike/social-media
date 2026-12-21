@@ -3,6 +3,8 @@ name: ig-post-single
 description: Post the next pending Instagram single-image post from data/ig-single-image.json via Playwright script.
 ---
 
+> **2026-12-21: Instagram removed the sidebar's Create button.** In its place a "Post" item (`svg[aria-label="Post"]`) opens the "Create new post" composer straight away, with no Create menu. Every IG poster then timed out at `waiting for locator("text=\"Create\"")` right after a clean login and duplicate check (it looks like a sign-out, but it was not one). All three posters and `_diag_ig_create.py` now open the composer through one helper, `scripts/lib/ig_composer.py`, which knows both sidebars. When Instagram moves it again, fix it there, once.
+
 > ✅ **FIXED 2026-05-25:** symptom was `input[type="file"]` never attaching after Create → "Post" (timeout). ROOT CAUSE was NOT a selector change — IG pops a **"Turn on Notifications" modal** on load that traps focus and blocks the whole Create flow (Post sub-link never appears, file input never injected). FIX: `dismissBlockingDialogs()` clicks **"Not Now"** after home-load AND before the Create click. Same fix applied to reel + carousel. If IG posting ever breaks at the file-input step again, FIRST check for a new blocking modal (notifications, "save login info", cookie banner) before touching selectors — run `scripts/_diag_ig_create.py` to dump dialogs/clickables at each step.
 
 ## Invocation

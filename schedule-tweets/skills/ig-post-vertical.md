@@ -3,6 +3,8 @@ name: ig-post-vertical
 description: Post the next pending Instagram vertical video (Reel) from data/shorts.json via Playwright script.
 ---
 
+> **2026-12-21: Instagram removed the sidebar's Create button.** In its place a "Post" item (`svg[aria-label="Post"]`) opens the "Create new post" composer straight away, with no Create menu. Every IG poster then timed out at `waiting for locator("text=\"Create\"")` right after a clean login and duplicate check (it looks like a sign-out, but it was not one). All three posters and `_diag_ig_create.py` now open the composer through one helper, `scripts/lib/ig_composer.py`, which knows both sidebars. When Instagram moves it again, fix it there, once.
+
 > ✅ **FIXED 2026-05-25:** the file-input timeout after Create → "Post" was caused by a **"Turn on Notifications" modal** trapping focus and blocking the Create flow — not a selector change. FIX: `dismissBlockingDialogs()` clicks **"Not Now"** after home-load and before Create (applied to single/reel/carousel). If it breaks at file-input again, check for a new blocking modal first (`scripts/_diag_ig_create.py`).
 
 ## Invocation
@@ -141,6 +143,7 @@ Short captions must NOT contain visible `#hashtags`. The poster script strips in
 
 **The tell is in the script's own log:**
 - healthy: `Opening Create → Post...` → **`Clicked Post ✓`** → `Uploading video...`
+- healthy on the 2026-12-21 sidebar, which has no Create menu (so this tell does not apply there): `Opening Create → Post...` → `Found via: a:has(svg[aria-label="Post"])` → `Uploading video...`
 - transient miss: `Opening Create → Post...` → *(no `Clicked Post ✓`)* → `Uploading video...` → timeout
 
 The script advances past the un-registered click and then waits for a file input that was never going to be injected.
