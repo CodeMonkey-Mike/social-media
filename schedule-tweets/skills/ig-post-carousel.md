@@ -57,8 +57,8 @@ All images must resolve before Chrome launches. There is no partial-carousel beh
 6. Snapshots the pre-posting profile URLs for the post-check diff
 7. Marks `posting` and saves
 8. Pre-compose wait: 1–15s
-9. Clicks Create button (tries `a[href="/create/select-type/"]`, `[aria-label="New post"]`, `[aria-label="Create"]`, then text="Create")
-10. Clicks "Post" sub-link from expanded sidebar
+9. Opens the composer through `scripts/lib/ig_composer.py`: the sidebar's "Post" item (`a:has(svg[aria-label="Post"])`, Instagram's layout since 2026-12-21) opens it directly; on the old layout it clicks Create (`a[href="/create/select-type/"]`, `[aria-label="New post"]`, `[aria-label="Create"]`, then text="Create")
+10. Old layout only: clicks the Create menu's "Post" item
 11. `setInputFiles()` on `input[type="file"]` with **the full array of all slide paths in one call**
 12. **If "Select multiple" toggle appears**, clicks it and re-uploads (see CRITICAL note below)
 13. Clicks Next (Crop step), Next (Filter/Edit step) — **no crop selection** (carousels stay at IG's default)

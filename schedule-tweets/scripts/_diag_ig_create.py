@@ -6,12 +6,14 @@
 # Usage:  python scripts/_diag_ig_create.py
 import io
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Any
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from ig_composer import click_menu_post, composer_open, find_create_button  # noqa: E402
 
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -86,33 +88,18 @@ def main():
             print("logged in ✓")
             dump(page, "0_home")
 
-            # Click Create
-            create_btn = None
-            for sel in ['a[href="/create/select-type/"]', '[aria-label="New post"]',
-                        '[aria-label="Create"]']:
-                el = page.locator(sel).first
-                if el.count() > 0:
-                    create_btn = el
-                    print(f"Create via: {sel}")
-                    break
-            if create_btn is None:
-                create_btn = page.locator('text="Create"').first
+            # Click the sidebar's Post (2026-12-21 layout) or Create (before) control
+            selector, opens_composer, create_btn = find_create_button(page)
+            print(f"Create via: {selector} (opens the composer by itself: {opens_composer})")
             click_center(page, create_btn)
             page.wait_for_timeout(2500)
             dump(page, "1_after_create")
 
-            # Click Post sub-link
-            post_re = re.compile(r"^Post$")
-            post_link = (page.get_by_role("link", name=post_re)
-                         .or_(page.get_by_role("button", name=post_re)).first)
-            if post_link.count() == 0:
-                post_link = page.locator("a, button, span, div").filter(has_text=post_re).first
-            print("Post sub-link count:", post_link.count())
-            if post_link.count() > 0:
-                click_center(page, post_link)
-                print("clicked Post sub-link")
-            page.wait_for_timeout(2500)
-            dump(page, "2_after_post")
+            # Old layout only: the Create menu's Post item
+            if not opens_composer and not composer_open(page):
+                print("clicked Post sub-link:", click_menu_post(page, click_center))
+                page.wait_for_timeout(2500)
+                dump(page, "2_after_post")
 
             # Look for a "Select from computer" button, then re-dump
             sel = page.locator('button:has-text("Select from"), '
