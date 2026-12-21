@@ -20,10 +20,11 @@
 import json
 import sys
 from pathlib import Path
-from typing import Optional, TypedDict
+from typing import Any, Mapping, Optional, Required, TypedDict
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from intake_graph import run_streaming, record_run, finish_progress  # noqa: E402
+from intake_graph import run_streaming  # noqa: E402
+from segment_types import PostOut, PostResult, PostUpdate
 
 from langgraph.graph import StateGraph, START, END  # noqa: E402
 
@@ -48,30 +49,30 @@ OK_STATUSES = {"posted", "posted_unverified"}
 
 class PostState(TypedDict, total=False):
     kind: str
-    platform: str
-    entry_id: str
+    platform: Required[str]
+    entry_id: Required[str]
     entry_title: str
-    stub: str
+    stub: Required[str]
     status: str
     error: Optional[str]
-    post_out: dict
-    post: dict
+    post_out: PostOut
+    post: PostResult
 
 
-def _route(next_node):
-    def route(state):
+def _route(next_node: str):
+    def route(state: Mapping[str, object]):   # not the state class: LangGraph would read it as the branch's input
         return "halt" if state.get("status") == "failed" else next_node
     return route
 
 
-def post(state: PostState) -> dict:
+def post(state: PostState) -> PostUpdate:
     if state.get("stub"):
         if state["stub"] == "fail":
             return {"status": "failed", "error": "stub fail"}
         return {"post_out": {"stub": True}}
     scripts = SHORT_SCRIPTS if state.get("kind") == "short" else LONGFORM_SCRIPTS
     script = scripts[state["platform"]]
-    rc, output = run_streaming(
+    rc, _ = run_streaming(
         [sys.executable, "-u", str(ST_SCRIPTS / script)],
         lane=7, node="post")
     if rc != 0:
@@ -81,7 +82,7 @@ def post(state: PostState) -> dict:
     return {"post_out": {"rc": rc}}
 
 
-def verify_post(state: PostState) -> dict:
+def verify_post(state: PostState) -> PostUpdate:
     """Verify FROM DISK: the exact entry captured at the front door must now read
     posted/posted_unverified with a URL for this platform."""
     if state.get("stub"):
@@ -109,7 +110,7 @@ def verify_post(state: PostState) -> dict:
             "status": "done"}
 
 
-def build_post_graph(checkpointer=None):
+def build_post_graph(checkpointer: Any = None) -> Any:   # Any: LangGraph's saver and compiled graph
     g = StateGraph(PostState)
     g.add_node("post", post)                     # default retry policy = none. Keep it.
     g.add_node("verify_post", verify_post)

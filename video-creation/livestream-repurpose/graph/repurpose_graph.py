@@ -33,7 +33,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Optional, TypedDict
+from typing import Any, Mapping, Optional, Required, TypedDict
 
 from langgraph.graph import StateGraph, START, END
 
@@ -41,6 +41,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from intake_graph import (  # noqa: E402
     REPO_ROOT, fail_node, read_json, run_streaming,
 )
+from intake_types import FailUpdate
+from segment_types import (ExpectedImage, GenerateOut, ImageRow, QueueEntryRow, QueuesOut, RepurposeFinalizeOut,
+                           RepurposeLintOut, RepurposeUpdate)
 
 LANE3 = REPO_ROOT / "repurpose" / "scripts" / "lane3_batch.py"
 PERSONA_LINT = REPO_ROOT / "scripts" / "persona-lint.py"
@@ -65,25 +68,25 @@ QUEUES = {
 
 class RepurposeState(TypedDict, total=False):
     # inputs (set by run.py, deterministic for the whole run)
-    batch: str
-    plan_path: str
+    batch: Required[str]
+    plan_path: Required[str]
     run_date: str
-    data_dir: str            # schedule-tweets/data (or its sandbox twin)
-    images_base: str         # schedule-tweets/images (or its sandbox twin)
-    registry: str            # "" = the production registry (chatgpt-image-chats.json beside the chatgpt-profile)
-    registry_root: str       # dir holding batches.json (repo root, or the sandbox)
+    data_dir: Required[str]  # schedule-tweets/data (or its sandbox twin)
+    images_base: Required[str]  # schedule-tweets/images (or its sandbox twin)
+    registry: Required[str]  # "" = the production registry (chatgpt-image-chats.json beside the chatgpt-profile)
+    registry_root: Required[str]  # dir holding batches.json (repo root, or the sandbox)
     fake_gen: bool           # sandbox-only placeholder renders
     test_sandbox: str        # "" = real run
-    stub: str                # "" = real; ok|fail = structural test
+    stub: Required[str]      # "" = real; ok|fail = structural test
     # derived by run.py from the validated plan (nodes never re-derive)
-    expected_images: list    # [{id, purpose, slug, file}] — file is absolute
-    expected_entries: dict   # {plan_key: [entry keys]}
+    expected_images: list[ExpectedImage]  # [{id, purpose, slug, file}] — file is absolute
+    expected_entries: dict[str, list[str | None]]  # {plan_key: [entry keys]}: its id, else its image_id
     # bookkeeping
-    generate_out: dict
-    queues_out: dict
-    lint_out: dict
-    finalize_out: dict
-    repurpose: dict          # verify_finalize's final assembled summary
+    generate_out: GenerateOut
+    queues_out: QueuesOut
+    lint_out: RepurposeLintOut
+    finalize_out: RepurposeFinalizeOut
+    repurpose: dict[str, object]  # verify_finalize's final assembled summary
     status: str              # running | done | failed
     error: Optional[str]
 
@@ -114,7 +117,7 @@ def _stub_script(node: str, kind: str) -> str:
     return "\n".join(lines)
 
 
-def _cmd_for(state: RepurposeState, node: str, real_cmd):
+def _cmd_for(state: RepurposeState, node: str, real_cmd: list[str]):
     if state.get("stub"):
         return [sys.executable, "-c", _stub_script(node, state["stub"])]
     return real_cmd
@@ -136,34 +139,34 @@ def _lane3_cmd(state: RepurposeState, stage: str):
     return args
 
 
-def _route(next_name):
-    def route(state):
+def _route(next_name: str):
+    def route(state: Mapping[str, object]):   # not the state class: LangGraph would read it as the branch's input
         return "halt" if state.get("status") == "failed" else next_name
     return route
 
 
 # ── nodes ────────────────────────────────────────────────────────────────────
 
-def generate(state: RepurposeState) -> RepurposeState:
+def generate(state: RepurposeState) -> RepurposeUpdate | FailUpdate:
     """Generate every plan image via the ported Python browser stack (gen_images.py,
     pool-managed chats, reload-capture), holding the chatgpt stage lock."""
     cmd = _cmd_for(state, "generate", _lane3_cmd(state, "generate"))
     rc, output = run_streaming(cmd, lane=6, node="generate",
                                stub=state.get("stub", ""))
-    imgs = [{"action": m.group(1), "purpose": m.group(2), "id": m.group(3),
-             "slug": m.group(4)}
-            for m in map(IMG_RE.match, output.splitlines()) if m]
-    parsed = {"ok": sum(1 for i in imgs if i["action"] == "OK"),
-              "skipped": sum(1 for i in imgs if i["action"] == "SKIP"),
-              "failed": sum(1 for i in imgs if i["action"] == "FAIL"),
-              "images": imgs, "output_tail": output[-2000:]}
+    imgs: list[ImageRow] = [{"action": m.group(1), "purpose": m.group(2), "id": m.group(3),
+                             "slug": m.group(4)}
+                            for m in map(IMG_RE.match, output.splitlines()) if m]
+    parsed: GenerateOut = {"ok": sum(1 for i in imgs if i["action"] == "OK"),
+                           "skipped": sum(1 for i in imgs if i["action"] == "SKIP"),
+                           "failed": sum(1 for i in imgs if i["action"] == "FAIL"),
+                           "images": imgs, "output_tail": output[-2000:]}
     if rc != 0:
         return fail_node("generate_out", parsed, rc, output,
                          "lane3_batch.py --stage generate")
     return {"generate_out": parsed, "status": "running"}
 
 
-def verify_images(state: RepurposeState) -> RepurposeState:
+def verify_images(state: RepurposeState) -> RepurposeUpdate | FailUpdate:
     """Disk-truth image verification via the ONE shared implementation
     (lane3_batch --stage verify: exists, >=5 KB, PIL dims per purpose, byte-dup)."""
     cmd = _cmd_for(state, "verify", _lane3_cmd(state, "verify"))
@@ -190,23 +193,23 @@ def verify_images(state: RepurposeState) -> RepurposeState:
             "status": "running"}
 
 
-def queues(state: RepurposeState) -> RepurposeState:
+def queues(state: RepurposeState) -> RepurposeUpdate | FailUpdate:
     """Append every plan entry to its queue file (queue_writer: idempotent,
     indent-preserving, emoji-safe; existing entries never touched)."""
     cmd = _cmd_for(state, "queues", _lane3_cmd(state, "queues"))
     rc, output = run_streaming(cmd, lane=6, node="queues", stub=state.get("stub", ""))
-    entries = [{"action": m.group(1), "key": m.group(2)}
-               for m in map(ENTRY_RE.match, output.splitlines()) if m]
-    parsed = {"entries": entries,
-              "added": sum(1 for e in entries if e["action"] == "ADDED"),
-              "skipped": sum(1 for e in entries if e["action"] != "ADDED"),
-              "output_tail": output[-2000:]}
+    entries: list[QueueEntryRow] = [{"action": m.group(1), "key": m.group(2)}
+                                    for m in map(ENTRY_RE.match, output.splitlines()) if m]
+    parsed: QueuesOut = {"entries": entries,
+                         "added": sum(1 for e in entries if e["action"] == "ADDED"),
+                         "skipped": sum(1 for e in entries if e["action"] != "ADDED"),
+                         "output_tail": output[-2000:]}
     if rc != 0:
         return fail_node("queues_out", parsed, rc, output, "lane3_batch.py --stage queues")
     return {"queues_out": parsed, "status": "running"}
 
 
-def verify_queues(state: RepurposeState) -> RepurposeState:
+def verify_queues(state: RepurposeState) -> RepurposeUpdate:
     """Trust the disk: every planned entry is IN its queue file at status pending,
     its copy is em/en-dash free, its image files exist where this run wrote them,
     thread lengths hold."""
@@ -270,11 +273,11 @@ def verify_queues(state: RepurposeState) -> RepurposeState:
             "status": "running"}
 
 
-def lint(state: RepurposeState) -> RepurposeState:
+def lint(state: RepurposeState) -> RepurposeUpdate | FailUpdate:
     """Persona gate over every queue file this run touched (persona-lint.py --file;
     exit 1 = violations, the run halts with them in the tail)."""
     if state.get("stub"):
-        cmd = _cmd_for(state, "lint", None)
+        cmd = _cmd_for(state, "lint", [])
         rc, output = run_streaming(cmd, lane=6, node="lint", stub=state["stub"])
         if rc != 0:
             return fail_node("lint_out", {"output_tail": output[-2000:]}, rc, output,
@@ -299,7 +302,7 @@ def lint(state: RepurposeState) -> RepurposeState:
             "status": "running"}
 
 
-def finalize(state: RepurposeState) -> RepurposeState:
+def finalize(state: RepurposeState) -> RepurposeUpdate | FailUpdate:
     """batches.json upsert: pipelines.repurpose = done (creates the entry when Lane 3
     runs first for a batch)."""
     cmd = _cmd_for(state, "finalize", _lane3_cmd(state, "finalize"))
@@ -307,14 +310,14 @@ def finalize(state: RepurposeState) -> RepurposeState:
                                stub=state.get("stub", ""))
     reg = next((m.group(1) for m in map(REGISTERED_RE.match, output.splitlines())
                 if m), None)
-    parsed = {"registered": reg, "output_tail": output[-2000:]}
+    parsed: RepurposeFinalizeOut = {"registered": reg, "output_tail": output[-2000:]}
     if rc != 0:
         return fail_node("finalize_out", parsed, rc, output,
                          "lane3_batch.py --stage finalize")
     return {"finalize_out": parsed, "status": "running"}
 
 
-def verify_finalize(state: RepurposeState) -> RepurposeState:
+def verify_finalize(state: RepurposeState) -> RepurposeUpdate:
     """batches.json really says repurpose=done; assemble the run summary."""
     if state.get("stub"):
         return {"repurpose": {"batch": state.get("batch"), "stub": True,
@@ -343,7 +346,7 @@ def verify_finalize(state: RepurposeState) -> RepurposeState:
                 "planned": len(keys),
                 "queue_total": len(data.get(QUEUES[plan_key][1], []))
                 if isinstance(data, dict) else None}
-    summary = {
+    summary: dict[str, object] = {
         "batch": state.get("batch"),
         "sandbox": bool(state.get("test_sandbox")),
         "fake_gen": bool(state.get("fake_gen")),
@@ -360,7 +363,7 @@ def verify_finalize(state: RepurposeState) -> RepurposeState:
     return {"repurpose": summary, "status": "done"}
 
 
-def build_repurpose_graph(checkpointer=None):
+def build_repurpose_graph(checkpointer: Any = None) -> Any:   # Any: LangGraph's saver and compiled graph
     g = StateGraph(RepurposeState)
     for name, fn in (("generate", generate), ("verify_images", verify_images),
                      ("queues", queues), ("verify_queues", verify_queues),

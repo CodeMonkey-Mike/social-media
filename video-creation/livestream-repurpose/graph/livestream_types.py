@@ -34,9 +34,9 @@ class ClipUpdate(TypedDict, total=False):
     round: int
     remake: bool
     verdict: str | None
-    # clip_images re-reads broll-images.json, which may be missing or malformed (broll_items gives None); the node
-    # then fails on it, so None never reaches the state, but the type checker can't tell.
-    items: list[dict[str, Any]] | None
+    # the last good image worklist (parsed JSON): when broll-images.json is missing or malformed, clip_images and
+    # clip_image_check go on with the one in the state (S20, 2026-12-21), so it is never None
+    items: list[dict[str, Any]]
     images_done: bool
     notes: str
     error: str | None

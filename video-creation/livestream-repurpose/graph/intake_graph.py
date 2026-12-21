@@ -235,7 +235,7 @@ def _bitrate_mbps(path: str | Path) -> Optional[float]:
     return os.path.getsize(path) * 8 / d / 1e6
 
 
-def run_streaming(cmd,
+def run_streaming(cmd: list[str],
                   lane: int = 1, node: Optional[str] = None, stub: str = "", total_s: Optional[float] = None):
     """Run a wrapped script, tee its output live, publish the heartbeat, and
     return (returncode, output). The scripts print curated PROGRESS n% lines

@@ -111,13 +111,13 @@ def _add_clip_results(old: Optional[List[dict[str, Any]]], new: Optional[List[di
 
 class BatchState(TypedDict, total=False):
     batch: Required[str]
-    source: Required[str]
-    media_dir: str
+    source: Required[Optional[str]]   # None on a --batch re-drive without --source (run.py main_batch)
+    media_dir: Optional[str]
     min_sil: float               # Lane 1 longform desilence knob (canonical 0.5)
     shorts_min_sil: float        # Lane 2 5B knob (canonical 0.25)
     skip_longform: bool
     skip_shorts: bool            # --skip-shorts: no Lane 2 at all (Mike's per-run ask; persisted as pipelines.shorts=skip)
-    publish_date: str
+    publish_date: Optional[str]  # run.py: --publish-date, None when not given
     until: str
     approve: List[str]
     delete_4b: List[int]
@@ -125,7 +125,7 @@ class BatchState(TypedDict, total=False):
     missed: Optional[str]        # --missed "...": what the clip-strategist should have found (evals recall)
     missed_gate: str             # the gate that --missed was said at
     max_builders: int
-    max_prep: int                # clips in steps 1-3 (plan, images, image check) at once; env BATCH_MAX_PREP
+    max_prep: Optional[int]      # clips in steps 1-3 (plan, images, image check) at once; env BATCH_MAX_PREP
     build_clips: List[int]       # per-run --clips scope for lane2_build (empty = every surviving clip)
     build_plan: dict[str, Any]   # lane2_build -> lane2_build_join: the shorts sent to clip_build, awaited, verified
     clip_results: Annotated[List[dict[str, Any]], _add_clip_results]   # one {n, slug, error} row per clip_build run
@@ -211,7 +211,7 @@ def media_paths(state: BatchState) -> MediaPaths:
     artifact name — the intake graph's own rule)."""
     e = reg_entry(state["batch"])
     media_dir = Path(state.get("media_dir") or (
-        Path(state["source"]).parent if state.get("source") else MEDIA / state["batch"]))
+        Path(source).parent if (source := state.get("source")) else MEDIA / state["batch"]))
     name = media_dir.name
     tdir = Path(e["transcripts_dir"]) if e and e.get("transcripts_dir") \
         else TRANSCRIPTS / f"{name} LOW BPS VERTICAL"
@@ -538,11 +538,11 @@ def intake(state: BatchState) -> BatchUpdate:
                 {"status": "failed", "error": out, "steps": _step(state, node, "failed", out)})
     if intake_done(state):
         return {"steps": _step(state, node, "skipped", "artifacts on disk")}
-    if not state.get("source"):
+    if not (source := state.get("source")):
         err = ("intake artifacts are missing and no --source was given; pass the recording "
                "path to run the intake graph")
         return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    args = ["--source", state["source"], "--min-sil", str(state.get("min_sil", 0.5))]
+    args = ["--source", source, "--min-sil", str(state.get("min_sil", 0.5))]
     if state.get("skip_longform"):
         args.append("--skip-longform")
     rc, out = run_segment(state, node, args)
