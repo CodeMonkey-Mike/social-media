@@ -18,6 +18,8 @@ import os
 import re
 import stat
 import sys
+from collections.abc import Callable
+from .cleanup_types import Entry, Plan
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # cleanup/, for lib
 from lib import age_days, entry_kind, read_json, scan, walk_files  # noqa: E402
@@ -41,18 +43,18 @@ SCREENSHOT_RE = re.compile(r"\.(png|jpe?g)$", re.I)
 DATED_RE = re.compile(r"-[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 
 
-def _rows(data, key):
+def _rows(data: object, key: str) -> list[dict[str, object]]:
     """data[key] as a list of objects ([] when the file or the key is not what we expect)."""
     rows = data.get(key) if isinstance(data, dict) else None
     return [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
 
 
-def _field(rows, name):
+def _field(rows: object, name: str) -> list[object]:
     """row[name] for each row of a nested list (slides, images, a thread's tweets)."""
     return [r.get(name) for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
 
 
-def load_batch_status(repo_root):
+def load_batch_status(repo_root: str) -> dict[str, object]:
     """batch id (lowercased) -> status, from the repo-root batches.json. Used to map a staged folder under
     longform/ or shorts/ to its batch, so a finished batch's folder is removed whole instead of being kept
     by one recent orphan thumbnail."""
@@ -60,29 +62,29 @@ def load_batch_status(repo_root):
             for b in _rows(read_json(os.path.join(repo_root, "batches.json")), "batches") if b.get("batch")}
 
 
-def plan(repo_root, age_days_max=30):
+def plan(repo_root: str, age_days_max: int = 30) -> Plan:
     base = os.path.join(repo_root, "schedule-tweets")
     images_dir = os.path.join(base, "images")
     data_dir = os.path.join(base, "data")
     reference_dir = os.path.join(images_dir, "reference")
 
-    def resolve(img_path):
+    def resolve(img_path: object) -> str | None:
         """A queue's path ("schedule-tweets/images/x/foo.png", relative to the repo root) -> absolute."""
         if not img_path or not isinstance(img_path, str):
             return None
         rel = re.sub(r"^schedule-tweets/", "", img_path).replace("/", os.sep)
         return os.path.normpath(base + os.sep + rel)
 
-    posted_paths = set()
-    active_paths = set()
+    posted_paths: set[str] = set()
+    active_paths: set[str] = set()
 
-    def note(paths, posted):
+    def note(paths: list[object], posted: bool) -> None:
         for p in paths:
             full = resolve(p)
             if full:
                 (posted_paths if posted else active_paths).add(full.lower())
 
-    def scan_file(name, key, image_paths):
+    def scan_file(name: str, key: str, image_paths: Callable[[dict[str, object]], list[object]]) -> None:
         """A queue whose items carry ONE status field."""
         for item in _rows(read_json(os.path.join(data_dir, name)), key):
             note(image_paths(item), item.get("status") == "posted")
@@ -98,7 +100,7 @@ def plan(repo_root, age_days_max=30):
     scan_file("ai-yt-posts.json", "posts", lambda p: _field(p.get("images"), "image_path"))
     scan_file("yt-text-polls.json", "polls", lambda p: [p.get("image_path")])
 
-    def scan_staged(name, key):
+    def scan_staged(name: str, key: str) -> None:
         """The staged video queues (shorts.json / longs.json) use PER-PLATFORM status, not one item status:
         a staged file counts as posted only when every platform is terminal."""
         for item in _rows(read_json(os.path.join(data_dir, name)), key):
@@ -112,13 +114,13 @@ def plan(repo_root, age_days_max=30):
     scan_staged("shorts.json", "shorts")
     scan_staged("longs.json", "longs")
 
-    recycle = []
-    skipped = []
+    recycle: list[Entry] = []
+    skipped: list[Entry] = []
 
-    def keep(path, reason):
+    def keep(path: str, reason: str) -> None:
         skipped.append({"path": path, "reason": reason})
 
-    def bin_(path, reason):
+    def bin_(path: str, reason: str) -> None:
         recycle.append({"path": path, "reason": reason})
 
     for img in walk_files(images_dir, skip_dirs={reference_dir.lower()}):
@@ -144,7 +146,7 @@ def plan(repo_root, age_days_max=30):
     # metadata.json directly under longform/ or shorts/ is the live staging manifest: always kept.
     batch_status = load_batch_status(repo_root)
 
-    def batch_of_folder(name):
+    def batch_of_folder(name: str) -> str | None:
         """A folder name may carry a trailing -YYYY-MM-DD (best-coin-to-buy-2026-06-17): strip it to match."""
         lc = name.lower()
         if lc in batch_status:
@@ -152,7 +154,7 @@ def plan(repo_root, age_days_max=30):
         stripped = DATED_RE.sub("", lc)
         return stripped if stripped in batch_status else None
 
-    def classify_staged_file(f, sub):
+    def classify_staged_file(f: str, sub: str) -> None:
         if os.path.basename(f).lower() == "metadata.json":
             keep(f, f"{sub} staging manifest")
             return
@@ -197,15 +199,15 @@ def plan(repo_root, age_days_max=30):
     reply_images_dir = os.path.join(repo_root, "x-reply-guy", "data", "reply-images")
     rg_data = os.path.join(repo_root, "x-reply-guy", "data")
 
-    def base_name(p):
+    def base_name(p: object) -> str | None:
         return os.path.basename(str(p).rstrip("/\\")).lower() if p else None
 
-    def entries(name):
+    def entries(name: str) -> list[dict[str, object]]:
         data = read_json(os.path.join(rg_data, name))
         return [e for e in data if isinstance(e, dict)] if isinstance(data, list) else []
 
-    reply_active = set()        # file names a pending reply still needs (KEEP)
-    reply_posted = set()        # file names whose reply already went out (RECYCLE)
+    reply_active: set[str] = set()        # file names a pending reply still needs (KEEP)
+    reply_posted: set[str] = set()        # file names whose reply already went out (RECYCLE)
     for e in entries("replies_to_post.json"):
         n = base_name(e.get("image_path"))
         if n:

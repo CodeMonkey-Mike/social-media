@@ -58,6 +58,7 @@ BATCH_FRESH_HOURS=<n> changes the freshness window for one run (0 turns the guar
 cleanup/cleanup.py runs this first, on every run.
 """
 import argparse
+import io
 import json
 import math
 import os
@@ -65,7 +66,9 @@ import re
 import stat
 import sys
 import time
+from collections.abc import Iterable
 from decimal import ROUND_HALF_UP, Decimal
+from typing import Any, NoReturn
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(os.path.join(REPO_ROOT, "scripts"))
@@ -83,7 +86,7 @@ DONE = {"posted", "posted_unverified", "skip", "skipped"}
 _INDEX_KEY = re.compile(r"0|[1-9][0-9]*")
 
 
-def fresh_hours():
+def fresh_hours() -> float:
     """The freshness window (rule 5): a batch touched this recently is still in flight. BATCH_FRESH_HOURS
     overrides it for one run: 0 (or anything that is not a number) turns the guard off."""
     raw = os.environ.get("BATCH_FRESH_HOURS")
@@ -98,7 +101,7 @@ def fresh_hours():
 
 
 # ── JSON in, the same JSON out ────────────────────────────────────────────────────────────────────────
-def _js_object(pairs):
+def _js_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     """A JSON object with its keys in the order a JS object lists them: whole-number names first, lowest
     first, then every other name as written. batches.json has no such key today; this keeps the file the
     same if one ever appears."""
@@ -110,34 +113,34 @@ def _js_object(pairs):
     return {**{k: d[k] for k in index}, **{k: v for k, v in d.items() if k not in seen}}
 
 
-def _js_float(text):
+def _js_float(text: str) -> int | float:
     """1.0 is written back as 1, as JS wrote it."""
     f = float(text)
     return int(f) if f.is_integer() and abs(f) < 1e21 else f
 
 
-def _no_constant(name):
+def _no_constant(name: str) -> NoReturn:
     raise ValueError(f"{name} is not valid JSON")
 
 
-def load(path):
+def load(path: str) -> Any:
     with open(path, encoding="utf-8") as f:
         return json.loads(f.read(), object_pairs_hook=_js_object, parse_float=_js_float, parse_constant=_no_constant)
 
 
-def rows_of(data, key):
+def rows_of(data: object, key: str) -> list[object]:
     """data[key] as a list ([] when the file holds no such list)."""
     rows = data.get(key) if isinstance(data, dict) else None
     return rows if isinstance(rows, list) else []
 
 
-def dump(path, data):
+def dump(path: str, data: object) -> None:
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
 
 # ── JS-shaped comparisons (so an odd registry entry is judged as it always was) ───────────────────────
-def truthy(v):
+def truthy(v: object) -> bool:
     if v is MISSING or v is None or v is False:
         return False
     if isinstance(v, (int, float)) and not isinstance(v, bool):
@@ -147,7 +150,7 @@ def truthy(v):
     return True                                 # true, and any object or array (an empty one too)
 
 
-def same(a, b):
+def same(a: object, b: object) -> bool:
     """JS ===: equal value AND the same kind of value."""
     if a is MISSING or b is MISSING or a is None or b is None:
         return a is b
@@ -160,7 +163,7 @@ def same(a, b):
     return a is b                               # objects and arrays: only the very same one
 
 
-def text(v):
+def text(v: object) -> str:
     """A value the way a JS template string printed it."""
     if v is MISSING:
         return "undefined"
@@ -179,24 +182,24 @@ def text(v):
     return str(v)
 
 
-def get(obj, key):
+def get(obj: object, key: str) -> object:
     return obj.get(key, MISSING) if isinstance(obj, dict) else MISSING
 
 
-def item_posted(item):
+def item_posted(item: object) -> bool:
     platforms = get(item, "platforms")
     slots = list(platforms.values()) if isinstance(platforms, dict) else []
     return all(isinstance(get(s, "status"), str) and get(s, "status") in DONE for s in slots)
 
 
-def newest_write(paths):
+def newest_write(paths: Iterable[object]) -> float:
     """The newest modified time (ms) among a batch's own files, or 0 when it owns nothing on disk. It walks
     FILES instead of trusting folder times: a folder's time also moves when something is removed from it (a
     cleanup run, a Recycle Bin restore), which would read as "fresh" for the wrong reason. Missing paths are
     skipped."""
     newest = 0.0
 
-    def visit(p, depth):
+    def visit(p: str, depth: int) -> None:
         nonlocal newest
         if depth > 12:
             return
@@ -222,19 +225,19 @@ def newest_write(paths):
     return newest
 
 
-def batch_paths(b):
+def batch_paths(b: dict[str, object]) -> list[object]:
     """Every on-disk location a batch declares. Used only for the freshness check."""
     dirs = b.get("directories")
     return [b.get("source_media"), b.get("transcripts_dir"), b.get("shorts_source"), b.get("dashboard"),
             *(dirs if isinstance(dirs, list) else [])]
 
 
-def _one_decimal(x):
+def _one_decimal(x: float) -> str:
     """x with one decimal, a half rounded up (what JS toFixed(1) printed)."""
     return str(Decimal(x).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
 
-def reconcile(reg, shorts, longs, hours, now_ms):
+def reconcile(reg: dict[str, Any], shorts: list[object], longs: list[object], hours: float, now_ms: float) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
     """Recompute every batch's status in place. -> (rows for the table, the flips made)."""
     rows, flips = [], []
     for b in reg["batches"]:
@@ -294,11 +297,12 @@ def reconcile(reg, shorts, longs, hours, now_ms):
     return rows, flips
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Recompute each batch's status in batches.json from the post queues.")
     ap.add_argument("--dry-run", action="store_true", help="print the table and the flips it WOULD make; write nothing")
     args = ap.parse_args(argv)
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     reg = load(BATCHES)
     shorts = rows_of(load(SHORTS), "shorts")
@@ -306,7 +310,7 @@ def main(argv=None):
     rows, flips = reconcile(reg, shorts, longs, fresh_hours(), time.time() * 1000)
 
     # ---- report ----
-    def pad(v, n):
+    def pad(v: object, n: int) -> str:
         s = text(v)
         return s + " " * (n - len(s.encode("utf-16-le")) // 2)      # an emoji counts as two, as it did in JS
 
@@ -315,7 +319,7 @@ def main(argv=None):
     for r in rows:
         arrow = text(r["to"]) if same(r["from"], r["to"]) else f"{text(r['from'])} -> {text(r['to'])}"
         print(pad(r["batch"], 20), pad(r["shorts"], 9), pad(r["longs"], 8), pad(r["repurpose"], 11),
-              pad(arrow, 11), "  " + r["why"])
+              pad(arrow, 11), "  " + str(r["why"]))
     print("-" * 86)
 
     if not flips:

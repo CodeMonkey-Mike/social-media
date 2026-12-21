@@ -33,6 +33,8 @@ Policy: HYBRID.
 import os
 import re
 import sys
+from typing import Any
+from .cleanup_types import Entry, Plan
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # cleanup/, for lib
 from lib import MISSING, age_days, entry_kind, js_str, read_json, scan, walk_files  # noqa: E402
@@ -49,7 +51,7 @@ BAD_RE = re.compile(r"_bad", re.I)
 OUTPUT_EXT_RE = re.compile(r"\.(png|jpe?g|gif|webp|mp4|mov|webm|mkv|mp3|wav|m4a|log)$", re.I)
 
 
-def load_batches(repo_root):
+def load_batches(repo_root: str) -> list[dict[str, Any]]:
     """The batch registry (repo-root batches.json). An ACTIVE batch's folders are protected; everything else
     is eligible."""
     data = read_json(os.path.join(repo_root, "batches.json"))
@@ -57,42 +59,42 @@ def load_batches(repo_root):
     return [b for b in rows if isinstance(b, dict)] if isinstance(rows, list) else []
 
 
-def _slashed(value):
+def _slashed(value: object) -> str:
     """A registry path as a lowercased forward-slash string ('' when the field is empty or not text)."""
     return value.replace("\\", "/").lower() if isinstance(value, str) and value else ""
 
 
-def _dirs(batch):
+def _dirs(batch: dict[str, Any]) -> list[str]:
     d = batch.get("directories")
     return [x for x in d if isinstance(x, str)] if isinstance(d, list) else []
 
 
-def _status(batch):
+def _status(batch: dict[str, Any]) -> str:
     return js_str(batch.get("status", MISSING))
 
 
-def _id(batch):
+def _id(batch: dict[str, Any]) -> str:
     return js_str(batch.get("batch", MISSING))
 
 
-def plan(repo_root, age_days_max=30):
+def plan(repo_root: str, age_days_max: int = 30) -> Plan:
     root = os.path.join(repo_root, "video-creation")
-    recycle = []
-    skipped = []
+    recycle: list[Entry] = []
+    skipped: list[Entry] = []
 
-    def keep(path, reason):
+    def keep(path: str, reason: str) -> None:
         skipped.append({"path": path, "reason": reason})
 
-    def bin_(path, reason):
+    def bin_(path: str, reason: str) -> None:
         recycle.append({"path": path, "reason": reason})
 
-    def classify_age(f, label):
+    def classify_age(f: str, label: str) -> None:
         if age_days(f) >= age_days_max:
             bin_(f, f"{label} (>{age_days_max}d old)")
         else:
             keep(f, f"{label} but too recent (<{age_days_max}d)")
 
-    def by_status(batch, path, kind):
+    def by_status(batch: dict[str, Any], path: str, kind: str) -> None:
         """Keep an active batch's path; recycle the path of a batch in any other state."""
         if batch.get("status") == "active":
             keep(path, f"{kind} — active batch ({_id(batch)})")
@@ -103,7 +105,7 @@ def plan(repo_root, age_days_max=30):
     # batch id (lowercased) -> status, for the assets/projects/<batch>/ registry tier
     batch_status = {str(b["batch"]).lower(): b.get("status") for b in batches if b.get("batch")}
 
-    def batch_for_source(rel_lower):
+    def batch_for_source(rel_lower: str) -> dict[str, Any] | None:
         """The batch whose source_media is `rel_lower` (a media subfolder or loose file), or lies inside it:
         source_media may name the folder OR a file in it."""
         for b in batches:
@@ -117,9 +119,9 @@ def plan(repo_root, age_days_max=30):
     projects = os.path.join(assets, "projects").lower()
     protect_dirs = {os.path.join(assets, d).lower() for d in ("sfx", "music", "fonts", "transitions")}
     protect_list = [os.path.join(assets, d).lower() for d in ("sfx", "music", "fonts", "transitions")]
-    bad_dirs = []
+    bad_dirs: list[str] = []
 
-    def on_dir(full, name):
+    def on_dir(full: str, name: str) -> bool:
         if BAD_RE.match(name):
             bad_dirs.append(full)                       # do not enter it: the whole folder goes
             return True
@@ -129,7 +131,7 @@ def plan(repo_root, age_days_max=30):
     for d in bad_dirs:
         bin_(d, "reject folder (_bad-*)")
 
-    def project_batch_of(f):
+    def project_batch_of(f: str) -> str | None:
         """For a file under assets/projects/<batch>/..., that <batch> folder name; else None."""
         fl = f.lower()
         if not fl.startswith(projects + os.sep):
@@ -182,7 +184,7 @@ def plan(repo_root, age_days_max=30):
     # match stays as the fallback for legacy and loose entries.
     titled = [b for b in batches if b.get("livestream_title") and isinstance(b.get("livestream_title"), str)]
 
-    def batch_for_transcript(name):
+    def batch_for_transcript(name: str) -> dict[str, Any] | None:
         rel = f"video-creation/livestream-repurpose/transcripts/{name.lower()}"
         for b in batches:
             td = _slashed(b.get("transcripts_dir")).rstrip("/")
@@ -212,7 +214,7 @@ def plan(repo_root, age_days_max=30):
     # not registered yet) is left in place: only its gitignored per-clip artifacts are swept, tracked source
     # is left untouched.
     shorts_dir = os.path.join(root, "shorts")
-    shorts_batch_by_dir = {}                 # resolved shorts subfolder (lowercased) -> the batch it belongs to
+    shorts_batch_by_dir: dict[str, dict[str, Any]] = {}                 # resolved shorts subfolder (lowercased) -> the batch it belongs to
     for b in batches:
         for d in _dirs(b):
             full = os.path.abspath(str(repo_path(d, repo_root))).lower()
@@ -281,10 +283,10 @@ def plan(repo_root, age_days_max=30):
     vap_media = os.path.join(root, "vertical-ai-persona", "media")
     yuli_media = os.path.join(root, "yuli-y-ana", "media")
 
-    def subfolders(folder):
+    def subfolders(folder: str) -> list[str]:
         return [e.name for e in scan(folder) if entry_kind(e) == "dir"] if os.path.isdir(folder) else []
 
-    def classify_media_projects(media_dir, rel_prefix, label):
+    def classify_media_projects(media_dir: str, rel_prefix: str, label: str) -> None:
         for name in subfolders(media_dir):
             full = os.path.join(media_dir, name)
             b = batch_for_source(f"{rel_prefix}/{name}".lower())

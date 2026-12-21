@@ -14,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Callable, Iterable
+from typing import Any
 
 DAY_MS = 24 * 60 * 60 * 1000
 MISSING = object()          # a field a JSON object does not have (JS: undefined)
@@ -35,7 +37,7 @@ foreach ($p in [System.IO.File]::ReadAllLines($List, [System.Text.Encoding]::UTF
 """
 
 
-def entry_kind(entry):
+def entry_kind(entry: os.DirEntry[str]) -> str | None:
     """'dir', 'file' or None for one os.scandir entry. A link (symlink or junction) is None, as it was under
     Node: it is never walked into and never listed, so cleanup cannot follow one out of the folder it manages."""
     try:
@@ -50,16 +52,17 @@ def entry_kind(entry):
     return None
 
 
-def scan(folder):
+def scan(folder: str) -> list[os.DirEntry[str]]:
     """The entries of a folder, in the order the file system lists them."""
     with os.scandir(folder) as it:
         return list(it)
 
 
-def walk_files(folder, skip_dirs=frozenset(), on_dir=None):
+def walk_files(folder: str, skip_dirs: set[str] | frozenset[str] = frozenset(),
+               on_dir: Callable[[str, str], bool] | None = None) -> list[str]:
     """Every file under `folder`, recursively. `skip_dirs` is a set of lowercased absolute folder paths that
     are not entered. `on_dir(full, name)`, when given, is called for each folder; a true result skips it."""
-    out = []
+    out: list[str] = []
     if not os.path.isdir(folder):
         return out
     for entry in scan(folder):
@@ -76,7 +79,8 @@ def walk_files(folder, skip_dirs=frozenset(), on_dir=None):
     return out
 
 
-def find_empty_dirs(roots, skip_dirs=frozenset(), removed: set[str] | frozenset[str] = frozenset()):
+def find_empty_dirs(roots: Iterable[str], skip_dirs: set[str] | frozenset[str] = frozenset(),
+                    removed: set[str] | frozenset[str] = frozenset()) -> list[str]:
     """The folders under `roots` that will hold no file anywhere below them once `removed` is gone, so a
     recycle pass does not leave an empty folder behind.
 
@@ -86,9 +90,9 @@ def find_empty_dirs(roots, skip_dirs=frozenset(), removed: set[str] | frozenset[
     each one takes its whole subtree. A root itself is never returned. `skip_dirs` (lowercased absolute paths)
     count as not empty, so neither they nor the folders above them are pruned.
     """
-    result = []
+    result: list[str] = []
 
-    def visit(folder, is_root) -> float:
+    def visit(folder: str, is_root: bool) -> float:
         """The number of files that survive under `folder` (infinite when it holds a skip_dir)."""
         if not os.path.isdir(folder):
             return 0
@@ -98,7 +102,7 @@ def find_empty_dirs(roots, skip_dirs=frozenset(), removed: set[str] | frozenset[
         if key in removed:
             return 0                                   # the whole folder is already going
         files = 0
-        empty_children = []
+        empty_children: list[str] = []
         for entry in scan(folder):
             kind = entry_kind(entry)
             full = os.path.join(folder, entry.name)
@@ -122,7 +126,7 @@ def find_empty_dirs(roots, skip_dirs=frozenset(), removed: set[str] | frozenset[
     return result
 
 
-def age_days(path):
+def age_days(path: str) -> float:
     """Days since the file was last written; 0 when it cannot be read."""
     try:
         return (time.time() * 1000 - os.stat(path).st_mtime_ns / 1e6) / DAY_MS
@@ -130,7 +134,7 @@ def age_days(path):
         return 0
 
 
-def size_of(path):
+def size_of(path: str) -> int:
     """The size of a file, or of everything under a folder."""
     try:
         st = os.stat(path)
@@ -149,14 +153,14 @@ def size_of(path):
     return 0
 
 
-def _fixed(n, shift, digits):
+def _fixed(n: int, shift: int, digits: int) -> str:
     """n / 2**shift with `digits` decimals, a half rounded up: what JS toFixed printed for these values."""
     scale = 10 ** digits
     q = (n * scale * 2 + (1 << shift)) >> (shift + 1)
     return f"{q // scale}.{q % scale:0{digits}d}"
 
 
-def fmt_bytes(n):
+def fmt_bytes(n: int) -> str:
     if n >= 1 << 30:
         return _fixed(n, 30, 2) + " GB"
     if n >= 1 << 20:
@@ -166,7 +170,7 @@ def fmt_bytes(n):
     return f"{n} B"
 
 
-def js_str(value):
+def js_str(value: object) -> str:
     """A JSON value the way a JS template string printed it, so a report line reads as it always has: a
     missing field is 'undefined', null is 'null'."""
     if value is MISSING:
@@ -182,7 +186,7 @@ def js_str(value):
     return str(value)
 
 
-def read_json(path, default=None):
+def read_json(path: str, default: object = None) -> Any:
     """The parsed file, or `default` when it is missing or is not valid JSON."""
     try:
         with open(path, encoding="utf-8-sig") as f:
@@ -191,7 +195,7 @@ def read_json(path, default=None):
         return default
 
 
-def rel_path(path, root):
+def rel_path(path: str, root: str) -> str:
     """`path` relative to `root` (the path itself when it is on another drive)."""
     try:
         return os.path.relpath(path, root)
@@ -199,7 +203,7 @@ def rel_path(path, root):
         return path
 
 
-def recycle_paths(paths):
+def recycle_paths(paths: Iterable[str | os.PathLike[str]]) -> tuple[bool, list[str]]:
     """Move each path (a file OR a folder) to the Recycle Bin in one PowerShell call.
 
     -> (ok, left): `left` is every path that is still on disk afterwards. `ok` is true only when PowerShell

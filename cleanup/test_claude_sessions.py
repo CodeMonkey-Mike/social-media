@@ -14,11 +14,13 @@ import time
 import types
 import unittest
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import lib  # noqa: E402
 from targets import claude_sessions as T  # noqa: E402
+from targets.cleanup_types import Engine, Entry, Plan  # noqa: E402
 
 DAY = 86400
 NOW = time.time()
@@ -28,8 +30,9 @@ S3 = "33333333-3333-4333-8333-333333333333"   # its transcript is old, but a hel
 S4 = "44444444-4444-4444-8444-444444444444"   # the only session of a second project, not used for 30 days
 
 
-def load_engine():
+def load_engine() -> Any:
     spec = importlib.util.spec_from_file_location("cleanup_engine", HERE / "cleanup.py")
+    assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -66,7 +69,7 @@ class StandIn(unittest.TestCase):
             os.environ["CLAUDE_CONFIG_DIR"] = self._env
         self._tmp.cleanup()
 
-    def put(self, rel, days_ago, first_line="{}"):
+    def put(self, rel: str, days_ago: float, first_line: str = "{}") -> Path:
         p = self.root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(first_line + "\n", encoding="utf-8")
@@ -78,7 +81,7 @@ class StandIn(unittest.TestCase):
             os.utime(parent, (when, when)) if os.path.getmtime(parent) > when else None
         return p
 
-    def recycled(self, plan=None):
+    def recycled(self, plan: Plan | None = None) -> list[str]:
         plan = plan or T.plan("unused")
         return sorted(Path(e["path"]).relative_to(self.root).as_posix() for e in plan["recycle"])
 
@@ -129,21 +132,25 @@ class Sessions(StandIn):
 
 class EngineGuard(StandIn):
     def test_the_memory_notes_and_their_git_repo_are_protected(self):
-        engine = load_engine()
+        engine: Engine = load_engine()
         a = self.root / "projects" / "C--Users-me-proj-a"
         for p in (a / "memory" / "MEMORY.md", a, self.root / ".git" / "HEAD", self.root / "projects"):
             self.assertTrue(engine.is_protected(str(p)), p)
         self.assertFalse(engine.is_protected(str(a / f"{S1}.jsonl")))
 
     def test_claude_sessions_alone_skips_the_batch_sync(self):
-        engine = load_engine()
-        calls = []
+        engine: Engine = load_engine()
+        calls: list[bool] = []
         engine.sync_batch_status = lambda dry_run: calls.append(dry_run)
         engine.run_comp_cleanup = lambda dry_run: True
         engine.run_chat_cleanup = lambda dry_run: None
         engine.run_chat_open_lint = lambda: None
+
+        def empty_plan(root: str, age: int) -> dict[str, list[Entry]]:
+            return {"recycle": [], "skipped": []}
+
         engine.TARGETS = {n: types.SimpleNamespace(NAME=n, NEEDS_BATCH_SYNC=getattr(m, "NEEDS_BATCH_SYNC", True),
-                                                   plan=lambda root, age: {"recycle": [], "skipped": []})
+                                                   plan=empty_plan)
                           for n, m in engine.TARGETS.items()}
         self.assertIn("claude-sessions", engine.TARGETS)
         out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")

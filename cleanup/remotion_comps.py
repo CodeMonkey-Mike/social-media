@@ -33,20 +33,24 @@ while a shorts render holds the stage lock. Files go to the Recycle Bin (cleanup
 Exit 0 = done / nothing to do / skipped · 1 = failed.
 """
 import argparse
+import io
 import json
 import os
 import re
 import subprocess
 import sys
 import time
+from collections.abc import Iterable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))      # cleanup/, for lib
 import lib  # noqa: E402
+from targets.cleanup_types import CompPlan, Element, RootImport  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "scripts"))
 from sibling_repos import remotion_dir, repo_path  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 REPO = Path(__file__).resolve().parents[1]
 REMOTION = remotion_dir()     # its own repo since 2026-12-09; cleanup edits its Root.tsx there (uncommitted)
 SRC = REMOTION / "src"
@@ -66,17 +70,17 @@ class Abort(Exception):
     pass
 
 
-def read(p):
+def read(p: Path) -> str:
     with open(p, encoding="utf-8", newline="") as f:      # newline="" keeps the file's own line endings
         return f.read()
 
 
-def rel(p):
+def rel(p: Path) -> str:
     return Path(p).relative_to(REPO).as_posix()
 
 
 # ── import graph ─────────────────────────────────────────────────────────────────────────────────
-def resolve(frm, spec):
+def resolve(frm: str, spec: str) -> str | None:
     """A relative import in `frm` (posix path under src/) -> the src-relative file it names, or None."""
     base = os.path.normpath(os.path.join(os.path.dirname(frm), spec)).replace("\\", "/")
     for cand in (base, base + ".tsx", base + ".ts", base + "/index.tsx", base + "/index.ts"):
@@ -85,8 +89,8 @@ def resolve(frm, spec):
     return None
 
 
-def build_graph():
-    graph = {}
+def build_graph() -> dict[str, list[str]]:
+    graph: dict[str, list[str]] = {}
     for p in SRC.rglob("*"):
         if p.is_file() and p.suffix in (".ts", ".tsx"):
             f = p.relative_to(SRC).as_posix()
@@ -95,7 +99,7 @@ def build_graph():
     return graph
 
 
-def closure(seeds, graph):
+def closure(seeds: Iterable[str], graph: dict[str, list[str]]) -> set[str]:
     seen, stack = set(), list(seeds)
     while stack:
         f = stack.pop()
@@ -106,7 +110,7 @@ def closure(seeds, graph):
 
 
 # ── Root.tsx ─────────────────────────────────────────────────────────────────────────────────────
-def import_locals(clause):
+def import_locals(clause: str) -> list[str]:
     names, clause = [], re.sub(r"^\s*type\s+", "", clause)
     m = re.search(r"\{([^}]*)\}", clause, re.S)
     if m:
@@ -120,7 +124,7 @@ def import_locals(clause):
     return names
 
 
-def element_end(text, i):
+def element_end(text: str, i: int) -> int:
     """End offset of the self-closing <Composition ... /> that starts at i (brace- and string-aware)."""
     depth, quote, j = 0, None, i
     while j < len(text):
@@ -142,7 +146,7 @@ def element_end(text, i):
     raise Abort(f"Root.tsx: unterminated <Composition> at offset {i}")
 
 
-def parse_root(text):
+def parse_root(text: str) -> tuple[list[RootImport], list[Element]]:
     """-> (imports, elements). Offsets are into `text`; `first` is where the unit's own comment block starts."""
     m = re.search(r"^export const RemotionRoot\b", text, re.M)
     if not m:
@@ -161,10 +165,10 @@ def parse_root(text):
                     raise Abort(f"Root.tsx: unterminated import at line {i + 1}")
                 stmt += lines[j]
             mm = re.match(r"""\s*import\s+(?:(.*?)\s+from\s*)?['"]([^'"]+)['"]""", stmt, re.S)
+            assert mm is not None
             spec = mm.group(2)
             imports.append({"start": pos, "end": pos + len(stmt), "first": pos if comment_at is None else comment_at,
-                            "spec": spec, "locals": import_locals(mm.group(1) or ""),
-                            "file": resolve("Root.tsx", spec) if spec.startswith(".") else None})
+                            "spec": spec, "locals": import_locals(mm.group(1) or ""), "file": resolve("Root.tsx", spec) if spec.startswith(".") else None})
             pos, i, comment_at = pos + len(stmt), j + 1, None
             continue
         elif s:
@@ -202,7 +206,7 @@ def parse_root(text):
     return imports, elements
 
 
-def cut(text, spans):
+def cut(text: str, spans: Iterable[tuple[int, int]]) -> str:
     """Delete spans, widened to whole lines wherever the unit sits alone on its lines; collapse blank runs."""
     for a, b in sorted(spans, reverse=True):
         ls = text.rfind("\n", 0, a) + 1
@@ -216,19 +220,19 @@ def cut(text, spans):
     return re.sub(r"(\r?\n)(?:[ \t]*\r?\n){2,}", r"\1\1", text)      # Root.tsx mixes LF and CRLF: keep each run's own ending
 
 
-def code_only(text):
+def code_only(text: str) -> str:
     text = re.sub(r"\{/\*.*?\*/\}|/\*.*?\*/", "", text, flags=re.S)
     return STRING_RE.sub("''", re.sub(r"(?m)//.*$", "", text))
 
 
 # ── who is in flight ─────────────────────────────────────────────────────────────────────────────
-def active_ownership():
+def active_ownership() -> dict[str, str]:
     """{name: batch label} for every comp id / file name an ACTIVE batch's working folder claims."""
     batches = json.loads(read(REPO / "batches.json"))["batches"]
     by_dir = {str(repo_path(d).resolve()).lower(): b for b in batches for d in (b.get("directories") or [])}
-    owned = {}
+    owned: dict[str, str] = {}
 
-    def claim(value, label):
+    def claim(value: object, label: str) -> None:
         name = Path(str(value).replace("\\", "/")).name
         for n in (name, name.rsplit(".", 1)[0]):
             if n:
@@ -265,7 +269,7 @@ def active_ownership():
     return owned
 
 
-def render_lock_holders():
+def render_lock_holders() -> list[str]:
     try:
         sys.path.insert(0, str(SHORTS / "_tooling"))
         import stage_lock
@@ -277,7 +281,7 @@ def render_lock_holders():
 
 
 # ── the plan ─────────────────────────────────────────────────────────────────────────────────────
-def make_plan():
+def make_plan() -> CompPlan:
     text = read(ROOT_TSX)
     graph = build_graph()
     imports, elements = parse_root(text)
@@ -285,10 +289,10 @@ def make_plan():
     owned = active_ownership()
     now = time.time()
 
-    def fresh(files):
+    def fresh(files: Iterable[str]) -> bool:
         return any(now - (SRC / f).stat().st_mtime < FRESH_HOURS * 3600 for f in files if (SRC / f).is_file())
 
-    def claimed(names):
+    def claimed(names: list[str]) -> str | None:
         return next((owned[n] for n in names if n in owned), None)
 
     kept_files, remove = set(PROTECTED), []
@@ -297,7 +301,7 @@ def make_plan():
     for el in elements:
         if el["component"] not in local_file:
             raise Abort(f"Root.tsx: <Composition id=\"{el['id']}\"> uses `{el['component']}`, which is not imported")
-        el["reach"] = closure({local_file[i] for i in el["idents"] if local_file.get(i)}, graph)
+        el["reach"] = closure({seed for i in el["idents"] if (seed := local_file.get(i))}, graph)
         el["family"] = sorted(f for f in el["reach"] if "/" not in f and f not in PROTECTED)
         if not el["reach"] & KIT:
             counts["protected"] += 1
@@ -320,7 +324,7 @@ def make_plan():
     reached = closure({"Root.tsx", "index.ts"}, graph)
     top = sorted(p.name for p in SRC.iterdir() if p.is_file())
     loose = [f for f in top if f not in reached and f not in PROTECTED]
-    importers = {}
+    importers: dict[str, set[str]] = {}
     for f, deps in graph.items():
         for d in deps:
             importers.setdefault(d, set()).add(f)
@@ -362,7 +366,7 @@ def make_plan():
 
 
 # ── live steps ───────────────────────────────────────────────────────────────────────────────────
-def tsc_src_errors():
+def tsc_src_errors() -> list[str]:
     r = subprocess.run("npx tsc --noEmit -p .", cwd=REMOTION, shell=True, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=900)
     out = (r.stdout or "") + (r.stderr or "")
@@ -371,17 +375,17 @@ def tsc_src_errors():
     return [line for line in out.splitlines() if "error TS" in line and line.replace("\\", "/").startswith("src/")]
 
 
-def recycle_paths(paths):
+def recycle_paths(paths: Iterable[Path]) -> bool:
     """Move the files to the Recycle Bin (the cleanup tool's own mover). True only when every one is gone."""
     ok, _left = lib.recycle_paths([str(p) for p in paths])
     return ok
 
 
-def kb(files):
+def kb(files: Iterable[str]) -> float:
     return sum((SRC / f).stat().st_size for f in files if (SRC / f).is_file()) / 1024
 
 
-def main():
+def main() -> int:
     ap = argparse.ArgumentParser(description="Recycle the React files of finished livestream shorts and de-register them from Root.tsx.")
     ap.add_argument("--dry-run", action="store_true", help="print the plan; change nothing")
     a = ap.parse_args()

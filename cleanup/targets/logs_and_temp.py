@@ -31,6 +31,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from .cleanup_types import PlanDict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))   # cleanup/, for lib
@@ -52,14 +53,14 @@ LOG_RE = re.compile(r"\.log(?:\.err|\.exit|\.watcher|\.prompt\.md)?$", re.I)
 WORD_EDGE = "-_.@ "   # what separates a batch or project name from the rest of a log's name
 
 
-def temp_folders(repo_root):
+def temp_folders(repo_root: str) -> list[str]:
     """Each area's tmp/ that exists. An area whose temp folder has another name (video-creation's cache/) is left out."""
     rules = read_json(os.path.join(repo_root, RULES_FILE)) or {}
     temp = rules.get("temp") or {}
     folder = temp.get("folder")
     if not folder:
         return []
-    out = []
+    out: list[str] = []
     for area in sorted((rules.get("areas") or {}).get("list") or {}):
         if (temp.get("per_area") or {}).get(area, folder) != folder:
             continue
@@ -69,7 +70,7 @@ def temp_folders(repo_root):
     return out
 
 
-def tracked(repo_root, folders):
+def tracked(repo_root: str, folders: list[str]) -> set[str] | None:
     """Every file git tracks under `folders` (lowercased absolute paths), or None when git cannot say."""
     rels = [os.path.relpath(f, repo_root) for f in folders]
     if not rels:
@@ -84,7 +85,7 @@ def tracked(repo_root, folders):
             for p in r.stdout.decode("utf-8", "replace").split("\0") if p}
 
 
-def in_progress(repo_root):
+def in_progress(repo_root: str) -> set[str] | None:
     """The names of the batches and projects still in progress, or None when that cannot be read."""
     root = Path(repo_root)
     cfg = cache_cleanup.Config(video=root / "video-creation", batches=root / "batches.json",
@@ -97,7 +98,7 @@ def in_progress(repo_root):
     return names
 
 
-def held_by(log_name, names):
+def held_by(log_name: str, names: set[str]) -> str | None:
     """The in-progress batch or project whose name this log's name holds as a whole word, or None."""
     stem = LOG_RE.sub("", log_name)
     edge = re.escape(WORD_EDGE)
@@ -107,9 +108,9 @@ def held_by(log_name, names):
     return None
 
 
-def plan(repo_root, age_days_max=30):
+def plan(repo_root: str, age_days_max: int = 30) -> PlanDict:
     """-> {"name", "recycle", "skipped", "prune_roots", "prune_skip_dirs"}. age_days_max is not used (see the top)."""
-    empty = {"name": NAME, "recycle": [], "skipped": [], "prune_roots": [], "prune_skip_dirs": []}
+    empty: PlanDict = {"name": NAME, "recycle": [], "skipped": [], "prune_roots": [], "prune_skip_dirs": []}
     temps = temp_folders(repo_root)
     logs = sorted(p for p in glob.glob(os.path.join(glob.escape(repo_root), LOG_FOLDERS)) if os.path.isdir(p))
     git = tracked(repo_root, temps + logs)
@@ -129,9 +130,9 @@ def plan(repo_root, age_days_max=30):
 
     names = in_progress(repo_root)
     if names is None:
-        print("  WARNING: the batches and projects in progress could not be read (batches.json, or a folder that holds "
-              "the projects), so no run log is recycled.", file=sys.stderr)
+        print("  WARNING: the batches and projects in progress could not be read (batches.json, or a folder that holds the projects), so no run log is recycled.", file=sys.stderr)
     for folder in logs if names is not None else []:
+        assert names is not None                    # it is: the loop runs only then
         for entry in scan(folder):
             f = os.path.join(folder, entry.name)
             if entry_kind(entry) != "file" or not LOG_RE.search(entry.name):

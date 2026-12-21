@@ -21,6 +21,7 @@ error and nothing runs, so a mistyped --dry-run can never turn into a live run.
 Exit 0 = done · 1 = a step failed (the Recycle Bin move, or the comp cleanup) · 2 = bad arguments.
 """
 import argparse
+import io
 import os
 import subprocess
 import sys
@@ -29,6 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import lib  # noqa: E402
 from targets import claude_sessions, logs_and_temp, schedule_tweets, video_creation  # noqa: E402
+from targets.cleanup_types import RunResult  # noqa: E402
 sys.path.append(os.path.join(os.path.dirname(HERE), "scripts"))
 from sibling_repos import MissingToolkit, chatgpt_image_dir, remotion_dir  # noqa: E402  the toolkit, the Remotion repo
 
@@ -46,7 +48,7 @@ TARGETS = {
 COMP_SRC = lib.rel_path(str(remotion_dir() / "src"), REPO_ROOT).replace("\\", "/").lower()   # ../remotion/src
 
 
-def protected_roots():
+def protected_roots() -> list[str]:
     """NEVER RECYCLED, whatever a target plans:
     - the eval record of the livestream clip-strategist (every keep and kill at a gate, the transcripts kept for
       replays, the replays and scores). It is permanent by design
@@ -57,7 +59,7 @@ def protected_roots():
     return [os.path.join(REPO_ROOT, "video-creation", "livestream-repurpose", "evals")] + claude_sessions.protected_roots()
 
 
-def is_protected(path, roots=None):
+def is_protected(path: str, roots: list[str] | None = None) -> bool:
     a = os.path.abspath(path).lower()
     for root in (protected_roots() if roots is None else roots):
         b = root.lower()
@@ -66,11 +68,11 @@ def is_protected(path, roots=None):
     return False
 
 
-def warn(text):
+def warn(text: str) -> None:
     print(text, file=sys.stderr, flush=True)
 
 
-def spawn(cmd):
+def spawn(cmd: list[str]) -> int | None:
     """Run a child with our own stdout / stderr, from the repo root. -> its exit status (None = not started)."""
     sys.stdout.flush()
     try:
@@ -80,7 +82,7 @@ def spawn(cmd):
         return None
 
 
-def sync_batch_status(dry_run):
+def sync_batch_status(dry_run: bool) -> None:
     """Bring the batch lifecycle status up to date before planning. The video-creation target PROTECTS active
     batches and RECYCLES completed ones, so a finished batch still flagged `active` would wrongly shield its
     source artifacts (and a batch that is never reconciled is never reclaimed). The reconciler runs first, so
@@ -94,7 +96,7 @@ def sync_batch_status(dry_run):
         warn("  WARNING: reconcile failed; proceeding with existing batches.json status.")
 
 
-def run_chat_cleanup(dry_run):
+def run_chat_cleanup(dry_run: bool) -> None:
     """ChatGPT image chats are cleaned alongside files: a chat tied (by its `batch` property in
     chatgpt-image-chats.json, beside the chatgpt-profile) to a completed/archived batch is deleted in the ChatGPT
     UI, plus any rotation leftovers on the registry's `retired` list. The browser work lives in delete_chats.py
@@ -116,7 +118,7 @@ def run_chat_cleanup(dry_run):
              "retired chats stay queued for the next run.")
 
 
-def run_comp_cleanup(dry_run):
+def run_comp_cleanup(dry_run: bool) -> bool:
     """The React files of finished livestream shorts (the Remotion repo's src/) are cleaned alongside
     files too, but they are not a plain path list: each short is a family of files PLUS an import and a
     <Composition> block in Root.tsx, so recycling one means rewriting Root.tsx and type-checking it before
@@ -133,7 +135,7 @@ def run_comp_cleanup(dry_run):
     return True
 
 
-def run_chat_open_lint():
+def run_chat_open_lint() -> None:
     """A static gate, no browser: a script that opens chatgpt.com / the chatgpt profile outside the pool
     (chat_pool.launch_profile / probe_session) is exactly how untitled chats leak. WARN lines only."""
     try:
@@ -145,11 +147,11 @@ def run_chat_open_lint():
     spawn([sys.executable, script, "--root", REPO_ROOT])
 
 
-def _rel_key(path):
+def _rel_key(path: str) -> str:
     return lib.rel_path(path, REPO_ROOT).replace("\\", "/").lower()
 
 
-def run_target(name, opts):
+def run_target(name: str, opts: argparse.Namespace) -> RunResult:
     """Plan, report and (unless --dry-run) move one target. -> {"moved", "bytes", "failed"}."""
     plan = TARGETS[name].plan(REPO_ROOT, opts.age_days)
     recycle, skipped = plan["recycle"], plan["skipped"]
@@ -214,14 +216,20 @@ def run_target(name, opts):
     return {"moved": len(recycle), "bytes": total_bytes, "failed": False}
 
 
-def non_negative_int(text):
+def non_negative_int(text: str) -> int:
     n = int(text)
     if n < 0:
         raise argparse.ArgumentTypeError("--age-days must be a non-negative integer")
     return n
 
 
-def main(argv=None):
+def _utf8_stdout() -> None:
+    """The report goes out in UTF-8, line by line (a path can hold any letter), when stdout is a text stream."""
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
+
+
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Move assets that are no longer needed to the Recycle Bin. Always run --dry-run first.")
     ap.add_argument("--target", "-t", required=True, choices=[*TARGETS, "all"],
@@ -232,7 +240,7 @@ def main(argv=None):
     ap.add_argument("--only", default=None, metavar="TEXT",
                     help="only the paths that contain TEXT (forward slashes, any case)")
     opts = ap.parse_args(argv)
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
+    _utf8_stdout()
 
     if opts.dry_run:
         print("[DRY RUN] No files will be moved.")
