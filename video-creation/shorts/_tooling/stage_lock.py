@@ -39,6 +39,8 @@ import json
 import os
 import sys
 import time
+from typing import Any  # Any: a holder pid as a lock file holds it (pid_alive converts it)
+from tooling_types import LockRecord
 
 LOCK_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".locks")
 STAGES = ("chatgpt", "render")
@@ -56,15 +58,15 @@ STAGES = ("chatgpt", "render")
 MAX_CONCURRENT = {"chatgpt": 1, "render": 2}
 
 
-def capacity(stage):
+def capacity(stage: str) -> int:
     return MAX_CONCURRENT.get(stage, 1)
 
 
-def slot_path(stage, i):
+def slot_path(stage: str, i: int) -> str:
     return os.path.join(LOCK_DIR, f"{stage}.{i}.lock")
 
 
-def read_slot(stage, i):
+def read_slot(stage: str, i: int) -> LockRecord | None:
     try:
         with open(slot_path(stage, i), encoding="utf-8") as f:
             return json.load(f)
@@ -72,7 +74,7 @@ def read_slot(stage, i):
         return None
 
 
-def pid_alive(pid):
+def pid_alive(pid: Any) -> bool:
     """True when process `pid` is running. Windows: OpenProcess + GetExitCodeProcess (no tasklist
     spawn per poll); elsewhere os.kill(pid, 0)."""
     try:
@@ -103,7 +105,7 @@ def pid_alive(pid):
         return False
 
 
-def stale_reason(cur, stale_min, now=None):
+def stale_reason(cur: LockRecord, stale_min: float, now: float | None = None) -> str | None:
     """Why this held slot may be broken, or None when it must be left alone."""
     now = time.time() if now is None else now
     hp = cur.get("holder_pid")
@@ -115,9 +117,9 @@ def stale_reason(cur, stale_min, now=None):
     return None
 
 
-def holders(stage):
+def holders(stage: str) -> list[tuple[int, LockRecord]]:
     """[(slot_index, lock_dict)] for every currently held slot of this stage."""
-    out = []
+    out: list[tuple[int, LockRecord]] = []
     for i in range(capacity(stage)):
         cur = read_slot(stage, i)
         if cur:
@@ -125,7 +127,7 @@ def holders(stage):
     return out
 
 
-def acquire(stage, owner, stale_min, timeout_min, poll_s, holder_pid=None):
+def acquire(stage: str, owner: str, stale_min: float, timeout_min: float, poll_s: float, holder_pid: int | None = None) -> int:
     """Take one of this stage's slots, blocking until one frees. Capacity is the hard ceiling.
     `holder_pid`: the long-lived process that owns the slot (see STALE LOCKS above)."""
     os.makedirs(LOCK_DIR, exist_ok=True)
@@ -143,6 +145,7 @@ def acquire(stage, owner, stale_min, timeout_min, poll_s, holder_pid=None):
             cur = read_slot(stage, i)
             why = stale_reason(cur, stale_min) if cur else None
             if why:
+                assert cur is not None  # why is only set when cur is a lock
                 print(f"lock '{stage}' slot {i} held by {cur.get('owner')}: {why} - breaking it")
                 try:
                     os.unlink(slot_path(stage, i))
@@ -188,7 +191,7 @@ def acquire(stage, owner, stale_min, timeout_min, poll_s, holder_pid=None):
         announced = False
 
 
-def release(stage, owner):
+def release(stage: str, owner: str) -> int:
     mine = [i for i, cur in holders(stage) if cur.get("owner") == owner]
     if not mine:
         held = holders(stage)
@@ -204,7 +207,7 @@ def release(stage, owner):
     return 0
 
 
-def status():
+def status() -> int:
     os.makedirs(LOCK_DIR, exist_ok=True)
     for stage in STAGES:
         cap = capacity(stage)

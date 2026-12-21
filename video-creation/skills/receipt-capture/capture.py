@@ -20,14 +20,17 @@ jobs.json = array of jobs. Each job:
 Prints `OK <name>` / `FAIL <name> :: <why>` per job. The receipt-capturer agent OPENS every file after
 (the bot-wall / blank-page discipline lives there; this only shoots).
 """
+import io
 import json
 import sys
 import time
 from pathlib import Path
+from typing import Any  # Any: a jobs.json job (parsed JSON), or a Playwright browser (the type checker's environment has no Playwright)
 
 from playwright.sync_api import sync_playwright
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 CONSENT = ["Accept all", "Accept All", "I Accept", "I agree", "Agree", "Accept", "Got it", "Okay, got it",
            "Allow all", "Continue", "Yes, I agree", "AGREE", "Accept Cookies", "Reject all", "Reject All", "Continue to site"]
 KILL = ["#onetrust-banner-sdk", ".fc-consent-root", '[id*="sp_message_container"]', '[class*="cookie"]',
@@ -35,8 +38,8 @@ KILL = ["#onetrust-banner-sdk", ".fc-consent-root", '[id*="sp_message_container"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 
 
-def parse_args(argv):
-    o = {}
+def parse_args(argv: list[str]) -> dict[str, str | bool]:
+    o: dict[str, str | bool] = {}
     i = 0
     while i < len(argv):
         if argv[i].startswith("--"):
@@ -50,7 +53,7 @@ def parse_args(argv):
     return o
 
 
-def shoot(browser, j, base_dir):
+def shoot(browser: Any, j: dict[str, Any], base_dir: Path | None) -> None:
     out = j.get("out") or (j.get("name", "shot") + ".png")
     out = Path(out) if Path(out).is_absolute() else Path(j.get("dir") or base_dir or Path.cwd()) / out
     page = browser.new_page(viewport={"width": int(j.get("w") or 1600), "height": int(j.get("h") or 2000)},

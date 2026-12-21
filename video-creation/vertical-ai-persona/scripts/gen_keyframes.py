@@ -26,7 +26,7 @@ WOMAN_BEFORE = "characters/woman/before-base.png"
 WOMAN_AFTER = "characters/woman/after-base.png"
 
 
-def refs_for(character):
+def refs_for(character: str | None) -> list[str]:
     c = (character or "").lower()
     has_you = "you" in c
     has_woman = "woman" in c or "friend" in c
@@ -40,7 +40,7 @@ def refs_for(character):
     return []
 
 
-def clean_prompt(p):
+def clean_prompt(p: str | None) -> str:
     p = p or ""
     # strip bracketed production notes like "[needs woman character ...]"
     p = re.sub(r"\[[^\]]*\]", "", p)

@@ -42,15 +42,16 @@ import argparse
 import json
 import os
 import sys
+from typing import Any  # Any: clip-plan.json's parsed JSON (the directive records and the clip ids)
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
 
-def plan_path_for(batch):
+def plan_path_for(batch: str) -> str:
     return os.path.join(REPO_ROOT, "video-creation", "shorts", batch, "clip-plan.json")
 
 
-def load_directives(plan_path):
+def load_directives(plan_path: str) -> tuple[list[dict[str, Any]], list[Any]]:
     """Return (directives, clip_numbers). Directives keep their on-disk order."""
     if not os.path.isfile(plan_path):
         sys.exit(f"clip-plan.json not found: {plan_path}")
@@ -64,7 +65,7 @@ def load_directives(plan_path):
         fb = {}
     raw = fb.get("build_directives") or []
     clips = [c.get("clip_id") for c in plan.get("clips", []) if c.get("clip_id") is not None]
-    out = []
+    out: list[dict[str, Any]] = []
     for i, d in enumerate(raw):
         if isinstance(d, str):
             out.append({"id": f"unscoped-{i + 1}", "applies_to": None,
@@ -82,7 +83,7 @@ def load_directives(plan_path):
     return out, clips
 
 
-def validate_directives(plan_path):
+def validate_directives(plan_path: str) -> list[dict[str, Any]]:
     """Front-door handoff validator (imported by run.py `finish`, the same pattern as
     finish_batch.validate_filler_plan and queue_writer.validate_lane3_plan): return
     this plan's UNSCOPED directives. Empty list = every directive is explicitly
@@ -94,7 +95,7 @@ def validate_directives(plan_path):
     return [d for d in directives if d["_unscoped"]]
 
 
-def applies(directive, clip):
+def applies(directive: dict[str, Any], clip: int) -> bool:
     """Does this directive apply to clip number `clip`? Unscoped -> False (never inherited)."""
     scope = directive.get("applies_to")
     if scope in (None, ""):
@@ -109,7 +110,7 @@ def applies(directive, clip):
     sys.exit(f"directive {directive.get('id')!r}: bad applies_to type {type(scope).__name__}")
 
 
-def coverage_exempt_for(directives, clip):
+def coverage_exempt_for(directives: list[dict[str, Any]], clip: int) -> dict[str, Any] | None:
     """Return the directive that waives the coverage requirement for this clip, or None."""
     for d in directives:
         if d.get("coverage_exempt") and applies(d, clip):

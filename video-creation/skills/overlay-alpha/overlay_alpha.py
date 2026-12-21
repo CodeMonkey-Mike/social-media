@@ -33,7 +33,9 @@ def to_alpha(src: Path, dst: Path, floor: int = FLOOR, gain: float = GAIN) -> tu
     """Write src to dst as an RGBA PNG whose alpha is src's boosted luminance. Returns the alpha range (low, high)."""
     with Image.open(src) as im:
         rgb = im.convert("RGB")         # an already converted file loses its alpha here, so a second pass is the same
-    alpha = rgb.convert("L").point(lambda v: 0 if v < floor else min(255, int(v * gain)))
+    def lut(v: int) -> int:
+        return 0 if v < floor else min(255, int(v * gain))
+    alpha = rgb.convert("L").point(lut)
     rgba = rgb.convert("RGBA")
     rgba.putalpha(alpha)
     dst.parent.mkdir(parents=True, exist_ok=True)

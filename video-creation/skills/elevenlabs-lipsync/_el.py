@@ -10,20 +10,23 @@ History tab, small helpers.
 Real Chrome, the dedicated elevenlabs-profile (never the main profile; never kill all Chrome),
 AutomationControlled disabled, navigator.webdriver masked. Run setup_elevenlabs.py once to log in.
 """
+import io
 import random
 import re
 import sys
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any, Callable, Generator  # Any: a Playwright object (the type checker's environment has no Playwright)
 
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # video-creation/skills/
 from cache_path import cache_path  # noqa: E402  shared tool cache: video-creation/cache/<tool>/
 
-if hasattr(sys.stdout, "reconfigure"):
+if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    if isinstance(sys.stderr, io.TextIOWrapper):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 PROFILE_DIR = r"C:\Users\mnede\AppData\Local\Google\Chrome\elevenlabs-profile"
 URL = "https://elevenlabs.io/app/image-video"
@@ -66,11 +69,11 @@ FETCH_B64_JS = """async (u) => {
   return btoa(s); }"""
 
 
-def rnd(a, b):
+def rnd(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def vis(locator):
+def vis(locator: Any) -> bool:
     """locator.is_visible(), False on any error (a bad or detached target is simply 'not there')."""
     try:
         return locator.is_visible()
@@ -78,7 +81,7 @@ def vis(locator):
         return False
 
 
-def shot(page, name, **kw):
+def shot(page: Any, name: str, **kw: Any) -> Path:
     """Screenshot into video-creation/cache/elevenlabs-lipsync/shots/<name>."""
     path = cache_path("elevenlabs-lipsync", "shots", name)
     page.screenshot(path=str(path), **kw)
@@ -86,7 +89,7 @@ def shot(page, name, **kw):
 
 
 @contextmanager
-def launch():
+def launch() -> Generator[tuple[Any, Any], None, None]:
     """Open the elevenlabs-profile Chrome with a fresh tab. Yields (ctx, page); closes Chrome on exit."""
     with sync_playwright() as p:
         ctx = p.chromium.launch_persistent_context(
@@ -104,7 +107,7 @@ def launch():
                 pass
 
 
-def open_history(page, roles=("tab", "link"), wait_ms=2500):
+def open_history(page: Any, roles: tuple[str, ...] = ("tab", "link"), wait_ms: int = 2500) -> bool:
     """Switch Image & Video to its History sub-tab (exact name). True when a History control was clicked."""
     cands = [page.get_by_role(r, name="History", exact=True) for r in roles]
     cands.append(page.get_by_text("History", exact=True))
@@ -120,7 +123,7 @@ def open_history(page, roles=("tab", "link"), wait_ms=2500):
     return False
 
 
-def run(main, label):
+def run(main: Callable[[], object], label: str) -> None:
     """Run a script's main(); any error prints `<label> failed: <message>` and exits 1."""
     try:
         main()
