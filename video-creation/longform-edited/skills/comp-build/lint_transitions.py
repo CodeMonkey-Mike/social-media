@@ -14,20 +14,23 @@ Enforces:
 Usage: python lint_transitions.py <media/<project>>   (reads TRANSITIONS.md, TRANSITION-PLAN.json if present)
 Exit: 0 PASS · 1 FAIL · 2 usage. Machine line: TRANSITIONS-LINT PASS|FAIL rows=N fails=N warns=N
 """
+import io
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = Path(__file__).resolve().parent
 LIB = HERE.parents[2] / "assets" / "transitions" / "library.json"   # skills/comp-build/ -> video-creation/
 CH_RE = re.compile(r"^###\s+(CH\s*\d+)\s*[-:]\s*([^(\n]+?)\s*\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)([^\n]*)", re.M)
 FACE_RE = re.compile(r"^\|\s*\d+\s*\|\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*\|", re.M)
 
 
-def spine_duration(plan):
+def spine_duration(plan: dict[str, Any]) -> float | None:
     """Length in seconds of the spine TRANSITION-PLAN.json names, or None when it cannot be measured."""
     try:
         out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(plan.get("spine"))],
@@ -37,17 +40,17 @@ def spine_duration(plan):
         return None
 
 
-def lib_rows():
+def lib_rows() -> list[dict[str, Any]]:
     raw = json.loads(LIB.read_text(encoding="utf-8"))
     rows = raw if isinstance(raw, list) else (raw.get("rows") or raw.get("transitions") or next(iter(raw.values())))
     return [r for r in rows if isinstance(r, dict) and r.get("id")]
 
 
-def lib_ids():
+def lib_ids() -> set[str]:
     return {r["id"] for r in lib_rows()}
 
 
-def lib_looks():
+def lib_looks() -> dict[str, str]:
     """id -> LOOK = library CATEGORY/Variant with ' Short' folded, the SAME key the usage ledger rotates on
     (usage_ledger.py) and the transition-strategist is told: melt-rgb-1 and melt-rgb-short-3 are both MELT/RGB,
     spin-center-ease-cw and -ccw are both SPIN/Center Ease (2026-10-16: the old id regex split those into two looks)."""
@@ -91,8 +94,8 @@ def main():
     sec4 = re.search(r"^##\s+4\..*?(?=^##\s|\Z)", doc, re.M | re.S)
     if sec4:
         looks = lib_looks()
-        melt_fams = {looks.get(m, m) for m in re.findall(r"\|\s*MELT\s*\|\s*lib:([a-z0-9-]+)", sec4.group(0))}
-        spin_fams = {looks.get(m, m) for m in re.findall(r"\|\s*SPIN\s*\|\s*lib:([a-z0-9-]+)", sec4.group(0))}
+        melt_fams = {looks.get(m, str(m)) for m in re.findall(r"\|\s*MELT\s*\|\s*lib:([a-z0-9-]+)", sec4.group(0))}
+        spin_fams = {looks.get(m, str(m)) for m in re.findall(r"\|\s*SPIN\s*\|\s*lib:([a-z0-9-]+)", sec4.group(0))}
         if len(melt_fams) > 1:
             fails.append(f"§4 uses more than one MELT look: {sorted(melt_fams)}")
         if len(spin_fams) > 1:

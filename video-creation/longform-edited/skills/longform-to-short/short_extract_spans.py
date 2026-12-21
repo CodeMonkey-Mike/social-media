@@ -25,6 +25,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 
 def run(cmd: list[str]) -> None:
@@ -54,7 +55,7 @@ def main() -> int:
     a = ap.parse_args()
 
     plan = json.loads(Path(a.plan).read_text(encoding="utf-8"))
-    spans = plan["spans"] if isinstance(plan, dict) else plan
+    spans: list[dict[str, Any]] = plan["spans"] if isinstance(plan, dict) else plan
     spans = sorted(spans, key=lambda s: s.get("order", 0))
     work = Path(a.work)
     work.mkdir(parents=True, exist_ok=True)

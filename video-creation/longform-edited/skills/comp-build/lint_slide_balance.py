@@ -13,11 +13,13 @@ UP into spotlight containers (kind 'container'). Slides + containers COEXIST.
   python video-creation/longform-edited/skills/comp-build/lint_slide_balance.py <comp.tsx>
 Exit 0 = balanced (warnings allowed), 1 = FAIL (fix before render), 2 = could not parse.
 """
+import io
 import re
 import sys
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROW = re.compile(r"\{\s*tIn:\s*([\d.]+),\s*tOut:\s*([\d.]+),\s*kind:\s*'([^']+)',\s*ref:\s*'([^']+)'[^}]*\}")
 
 

@@ -7,14 +7,16 @@ Fails if the spine's frame rate != the comp's fps. A mismatch silently truncates
 BEFORE writing DUR and BEFORE any render. Also prints the frame count DUR must be: ceil(duration*fps).
 Exit 0 = OK, 1 = rates differ, 2 = usage / probe failure.
 """
+import io
 import math
 import subprocess
 import sys
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
-def probe(path, entries, select=None):
+def probe(path: str, entries: str, select: str | None = None) -> str:
     cmd = ["ffprobe", "-v", "error"] + (["-select_streams", select] if select else []) + \
           ["-show_entries", entries, "-of", "csv=p=0", path]
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()

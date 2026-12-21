@@ -31,13 +31,14 @@ import subprocess
 import sys
 import wave
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 WIN = 0.005          # 5 ms analysis window
 
 
-def envelope(path: Path) -> tuple[np.ndarray, float]:
+def envelope(path: Path) -> tuple[Any, float]:
     """Decode to mono 16k and return a per-window peak-dBFS envelope + its rate."""
     pcm = subprocess.run(
         ["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "wav", "-"],
@@ -53,12 +54,12 @@ def envelope(path: Path) -> tuple[np.ndarray, float]:
     return db, 1.0 / WIN
 
 
-def level_at(db: np.ndarray, hz: float, t: float) -> float:
+def level_at(db: Any, hz: float, t: float) -> float:
     i = int(round(t * hz))
     return float(db[min(max(i, 0), len(db) - 1)])
 
 
-def snap(db: np.ndarray, hz: float, t: float, floor: float, search: float):
+def snap(db: Any, hz: float, t: float, floor: float, search: float) -> tuple[float, float, bool]:
     """Nearest trough at or below `floor`; if none, the deepest point in the window.
 
     Nearest-wins, not deepest-wins: a deeper trough 900 ms away would silently rewrite the

@@ -19,12 +19,12 @@ if len(sys.argv) < 2:
 src = open(sys.argv[1], encoding='utf-8').read()
 DUCK = float(sys.argv[2]) if len(sys.argv) > 2 else 0.045
 NORM = float(sys.argv[3]) if len(sys.argv) > 3 else 0.15
-blk = (re.search(r'INSERTS\s*=\s*\[(.*?)\];', src, re.S) or [None, ''])[1]
+blk = (re.search(r'INSERTS\s*=\s*\[(.*?)\];', src, re.S) or ['', ''])[1]
 inserts = [(float(a), float(d)) for a, d in re.findall(r'at:\s*([\d.]+)\s*,\s*dur:\s*([\d.]+)', blk)]
 if not inserts:
     sys.stderr.write('bed-duck-expr: no INSERTS found\n'); sys.exit(2)
 
-def start_before(t):  # final-spine position of the clip's OWN start (exclude its own duration)
+def start_before(t: float) -> float:  # final-spine position of the clip's OWN start (exclude its own duration)
     return t + sum(d for a, d in inserts if a < t)
 
 clips = [(a, d) for a, d in inserts if d > 5.0]               # full-screen clips, not the 1s card pauses

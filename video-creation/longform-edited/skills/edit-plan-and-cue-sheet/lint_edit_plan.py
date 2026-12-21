@@ -28,12 +28,14 @@ Usage:
 Exit: 0 = PASS · 1 = FAIL · 2 = usage. Machine line: EDIT-PLAN-LINT PASS|FAIL events=N say=N fails=N warns=N
 """
 import argparse
+import io
 import json
 import re
 import sys
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 EVENT_RE = re.compile(r"^(\d+):(\d{2}\.\d)\s+(\[([A-Z][A-Z0-9→ /-]*)\]|SAY:)\s*(.*)$")
 TAG_RE = re.compile(r"\[([A-Z][A-Z0-9→ /-]*)\]")
 CH_RE = re.compile(r"^###\s+(CH\s*\d+)\s*[-:]\s*([^(\n]+?)\s*\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)([^\n]*)", re.M)
@@ -43,8 +45,8 @@ CUE_SECTIONS = ["FACE spans", "TRANSITIONS", "CHAPTER cards", "CONTAINER / DIAGR
                 "VIDEO b-roll", "IMAGE b-roll", "IMPACTS + RISERS", "MUSIC beds", "CAPTIONS"]
 
 
-def asset_ids(proj: Path):
-    ids = set()
+def asset_ids(proj: Path) -> set[str]:
+    ids: set[str] = set()
     for d in ASSET_DIRS:
         p = proj / "assets" / d
         if not p.is_dir():
@@ -63,7 +65,7 @@ def asset_ids(proj: Path):
     return ids
 
 
-def lint(proj: Path, duration=None, say_min=0.8):
+def lint(proj: Path, duration: float | None = None, say_min: float = 0.8) -> tuple[list[str], list[str], int, int]:
     fails, warns = [], []
     ep, cs, ar = proj / "EDIT-PLAN.md", proj / "CUE-SHEET.md", proj / "AS-RECORDED.md"
     for p in (ep, cs, ar):

@@ -96,11 +96,13 @@ on tagged lines and legend rows; put `[SAY-EXACT]` first on locked lines; em das
 re-lints. Content is never changed. Machine line: SCREENPLAY-LINT PASS|FAIL faces=N fails=N warns=N
 """
 import argparse
+import io
 import re
 import sys
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 EMOJI = {"FACE": "👤", "SCREENSHARE": "🖥️", "COVER": "🗣️", "SAY-EXACT": "🔒", "SHOW": "🎬", "NOTE": "💬", "VERIFY": "🔍", "INSERT": "🎞️"}
 EMO = r"(?:👤|🖥️|🖥|🗣️|🗣|🔒|🎬|💬|🔍|🎞️|🎞)"
@@ -140,7 +142,7 @@ NEG_RE = re.compile(r"\b(" + "|".join(NEG_CONTRACT) + r")\s+not\b", re.I)
 CANNOT_RE = re.compile(r"\b(?:cannot|can\s+not)\b", re.I)
 JUST_BEFORE = re.compile(r"\bjust\s*$", re.I)
 # the common pronoun forms, only when a word follows (a sentence-final "that's what it is." cannot contract)
-POS_CONTRACT = {("it", "is"): "it's", ("that", "is"): "that's", ("there", "is"): "there's", ("here", "is"): "here's",
+POS_CONTRACT: dict[tuple[str, ...], str] = {("it", "is"): "it's", ("that", "is"): "that's", ("there", "is"): "there's", ("here", "is"): "here's",
                 ("i", "am"): "I'm", ("we", "are"): "we're", ("you", "are"): "you're", ("they", "are"): "they're"}
 POS_RE = re.compile(r"\b(" + "|".join(rf"{a}\s+{b}" for a, b in POS_CONTRACT) + r")\b(?=\s+[A-Za-z0-9])", re.I)
 QUOTED = re.compile(r"(`[^`]*`|\"[^\"]*\"|“[^”]*”)")   # code spans and verbatim quotes keep their own words
@@ -159,19 +161,19 @@ def _case(src: str, repl: str) -> str:
     return repl[0].upper() + repl[1:] if src[:1].isupper() else repl
 
 
-def _diction_sub(seg: str, found: list) -> str:
+def _diction_sub(seg: str, found: list[str]) -> str:
     """Rewrite one unquoted stretch of a spoken line; append each offending phrase to `found`."""
-    def neg(m):
+    def neg(m: re.Match[str]) -> str:
         found.append(m.group(0))
         return _case(m.group(0), NEG_CONTRACT[m.group(1).lower()])
 
-    def cannot(m):
+    def cannot(m: re.Match[str]) -> str:
         if JUST_BEFORE.search(seg[: m.start()]):
             return m.group(0)
         found.append(m.group(0))
         return _case(m.group(0), "can't")
 
-    def about(m):
+    def about(m: re.Match[str]) -> str:
         prev = re.search(r"(\w+)\W*$", seg[: m.start()])
         if prev and prev.group(1).lower() in ABOUT_TOPIC_WORDS:
             return m.group(0)
@@ -184,9 +186,9 @@ def _diction_sub(seg: str, found: list) -> str:
     return ABOUT_NUM.sub(about, seg)
 
 
-def diction(rest: str):
+def diction(rest: str) -> tuple[str, list[str]]:
     """(rewritten text, offending phrases) for the spoken part of a FACE / COVER line."""
-    found = []
+    found: list[str] = []
     parts = QUOTED.split(rest)
     return "".join(p if QUOTED.fullmatch(p) else _diction_sub(p, found) for p in parts), found
 
@@ -209,9 +211,9 @@ EAR_DROPPED = re.compile(r"\bI\s+(?:didn't|don't|wouldn't|won't)\s*,\s*(?:becaus
 EAR_NOT_OPEN = re.compile(r"^Not\s+\S+(?:\s+\S+){3,}")
 
 
-def ear(text: str) -> list:
+def ear(text: str) -> list[str]:
     """Rule 20 on the words of ONE spoken line: the findings, each a sentence that says what to do instead."""
-    out = []
+    out: list[str] = []
     plain = re.sub(r"`[^`]*`", "", text)                      # a code span is not spoken as written
     sentences = [s.strip() for s in EAR_SENT_SPLIT.split(plain.strip()) if s.strip()]
     for s in sentences:
@@ -252,7 +254,7 @@ REQUIRED = [
 ]
 
 
-def line_tags(line: str):
+def line_tags(line: str) -> list[str]:
     """The tag names at the head of a canonical tagged line, in order ([] if not tagged)."""
     m = TAGGED_LINE.match(line)
     if not m:
@@ -263,8 +265,7 @@ def line_tags(line: str):
 def _backtick_outside_code(line: str) -> str:
     """Backtick every bare tag token, but never inside an existing `code span`."""
     parts = re.split(r"(`[^`]*`)", line)
-    return "".join(p if p.startswith("`") else BARE_TAG.sub(lambda m: f"`[{m.group(1)}]`", p)
-                   for p in parts)
+    return "".join(p if p.startswith("`") else BARE_TAG.sub(lambda m: f"`[{m.group(1)}]`", p) for p in parts)
 
 
 def fix_text(text: str, fix_diction: bool = True) -> str:
@@ -299,7 +300,7 @@ def fix_text(text: str, fix_diction: bool = True) -> str:
     return "\n".join(out) + ("\n" if text.endswith("\n") else "")
 
 
-def lint(text: str, face_max=None, voice_clone=False, recorded=False, ear_rule=None):
+def lint(text: str, face_max: int | None = None, voice_clone: bool = False, recorded: bool = False, ear_rule: str | None = None) -> tuple[list[str], list[str], int, int]:
     """ear_rule: None (rule 20 off, the screenplay graph's default) | "warn" | "fail" (the scripted presentation gate)."""
     fails, warns = [], []
     lines = text.splitlines()
@@ -308,8 +309,7 @@ def lint(text: str, face_max=None, voice_clone=False, recorded=False, ear_rule=N
             fails.append(f"missing {what}")
     ch1 = next((i for i, l in enumerate(lines) if re.match(r"^##\s+CH\s*1\b", l, re.I)), None)
     for i, l in enumerate(lines[: ch1 or 0]):                     # 6
-        if re.match(r"^#+\s*(cold open|teaser)\b", l, re.I) or \
-           re.match(r"^\*\*Beat\s*\d*\s*[-:–]\s*(cold open|teaser)\b", l, re.I):
+        if re.match(r"^#+\s*(cold open|teaser)\b", l, re.I) or re.match(r"^\*\*Beat\s*\d*\s*[-:–]\s*(cold open|teaser)\b", l, re.I):
             fails.append(f"line {i + 1}: a section named '{l.strip()[:40]}' before CH1 (there is NO cold open; CH1 IS the opening)")
     for i, l in enumerate(lines):                                 # 7
         if "—" in l:
@@ -339,7 +339,9 @@ def lint(text: str, face_max=None, voice_clone=False, recorded=False, ear_rule=N
                 near = lines[max(0, i - 3): i + 4]
                 if not any("SHOW" in line_tags(x) and re.search(r"\bBODY\b", x) for x in near):
                     fails.append(f"line {i + 1}: a 🖥️ `[SCREENSHARE]` beat needs a 🎬 `[SHOW]` BODY: line within 3 lines naming what fills the deck area")
-            rest = l[TAGGED_LINE.match(l).end():]
+            head = TAGGED_LINE.match(l)
+            assert head is not None   # line_tags found tags in this line's head, so the head matched
+            rest = l[head.end():]
             if (set(tags) & SPOKEN) and (BARE_TAG.search(rest) or re.search(r"`\[(SHOW|NOTE|VERIFY|INSERT)\]`", rest)):
                 fails.append(f"line {i + 1}: a spoken line carries a direction tag mid-line (one job per line)")
             if (set(tags) & SPOKEN) and re.search(r"[()]", re.sub(r"`[^`]*`", "", rest)):   # 15
@@ -349,8 +351,8 @@ def lint(text: str, face_max=None, voice_clone=False, recorded=False, ear_rule=N
             m11 = SPELLED_NUMBER.search(spoken_text)
             if (set(tags) & SPOKEN) and m11 and not voice_clone and not SPELLED_YEAR.search(rest):   # 11
                 fails.append(f"line {i + 1}: a number spelled out as words ('{m11.group(0)}'); numbers are digits on a line Mike reads (persona whole_number_format)")
-            if (set(tags) & SPOKEN) and SPELLED_YEAR.search(rest) and not voice_clone:    # 9
-                fails.append(f"line {i + 1}: a year spelled out as words ('{SPELLED_YEAR.search(rest).group(0)}'); years and dates are digits (persona year_and_date_format)")
+            if (set(tags) & SPOKEN) and (m9 := SPELLED_YEAR.search(rest)) and not voice_clone:    # 9
+                fails.append(f"line {i + 1}: a year spelled out as words ('{m9.group(0)}'); years and dates are digits (persona year_and_date_format)")
             if set(tags) & SPOKEN:                                    # 14
                 fails.extend(f"line {i + 1}: {why}" for why in banned_spoken(spoken_text))
             if set(tags) & SPOKEN:                                    # 18 + 19
@@ -441,8 +443,7 @@ def lint(text: str, face_max=None, voice_clone=False, recorded=False, ear_rule=N
                              "(Mike 2026-10-28: the plan reads without scrolling back to the heading)")
             elif cid in titles and titles[cid].lower()[:12] not in rest.lower():
                 warns.append(f"line {off + j + 1}: MUSIC-MOOD-PLAN row {cid} says '{rest[:30]}' but the chapter heading is '{titles[cid]}'")
-            if bed_col is not None and bed_col < len(cells) and \
-               re.fullmatch(r"(\*\*)?(continues?|same(\s+(bed|file|region))?|cont\.?)(\*\*)?(\s*\([^)]*\))?\.?", cells[bed_col], re.I):
+            if bed_col is not None and bed_col < len(cells) and re.fullmatch(r"(\*\*)?(continues?|same(\s+(bed|file|region))?|cont\.?)(\*\*)?(\s*\([^)]*\))?\.?", cells[bed_col], re.I):
                 warns.append(f"line {off + j + 1}: MUSIC-MOOD-PLAN row {cid} bed column says only '{cells[bed_col]}'; name the section of the "
                              "file that plays and how it is extended or right-aligned (music.md ONE TRACK, CARVED, Mike 2026-10-28)")
     return fails, warns, faces, len(tagged)
@@ -454,8 +455,7 @@ def main():
     ap.add_argument("screenplay")
     ap.add_argument("--face-max", type=int, default=None)
     ap.add_argument("--fix", action="store_true", help="apply the safe mechanical fixes in place, then lint")
-    ap.add_argument("--voice-clone", action="store_true",
-                    help="the script is read by the ElevenLabs voice clone: numbers and dates as WORDS are allowed (skips 9 and 11)")
+    ap.add_argument("--voice-clone", action="store_true", help="the script is read by the ElevenLabs voice clone: numbers and dates as WORDS are allowed (skips 9 and 11)")
     ap.add_argument("--ear", action="store_true",
                     help="rule 20, written for the ear: WARN on long sentences, card labels said as speech, dropped-word "
                          "formulas and number pile-ups (opt-in here; the scripted presentation gate FAILS them)")

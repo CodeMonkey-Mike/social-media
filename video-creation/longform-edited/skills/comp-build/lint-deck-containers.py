@@ -27,9 +27,9 @@ if len(sys.argv) < 3:
 # title-slides/ + card-slides/ (+ diagrams/), so accept several dirs and search all of them.
 comp, deckdirs = sys.argv[1], sys.argv[2:]
 src = open(comp, encoding='utf-8').read()
-block = (re.search(r'COVERS[^=]*=\s*\[(.*?)\];', src, re.S) or [None, ''])[1]
+block = (re.search(r'COVERS[^=]*=\s*\[(.*?)\];', src, re.S) or ['', ''])[1]
 deck_refs = sorted(set(re.findall(r"kind:\s*'deck'\s*,\s*ref:\s*'([^']+)'", block)))
-def _declared(tag):
+def _declared(tag: str) -> set[str]:
     mm = re.search(tag + r':\s*([\w,\s-]+)', src)
     return set(x.strip() for x in mm.group(1).split(',')) if mm else set()
 diagrams = _declared('DIAGRAM_REFS')        # system-design diagrams (nodes) — exempt

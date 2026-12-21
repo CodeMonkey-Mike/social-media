@@ -17,12 +17,14 @@ A video with no FACE windows passes on the identity transform. A deliberate exce
 Usage: python video-creation/longform-edited/skills/comp-build/lint_face_reframe.py <comp.tsx> <assets/face-reframe.json>
 Exit 0 = PASS · 1 = FAIL · 2 = usage. Machine line: FACE-REFRAME-LINT PASS|FAIL ...
 """
+import io
 import json
 import re
 import sys
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
 def num(body: str, key: str):
@@ -63,7 +65,7 @@ def main():
     if got["scale"] is None or abs(got["scale"] - float(m["scale"])) > 0.005:
         fails.append(f"scale is {got['scale']}, the measurement says {m['scale']}")
     for k in ("x", "y"):
-        if got[k] is None or abs(got[k] - float(m[k])) > 2:
+        if (g := got[k]) is None or abs(g - float(m[k])) > 2:
             fails.append(f"{k} is {got[k]}, the measurement says {m[k]}")
     if len(re.findall(r"\bFACE_REFRAME\b", src)) < 2:
         fails.append("FACE_REFRAME is declared but never used (apply it to the spine and to every still of the spine; a background-swap clip is pre-framed and takes none)")

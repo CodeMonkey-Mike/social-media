@@ -69,7 +69,7 @@ def run_grader(tmp_path: Path, backticked: bool, spoken: str = SPOKEN) -> subpro
                           encoding="utf-8", errors="replace")
 
 
-def test_bare_cover_tag_fails_tag_form(tmp_path):
+def test_bare_cover_tag_fails_tag_form(tmp_path: Path):
     p = run_grader(tmp_path, backticked=False)
     out = p.stdout + p.stderr
     assert p.returncode == 1, out
@@ -78,7 +78,7 @@ def test_bare_cover_tag_fails_tag_form(tmp_path):
     assert "SCREENPLAY-LINT FAIL" in out
 
 
-def test_backticked_cover_tag_passes(tmp_path):
+def test_backticked_cover_tag_passes(tmp_path: Path):
     p = run_grader(tmp_path, backticked=True)
     out = p.stdout + p.stderr
     assert p.returncode == 0, out

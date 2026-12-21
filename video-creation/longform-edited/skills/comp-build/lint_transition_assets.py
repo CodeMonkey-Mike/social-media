@@ -22,12 +22,14 @@ Asserts:
 Escape hatch for C: `// TRANSITIONS_WAIVED: <id> — reason` in the comp.
 Exit 0 = PASS (warnings allowed), 1 = FAIL, 2 = usage.
 """
+import io
 import json
 import re
 import sys
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = Path(__file__).resolve().parent
 LIB = HERE.parents[2] / "assets" / "transitions" / "library.json"  # skills/comp-build/ -> video-creation/
 # a literal that LOOKS like a library id but is not one fails loudly (a typo'd id renders a plain cut). SCARY is
