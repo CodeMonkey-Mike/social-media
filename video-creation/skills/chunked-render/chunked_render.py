@@ -406,6 +406,20 @@ def _deadline(s: str | None):
     return d if d > datetime.now() else d + timedelta(days=1)
 
 
+def frames_arg(text: str) -> tuple[int, int] | None:
+    """--frames as argparse reads it: "A-B" -> (A, B), each number as int() reads it; "" -> None (the whole
+    composition). Anything else is a usage error (exit 2) before the run-queue turn is taken. A > B, or a range outside
+    the composition, is passed on: _render's own check knows the length."""
+    if not text:
+        return None
+    try:
+        a, b = (int(x) for x in text.split("-"))
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is not A-B: two whole numbers joined by one dash, like 0-1799 "
+                                         "(leave --frames out for the whole composition)") from None
+    return a, b
+
+
 def main():
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -416,7 +430,7 @@ def main():
     q = ap.add_mutually_exclusive_group()
     q.add_argument("--crf", type=int, default=None)
     q.add_argument("--video-bitrate", default=None)
-    ap.add_argument("--frames", default=None, help="A-B inclusive (default: the whole composition)")
+    ap.add_argument("--frames", type=frames_arg, default=None, help="A-B inclusive (default: the whole composition)")
     ap.add_argument("--chunk", type=int, default=CHUNK)
     ap.add_argument("--no-audio", action="store_true")
     ap.add_argument("--concurrency", type=int, default=4)
@@ -428,7 +442,7 @@ def main():
     ap.add_argument("--keep-chunks", action="store_true")
     a = ap.parse_args()
     quality = [f"--crf={a.crf}"] if a.crf is not None else ([f"--video-bitrate={a.video_bitrate}"] if a.video_bitrate else ["--crf=18"])
-    frames = tuple(int(x) for x in a.frames.split("-")) if a.frames else None
+    frames: tuple[int, int] | None = a.frames   # frames_arg read it: a bad value has already stopped with a usage error
     label = a.label or f"{a.comp} render"
     try:
         with run_queue.turn(label, kind="render", skip=a.skip_queue):
