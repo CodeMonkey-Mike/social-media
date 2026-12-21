@@ -94,11 +94,11 @@ def duration(path: Path) -> float:
         return 0.0
 
 
-def video_facts(path: Path) -> dict[str, Any]:
-    v: dict[str, Any] = probe(path, "stream=width,height,r_frame_rate,pix_fmt,color_range,color_space,color_transfer,color_primaries", "v:0")
+def video_facts(path: Path) -> tuple[dict[str, str], float]:
+    v: dict[str, str] = probe(path, "stream=width,height,r_frame_rate,pix_fmt,color_range,color_space,color_transfer,color_primaries", "v:0")
     num, den = (v.get("r_frame_rate", "0/1").split("/") + ["1"])[:2]
-    v["fps"] = float(num) / float(den or 1)
-    return v
+    fps = float(num) / float(den or 1)
+    return v, fps
 
 
 def has_audio(path: Path) -> bool:
@@ -223,17 +223,17 @@ def mode_full(a: argparse.Namespace) -> None:
     t0 = time.time()
     with RenderLock(a.slug, a.lock_timeout_min):
         remotion_render(a.comp, out, public, log, a.concurrency, FINAL_QUALITY)
-    v, n = video_facts(out), frame_count(out)
+    (v, fps), n = video_facts(out), frame_count(out)
     problems = []
-    if abs(v["fps"] - FPS) > 0.01:
-        problems.append(f"fps {v['fps']:g} (want {FPS})")
+    if abs(fps - FPS) > 0.01:
+        problems.append(f"fps {fps:g} (want {FPS})")
     if (v.get("width"), v.get("height")) != ("1080", "1920"):
         problems.append(f"size {v.get('width')}x{v.get('height')} (want 1080x1920)")
     if not has_audio(out):
         problems.append("no audio stream")
     if a.expect_frames and n != a.expect_frames:
         problems.append(f"{n} frames (want {a.expect_frames})")
-    print(f"RENDER-DONE mode=full out={out} frames={n} dur={duration(out):.3f} fps={v['fps']:g} "
+    print(f"RENDER-DONE mode=full out={out} frames={n} dur={duration(out):.3f} fps={fps:g} "
           f"mbps={out.stat().st_size * 8 / max(0.001, duration(out)) / 1e6:.2f} secs={time.time() - t0:.0f} log={log}", flush=True)
     if problems:
         fatal("full render failed verification: " + "; ".join(problems))
@@ -246,7 +246,7 @@ def mode_splice(a: argparse.Namespace) -> None:
     if not a.frames:
         fatal("splice needs at least one --frames A-B window", 2)
     check_disk(out.parent)
-    total, v = frame_count(out), video_facts(out)
+    total, (v, _) = frame_count(out), video_facts(out)
     wins = parse_windows(a.frames, total)
     patched = sum(b - a_ + 1 for a_, b in wins)
     print(f"RENDER-START mode=splice comp={a.comp} full={out} frames={total} windows={wins} "
