@@ -2,8 +2,11 @@
 
 A fix round re-reads the clip's image worklist (broll-images.json) after the image-gen agent has rewritten the failed
 prompts. When that file is missing or broken, the node goes on with the last good list in the state, the way
-clip_image_check does; before S20 it failed the clip with a TypeError. The other cases pin what must not change: a good
-worklist on disk is the one used, a valid EMPTY one too, and a first visit with no worklist has nothing to make.
+clip_image_check does; before S20 it failed the clip with a TypeError. The generator (gen_batch.py) reads the worklist
+FILE, so since D1-8-T12 a missing or broken one is put aside in `_qa/rejected/` and the last good list written back
+before the generator runs: the stand-in generator records what the file held when it was called. The other cases pin
+what must not change: a good worklist on disk is the one used and never rewritten, a valid EMPTY one too, and a first
+visit with no worklist has nothing to make.
 
 The graph is never built or run: each test calls the node with a state made here, against a stand-in batch folder in
 pytest's temp folder. The image-gen agent, the ChatGPT turn, the `chatgpt` stage lock, the generator (gen_batch.py) and
@@ -32,6 +35,7 @@ class Calls:
     """What the stand-ins were asked to do."""
     agents: list[str] = field(default_factory=list)
     generated: list[int] = field(default_factory=list)   # the images missing at each generator run
+    seen: list[object] = field(default_factory=list)     # the worklist FILE at each generator run (None: none to read)
     locks: list[str] = field(default_factory=list)
 
 
@@ -45,8 +49,10 @@ def stand_ins(root: Path) -> Generator[Calls, None, None]:
         calls.agents.append(agent)          # the fix agent leaves the worklist as it is
         return 0, "{}"
 
-    def run_generator(state: object, node: str, c: object, n_missing: int, marker: Path | None = None) -> int:
+    def run_generator(state: bg.ClipBuildState, node: str, c: dict[str, object], n_missing: int,
+                      marker: Path | None = None) -> int:
         calls.generated.append(n_missing)
+        calls.seen.append(bg.read_json(bg.broll_list_path(state["batch"], str(c["slug"])), None))   # what gen_batch reads
         return 0
 
     def stage_lock(action: str, stage: str, owner: str) -> int:
@@ -96,12 +102,14 @@ def fix_round(batch: str, items: list[dict[str, object]]) -> bg.ClipBuildState:
 
 
 def assert_remade(out: ClipUpdate, items: list[dict[str, object]], clip: Path, calls: Calls) -> None:
-    """Round 2 ran on `items`: image b moved aside, image-gen asked to fix its prompt, b made again under the lock."""
+    """Round 2 ran on `items`: image b moved aside, image-gen asked to fix its prompt, b made again under the lock,
+    from a worklist file that held `items`."""
     assert out.get("error") is None, out.get("error")
     assert out.get("items") == items
     assert (out.get("round"), out.get("remake"), out.get("verdict"), out.get("images_done")) == (2, True, "FAIL", False)
     assert calls.agents == ["image-gen"]
     assert calls.generated == [1]
+    assert calls.seen == [items], f"the generator read {calls.seen}"
     assert calls.locks == ["acquire chatgpt", "release chatgpt"]
     assert (clip / "_qa" / "rejected" / "broll-t1-b.rejected-2.png").is_file()
 
@@ -125,6 +133,26 @@ def test_a_fix_round_with_a_worklist_item_that_is_not_valid_goes_on_with_the_las
     with stand_ins(tmp_path) as calls:
         out = bg.clip_images(fix_round("s20-item", items))
     assert_remade(out, items, clip, calls)
+
+
+def test_a_fix_round_puts_a_broken_worklist_aside_and_writes_the_last_good_list_back(tmp_path: Path) -> None:
+    broken = '[{"file": "C:/cut/off'
+    items, clip = clip_on_disk(tmp_path, "t12-aside", broken)
+    with stand_ins(tmp_path) as calls:
+        out = bg.clip_images(fix_round("t12-aside", items))
+    assert_remade(out, items, clip, calls)
+    assert (clip / "_qa" / "rejected" / "broll-images.rejected-2.json").read_text(encoding="utf-8") == broken
+    assert json.loads((clip / "broll-images.json").read_text(encoding="utf-8")) == items
+
+
+def test_a_fix_round_never_rewrites_a_good_worklist_on_disk(tmp_path: Path) -> None:
+    items, clip = clip_on_disk(tmp_path, "t12-good", None)
+    on_disk = json.dumps([{**it, "prompt": f"{it['prompt']} (fixed: white ears)"} for it in items])   # no indent
+    (clip / "broll-images.json").write_text(on_disk, encoding="utf-8")
+    with stand_ins(tmp_path):
+        bg.clip_images(fix_round("t12-good", items))
+    assert (clip / "broll-images.json").read_text(encoding="utf-8") == on_disk
+    assert not list((clip / "_qa" / "rejected").glob("broll-images*"))
 
 
 def test_a_fix_round_uses_a_good_worklist_on_disk(tmp_path: Path) -> None:

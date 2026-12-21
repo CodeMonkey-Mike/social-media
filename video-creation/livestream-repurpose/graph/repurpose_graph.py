@@ -80,7 +80,7 @@ class RepurposeState(TypedDict, total=False):
     stub: Required[str]      # "" = real; ok|fail = structural test
     # derived by run.py from the validated plan (nodes never re-derive)
     expected_images: list[ExpectedImage]  # [{id, purpose, slug, file}] — file is absolute
-    expected_entries: dict[str, list[str | None]]  # {plan_key: [entry keys]}: its id, else its image_id
+    expected_entries: dict[str, list[str]]  # {plan_key: [entry keys]}: its id, else its image_id (the check needs one)
     # bookkeeping
     generate_out: GenerateOut
     queues_out: QueuesOut
