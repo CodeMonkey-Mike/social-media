@@ -40,6 +40,7 @@
 # 2026-08-28 on ewp-20260827-october-zombies-impact). This is a deliberate
 # behavioral fix, not an accidental drift, and it carries one write-back change:
 # submitted-but-no-URL is posted_unverified (never re-post) instead of failed.
+import io
 import json
 import os
 import random
@@ -48,12 +49,15 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from strip_hashtags import strip_hashtags, build_caption  # noqa: E402,F401
+from strip_hashtags import build_caption  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 SHORTS_JSON = HERE.parent / "data" / "shorts.json"
@@ -83,11 +87,11 @@ POLL_INTERVAL_MS = int(os.environ.get("FB_POLL_INTERVAL_MS") or 30_000)
 DEBUG_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def rnd(a, b):
+def rnd(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def get_video_ids(page):
+def get_video_ids(page: Any) -> list[str]:
     """Every video/reel id currently linked on the page (ported from
     upload_longform_facebook.py, which has always baseline-diffed)."""
     return page.evaluate(
@@ -97,8 +101,7 @@ def get_video_ids(page):
         " if (m) ids.add(m[1]); } return [...ids]; }")
 
 
-def poll_for_new_video(page, baseline_set, timeout_ms=POLL_TIMEOUT_MS,
-                       interval_ms=POLL_INTERVAL_MS):
+def poll_for_new_video(page: Any, baseline_set: set[str], timeout_ms: int = POLL_TIMEOUT_MS, interval_ms: int = POLL_INTERVAL_MS) -> str | None:
     """Poll /videos until an id appears that was NOT in the pre-upload baseline.
 
     Returns that URL, or None if nothing new surfaced inside the window. Never
@@ -109,8 +112,7 @@ def poll_for_new_video(page, baseline_set, timeout_ms=POLL_TIMEOUT_MS,
     start = time.monotonic()
     while (time.monotonic() - start) * 1000 < timeout_ms:
         try:
-            page.goto(f"https://www.facebook.com/{FB_PAGE}/videos",
-                      wait_until="domcontentloaded")
+            page.goto(f"https://www.facebook.com/{FB_PAGE}/videos", wait_until="domcontentloaded")
             page.wait_for_timeout(rnd(VIDEOS_TAB_WAIT_MIN, VIDEOS_TAB_WAIT_MAX))
             hrefs = page.evaluate(
                 "() => [...document.querySelectorAll('a[href*=\"/videos/\"], "
@@ -128,37 +130,37 @@ def poll_for_new_video(page, baseline_set, timeout_ms=POLL_TIMEOUT_MS,
     return None
 
 
-def now_iso_z():
+def now_iso_z() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def json_dumps(data):
+def json_dumps(data: object) -> str:
     return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
 
-def save(data):
+def save(data: dict[str, Any]) -> None:
     SHORTS_JSON.write_text(json_dumps(data), encoding="utf-8")
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = rnd(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {ms / 1000:.1f}s pause{' (' + label + ')' if label else ''}", flush=True)
     page.wait_for_timeout(ms)
 
 
-def long_wait(page, min_ms, max_ms, label=""):
+def long_wait(page: Any, min_ms: int, max_ms: int, label: str = "") -> None:
     ms = rnd(min_ms, max_ms)
     print(f"  waiting {round(ms / 1000)}s{' (' + label + ')' if label else ''}...", flush=True)
     page.wait_for_timeout(ms)
 
 
-def type_human(page, text):
+def type_human(page: Any, text: str) -> None:
     for ch in text:
         page.keyboard.type(ch)
         page.wait_for_timeout(rnd(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
-def mouse_click(page, locator):
+def mouse_click(page: Any, locator: Any) -> None:
     bbox = locator.bounding_box()
     if bbox and bbox["width"] > 0:
         page.mouse.click(bbox["x"] + bbox["width"] / 2, bbox["y"] + bbox["height"] / 2)
@@ -166,7 +168,7 @@ def mouse_click(page, locator):
         locator.click()
 
 
-def snapshot(page, label):
+def snapshot(page: Any, label: str) -> dict[str, Any]:
     """Dump dialog state + screenshot at a labeled step."""
     state = page.evaluate(
         "() => { const dialogs = [...document.querySelectorAll('[role=\"dialog\"]')]"
@@ -196,7 +198,7 @@ def snapshot(page, label):
     return state
 
 
-def click_by_label_in_dialog(page, label):
+def click_by_label_in_dialog(page: Any, label: str) -> dict[str, Any]:
     """Click a button by exact label, scoped to the topmost dialog only.
     When multiple buttons share the label (stacked wizard pages), pick the largest."""
     return page.evaluate(
@@ -220,7 +222,7 @@ def click_by_label_in_dialog(page, label):
         " return { ok: true, matches: matches.length }; }", label)
 
 
-def main():
+def main() -> None:
     data = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
 
     # Bail if anything is stuck in 'posting' — those need manual review. Prior
@@ -264,8 +266,7 @@ def main():
             CHROME_PROFILE, channel="chrome", headless=False, slow_mo=50,
             ignore_default_args=["--enable-automation"],
             args=["--disable-blink-features=AutomationControlled"], no_viewport=True)
-        browser.add_init_script(
-            "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+        browser.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
         page = browser.pages[0] if browser.pages else browser.new_page()
 
         try:
@@ -275,7 +276,7 @@ def main():
             action_pause(page, "page settled")
 
             # Login check (uses login form presence, never footer text)
-            def is_logged_out():
+            def is_logged_out() -> bool:
                 url = page.url
                 if any(x in url for x in ["/login", "two_step", "checkpoint", "verification", "recover"]):
                     return True
@@ -291,8 +292,7 @@ def main():
             baseline_ids = set()
             baseline_ok = False
             try:
-                page.goto(f"https://www.facebook.com/{FB_PAGE}/videos",
-                          wait_until="domcontentloaded")
+                page.goto(f"https://www.facebook.com/{FB_PAGE}/videos", wait_until="domcontentloaded")
                 long_wait(page, VIDEOS_TAB_WAIT_MIN, VIDEOS_TAB_WAIT_MAX,
                           "baseline videos settle")
                 baseline_ids = set(get_video_ids(page))

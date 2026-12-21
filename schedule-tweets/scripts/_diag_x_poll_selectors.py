@@ -7,13 +7,17 @@
 #  Screenshots now go to schedule-tweets/tmp/x-poll-diag/ instead of the schedule-tweets root.)
 #
 # Usage:  python scripts/_diag_x_poll_selectors.py
+import io
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from playwright.sync_api import sync_playwright
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\xbot-profile"
 DEBUG_DIR = Path(__file__).resolve().parents[1] / "tmp" / "x-poll-diag"
@@ -43,9 +47,9 @@ DUMP_JS = r"""
 """
 
 
-def dump_poll(page, label):
+def dump_poll(page: Any, label: str) -> None:
     d = page.evaluate(DUMP_JS)
-    j = lambda v: json.dumps(v, ensure_ascii=False)  # noqa: E731
+    j: Callable[[object], str] = lambda v: json.dumps(v, ensure_ascii=False)  # noqa: E731
     print(f"\n=== [{label}] selectPollDays? {str(d['selectPollDaysExists']).lower()} "
           f"| poll-ish: {j(d['pollish'])} ===")
     print(f"  selects: {j(d['selects'])}")
@@ -53,7 +57,7 @@ def dump_poll(page, label):
     print(f"  roleNodes: {j(d['roleNodes'])}")
 
 
-def shot(page, name):
+def shot(page: Any, name: str) -> None:
     page.screenshot(path=str(DEBUG_DIR / name))
 
 

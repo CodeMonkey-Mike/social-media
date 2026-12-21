@@ -6,12 +6,14 @@
 # Posts nothing, uploads nothing, writes nothing to any queue file.
 #
 # Usage:  python scripts/check_fb_longform.py
+import io
 import json
 import sys
 
 from playwright.sync_api import sync_playwright
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\fbbot-profile"
 FB_PAGE = "realCodeMonkeyMike"

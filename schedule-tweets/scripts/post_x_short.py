@@ -38,6 +38,7 @@
 # and must match before Post (the other X posters already verify; this one never did);
 # (4) any failure saves a screenshot + the #layers text to tmp/x-short-debug/.
 
+import io
 import json
 import math
 import os
@@ -47,12 +48,15 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from strip_hashtags import strip_hashtags, build_caption  # noqa: E402,F401
+from strip_hashtags import build_caption  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SHORTS_JSON = SCRIPT_DIR.parent / "data" / "shorts.json"
@@ -61,7 +65,7 @@ WORKSPACE_ROOT = r"C:\Users\mnede\Documents\Claude\social-media\schedule-tweets"
 PLATFORM = "x"
 
 
-def env_int(name, default):
+def env_int(name: str, default: int) -> int:
     v = os.environ.get(name)
     return int(v) if v else default
 
@@ -101,31 +105,31 @@ BLOCKER_JS = r"""() => {
 }"""
 
 
-def js_round(x):
+def js_round(x: float) -> int:
     return math.floor(x + 0.5)
 
 
-def now_iso_z():
+def now_iso_z() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def rnd(a, b):
+def rnd(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = rnd(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {ms / 1000:.1f}s{f' ({label})' if label else ''}", flush=True)
     page.wait_for_timeout(ms)
 
 
-def long_wait(page, min_ms, max_ms, label=""):
+def long_wait(page: Any, min_ms: int, max_ms: int, label: str = "") -> None:
     ms = rnd(min_ms, max_ms)
     print(f"  waiting {js_round(ms / 1000)}s{f' ({label})' if label else ''}...", flush=True)
     page.wait_for_timeout(ms)
 
 
-def mouse_click(page, locator):
+def mouse_click(page: Any, locator: Any) -> None:
     bbox = locator.bounding_box()
     if bbox and bbox["width"] > 0:
         page.mouse.click(bbox["x"] + bbox["width"] / 2, bbox["y"] + bbox["height"] / 2)
@@ -133,13 +137,13 @@ def mouse_click(page, locator):
         locator.click()
 
 
-def type_human(page, text):
+def type_human(page: Any, text: str) -> None:
     for ch in text:
         page.keyboard.type(ch)
         page.wait_for_timeout(rnd(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
-def save_error_evidence(page, label):
+def save_error_evidence(page: Any, label: str) -> None:
     DEBUG_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     png = DEBUG_DIR / f"{label}-{stamp}.png"
@@ -158,7 +162,7 @@ def save_error_evidence(page, label):
 CASHTAG_RE = re.compile(r"\$[A-Za-z][A-Za-z0-9_]*")
 
 
-def same_text(a, b):
+def same_text(a: str, b: str) -> bool:
     # Draft.js reports blank lines between blocks inconsistently in innerText, so compare
     # with every whitespace run collapsed: this still proves the caption landed in full.
     # X also rewrites a cashtag that matches a listed crypto token to that token's own symbol
@@ -166,13 +170,13 @@ def same_text(a, b):
     # by Escape, or pasted in one go (probed in the composer 2026-11-24, after the
     # calls-ripping-on-a-red-day short failed this check twice on 2026-11-20). So cashtags
     # compare without case; every other character must still match.
-    def norm(s):
+    def norm(s: str) -> str:
         s = " ".join((s or "").split())
         return CASHTAG_RE.sub(lambda m: m.group(0).lower(), s)
     return norm(a) == norm(b)
 
 
-def wait_for_home_or_login(page, timeout_ms=30000):
+def wait_for_home_or_login(page: Any, timeout_ms: int = 30000) -> str:
     # Sync-API stand-in for the JS `Promise.race` between two waitForSelector calls:
     # polls both selectors for visibility (matching waitForSelector's default
     # 'visible' state) until one appears or timeout_ms elapses.
@@ -187,7 +191,7 @@ def wait_for_home_or_login(page, timeout_ms=30000):
         page.wait_for_timeout(250)
 
 
-def main():
+def main() -> None:
     # --- Pick next pending short for X ---
     data = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
     short = next((s for s in data["shorts"]

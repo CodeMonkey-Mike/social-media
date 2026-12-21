@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\igbot-profile"
 
 
-def main(codes) -> int:
+def main(codes: list[str]) -> int:
     with sync_playwright() as pw:
         ctx = pw.chromium.launch_persistent_context(
             PROFILE,

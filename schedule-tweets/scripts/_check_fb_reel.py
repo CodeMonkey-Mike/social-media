@@ -3,16 +3,18 @@
 # (Python port of _check-fb-reel.js, 2026-11-22; the JS file is deleted.)
 #
 # Usage:  python scripts/_check_fb_reel.py <reel url>
+import io
 import sys
 
 from playwright.sync_api import sync_playwright
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\fbbot-profile"
 
 
-def main(url):
+def main(url: str) -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch_persistent_context(
             CHROME_PROFILE, channel="chrome", headless=False, no_viewport=True)
