@@ -21,19 +21,22 @@ A GIF queue entry is just a normal reply object with a gif_search field:
       "reaction_only": true }
 """
 
-import json
+import io
 import os
 import random
 import sys
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 import time
-from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from reply_verify import outcome, wait_for_sent
 
+# Types: the type checker's environment has no Playwright, so a Playwright page or locator is typed Any.
+
 try:
-    from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
+    from playwright.sync_api import TimeoutError as PWTimeout
 except ImportError:
     print("ERROR: playwright not installed.")
     sys.exit(1)
@@ -45,13 +48,13 @@ ROOT      = Path(__file__).resolve().parent.parent  # x-reply-guy/ (the scripts 
 DEBUG_DIR = ROOT / "tmp" / "gif-debug"     # dry-run composer screenshots (git ignores x-reply-guy/tmp/)
 
 
-def human_pause(label=""):
+def human_pause(label: str = ""):
     delay = random.uniform(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {delay:.2g}s pause {f'({label})' if label else ''}")
     time.sleep(delay)
 
 
-def mouse_click(page, locator):
+def mouse_click(page: Any, locator: Any):
     # A raw mouse click at the bbox center misses anything below the fold (a tall
     # tweet image pushes the Reply button off-screen), so scroll it into view first.
     try:
@@ -65,7 +68,7 @@ def mouse_click(page, locator):
         locator.click()
 
 
-def shot(page, name):
+def shot(page: Any, name: str):
     DEBUG_DIR.mkdir(parents=True, exist_ok=True)
     path = DEBUG_DIR / f"{name}.png"
     try:
@@ -75,7 +78,7 @@ def shot(page, name):
         print(f"  [screenshot failed] {e}")
 
 
-def open_gif_picker(page) -> bool:
+def open_gif_picker(page: Any) -> bool:
     """Click the GIF button in the reply composer toolbar."""
     selectors = [
         '[data-testid="gifSearchButton"]',
@@ -96,7 +99,7 @@ def open_gif_picker(page) -> bool:
     return False
 
 
-def search_and_pick_gif(page, query: str) -> bool:
+def search_and_pick_gif(page: Any, query: str) -> bool:
     """Type the search query in the GIF picker and click the first result tile."""
     # Search input — try known testids, then any visible text input in the dialog.
     search = None
@@ -151,7 +154,7 @@ def search_and_pick_gif(page, query: str) -> bool:
     return False
 
 
-def composer_has_media(page) -> bool:
+def composer_has_media(page: Any) -> bool:
     """True if a GIF is actually attached to the reply composer (not just tweet media)."""
     return page.evaluate("""
         () => {
@@ -163,7 +166,7 @@ def composer_has_media(page) -> bool:
     """)
 
 
-def click_post(page) -> str | None:
+def click_post(page: Any) -> str | None:
     return page.evaluate("""
         () => {
             for (const tid of ['tweetButtonInline','tweetButton']) {
@@ -177,7 +180,7 @@ def click_post(page) -> str | None:
     """)
 
 
-def post_gif_reply(page, entry: dict, dry_run: bool) -> str:
+def post_gif_reply(page: Any, entry: dict[str, Any], dry_run: bool) -> str:
     tweet_url = entry["tweet_url"]
     query     = entry["gif_search"]
     try:

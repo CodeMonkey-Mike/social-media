@@ -25,15 +25,21 @@ cannot be written never leaves an emptied queue behind.
 """
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+from reply_types import GenItem
+
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parent.parent  # x-reply-guy/ (the scripts live in x-reply-guy/scripts/)
 QUEUE = ROOT / "data" / "replies_to_post.json"
@@ -56,12 +62,12 @@ STYLE_ONLY_NOTE = (" IMPORTANT: the reference image is for artistic style only (
                    "No Kaspa branding, no K logos, no cryptocurrency names beyond what this prompt specifies.")
 
 
-def awaiting(entry: dict) -> bool:
+def awaiting(entry: dict[str, Any]) -> bool:
     """An image reply that still needs its image: image_prompt set, image_path empty."""
     return bool((entry.get("image_prompt") or "").strip()) and not (entry.get("image_path") or "").strip()
 
 
-def slug_of(entry: dict) -> str:
+def slug_of(entry: dict[str, Any]) -> str:
     return entry.get("image_style") or "freestyle"
 
 
@@ -69,12 +75,12 @@ def id_for(url: str) -> str:
     return hashlib.md5(url.encode("utf-8")).hexdigest()[:8]
 
 
-def out_path(entry: dict) -> Path:
+def out_path(entry: dict[str, Any]) -> Path:
     """Where gen_batch.py saves this entry's image: <outdir>/<prefix>-<image_id>-<slug>.png."""
     return OUTDIR / f"{PREFIX}-{id_for(entry['tweet_url'])}-{slug_of(entry)}.png"
 
 
-def write_json(path: Path, obj, trailing_newline: bool) -> None:
+def write_json(path: Path, obj: object, trailing_newline: bool) -> None:
     """Two-space JSON in UTF-8 with LF line ends and emoji left as they are (what the JS wrote). The text is
     encoded BEFORE the file is opened; half of a broken emoji is written as an escape, as JSON.stringify does."""
     text = json.dumps(obj, indent=2, ensure_ascii=False)
@@ -82,15 +88,15 @@ def write_json(path: Path, obj, trailing_newline: bool) -> None:
     path.write_bytes((text + ("\n" if trailing_newline else "")).encode("utf-8"))
 
 
-def build_items(todo: list, by_slug: dict) -> list:
-    items = []
+def build_items(todo: list[dict[str, Any]], by_slug: dict[str, dict[str, Any]]) -> list[GenItem]:
+    items: list[GenItem] = []
     for e in todo:
         slug = slug_of(e)
         style = by_slug.get(slug)
         if e.get("image_style") and not style:
             print(f'WARN: unknown image_style "{e["image_style"]}" for {e.get("author")} '
                   "— generating without a reference image.")
-        item = {"image_id": id_for(e["tweet_url"]), "slug": slug, "prompt": e["image_prompt"]}
+        item: GenItem = {"image_id": id_for(e["tweet_url"]), "slug": slug, "prompt": e["image_prompt"]}
         if style:
             item["ref"] = os.path.normpath(os.path.join(EXEMPLARS, style["file"]))
             # The Kaspa logo K is a BACKWARDS (mirrored) K: describe it in words for scene images; never attach

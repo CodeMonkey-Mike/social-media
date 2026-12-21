@@ -27,6 +27,11 @@ Chrome (xbot-profile) must be fully closed before running.
 import io, json, re, sys
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
+
+from reply_types import Candidate
+
+# Types: the type checker's environment has no Playwright, so a Playwright page is typed Any.
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
@@ -64,7 +69,7 @@ def seconds_ago(iso_ts: str) -> float:
         return 9e9
 
 
-def load_posted_urls() -> set:
+def load_posted_urls() -> set[str]:
     if not POSTED_FILE.exists():
         return set()
     try:
@@ -79,7 +84,7 @@ def is_blocked(text: str) -> bool:
     return any(k in low for k in BLOCKLIST)
 
 
-def wait_for_feed(page, min_articles: int = 8, settle_ms: int = 8000):
+def wait_for_feed(page: Any, min_articles: int = 8, settle_ms: int = 8000):
     """Wait for the timeline to actually render before collecting.
 
     X is an SPA — articles render after navigation with a delay. Collecting too
@@ -98,8 +103,10 @@ def wait_for_feed(page, min_articles: int = 8, settle_ms: int = 8000):
         waited += 700
 
 
-def collect_top(page, source_label: str, top_n: int) -> list:
+def collect_top(page: Any, source_label: str, top_n: int) -> list[Candidate]:
     """Collect the top-of-feed tweets without scrolling."""
+    out: list[Candidate]
+    seen: set[str]
     out, seen = [], set()
     articles = page.locator("article[data-testid='tweet']")
     count = min(articles.count(), top_n)
@@ -162,7 +169,7 @@ def collect_top(page, source_label: str, top_n: int) -> list:
 
 def main():
     posted_urls = load_posted_urls()
-    scanned = []
+    scanned: list[Candidate] = []
 
     with sync_playwright() as pw:
         ctx = pw.chromium.launch_persistent_context(
@@ -195,7 +202,7 @@ def main():
         print(f"  [{age_str:>8}] {c['source']:<16} {c['author'][:22]:<22} {c['tweet_text'][:55]}")
 
     # Filter: age, already-replied, blocklist
-    qualifying = []
+    qualifying: list[Candidate] = []
     for c in scanned:
         if c["age_seconds"] > MAX_AGE_SECONDS:
             continue
@@ -206,7 +213,7 @@ def main():
         qualifying.append(c)
 
     # Dedup by url, sort freshest-first
-    by_url = {}
+    by_url: dict[str, Candidate] = {}
     for c in qualifying:
         if c["tweet_url"] and c["tweet_url"] not in by_url:
             by_url[c["tweet_url"]] = c

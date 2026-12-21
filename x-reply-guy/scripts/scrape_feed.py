@@ -11,15 +11,19 @@ import io
 import json
 import re
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
+
+from reply_types import FeedPost
+
+# Types: the type checker's environment has no Playwright, so a Playwright page is typed Any.
 
 # Force UTF-8 output on Windows so emoji/special chars don't crash
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 try:
-    from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
+    from playwright.sync_api import sync_playwright
 except ImportError:
     print("ERROR: playwright not installed.")
     sys.exit(1)
@@ -64,7 +68,7 @@ def minutes_ago(iso_ts: str) -> int:
         return 99999
 
 
-def scrape_following_feed(page) -> list[dict]:
+def scrape_following_feed(page: Any) -> list[FeedPost]:
     """Navigate to X home and click the Following tab before scraping."""
     print(f"Navigating to {HOME_URL} ...")
     page.goto(HOME_URL, wait_until="domcontentloaded", timeout=30_000)
@@ -82,7 +86,7 @@ def scrape_following_feed(page) -> list[dict]:
     return _collect_scrolled(page)
 
 
-def scrape_foryou_feed(page) -> list[dict]:
+def scrape_foryou_feed(page: Any) -> list[FeedPost]:
     """Navigate to X home and click the For you tab before scraping."""
     print(f"Navigating to {HOME_URL} ...")
     page.goto(HOME_URL, wait_until="domcontentloaded", timeout=30_000)
@@ -100,17 +104,17 @@ def scrape_foryou_feed(page) -> list[dict]:
     return _collect_scrolled(page)
 
 
-def scrape_feed(page, url: str) -> list[dict]:
+def scrape_feed(page: Any, url: str) -> list[FeedPost]:
     print(f"Navigating to {url} ...")
     page.goto(url, wait_until="domcontentloaded", timeout=30_000)
     page.wait_for_timeout(3000)
     return _collect_scrolled(page)
 
 
-def _collect_scrolled(page) -> list[dict]:
+def _collect_scrolled(page: Any) -> list[FeedPost]:
 
-    posts = []
-    seen = set()
+    posts: list[FeedPost] = []
+    seen: set[str] = set()
 
     def collect():
         articles = page.locator("article[data-testid='tweet']")
@@ -139,7 +143,7 @@ def _collect_scrolled(page) -> list[dict]:
                 ts = time_el.get_attribute("datetime") if time_el.count() > 0 else ""
 
                 # Engagement stats
-                def get_stat(testid):
+                def get_stat(testid: str):
                     el = art.locator(f'[data-testid="{testid}"]')
                     if el.count() == 0:
                         return 0
@@ -182,17 +186,17 @@ def _collect_scrolled(page) -> list[dict]:
     return posts
 
 
-def score(post: dict) -> float:
+def score(post: FeedPost) -> float:
     age_min = max(post["minutes_ago"], 1)
     recency  = 1 / (age_min ** 0.4)   # decay with age
     eng      = post["engagement"] ** 0.5
     return recency * 10 + eng
 
 
-def top_posts(posts: list[dict], n: int) -> list[dict]:
+def top_posts(posts: list[FeedPost], n: int) -> list[FeedPost]:
     posts.sort(key=score, reverse=True)
-    seen_authors = set()
-    top = []
+    seen_authors: set[str] = set()
+    top: list[FeedPost] = []
     for p in posts:
         author_key = p["author"].split("\n")[0].strip().lower()
         if author_key not in seen_authors:
@@ -203,7 +207,7 @@ def top_posts(posts: list[dict], n: int) -> list[dict]:
     return top
 
 
-def print_feed(label: str, posts: list[dict]):
+def print_feed(label: str, posts: list[FeedPost]):
     print("\n" + "=" * 60)
     print(f"TOP {len(posts)} POSTS — {label}")
     print("=" * 60)

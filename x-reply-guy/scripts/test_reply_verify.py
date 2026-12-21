@@ -9,6 +9,7 @@ import importlib.util
 from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location("reply_verify", Path(__file__).resolve().parent / "reply_verify.py")
+assert _spec is not None and _spec.loader is not None   # a .py path always has a spec and a loader
 reply_verify = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(reply_verify)
 
@@ -18,18 +19,18 @@ OPEN = {"toast": False, "open": True}            # the inline reply box is still
 class StandInPage:
     """Answers page.evaluate() with the next scripted state; an Exception in the script is raised instead."""
 
-    def __init__(self, states):
+    def __init__(self, states: list[dict[str, bool] | Exception]):
         self.states = list(states)
         self.polls = 0
 
-    def evaluate(self, _js):
+    def evaluate(self, _js: str):
         self.polls += 1
         state = self.states.pop(0) if self.states else OPEN
         if isinstance(state, Exception):
             raise state
         return state
 
-    def wait_for_timeout(self, _ms):
+    def wait_for_timeout(self, _ms: int):
         pass
 
 

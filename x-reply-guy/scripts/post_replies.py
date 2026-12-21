@@ -12,14 +12,19 @@ Usage:
     python scripts/post_replies.py --dry-run    # preview without posting
 """
 
+import io
 import json
 import os
 import random
 import sys
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 import time
 from datetime import datetime
 from pathlib import Path
+from typing import Any
+
+# Types: the type checker's environment has no Playwright, so a Playwright page or locator is typed Any.
 
 def parse_limit() -> int | None:
     """Return --limit N value, or None if not provided."""
@@ -54,13 +59,13 @@ POSTED_FILE        = ROOT / "data" / "posted_replies.json"
 OPPORTUNITIES_FILE = ROOT / "data" / "reply_opportunities.json"
 
 
-def human_pause(label=""):
+def human_pause(label: str = ""):
     delay = random.uniform(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {delay:.2g}s pause {f'({label})' if label else ''}")
     time.sleep(delay)
 
 
-def mouse_click(page, locator):
+def mouse_click(page: Any, locator: Any):
     """Click using mouse coordinates to hit the visible button."""
     bbox = locator.bounding_box()
     if bbox and bbox["width"] > 0:
@@ -72,14 +77,14 @@ def mouse_click(page, locator):
         locator.click()
 
 
-def type_humanly(page, text: str):
+def type_humanly(page: Any, text: str):
     """Type with randomised per-character delay to mimic human typing."""
     for char in text:
         page.keyboard.type(char)
         page.wait_for_timeout(random.randint(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
-def already_replied(page, tweet_url: str, reply_text: str) -> bool:
+def already_replied(page: Any, tweet_url: str, reply_text: str) -> bool:
     """
     Navigate to the tweet and check if our reply text is already visible.
     Uses the first 40 chars of reply text as a fingerprint.
@@ -93,7 +98,7 @@ def already_replied(page, tweet_url: str, reply_text: str) -> bool:
         return False
 
 
-def post_reply(page, tweet_url: str, reply_text: str, author: str) -> str:
+def post_reply(page: Any, tweet_url: str, reply_text: str, author: str) -> str:
     """
     Navigate to tweet, open reply composer, type and post reply.
     Returns: "posted" | "error"
@@ -394,7 +399,7 @@ def main():
     print(summary)
 
 
-def remove_posted_opportunities(posted: list[dict]):
+def remove_posted_opportunities(posted: list[dict[str, Any]]):
     """Remove each posted reply's entry from reply_opportunities.json."""
     if not posted or not OPPORTUNITIES_FILE.exists():
         return
