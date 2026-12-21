@@ -28,12 +28,15 @@ GLOSSARY summary line the graph parses into the run report.
     python fix_transcript_glossary.py "<transcripts>/<stem>/<stem>.json" [--dry-run]
 """
 import argparse
+import io
 import json
 import os
 import re
 import sys
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 # token regex: leading whitespace (Whisper tokens carry it) + word + trailing punct
 TOKEN_RE = re.compile(r"^(\s*)([A-Za-z][A-Za-z'\-]*)([.,!?:;…]*)$")
@@ -65,23 +68,24 @@ TEXT_RULES = [
 ]
 
 
-def fmt_ts(t):
+def fmt_ts(t: float) -> str:
     return f"{int(t // 60):02d}:{t % 60:05.2f}"
 
 
-def core(word):
+def core(word: str | None) -> str | None:
     m = TOKEN_RE.match(word or "")
     return m.group(2).lower() if m else None
 
 
-def rewrite(word, replacement):
+def rewrite(word: str, replacement: str) -> str:
     m = TOKEN_RE.match(word)
+    assert m is not None   # fix_words calls this only for a word core() matched
     return f"{m.group(1)}{replacement}{m.group(3)}"
 
 
-def fix_words(words, counts, flags):
+def fix_words(words: list[dict[str, Any]], counts: dict[str, int], flags: dict[str, list[float]]) -> list[dict[str, Any]]:
     """One pass over a segment's word list: n-gram merges first, then singles."""
-    out = []
+    out: list[dict[str, Any]] = []
     i = 0
     while i < len(words):
         c1 = core(words[i].get("word"))
@@ -121,7 +125,7 @@ def fix_words(words, counts, flags):
     return out
 
 
-def fix_text(text, counts_text):
+def fix_text(text: str, counts_text: dict[str, int]) -> str:
     for rx, rep in TEXT_RULES:
         text, n = rx.subn(rep, text)
         if n:
@@ -129,7 +133,7 @@ def fix_text(text, counts_text):
     return text
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Deterministic STT glossary pass on Whisper JSON.")
     ap.add_argument("json_path")
     ap.add_argument("--dry-run", action="store_true", help="report only, write nothing")

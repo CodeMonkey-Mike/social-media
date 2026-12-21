@@ -19,17 +19,19 @@ Prints PROGRESS lines (parsed by the graph heartbeat) and OUT_DURATION= at the e
 Re-running overwrites the LOW BPS file (pure derivation — safe to redo).
 """
 import argparse
+import io
 import os
 import re
 import subprocess
 import sys
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 VIDEO_EXTS = {".mp4", ".mkv", ".mov"}
 
 
-def dur(p):
+def dur(p: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]
     ).decode().strip())
@@ -53,13 +55,14 @@ def housekeep(source: str) -> str:
     return target
 
 
-def run_ffmpeg_with_progress(cmd, total_s, label):
+def run_ffmpeg_with_progress(cmd: list[str], total_s: float, label: str) -> tuple[int, str]:
     """Run ffmpeg (-progress pipe:1 already in cmd), tee curated PROGRESS lines.
     stderr is merged so a warning flood can never deadlock the pipe; non-progress
     lines are kept as the error tail."""
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace")
-    tail = []
+    assert proc.stdout is not None   # stdout=PIPE above
+    tail: list[str] = []
     last_pct = -5
     for line in proc.stdout:
         line = line.strip()
@@ -79,7 +82,7 @@ def run_ffmpeg_with_progress(cmd, total_s, label):
     return proc.returncode, "\n".join(tail)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Phase 1 Step 1: source -> LOW BPS master.")
     ap.add_argument("source", help="the raw recording inside its named media folder")
     ap.add_argument("--out", default=None, help="override output path (default: derived)")

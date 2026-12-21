@@ -25,14 +25,14 @@ for seg in data["segments"]:
     else:
         words.append((seg["start"], seg["text"].strip()))
 
-def fmt(t):
+def fmt(t: float) -> str:
     return f"{int(t // 60):02d}:{t % 60:05.2f}"
 
 lines = []
 bucket_start = 0.0
 bucket_words = []
 
-def flush(end_t):
+def flush(end_t: float) -> None:
     if not bucket_words:
         return
     text = " ".join(bucket_words)

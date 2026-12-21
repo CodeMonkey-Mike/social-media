@@ -30,6 +30,7 @@ After a splice or an audio fix, re-run the finalized-short gate and the row-7 ch
 Machine lines: RENDER-START / RENDER-DONE / SPLICE-DONE / AUDIO-DONE / FATAL.
 """
 import argparse
+import io
 import os
 import re
 import shutil
@@ -37,8 +38,10 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any, Literal, NoReturn, Self
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[4]
 VC = REPO / "video-creation"
@@ -59,19 +62,19 @@ MERGE_GAP_FRAMES = 90      # windows closer than 3 s merge: a Remotion invocatio
 KEPT_PSNR_FLOOR = 38.0     # dB; an untouched region below this is a mis-numbered window or a colour shift
 
 
-def fatal(msg, code=1):
+def fatal(msg: str, code: int = 1) -> NoReturn:
     print(f"FATAL: {msg}", file=sys.stderr, flush=True)
     sys.exit(code)
 
 
-def run(cmd, **kw):
+def run(cmd: list[str], **kw: Any) -> subprocess.CompletedProcess[str]:
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
 
 
-def probe(path, entries, select=None, extra=None):
+def probe(path: Path, entries: str, select: str | None = None, extra: list[str] | None = None) -> dict[str, str]:
     cmd = ["ffprobe", "-v", "error"] + (["-select_streams", select] if select else []) + (extra or []) + \
           ["-show_entries", entries, "-of", "default=nw=1", str(path)]
-    out = {}
+    out: dict[str, str] = {}
     for line in run(cmd).stdout.splitlines():
         if "=" in line:
             k, v = line.split("=", 1)
@@ -79,26 +82,26 @@ def probe(path, entries, select=None, extra=None):
     return out
 
 
-def frame_count(path):
+def frame_count(path: Path) -> int:
     v = probe(path, "stream=nb_read_packets", "v:0", ["-count_packets"]).get("nb_read_packets", "0")
     return int(v) if v.isdigit() else 0
 
 
-def duration(path):
+def duration(path: Path) -> float:
     try:
         return float(probe(path, "format=duration").get("duration", "0"))
     except ValueError:
         return 0.0
 
 
-def video_facts(path):
-    v = probe(path, "stream=width,height,r_frame_rate,pix_fmt,color_range,color_space,color_transfer,color_primaries", "v:0")
+def video_facts(path: Path) -> dict[str, Any]:
+    v: dict[str, Any] = probe(path, "stream=width,height,r_frame_rate,pix_fmt,color_range,color_space,color_transfer,color_primaries", "v:0")
     num, den = (v.get("r_frame_rate", "0/1").split("/") + ["1"])[:2]
     v["fps"] = float(num) / float(den or 1)
     return v
 
 
-def has_audio(path):
+def has_audio(path: Path) -> bool:
     return probe(path, "stream=codec_type", "a:0").get("codec_type") == "audio"
 
 
@@ -107,10 +110,10 @@ def has_audio(path):
 class RenderLock:
     """`render` is a counting lock (capacity 2, Mike's hard ceiling). Never render outside it."""
 
-    def __init__(self, owner, timeout_min):
+    def __init__(self, owner: str, timeout_min: float) -> None:
         self.owner, self.timeout_min, self.mine = owner, timeout_min, False
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         r = run([sys.executable, str(STAGE_LOCK), "acquire", "render", "--owner", self.owner,
                  "--timeout-min", str(self.timeout_min)])
         print(r.stdout.strip(), flush=True)
@@ -119,7 +122,7 @@ class RenderLock:
         self.mine = "already held" not in r.stdout    # re-entrant hold belongs to the caller: leave it
         return self
 
-    def __exit__(self, *exc):
+    def __exit__(self, *exc: object) -> Literal[False]:
         if self.mine:
             print(run([sys.executable, str(STAGE_LOCK), "release", "render", "--owner", self.owner]).stdout.strip(),
                   flush=True)
@@ -128,7 +131,7 @@ class RenderLock:
 
 # -- remotion ------------------------------------------------------------------------------------
 
-def remotion_render(comp, out, public_dir, log, concurrency, extra):
+def remotion_render(comp: str, out: Path, public_dir: Path, log: Path, concurrency: int, extra: list[str]) -> None:
     """One Remotion CLI call. `extra` carries the quality flags or the wav codec, plus --frames."""
     try:   # the shared assets folder (18 GB) is never the public folder (Mike, 2026-12-09)
         sibling_repos.check_public_dir(public_dir)
@@ -142,6 +145,7 @@ def remotion_render(comp, out, public_dir, log, concurrency, extra):
         lf.flush()
         p = subprocess.Popen(cmd, cwd=str(REMOTION), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                              encoding="utf-8", errors="replace", shell=(os.name == "nt"))
+        assert p.stdout is not None   # stdout=PIPE above
         last = ""
         for line in p.stdout:
             lf.write(line)
@@ -156,7 +160,7 @@ def remotion_render(comp, out, public_dir, log, concurrency, extra):
         fatal(f"remotion render exit {p.returncode}; log: {log}")
 
 
-def check_disk(path):
+def check_disk(path: Path) -> None:
     free_gb = shutil.disk_usage(str(path)).free / 1e9
     print(f"disk: {free_gb:.1f} GB free")
     if free_gb < 2:
@@ -165,8 +169,8 @@ def check_disk(path):
 
 # -- windows -------------------------------------------------------------------------------------
 
-def parse_windows(specs, total):
-    wins = []
+def parse_windows(specs: list[str], total: int) -> list[list[int]]:
+    wins: list[list[int]] = []
     for s in specs:
         m = re.fullmatch(r"\s*(\d+)\s*-\s*(\d+)\s*", s)
         if not m:
@@ -185,7 +189,7 @@ def parse_windows(specs, total):
     return merged
 
 
-def region_psnr(new, old, start, end_excl):
+def region_psnr(new: Path, old: Path, start: int, end_excl: int) -> float:
     """Average PSNR (dB) of frames [start, end_excl) between two files; inf when identical."""
     f = (f"[0:v]trim=start_frame={start}:end_frame={end_excl},setpts=PTS-STARTPTS[a];"
          f"[1:v]trim=start_frame={start}:end_frame={end_excl},setpts=PTS-STARTPTS[b];[a][b]psnr")
@@ -198,7 +202,7 @@ def region_psnr(new, old, start, end_excl):
 
 # -- modes ---------------------------------------------------------------------------------------
 
-def paths(a):
+def paths(a: argparse.Namespace) -> tuple[Path, Path, Path]:
     out = Path(a.out).resolve() if a.out else REMOTION / "out" / a.batch / f"{a.clip}-{a.slug}.mp4"
     public = Path(a.public_dir).resolve() if a.public_dir else SHORTS / a.batch / "render-assets"
     qa = SHORTS / a.batch / a.slug / "_qa"
@@ -211,7 +215,7 @@ def paths(a):
     return out, public, qa
 
 
-def mode_full(a):
+def mode_full(a: argparse.Namespace) -> None:
     out, public, qa = paths(a)
     check_disk(out.parent)
     log = qa / "render_full.log"
@@ -235,7 +239,7 @@ def mode_full(a):
         fatal("full render failed verification: " + "; ".join(problems))
 
 
-def mode_splice(a):
+def mode_splice(a: argparse.Namespace) -> None:
     out, public, qa = paths(a)
     if not out.is_file():
         fatal(f"no full render to splice into: {out}. Run `render_short.py full` first.", 2)
@@ -277,8 +281,8 @@ def mode_splice(a):
     parts, labels = [], []
     if kept:
         parts.append(f"[0:v]split={len(kept)}" + "".join(f"[k{i}]" for i in range(len(kept))))
-    seq = sorted([("k", i, s) for i, (s, _) in enumerate(kept)] + [("p", i, s) for i, (s, _) in enumerate(wins)],
-                 key=lambda t: t[2])
+    seq: list[tuple[str, int, int]] = sorted([("k", i, s) for i, (s, _) in enumerate(kept)] + [("p", i, s) for i, (s, _) in enumerate(wins)],
+                                             key=lambda t: t[2])
     for kind, i, _ in seq:
         if kind == "k":
             s, e = kept[i]
@@ -333,7 +337,7 @@ def mode_splice(a):
     print("next: re-run finalized_short_gate.py and the row-7 checks on the spliced render.")
 
 
-def mode_audio(a):
+def mode_audio(a: argparse.Namespace) -> None:
     out, public, qa = paths(a)
     if not out.is_file():
         fatal(f"no full render to remux: {out}. Run `render_short.py full` first.", 2)
@@ -362,7 +366,7 @@ def mode_audio(a):
     print("next: whisper-verify the new mix (row 7a) and re-run the gate.")
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Render a livestream short at full quality, or fix one by splice. No draft mode.")
     ap.add_argument("mode", choices=["full", "splice", "audio"])
     ap.add_argument("--batch", required=True)

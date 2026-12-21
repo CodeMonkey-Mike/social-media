@@ -11,7 +11,7 @@ MIN_SIL = 0.5     # only cut gaps longer than this (keeps natural cadence, fewer
 PAD = 0.06        # keep this much of each silence edge so word tails/onsets aren't clipped
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 
-def dur(p):
+def dur(p: str) -> float:
     return float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration",
         "-of","csv=p=0",p]).decode().strip())
 

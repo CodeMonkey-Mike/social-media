@@ -8,7 +8,7 @@ SRC     = r"C:\Users\mnede\Documents\Claude\social-media\video-creation\livestre
 OUT_DIR = r"C:\Users\mnede\Documents\Claude\social-media\video-creation\shorts\market-update-clips\meme-holds"
 os.makedirs(OUT_DIR, exist_ok=True)
 
-def cut_reencode(src, start, end, out):
+def cut_reencode(src: str, start: float, end: float, out: str) -> bool:
     r = subprocess.run([
         "ffmpeg", "-y",
         "-ss", str(start), "-i", src,
@@ -22,7 +22,7 @@ def cut_reencode(src, start, end, out):
         print(f"  ERROR: {r.stderr[-300:]}")
     return r.returncode == 0
 
-def concat_copy(parts, out):
+def concat_copy(parts: list[str], out: str) -> bool:
     list_file = out + ".list.txt"
     with open(list_file, "w") as f:
         for p in parts:

@@ -48,15 +48,21 @@ Prints PROGRESS n% + per-clip FILLER/TRANSCRIBED/SPINE lines (graph heartbeat) a
 machine-readable LOG= / DASHBOARD= / PROGRESSFILE= / STAGE-DONE lines (graph verification).
 """
 import argparse
+import io
 import json
 import shutil
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+from typing import Any, NoReturn
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+from livestream_script_types import FillerMeasure
+
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[2]
@@ -75,12 +81,12 @@ SNAP_TOL = 0.10            # cut_fillers may move each boundary +/- this to the 
 NOT_PAST_FINISH = (None, "cut", "tightened", "5B-desilenced", "5C-final", "6-transcribed")
 
 
-def die(msg):
+def die(msg: str) -> NoReturn:
     print(f"FATAL: {msg}", file=sys.stderr, flush=True)
     sys.exit(2)
 
 
-def dur(p):
+def dur(p: Path) -> float | None:
     try:
         return float(subprocess.check_output(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -89,7 +95,7 @@ def dur(p):
         return None
 
 
-def load_progress(out_base: Path):
+def load_progress(out_base: Path) -> dict[str, Any]:
     p = out_base / "progress.json"
     if not p.is_file():
         die(f"progress.json not found: {p} (the finish stage runs on a batch the cut/tighten "
@@ -100,7 +106,7 @@ def load_progress(out_base: Path):
         die(f"progress.json unparseable: {e}")
 
 
-def resolve_spine(out_base: Path, clip: dict) -> Path:
+def resolve_spine(out_base: Path, clip: dict[str, Any]) -> Path:
     """The tightened+desilenced spine the 5C pass consumes (NOT -final: that's our output)."""
     slug = clip["slug"]
     om = clip.get("output_mp4")
@@ -115,11 +121,11 @@ def resolve_spine(out_base: Path, clip: dict) -> Path:
     die(f"{slug}: no tightened spine found under {out_base / slug}")
 
 
-def validate_filler_plan(plan, prog_clips, spine_durs):
+def validate_filler_plan(plan: dict[str, Any] | None, prog_clips: list[dict[str, Any]], spine_durs: dict[str, float]) -> dict[str, FillerMeasure]:
     """Fail-fast checks + per-clip measures. ONE source of truth: run.py imports this.
     Returns {slug: {"spans": [...], "removed_s": float, "base_s": float}} for EVERY
     surviving clip (empty spans = passthrough)."""
-    by_slug = {}
+    by_slug: dict[str, FillerMeasure] = {}
     plan_clips = (plan or {}).get("clips", [])
     known = {c["slug"] for c in prog_clips}
     for pc in plan_clips:
@@ -149,7 +155,7 @@ def validate_filler_plan(plan, prog_clips, spine_durs):
     return by_slug
 
 
-def stage_fillers(out_base: Path, prog_clips, measures):
+def stage_fillers(out_base: Path, prog_clips: list[dict[str, Any]], measures: dict[str, FillerMeasure]) -> None:
     log = []
     for i, c in enumerate(prog_clips):
         slug, n = c["slug"], c.get("n")
@@ -194,11 +200,12 @@ def stage_fillers(out_base: Path, prog_clips, measures):
     print("STAGE-DONE fillers", flush=True)
 
 
-def stage_transcribe(args, out_base: Path):
+def stage_transcribe(args: argparse.Namespace, out_base: Path) -> None:
     cmd = [sys.executable, "-u", str(TRANSCRIBE), args.batch, "--model", args.model,
            "--force", "--shorts-root", str(out_base.parent)]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace")
+    assert proc.stdout is not None   # stdout=PIPE above
     for line in proc.stdout:
         print(line, end="", flush=True)
     proc.wait()
@@ -207,7 +214,7 @@ def stage_transcribe(args, out_base: Path):
     print("STAGE-DONE transcribe", flush=True)
 
 
-def stage_assets(args, out_base: Path):
+def stage_assets(args: argparse.Namespace, out_base: Path) -> None:
     cmd = [sys.executable, "-u", str(SETUP_ASSETS), args.batch,
            "--out-base", str(out_base)]
     if args.assets_root:
@@ -216,6 +223,7 @@ def stage_assets(args, out_base: Path):
         cmd += ["--force"]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, encoding="utf-8", errors="replace")
+    assert proc.stdout is not None   # stdout=PIPE above
     for line in proc.stdout:
         print(line, end="", flush=True)
     proc.wait()
@@ -224,7 +232,7 @@ def stage_assets(args, out_base: Path):
     # STAGE-DONE assets printed by setup_render_assets.py itself
 
 
-def stage_finalize(args, out_base: Path):
+def stage_finalize(args: argparse.Namespace, out_base: Path) -> None:
     log_path = out_base / "filler_log.json"
     if not log_path.is_file():
         die(f"finalize needs {log_path} — run --stage fillers first")
@@ -290,7 +298,7 @@ def stage_finalize(args, out_base: Path):
     print("STAGE-DONE finalize", flush=True)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Canonical Phase 5C + 6 finish (Wave 4).")
     ap.add_argument("--batch", required=True)
     ap.add_argument("--stage", choices=["all", "fillers", "transcribe", "assets", "finalize"],
@@ -326,7 +334,7 @@ def main():
         except Exception as e:
             die(f"filler-plan.json is not valid JSON: {e}")
 
-    spine_durs = {}
+    spine_durs: dict[str, float] = {}
     for c in prog_clips:
         d = dur(resolve_spine(out_base, c))
         if d is None:

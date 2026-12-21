@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DESILENCE = os.path.normpath(os.path.join(HERE, "..", "..", "skills", "desilencer", "scripts", "desilence.py"))
 
 
-def dur(p):
+def dur(p: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]).decode().strip())
 
