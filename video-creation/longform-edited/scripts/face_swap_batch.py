@@ -15,7 +15,8 @@ A window with NO join to split at may carry "max_clip_s" (Mike's call per window
 --prep-only builds the sources and the voice references and stops before any credit is spent (check the words in each
 _previews/qa/bg-swap/<name>-audio.mp3 against its "line" first); the generating run then takes --reuse-sources so it does not
 rebuild them (a source is reused only when it is for the same window frames, final spine and handle); --dry-run builds nothing.
-Machine lines: SWAP-WINDOW ok|FAIL name=<n> ... and a final SWAP-BATCH ok|FAIL summary.
+Machine lines: SWAP-WINDOW ok|FAIL name=<n> ... and a final SWAP-BATCH ok|FAIL summary; a returned clip ffprobe can't
+read stops the batch at its SWAP-WINDOW FAIL line (exit 1, no sidecar written).
 """
 import argparse, json, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -133,12 +134,25 @@ def prebuilt(P: Path, scope: str, name: str, w0: float, w1: float, handle: float
     return src
 
 
+def is_number(text: str) -> bool:
+    """float() reads it: ffprobe's duration field ("8.008000"), never "N/A" or an error message."""
+    try:
+        float(text)
+    except ValueError:
+        return False
+    return True
+
+
 def sidecar_single(P: Path, name: str, w0: float, w1: float) -> SwapSidecar:
     D = P / "assets/face-swap"
     src = json.loads((D / f"{name}-raw-for-higgsfield.json").read_text(encoding="utf-8"))
     clip = D / f"{name}-higgsfield-bg-swap.mp4"
-    _, out = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=nb_frames,duration", "-of", "csv=p=0", str(clip)])
+    rc, out = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=nb_frames,duration", "-of", "csv=p=0", str(clip)])
     dur, nb = out.strip().split(",")[0], out.strip().split(",")[1] if "," in out else ""
+    if rc != 0 or not is_number(dur):       # a failed ffprobe leaves only its error text: stop before any sidecar is written
+        print(f"SWAP-WINDOW FAIL name={name} sidecar: ffprobe could not read the duration of {clip} (exit {rc}): "
+              f"{out.strip()[-300:] or '(no output)'}", flush=True)
+        sys.exit(1)
     rep: dict[str, Any] = {}
     rj = clip.with_suffix(".retime.json")
     if rj.is_file():
