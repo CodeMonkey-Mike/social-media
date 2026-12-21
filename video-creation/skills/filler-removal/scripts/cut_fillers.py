@@ -14,9 +14,9 @@ SNAP = 0.10       # search +/- this around each boundary for the quietest instan
 DECLICK = 0.008
 
 
-def snap_boundaries(levels, a, b):
+def snap_boundaries(levels: list[tuple[float, float]], a: float, b: float) -> tuple[float, float]:
     """Move a and b to the lowest-RMS sample within +/-SNAP, without letting them cross."""
-    def best(t):
+    def best(t: float) -> float:
         cand = [(db, tt) for tt, db in levels if abs(tt - t) <= SNAP]
         return min(cand)[1] if cand else t
     na, nb = best(a), best(b)
@@ -32,8 +32,8 @@ def main():
     a = ap.parse_args()
 
     spans = json.load(open(a.spans))
-    total = D.dur(a.src)
-    lv = D.levels(a.src)
+    total: float = D.dur(a.src)
+    lv: list[tuple[float, float]] = D.levels(a.src)
 
     cuts = []
     for s in spans:

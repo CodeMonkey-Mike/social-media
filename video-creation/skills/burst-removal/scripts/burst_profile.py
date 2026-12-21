@@ -17,10 +17,10 @@ A burst reads as a loud hump sitting BETWEEN two <SIL troughs, where the transcr
 should be a gap. Put cut-start in the trough after the prior word, cut-end in the trough before the
 next word. NEVER put a cut edge on a non-silent sample.
 """
-import argparse, json, re, subprocess, sys
+import argparse, re, subprocess, sys
 
 
-def sample_rate(path):
+def sample_rate(path: str) -> int:
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "a:0",
          "-show_entries", "stream=sample_rate", "-of", "csv=p=0", path],

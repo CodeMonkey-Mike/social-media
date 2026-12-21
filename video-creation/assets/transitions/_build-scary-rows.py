@@ -34,6 +34,7 @@ Hard-fails (exit 1) on: a missing / mis-formatted plate, audio left in a plate, 
 white-out, a swap frame that does not land on white, a library round trip that would reformat other rows.
 """
 import argparse
+import io
 import json
 import math
 import re
@@ -41,8 +42,12 @@ import subprocess
 import sys
 from decimal import Decimal
 from pathlib import Path
+from typing import NoReturn
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+from transition_types import BuiltRow, Luma, ScaryMeasure
+
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent                       # video-creation/assets/transitions
 LIB_JSON = HERE / "library.json"
@@ -115,12 +120,12 @@ SUBJECTS = {
 }
 
 
-def die(msg):
+def die(msg: str) -> NoReturn:
     print(f"SCARY BUILD FAIL: {msg}", file=sys.stderr)
     sys.exit(1)
 
 
-def run(cmd):
+def run(cmd: list[str]) -> str:
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         die(f"command failed ({r.returncode}): {' '.join(map(str, cmd))}\n{r.stderr[-2000:]}")
@@ -131,18 +136,18 @@ def run(cmd):
 # file the _build-*.js scripts wrote with JSON.stringify(d, null, 2), before they were deleted 2026-11-27: Python's
 # own dump would rewrite 0.00002 as
 # 2e-05 all over other rows).
-def js_number(x):
+def js_number(x: float) -> str:
     if isinstance(x, bool):
         return "true" if x else "false"
     if isinstance(x, int):
         return str(x)
     if x != x or x in (float("inf"), float("-inf")):
         return "null"
-    if x == 0:
+    if x == 0.0:
         return "0"
     sign = "-" if x < 0 else ""
     t = Decimal(repr(abs(x))).as_tuple()
-    digits, exp = list(t.digits), t.exponent
+    digits, exp = list(t.digits), int(t.exponent)  # a finite number's exponent: NaN and inf returned above
     while len(digits) > 1 and digits[-1] == 0:
         digits.pop()
         exp += 1
@@ -160,7 +165,7 @@ def js_number(x):
     return sign + out
 
 
-def js_dump(o, ind=0):
+def js_dump(o: object, ind: int = 0) -> str:
     sp = "  "
     if o is None:
         return "null"
@@ -209,7 +214,7 @@ def probe(path: Path):
     return out["streams"], out["format"]
 
 
-def luma(path: Path):
+def luma(path: Path) -> list[Luma]:
     """Per-frame limited-range luma stats [(ymin, ylow, yavg, yhigh, ymax)] via ffmpeg signalstats."""
     out = run(["ffmpeg", "-v", "error", "-i", str(path), "-vf", "signalstats,metadata=print:file=-", "-f", "null", "-"])
     frames, cur = [], {}
@@ -226,7 +231,7 @@ def luma(path: Path):
     return [(f["YMIN"], f["YLOW"], f["YAVG"], f["YHIGH"], f["YMAX"]) for f in frames]
 
 
-def runs(flags):
+def runs(flags: list[bool]) -> list[tuple[int, int]]:
     out, start = [], None
     for i, f in enumerate(flags + [False]):
         if f and start is None:
@@ -249,7 +254,7 @@ def plate_frame(comp_frame: int) -> int:
     return js_round(comp_frame * PLATE_FPS / COMP_FPS)
 
 
-def measure(n: int):
+def measure(n: int) -> ScaryMeasure:
     plate, sfx = PLATE_DIR / f"scary-{n}.mp4", SFX_DIR / f"sfx-scary-{n}.mp3"
     if not plate.is_file():
         die(f"plate missing: {plate} (run with --ingest <folder>)")
@@ -263,7 +268,7 @@ def measure(n: int):
     if (v["width"], v["height"], v["r_frame_rate"]) != (1920, 1080, f"{PLATE_FPS}/1"):
         die(f"scary-{n}: plate is {v['width']}x{v['height']} @ {v['r_frame_rate']}, expected 1920x1080 @ {PLATE_FPS}/1")
     nb = int(v["nb_frames"])
-    a_streams, a_fmt = probe(sfx)
+    _, a_fmt = probe(sfx)
     sfx_dur = float(a_fmt["duration"])
     stats = luma(plate)
     if len(stats) != nb:
@@ -306,7 +311,7 @@ def measure(n: int):
 
 
 # ------------------------------------------------------------------ rows
-def build_row(m):
+def build_row(m: ScaryMeasure) -> BuiltRow:
     n = m["n"]
     if n not in SUBJECTS:
         die(f"scary-{n}: no SUBJECTS entry")
@@ -353,7 +358,7 @@ def build_row(m):
     }
 
 
-def merge(rows):
+def merge(rows: list[BuiltRow]) -> tuple[int, int, bool]:
     raw = LIB_JSON.read_bytes()
     doc = json.loads(raw.decode("utf-8"))
     if js_dump(doc).encode("utf-8") != raw:
@@ -384,6 +389,7 @@ def merge(rows):
 
 
 def main():
+    assert __doc__ is not None   # the module docstring above; -OO strips it and this assert alike
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--ingest", help="folder holding 'Scary Transitions 01..15.mp4' (copies plates + sfx into lib/)")
     ap.add_argument("--force-ingest", action="store_true", help="re-copy plates / re-extract sfx even if present")
