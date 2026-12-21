@@ -16,6 +16,7 @@ import random
 import re
 import subprocess
 import sys
+import tempfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -55,8 +56,7 @@ def elevator_tracks():
 def find_cue(video: Path, phrase: str, window: float) -> float:
     """End time of the LAST word of `phrase` in the first `window` seconds (local Whisper small.en, word timestamps)."""
     import whisper
-    tmp = Path(subprocess.run(["python", "-c", "import tempfile;print(tempfile.gettempdir())"],
-                              capture_output=True, text=True).stdout.strip()) / "music_bed_cue.wav"
+    tmp = Path(tempfile.gettempdir()) / "music_bed_cue.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-t", str(window), "-i", str(video), "-vn", "-ac", "1", "-ar", "16000",
                     str(tmp)], check=True)
     res = whisper.load_model("small.en").transcribe(str(tmp), language="en", fp16=False, word_timestamps=True)
