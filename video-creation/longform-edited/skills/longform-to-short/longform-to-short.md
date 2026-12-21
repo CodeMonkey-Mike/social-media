@@ -211,7 +211,8 @@ Budget the outro INSIDE the target length — a "40 second short" is 40 seconds 
 
 1. **Cut only at a measured trough in the SPINE, and never on a Whisper word boundary.**
    ⛔ **MECHANICAL GATE — `python skills/longform-to-short/lint-short-spans.py <cut-plan.json> <spine/ALL.f.paused.mp4>
-   --write-snapped <snapped.json>` must pass (exit 0), and the BUILD USES THE SNAPPED PLAN.**
+   --words <spine/FINAL-TIME-words.json> --write-snapped <snapped.json>` must pass (exit 0), and the BUILD USES THE
+   SNAPPED PLAN.**
 
    Understand what this gate is doing, because the source is unlike a raw recording. **The spine is
    DESILENCED — the silence was deliberately removed** — so there is no quiet band to cut in. What
@@ -220,6 +221,21 @@ Budget the outro INSIDE the target length — a "40 second short" is 40 seconds 
    NOT that trough: a 180 ms "gap" still held 5 ms windows at -18 dBFS. So the gate finds the nearest
    real trough and snaps the boundary to it, typically by 5-35 ms when the plan is close and ~270 ms
    when the plan landed mid-word.
+
+   **A snap never changes the words a span holds (kitchen, 2026-12-20).** The plan put a span's start between "this."
+   and "You", where Mike runs two sentences together and the audio only dips to -36 dBFS. With no clean trough there,
+   the gate took the deepest point in its whole +/-1.2 s search: 0.385 s later, after "You have". The short was
+   delivered saying "to make sure that you're not producing slop", and every other gate passed (they check pictures
+   and levels, not the sentence). Two rules in the tool stop that, with tests beside it
+   (`test_lint_short_spans.py`):
+   - with `--words` (the graph always passes it), a boundary only moves between the two words the plan put it between:
+     no more than 80 ms into either word and never past a word's middle;
+   - with no clean trough in reach, the cut is the deepest point within 150 ms of the planned time (printed as
+     `WEAK`), never a deeper one further off. If that point is still above `--hard` the edge is mid-vowel: the gate
+     fails and the strategist moves the edge.
+
+   A `WEAK` line is a cut in continuous speech. It is allowed, the crossfade below covers it, and it is the line to
+   listen to first on the finished short.
 
    Because the trough is narrow, **every audio splice gets a ~12 ms crossfade** (the same principle as
    the desilencer's 8 ms declick). Butt-joining two troughs still clicks.
