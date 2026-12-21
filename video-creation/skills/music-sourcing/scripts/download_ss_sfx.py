@@ -16,13 +16,15 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any  # a Playwright response, locator or download: the type checker's environment has no Playwright
 
+from music_sourcing_types import SfxState
 from soundstripe import DEFAULT_DEST, cache_dir, click_center, iso_now, launch
 
 API_RE = re.compile(r"api\.soundstripe\.com/app/sound_effects")
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("sfxId")
     ap.add_argument("--dest")
@@ -31,12 +33,11 @@ def main():
     dest = Path(a.dest) if a.dest else DEFAULT_DEST
     dest.mkdir(parents=True, exist_ok=True)
     shots = cache_dir("music-sourcing", "recon", "sfx")
-
-    state = {"api": None}
-    downloads = []
+    state: SfxState = {"api": None}
+    downloads: list[Any] = []
     saved_file = None
 
-    def on_response(resp):
+    def on_response(resp: Any) -> None:
         if API_RE.search(resp.url) and resp.request.method == "GET":
             try:
                 j = resp.json()
@@ -49,28 +50,30 @@ def main():
             except Exception:
                 pass
 
-    def shot(name):
+    def shot(name: str) -> None:
         try:
             page.screenshot(path=str(shots / name))
         except Exception:
             pass
 
-    def visible(locator):
+    def visible(locator: Any) -> bool:
         try:
             return bool(locator.count() and locator.is_visible())
         except Exception:
             return False
 
+    def on_download(dl: Any) -> None:
+        downloads.append(dl)
+
     with launch(slow_mo=60) as (_ctx, page):
         page.on("response", on_response)
-        page.on("download", lambda dl: downloads.append(dl))
+        page.on("download", on_download)
         try:
             page.goto("https://www.soundstripe.com/library", wait_until="domcontentloaded")
             page.wait_for_timeout(4000)
             page.goto(f"https://www.soundstripe.com/library/sound-effects/{sfx_id}", wait_until="domcontentloaded")
             page.wait_for_timeout(6000)
             shot(f"{sfx_id}-1-page.png")
-
             # Click a download control. Try the most specific selectors first.
             clicked = False
             for sel in ['button[data-testid="sound-effect-license-btn"]',
@@ -97,7 +100,6 @@ def main():
                 print("  (no obvious download button found: see screenshot)")
             page.wait_for_timeout(3500)
             shot(f"{sfx_id}-2-afterclick.png")
-
             # format / confirm modal: prefer WAV, else MP3, else generic Download
             # 2026-10-16: the confirm modal is NOT role=dialog; its button reads "Download Sound Effect".
             # The generic 'button:has-text("Download")' below matched the page's own Download button

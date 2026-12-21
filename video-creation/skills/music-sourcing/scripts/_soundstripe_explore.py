@@ -16,6 +16,8 @@ track. Close the window when done (it also ends by itself after 20 minutes).
 import json
 import re
 import time
+from pathlib import Path
+from typing import Any  # a Playwright page, response or download: the type checker's environment has no Playwright
 from urllib.parse import urlparse
 
 from soundstripe import cache_dir, launch
@@ -32,17 +34,17 @@ AUDIO_RE = re.compile(r"\.(mp3|m4a|wav|aac)(\?|$)", re.IGNORECASE)
 count = {"n": 0}
 
 
-def sanitize(u):
+def sanitize(u: str) -> str:
     return re.sub(r"[^a-zA-Z0-9]+", "_", re.sub(r"^https?://", "", u))[:120]
 
 
-def append(path, line):
+def append(path: Path, line: str) -> None:
     with open(path, "a", encoding="utf-8", newline="\n") as f:
         f.write(line + "\n")
 
 
-def wire_page(page):
-    def on_response(resp):
+def wire_page(page: Any) -> None:
+    def on_response(resp: Any) -> None:
         try:
             url = resp.url
             ctype = (resp.headers.get("content-type") or "").lower()
@@ -75,7 +77,7 @@ def wire_page(page):
         except Exception:
             pass  # ignore per-response errors
 
-    def on_download(dl):
+    def on_download(dl: Any) -> None:
         try:
             sf = dl.suggested_filename
             out = DL_DIR / (sf or f"download_{int(time.time() * 1000)}")

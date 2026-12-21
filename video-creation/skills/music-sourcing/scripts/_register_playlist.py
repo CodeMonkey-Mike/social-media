@@ -8,6 +8,7 @@ Step 3 of SKILL.md 2b. Python port of _register-playlist.js (2026-11-23).
     python _register_playlist.py <playlistId> [--skip 9141,11370]
 """
 import argparse
+import io
 import json
 import re
 import sys
@@ -17,17 +18,17 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent))  # video-creation/skills/
 from cache_path import cache_dir  # noqa: E402
 
-if hasattr(sys.stdout, "reconfigure"):
+if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 MUSIC_DIR = HERE.parent
-RECON = cache_dir("music-sourcing", "recon")
+RECON: Path = cache_dir("music-sourcing", "recon")
 ASSETS = MUSIC_DIR.parent.parent / "assets" / "music"
 ASSET_LIB = ASSETS / "library.json"
 SKILL_LIB = MUSIC_DIR / "library.json"
 
 
-def slug(s):
+def slug(s: object) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", str(s).lower().replace("'", ""))
     return re.sub(r"^-+|-+$", "", s)
 

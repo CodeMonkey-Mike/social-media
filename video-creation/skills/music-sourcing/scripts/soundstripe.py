@@ -19,6 +19,7 @@ Algolia creds are the PUBLIC search-only key embedded in Soundstripe's web clien
 git: see algolia_key.py. Full procedure: ../SKILL.md.
 """
 import argparse
+import io
 import json
 import math
 import os
@@ -30,16 +31,21 @@ import urllib.request
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any, Generator  # Any: parsed JSON, or a Playwright object (the type checker's environment has no Playwright)
+from music_sourcing_types import CacheFn, DownloadState, LibraryEntry
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent))  # video-creation/skills/
 from cache_path import cache_dir, cache_path  # noqa: E402  shared tool cache: video-creation/cache/<tool>/
+cache_dir: CacheFn  # the type checker can't follow that import (another skill folder), so the two are typed here
+cache_path: CacheFn
 
 from algolia_key import algolia_key  # noqa: E402
 
-if hasattr(sys.stdout, "reconfigure"):
+if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    if isinstance(sys.stderr, io.TextIOWrapper):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 MUSIC_DIR = HERE.parent
 LIBRARY = MUSIC_DIR / "library.json"
@@ -64,13 +70,13 @@ SIGNED_IN_JS = """() => { const el = document.querySelector('[data-download-hand
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────
-def js_round(x):
+def js_round(x: float) -> int:
     """Math.round (halves up); Python's round() sends halves to the even digit."""
     f = math.floor(x)
     return f + 1 if x - f >= 0.5 else f
 
 
-def js_str(v):
+def js_str(v: object) -> str:
     return "undefined" if v is None else str(v)
 
 
@@ -80,13 +86,13 @@ def iso_now():
     return d.strftime("%Y-%m-%dT%H:%M:%S.") + f"{d.microsecond // 1000:03d}Z"
 
 
-def mmss(sec):
+def mmss(sec: float | None) -> str:
     sec = js_round(sec or 0)
     return str(sec // 60) + ":" + str(sec % 60).rjust(2, "0")
 
 
 @contextmanager
-def launch(slow_mo=60, mask=True):
+def launch(slow_mo: int = 60, mask: bool = True) -> Generator[tuple[Any, Any], None, None]:
     """Open the dedicated soundstripe-profile Chrome (real Chrome, automation flags off).
     Yields (ctx, page): the profile's first tab. Closes Chrome on exit."""
     from playwright.sync_api import sync_playwright
@@ -107,7 +113,7 @@ def launch(slow_mo=60, mask=True):
                 pass
 
 
-def inject_session(ctx):
+def inject_session(ctx: Any) -> bool:
     if not SESSION.exists():
         print("  (no saved session; run `python soundstripe.py login` if the run turns out logged out)")
         return False
@@ -119,7 +125,7 @@ def inject_session(ctx):
         return False
 
 
-def save_session(ctx):
+def save_session(ctx: Any) -> None:
     try:
         SESSION.parent.mkdir(parents=True, exist_ok=True)
         SESSION.write_text(json.dumps(ctx.cookies(), separators=(",", ":")), encoding="utf-8")
@@ -127,7 +133,7 @@ def save_session(ctx):
         print("  session save failed:", str(e).splitlines()[0])
 
 
-def signed_in(page):
+def signed_in(page: Any) -> bool | None:
     """Is the page rendered for a signed-in member? True / False, or None when the page carries no
     download control (every download control carries this flag)."""
     try:
@@ -136,7 +142,7 @@ def signed_in(page):
         return None
 
 
-def download_control(page, object_id):
+def download_control(page: Any, object_id: str) -> Any:
     """The song page's download control for THIS objectID (markup changed 2026-10: the controls are
     <a data-controller="download-handoff"> anchors; the old button[data-testid="song-license-btn"] is gone)."""
     return page.locator(", ".join([
@@ -146,14 +152,14 @@ def download_control(page, object_id):
     ])).first
 
 
-def modal_row(page, heading):
+def modal_row(page: Any, heading: str) -> Any:
     """A Download-Song modal row ("Full Track" / "Alternate Versions" / "Stems"): the heading text's
     nearest ancestor that contains a WAV button. Markup-agnostic (the rows stopped being <li> in 2026-10)."""
     return (page.get_by_text(heading, exact=True).first
             .locator('xpath=ancestor::*[.//button[contains(normalize-space(.), "WAV")]][1]'))
 
 
-def click_center(page, locator):
+def click_center(page: Any, locator: Any) -> None:
     """Robust mouse click on the control's centre (matches the repo's posting scripts)."""
     bb = locator.bounding_box()
     if bb:
@@ -162,7 +168,7 @@ def click_center(page, locator):
         locator.click()
 
 
-def _http_json(req):
+def _http_json(req: urllib.request.Request) -> tuple[int, Any, str]:
     """(status, parsed JSON or None, raw text). Non-2xx answers are returned, not raised."""
     try:
         with urllib.request.urlopen(req, timeout=60) as res:
@@ -176,7 +182,7 @@ def _http_json(req):
         return status, None, text
 
 
-def algolia_search(query, limit=24, all_partners=False):
+def algolia_search(query: str, limit: int = 24, all_partners: bool = False) -> dict[str, Any]:
     facet_filters = [] if all_partners else [["content_partner.name:Soundstripe"]]
     params = urllib.parse.urlencode({"hitsPerPage": str(limit),
                                      "facetFilters": json.dumps(facet_filters, separators=(",", ":"))})
@@ -193,7 +199,7 @@ def algolia_search(query, limit=24, all_partners=False):
         raise RuntimeError("Algolia parse failed: " + text[:200]) from None
 
 
-def algolia_get_object(object_id, ok_only=False):
+def algolia_get_object(object_id: str, ok_only: bool = False) -> Any | None:
     """The index record for one song id; None when the request fails (or, with ok_only, is not a 2xx)."""
     url = (ALGOLIA_HOST + "/1/indexes/" + ALGOLIA_INDEX + "/" + urllib.parse.quote(str(object_id), safe="-_.!~*'()")
            + "?x-algolia-api-key=" + algolia_key() + "&x-algolia-application-id=" + ALGOLIA_APP)
@@ -206,14 +212,14 @@ def algolia_get_object(object_id, ok_only=False):
     return j
 
 
-def hit_to_record(h):
+def hit_to_record(h: dict[str, Any]) -> dict[str, Any]:
     """One Algolia hit as the record this skill stores. A field the hit does not carry is left out
     (as JSON.stringify left out `undefined`), so stored records keep the shape they always had."""
     files = h.get("audio_files") or []
     primary = next((a for a in files if a.get("primary")), None) or (files[0] if files else {})
     tags = h.get("tags") or {}
     key = h.get("key")
-    rec = {"objectID": js_str(h.get("objectID"))}
+    rec: dict[str, Any] = {"objectID": js_str(h.get("objectID"))}
     if "title" in h:
         rec["title"] = h["title"]
     rec["artists"] = [a.get("name") for a in (h.get("artists") or [])]
@@ -238,7 +244,7 @@ def hit_to_record(h):
     return rec
 
 
-def build_board(query, records):
+def build_board(query: str, records: list[dict[str, Any]]) -> str:
     cards = "".join(f"""
     <div class="card">
       <div class="top">
@@ -269,8 +275,8 @@ def build_board(query, records):
   <div class="grid">""" + cards + """</div></body></html>""")
 
 
-def upsert_library(entry):
-    lib = {"$doc": "Downloaded music tracks + their Soundstripe Content-ID license codes. license_code must be "
+def upsert_library(entry: LibraryEntry) -> None:
+    lib: dict[str, Any] = {"$doc": "Downloaded music tracks + their Soundstripe Content-ID license codes. license_code must be "
                    "placed in the YouTube/Facebook/IG video description to avoid copyright claims.", "tracks": []}
     if LIBRARY.exists():
         try:
@@ -283,7 +289,7 @@ def upsert_library(entry):
     print("  library.json updated.")
 
 
-def resolve_track(object_id, query):
+def resolve_track(object_id: str, query: str | None) -> tuple[Any | None, str | None, str]:
     """(algolia record or None, title or None, the text that locates it). Exits when neither is known."""
     obj = algolia_get_object(object_id)
     title = obj.get("title") if isinstance(obj, dict) and obj.get("title") else None
@@ -294,14 +300,14 @@ def resolve_track(object_id, query):
     return obj, title, locate
 
 
-def shot(page, name):
+def shot(page: Any, name: str) -> None:
     try:
         page.screenshot(path=str(cache_path("music-sourcing", "recon", "shots", name)))
     except Exception:
         pass
 
 
-def open_song_page(page, object_id, first_wait):
+def open_song_page(page: Any, object_id: str, first_wait: int) -> None:
     """Load the library first (so the app emits its auth token), then go straight to the song's OWN
     page (objectID-exact). This avoids the fuzzy title search grabbing the wrong track on collisions
     (e.g. Diamonds / Like Diamonds / Chocolate Diamonds). On the song page the FIRST download control
@@ -313,7 +319,7 @@ def open_song_page(page, object_id, first_wait):
 
 
 # ── commands ─────────────────────────────────────────────────────────────────
-def cmd_search(a):
+def cmd_search(a: argparse.Namespace) -> None:
     r = algolia_search(a.query, limit=a.limit, all_partners=a.all_partners)
     records = [hit_to_record(h) for h in r["hits"]]
     CANDID.write_text(json.dumps({"query": a.query, "nbHits": r.get("nbHits"), "fetched": len(records),
@@ -328,20 +334,18 @@ def cmd_search(a):
     print("Download one:   python soundstripe.py download <objectID>")
 
 
-def cmd_download(a):
+def cmd_download(a: argparse.Namespace) -> None:
     object_id = a.objectID
     dest = Path(a.dest) if a.dest else DEFAULT_DEST
     dest.mkdir(parents=True, exist_ok=True)
-
     # look the track up by objectID so we know its title
     obj, title, locate = resolve_track(object_id, a.query)
     print(f'Downloading [{object_id}] "{title or locate}" -> {dest}')
-
-    state = {"license": None, "token": None, "posts": 0}
-    downloads = []
+    state: DownloadState = {"license": None, "token": None, "posts": 0}
+    downloads: list[Any] = []
     saved_file = None
 
-    def on_request(req):
+    def on_request(req: Any) -> None:
         u = req.url
         if "api.soundstripe.com" in u:
             # Soundstripe authenticates app API calls with this custom JWT header (NOT a Bearer /
@@ -358,7 +362,7 @@ def cmd_download(a):
                 state["posts"] += 1
                 print("  [POST]", u.replace("https://api.soundstripe.com", ""), "|", pd)
 
-    def on_response(resp):
+    def on_response(resp: Any) -> None:
         if "content_id_licenses" in resp.url:
             try:
                 j = resp.json()
@@ -367,16 +371,18 @@ def cmd_download(a):
             except Exception:
                 pass
 
+    def on_download(dl: Any) -> None:
+        downloads.append(dl)
+
     with launch(slow_mo=60) as (ctx, page):
         page.on("request", on_request)
         page.on("response", on_response)
-        page.on("download", lambda dl: downloads.append(dl))
+        page.on("download", on_download)
         try:
             open_song_page(page, object_id, 5000)
             shot(page, "d1-results.png")
             if signed_in(page) is False:
                 raise RuntimeError(NOT_SIGNED_IN)
-
             btn = download_control(page, object_id)
             btn.wait_for(timeout=15000)
             try:
@@ -386,7 +392,6 @@ def cmd_download(a):
             click_center(page, btn)
             page.wait_for_timeout(4000)
             shot(page, "d2-after-click.png")
-
             # if a format/confirm dialog/menu appears, click its Download / MP3 control
             for sel in ['[role="dialog"] button:has-text("Download")', 'button:has-text("Download MP3")',
                         '[role="menuitem"]:has-text("MP3")', 'button:has-text("MP3")',
@@ -424,7 +429,6 @@ def cmd_download(a):
                     except Exception as e:
                         print("  generate-code click err:", str(e).splitlines()[0])
                     page.wait_for_timeout(5000)
-
             # Fetch the YouTube / Content-ID license code directly (the download modal never fires it).
             # POST /app/content_id_licenses {"song_id":"<objectID>"} with the captured
             # x-soundstripe-auth-token -> {"code":"<16 chars>"}. (Mapped 2026-06-04 via supervised
@@ -480,7 +484,7 @@ def cmd_download(a):
         sys.exit(2)
 
 
-def cmd_download_alt(a):
+def cmd_download_alt(a: argparse.Namespace) -> None:
     """The "Alternate Versions" zip (the broken-up section cuts: chorus / verse / intro / bridge,
     instrumental + bg-vocal mixes) as one WAV zip, the same bundle the UI's Download-Song modal offers
     under "Alternate Versions". With --stems also the "Stems" zip. Does NOT touch library.json: the
@@ -490,14 +494,12 @@ def cmd_download_alt(a):
     dest = Path(a.dest) if a.dest else DEFAULT_DEST
     want_stems, want_alt = a.stems, not a.no_alt  # --no-alt skips the alternate-versions zip (stems only)
     dest.mkdir(parents=True, exist_ok=True)
-
     _obj, title, locate = resolve_track(object_id, a.query)
     print(f'Alt-tracks for [{object_id}] "{title or locate}" -> {dest}{" (+stems)" if want_stems else ""}')
+    downloads: list[Any] = []
+    saved: list[Path] = []
 
-    downloads = []
-    saved = []
-
-    def click_wav(row_name, label, settle):
+    def click_wav(row_name: str, label: str, settle: int) -> bool:
         row = modal_row(page, row_name)
         if not row.count():
             return False
@@ -517,14 +519,13 @@ def cmd_download_alt(a):
         return True
 
     with launch(slow_mo=60) as (ctx, page):
-        def on_download(dl):
+        def on_download(dl: Any) -> None:
             print("  saving:", dl.suggested_filename or f"{object_id}_alt.zip", "...")
             downloads.append(dl)
 
         page.on("download", on_download)
         try:
             open_song_page(page, object_id, 4000)
-
             # open the Download-Song modal (same control the full-track download uses)
             if signed_in(page) is False:
                 raise RuntimeError(NOT_SIGNED_IN)
@@ -533,7 +534,6 @@ def cmd_download_alt(a):
             click_center(page, lic)
             page.wait_for_timeout(4000)
             shot(page, "alt1-modal.png")
-
             # Alternate Versions zip: its row has its own WAV button that bundles every section cut
             # into <Title>_alternate_tracks_wav.zip
             if want_alt and not click_wav("Alternate Versions", "alt", 7000):
@@ -567,7 +567,7 @@ def cmd_download_alt(a):
         sys.exit(2)
 
 
-def cmd_login(a):
+def cmd_login(a: argparse.Namespace) -> None:
     """Open the soundstripe-profile Chrome on the sign-in page, wait (up to --wait minutes, default 10)
     for Mike to sign in, then persist the cookies to cache/music-sourcing/recon/session-cookies.json so
     every later download / download-alt run can re-inject them (the login cookie is session-only)."""

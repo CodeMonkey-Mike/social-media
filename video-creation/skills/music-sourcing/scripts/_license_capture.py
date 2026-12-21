@@ -15,20 +15,22 @@ Python port of _license-capture.js (2026-11-23).
 """
 import json
 import re
+from typing import Any  # a Playwright request or response: the type checker's environment has no Playwright
 
+from music_sourcing_types import Capture
 from soundstripe import cache_path, iso_now, launch
 
 OUT = cache_path("music-sourcing", "recon", "license-capture.json")
 WATCH = re.compile(r"content_id_licenses|/songs/sales|/songs/\d+/download|copyright", re.IGNORECASE)
 API = "https://api.soundstripe.com"
-cap = {"started": iso_now(), "bearer": None, "events": [], "license": None}
+cap: Capture = {"started": iso_now(), "bearer": None, "events": [], "license": None}
 
 
-def save():
+def save() -> None:
     OUT.write_text(json.dumps(cap, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
-def on_request(req):
+def on_request(req: Any) -> None:
     u = req.url
     if "api.soundstripe.com" not in u:
         return
@@ -47,7 +49,7 @@ def on_request(req):
         print(f"[REQ] {req.method} {u.replace(API, '')}  body={pd or '(none)'}", flush=True)
 
 
-def on_response(resp):
+def on_response(resp: Any) -> None:
     u = resp.url
     if not WATCH.search(u):
         return
@@ -77,7 +79,7 @@ def on_response(resp):
         print(f"Capture written to {OUT}. You can close the browser now.\n", flush=True)
 
 
-def main():
+def main() -> None:
     with launch(slow_mo=40) as (ctx, page):
         page.on("request", on_request)
         page.on("response", on_response)

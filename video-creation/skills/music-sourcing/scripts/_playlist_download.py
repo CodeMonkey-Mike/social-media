@@ -11,6 +11,7 @@ Resumable: progress is kept in video-creation/cache/music-sourcing/recon/playlis
 so re-invoking continues where it left off. SEQUENTIAL by design (shared soundstripe Chrome profile).
 """
 import argparse
+import io
 import json
 import os
 import re
@@ -24,20 +25,20 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent))  # video-creation/skills/
 from cache_path import cache_dir  # noqa: E402
 
-if hasattr(sys.stdout, "reconfigure"):
+if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 MUSIC_DIR = HERE.parent                                   # skills/music-sourcing
-RECON = cache_dir("music-sourcing", "recon")
+RECON: Path = cache_dir("music-sourcing", "recon")
 ASSETS = MUSIC_DIR.parent.parent / "assets" / "music"     # video-creation/assets/music
 SS = HERE / "soundstripe.py"
 
 
-def sanitize(name):
+def sanitize(name: object) -> str:
     return re.sub(r"\s+", " ", re.sub(r'[<>:"/\\|?*]+', " ", str(name))).strip()
 
 
-def run_ss(args, label):
+def run_ss(args: list[str], label: str) -> bool:
     print(f"\n  $ python soundstripe.py {' '.join(args)}", flush=True)
     try:
         subprocess.run([sys.executable, "-u", str(SS), *args], cwd=str(HERE), timeout=300, check=True)
@@ -49,7 +50,7 @@ def run_ss(args, label):
     return False
 
 
-def unzip_into(folder):
+def unzip_into(folder: Path) -> None:
     """Unpack every zip in the folder into it, strip macOS junk, delete the zip."""
     for zp in [folder / f for f in os.listdir(folder) if f.lower().endswith(".zip")]:
         print(f"  unzip {zp.name}")
