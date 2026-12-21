@@ -442,7 +442,7 @@ def _plan_check(plan: dict[str, Any], target: float, total: float, faces: list[t
 
 def s_cut_plan(state: ShortState) -> C.NodeUpdate:
     """Phase 1: short-cut-strategist (Fable/max) -> SHORT-CUT-PLAN.json (verified: schema, clock, budget), then the
-    lint-short-spans gate SNAPS every boundary to a measured trough -> SHORT-CUT-PLAN.snapped.json (the build input)."""
+    lint-short-spans gate SNAPS every boundary to a measured trough, between the two words the plan cut between (--words; kitchen 2026-12-20) -> SHORT-CUT-PLAN.snapped.json (the build input)."""
     node = "s_cut_plan"
     proj, scope = _proj(state), state.get("scope", "ALL")
     if state.get("stub"):
@@ -526,7 +526,7 @@ def s_cut_plan(state: ShortState) -> C.NodeUpdate:
     if bad:
         return C.fail_node(state, node, "SHORT-CUT-PLAN.json puts a span over a SCREEN-SHARE window (face mode mixed: no 9:16 face crop): "
                                     + "; ".join(bad) + " (re-plan with --redo s_cut_plan; longform-to-short.md 16:9-SOURCED MODE)")
-    rc, out = C.run_streaming([sys.executable, "-u", str(LINT_SPANS), str(plan_p), str(paused), "--write-snapped", str(snapped_p)], state, node)
+    rc, out = C.run_streaming([sys.executable, "-u", str(LINT_SPANS), str(plan_p), str(paused), "--words", str(proj / "spine" / "FINAL-TIME-words.json"), "--write-snapped", str(snapped_p)], state, node)
     if rc != 0 or not snapped_p.is_file():
         return C.fail_node(state, node, "lint-short-spans GATE FAILED: a boundary sits mid-vowel; move that span edge in SHORT-CUT-PLAN.json and re-drive", out)
     n = len(plan["spans"])
