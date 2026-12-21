@@ -213,12 +213,10 @@ def media_paths(state: BatchState) -> MediaPaths:
     media_dir = Path(state.get("media_dir") or (
         Path(source).parent if (source := state.get("source")) else MEDIA / state["batch"]))
     name = media_dir.name
-    tdir = Path(e["transcripts_dir"]) if e and e.get("transcripts_dir") \
-        else TRANSCRIPTS / f"{name} LOW BPS VERTICAL"
+    tdir = Path(e["transcripts_dir"]) if e and e.get("transcripts_dir") else TRANSCRIPTS / f"{name} LOW BPS VERTICAL"
     if not tdir.is_absolute():
         tdir = REPO_ROOT / tdir
-    vertical = Path(e["source_media"]) if e and e.get("source_media") \
-        else media_dir / f"{name} LOW BPS VERTICAL.mp4"
+    vertical = Path(e["source_media"]) if e and e.get("source_media") else media_dir / f"{name} LOW BPS VERTICAL.mp4"
     if not vertical.is_absolute():
         vertical = REPO_ROOT / vertical
     return {
@@ -481,8 +479,7 @@ def _evals_selected(state: BatchState, master_len: float, log: Path, log_offset:
                                  master_seconds=master_len, fallback_model=fb)
         return f"evals: prompt {ver}"
     except Exception as e:  # noqa: BLE001
-        print(f"[batch] EVALS WARNING: the prompt version / transcripts were NOT saved for {batch}: {e!r}",
-              flush=True)
+        print(f"[batch] EVALS WARNING: the prompt version / transcripts were NOT saved for {batch}: {e!r}", flush=True)
         return f"evals: NOT STAMPED ({e!r})"
 
 
@@ -578,13 +575,11 @@ def register(state: BatchState) -> BatchUpdate:
         }
         # first-run briefs were silently dropped here (perpspad 2026-09-14: "only do 4 clips"
         # never reached the clip-strategist); persist them on create too.
-        briefs = {k: v for k, v in (("lane3", state.get("lane3_brief")),
-                                    ("clips", state.get("clip_brief"))) if v}
+        briefs = {k: v for k, v in (("lane3", state.get("lane3_brief")), ("clips", state.get("clip_brief"))) if v}
         if briefs:
             e["briefs"] = briefs
         reg_write(e)
-        return {"steps": _step(state, node, "ran",
-                               "batches.json entry created" + (" (+briefs)" if briefs else ""))}
+        return {"steps": _step(state, node, "ran", "batches.json entry created" + (" (+briefs)" if briefs else ""))}
     changed = False
     e.setdefault("pipelines", {})
     if "repurpose" not in e["pipelines"]:
@@ -632,8 +627,7 @@ def launch_lane3(state: BatchState) -> BatchUpdate:
     if old.is_file():
         pid = int(old.read_text().strip() or 0)
         if pid_alive(pid):
-            return {"lane3_pid": pid,
-                    "steps": _step(state, node, "skipped", f"lane 3 already running pid {pid}")}
+            return {"lane3_pid": pid, "steps": _step(state, node, "skipped", f"lane 3 already running pid {pid}")}
     pid = _launch_lane3_process(state)
     return {"lane3_pid": pid, "steps": _step(state, node, "ran", f"pid {pid}")}
 
@@ -701,8 +695,7 @@ def lane2_select(state: BatchState) -> BatchUpdate:
         err = f"clip-plan.json INVALID: {e}"
         return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
     note = _evals_selected(state, master_len, log, log_offset)
-    return {"steps": _step(state, node, "ran",
-                           f"{len(read_json(cp, {})['clips'])} clips planned; {note}")}
+    return {"steps": _step(state, node, "ran", f"{len(read_json(cp, {})['clips'])} clips planned; {note}")}
 
 
 def lane2_cut(state: BatchState) -> BatchUpdate:
@@ -774,8 +767,7 @@ def lane2_tighten_plan(state: BatchState) -> BatchUpdate:
                                   f"agent-tighten-strategist-{batch}.log")
             if not persist_agent_json(out, part):
                 err = f"tighten-strategist group {k} exit {rc}; {part.name} missing. tail:\n{out[-800:]}"
-                return {"status": "failed", "error": err,
-                        "steps": _step(state, node, "failed", err)}
+                return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
         parts.append(part)
     merged = []
     for part in parts:
@@ -1079,6 +1071,15 @@ def _move_aside(batch: str, slug: str, files: List[str], rnd: int) -> None:
         shutil.move(str(src), str(dst))
 
 
+def _restore_worklist(batch: str, slug: str, items: List[dict[str, Any]], rnd: int) -> None:
+    """gen_batch.py reads the worklist FILE: a missing or malformed one (a fix agent may break it) goes aside like a
+    failed image, and the list this round goes on with is written back. A valid file, an empty one too, is kept."""
+    if broll_items(batch, slug) is None:
+        _move_aside(batch, slug, [str(broll_list_path(batch, slug))], rnd)
+        write_json_atomic(broll_list_path(batch, slug), items)
+        print(f"[batch] {CLIP_NODE}: {slug}: worklist missing or malformed, last good list written back", flush=True)
+
+
 def _kill_tree(pid: int) -> None:
     if os.name == "nt":
         subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
@@ -1339,6 +1340,7 @@ def clip_images(state: ClipBuildState) -> ClipUpdate:
             items = broll_items(batch, slug) or items       # the corrected prompts
         missing = _broll_missing(items)
         if missing:
+            _restore_worklist(batch, slug, items, rnd)      # the generator reads the file, not `items`
             owner = f"{batch}-{slug}-images"
             _beat(state, CLIP_NODE, f"clip {n}: waiting for the ChatGPT browser"
                                     + (" (remake, goes first)" if remake else ""))
@@ -1530,8 +1532,7 @@ def lane2_build_join(state: BatchState) -> BatchUpdate:
     fresh = {c["n"]: c for c in prog(batch).get("clips", [])}
     still = [c["slug"] for c in surviving if not _built(fresh.get(c["n"], {}))]
     if still:
-        err = f"clips not 7-built PASS after the builders: {still}" + \
-              ("; " + "; ".join(errors) if errors else "")
+        err = f"clips not 7-built PASS after the builders: {still}" + ("; " + "; ".join(errors) if errors else "")
         return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
     return {"steps": _step(state, node, "ran",
                            f"{len(plan.get('todo') or [])} built here, {len(plan.get('external') or [])} awaited; "
@@ -1579,8 +1580,7 @@ def lane2_publish(state: BatchState) -> BatchUpdate:
     queued = _queued_slugs(batch)
     todo = [c for c in built if c["slug"] not in queued]
     if not todo:
-        return {"steps": _step(state, node, "skipped",
-                               f"{len(queued)} queued, nothing new to stage")}
+        return {"steps": _step(state, node, "skipped", f"{len(queued)} queued, nothing new to stage")}
     meta = SHORTS / batch / "publish-meta.json"
     covered = set()
     if meta.is_file():
