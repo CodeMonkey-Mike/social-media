@@ -15,12 +15,15 @@
 A row still marked PENDING (motion numbers not read from the source project yet) is listed, not failed.
 """
 import argparse
+import io
 import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
@@ -33,15 +36,15 @@ from sibling_repos import remotion_dir  # noqa: E402
 ENGINES = remotion_dir() / "src" / "effects"   # the Remotion repo, beside this one since 2026-12-09
 
 
-def load(p: Path) -> dict:
+def load(p: Path) -> dict[str, Any]:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def sound_ids(row) -> set:
+def sound_ids(row: Any) -> set[str]:
     """Every `id` under a device row's sound fields, recursively (sound, sound_by_meaning, sub-variants)."""
-    out = set()
+    out: set[str] = set()
 
-    def walk(x):
+    def walk(x: Any) -> None:
         if isinstance(x, dict):
             if "id" in x and isinstance(x["id"], str) and ("when" in x or "meaning" in x):
                 out.add(x["id"])
@@ -58,21 +61,22 @@ def sound_ids(row) -> set:
     return out
 
 
-def asset_paths(row) -> list:
-    out = []
+def asset_paths(row: dict[str, Any]) -> list[str]:
+    out: list[str] = []
     for v in (row.get("assets") or {}).values():
         if isinstance(v, str):
             out.append(v.split(" (")[0].strip())
     return out
 
 
-def check(lib: dict) -> int:
-    fails, warns = [], []
+def check(lib: dict[str, Any]) -> int:
+    fails: list[str] = []
+    warns: list[str] = []
     sfx = load(SFX_INDEX)
     known = {r["id"] for r in sfx.get("index", [])}
     devices = {k: v for k, v in lib["devices"].items() if not k.startswith("$")}
     themes = {k: v for k, v in lib["themes"].items() if not k.startswith("$")}
-    owner = {}
+    owner: dict[str, list[str]] = {}
     for tid, t in themes.items():
         for did in t.get("devices", []):
             if did not in devices:
@@ -115,7 +119,7 @@ def check(lib: dict) -> int:
     return 1 if fails else 0
 
 
-def report(lib: dict, theme: str | None, grep: str | None):
+def report(lib: dict[str, Any], theme: str | None, grep: str | None) -> None:
     devices = {k: v for k, v in lib["devices"].items() if not k.startswith("$")}
     themes = {k: v for k, v in lib["themes"].items() if not k.startswith("$")}
     for tid, t in themes.items():
@@ -136,7 +140,7 @@ def report(lib: dict, theme: str | None, grep: str | None):
             print(f"   sounds: {snds}")
 
 
-def engines(lib: dict):
+def engines(lib: dict[str, Any]) -> None:
     for did, row in lib["devices"].items():
         if did.startswith("$"):
             continue
@@ -145,7 +149,7 @@ def engines(lib: dict):
         print(f"{did:26s} {eng or '-':50s} {state}")
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
