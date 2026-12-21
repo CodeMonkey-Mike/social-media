@@ -46,7 +46,7 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from strip_hashtags import build_caption  # noqa: E402
@@ -64,7 +64,7 @@ RUMBLE_UPLOAD_URL = "https://rumble.com/upload.php"
 PLATFORM = "rumble"
 
 DEFAULT_CATEGORY = "Finance & Crypto"
-DEFAULT_VISIBILITY = "public"
+DEFAULT_VISIBILITY: Literal["public", "unlisted", "private"] = "public"
 
 # Rumble title cap is 100 chars; description has no hard cap.
 RUMBLE_TITLE_MAX = 100

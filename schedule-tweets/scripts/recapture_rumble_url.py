@@ -126,8 +126,7 @@ def main() -> None:
 
             # Liveness: confirm the public page title matches.
             want = norm(title)[:25]
-            ua = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/120 Safari/537.36")
+            ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
             live = False
             for i in range(1, 6):
                 try:
@@ -150,6 +149,7 @@ def main() -> None:
             data2 = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
             shorts_list2 = data2.get("shorts") or data2
             short2 = next((s for s in shorts_list2 if s.get("id") == short_id), None)
+            assert short2 is not None
             short2["platforms"][PLATFORM]["url"] = short_url
             short2["platforms"][PLATFORM]["status"] = "posted" if live else "posted_unverified"
             if live:
