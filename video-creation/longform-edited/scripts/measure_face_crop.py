@@ -72,7 +72,6 @@ def subject_centre_pct(png: Path) -> tuple[float | None, float]:
     col_dark = (lum < 45).mean(0) > 0.98   # pillarbox columns
     subj[:, col_dark] = False
     cols = subj.sum(0)
-    int((~col_dark).sum())
     if cols.sum() < 500 or subj[:, ~col_dark].mean() > 0.85:   # no green screen: the "subject" is the whole room
         return None, float(subj.mean())
     W = im.shape[1]
