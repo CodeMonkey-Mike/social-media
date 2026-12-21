@@ -58,13 +58,23 @@ def seg_end_after(segments, phrase, after=0):
 
 # ── Define clip boundaries (word-level precision) ────────────────────────────
 
+def span_line(label, start, end):
+    """The line printed for one segment: its times, or which of its phrases the transcript doesn't have."""
+    if start is None and end is None:
+        return f"{label}start and end phrases not found in the transcript"
+    if start is None:
+        return f"{label}start phrase not found in the transcript"
+    if end is None:
+        return f"{label}end phrase not found in the transcript"
+    return f"{label}{start:.1f}s – {end:.1f}s  ({(end-start):.0f}s)"
+
 # ── Topic 7: AI Changing the Job Market  (~20:29–21:14) ──────────────────────
 def topic_7(all_words):
     t7_start = find_phrase_start(all_words, "we got this change of hands this change of hands happening")
     t7_end   = find_phrase_end(all_words, "it's probably before you know it", after=t7_start or 0)
     if not t7_end:
         t7_end = find_phrase_end(all_words, "before you know it", after=t7_start or 0)
-    print(f"Topic 7  AI job market:     {t7_start:.1f}s – {t7_end:.1f}s  ({(t7_end-t7_start):.0f}s)")
+    print(span_line("Topic 7  AI job market:     ", t7_start, t7_end))
     return {
         "slug": "ai-job-market",
         "title": "AI Is Changing the Job Market",
@@ -78,7 +88,7 @@ def topic_8(all_words, segments):
     if not t8a_start:
         t8a_start = find_phrase_start(all_words, "if this year goes well we could", after=600)
     t8a_end   = find_phrase_end(all_words, "we'll see what happens right", after=t8a_start or 0)
-    print(f"Topic 8a Kaspa prices:      {t8a_start:.1f}s – {t8a_end:.1f}s  ({(t8a_end-t8a_start):.0f}s)")
+    print(span_line("Topic 8a Kaspa prices:      ", t8a_start, t8a_end))
 
     # Seg 2: 27-day hard fork + long-term thesis  (~24:33–29:10)
     t8b_start = find_phrase_start(all_words, "we got 27 days", after=1400)
@@ -88,7 +98,7 @@ def topic_8(all_words, segments):
     t8b_end   = find_phrase_end(all_words, "when the market does pump we have the best goddamn coin on planet earth", after=t8b_start or 0)
     if not t8b_end:
         t8b_end = seg_end_after(segments, "when the market does pump we have the best", after=t8b_start or 0)
-    print(f"Topic 8b Kaspa hard fork:   {t8b_start:.1f}s – {t8b_end:.1f}s  ({(t8b_end-t8b_start):.0f}s)")
+    print(span_line("Topic 8b Kaspa hard fork:   ", t8b_start, t8b_end))
 
     return {
         "slug": "kaspa-hard-fork",
@@ -101,7 +111,7 @@ def topic_8(all_words, segments):
 def topic_10(all_words):
     t10_start = find_phrase_start(all_words, "memes are not going to do anything", after=800)
     t10_end   = find_phrase_end(all_words, "risky to get into a meme in a bear market", after=t10_start or 0)
-    print(f"Topic 10 Meme bear market:  {t10_start:.1f}s – {t10_end:.1f}s  ({(t10_end-t10_start):.0f}s)")
+    print(span_line("Topic 10 Meme bear market:  ", t10_start, t10_end))
     return {
         "slug": "meme-bear-market",
         "title": "Why I'm Avoiding New Meme Coins Right Now",
@@ -116,14 +126,14 @@ def topic_11(all_words, segments):
     t11a_end   = find_phrase_end(all_words, "how low their prices go", after=t11a_start or 0)
     if not t11a_end:
         t11a_end = seg_end_after(segments, "non-stop no matter how low their prices go", after=t11a_start or 0)
-    print(f"Topic 11a Meme holds seg1:  {t11a_start:.1f}s – {t11a_end:.1f}s  ({(t11a_end-t11a_start):.0f}s)")
+    print(span_line("Topic 11a Meme holds seg1:  ", t11a_start, t11a_end))
 
     # Seg 2: (~37:15–39:01) — Housecoin, MOTHER, URANUS with specific conviction
     t11b_start = find_phrase_start(all_words, "like you know house coin you know i know they're sticking", after=2100)
     t11b_end   = find_phrase_end(all_words, "it could easily go beyond a billion well beyond a billion", after=t11b_start or 0)
     if not t11b_end:
         t11b_end = seg_end_after(segments, "it could easily go beyond a billion", after=t11b_start or 0)
-    print(f"Topic 11b Meme holds seg2:  {t11b_start:.1f}s – {t11b_end:.1f}s  ({(t11b_end-t11b_start):.0f}s)")
+    print(span_line("Topic 11b Meme holds seg2:  ", t11b_start, t11b_end))
 
     return {
         "slug": "meme-holds",
@@ -139,7 +149,7 @@ def topic_13(all_words, segments):
     t13_end   = find_phrase_end(all_words, "the market cap of casper is lower right", after=t13_start or 0)
     if not t13_end:
         t13_end = seg_end_after(segments, "more multipliers out of casper because the market cap of casper is lower", after=t13_start or 0)
-    print(f"Topic 13  TAO:              {t13_start:.1f}s – {t13_end:.1f}s  ({(t13_end-t13_start):.0f}s)")
+    print(span_line("Topic 13  TAO:              ", t13_start, t13_end))
 
     return {
         "slug": "tao-ai-play",
