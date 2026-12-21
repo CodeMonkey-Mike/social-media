@@ -146,7 +146,8 @@ adding a device, a `browse_cues` window or a demo render (it skips excerpts alre
   - The RULES of the look are not in this library: `video-creation/longform-edited/skills/board-camera/board-camera.md`
     (the look approved as parts, the camera plan in words, the motion test before the build, the gate). Not done: the two
     looks' stylesheets (order tickets, night kitchen) still live in the kitchen project's Remotion files and are not
-    shared kit; no agent is dedicated to building a world.
+    shared kit. A world is built by the `board-builder` agent (`.claude/agents/longform-edited/board-builder.md`) on
+    the shared kit `src/board/` (the camera, the maths, the review composition, a demo world).
 
 ## 5. State (2026-11-09)
 
