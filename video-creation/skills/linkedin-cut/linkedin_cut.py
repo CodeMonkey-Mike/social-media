@@ -17,8 +17,10 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+from linkedin_cut_types import Word
 from PIL import Image, ImageDraw, ImageFont
 
 LIMIT = 600.0          # LinkedIn native video cap, seconds
@@ -30,21 +32,23 @@ HANDLE = "@aiEngineeringSimplified"
 FONT = "C:/Windows/Fonts/ariblk.ttf"
 W, H = 1920, 1080
 
+# Types: the type checker's environment has no Pillow or numpy, so a Pillow font is typed Any.
 
-def duration(p):
+
+def duration(p: Path) -> float:
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)],
                          capture_output=True, text=True, check=True).stdout
     return float(out.strip())
 
 
-def frame_size(p):
+def frame_size(p: Path) -> tuple[int, int]:
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
                           "-of", "csv=p=0", str(p)], capture_output=True, text=True, check=True).stdout
     w, h = (int(v) for v in out.strip().split(",")[:2])
     return w, h
 
 
-def make_card(out, handle, w=W, h=H):
+def make_card(out: Path, handle: str, w: int = W, h: int = H) -> Path:
     """The artifacts end card: royal-to-teal diagonal gradient, white line, black handle on a yellow banner. Drawn at the
     FINAL's own frame size (2026-11-16: a vertical FINAL gets a portrait card, the line wrapped and the text fit to the
     width); 1920x1080 is byte-for-byte the original card."""
@@ -54,11 +58,11 @@ def make_card(out, handle, w=W, h=H):
     img = Image.fromarray(grad, "RGB")
     d = ImageDraw.Draw(img)
 
-    def centered(text, font, cy, fill):
+    def centered(text: str, font: Any, cy: float, fill: str) -> None:
         b = d.textbbox((0, 0), text, font=font)
         d.text(((w - (b[2] - b[0])) / 2 - b[0], cy - (b[3] - b[1]) / 2 - b[1]), text, font=font, fill=fill)
 
-    def fit(text, size):          # shrink until the text fits 86% of the width (never at 1920 wide)
+    def fit(text: str, size: int) -> Any:          # shrink until the text fits 86% of the width (never at 1920 wide)
         while d.textbbox((0, 0), text, font=ImageFont.truetype(FONT, size))[2] > w * 0.86 - 96 and size > 20:
             size -= 2
         return ImageFont.truetype(FONT, size)
@@ -81,7 +85,7 @@ def make_card(out, handle, w=W, h=H):
     return out
 
 
-def words_near_limit(video, latest_end, span=150.0):
+def words_near_limit(video: Path, latest_end: float, span: float = 150.0) -> list[Word]:
     """Word timestamps (local Whisper small.en) for the `span` seconds before the latest allowed cut."""
     import whisper
     import torch
@@ -97,7 +101,7 @@ def words_near_limit(video, latest_end, span=150.0):
             for seg in res["segments"] for w in seg["words"]]
 
 
-def refine_end(video, whisper_end, look=4.0):
+def refine_end(video: Path, whisper_end: float, look: float = 4.0) -> tuple[float, float]:
     """Whisper word ends drift (variables, 2026-11-09: 0.25 s early, which faded the last word). Measure instead: 10 ms
     RMS on the FINAL mix from 0.3 s before Whisper's end; the voice ends at the first 200 ms run under VOICE_DB, the next
     speech starts at the first later 100 ms run over it. VOICE_DB sits between the voice (~-22 dB) and the music bed
@@ -118,7 +122,7 @@ def refine_end(video, whisper_end, look=4.0):
     return t0 + end / 100, t0 + onset / 100
 
 
-def norm(s):
+def norm(s: str) -> list[str]:
     return re.sub(r"[^a-z0-9 ]", "", s.lower()).split()
 
 
@@ -141,6 +145,7 @@ def main():
         print(f"{final.name} is {dur:.1f} s, already under LinkedIn's {LIMIT:.0f} s: upload the FINAL as is.")
         return
 
+    voice_end = 0.0   # set below when --cut-after picks the cut, and read (for the fade) only then
     cut = a.cut_at
     if cut is None:
         words = words_near_limit(final, latest)
