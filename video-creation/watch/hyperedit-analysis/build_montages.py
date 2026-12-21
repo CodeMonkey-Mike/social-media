@@ -1,6 +1,7 @@
 import glob
 from PIL import Image, ImageDraw, ImageFont
 import sys
+from typing import Any  # Any: a Pillow image (the type checker's environment has no Pillow)
 
 frames = sorted(glob.glob('frames/f*.jpg'))
 FPS = 30
@@ -9,13 +10,13 @@ try:
 except:
     font = ImageFont.load_default()
 
-def label(im, text):
+def label(im: Any, text: str) -> Any:
     d = ImageDraw.Draw(im)
     d.rectangle([0,0,150,28], fill=(0,0,0))
     d.text((5,3), text, fill=(255,210,40), font=font)
     return im
 
-def montage(indices, cols, thumb_w, out, title=None):
+def montage(indices: list[int], cols: int, thumb_w: int, out: str, title: str | None = None) -> None:
     thumb_h = int(thumb_w*9/16)
     rows = (len(indices)+cols-1)//cols
     pad = 4
