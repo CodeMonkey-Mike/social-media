@@ -33,18 +33,23 @@ music mix re-encodes it after, so no generation is added that was not already go
 Machine line: CLIP-INSERT PASS|FAIL inserts=N clips=N at=<s> dur=<s> frames=<out> (spine <in> + <clip frames>)
 """
 import argparse
+import io
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
+
+from clip_insert_types import Insert, ParsedScript, Word
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "script"))
 import script_common as SC  # noqa: E402
 import cue_script as CS  # noqa: E402  (the one aligner)
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 AFTER_S = 0.2           # the splice sits this long after the set-up line's last word (inside the residual silence)
 FADE_S = 0.015          # clip audio fade in / out
@@ -52,18 +57,18 @@ SILENT_DB = -50.0       # the audio at the splice must be quieter than this (mea
 W, H = 1920, 1080
 
 
-def probe(path, entries, v=True):
+def probe(path: Path, entries: str, v: bool = True) -> list[str]:
     r = subprocess.run(["ffprobe", "-v", "error"] + (["-select_streams", "v:0"] if v else []) +
                        ["-show_entries", entries, "-of", "default=nw=1:nk=1", str(path)], capture_output=True, text=True)
     return r.stdout.split()
 
 
-def fps_of(path):
+def fps_of(path: Path) -> int:
     num, den = probe(path, "stream=r_frame_rate")[0].split("/")
     return round(int(num) / int(den))
 
 
-def mean_db(path, t0, t1):
+def mean_db(path: Path, t0: float, t1: float) -> float:
     """Mean volume (dB) of the audio between t0 and t1 seconds."""
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-ss", f"{max(0.0, t0):.4f}", "-t", f"{t1 - t0:.4f}", "-i", str(path),
                         "-vn", "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True)
@@ -71,25 +76,25 @@ def mean_db(path, t0, t1):
     return float(m.group(1)) if m and m.group(1) != "-inf" else -99.0
 
 
-def integrated_lufs(path):
+def integrated_lufs(path: Path) -> float:
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-vn", "-af", "ebur128", "-f", "null", "-"],
                        capture_output=True, text=True)
     hits = re.findall(r"I:\s*(-?[\d.]+)\s*LUFS", r.stderr)
     return float(hits[-1]) if hits else -20.0
 
 
-def find_clips(clips_dir, cid):
+def find_clips(clips_dir: Path, cid: str) -> list[Path]:
     files = [p for p in Path(clips_dir).glob(f"{cid}-*.mp4")]
-    def n_of(p):
+    def n_of(p: Path) -> int:
         m = re.match(re.escape(cid) + r"-(\d+)", p.stem)
         return int(m.group(1)) if m else 999
     return sorted(files, key=n_of)
 
 
-def splice_point(parsed, words_path, ins):
+def splice_point(parsed: ParsedScript, words_path: Path, ins: Insert) -> tuple[float, float, str]:
     """(at seconds, the set-up line's text, the aligned last word's end, the next word's start) for one `[INSERT]`."""
     lines = parsed["lines"]
-    words = CS.load_words(words_path)
+    words: list[Word] = CS.load_words(words_path)
     res, T = CS.align(lines, words)
     idx = next((i for i, e in enumerate(lines) if e["n"] == ins["after"]), None)
     if idx is None or res[idx] is None:
@@ -107,11 +112,11 @@ def splice_point(parsed, words_path, ins):
     return w_end, n_start, "".join(w["raw"] for w in words[max(0, wi - 5):wi + 1]).strip()
 
 
-def shift_words(src, dst, at, dur):
+def shift_words(src: Path, dst: Path, at: float, dur: float) -> None:
     data = json.loads(Path(src).read_text(encoding="utf-8"))
     segs = data["segments"] if isinstance(data, dict) else data
 
-    def mv(o, k):
+    def mv(o: dict[str, Any], k: str) -> None:
         if k in o and isinstance(o[k], (int, float)) and o[k] >= at - 1e-9:
             o[k] = round(o[k] + dur, 3)
     for s in segs:
@@ -123,7 +128,7 @@ def shift_words(src, dst, at, dur):
     Path(dst).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
-def bake(a):
+def bake(a: argparse.Namespace) -> None:
     script, spine, words = Path(a.script).resolve(), Path(a.spine).resolve(), Path(a.words).resolve()
     proj = script.parent
     parsed = SC.parse(script.read_text(encoding="utf-8"))
@@ -159,7 +164,7 @@ def bake(a):
     lufs = max(-23.0, min(-14.0, integrated_lufs(spine)))
     print(f"  voice loudness {lufs:.1f} LUFS: the clips are matched to it")
 
-    cf, ca, frames = [], [], []
+    _, _, frames = [], [], []
     for p in clips:
         d = float(probe(p, "format=duration", v=False)[0])
         has_a = bool(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_type", "-of", "csv=p=0",
@@ -213,7 +218,7 @@ def bake(a):
         sys.exit(1)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Splice clips with their own voice into the final spine of a scripted video.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("bake", help="build <spine>+clips.mp4, the shifted words JSON and overlays/inserts.json")

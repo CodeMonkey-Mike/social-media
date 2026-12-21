@@ -16,10 +16,14 @@ import random
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from scipy.io import wavfile
+
+# Types: the checker's environment has no numpy or scipy, so an audio array is typed Any.
 
 VC = Path(__file__).resolve().parents[3]  # video-creation/
 INTRO = VC / "assets/intro-outro/music/musical intro.mp3"
@@ -29,13 +33,13 @@ XF = 0.030          # equal-power crossfade at every loop join
 PHRASE_BARS = 8     # the loop region is a whole number of 8-bar phrases
 
 
-def load(path):
+def load(path: Path) -> Any:
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
                          capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
 
 
-def duration(path):
+def duration(path: Path) -> float:
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
                          capture_output=True, text=True, check=True).stdout
     return float(out.strip())
@@ -48,7 +52,7 @@ def elevator_tracks():
             and (r.get("analysis") or {}).get("segments")]
 
 
-def find_cue(video, phrase, window):
+def find_cue(video: Path, phrase: str, window: float) -> float:
     """End time of the LAST word of `phrase` in the first `window` seconds (local Whisper small.en, word timestamps)."""
     import whisper
     tmp = Path(subprocess.run(["python", "-c", "import tempfile;print(tempfile.gettempdir())"],
@@ -57,7 +61,7 @@ def find_cue(video, phrase, window):
                     str(tmp)], check=True)
     res = whisper.load_model("small.en").transcribe(str(tmp), language="en", fp16=False, word_timestamps=True)
     words = [w for s in res["segments"] for w in s["words"]]
-    norm = lambda s: re.sub(r"[^a-z0-9']", "", s.lower())
+    norm: Callable[[str], str] = lambda s: re.sub(r"[^a-z0-9']", "", s.lower())
     want = [norm(w) for w in phrase.split()]
     toks = [norm(w["word"]) for w in words]
     hits = [i for i in range(len(toks) - len(want) + 1) if toks[i:i + len(want)] == want]
@@ -73,7 +77,7 @@ def find_cue(video, phrase, window):
 GOOD_MATCH = 0.5    # a join at or above this waveform match is seamless by ear (print-function's approved join: 0.65)
 
 
-def find_loop(m, track):
+def find_loop(m: Any, track: dict[str, Any]) -> tuple[float, float, float]:
     """Bar-aligned remix-loop region inside the track's longest high/steady segment, kept off the song's own intro
     (first 4 bars) and ending (last 8 s): a whole number of 8-bar phrases long, loop_in on a 0.25 s grid, loop_out
     refined +-50 ms to the best waveform match of the audio at loop_in. The LONGEST length whose best join reaches
@@ -113,13 +117,13 @@ def find_loop(m, track):
     return best
 
 
-def join(a, b):
+def join(a: Any, b: Any) -> Any:
     n = int(XF * SR)
     t = np.linspace(0, np.pi / 2, n)[:, None]
     return np.concatenate([a[:-n], a[-n:] * np.cos(t) + b[:n] * np.sin(t), b[n:]])
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("video")
     cue = ap.add_mutually_exclusive_group(required=True)
@@ -176,7 +180,7 @@ def main():
                     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-ar", "48000",
                     "-movflags", "+faststart", str(out)], check=True)
     wav.unlink()
-    frames = lambda p: subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v",
+    frames: Callable[[Path], str] = lambda p: subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v",
                                        "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", str(p)],
                                       capture_output=True, text=True).stdout.strip()
     fi, fo = frames(video), frames(out)

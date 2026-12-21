@@ -15,8 +15,12 @@ reference thumbnail's whole right side (face, hair, shirt) back, pixel for pixel
    fading out over 120 px (the face itself is never re-coloured). Output JPG q94 4:4:4. The debug image draws the seam.
 """
 import sys
+from typing import Any
+
 import cv2, numpy as np
 from PIL import Image
+
+# Types: the checker's environment has no numpy, cv2 or Pillow, so an image, mask or array is typed Any.
 
 take, ref, out = sys.argv[1:4]
 dbg = sys.argv[4] if len(sys.argv) > 4 else None
@@ -32,14 +36,16 @@ _, warp = cv2.findTransformECC(g1, g2, np.eye(2, 3, dtype=np.float32), cv2.MOTIO
                                (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6), m, 5)
 Rw = cv2.warpAffine(R, warp, (W, H), flags=cv2.INTER_LANCZOS4 + cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
 
-def nonbg(im):
-    b, g, r = [im[..., i].astype(int) for i in range(3)]
+def nonbg(im: Any) -> Any:
+    b, _, r = [im[..., i].astype(int) for i in range(3)]
     bg = (b - r > 50) & (r < 70) & (b > 50)
     return cv2.morphologyEx((~bg).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
 
-def split(nb):
+def split(nb: Any) -> tuple[Any, Any]:
     n, lab, st, _ = cv2.connectedComponentsWithStats(nb, 8)
-    big = max(range(1, n), key=lambda j: st[j, 4] if st[j, 0] + st[j, 2] >= W - 2 else -1)   # the person: touches the right edge
+    def right_edge_area(j: int) -> Any:
+        return st[j, 4] if st[j, 0] + st[j, 2] >= W - 2 else -1
+    big = max(range(1, n), key=right_edge_area)   # the person: touches the right edge
     keep = [j for j in range(1, n) if j != big and st[j, 4] >= 300 and st[j, 0] < 1100]   # text, icons (not hair specks)
     return lab == big, np.isin(lab, keep)
 
@@ -89,11 +95,11 @@ print("bg colour offset T-R (BGR):", off)
 # offset applies to Rw's background only near the seam, fading out over 120 px (keeps the face untouched)
 fade = np.clip(1 - (xx - seam[:, None]) / 120.0, 0, 1) * (~pR)
 Rc = np.clip(Rw.astype(np.float64) + fade[..., None] * off[None, None, :], 0, 255)
-O = T.astype(np.float64) * (1 - a[..., None]) + Rc * a[..., None]
-O = np.clip(O + 0.5, 0, 255).astype(np.uint8)
-Image.fromarray(cv2.cvtColor(O, cv2.COLOR_BGR2RGB)).save(out, quality=94, subsampling=0)
+o = T.astype(np.float64) * (1 - a[..., None]) + Rc * a[..., None]
+o = np.clip(o + 0.5, 0, 255).astype(np.uint8)
+Image.fromarray(cv2.cvtColor(o, cv2.COLOR_BGR2RGB)).save(out, quality=94, subsampling=0)
 if dbg:
-    d = O.copy()
+    d = o.copy()
     for y in range(H): d[y, max(0, seam[y] - 1):seam[y] + 1] = (0, 0, 255)
     cv2.imwrite(dbg, d)
 print("wrote", out)
