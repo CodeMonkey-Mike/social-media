@@ -6,8 +6,9 @@
 For every span of the (snapped) cut plan, in FINAL-video seconds:
   1. render that frame range from the project's 16:9 comp WITHOUT its caption track (render_comp.py --mode final
      --frames a-b --props {"captions": false}), crf 18;
-  2. re-frame it 9:16: FACE spans crop 608x1080 on the measured face centre (assets/vertical/face-crop.json, the window
-     the span sits in, else the mean), COVER spans centre-crop; scale to 1080x1920;
+  2. re-frame it 9:16: a 608x1080 centre crop (the comp already puts the face on the horizontal centre), except a FACE
+     span under --face-from-render, cropped on the face measured on its render (tracked per frame under --track-face
+     when the face moves); scale to 1080x1920;
      A span may carry `fit_windows` (final-video seconds): inside each one the 16:9 frame is shown WHOLE instead of cropped,
      letterboxed on its own blurred, darkened frame (a frame-filling text card such as a scoreboard card, whose 608 px slice
      would clip the headline; growth-vs-product 2026-10-23). `box` = [x, y, w, h] of the 16:9 frame to show (default the
@@ -140,15 +141,6 @@ def main() -> None:
         master.unlink(missing_ok=True); blank.rename(master)
     if not master.is_file():
         print(f"FATAL: adapter master missing: {master} (a black 1080x1920 canvas on the paused spine's clock)"); sys.exit(2)
-    fc = json.loads((P / "assets" / "vertical" / "face-crop.json").read_text(encoding="utf-8"))
-    float(fc.get("mean_pct") or 62.0)
-    # the face windows are SOURCE-spine seconds; the plan is FINAL-video seconds: map through the paused sidecar
-    paused = sorted((P / "spine").glob(f"{a.scope}.?.paused.json"))
-    pauses = json.loads(paused[-1].read_text(encoding="utf-8"))["pauses"] if paused else []
-    def sh(t: float) -> float:
-        return t + sum(float(p.get("dur") or 1.5) for p in pauses if float(p["at"]) <= t + 1e-6)
-    [(sh(float(w["window"][0])), sh(float(w["window"][1])), float(w["mean_pct"])) for w in fc.get("windows") or []]
-
     work = P / "_previews" / "short-16x9"; work.mkdir(parents=True, exist_ok=True)
     # captions OFF (the short captions every span itself) AND pops OFF (longform-to-short.md: a 1920-wide kinetic word pop is cut
     # by the 608 px slice; the short draws a pop natively). A comp without a `pops` prop ignores it. (lets-get-rich 2026-11-01)
