@@ -24,11 +24,6 @@ class Plan(TypedDict):
     prune_skip_dirs: list[str]
 
 
-# logs_and_temp.plan returns the same keys as a Plan, typed as a plain dict: test_logs_and_temp.py reads that plan as
-# dict[str, Any], which a TypedDict cannot be assigned to.
-PlanDict = dict[str, str | list[Entry] | list[str]]
-
-
 class RunResult(TypedDict):
     """What cleanup.py's run_target did for one target."""
     moved: int

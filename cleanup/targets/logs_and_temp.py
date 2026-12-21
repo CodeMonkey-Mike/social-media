@@ -31,7 +31,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from .cleanup_types import PlanDict
+from .cleanup_types import Plan
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))   # cleanup/, for lib
@@ -108,9 +108,9 @@ def held_by(log_name: str, names: set[str]) -> str | None:
     return None
 
 
-def plan(repo_root: str, age_days_max: int = 30) -> PlanDict:
+def plan(repo_root: str, age_days_max: int = 30) -> Plan:
     """-> {"name", "recycle", "skipped", "prune_roots", "prune_skip_dirs"}. age_days_max is not used (see the top)."""
-    empty: PlanDict = {"name": NAME, "recycle": [], "skipped": [], "prune_roots": [], "prune_skip_dirs": []}
+    empty: Plan = {"name": NAME, "recycle": [], "skipped": [], "prune_roots": [], "prune_skip_dirs": []}
     temps = temp_folders(repo_root)
     logs = sorted(p for p in glob.glob(os.path.join(glob.escape(repo_root), LOG_FOLDERS)) if os.path.isdir(p))
     git = tracked(repo_root, temps + logs)

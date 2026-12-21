@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 import lib  # noqa: E402
-from targets import logs_and_temp as T  # noqa: E402
+from targets import cleanup_types, logs_and_temp as T  # noqa: E402
 
 OLD = time.time() - 40 * 86400   # older than the 30 days
 NEW = time.time() - 2 * 86400
@@ -90,10 +90,10 @@ class StandIn(unittest.TestCase):
     def track(self, rel: str) -> None:
         subprocess.run(["git", "-C", str(self.root), "add", "-f", rel], check=True)
 
-    def plan(self) -> dict[str, Any]:
+    def plan(self) -> cleanup_types.Plan:
         return T.plan(str(self.root))
 
-    def recycled(self, plan: dict[str, Any] | None = None) -> list[str]:
+    def recycled(self, plan: cleanup_types.Plan | None = None) -> list[str]:
         plan = plan or self.plan()
         return sorted(Path(e["path"]).relative_to(self.root).as_posix() for e in plan["recycle"])
 
