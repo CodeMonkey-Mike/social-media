@@ -29,9 +29,10 @@ import subprocess
 import sys
 from collections import deque
 from pathlib import Path
+from typing import Any, Callable, Iterator
 
 import cv2
-import numpy as np
+import numpy as np  # Types: the checker's environment has no numpy or cv2, so a frame, mask or array is typed Any
 
 W, H, FPS = 1920, 1080, 30
 
@@ -80,7 +81,7 @@ def project_dir(master: Path) -> Path:
     return master.parent.parent if master.parent.name == "raw" else master.parent
 
 
-def decode(master, start=None, dur=None, fmt="gray", frames=None):
+def decode(master: Path, start: float | None = None, dur: float | None = None, fmt: str = "gray", frames: int | None = None) -> Iterator[Any]:
     cmd = ["ffmpeg", "-v", "error"]
     if start is not None:
         cmd += ["-ss", f"{start:.3f}"]
@@ -89,6 +90,7 @@ def decode(master, start=None, dur=None, fmt="gray", frames=None):
     cmd += ["-i", str(master)] + (["-frames:v", str(frames)] if frames else []) + ["-f", "rawvideo", "-pix_fmt", fmt, "-"]
     ch = 1 if fmt == "gray" else 3
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=W * H * ch * 2)
+    assert p.stdout is not None
     n = W * H * ch
     while True:
         buf = p.stdout.read(n)
@@ -98,7 +100,7 @@ def decode(master, start=None, dur=None, fmt="gray", frames=None):
     p.wait()
 
 
-def grab(master, t, fmt="gray"):
+def grab(master: Path, t: float, fmt: str = "gray") -> Any:
     for f in decode(master, start=t, fmt=fmt, frames=1):
         return f
     raise RuntimeError(f"no frame at {t}")
@@ -108,12 +110,12 @@ def grab(master, t, fmt="gray"):
 K3 = np.ones((3, 3), np.uint8)
 
 
-def components(mask, ox, oy):
+def components(mask: Any, ox: int, oy: int) -> list[tuple[int, int, int, int, int]]:
     n, _, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(mask, K3), 8)
     return [(int(x + ox), int(y + oy), int(w), int(h), int(a)) for x, y, w, h, a in st[1:n]]
 
 
-def find_hl(g):
+def find_hl(g: Any) -> tuple[int, int] | None:
     """The current-line box: two faint grey rules ~20 px apart spanning the probe columns."""
     band = g[EDITOR[1]:EDITOR[3], HL_PROBE[0]:HL_PROBE[1]]
     frac = ((band >= 224) & (band <= 248)).mean(axis=1)
@@ -134,7 +136,7 @@ def find_hl(g):
     return None
 
 
-def ink_right(g, y0, y1, x0, x1, thr=170):
+def ink_right(g: Any, y0: float, y1: float, x0: int, x1: int, thr: int = 170) -> int | None:
     y0, y1 = max(0, int(y0)), min(H, int(y1))
     if y1 <= y0:
         return None
@@ -151,7 +153,7 @@ def cmd_analyze(master: Path):
     tx0, ty0, tx1, ty1 = TERM
     for i, g in enumerate(decode(master)):
         hl = find_hl(g)
-        r = {"hl": hl}
+        r: dict[str, tuple[int, int] | int | list[int] | None] = {"hl": hl}
         if prev is not None:
             # ---- typing: changes on the cursor line --------------------------------------------------------------
             d = (cv2.absdiff(g[ey0:ey1, ex0:ex1], prev[ey0:ey1, ex0:ex1]) > 80).astype(np.uint8)
@@ -197,7 +199,7 @@ def cmd_analyze(master: Path):
 
 
 # ==================================================== plan =======================================================
-def group(idx, gap):
+def group(idx: list[int], gap: int) -> list[list[int]]:
     eps = []
     for i in idx:
         if eps and i - eps[-1][-1] <= gap:
@@ -207,7 +209,7 @@ def group(idx, gap):
     return eps
 
 
-def term_rows(g):
+def term_rows(g: Any) -> list[tuple[int, int, str | None, int]]:
     """Text rows of the terminal on its fixed row grid (xterm scrolls by whole rows): (top, bottom, dot, ink_right) top
     to bottom, empty rows dropped. dot = 'cmd' (filled shell-integration dot), 'prompt' (hollow) or None. ink_right
     stops at the first gap of 60+ px, so the mouse I-beam parked to the right of a short line does not widen it."""
@@ -229,7 +231,7 @@ def term_rows(g):
     return out
 
 
-def output_rows(rows):
+def output_rows(rows: list[tuple[int, int, str | None, int]]) -> list[tuple[int, int, str | None, int]]:
     """The rows printed by the last command: after the last 'cmd' row (and its wrapped continuation rows) and before
     the final prompt."""
     cmds = [k for k, r in enumerate(rows) if r[2] == "cmd"]
@@ -243,9 +245,9 @@ def output_rows(rows):
     return rows[j + 1:end]
 
 
-def fit(src, anchor, zoom, right_limit):
+def fit(src: tuple[float, float, float, float], anchor: tuple[float, float], zoom: float, right_limit: float) -> tuple[float, tuple[float, float]]:
     """Zoom + the shift that keeps the magnified rect inside the allowed area. Returns zoom, (dx, dy)."""
-    x0, y0, x1, y1 = src
+    x0, y0, x1, _ = src
     ax, ay = anchor
     z = zoom
     avail = right_limit - LEFT_LIMIT
@@ -264,11 +266,11 @@ def cmd_plan(master: Path):
     sig = json.loads((pdir / "_zoom" / "signals.json").read_text())
     fr = sig["frames"]
     n = len(fr)
-    f = lambda s: int(round(s * FPS))
+    f: Callable[[float], int] = lambda s: int(round(s * FPS))
 
     # ---- editor episodes -----------------------------------------------------------------------------------------
     act = [i for i, r in enumerate(fr) if r.get("ta", 0) >= 25]
-    episodes = []
+    episodes: list[dict[str, Any]] = []
     for ep in group(act, f(EP_GAP)):
         if len(ep) < 2:
             continue
@@ -306,9 +308,7 @@ def cmd_plan(master: Path):
             last["end"] = max(last["end"], min(b, last["start"] + f(TERM_MAX_MERGED)))   # same output: he is
             last["src"][2] = max(last["src"][2], src_x1)                                  # selecting / pointing at it
             continue
-        episodes.append({"kind": "terminal", "start": a, "end": b, "run": ev[0], "sig": sig_out,
-                         "src": [TERM_TEXT_X - 6, outs[0][0] - 1, src_x1, outs[-1][1] + 1],
-                         "rows": len(outs)})
+        episodes.append({"kind": "terminal", "start": a, "end": b, "run": ev[0], "sig": sig_out, "src": [TERM_TEXT_X - 6, outs[0][0] - 1, src_x1, outs[-1][1] + 1], "rows": len(outs)})
 
     # ---- resolve overlaps: the later-starting episode wins from its start, except that a couple of stray "keys"
     # (focus moving to the terminal repaints the cursor line) never cut a fresh terminal bubble short ----------------
@@ -334,11 +334,11 @@ def cmd_plan(master: Path):
 
 
 # =================================================== render ======================================================
-def per_frame_targets(plan, sig):
+def per_frame_targets(plan: dict[str, Any], sig: dict[str, Any]) -> list[tuple[float, ...] | None]:
     """frame -> (src x0 y0 x1 y1, anchor ax ay, zoom, shift dx dy) or None, before smoothing."""
     fr = sig["frames"]
     n = plan["frames"]
-    tgt = [None] * n
+    tgt: list[tuple[float, ...] | None] = [None] * n
     for e in plan["episodes"]:
         if e["kind"] == "editor":
             hl = fr[e["first_key"]]["hl"]
@@ -378,10 +378,10 @@ def per_frame_targets(plan, sig):
     return tgt
 
 
-def smooth_runs(tgt):
+def smooth_runs(tgt: list[tuple[float, ...] | None]) -> tuple[list[Any | None], Any]:
     """Gaussian-smooth the geometry inside each open run; presence p per frame (open/close ramps)."""
     n = len(tgt)
-    geo = [None] * n
+    geo: list[Any | None] = [None] * n
     pres = np.zeros(n)
     i = 0
     o, c = int(round(OPEN_S * FPS)), int(round(CLOSE_S * FPS))
@@ -407,14 +407,14 @@ def smooth_runs(tgt):
     return geo, pres
 
 
-def sd_round_rect(xx, yy, x0, y0, x1, y1, r):
+def sd_round_rect(xx: Any, yy: Any, x0: float, y0: float, x1: float, y1: float, r: float) -> Any:
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     bx, by = (x1 - x0) / 2 - r, (y1 - y0) / 2 - r
     qx, qy = np.abs(xx - cx) - bx, np.abs(yy - cy) - by
     return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
 
 
-def draw_bubble(frame, g, p):
+def draw_bubble(frame: Any, g: Any, p: float) -> None:
     x0, y0, x1, y1, ax, ay, z, dx, dy = g
     s = 1 + (z - 1) * p
     pad = SHAPE_PAD * p
@@ -453,7 +453,7 @@ def draw_bubble(frame, g, p):
     frame[ry0:ry1, rx0:rx1] = np.clip(roi + 0.5, 0, 255).astype(np.uint8)
 
 
-def cmd_render(master: Path, out: Path, t_from=None, t_to=None, audio=None, crf=18, preset="medium"):
+def cmd_render(master: Path, out: Path, t_from: float | None = None, t_to: float | None = None, audio: str | None = None, crf: int = 18, preset: str = "medium") -> None:
     pdir = project_dir(master)
     sig = json.loads((pdir / "_zoom" / "signals.json").read_text())
     plan = json.loads((pdir / "_zoom" / "plan.json").read_text())
@@ -464,9 +464,9 @@ def cmd_render(master: Path, out: Path, t_from=None, t_to=None, audio=None, crf=
     out.parent.mkdir(parents=True, exist_ok=True)
     enc = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"]
     enc += ["-ss", f"{start / FPS:.3f}", "-t", f"{dur:.3f}", "-i", str(audio or master)]
-    enc += ["-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", str(crf), "-preset", preset, "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", str(out)]
+    enc += ["-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", str(crf), "-preset", preset, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", str(out)]
     pe = subprocess.Popen(enc, stdin=subprocess.PIPE)
+    assert pe.stdin is not None
     k = start
     for frame in decode(master, start=start / FPS if start else None, dur=dur, fmt="bgr24"):
         if k >= end:
@@ -483,7 +483,7 @@ def cmd_render(master: Path, out: Path, t_from=None, t_to=None, audio=None, crf=
     print(f"rendered {k - start} frames ({start / FPS:.2f}-{k / FPS:.2f} s) -> {out}")
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("step", choices=["analyze", "plan", "render"])
     ap.add_argument("master")

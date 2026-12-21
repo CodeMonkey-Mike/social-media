@@ -21,14 +21,19 @@ DRONE-BED PASS|FAIL track=<id> voice=<LUFS> bed=<LUFS> under=<LU> frames=<n> (ma
 The YouTube license code of the track goes in the video description (print below); record the track in the usage ledger.
 """
 import argparse
+import io
 import json
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from scipy.io import wavfile
+
+# Types: the checker's environment has no numpy or scipy, so an audio array is typed Any.
 
 VC = Path(__file__).resolve().parents[3]  # video-creation/
 LIBRARY = VC / "assets/music/library.json"
@@ -38,21 +43,22 @@ FADE_IN, FADE_OUT = 3.0, 4.0
 KEEP_END = 12.0     # s of the track's own ending left out of the loop body (the files end on a hit)
 DUCK_DB, DUCK_RAMP = -14.0, 0.3
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
-def load(path):
+def load(path: Path) -> Any:
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
                          capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
 
 
-def duration(path):
+def duration(path: Path) -> float:
     return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
                                 capture_output=True, text=True, check=True).stdout.strip())
 
 
-def lufs_of_file(path):
+def lufs_of_file(path: Path) -> float:
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-vn", "-af", "ebur128", "-f", "null", "-"],
                        capture_output=True, text=True)
     hits = re.findall(r"I:\s*(-?[\d.]+)\s*LUFS", r.stderr)
@@ -61,7 +67,7 @@ def lufs_of_file(path):
     return float(hits[-1])
 
 
-def lufs_of_array(x):
+def lufs_of_array(x: Any) -> float:
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp) / "bed.wav"
@@ -69,13 +75,13 @@ def lufs_of_array(x):
         return lufs_of_file(p)
 
 
-def join(a, b):
+def join(a: Any, b: Any) -> Any:
     n = int(XF * SR)
     t = np.linspace(0, np.pi / 2, n)[:, None]
     return np.concatenate([a[:-n], a[-n:] * np.cos(t) + b[:n] * np.sin(t), b[n:]])
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("video", help="the finished video WITHOUT music (the cover-run render)")
     ap.add_argument("--out", required=True, help="the deliverable, e.g. '<project> FINAL-v1.mp4' (never the input file)")
@@ -135,7 +141,7 @@ def main():
                     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-ar", "48000",
                     "-movflags", "+faststart", str(out)], check=True)
     wav.unlink()
-    frames = lambda p: subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v", "-show_entries",
+    frames: Callable[[Path], str] = lambda p: subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v", "-show_entries",
                                        "stream=nb_read_packets", "-of", "csv=p=0", str(p)], capture_output=True, text=True).stdout.strip()
     fi, fo = frames(video), frames(out)
     ok = fi == fo and abs(duration(out) - vlen) < 0.1
