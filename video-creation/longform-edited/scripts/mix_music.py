@@ -6,7 +6,7 @@ renders picture + VO only; beds, ducks, breaths, impacts, risers and the library
 on afterwards so an audio change never re-renders, and the mix lives as a re-runnable PROJECT artifact
 (this script + the resolved `mix-audio.json` it writes), never as shell history (the ethereum-rwa lesson).
 
-Sources (all SOURCE-spine seconds, routed through sh() with CARD_T/PAUSE from spine/<scope>.<x>.paused.json):
+Sources (all SOURCE-spine seconds, routed through sh() with pauses/card_t/pause from spine/<scope>.<x>.paused.json):
   MUSIC-PLAN.json      beds (source_file, source_in, span, cover, remotion_gain_db, fade_in_sec, automation windows)
   EDIT-PLAN.md         every SFX row ([IMPACT] [RISER] [BRAAM] [DRONE] [ACCENT] [DOWNSHIFTER] [WHOOSH] [TEXTURE]):
                        `<file>` + `file start <t>` (else the row's own time), `play A-B`, `X s fade-in/out`
