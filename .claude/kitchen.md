@@ -10,9 +10,12 @@ switched on here 2026-12-10 for the pilot). Each agent reads this file before it
   queue data and media are theirs. The chef never edits, commits, stashes or switches branches in it; it only fetches
   and fast-forwards after a merge (see Merge).
 - **Read first:** `playbooks/pull-requests.md`, the PR flow every change here follows.
-- **Worktree setup:** none. The checks need only Python and the claude-toolkit repo, which a worktree under
-  `.claude/worktrees/` finds by walking up to the main checkout's parent folder (`scripts/sibling_repos.py`). The
-  first order ran with no setup.
+- **Worktree setup:** one step. A worktree has no `.venv-check`, the bare environment the type checker reads
+  libraries from (`pyrightconfig.json`), so basedpyright counts differently until it exists. Before counting type
+  errors, the cook and the taster build it the way `scripts/check.py`'s `ensure_types_venv` does:
+  `python -m venv --without-pip .venv-check`. Beyond that, the checks need only Python and the claude-toolkit repo,
+  which a worktree under `.claude/worktrees/` finds by walking up to the main checkout's parent folder
+  (`scripts/sibling_repos.py`).
 
 ## The ledger
 
@@ -92,4 +95,12 @@ files can't run here any more.
   lists in `.claude/blast-radius.json` (among them `scripts/check.py`, the other `scripts/check-*.py`,
   `scripts/persona-lint.py`, the commit hook, the two baselines and `.claude/settings.json`). This is roadmap S2,
   "report, don't loosen".
+  - **One exception, order D1-8 only** (Mike, 2026-12-21: "Yes, you can add an exception to that rule for this
+    order only."). Tickets T10 and T16 of `.claude/kitchen/orders/d1-types-run-8.md` may edit the six files that
+    rule `check-files` lists under `except`: `scripts/check-lane2-build.py`, `scripts/persona-lint.py`,
+    `scripts/check-fable-fallback.py`, `pyrightconfig.json`, `ruff.toml` and `.claude/code-limits-baseline.json`.
+    They may only tighten a check (fix the errors for real, add search paths, drop stale ignores, lower baseline
+    entries to the real size), never loosen one; the taster proves it. `scripts/check.py`, the workflows, the hooks,
+    the type baseline and `.claude/blast-radius.json` stay locked. No other order or ticket gets this. The session
+    takes this exception out when D1-8 ends, with the `except` list.
 - **D:** write anything to it (Mike, 2026-11-08).
