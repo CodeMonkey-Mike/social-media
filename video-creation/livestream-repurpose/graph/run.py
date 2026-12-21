@@ -118,7 +118,7 @@ sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from intake_graph import (  # noqa: E402
     CHECKPOINT_DB, DATA, LONGS_FILE, STAGED_ROOT, TRANSCRIPTS,
-    _ffprobe_geometry, build_intake_graph, finish_progress, record_run,
+    ffprobe_geometry, build_intake_graph, finish_progress, record_run,
     set_current_batch,
 )
 from shorts_graph import (  # noqa: E402
@@ -352,7 +352,7 @@ def main_cut():
             sys.exit(1)
 
         validate_plan(plan, master)          # fail fast, same checks the cutter runs
-        geo = _ffprobe_geometry(master)
+        geo = ffprobe_geometry(master)
         if geo is None:
             print(f"cannot probe the master: {master}", file=sys.stderr)
             sys.exit(1)
@@ -555,7 +555,7 @@ def main_tighten():
             print(f"transcript has no word timestamps: {transcript}", file=sys.stderr)
             sys.exit(1)
         measures = validate_tighten_plan(tighten_plan, clip_plan, clip_dur(master), words)
-        geo = _ffprobe_geometry(master)
+        geo = ffprobe_geometry(master)
         if geo is None:
             print(f"cannot probe the master: {master}", file=sys.stderr)
             sys.exit(1)

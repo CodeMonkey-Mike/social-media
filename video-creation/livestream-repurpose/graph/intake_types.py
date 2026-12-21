@@ -12,12 +12,12 @@ from the graphs.
 """
 from typing import NewType, TypedDict, TypeVar
 
-# intake_graph._read_json: the value it gives back when the file is missing or is not JSON.
+# intake_graph.read_json: the value it gives back when the file is missing or is not JSON.
 JsonFallback = TypeVar("JsonFallback")
 
-# intake_graph._fail: {out_key: the node's parsed output, "status": "failed", "error": ...}. The caller names out_key
-# (encode_out, cut_out, generate_out, ...), so no TypedDict can say which key it holds. A node that may return it
-# declares `<its update class> | FailUpdate`, and its own dicts are still checked against its update class.
+# intake_graph.fail_node: {out_key: the node's parsed output, "status": "failed", "error": ...}. The caller names
+# out_key (encode_out, cut_out, generate_out, ...), so no TypedDict can say which key it holds. A node that may return
+# it declares `<its update class> | FailUpdate`, and its own dicts are still checked against its update class.
 FailUpdate = NewType("FailUpdate", dict[str, object])
 
 
@@ -28,7 +28,7 @@ class SegmentUpdate(TypedDict, total=False):
 
 
 class Heartbeat(TypedDict):
-    """intake_graph._run_streaming: the live heartbeat in lane_progress.json, for the :8766 dashboard."""
+    """intake_graph.run_streaming: the live heartbeat in lane_progress.json, for the :8766 dashboard."""
     lane: int
     lane_name: str | None
     node: str | None

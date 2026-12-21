@@ -64,8 +64,8 @@ from langgraph.graph import StateGraph, START, END
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from intake_graph import (  # noqa: E402
-    REPO_ROOT, SCRIPTS, _fail, _ffprobe_duration, _ffprobe_geometry, _read_json,
-    _run_streaming, _script_cmd,
+    REPO_ROOT, SCRIPTS, fail_node, ffprobe_duration, ffprobe_geometry, read_json,
+    run_streaming, script_cmd,
 )
 from intake_types import FailUpdate
 from shorts_types import (AssetsOut, CutExpected, CutOut, CutRow, CutUpdate, EntryRow, FillerRow, FillersOut,
@@ -149,7 +149,7 @@ def _cut_cmd(state: CutState, stage: str):
         args += ["--no-register"]
     if state.get("force"):
         args += ["--force"]
-    return _script_cmd(*args)
+    return script_cmd(*args)
 
 
 # ── nodes ────────────────────────────────────────────────────────────────────
@@ -158,13 +158,13 @@ def cut(state: CutState) -> CutUpdate | FailUpdate:
     """Phase 4 exec: cut every planned clip from the vertical master
     (cut_topics.py --stage cut; re-encode, never -c copy)."""
     cmd = _cmd_for(state, "cut", _cut_cmd(state, "cut"))
-    rc, output = _run_streaming(cmd, lane=2, node="cut", stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=2, node="cut", stub=state.get("stub", ""))
     lines = output.splitlines()
     cuts: list[CutRow] = [{"n": int(m.group(1)), "slug": m.group(2), "segs": int(m.group(3)), "dur": float(m.group(4))}
                           for m in map(CUT_RE.match, lines) if m]
     parsed: CutOut = {"clips_cut": len(cuts), "cuts": cuts, "output_tail": output[-2000:]}
     if rc != 0:
-        return _fail("cut_out", parsed, rc, output, "cut_topics.py --stage cut")
+        return fail_node("cut_out", parsed, rc, output, "cut_topics.py --stage cut")
     return {"cut_out": parsed, "status": "running"}
 
 
@@ -176,7 +176,7 @@ def verify_cut(state: CutState) -> CutUpdate:
     out_base = Path(state["out_base"])
     expected = state.get("expected", [])
     reported = {c["slug"]: c for c in state.get("cut_out", {}).get("cuts", [])}
-    results = _read_json(out_base / "_cut_results.json", None)
+    results = read_json(out_base / "_cut_results.json", None)
     if not isinstance(results, list) or len(results) != len(expected):
         return {"status": "failed",
                 "error": f"_cut_results.json missing or has {len(results) if isinstance(results, list) else 'no'} "
@@ -184,14 +184,14 @@ def verify_cut(state: CutState) -> CutUpdate:
     total = 0.0
     for e in expected:
         mp4 = out_base / e["slug"] / f"{e['slug']}-full.mp4"
-        d = _ffprobe_duration(mp4)
+        d = ffprobe_duration(mp4)
         if d is None:
             return {"status": "failed", "error": f"cut clip missing/unreadable: {mp4}"}
         if abs(d - e["sum_s"]) > 1.0:
             return {"status": "failed",
                     "error": f"{e['slug']}: duration {d:.2f}s != plan segment sum "
                              f"{e['sum_s']:.2f}s (>1s off — wrong segments cut?)"}
-        geo = _ffprobe_geometry(mp4)
+        geo = ffprobe_geometry(mp4)
         geom = f"{geo[0]}x{geo[1]}" if geo else "?"
         if geom != state.get("master_geometry"):
             return {"status": "failed",
@@ -209,7 +209,7 @@ def finalize(state: CutState) -> CutUpdate | FailUpdate:
     """Dashboard (canonical builder, in place) + batches.json registration
     (cleanup protection) + progress.json init (cut_topics.py --stage finalize)."""
     cmd = _cmd_for(state, "finalize", _cut_cmd(state, "finalize"))
-    rc, output = _run_streaming(cmd, lane=2, node="finalize", stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=2, node="finalize", stub=state.get("stub", ""))
     lines = output.splitlines()
     parsed: FinalizeOut = {
         "dashboard": next((m.group(1) for m in map(DASHBOARD_RE.match, lines) if m), None),
@@ -218,7 +218,7 @@ def finalize(state: CutState) -> CutUpdate | FailUpdate:
         "output_tail": output[-1500:],
     }
     if rc != 0:
-        return _fail("finalize_out", parsed, rc, output, "cut_topics.py --stage finalize")
+        return fail_node("finalize_out", parsed, rc, output, "cut_topics.py --stage finalize")
     return {"finalize_out": parsed, "status": "running"}
 
 
@@ -246,7 +246,7 @@ def verify_finalize(state: CutState) -> CutUpdate:
 
     registered = False
     if not state.get("no_register"):
-        reg = _read_json(Path(state["registry_root"]) / "batches.json", {})
+        reg = read_json(Path(state["registry_root"]) / "batches.json", {})
         entry = next((b for b in reg.get("batches", [])
                       if b.get("batch") == state["batch"]), None)
         if not entry:
@@ -258,7 +258,7 @@ def verify_finalize(state: CutState) -> CutUpdate:
                              "(cleanup would not protect it)"}
         registered = True
 
-    prog = _read_json(out_base / "progress.json", None)
+    prog = read_json(out_base / "progress.json", None)
     if not isinstance(prog, dict):
         return {"status": "failed", "error": f"progress.json missing/unparseable in {out_base}"}
     pclips = prog.get("clips", [])
@@ -375,7 +375,7 @@ def _tighten_cmd(state: TightenState, stage: str):
         args += ["--subtitle", subtitle]
     if state.get("force"):
         args += ["--force"]
-    return _script_cmd(*args)
+    return script_cmd(*args)
 
 
 # ── nodes ────────────────────────────────────────────────────────────────────
@@ -385,7 +385,7 @@ def tighten(state: TightenState) -> TightenUpdate | FailUpdate:
     desilence via the ONE canonical desilencer at Mike's min-sil
     (tighten_clips.py --stage tighten)."""
     cmd = _tighten_cmd_for(state, "tighten", _tighten_cmd(state, "tighten"))
-    rc, output = _run_streaming(cmd, lane=3, node="tighten", stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=3, node="tighten", stub=state.get("stub", ""))
     lines = output.splitlines()
     tights: list[TightRow] = [{"n": int(m.group(1)), "slug": m.group(2), "cuts": int(m.group(3)),
                                "tight_s": float(m.group(4)), "desil_s": float(m.group(5))}
@@ -394,7 +394,7 @@ def tighten(state: TightenState) -> TightenUpdate | FailUpdate:
                           "log": next((m.group(1) for m in map(LOG_RE.match, lines) if m), None),
                           "output_tail": output[-2000:]}
     if rc != 0:
-        return _fail("tighten_out", parsed, rc, output, "tighten_clips.py --stage tighten")
+        return fail_node("tighten_out", parsed, rc, output, "tighten_clips.py --stage tighten")
     return {"tighten_out": parsed, "status": "running"}
 
 
@@ -410,7 +410,7 @@ def verify_tighten(state: TightenState) -> TightenUpdate:
     expected = state.get("expected", [])
     reported = {t["slug"]: t for t in state.get("tighten_out", {}).get("tights", [])}
 
-    log = _read_json(out_base / "tighten_log.json", None)
+    log = read_json(out_base / "tighten_log.json", None)
     if not isinstance(log, list) or len(log) != len(expected):
         return {"status": "failed",
                 "error": f"tighten_log.json missing or has "
@@ -429,14 +429,14 @@ def verify_tighten(state: TightenState) -> TightenUpdate:
                              "(output parsing broke?)"}
         tight = out_base / slug / f"{slug}-tightened.mp4"
         desil = out_base / slug / f"{slug}-tightened-desilenced.mp4"
-        td = _ffprobe_duration(tight)
+        td = ffprobe_duration(tight)
         if td is None:
             return {"status": "failed", "error": f"tightened clip missing/unreadable: {tight}"}
         if abs(td - e["tight_s"]) > 1.0:
             return {"status": "failed",
                     "error": f"{slug}: tightened duration {td:.2f}s != plan keep-span sum "
                              f"{e['tight_s']:.2f}s (>1s off — wrong spans cut?)"}
-        dd = _ffprobe_duration(desil)
+        dd = ffprobe_duration(desil)
         if dd is None:
             return {"status": "failed", "error": f"desilenced clip missing/unreadable: {desil}"}
         if dd > td + 0.5:
@@ -453,7 +453,7 @@ def verify_tighten(state: TightenState) -> TightenUpdate:
             return {"status": "failed",
                     "error": f"{slug}: desilenced {dd:.2f}s is under 35% of the tightened "
                              f"{td:.2f}s — the desilencer ate speech (swallow guard)"}
-        geo = _ffprobe_geometry(desil)
+        geo = ffprobe_geometry(desil)
         geom = f"{geo[0]}x{geo[1]}" if geo else "?"
         if geom != state.get("master_geometry"):
             return {"status": "failed",
@@ -467,7 +467,7 @@ def finalize_tighten(state: TightenState) -> TightenUpdate | FailUpdate:
     """Dashboard rebuild IN PLACE (canonical builder) + progress.json to the
     2nd-review gate (tighten_clips.py --stage finalize)."""
     cmd = _tighten_cmd_for(state, "finalize", _tighten_cmd(state, "finalize"))
-    rc, output = _run_streaming(cmd, lane=3, node="finalize", stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=3, node="finalize", stub=state.get("stub", ""))
     lines = output.splitlines()
     parsed: FinalizeOut = {
         "dashboard": next((m.group(1) for m in map(DASHBOARD_RE.match, lines) if m), None),
@@ -475,7 +475,7 @@ def finalize_tighten(state: TightenState) -> TightenUpdate | FailUpdate:
         "output_tail": output[-1500:],
     }
     if rc != 0:
-        return _fail("finalize_out", parsed, rc, output, "tighten_clips.py --stage finalize")
+        return fail_node("finalize_out", parsed, rc, output, "tighten_clips.py --stage finalize")
     return {"finalize_out": parsed, "status": "running"}
 
 
@@ -506,7 +506,7 @@ def verify_finalize_tighten(state: TightenState) -> TightenUpdate:
             return {"status": "failed",
                     "error": f"dashboard.html has no 'Clip {e['n']}' chip (numbering broke?)"}
 
-    prog = _read_json(out_base / "progress.json", None)
+    prog = read_json(out_base / "progress.json", None)
     if not isinstance(prog, dict):
         return {"status": "failed", "error": f"progress.json missing/unparseable in {out_base}"}
     if prog.get("phase") != "5B-desilenced":
@@ -624,7 +624,7 @@ def _finish_cmd(state: FinishState, stage: str):
         args += ["--subtitle", subtitle]
     if state.get("force"):
         args += ["--force"]
-    return _script_cmd(*args)
+    return script_cmd(*args)
 
 
 # ── nodes ────────────────────────────────────────────────────────────────────
@@ -634,7 +634,7 @@ def fillers(state: FinishState) -> FinishUpdate | FailUpdate:
     other clip passthrough-copied — all end at <slug>-final.mp4
     (finish_batch.py --stage fillers)."""
     cmd = _finish_cmd_for(state, "fillers", _finish_cmd(state, "fillers"))
-    rc, output = _run_streaming(cmd, lane=4, node="fillers", stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=4, node="fillers", stub=state.get("stub", ""))
     lines = output.splitlines()
     cuts: list[FillerRow] = [{"n": int(m.group(1)), "slug": m.group(2), "mode": m.group(3),
                               "removed_s": float(m.group(4)), "out_s": float(m.group(5))}
@@ -643,7 +643,7 @@ def fillers(state: FinishState) -> FinishUpdate | FailUpdate:
                           "log": next((m.group(1) for m in map(LOG_RE.match, lines) if m), None),
                           "output_tail": output[-2000:]}
     if rc != 0:
-        return _fail("fillers_out", parsed, rc, output, "finish_batch.py --stage fillers")
+        return fail_node("fillers_out", parsed, rc, output, "finish_batch.py --stage fillers")
     return {"fillers_out": parsed, "status": "running"}
 
 
@@ -658,7 +658,7 @@ def verify_fillers(state: FinishState) -> FinishUpdate:
     expected = state.get("expected", [])
     reported = {f["slug"]: f for f in state.get("fillers_out", {}).get("fillers", [])}
 
-    log = _read_json(out_base / "filler_log.json", None)
+    log = read_json(out_base / "filler_log.json", None)
     if not isinstance(log, list) or len(log) != len(expected):
         return {"status": "failed",
                 "error": f"filler_log.json missing or has "
@@ -676,7 +676,7 @@ def verify_fillers(state: FinishState) -> FinishUpdate:
                     "error": f"{slug}: on disk but never reported by finish_batch "
                              "(output parsing broke?)"}
         final = out_base / slug / f"{slug}-final.mp4"
-        d = _ffprobe_duration(final)
+        d = ffprobe_duration(final)
         if d is None:
             return {"status": "failed", "error": f"final spine missing/unreadable: {final}"}
         # cut_fillers may snap each boundary +/-0.10s to the RMS minimum
@@ -698,11 +698,11 @@ def transcribe_finish(state: FinishState) -> FinishUpdate | FailUpdate:
     """Phase 6 caption source: canonical transcribe_clips.py --force on every
     -final spine (finish_batch.py --stage transcribe)."""
     cmd = _finish_cmd_for(state, "transcribe", _finish_cmd(state, "transcribe"))
-    rc, output = _run_streaming(cmd, lane=4, node="transcribe", stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=4, node="transcribe", stub=state.get("stub", ""))
     parsed: FinishTranscribeOut = {"output_tail": output[-2000:]}
     if rc != 0:
-        return _fail("transcribe_out", parsed, rc, output,
-                     "finish_batch.py --stage transcribe")
+        return fail_node("transcribe_out", parsed, rc, output,
+                         "finish_batch.py --stage transcribe")
     return {"transcribe_out": parsed, "status": "running"}
 
 
@@ -726,13 +726,13 @@ def verify_transcribe_finish(state: FinishState) -> FinishUpdate:
             return {"status": "failed",
                     "error": f"{slug}: whisper-words.json is OLDER than the -final spine "
                              "(transcribed off a stale spine?)"}
-        wj = _read_json(ww, None)
+        wj = read_json(ww, None)
         if not isinstance(wj, dict):
             return {"status": "failed", "error": f"{slug}: whisper-words.json unparseable"}
         n_words = sum(len(s.get("words", [])) for s in wj.get("segments", []))
         if n_words == 0:
             return {"status": "failed", "error": f"{slug}: whisper-words.json has no words"}
-        d = _ffprobe_duration(final) or 0
+        d = ffprobe_duration(final) or 0
         last_end = max((w.get("end", 0) for s in wj.get("segments", [])
                         for w in s.get("words", [])), default=0)
         if last_end > d + 2.0:
@@ -748,13 +748,13 @@ def assets(state: FinishState) -> FinishUpdate | FailUpdate:
     """Stage render-assets/: GOP re-encoded final spines (finish_batch.py --stage
     assets -> canonical setup_render_assets.py)."""
     cmd = _finish_cmd_for(state, "assets", _finish_cmd(state, "assets"))
-    rc, output = _run_streaming(cmd, lane=4, node="assets", stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=4, node="assets", stub=state.get("stub", ""))
     lines = output.splitlines()
     spines: list[SpineRow] = [{"slug": m.group(1), "src": m.group(2), "dur": float(m.group(3))}
                               for m in map(SPINE_RE.match, lines) if m]
     parsed: AssetsOut = {"spines": spines, "output_tail": output[-2000:]}
     if rc != 0:
-        return _fail("assets_out", parsed, rc, output, "finish_batch.py --stage assets")
+        return fail_node("assets_out", parsed, rc, output, "finish_batch.py --stage assets")
     return {"assets_out": parsed, "status": "running"}
 
 
@@ -782,8 +782,8 @@ def verify_assets(state: FinishState) -> FinishUpdate:
             return {"status": "failed",
                     "error": f"{slug}: staged from {reported[slug]['src']}, expected "
                              f"{slug}-final.mp4 (stale spine selection)"}
-        d = _ffprobe_duration(staged)
-        fd = _ffprobe_duration(final)
+        d = ffprobe_duration(staged)
+        fd = ffprobe_duration(final)
         if d is None:
             return {"status": "failed", "error": f"staged spine missing/unreadable: {staged}"}
         if fd is None or abs(d - fd) > 0.25:
@@ -801,7 +801,7 @@ def finalize_finish(state: FinishState) -> FinishUpdate | FailUpdate:
     """Dashboard rebuild IN PLACE + progress.json to the ready-for-build gate
     (finish_batch.py --stage finalize)."""
     cmd = _finish_cmd_for(state, "finalize", _finish_cmd(state, "finalize"))
-    rc, output = _run_streaming(cmd, lane=4, node="finalize", stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=4, node="finalize", stub=state.get("stub", ""))
     lines = output.splitlines()
     parsed: FinalizeOut = {
         "dashboard": next((m.group(1) for m in map(DASHBOARD_RE.match, lines) if m), None),
@@ -809,7 +809,7 @@ def finalize_finish(state: FinishState) -> FinishUpdate | FailUpdate:
         "output_tail": output[-1500:],
     }
     if rc != 0:
-        return _fail("finalize_out", parsed, rc, output, "finish_batch.py --stage finalize")
+        return fail_node("finalize_out", parsed, rc, output, "finish_batch.py --stage finalize")
     return {"finalize_out": parsed, "status": "running"}
 
 
@@ -839,7 +839,7 @@ def verify_finalize_finish(state: FinishState) -> FinishUpdate:
             return {"status": "failed",
                     "error": f"dashboard.html has no 'Clip {e['n']}' chip (numbering broke?)"}
 
-    prog = _read_json(out_base / "progress.json", None)
+    prog = read_json(out_base / "progress.json", None)
     if not isinstance(prog, dict):
         return {"status": "failed", "error": f"progress.json missing/unparseable in {out_base}"}
     if prog.get("phase") != "6-transcribed":
@@ -961,7 +961,7 @@ def frontier(state: PublishState) -> PublishUpdate:
     graph itself records the frontier as its entry node."""
     if state.get("stub"):
         return {"frontier_out": {"stub": True}, "status": "running"}
-    prog = _read_json(state["progress_path"], None)
+    prog = read_json(state["progress_path"], None)
     if not isinstance(prog, dict) or not prog.get("clips"):
         return {"status": "failed",
                 "error": f"progress.json missing/empty: {state['progress_path']}"}
@@ -999,7 +999,7 @@ def verify_frontier(state: PublishState) -> PublishUpdate:
                 "status": "running"}
     if not state.get("frontier_out", {}).get("frontier"):
         return {"status": "failed", "error": "frontier node reported no frontier"}
-    prog = _read_json(state["progress_path"], None)
+    prog = read_json(state["progress_path"], None)
     by_n = {c.get("n"): c for c in (prog or {}).get("clips", []) if c.get("slug")}
     for e in state.get("expected", []):
         c = by_n.get(e["n"]) or {}
@@ -1028,7 +1028,7 @@ def publish(state: PublishState) -> PublishUpdate | FailUpdate:
     if state.get("id_prefix"):
         real += ["--id-prefix", state["id_prefix"]]
     cmd = _publish_cmd_for(state, "publish", real)
-    rc, output = _run_streaming(cmd, lane=5, node="publish", stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=5, node="publish", stub=state.get("stub", ""))
     lines = output.splitlines()
     entries: list[EntryRow] = [{"action": m.group(1), "id": m.group(2)}
                                for m in map(ENTRY_RE.match, lines) if m]
@@ -1037,7 +1037,7 @@ def publish(state: PublishState) -> PublishUpdate | FailUpdate:
                           "skipped": sum(1 for e in entries if e["action"] != "ADDED"),
                           "output_tail": output[-2000:]}
     if rc != 0:
-        return _fail("publish_out", parsed, rc, output, "publish-shorts.py")
+        return fail_node("publish_out", parsed, rc, output, "publish-shorts.py")
     return {"publish_out": parsed, "status": "running"}
 
 
@@ -1052,7 +1052,7 @@ def verify_publish(state: PublishState) -> PublishUpdate:
                                 "verified": "(stub - skipped)"},
                 "status": "running"}
     dest_dir = Path(state["dest_root"]) / f"{state['batch']}-{state['run_date']}"
-    shorts = _read_json(state["shorts_json"], None)
+    shorts = read_json(state["shorts_json"], None)
     if not isinstance(shorts, dict) or "shorts" not in shorts:
         return {"status": "failed", "error": f"shorts.json unreadable: {state['shorts_json']}"}
     by_id = {s.get("id"): s for s in shorts["shorts"]}
@@ -1110,7 +1110,7 @@ def verify_publish(state: PublishState) -> PublishUpdate:
             if bad:
                 return {"status": "failed",
                         "error": f"{id_}: platform block(s) not pending: {bad}"}
-        d = _ffprobe_duration(staged)
+        d = ffprobe_duration(staged)
         if d is None or entry.get("duration_seconds") is None or \
                 abs(d - float(entry["duration_seconds"])) > 0.2:
             return {"status": "failed",
@@ -1131,11 +1131,11 @@ def lint(state: PublishState) -> PublishUpdate | FailUpdate:
     real = [sys.executable, "-u", str(REPO_ROOT / "scripts" / "persona-lint.py"),
             "--file", state["shorts_json"]]
     cmd = _publish_cmd_for(state, "lint", real)
-    rc, output = _run_streaming(cmd, lane=5, node="lint", stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=5, node="lint", stub=state.get("stub", ""))
     parsed: LintOut = {"output_tail": output[-2000:]}
     if rc != 0:
-        return _fail("lint_out", parsed, rc, output,
-                     "persona-lint.py (queue violations — fix them, then re-run)")
+        return fail_node("lint_out", parsed, rc, output,
+                         "persona-lint.py (queue violations — fix them, then re-run)")
     return {"lint_out": {**parsed, "clean": True}, "status": "running"}
 
 
@@ -1145,7 +1145,7 @@ def verify_lint(state: PublishState) -> PublishUpdate:
         return {"publish": {"batch": state.get("batch"), "stub": True,
                             "added": state.get("publish_out", {}).get("added", 0)},
                 "status": "done"}
-    shorts = _read_json(state["shorts_json"], {})
+    shorts = read_json(state["shorts_json"], {})
     summary: dict[str, object] = {
         "batch": state.get("batch"),
         "sandbox": bool(state.get("test_sandbox")),

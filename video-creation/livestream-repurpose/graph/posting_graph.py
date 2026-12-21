@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Optional, TypedDict
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from intake_graph import _run_streaming, record_run, finish_progress  # noqa: E402
+from intake_graph import run_streaming, record_run, finish_progress  # noqa: E402
 
 from langgraph.graph import StateGraph, START, END  # noqa: E402
 
@@ -71,7 +71,7 @@ def post(state: PostState) -> dict:
         return {"post_out": {"stub": True}}
     scripts = SHORT_SCRIPTS if state.get("kind") == "short" else LONGFORM_SCRIPTS
     script = scripts[state["platform"]]
-    rc, output = _run_streaming(
+    rc, output = run_streaming(
         [sys.executable, "-u", str(ST_SCRIPTS / script)],
         lane=7, node="post")
     if rc != 0:

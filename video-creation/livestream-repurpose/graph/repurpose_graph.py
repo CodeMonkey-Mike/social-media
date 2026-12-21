@@ -39,7 +39,7 @@ from langgraph.graph import StateGraph, START, END
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from intake_graph import (  # noqa: E402
-    REPO_ROOT, _fail, _read_json, _run_streaming,
+    REPO_ROOT, fail_node, read_json, run_streaming,
 )
 
 LANE3 = REPO_ROOT / "repurpose" / "scripts" / "lane3_batch.py"
@@ -148,8 +148,8 @@ def generate(state: RepurposeState) -> RepurposeState:
     """Generate every plan image via the ported Python browser stack (gen_images.py,
     pool-managed chats, reload-capture), holding the chatgpt stage lock."""
     cmd = _cmd_for(state, "generate", _lane3_cmd(state, "generate"))
-    rc, output = _run_streaming(cmd, lane=6, node="generate",
-                                stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=6, node="generate",
+                               stub=state.get("stub", ""))
     imgs = [{"action": m.group(1), "purpose": m.group(2), "id": m.group(3),
              "slug": m.group(4)}
             for m in map(IMG_RE.match, output.splitlines()) if m]
@@ -158,8 +158,8 @@ def generate(state: RepurposeState) -> RepurposeState:
               "failed": sum(1 for i in imgs if i["action"] == "FAIL"),
               "images": imgs, "output_tail": output[-2000:]}
     if rc != 0:
-        return _fail("generate_out", parsed, rc, output,
-                     "lane3_batch.py --stage generate")
+        return fail_node("generate_out", parsed, rc, output,
+                         "lane3_batch.py --stage generate")
     return {"generate_out": parsed, "status": "running"}
 
 
@@ -167,13 +167,13 @@ def verify_images(state: RepurposeState) -> RepurposeState:
     """Disk-truth image verification via the ONE shared implementation
     (lane3_batch --stage verify: exists, >=5 KB, PIL dims per purpose, byte-dup)."""
     cmd = _cmd_for(state, "verify", _lane3_cmd(state, "verify"))
-    rc, output = _run_streaming(cmd, lane=6, node="verify_images",
-                                stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=6, node="verify_images",
+                               stub=state.get("stub", ""))
     verified = [m.group(1) for m in map(VERIFY_IMG_RE.match, output.splitlines()) if m]
     if rc != 0:
-        return _fail("generate_out",
-                     {**state.get("generate_out", {}), "verified": len(verified)},
-                     rc, output, "lane3_batch.py --stage verify")
+        return fail_node("generate_out",
+                         {**state.get("generate_out", {}), "verified": len(verified)},
+                         rc, output, "lane3_batch.py --stage verify")
     want = len(state.get("expected_images", []))
     blocked = next((int(m.group(1)) for m in map(BLOCKED_RE.match, output.splitlines())
                     if m), 0)
@@ -194,7 +194,7 @@ def queues(state: RepurposeState) -> RepurposeState:
     """Append every plan entry to its queue file (queue_writer: idempotent,
     indent-preserving, emoji-safe; existing entries never touched)."""
     cmd = _cmd_for(state, "queues", _lane3_cmd(state, "queues"))
-    rc, output = _run_streaming(cmd, lane=6, node="queues", stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=6, node="queues", stub=state.get("stub", ""))
     entries = [{"action": m.group(1), "key": m.group(2)}
                for m in map(ENTRY_RE.match, output.splitlines()) if m]
     parsed = {"entries": entries,
@@ -202,7 +202,7 @@ def queues(state: RepurposeState) -> RepurposeState:
               "skipped": sum(1 for e in entries if e["action"] != "ADDED"),
               "output_tail": output[-2000:]}
     if rc != 0:
-        return _fail("queues_out", parsed, rc, output, "lane3_batch.py --stage queues")
+        return fail_node("queues_out", parsed, rc, output, "lane3_batch.py --stage queues")
     return {"queues_out": parsed, "status": "running"}
 
 
@@ -218,7 +218,7 @@ def verify_queues(state: RepurposeState) -> RepurposeState:
     images_base = Path(state["images_base"])
     # partial-append: entries in the HELD ledger were deliberately not queued
     held_file = Path(state["plan_path"]).with_name(f"{state['batch']}-lane3-held.json")
-    held = (_read_json(held_file, {}) or {}).get("held") or {} if held_file.is_file() else {}
+    held = (read_json(held_file, {}) or {}).get("held") or {} if held_file.is_file() else {}
 
     def img_file_ok(rel_path: str) -> bool:
         # entries carry the PROD-relative path by design; the file this run wrote
@@ -231,7 +231,7 @@ def verify_queues(state: RepurposeState) -> RepurposeState:
         if not keys:
             continue
         fname, listkey, lookup = QUEUES[plan_key]
-        data = _read_json(data_dir / fname, None)
+        data = read_json(data_dir / fname, None)
         if not isinstance(data, dict) or not isinstance(data.get(listkey), list):
             return {"status": "failed",
                     "error": f"{fname}: unreadable or missing {listkey!r} array"}
@@ -275,25 +275,25 @@ def lint(state: RepurposeState) -> RepurposeState:
     exit 1 = violations, the run halts with them in the tail)."""
     if state.get("stub"):
         cmd = _cmd_for(state, "lint", None)
-        rc, output = _run_streaming(cmd, lane=6, node="lint", stub=state["stub"])
+        rc, output = run_streaming(cmd, lane=6, node="lint", stub=state["stub"])
         if rc != 0:
-            return _fail("lint_out", {"output_tail": output[-2000:]}, rc, output,
-                         "persona-lint (stub)")
+            return fail_node("lint_out", {"output_tail": output[-2000:]}, rc, output,
+                             "persona-lint (stub)")
         return {"lint_out": {"clean": True}, "status": "running"}
     data_dir = Path(state["data_dir"])
     touched = [QUEUES[k][0] for k, keys in
                (state.get("expected_entries") or {}).items() if keys]
     tails = []
     for fname in touched:
-        rc, output = _run_streaming(
+        rc, output = run_streaming(
             [sys.executable, "-u", str(PERSONA_LINT), "--file",
              str(data_dir / fname)],
             lane=6, node=f"lint:{fname}", stub="")
         tails.append(output[-500:])
         if rc != 0:
-            return _fail("lint_out", {"file": fname, "output_tail": output[-2000:]},
-                         rc, output,
-                         f"persona-lint.py --file {fname} (violations — fix, re-run)")
+            return fail_node("lint_out", {"file": fname, "output_tail": output[-2000:]},
+                             rc, output,
+                             f"persona-lint.py --file {fname} (violations — fix, re-run)")
     return {"lint_out": {"clean": True, "files": touched,
                          "output_tail": "\n".join(tails)[-2000:]},
             "status": "running"}
@@ -303,14 +303,14 @@ def finalize(state: RepurposeState) -> RepurposeState:
     """batches.json upsert: pipelines.repurpose = done (creates the entry when Lane 3
     runs first for a batch)."""
     cmd = _cmd_for(state, "finalize", _lane3_cmd(state, "finalize"))
-    rc, output = _run_streaming(cmd, lane=6, node="finalize",
-                                stub=state.get("stub", ""))
+    rc, output = run_streaming(cmd, lane=6, node="finalize",
+                               stub=state.get("stub", ""))
     reg = next((m.group(1) for m in map(REGISTERED_RE.match, output.splitlines())
                 if m), None)
     parsed = {"registered": reg, "output_tail": output[-2000:]}
     if rc != 0:
-        return _fail("finalize_out", parsed, rc, output,
-                     "lane3_batch.py --stage finalize")
+        return fail_node("finalize_out", parsed, rc, output,
+                         "lane3_batch.py --stage finalize")
     return {"finalize_out": parsed, "status": "running"}
 
 
@@ -320,12 +320,12 @@ def verify_finalize(state: RepurposeState) -> RepurposeState:
         return {"repurpose": {"batch": state.get("batch"), "stub": True,
                               "images_ok": state.get("generate_out", {}).get("ok", 0)},
                 "status": "done"}
-    reg = _read_json(Path(state["registry_root"]) / "batches.json", None)
+    reg = read_json(Path(state["registry_root"]) / "batches.json", None)
     if not isinstance(reg, dict) or not isinstance(reg.get("batches"), list):
         return {"status": "failed", "error": "batches.json unreadable after finalize"}
     entry = next((b for b in reg["batches"] if b.get("batch") == state["batch"]), None)
     held_file = Path(state["plan_path"]).with_name(f"{state['batch']}-lane3-held.json")
-    held = (_read_json(held_file, {}) or {}).get("held") or {} if held_file.is_file() else {}
+    held = (read_json(held_file, {}) or {}).get("held") or {} if held_file.is_file() else {}
     n_held = sum(len(v) for v in held.values())
     flag = (entry.get("pipelines") or {}).get("repurpose") if entry else None
     want_flag = "partial" if n_held else "done"
@@ -338,7 +338,7 @@ def verify_finalize(state: RepurposeState) -> RepurposeState:
     per_queue = {}
     for plan_key, keys in (state.get("expected_entries") or {}).items():
         if keys:
-            data = _read_json(Path(state["data_dir"]) / QUEUES[plan_key][0], {})
+            data = read_json(Path(state["data_dir"]) / QUEUES[plan_key][0], {})
             per_queue[QUEUES[plan_key][0]] = {
                 "planned": len(keys),
                 "queue_total": len(data.get(QUEUES[plan_key][1], []))
