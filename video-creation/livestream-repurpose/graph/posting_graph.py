@@ -78,7 +78,7 @@ def post(state: PostState) -> PostUpdate:
     if rc != 0:
         return {"status": "failed",
                 "error": f"{script} exited {rc} — READ THE LOG before any re-run: "
-                         f"the post may have landed (check longs.json + the platform page)."}
+                         f"the post may have landed (check longs.json for a longform post, shorts.json for a short, + the platform page)."}
     return {"post_out": {"rc": rc}}
 
 
