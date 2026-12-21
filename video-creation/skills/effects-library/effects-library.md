@@ -19,12 +19,23 @@ they are just effects, regardless of sound or not."_
   the screenplay, never sprinkled across every video by default.
 - **Which theme:** `kinetic-text-2023` for a bright head-to-head / straight-to-the-point explainer; **`halloween-2022` for
   a horror / Halloween register** (a scary, high-stakes explainer); **`elegant-promo-2022` for a serious news-promo run of
-  2 to 4 dated or labelled fact cards** over photos or footage (cool and measured, never loud). One theme per video or per chapter, never two themes
+  2 to 4 dated or labelled fact cards** over photos or footage (cool and measured, never loud); **`board-camera-2026`
+  ("Board camera") for an animation-first explainer of how a system works**: one world of separate objects and one camera
+  that never cuts, a whole passage at a time (its rules are `../../longform-edited/skills/board-camera/board-camera.md`,
+  the theme row only catalogs the moves and plays the examples). One theme per video or per chapter, never two themes
   mixed inside one chapter. Each theme row's `rule` says how it is used whole.
 - **The catalog of record is `video-creation/assets/effects/library.json`**: `devices` (keyed by id, the motion numbers at
   1920x1080, the sound ids and offsets, the asset paths, the source-video cues) + `themes` (keyed by id: source, look,
   cue sheet, textures, graphics, the device list, the rule for when to pick it). Theme files live beside it:
   `assets/effects/themes/<theme>/CUE-SHEET.md` (the time-ordered map of the source video), `textures/`, `graphics/`.
+- **A theme may name its MUSIC** (Mike, 2026-12-20, on the kitchen video: "your choice of music for this type of video is
+  awesome. maybe we should add them to the same effects page for this style"): `music: {rule, source_plan, tracks: [{id,
+  bed, role, play_from_sec, seat, why}]}` on the theme row. `id` is a row of the MUSIC catalog
+  (`assets/music/library.json`): the file stays there, as a sound stays in the SFX catalog. `rule` says what kind of bed
+  carries the look and how it is seated; each track says what it did in the source video. The browse page plays every bed
+  from the catalog's own file, started where the video used it; `effects_catalog.py check` fails on an id the music catalog
+  does not hold. It is a record of what worked, not a licence to repeat: the usage ledger
+  (`../usage-ledger/usage-ledger.md`) still asks a new video not to reuse the tracks of the video before it.
 - **Sounds stay in the SFX catalog** (`assets/sfx/<set>/library.json`, every file a row, `sfx_catalog.py check`). A device
   names its sounds by catalog id; the edit plan's `[WHOOSH]` / `[ACCENT]` rows name the same id. The 2023 set is
   `assets/sfx/kinetic-text/`, the 2022 set `assets/sfx/halloween-2022/`, each row carrying `device`.
@@ -48,11 +59,14 @@ python video-creation/skills/effects-library/scripts/effects_gallery.py [--force
                                                                                    # demo render (approved) AND the source-video excerpt at
                                                                                    # its `browse_cues`, both with sound; excerpts are cut
                                                                                    # once from the theme's `sources` videos (gitignored
-                                                                                   # mp4s, tracked html), mirrors assets/transitions/browse/
+                                                                                   # mp4s, tracked html), mirrors assets/transitions/browse/;
+                                                                                   # a theme with `music` gets a last card, "Music for this
+                                                                                   # look": each bed an audio player on the catalog's file
 python video-creation/skills/effects-library/scripts/effects_catalog.py check      # EFFECTS-CATALOG PASS|FAIL: every device's
                                                                                    # sound ids exist in the SFX index, every asset
                                                                                    # path and engine file exists, every device has
-                                                                                   # exactly one theme; PENDING rows are WARNs; a
+                                                                                   # exactly one theme, every music id a theme names
+                                                                                   # is in the music catalog; PENDING rows are WARNs; a
                                                                                    # `house_rule_conflict` row is DOCUMENTATION ONLY
                                                                                    # (WARN, and FAIL if it names an engine)
 python video-creation/skills/effects-library/scripts/effects_catalog.py report [--theme <id>] [--grep <text>]   # the picker's view
@@ -102,6 +116,29 @@ adding a device, a `browse_cues` window or a demo render (it skips excerpts alre
    folder under `assets/sfx/` (`sfx-library.md` section 3).
 3. A NEW ENGINE: `remotion/src/effects/<theme>/<Device>.tsx`, parametric (every number from the row is a prop with the
    row's value as default), plus a row in the theme's demo comp; set `engine` on the device row; `check` must PASS.
+
+## 5d. State (2026-12-20)
+
+- **NEW THEME `board-camera-2026` (label "Board camera", Mike's to rename), captured 2026-12-20 from the `kitchen` video
+  (AI Engineering Simplified, 12:27).** What it is: one world of separate objects and one camera that never cuts. What the
+  library holds for it: **10 devices**, **21 source excerpts** and **6 music beds**.
+  - Seven devices are camera moves, all ONE shared engine, `src/board/camera.tsx` in the Remotion repo (written
+    `../board/camera.tsx` on the rows, because the check looks from `src/effects/`): `bc-push-in` (and its variant `dive`),
+    `bc-pull-back-aside`, `bc-into-the-picture`, `bc-fast-travel`, `bc-big-pull-back`, `bc-follow`, and the modifier
+    `bc-rest-drift`. Three are what happens ON the wall and have no shared engine (each video draws its own parts):
+    `bc-arrive-on-word`, `bc-marks` (stamp, ring, highlighter, pen line), `bc-process-runs`.
+  - Every number on the rows is READ from the kitchen composition's camera keys (153 of them over seven worlds; a move
+    lasts 0.34 to 1.7 s, 0.56 s at the median) or measured on the finished file with `motion_read.py`.
+  - All but one device were SILENT in the source. `bc-big-pull-back` carries the catalog whoosh `cinematic-whoosh-06`.
+  - It is the first theme with `music` (section 1): the six beds of the kitchen's MUSIC-PLAN, seated about 23 dB under the
+    voice.
+  - Files: `themes/board-camera-2026/CUE-SHEET.md` (the kitchen's camera plan, every beat of the seven worlds) and
+    `themes/board-camera-2026/_source/kitchen/kitchen-FINAL.mp4` (the finished video, git-ignored, the ONLY copy once
+    the project folder is deleted). Browse page: `browse/board-camera/gallery.html`.
+  - The RULES of the look are not in this library: `video-creation/longform-edited/skills/board-camera/board-camera.md`
+    (the look approved as parts, the camera plan in words, the motion test before the build, the gate). Not done: the two
+    looks' stylesheets (order tickets, night kitchen) still live in the kitchen project's Remotion files and are not
+    shared kit; no agent is dedicated to building a world.
 
 ## 5. State (2026-11-09)
 

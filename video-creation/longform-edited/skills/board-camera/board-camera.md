@@ -4,6 +4,11 @@ _Canonical skill (Mike, 2026-12-20). The rule for an **animation-first** video: 
 Eckel's video", for "one board", for "zooming in and zooming out", this file is what gets built. Code: `motion_read.py`
 and `frame_sheets.py` here; the camera itself is `src/board/camera.tsx` in the Remotion repo. First video: `kitchen`._
 
+**To SEE it:** the look is the theme "Board camera" (`board-camera-2026`) of the effects library. Its browse page plays 21
+examples cut from the kitchen video, one card per kind of move, and the six music beds that carried them:
+`video-creation/assets/effects/browse/board-camera/gallery.html` (catalog rows: `video-creation/assets/effects/library.json`;
+how the library works: `video-creation/skills/effects-library/effects-library.md`). This file stays the rules.
+
 ## What it is, in 4 lines
 
 1. **One world.** A dark wall far bigger than the frame, with separate OBJECTS on it and bare wall between them.
@@ -173,3 +178,5 @@ The assets a world loads sit in the video's `assets/board/`.
 - **2026-12-20, kitchen, later the same day.** "Now that we have this style under control": the rest of Chapter 2,
   rules 1, 2, 4 and 6, hands and eyes and the correction rebuilt as worlds and mounted (step 6). The night-kitchen look
   is copied out of the approved chart HTML by a generator, never retyped.
+- **2026-12-20, kitchen delivered.** Mike: "this video is amazing". The look entered the effects library as the theme
+  `board-camera-2026` (10 devices, 21 examples, the kitchen's six music beds), at his request.
