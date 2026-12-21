@@ -150,7 +150,7 @@ def date_ms(s: str | None) -> int | None:
 
 
 def parsed_ms(s: str) -> int:
-    """date_ms of a date that parsed once already: each caller's passed a window filter, or is the X cache's isoformat() stamp."""
+    """date_ms of a date that parsed once already: each caller's passed a window filter, or fetched_age's own check."""
     ms = date_ms(s)
     assert ms is not None
     return ms
@@ -392,6 +392,11 @@ def fmt_age(iso: str, now: int) -> str:
     if h < 24:
         return str(h) + "h ago"
     return str(h // 24) + "d " + str(h % 24) + "h ago"
+
+
+def fetched_age(stamp: str | None, now: int) -> str:
+    """fmt_age of the X cache's fetched_at, a stamp a hand edit can break: "at an unknown time" when it doesn't parse."""
+    return fmt_age(stamp, now) if stamp and date_ms(stamp) is not None else "at an unknown time"
 
 
 def fmt_day_age(yyyymmdd: str, today_day: str) -> str:
@@ -786,7 +791,7 @@ def render(now: int, days: float, cfg: Config, creator_results: list[Json], news
                 + '<span class="video-meta">' + esc(acc.get("note") or "") + "</span>"
                 + "</div>" + body)
         x_section = ('<div class="video-meta" style="margin-bottom:10px">X posts fetched '
-                     + esc(fmt_age(x_policy["fetched_at"], now))
+                     + esc(fetched_age(x_policy["fetched_at"], now))
                      + " (refresh: python fetch-x-policy.py, then rebuild)</div>"
                      + "\n".join(blocks))
     policy_section = ('<section class="creator">'
@@ -856,8 +861,7 @@ def main() -> None:
     cutoff = now - days * 864e5
     cutoff_day = day_str(cutoff)
 
-    print("Fetching " + str(len(cfg["creators"])) + " creator feeds, " + str(len(cfg["outlets"]))
-          + " outlet channels (yt-dlp, slow), " + str(len(cfg["sites"])) + " article feeds...", flush=True)
+    print("Fetching " + str(len(cfg["creators"])) + " creator feeds, " + str(len(cfg["outlets"])) + " outlet channels (yt-dlp, slow), " + str(len(cfg["sites"])) + " article feeds...", flush=True)
     workers = len(cfg["creators"]) + len(cfg["outlets"]) + len(cfg["sites"]) + 1
     with ThreadPoolExecutor(max_workers=workers) as pool:
         f_creators = [pool.submit(fetch_creator, c, cutoff) for c in cfg["creators"]]
@@ -871,8 +875,7 @@ def main() -> None:
 
     # Machine-readable dump of the article list so curation (picking the best stories for
     # video-ideas.json) doesn't require scraping the HTML back.
-    (DIR / "articles.json").write_text(
-        json.dumps(sorted_articles(site_results), indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
+    (DIR / "articles.json").write_text(json.dumps(sorted_articles(site_results), indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
 
     html, counts = render(now, days, cfg, creator_results, news_results, site_results, polymarket)
     out_path = DIR / "dashboard.html"
@@ -881,13 +884,10 @@ def main() -> None:
     for r in creator_results:
         print(r["name"].ljust(18) + ("ERROR: " + r["error"] if r["error"] else str(len(r["videos"])) + " video(s)"))
     for r in news_results:
-        print((r["name"] + " (news)").ljust(22)
-              + ("ERROR: " + r["error"] if r["error"] else str(len(r["clips"])) + " crypto clip(s)"))
+        print((r["name"] + " (news)").ljust(22) + ("ERROR: " + r["error"] if r["error"] else str(len(r["clips"])) + " crypto clip(s)"))
     for r in site_results:
-        print((r["name"] + " (site)").ljust(22)
-              + ("ERROR: " + r["error"] if r["error"] else str(len(r["articles"])) + " article(s)"))
-    print("Polymarket".ljust(22) + str(len(polymarket["events"])) + " event(s)"
-          + (" ERRORS: " + "; ".join(polymarket["errors"]) if polymarket["errors"] else ""))
+        print((r["name"] + " (site)").ljust(22) + ("ERROR: " + r["error"] if r["error"] else str(len(r["articles"])) + " article(s)"))
+    print("Polymarket".ljust(22) + str(len(polymarket["events"])) + " event(s)" + (" ERRORS: " + "; ".join(polymarket["errors"]) if polymarket["errors"] else ""))
     x_policy = cfg["x_policy"]
     print("X policy cache".ljust(22)
           + ("fetched " + x_policy["fetched_at"] if x_policy else "none (run fetch-x-policy.py)"))
