@@ -14,6 +14,7 @@ the part under review starts (everything before it is printed under ALREADY HEAR
 machine line: SPOKEN-TEXT lines=N words=N chapters=N (and the words per chapter above it).
 """
 import argparse
+import io
 import re
 import sys
 from pathlib import Path
@@ -22,15 +23,16 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import script_common as SC  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
-def chapter_key(section):
+def chapter_key(section: str | None) -> str:
     m = re.match(r"^\s*(CH\s*\d+|SLIDE\s*\d+)", section or "", re.I)
     return re.sub(r"\s+", "", m.group(1)).upper() if m else (section or "").strip()
 
 
-def build(text, start=None):
+def build(text: str, start: str | None = None) -> tuple[list[str], dict[str, int], list[str], int]:
     p = SC.parse(text)
     out, counts, order = [], {}, []
     started = start is None
@@ -47,6 +49,7 @@ def build(text, start=None):
                 out.append("")
                 out.append("===== UNDER REVIEW (report on these chapters) =====")
             out.append("")
+            assert e["section"] is not None     # a spoken line only ever sits under a `## CH<n>` heading
             out.append(f"## {e['section'].strip()}")
             cur = key
             order.append(key)
@@ -55,7 +58,7 @@ def build(text, start=None):
     return out, counts, order, sum(1 for e in p["lines"] if e["tag"] in SC.SPOKEN_TAGS and e["text"])
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="The spoken words of a SCRIPT.md, as a listener hears them.")
     ap.add_argument("script")
     ap.add_argument("--from", dest="start", default=None, help="the first chapter under review, e.g. CH6")
