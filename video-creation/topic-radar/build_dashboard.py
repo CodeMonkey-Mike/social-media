@@ -22,6 +22,7 @@ The page it writes is byte-for-byte what the JavaScript builder wrote for the sa
 2026-11-23 before the JS file was deleted), so the number and date helpers below copy JavaScript's
 rounding and date parsing on purpose. Do not "simplify" them to Python's defaults.
 """
+import io
 import json
 import math
 import re
@@ -36,8 +37,9 @@ from datetime import datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from radar_types import Article, Clip, Config, DatedClip, Json, Market, PmEvent, Polymarket, RssItem, Runner, Video
 
-if hasattr(sys.stdout, "reconfigure"):
+if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 # How deep to page each outlet's uploads tab. High-volume channels (Fox Business, CNBC) post 50+
@@ -45,15 +47,9 @@ if hasattr(sys.stdout, "reconfigure"):
 NEWS_DEPTH = 400
 
 # re.ASCII keeps \b and \w ASCII-only and the case-insensitive match ASCII-only, as in JavaScript.
-CRYPTO_RE = re.compile(
-    r"\b(crypto|cryptocurrenc\w*|bitcoin|btc|ethereum|ether|eth|stablecoin\w*|"
-    r"blockchain|coinbase|binance|kraken|xrp|ripple|solana|kaspa|dogecoin|"
-    r"altcoin\w*|digital assets?|tether|usdc|usdt|saylor|microstrategy|satoshi|"
-    r"web3|tokeniz\w*|genius act|defi|memecoin\w*|meme coin\w*)\b",
-    re.IGNORECASE | re.ASCII)
+CRYPTO_RE = re.compile(r"\b(crypto|cryptocurrenc\w*|bitcoin|btc|ethereum|ether|eth|stablecoin\w*|" r"blockchain|coinbase|binance|kraken|xrp|ripple|solana|kaspa|dogecoin|" r"altcoin\w*|digital assets?|tether|usdc|usdt|saylor|microstrategy|satoshi|" r"web3|tokeniz\w*|genius act|defi|memecoin\w*|meme coin\w*)\b", re.IGNORECASE | re.ASCII)
 
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
-      "Chrome/126.0 Safari/537.36")
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " "Chrome/126.0 Safari/537.36")
 
 DIR = Path(__file__).resolve().parent
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
@@ -67,11 +63,11 @@ WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"]  # en-GB
 
 
-def read_json(name):
+def read_json(name: str):
     return json.loads((DIR / name).read_text(encoding="utf-8"))
 
 
-def load_config():
+def load_config() -> Config:
     return {
         "creators": read_json("creators.json"),
         "outlets": read_json("outlets.json"),
@@ -85,7 +81,7 @@ def load_config():
 
 # ---------- JavaScript-compatible helpers ----------
 
-def js_str(v):
+def js_str(v: object) -> str:
     """String(v) for the values that reach the page."""
     if v is None:
         return "undefined"
@@ -96,12 +92,12 @@ def js_str(v):
     if isinstance(v, float):
         if math.isnan(v):
             return "NaN"
-        if math.isfinite(v) and v == int(v):
+        if math.isfinite(v) and v.is_integer():
             return str(int(v))
     return str(v)
 
 
-def js_number(v):
+def js_number(v: object) -> float:
     """Number(v): NaN when it is not a number."""
     if v is None or v == "":
         return 0.0
@@ -115,13 +111,13 @@ def js_number(v):
         return math.nan
 
 
-def num_or0(v):
+def num_or0(v: object) -> float:
     """Number(v) || 0."""
     x = js_number(v)
     return 0 if math.isnan(x) else x
 
 
-def js_round(x):
+def js_round(x: float) -> float:
     """Math.round: halves go up (toward +infinity). Python's round() sends halves to the even digit."""
     if math.isnan(x):
         return x
@@ -129,12 +125,12 @@ def js_round(x):
     return f + 1 if x - f >= 0.5 else f
 
 
-def to_fixed1(x):
+def to_fixed1(x: float) -> str:
     """(x).toFixed(1): halves go up on the exact binary value, so 1.25 -> "1.3" (Python's :.1f gives "1.2")."""
     return str(Decimal(x).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
 
-def date_ms(s):
+def date_ms(s: str | None) -> int | None:
     """new Date(s).getTime() for the date shapes these feeds carry; None where JavaScript gives NaN."""
     s = (s or "").strip(JS_TRIM)
     if not s:
@@ -153,21 +149,26 @@ def date_ms(s):
     return (dt - EPOCH) // timedelta(milliseconds=1)
 
 
-def esc(s):
-    return (js_str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-            .replace('"', "&quot;").replace("'", "&#39;"))
+def parsed_ms(s: str) -> int:
+    """date_ms of a date that parsed once already: each caller's passed a window filter, or is the X cache's isoformat() stamp."""
+    ms = date_ms(s)
+    assert ms is not None
+    return ms
 
 
-def decode_entities(s):
+def esc(s: object) -> str:
+    return (js_str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;").replace("'", "&#39;"))
+
+
+def decode_entities(s: str) -> str:
     s = re.sub(r"<!\[CDATA\[([\s\S]*?)\]\]>", lambda m: m.group(1), s)
-    s = (s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
-         .replace("&quot;", '"'))
+    s = (s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"'))
     s = re.sub(r"&#0?39;", "'", s).replace("&apos;", "'")
     s = re.sub(r"&#([0-9]+);", lambda m: chr(int(m.group(1))), s)
     return s.strip(JS_TRIM)
 
 
-def http_text(url, headers=None):
+def http_text(url: str, headers: dict[str, str] | None = None) -> str:
     """GET a URL as UTF-8 text. A non-2xx answer raises "HTTP <status>", as the JS builder reported it."""
     req = urllib.request.Request(url, headers=headers or {})
     try:
@@ -181,14 +182,14 @@ def http_text(url, headers=None):
 
 # ---------- Tab 1: creators via YouTube RSS ----------
 
-def _get(block, pattern):
+def _get(block: str, pattern: str) -> str:
     m = re.search(pattern, block)
     return (m.group(1) if m else "") or ""
 
 
-def parse_feed(xml):
+def parse_feed(xml: str) -> list[Video]:
     """Minimal Atom parsing: YouTube's feed shape is stable and machine-generated."""
-    entries = []
+    entries: list[Video] = []
     for block in xml.split("<entry>")[1:]:
         views = _get(block, r'<media:statistics views="([0-9]+)"')
         entries.append({
@@ -201,7 +202,7 @@ def parse_feed(xml):
     return entries
 
 
-def creator_videos(xml, cutoff):
+def creator_videos(xml: str, cutoff: float) -> list[Video]:
     """The feed's entries inside the window, newest first."""
     dated = [(date_ms(v["published"]), v) for v in parse_feed(xml)]
     kept = [(ms, v) for ms, v in dated if ms is not None and ms >= cutoff]
@@ -209,7 +210,7 @@ def creator_videos(xml, cutoff):
     return [v for _, v in kept]
 
 
-def fetch_creator(c, cutoff):
+def fetch_creator(c: Json, cutoff: float) -> Json:
     url = "https://www.youtube.com/feeds/videos.xml?channel_id=" + c["channel_id"]
     try:
         return {**c, "videos": creator_videos(http_text(url), cutoff), "error": None}
@@ -219,9 +220,8 @@ def fetch_creator(c, cutoff):
 
 # ---------- Tab 2: news outlets via yt-dlp ----------
 
-def ytdlp(args):
-    r = subprocess.run(["yt-dlp", *args], capture_output=True,
-                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+def ytdlp(args: list[str]) -> str:
+    r = subprocess.run(["yt-dlp", *args], capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     out = r.stdout.decode("utf-8", errors="replace")
     # yt-dlp exits non-zero on partial failures (e.g. one hidden video); keep whatever it printed as
     # long as we got output.
@@ -231,7 +231,7 @@ def ytdlp(args):
     return out
 
 
-def outlet_clips(o, cutoff_day, run=None):
+def outlet_clips(o: Json, cutoff_day: str, run: Runner | None = None) -> list[Clip]:
     run = run or ytdlp
     out = run([
         "--no-update", "--flat-playlist",
@@ -240,12 +240,12 @@ def outlet_clips(o, cutoff_day, run=None):
         "--print", "%(id)s\t%(upload_date)s\t%(title)s",
         "https://www.youtube.com/channel/" + o["channel_id"] + "/videos",
     ])
-    matches = []
+    matches: list[Clip] = []
     for line in re.split(r"\r?\n", out):
         if not line:
             continue
         parts = line.split("\t")
-        v = {"videoId": parts[0], "date": parts[1] if len(parts) > 1 else None,
+        v: Clip = {"videoId": parts[0], "date": parts[1] if len(parts) > 1 else None,
              "title": "\t".join(parts[2:]), "outlet": o["name"]}
         if CRYPTO_RE.search(v["title"]):
             matches.append(v)
@@ -254,7 +254,7 @@ def outlet_clips(o, cutoff_day, run=None):
     # Resolve missing dates per video (matches only, so a handful of requests). The uploads tab is
     # chronological, so once matches fall past the cutoff twice in a row, everything after is older:
     # stop.
-    clips = []
+    clips: list[Clip] = []
     older = 0
     for v in matches:
         if not v["date"] or v["date"] == "NA":
@@ -272,7 +272,7 @@ def outlet_clips(o, cutoff_day, run=None):
     return clips
 
 
-def fetch_outlet(o, cutoff_day):
+def fetch_outlet(o: Json, cutoff_day: str) -> Json:
     try:
         return {**o, "clips": outlet_clips(o, cutoff_day), "error": None}
     except Exception as e:
@@ -281,13 +281,13 @@ def fetch_outlet(o, cutoff_day):
 
 # ---------- Tab 3: crypto news sites via RSS ----------
 
-def parse_rss_items(xml):
+def parse_rss_items(xml: str) -> list[RssItem]:
     """RSS 2.0 <item> feeds and Atom <entry> feeds both come through here; normalized to
     {title, link, pubDate, thumb}."""
     item_re = "<item[" + JS_SPACE + ">]"
     entry_re = "<entry[" + JS_SPACE + ">]"
     is_atom = not re.search(item_re, xml) and bool(re.search(entry_re, xml))
-    items = []
+    items: list[RssItem] = []
     for block in re.split(entry_re if is_atom else item_re, xml)[1:]:
         items.append({
             "title": decode_entities(_get(block, r"<title[^>]*>([\s\S]*?)</title>")),
@@ -302,8 +302,8 @@ def parse_rss_items(xml):
     return items
 
 
-def site_articles(s, xml, cutoff):
-    out = []
+def site_articles(s: Json, xml: str, cutoff: float) -> list[Article]:
+    out: list[Article] = []
     for a in parse_rss_items(xml):
         ms = date_ms(a["pubDate"]) if a["pubDate"] else None
         if a["title"] and a["link"] and ms is not None and ms >= cutoff:
@@ -311,7 +311,7 @@ def site_articles(s, xml, cutoff):
     return out
 
 
-def fetch_site(s, cutoff):
+def fetch_site(s: Json, cutoff: float) -> Json:
     try:
         xml = http_text(s["feed"], {"User-Agent": UA, "Accept": "application/rss+xml,application/xml,*/*"})
         return {**s, "articles": site_articles(s, xml, cutoff), "error": None}
@@ -321,17 +321,17 @@ def fetch_site(s, cutoff):
 
 # ---------- Tab 4: Polymarket odds ----------
 
-def polymarket_events(q, data, per_query, seen):
+def polymarket_events(q: str, data: Json, per_query: int, seen: set[object]) -> list[PmEvent]:
     """The events one search answer adds (most 24h volume first, each event once across queries)."""
-    live = [e for e in (data.get("events") or [])
+    live: list[Json] = [e for e in (data.get("events") or [])
             if e.get("active") and not e.get("closed") and not e.get("archived")]
     live.sort(key=lambda e: -num_or0(e.get("volume24hr")))
-    events = []
+    events: list[PmEvent] = []
     for e in live[:per_query]:
         if e.get("id") in seen:
             continue
         seen.add(e.get("id"))
-        markets = []
+        markets: list[Market] = []
         for m in e.get("markets") or []:
             if not (m.get("active") and not m.get("closed")):
                 continue
@@ -361,10 +361,10 @@ def polymarket_events(q, data, per_query, seen):
     return events
 
 
-def fetch_polymarket(pm_config):
-    seen = set()
-    events = []
-    errors = []
+def fetch_polymarket(pm_config: Json) -> Polymarket:
+    seen: set[object] = set()
+    events: list[PmEvent] = []
+    errors: list[str] = []
     for q in pm_config["queries"]:
         try:
             text = http_text("https://gamma-api.polymarket.com/public-search?q=" + urllib.parse.quote(q, safe="-_.!~*'()"),
@@ -377,7 +377,7 @@ def fetch_polymarket(pm_config):
 
 # ---------- Formatting ----------
 
-def fmt_views(n):
+def fmt_views(n: float) -> str:
     if n >= 1e6:
         return re.sub(r"\.0$", "", to_fixed1(n / 1e6)) + "M"
     if n >= 1e3:
@@ -385,8 +385,8 @@ def fmt_views(n):
     return js_str(n)
 
 
-def fmt_age(iso, now):
-    h = js_round((now - date_ms(iso)) / 36e5)
+def fmt_age(iso: str, now: int) -> str:
+    h = js_round((now - parsed_ms(iso)) / 36e5)
     if h < 1:
         return "just now"
     if h < 24:
@@ -394,9 +394,9 @@ def fmt_age(iso, now):
     return str(h // 24) + "d " + str(h % 24) + "h ago"
 
 
-def fmt_day_age(yyyymmdd, today_day):
+def fmt_day_age(yyyymmdd: str, today_day: str) -> str:
     """upload_date is day-resolution (YYYYMMDD, approximate)."""
-    def d(s):
+    def d(s: str) -> datetime:
         return datetime(int(s[0:4]), int(s[4:6]), int(s[6:8]))
     days = (d(today_day) - d(yyyymmdd)).days
     if days <= 0:
@@ -406,21 +406,21 @@ def fmt_day_age(yyyymmdd, today_day):
     return "~" + str(days) + "d ago"
 
 
-def fmt_vol(n):
+def fmt_vol(n: float) -> str:
     return "$" + to_fixed1(n / 1e6) + "M" if n >= 1e6 else "$" + str(js_round(n / 1e3)) + "K"
 
 
-def fmt_generated(now):
+def fmt_generated(now: int) -> str:
     """new Date(now).toLocaleString("en-GB", {weekday, day, month: short, hour, minute}): "Mon 23 Nov, 13:05"."""
     d = datetime.fromtimestamp(now / 1000)
     return "%s %d %s, %02d:%02d" % (WEEKDAYS[d.weekday()], d.day, MONTHS[d.month - 1], d.hour, d.minute)
 
 
-def day_str(ms):
+def day_str(ms: float) -> str:
     return datetime.fromtimestamp(ms / 1000).strftime("%Y%m%d")
 
 
-def video_row(href, thumb, title, meta_html):
+def video_row(href: str, thumb: str, title: str, meta_html: str) -> str:
     thumb_html = ('<img class="video-thumb" src="' + esc(thumb) + '" loading="lazy" alt="">' if thumb
                   else '<div class="video-thumb thumb-ph">&#128240;</div>')
     return ('<a class="video-row" href="' + esc(href) + '" target="_blank" rel="noopener">'
@@ -432,7 +432,7 @@ def video_row(href, thumb, title, meta_html):
             + "</a>")
 
 
-def idea_block_for(ideas, tab, key, rendered):
+def idea_block_for(ideas: list[Json], tab: str, key: str, rendered: set[int]) -> str:
     """Render the idea block for a row if an un-rendered idea matches its key."""
     for n, idea in enumerate(ideas):
         if idea.get("tab") == tab and key in idea["match"] and n not in rendered:
@@ -660,17 +660,17 @@ PAGE_TAIL = """
 """
 
 
-def sorted_news(news_results):
+def sorted_news(news_results: list[Json]) -> list[DatedClip]:
     clips = [v for r in news_results for v in r["clips"]]
     return sorted(clips, key=lambda v: v["date"], reverse=True)  # reverse keeps ties in order, as JS sort
 
 
-def sorted_articles(site_results):
-    arts = [a for r in site_results for a in r["articles"]]
-    return sorted(arts, key=lambda a: -date_ms(a["pubDate"]))
+def sorted_articles(site_results: list[Json]) -> list[Article]:
+    arts: list[Article] = [a for r in site_results for a in r["articles"]]
+    return sorted(arts, key=lambda a: -parsed_ms(a["pubDate"]))
 
 
-def render(now, days, cfg, creator_results, news_results, site_results, polymarket):
+def render(now: int, days: float, cfg: Config, creator_results: list[Json], news_results: list[Json], site_results: list[Json], polymarket: Polymarket) -> tuple[str, dict[str, int]]:
     """The whole dashboard page for one set of fetched results. Returns (html, counts)."""
     cutoff = now - days * 864e5
     today_day = day_str(now)
@@ -681,7 +681,7 @@ def render(now, days, cfg, creator_results, news_results, site_results, polymark
     total_videos = sum(len(r["videos"]) for r in creator_results)
     news_clips = sorted_news(news_results)
     articles = sorted_articles(site_results)
-    rendered_ideas = set()
+    rendered_ideas: set[int] = set()
 
     creator_sections = []
     for r in creator_results:
@@ -753,7 +753,7 @@ def render(now, days, cfg, creator_results, news_results, site_results, polymark
     odds_cards = "\n".join(odds_cards)
     pm_errors = "".join('<div class="feed-error">Polymarket ' + esc(e) + "</div>" for e in polymarket["errors"])
 
-    def in_window(p):
+    def in_window(p: Json) -> bool:
         ms = date_ms(p.get("timestamp"))
         return ms is not None and ms >= cutoff
 
@@ -835,7 +835,7 @@ def render(now, days, cfg, creator_results, news_results, site_results, polymark
 
 # ---------- Main ----------
 
-def parse_days(argv):
+def parse_days(argv: list[str]) -> float:
     """--days N, default 5 (a missing, zero or non-numeric value also gives 5, as the JS builder did)."""
     if "--days" in argv:
         i = argv.index("--days")
@@ -849,7 +849,7 @@ def parse_days(argv):
     return 5
 
 
-def main():
+def main() -> None:
     days = parse_days(sys.argv)
     cfg = load_config()
     now = time.time_ns() // 1_000_000

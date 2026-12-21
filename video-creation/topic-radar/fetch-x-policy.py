@@ -19,6 +19,9 @@ import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
+
+from radar_types import XPost
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
@@ -36,10 +39,10 @@ HERE     = Path(__file__).parent
 ACCOUNTS = json.loads((HERE / "x-accounts.json").read_text(encoding="utf-8"))
 OUT_FILE = HERE / "x-policy.json"
 
-DAYS = 5
+days = 5
 if "--days" in sys.argv:
-    DAYS = int(sys.argv[sys.argv.index("--days") + 1])
-CUTOFF = datetime.now(timezone.utc) - timedelta(days=DAYS)
+    days = int(sys.argv[sys.argv.index("--days") + 1])
+CUTOFF = datetime.now(timezone.utc) - timedelta(days=days)
 
 
 def parse_count(text: str) -> int:
@@ -55,7 +58,11 @@ def parse_count(text: str) -> int:
     return int(num)
 
 
-def scrape_account(page, handle: str) -> list[dict]:
+# Types: the type checker's environment has no Playwright, so a Playwright page is typed Any.
+
+
+def scrape_account(page: Any, handle: str) -> list[XPost]:
+    posts: list[XPost]
     posts, seen = [], set()
     page.goto(f"https://x.com/{handle}", wait_until="domcontentloaded", timeout=30_000)
     page.wait_for_timeout(3500)
@@ -126,7 +133,7 @@ def main():
                 print(f"--- @{handle} ---")
                 try:
                     posts = scrape_account(page, handle)
-                    print(f"    {len(posts)} post(s) in last {DAYS} days")
+                    print(f"    {len(posts)} post(s) in last {days} days")
                     results.append({**acc, "posts": posts, "error": None})
                 except Exception as e:
                     print(f"    ERROR: {e}")
@@ -136,7 +143,7 @@ def main():
 
     OUT_FILE.write_text(json.dumps({
         "fetched_at": datetime.now(timezone.utc).isoformat(),
-        "days": DAYS,
+        "days": days,
         "accounts": results,
     }, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\nSaved {OUT_FILE}")
