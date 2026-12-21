@@ -21,33 +21,36 @@ Prints one JSON object on stdout: { saved, bytes, source }. Exit 1 on failure (o
 never relaunch blind; per-profile kills only).
 """
 import argparse
+import io
 import json
-import os
 import random
 import subprocess
 import sys
 import time
 import urllib.request
 from pathlib import Path
+from typing import Any  # Any: a Playwright page or download (the type checker's environment has no Playwright)
+from envato_types import DownloadState
 
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # video-creation/skills/
 from cache_path import cache_path  # noqa: E402  shared tool cache: video-creation/cache/<tool>/
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 PROFILE_DIR = r"C:\Users\mnede\AppData\Local\Google\Chrome\envato-profile"
 CAP_BYTES = 800_000_000
 
 
-def rnd(a, b):
+def rnd(a: int, b: int) -> float:
     return random.randint(a, b) / 1000
 
 
-def log(msg):
+def log(msg: str) -> None:
     print(msg, file=sys.stderr, flush=True)
 
 
-def dismiss_promo(page):
+def dismiss_promo(page: Any) -> None:
     """Close any visible promo modal (2026-11-10: the "You asked, a lot. Now you choose." AI-models dialog
     overlays the page and would intercept the Download click). Close = [role=dialog] button[aria-label=Close]."""
     closes = page.locator('[role="dialog"] button[aria-label="Close"]')
@@ -61,7 +64,7 @@ def dismiss_promo(page):
         pass
 
 
-def probe(path, entries, select=None):
+def probe(path: Path, entries: str, select: str | None = None) -> str:
     cmd = ["ffprobe", "-v", "error"] + (["-select_streams", select] if select else []) + ["-show_entries", entries, "-of", "csv=p=0", str(path)]
     return subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
 
@@ -94,8 +97,7 @@ def main():
         ap.error("item_url must be an app.envato.com item URL")
     out_dir = Path(a.dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-
-    state = {"url": None, "name": None, "gone": False}
+    state: DownloadState = {"url": None, "name": None, "gone": False}
     with sync_playwright() as p:
         ctx = p.chromium.launch_persistent_context(
             PROFILE_DIR, channel="chrome", headless=False,
@@ -129,11 +131,12 @@ def main():
         except Exception:
             ua = ""
 
-        def on_download(d):
+        def on_download(d: Any) -> None:
             if not state["url"]:
                 state["url"], state["name"] = d.url, d.suggested_filename
-
-        ctx.on("close", lambda *_: state.__setitem__("gone", True))
+        def on_close(*_: object) -> None:
+            state["gone"] = True
+        ctx.on("close", on_close)
         page.on("download", on_download)
         dl.click()
         time.sleep(rnd(1200, 2200))
@@ -154,11 +157,11 @@ def main():
                 break
             time.sleep(0.5)
         if not state["url"]:
-            raise RuntimeError("no download URL captured after clicking Download"
-                               + (" (Chrome closed/crashed before the download event)" if state["gone"] else " (Envato DOM may have changed; re-probe)"))
+            raise RuntimeError("no download URL captured after clicking Download" + (" (Chrome closed/crashed before the download event)" if state["gone"] else " (Envato DOM may have changed; re-probe)"))
         if state["gone"]:
             log("note: Chrome crashed after the download event (known Chrome-153 race); streaming with pre-click cookies")
         ext = Path(state["name"] or "").suffix or ".mov"
+        assert state["name"] is not None  # set with the url, from the download's suggested_filename (a str)
         target = out_dir / ((a.name + ext) if a.name else state["name"])
         log(f"fetching -> {target} (streaming; 4K originals are large)...")
         req = urllib.request.Request(state["url"], headers={"Cookie": cookie_header, "User-Agent": ua, "Referer": "https://app.envato.com/"})

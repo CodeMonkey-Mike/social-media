@@ -23,6 +23,7 @@ import json
 import os
 import re
 import sys
+from typing import Any  # Any: a Playwright page or locator (the type checker's environment has no Playwright)
 
 from _el import MODELS_RE, URL, launch, rnd, run, shot, vis
 
@@ -50,14 +51,14 @@ STATUS_JS = """() => [...document.querySelectorAll('*')].filter(e => !e.children
   .map(e => (e.innerText||'').trim()).filter(t => /Generating|Queued|Processing|In progress|%|remaining/i.test(t) && t.length < 40)"""
 
 
-def pause(page, lbl=""):
+def pause(page: Any, lbl: str = "") -> None:
     ms = rnd(1500, 4000)
     if lbl:
         print(f"  ~{ms / 1000:.1f}s {lbl}")
     page.wait_for_timeout(ms)
 
 
-def human_click(page, locator, lbl=""):
+def human_click(page: Any, locator: Any, lbl: str = "") -> None:
     for step in (locator.scroll_into_view_if_needed, locator.hover):
         try:
             step()
@@ -82,14 +83,14 @@ def human_click(page, locator, lbl=""):
     page.wait_for_timeout(rnd(400, 900))
 
 
-def type_human(page, locator, text):
+def type_human(page: Any, locator: Any, text: str) -> None:
     human_click(page, locator, "focus text field")
     for ch in text:
         page.keyboard.type(ch)
         page.wait_for_timeout(rnd(40, 120))
 
 
-def dismiss_popovers(page):
+def dismiss_popovers(page: Any) -> None:
     """Dismiss one-time announcement popovers / modals (radix popper) that intercept pointer events."""
     for _ in range(3):
         popper = page.locator('[data-radix-popper-content-wrapper], [role="dialog"]').first
@@ -114,7 +115,7 @@ def dismiss_popovers(page):
     print("  dismissed announcement popover(s)")
 
 
-def set_resolution(page, res):
+def set_resolution(page: Any, res: str) -> None:
     """Set Resolution (project rule 480p; the composer defaults to 720p). NON-FATAL: never blocks Generate."""
     try:
         res_pill = page.locator('[aria-label="Resolution"], button:has-text("720p"), button:has-text("1080p")').first
@@ -146,7 +147,7 @@ def set_resolution(page, res):
         print("  resolution step skipped (non-fatal):", str(e).splitlines()[0])
 
 
-def submit(page):
+def submit(page: Any) -> None:
     """Click Generate (an icon button, not a text button), accept the one-time policy modal, report status."""
     # log candidate submit buttons for the record
     cands = page.evaluate(SUBMIT_CANDIDATES_JS)

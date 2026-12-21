@@ -9,6 +9,7 @@ model. Python port of probe-model.js (2026-11-23).
 import argparse
 import json
 import re
+from typing import Callable
 
 from _el import MODELS_RE, URL, launch, run, shot
 
@@ -19,7 +20,7 @@ INFO_JS = """() => {
   return { inputs, labels: [...new Set(labels)].slice(0, 20) }; }"""
 
 
-def quiet(fn, *args, **kw):
+def quiet(fn: Callable[..., object], *args: object, **kw: object) -> object:
     try:
         return fn(*args, **kw)
     except Exception:

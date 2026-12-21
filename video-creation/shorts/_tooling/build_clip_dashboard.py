@@ -19,6 +19,7 @@ track-agnostic skill, never inline copies".
 """
 import html
 import os
+from typing import Any  # Any: a clip card's values (str, int, float), which each caller reads from its batch's parsed JSON
 
 STATUS_CLASS = {
     "raw": "s-raw",
@@ -46,7 +47,7 @@ details{margin-top:8px;font-size:12px;color:#8a8f98}summary{cursor:pointer}.src{
 """
 
 
-def build_dashboard(batch, outdir, clips, title=None, subtitle_extra=None):
+def build_dashboard(batch: str, outdir: str, clips: list[dict[str, Any]], title: str | None = None, subtitle_extra: str | None = None) -> str:
     """Write shorts/<batch>/dashboard.html IN PLACE.
 
     clips: list of dicts, in review order. Each:

@@ -42,7 +42,7 @@ def normalize(n: str) -> str:
     return f"{int(m.group(1)):02d}{m.group(2)}" if m else n.strip()
 
 
-def resolve(args, ap):
+def resolve(args: argparse.Namespace, ap: argparse.ArgumentParser) -> tuple[Path, Path, set[str]]:
     """-> (deck html, output folder, the set of numbers to render or an empty set for all)."""
     items = list(args.items)
     if args.deck or args.out:

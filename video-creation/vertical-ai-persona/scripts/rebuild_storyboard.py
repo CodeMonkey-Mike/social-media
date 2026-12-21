@@ -19,7 +19,7 @@ MANIFEST = os.path.join(PROJECT, "storyboard.json")
 DASHBOARD = os.path.join(PROJECT, "storyboard.html")
 
 
-def dur(path):
+def dur(path: str) -> float:
     try:
         out = subprocess.check_output(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path]
@@ -29,7 +29,7 @@ def dur(path):
         return 0.0
 
 
-def fmt_dur(d):
+def fmt_dur(d: float) -> str:
     d = int(round(d))
     return f"{d // 60}m {d % 60:02d}s" if d >= 60 else f"{d}s"
 

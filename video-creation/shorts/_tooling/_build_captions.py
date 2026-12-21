@@ -12,7 +12,7 @@ SHORTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 FILLER = {"uh", "um", "uhh", "umm", "mm", "hmm"}
 
-def clean_token(w):
+def clean_token(w: str) -> str:
     """Lowercase, strip, fix mishears. Returns cleaned text (may keep trailing punctuation)."""
     t = w.strip().lower()
     t = re.sub(r"\bcas+per\b", "kaspa", t)
@@ -22,7 +22,7 @@ def clean_token(w):
     t = re.sub(r"\btau\b", "tao", t)  # Mike says "tau" for $TAO; ticker is always TAO, never "tau"
     return t
 
-def core(w):
+def core(w: str) -> str:
     """Alpha/num core of a token for duplicate detection."""
     return re.sub(r"[^a-z0-9]", "", w.lower())
 

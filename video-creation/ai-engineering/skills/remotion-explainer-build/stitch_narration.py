@@ -14,6 +14,7 @@ template copied into every project's scripts/; this is the one shared copy. It n
 once (the JS stopped at the first).
 """
 import argparse
+import io
 import json
 import subprocess
 import sys
@@ -21,7 +22,8 @@ from pathlib import Path
 
 from build_timeline import GAP
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
 def filter_graph(n: int) -> str:
