@@ -106,7 +106,6 @@ def main() -> None:
     fc_path = out + ".filter.txt"
     with open(fc_path, "w", encoding="utf-8") as f:
         f.write(fc)
-    _ = args.bps.replace("M", "") and args.bps  # keep simple; cap below
     r = subprocess.run(["ffmpeg", "-y", "-i", src,
                         "-filter_complex_script", fc_path,
                         "-map", "[outv]", "-map", "[outa]",
