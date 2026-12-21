@@ -3,19 +3,22 @@ Cut raw clips for selected topics.
 Uses word-level timestamps from Whisper JSON for precision — no bleed into off-topic sections.
 """
 import json, subprocess, os
+from collections.abc import Iterable
+
+from cut_clips_types import Card, Clip, FoundSpan, WhisperSegment, Word
 
 SRC      = r"C:\Users\mnede\Documents\Claude\social-media\video-creation\livestream-repurpose\media\market update VERTICAL.mp4"
 OUT_BASE = r"C:\Users\mnede\Documents\Claude\social-media\video-creation\shorts\market-update-clips"
 JSON_SRC = r"C:\Users\mnede\Documents\Claude\social-media\video-creation\livestream-repurpose\transcripts\market update VERTICAL.json"
 
-def read_segments(json_src):
+def read_segments(json_src: str) -> list[WhisperSegment]:
     with open(json_src, encoding="utf-8") as f:
         data = json.load(f)
     return data["segments"]
 
-def build_words(segments):
+def build_words(segments: list[WhisperSegment]) -> list[Word]:
     # Build a flat word list with timestamps for granular lookup
-    all_words = []
+    all_words: list[Word] = []
     for seg in segments:
         for w in seg.get("words", []):
             all_words.append({
@@ -25,7 +28,7 @@ def build_words(segments):
             })
     return all_words
 
-def find_phrase_start(all_words, phrase, after=0):
+def find_phrase_start(all_words: list[Word], phrase: str, after: float = 0) -> float | None:
     """Return the start timestamp of the first word of `phrase` occurring after `after` seconds."""
     words = [w.strip().lower().strip(".,!?'\"") for w in phrase.split()]
     n = len(words)
@@ -36,7 +39,7 @@ def find_phrase_start(all_words, phrase, after=0):
             return all_words[i]["start"]
     return None
 
-def find_phrase_end(all_words, phrase, after=0):
+def find_phrase_end(all_words: list[Word], phrase: str, after: float = 0) -> float | None:
     """Return the end timestamp of the last word of `phrase` occurring after `after` seconds."""
     words = [w.strip().lower().strip(".,!?'\"") for w in phrase.split()]
     n = len(words)
@@ -47,7 +50,7 @@ def find_phrase_end(all_words, phrase, after=0):
             return all_words[i+n-1]["end"]
     return None
 
-def seg_end_after(segments, phrase, after=0):
+def seg_end_after(segments: list[WhisperSegment], phrase: str, after: float = 0) -> float | None:
     """Return the segment end time for the segment containing phrase."""
     phrase = phrase.lower()
     for s in segments:
@@ -58,7 +61,7 @@ def seg_end_after(segments, phrase, after=0):
 
 # ── Define clip boundaries (word-level precision) ────────────────────────────
 
-def span_line(label, start, end):
+def span_line(label: str, start: float | None, end: float | None) -> str:
     """The line printed for one segment: its times, or which of its phrases the transcript doesn't have."""
     if start is None and end is None:
         return f"{label}start and end phrases not found in the transcript"
@@ -69,7 +72,7 @@ def span_line(label, start, end):
     return f"{label}{start:.1f}s – {end:.1f}s  ({(end-start):.0f}s)"
 
 # ── Topic 7: AI Changing the Job Market  (~20:29–21:14) ──────────────────────
-def topic_7(all_words):
+def topic_7(all_words: list[Word]) -> Clip:
     t7_start = find_phrase_start(all_words, "we got this change of hands this change of hands happening")
     t7_end   = find_phrase_end(all_words, "it's probably before you know it", after=t7_start or 0)
     if not t7_end:
@@ -82,7 +85,7 @@ def topic_7(all_words):
     }
 
 # ── Topic 8: Kaspa — price scenarios + 27-day hard fork ──────────────────────
-def topic_8(all_words, segments):
+def topic_8(all_words: list[Word], segments: list[WhisperSegment]) -> Clip:
     # Seg 1: price scenarios  (~10:37–11:20)
     t8a_start = find_phrase_start(all_words, "with caspa we if this year goes well", after=600)
     if not t8a_start:
@@ -108,7 +111,7 @@ def topic_8(all_words, segments):
     }
 
 # ── Topic 10: Meme coins in a bear market  (~14:00–16:45) ────────────────────
-def topic_10(all_words):
+def topic_10(all_words: list[Word]) -> Clip:
     t10_start = find_phrase_start(all_words, "memes are not going to do anything", after=800)
     t10_end   = find_phrase_end(all_words, "risky to get into a meme in a bear market", after=t10_start or 0)
     print(span_line("Topic 10 Meme bear market:  ", t10_start, t10_end))
@@ -119,7 +122,7 @@ def topic_10(all_words):
     }
 
 # ── Topic 11: Which memes Mike actually holds ─────────────────────────────────
-def topic_11(all_words, segments):
+def topic_11(all_words: list[Word], segments: list[WhisperSegment]) -> Clip:
     # Seg 1: (~22:37–23:16) — "buy the good ones... housecoin, uranus"
     t11a_start = find_phrase_start(all_words, "buy the good ones that are tried and tested", after=1300)
     # end at "how low their prices go" — avoids bleed into Bitcoin/bear-market-general discussion
@@ -143,7 +146,7 @@ def topic_11(all_words, segments):
     }
 
 # ── Topic 13: TAO — the AI all-in-one play  (~31:34–32:41) ──────────────────
-def topic_13(all_words, segments):
+def topic_13(all_words: list[Word], segments: list[WhisperSegment]) -> Clip:
     # Use only the comprehensive TAO section; the earlier mention is only ~4 seconds
     t13_start = find_phrase_start(all_words, "same thing with tau tau is going to be a massive play", after=1800)
     t13_end   = find_phrase_end(all_words, "the market cap of casper is lower right", after=t13_start or 0)
@@ -157,20 +160,20 @@ def topic_13(all_words, segments):
         "segments": [(t13_start, t13_end)],
     }
 
-def define_clips(all_words, segments):
+def define_clips(all_words: list[Word], segments: list[WhisperSegment]) -> list[Clip]:
     return [topic_7(all_words), topic_8(all_words, segments), topic_10(all_words), topic_11(all_words, segments),
             topic_13(all_words, segments)]
 
 # ── Cut clips ─────────────────────────────────────────────────────────────────
 
-def cut_single(src, start, end, out_path):
+def cut_single(src: str, start: float, end: float, out_path: str) -> bool:
     cmd = ["ffmpeg", "-y", "-ss", str(start), "-i", src, "-t", str(end - start), "-c", "copy", out_path]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0: print(f"    ffmpeg error: {r.stderr[-200:]}")
     return r.returncode == 0
 
-def cut_multi(src, segs, out_path, out_base):
-    tmp_files = []
+def cut_multi(src: str, segs: list[FoundSpan], out_path: str, out_base: str) -> bool:
+    tmp_files: list[str] = []
     concat_txt = os.path.join(out_base, "_concat.txt")
     for i, (s, e) in enumerate(segs):
         tmp = os.path.join(out_base, f"_tmp{i}.mp4")
@@ -187,9 +190,9 @@ def cut_multi(src, segs, out_path, out_base):
     if os.path.exists(concat_txt): os.remove(concat_txt)
     return r.returncode == 0
 
-def cut_all(clips, src, out_base):
+def cut_all(clips: list[Clip], src: str, out_base: str) -> dict[str, float]:
     print("\n== Cutting ==")
-    durations = {}
+    durations: dict[str, float] = {}
     for clip in clips:
         slug = clip["slug"]
         segs = [(s, e) for s, e in clip["segments"] if s is not None and e is not None]
@@ -207,15 +210,15 @@ def cut_all(clips, src, out_base):
 
 # ── Dashboard ─────────────────────────────────────────────────────────────────
 
-def fmt_dur(durations, slug):
+def fmt_dur(durations: dict[str, float], slug: str) -> str:
     d = durations.get(slug, 0)
     return f"{int(d//60)}m {int(d%60):02d}s"
 
-def fmt_times(segs):
+def fmt_times(segs: Iterable[tuple[float | None, float]]) -> list[str]:
     return [f"{int(s//60)}:{int(s%60):02d}–{int(e//60)}:{int(e%60):02d}" for s, e in segs if s is not None]
 
-def build_cards(clips, durations):
-    card_data = []
+def build_cards(clips: list[Clip], durations: dict[str, float]) -> list[Card]:
+    card_data: list[Card] = []
     for clip in clips:
         segs = [(s, e) for s, e in clip["segments"] if s is not None and e is not None]
         card_data.append({
@@ -325,16 +328,16 @@ render();
 </body>
 </html>"""
 
-def dashboard_html(card_data):
+def dashboard_html(card_data: list[Card]) -> str:
     cards_js = json.dumps(card_data, indent=2)
     return DASHBOARD_TEMPLATE.format(cards_js=cards_js)
 
-def write_dashboard(dashboard, html):
+def write_dashboard(dashboard: str, html: str) -> None:
     with open(dashboard, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"\nDashboard: {dashboard}")
 
-def main(src, out_base, json_src, dashboard):
+def main(src: str, out_base: str, json_src: str, dashboard: str) -> None:
     os.makedirs(out_base, exist_ok=True)
     segments = read_segments(json_src)
     all_words = build_words(segments)
