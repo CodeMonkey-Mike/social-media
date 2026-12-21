@@ -12,6 +12,9 @@ Mirrors the transitions browser (assets/transitions/browse/, one gallery.html pe
                                            source = the excerpt of the SOURCE VIDEO at the device's `browse_cues` window, with its sound
   browse/<label-slug>/src/<id>-<n>.mp4 -> the excerpts, cut once with ffmpeg (960x540, h264 + aac) from theme.sources[src].video;
                                          re-cut only with --force or when the cue window changed (the file name carries t0-t1)
+A theme that names music (`music.tracks`, ids of the music catalog assets/music/library.json) gets one more card at the foot of
+its page, "Music for this look": each bed as an audio player on the catalog's own file (no copy), started where the video used it,
+with what the bed did there. First theme with music: board-camera-2026 (Mike, 2026-12-20).
 The pages embed only their own folder's clips (plus the shared _demo renders by relative path), so no page loads the whole library.
 Every mp4 is gitignored (video-creation/.gitignore *.mp4); the gallery.html pages are tracked, like the transitions browser.
 Hard rule carried: a halloween-2022 excerpt never crosses 110 s of Bear Markets (theme.sources.hw.duration_sec).
@@ -25,6 +28,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -36,6 +40,7 @@ EFFECTS = VC / "assets" / "effects"
 LIB = EFFECTS / "library.json"
 DEMO = EFFECTS / "_demo"
 BROWSE = EFFECTS / "browse"
+MUSIC = VC / "assets" / "music" / "library.json"
 
 CSS = """
 :root{color-scheme:dark;--bg:#0c0d10;--card:#15171c;--line:#23262d;--text:#e8eaed;--muted:#8a90a0;--accent:#FCFE40;--lime:#BEFF09;--hw:#27FF14}
@@ -62,6 +67,7 @@ header p{margin:8px 0 0;color:var(--muted);max-width:1100px;font-size:14px}
 .badge.noeng{background:#3a2a10;color:#f0b35f}
 .badge.src{background:#1b2a3a;color:#7cc4ff}
 .badge.snd{background:#2a2335;color:#d3b7ff}
+.badge.mus{background:#143033;color:#7fe0e8}
 .dev{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .dev h2{margin:0;font-size:19px}
 .dev h2 .v{color:var(--accent);font-weight:600}
@@ -72,6 +78,8 @@ header p{margin:8px 0 0;color:var(--muted);max-width:1100px;font-size:14px}
 .player video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px}
 .player .cap{font-size:12px;color:var(--muted);margin-top:4px}
 .player .cap b{color:var(--text);font-weight:600}
+.player audio{display:block;width:100%}
+.player .why{font-size:12px;color:var(--muted);margin-top:2px}
 .empty{color:var(--muted);font-size:13px;font-style:italic;margin-top:10px}
 code{font-size:12px;color:var(--muted)}
 """
@@ -223,11 +231,66 @@ def device_card(did: str, row: dict[str, Any], theme: dict[str, Any], tslug: str
             f'<div class="badges">{"".join(badges)}</div><div class="players">{"".join(players)}</div></section>')
 
 
+def music_catalog() -> dict[str, dict[str, Any]]:
+    """The music catalog's rows by id (assets/music/library.json); empty when the catalog is not there."""
+    if not MUSIC.is_file():
+        return {}
+    rows = json.loads(MUSIC.read_text(encoding="utf-8")).get("tracks") or []
+    return {str(r["id"]): r for r in rows if isinstance(r, dict) and r.get("id")}
+
+
+def theme_tracks(theme: dict[str, Any]) -> list[dict[str, Any]]:
+    """The music rows a theme names (`music.tracks`), in its order."""
+    music = theme.get("music")
+    tracks = music.get("tracks") if isinstance(music, dict) else None
+    return [t for t in tracks or [] if isinstance(t, dict)]
+
+
+def music_file_url(row: dict[str, Any], play_from: float) -> str:
+    """A track's catalog file as a theme page (browse/<slug>/gallery.html) reaches it, starting `play_from` seconds in.
+    The catalog's `folder` is written from video-creation/ (assets/music/<Folder>), four levels above the page."""
+    rel = f"{row.get('folder', '')}/{row.get('primary_file', '')}"
+    start = f"#t={play_from:g}" if play_from > 0 else ""
+    return "../../../../" + quote(rel) + start
+
+
+def music_player(track: dict[str, Any], row: dict[str, Any] | None) -> str:
+    """One bed: an audio player on the catalog file, and under it what the bed did in the video."""
+    tid = esc(track.get("id"))
+    if row is None:
+        return f'<div class="empty">music id {tid} is not in the music catalog</div>'
+    bpm = f"{row['bpm']} bpm" if row.get("bpm") else None
+    facts = " · ".join(esc(x) for x in (row.get("artist"), bpm, row.get("key")) if x)
+    src = music_file_url(row, float(track.get("play_from_sec") or 0))
+    return (f'<div class="player"><audio controls preload="none" src="{src}"></audio>'
+            f'<div class="cap"><b>{esc(row.get("title") or track.get("id"))}</b> · {facts} · <code>{tid}</code></div>'
+            f'<div class="why"><b>{esc(track.get("role", ""))}</b> · {esc(track.get("seat", ""))}</div>'
+            f'<div class="why">{esc(track.get("why", ""))}</div></div>')
+
+
+def music_cards(theme: dict[str, Any], catalog: dict[str, dict[str, Any]]) -> list[str]:
+    """The music card of a theme page, or nothing when the theme names no music."""
+    tracks = theme_tracks(theme)
+    if not tracks:
+        return []
+    rule = esc((theme.get("music") or {}).get("rule", ""))
+    players = "".join(music_player(t, catalog.get(str(t.get("id")))) for t in tracks)
+    return [f'<section class="dev"><h2>Music for this look<span class="id">{len(tracks)} bed(s), played from the music catalog</span></h2>'
+            f'<p class="trigger">{rule}</p><div class="players">{players}</div></section>']
+
+
+def music_badge(theme: dict[str, Any]) -> str:
+    """The root card's music badge ('' when the theme names no music)."""
+    n = len(theme_tracks(theme))
+    return f'<span class="badge mus">{n} music bed(s)</span>' if n else ""
+
+
 def build(force: bool, only_theme: str | None):
     lib = json.loads(LIB.read_text(encoding="utf-8"))
     devices = {k: v for k, v in lib["devices"].items() if not k.startswith("$")}
     themes = {k: v for k, v in lib["themes"].items() if not k.startswith("$")}
     BROWSE.mkdir(parents=True, exist_ok=True)
+    catalog = music_catalog()
     root_cards = []
     for tid, t in themes.items():
         label = t.get("label") or tid
@@ -252,6 +315,7 @@ def build(force: bool, only_theme: str | None):
             for vk, vv in row.items():
                 if isinstance(vv, dict) and vv.get("browse_cues"):
                     cards.append(device_card(did, vv, t, tslug, srcs, force, variant=vk, stats=stats))
+        cards += music_cards(t, catalog)
         src_list = " · ".join(f"<b>{esc(k)}</b> = {esc(Path(s['video']).name)} ({esc(s.get('short'))}, {s.get('duration_sec', '?')} s)" for k, s in srcs.items())
         intro = (f"<p>{esc(t.get('rule', ''))}</p><p>Players: <b>demo</b> = the engine's reference render from _demo/ (approved by Mike), "
                  f"<b>source</b> = the excerpt of the source video at the device's cue, both with sound. Sources: {src_list}.</p>")
@@ -268,7 +332,7 @@ def build(force: bool, only_theme: str | None):
         root.append(f'<div class="card folder"><a href="{tslug}/gallery.html"><div class="thumb">▸ {esc(label)}</div>'
                     f'<div class="meta"><div class="label">{esc(label)}</div><div class="sub">{esc(tid)} · {esc(t.get("name", ""))}</div>'
                     f'<div class="badges"><span class="badge">{n_dev} device(s)</span><span class="badge engine">{n_eng} engine(s)</span>'
-                    f'<span class="badge src">{len(srcs)} source video(s)</span></div></div></a></div>')
+                    f'<span class="badge src">{len(srcs)} source video(s)</span>{music_badge(t)}</div></div></a></div>')
     intro = ("<p>Every EFFECT is a device: one motion + the sound that fires with it + its graphics, grouped into THEMES (one look each). "
              "Click a theme, press play: the engine demo and the source-video excerpt both play with their sound. Catalog of record: "
              "<code>video-creation/assets/effects/library.json</code>; skill: <code>video-creation/skills/effects-library/effects-library.md</code>.</p>")

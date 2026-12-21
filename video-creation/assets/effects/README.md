@@ -28,6 +28,13 @@ Themes:
   holds the ONLY local copies of its sources (the AE template, the clean render, the Premiere projects, the 2022 sounds and
   the source video): the E: drive they came from is gone.
 
+- `board-camera-2026` ("Board camera", 2026-12-20): one world of separate objects and one camera that never cuts, captured from
+  the `kitchen` video (AI Engineering Simplified). 10 devices: 7 camera moves on the shared engine `src/board/camera.tsx` in the
+  Remotion repo, 3 for what happens on the wall. Silent but for one whoosh. The first theme that names its MUSIC (6 beds of the
+  music catalog, played on its browse page). `themes/board-camera-2026/CUE-SHEET.md` is the kitchen's camera plan;
+  `_source/kitchen/` holds the finished video (git-ignored). The rules of the look:
+  `video-creation/longform-edited/skills/board-camera/board-camera.md`.
+
 `_demo/`: one demo clip per device (`kt-*.mp4`, `hw-*.mp4`, with sound) + `gallery.html`; `_demo/pub/` is the minimal
 public dir the demos render with (it mirrors these theme paths, the sfx folders, the shake track data and the demo photos).
 

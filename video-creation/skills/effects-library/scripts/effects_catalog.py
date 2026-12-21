@@ -9,18 +9,23 @@
     SFX catalog index (assets/sfx/library.json -> index), so the edit plan can name it and the mixer can find the file;
   - every asset path it names (assets{}, the theme's textures{} / graphics{}) exists on disk;
   - every theme's `devices` list names real devices and every device belongs to exactly one theme;
+  - every music id a theme names (`music.tracks[].id`) exists in the music catalog (assets/music/library.json), so the
+    browse dashboard can play it and a music plan can name it;
   - a device that names an `engine` has that file under the Remotion repo's src/effects/ (a device without one is reported as
     "no engine yet", which is allowed: the comp-builder builds it to the row's numbers); a row marked
     `house_rule_conflict` is DOCUMENTATION ONLY (it records what a source did against a house rule) and must name no engine.
 A row still marked PENDING (motion numbers not read from the source project yet) is listed, not failed.
 """
 import argparse
+import io
 import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
@@ -28,20 +33,21 @@ VC = REPO / "video-creation"
 EFFECTS = VC / "assets" / "effects"
 LIB = EFFECTS / "library.json"
 SFX_INDEX = VC / "assets" / "sfx" / "library.json"
+MUSIC_INDEX = VC / "assets" / "music" / "library.json"
 sys.path.append(str(REPO / "scripts"))
 from sibling_repos import remotion_dir  # noqa: E402
 ENGINES = remotion_dir() / "src" / "effects"   # the Remotion repo, beside this one since 2026-12-09
 
 
-def load(p: Path) -> dict:
+def load(p: Path) -> dict[str, Any]:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def sound_ids(row) -> set:
+def sound_ids(row: Any) -> set[str]:
     """Every `id` under a device row's sound fields, recursively (sound, sound_by_meaning, sub-variants)."""
-    out = set()
+    out: set[str] = set()
 
-    def walk(x):
+    def walk(x: Any) -> None:
         if isinstance(x, dict):
             if "id" in x and isinstance(x["id"], str) and ("when" in x or "meaning" in x):
                 out.add(x["id"])
@@ -58,21 +64,49 @@ def sound_ids(row) -> set:
     return out
 
 
-def asset_paths(row) -> list:
-    out = []
+def asset_paths(row: dict[str, Any]) -> list[str]:
+    out: list[str] = []
     for v in (row.get("assets") or {}).values():
         if isinstance(v, str):
             out.append(v.split(" (")[0].strip())
     return out
 
 
-def check(lib: dict) -> int:
-    fails, warns = [], []
+def music_named(theme: dict[str, Any]) -> list[str]:
+    """The music catalog ids a theme row names (`music.tracks[].id`), in its order."""
+    music = theme.get("music")
+    tracks = music.get("tracks") if isinstance(music, dict) else None
+    return [str(t.get("id")) for t in tracks or [] if isinstance(t, dict)]
+
+
+def music_known() -> set[str]:
+    """Every id of the music catalog (empty when the catalog file is not there: then every named id fails)."""
+    if not MUSIC_INDEX.is_file():
+        return set()
+    return {str(r["id"]) for r in load(MUSIC_INDEX).get("tracks", []) if isinstance(r, dict) and r.get("id")}
+
+
+def music_fails(themes: dict[str, Any], known: set[str]) -> list[str]:
+    """One line for every music id a theme names that the music catalog does not hold."""
+    return [f"theme {tid}: music id {mid!r} is not in the music catalog (assets/music/library.json)"
+            for tid, t in themes.items() for mid in music_named(t) if mid not in known]
+
+
+def print_music(theme: dict[str, Any]) -> None:
+    """The report's music line for a theme (nothing when it names none)."""
+    ids = music_named(theme)
+    if ids:
+        print(f"   music: {', '.join(ids)}")
+
+
+def check(lib: dict[str, Any]) -> int:
+    fails: list[str] = []
+    warns: list[str] = []
     sfx = load(SFX_INDEX)
     known = {r["id"] for r in sfx.get("index", [])}
     devices = {k: v for k, v in lib["devices"].items() if not k.startswith("$")}
     themes = {k: v for k, v in lib["themes"].items() if not k.startswith("$")}
-    owner = {}
+    owner: dict[str, list[str]] = {}
     for tid, t in themes.items():
         for did in t.get("devices", []):
             if did not in devices:
@@ -82,6 +116,7 @@ def check(lib: dict) -> int:
             p = EFFECTS / rel.split(" (")[0].strip()
             if not p.exists():
                 fails.append(f"theme {tid} {role}: missing on disk {p.relative_to(REPO).as_posix()}")
+    fails += music_fails(themes, music_known())
     for did, row in devices.items():
         if did not in owner:
             fails.append(f"device {did} belongs to no theme")
@@ -115,7 +150,7 @@ def check(lib: dict) -> int:
     return 1 if fails else 0
 
 
-def report(lib: dict, theme: str | None, grep: str | None):
+def report(lib: dict[str, Any], theme: str | None, grep: str | None) -> None:
     devices = {k: v for k, v in lib["devices"].items() if not k.startswith("$")}
     themes = {k: v for k, v in lib["themes"].items() if not k.startswith("$")}
     for tid, t in themes.items():
@@ -123,6 +158,7 @@ def report(lib: dict, theme: str | None, grep: str | None):
             continue
         print(f"== THEME {tid}: {t.get('name', '')}")
         print(f"   rule: {t.get('rule', '')}")
+        print_music(t)
         for did in t.get("devices", []):
             row = devices.get(did, {})
             blob = json.dumps(row, ensure_ascii=False)
@@ -136,7 +172,7 @@ def report(lib: dict, theme: str | None, grep: str | None):
             print(f"   sounds: {snds}")
 
 
-def engines(lib: dict):
+def engines(lib: dict[str, Any]) -> None:
     for did, row in lib["devices"].items():
         if did.startswith("$"):
             continue
@@ -145,7 +181,7 @@ def engines(lib: dict):
         print(f"{did:26s} {eng or '-':50s} {state}")
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
