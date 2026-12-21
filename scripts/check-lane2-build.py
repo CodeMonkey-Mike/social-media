@@ -39,6 +39,7 @@ loops back, a prep slot freed too early) and this must FAIL.
 Usage:  python scripts/check-lane2-build.py        exit 0 = every case passes, 1 = something failed.
 Runs in a temp folder in well under a minute; never touches a real batch, the dashboard or the browser.
 """
+import io
 import json
 import re
 import shutil
@@ -49,7 +50,9 @@ import threading
 import time
 import types
 from pathlib import Path
+from typing import Any, Mapping, TypedDict
 
+assert isinstance(sys.stdout, io.TextIOWrapper)  # a stdout without reconfigure() stops here, as the bare call did
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "video-creation" / "livestream-repurpose" / "graph"))
@@ -61,10 +64,11 @@ from langgraph.checkpoint.sqlite import SqliteSaver  # noqa: E402
 REAL_SLEEP = time.sleep
 CASE_TIMEOUT_S = 60
 PREP_KINDS = ("plan", "gen", "qa", "fix")
-fails = []
+BrollItem = TypedDict("BrollItem", {"file": str, "prompt": str, "beat": int})  # one row of broll-images.json
+fails: list[str] = []
 
 
-def report(ok: bool, label: str, detail=""):
+def report(ok: bool, label: str, detail: object = "") -> None:
     print(("PASS  " if ok else "FAIL  ") + label + (f"\n        got: {detail}" if detail != "" and not ok else ""))
     if not ok:
         fails.append(label)
@@ -85,7 +89,8 @@ class World:
       marker=<pid>, marker_live=True|False                      a .building.pid left by another builder
     """
 
-    def __init__(self, root: Path, batch: str, clips: dict, prep=4, builds=2, scope=None, stub=""):
+    def __init__(self, root: Path, batch: str, clips: dict[int, dict[str, Any]], prep: int = 4, builds: int = 2,
+                 scope: list[int] | None = None, stub: str = ""):
         self.root, self.batch, self.sc = root, batch, clips
         self.prep, self.builds, self.scope, self.stub = prep, builds, list(scope or []), stub
         self.dir = root / batch
@@ -93,11 +98,11 @@ class World:
         self.ra.mkdir(parents=True)
         self.lock = threading.RLock()
         self.t0 = time.perf_counter()
-        self.events = []                                   # (t, clip, kind, "+"/"-")
-        self.calls = {n: [] for n in clips}                # each clip's calls in order
-        self.prompts = {n: {} for n in clips}              # each clip's last prompt per kind
+        self.events: list[tuple[float, int, str, str]] = []  # (t, clip, kind, "+"/"-")
+        self.calls: dict[int, list[str]] = {n: [] for n in clips}  # each clip's calls in order
+        self.prompts: dict[int, dict[str, str]] = {n: {} for n in clips}  # each clip's last prompt per kind
         self.qa_round = {n: 0 for n in clips}
-        self.gen_order = []                                # (clip, remake?) in the order the browser ran them
+        self.gen_order: list[tuple[int, bool]] = []  # (clip, remake?) in the order the browser ran them
         self.lock_holder, self.lock_log, self.violations = None, [], []
         self.pid_polls = 0
         rows = []
@@ -121,22 +126,22 @@ class World:
             json.dumps({"batch": batch, "phase": "6-transcribed", "clips": rows}, indent=2), encoding="utf-8")
 
     # ── disk ──
-    def items(self, n):
+    def items(self, n: int) -> list[BrollItem]:
         k = self.sc[n].get("images", 3)
         return [{"file": str(self.ra / f"broll-t{n}-{chr(97 + i)}.png"), "prompt": f"clip {n} image {i}",
                  "beat": i + 1} for i in range(k)]
 
-    def list_path(self, n):
+    def list_path(self, n: int) -> Path:
         return self.dir / f"clip-{n}" / "broll-images.json"
 
-    def report_path(self, n):
+    def report_path(self, n: int) -> Path:
         return self.dir / f"clip-{n}" / "broll-visual-qa.md"
 
-    def _write_plan(self, n):
+    def _write_plan(self, n: int) -> None:
         (self.dir / f"clip-{n}" / "BROLL-PLAN.md").write_text("| beat | image |\n", encoding="utf-8")
         self.list_path(n).write_text(json.dumps(self.items(n), indent=2), encoding="utf-8")
 
-    def qa_text(self, n, verdict):
+    def qa_text(self, n: int, verdict: str) -> str:
         names = [Path(it["file"]).name for it in self.items(n)]
         if verdict == "PASS":
             return "\n".join(f"PASS: {x}" for x in names) + "\nVERDICT: PASS\n"
@@ -150,11 +155,11 @@ class World:
     def progress(self):
         return json.loads((self.dir / "progress.json").read_text(encoding="utf-8"))
 
-    def built(self, n):
+    def built(self, n: int) -> bool:
         row = next(c for c in self.progress()["clips"] if c["n"] == n)
         return row["phase"] == "7-built" and "PASS" in row.get("gate", "")
 
-    def mark_built(self, n):
+    def mark_built(self, n: int) -> None:
         with self.lock:
             p = self.progress()
             for c in p["clips"]:
@@ -163,19 +168,20 @@ class World:
             (self.dir / "progress.json").write_text(json.dumps(p, indent=2), encoding="utf-8")
 
     # ── event log ──
-    def _mark(self, n, kind, edge):
+    def _mark(self, n: int, kind: str, edge: str) -> None:
         with self.lock:
             self.events.append((time.perf_counter() - self.t0, n, kind, edge))
             if edge == "+":
                 self.calls[n].append(kind)
 
-    def violate(self, msg):
+    def violate(self, msg: str) -> None:
         with self.lock:
             self.violations.append(msg)
 
     # ── the fakes ──
-    def spawn(self, state, node, agent, prompt, log_name, marker=None):
-        n = int(re.search(r"clip (\d+) `", prompt).group(1))
+    def spawn(self, state: Mapping[str, object], node: str, agent: str, prompt: str, log_name: str,
+              marker: Path | None = None) -> tuple[int, str]:
+        n = int(re.findall(r"clip (\d+) `", prompt)[0])
         kind = {"visual-qa": "qa", "image-gen": "fix"}.get(agent) or ("plan" if "STAGE 1 of 2" in prompt else "build")
         s = self.sc[n]
         self._mark(n, kind, "+")
@@ -215,7 +221,8 @@ class World:
         finally:
             self._mark(n, kind, "-")
 
-    def gen(self, state, node, c, n_missing, marker=None):
+    def gen(self, state: Mapping[str, object], node: str, c: dict[str, Any], n_missing: int,
+            marker: Path | None = None) -> int:
         n = c["n"]
         s = self.sc[n]
         with self.lock:
@@ -233,7 +240,7 @@ class World:
         finally:
             self._mark(n, "gen", "-")
 
-    def stage_lock(self, action, stage, owner):
+    def stage_lock(self, action: str, stage: str, owner: str) -> int:
         with self.lock:
             self.lock_log.append((action, stage, owner))
             if stage == "chatgpt" and action == "acquire":
@@ -246,7 +253,7 @@ class World:
                 self.lock_holder = None
         return 0
 
-    def pid_alive(self, pid):
+    def pid_alive(self, pid: int | None) -> bool:
         for n, s in self.sc.items():
             if s.get("marker") == pid:
                 if not s.get("marker_live"):
@@ -262,7 +269,7 @@ class World:
 
     # ── analysis: overlaps are counted in the ORDER the events were logged (under one lock), never by
     # timestamp, so two events a clock tick apart are never mistaken for overlapping ──
-    def max_overlap(self, kinds):
+    def max_overlap(self, kinds: set[str]) -> int:
         cur = peak = 0
         for _, _, kind, edge in self.events:
             if kind in kinds:
@@ -270,33 +277,35 @@ class World:
                 peak = max(peak, cur)
         return peak
 
-    def prep_peak(self):
+    def prep_peak(self) -> int:
         """The most shorts inside steps 1-3 at once: a short is inside from its first step-1-3 call
         starting to its last one ending."""
-        win = {}
+        win: dict[int, tuple[int, int]] = {}
         for i, (_, n, kind, _) in enumerate(self.events):
             if kind in PREP_KINDS:
                 a, b = win.get(n, (i, i))
                 win[n] = (min(a, i), max(b, i))
         return max((sum(1 for a, b in win.values() if a <= i <= b) for i, _ in win.values()), default=0)
 
-    def first(self, n, kind, edge):
-        return next((t for t, c, k, e in self.events if c == n and k == kind and e == edge), None)
+    def first(self, n: int, kind: str, edge: str) -> float:
+        return [t for t, c, k, e in self.events if c == n and k == kind and e == edge][0]
 
-    def last(self, n, kind, edge):
-        ts = [t for t, c, k, e in self.events if c == n and k == kind and e == edge]
-        return ts[-1] if ts else None
+    def last(self, n: int, kind: str, edge: str) -> float:
+        return [t for t, c, k, e in self.events if c == n and k == kind and e == edge][-1]
 
 
 class ProcessCrash(BaseException):
     """Not an Exception, so no node catches it: it ends the whole graph run, as a killed process would."""
 
 
-FAST_TIME = types.SimpleNamespace(sleep=lambda s: REAL_SLEEP(min(s, 0.01)), monotonic=time.monotonic,
-                                  time=time.time, perf_counter=time.perf_counter)
+def fast_sleep(s: float) -> None: return REAL_SLEEP(min(s, 0.01))
 
 
-def run(world: World, app=None, thread="t1", checkpointer=None, resume=False):
+FAST_TIME = types.SimpleNamespace(sleep=fast_sleep, monotonic=time.monotonic, time=time.time, perf_counter=time.perf_counter)
+
+
+def run(world: World, app: Any = None, thread: str = "t1", checkpointer: Any = None,
+        resume: bool = False) -> tuple[dict[str, Any], Any]:
     """Drive the real batch graph from the end of lane2_finish up to lane2_publish. `resume` = pick
     the thread up from its last checkpoint (`run.py batch --resume` with no gate), no new input."""
     bg.SHORTS = world.root
@@ -305,7 +314,8 @@ def run(world: World, app=None, thread="t1", checkpointer=None, resume=False):
     bg.spawn_agent = world.spawn
     bg._run_generator = world.gen
     bg._stage_lock = world.stage_lock
-    bg._beat = lambda *a, **k: None
+    def no_beat(*a: object, **k: object) -> None: return None
+    bg._beat = no_beat
     bg.pid_alive = world.pid_alive
     bg.CHATGPT_TURNS = bg.ChatGPTTurns()
     bg.time = FAST_TIME
@@ -315,7 +325,7 @@ def run(world: World, app=None, thread="t1", checkpointer=None, resume=False):
         app.update_state(cfg, {"batch": world.batch, "until": "", "stub": world.stub, "status": "running",
                                "steps": {}, "approve": [], "max_prep": world.prep, "max_builders": world.builds,
                                "build_clips": world.scope}, as_node="lane2_finish")
-    box = {}
+    box: dict[str, Any] = {}
 
     def go():
         try:
@@ -333,21 +343,21 @@ def run(world: World, app=None, thread="t1", checkpointer=None, resume=False):
     return box["out"], app
 
 
-def step_of(out):
+def step_of(out: dict[str, Any]) -> dict[str, Any]:
     return ((out.get("steps") or {}).get("lane2_build") or {})
 
 
-def ok_run(out):
+def ok_run(out: dict[str, Any]) -> bool:
     return not out.get("__hung__") and not out.get("__exc__") and out.get("status") != "failed" \
         and step_of(out).get("status") in ("ran", "skipped", "stub")
 
 
-def failed_run(out):
+def failed_run(out: dict[str, Any]) -> bool:
     return not out.get("__hung__") and not out.get("__exc__") and out.get("status") == "failed" \
         and step_of(out).get("status") == "failed"
 
 
-def report_clean(w, label):
+def report_clean(w: World, label: str) -> None:
     """No fake saw a rule broken, and every chatgpt lock taken was released."""
     acquires = sum(1 for a, s, _ in w.lock_log if s == "chatgpt" and a == "acquire")
     releases = sum(1 for a, s, _ in w.lock_log if s == "chatgpt" and a == "release")
@@ -358,11 +368,11 @@ def report_clean(w, label):
 NOTE = "NOTE FROM THE GRAPH"
 
 
-def main():
+def main() -> int:
     base = Path(tempfile.mkdtemp(prefix="check-lane2-build-"))
     k = [0]
 
-    def world(clips, **kw):
+    def world(clips: dict[int, dict[str, Any]], **kw: Any) -> World:
         k[0] += 1
         return World(base / f"c{k[0]}", f"tb{k[0]}", clips, **kw)
 
@@ -371,8 +381,7 @@ def main():
         w = world({1: {}})
         out, _ = run(w)
         report(ok_run(out), "a clean short: the step reports ran", step_of(out) or out)
-        report(w.calls[1] == ["plan", "gen", "qa", "build"], "plan -> images -> image check -> build, in order",
-               w.calls[1])
+        report(w.calls[1] == ["plan", "gen", "qa", "build"], "plan -> images -> image check -> build, in order", w.calls[1])
         report(w.built(1), "the short ends 7-built PASS")
         report(NOTE not in w.prompts[1].get("build", ""), "a short whose images passed gets no note")
         report_clean(w, "the generator ran only under the chatgpt lock, taken and released once")
@@ -430,8 +439,7 @@ def main():
         out, _ = run(w)
         report(w.calls[1] == ["fix", "gen", "qa", "build"],
                "a failed round 1 on disk resumes AT the fix round, no second look first", w.calls[1])
-        report("round 2" in w.report_path(1).read_text(encoding="utf-8").splitlines()[0],
-               "and the new report is round 2")
+        report("round 2" in w.report_path(1).read_text(encoding="utf-8").splitlines()[0], "and the new report is round 2")
         report(w.gen_order == [(1, True)], "the resumed generator run is a remake", w.gen_order)
 
         w = world({1: {"disk_report": (2, "FAIL:b"), "disk_images": True}})
@@ -480,8 +488,7 @@ def main():
                "a builder that never reaches 7-built PASS fails the step, verified from disk", err or out)
 
         print("== already built, outside builders, scope, stub")
-        w = world({1: {"phase": "7-built", "gate": "PASS"},
-                   2: {"marker": 424242, "marker_live": True},
+        w = world({1: {"phase": "7-built", "gate": "PASS"}, 2: {"marker": 424242, "marker_live": True},
                    3: {"marker": 434343, "marker_live": False}})
         out, _ = run(w)
         report(ok_run(out), "built + outside builder + stale marker: the step reports ran", step_of(out) or out)
@@ -490,8 +497,7 @@ def main():
                "a live outside builder is waited for, never spawned again", (w.calls[2], w.pid_polls))
         report(not (w.dir / "clip-3" / ".building.pid").exists() and w.calls[3] == ["plan", "gen", "qa", "build"],
                "a stale marker is cleared and that short is built", w.calls[3])
-        report("1 awaited" in step_of(out).get("detail", ""), "the step says it awaited one",
-               step_of(out).get("detail"))
+        report("1 awaited" in step_of(out).get("detail", ""), "the step says it awaited one", step_of(out).get("detail"))
 
         w = world({1: {}, 2: {}, 3: {}}, scope=[2])
         out, _ = run(w)
@@ -516,15 +522,13 @@ def main():
         out, _ = run(w, checkpointer=SqliteSaver(conn))
         took = time.monotonic() - t0
         report(ok_run(out) and all(w.built(n) for n in clips), "every short is built", step_of(out) or out)
-        report(w.max_overlap({"build"}) == 2, "never more than 2 builds, and 2 do run at once",
-               w.max_overlap({"build"}))
+        report(w.max_overlap({"build"}) == 2, "never more than 2 builds, and 2 do run at once", w.max_overlap({"build"}))
         report(w.max_overlap({"gen"}) == 1, "the ChatGPT browser runs one clip at a time", w.max_overlap({"gen"}))
         report(w.prep_peak() == 3, "never more than 3 shorts in steps 1-3 at once, and 3 do run", w.prep_peak())
         firsts = sorted((w.last(n, "qa", "-"), n) for n in clips)
         t_ready, n_ready = firsts[0]
         report(w.first(n_ready, "build", "+") - t_ready < 0.25,
-               "the first short to pass its check starts building at once",
-               w.first(n_ready, "build", "+") - t_ready)
+               "the first short to pass its check starts building at once", w.first(n_ready, "build", "+") - t_ready)
         overlap = any(w.first(m, "build", "+") < t < w.last(m, "build", "-")
                       for m in clips for t, n, kind, e in w.events if kind in PREP_KINDS and e == "+" and n != m)
         report(overlap, "other shorts keep planning and making images while builds run")
@@ -536,8 +540,7 @@ def main():
         w = world({n: {"t_plan": 0.02, "t_gen": 0.4, "t_qa": 0.02, "t_build": 0.05} for n in (1, 2, 3)}, prep=2)
         out, _ = run(w)
         report(ok_run(out) and w.prep_peak() == 2,
-               "while one short makes images and one waits for the browser, the third does not plan",
-               w.prep_peak())
+               "while one short makes images and one waits for the browser, the third does not plan", w.prep_peak())
 
         print("== a crash in the middle of the build step, resumed from the checkpoint")
         w = world({1: {}, 2: {"t_plan": 0.4, "build": "crash_once"}})
@@ -556,8 +559,7 @@ def main():
 
         print("== a remake goes before a first round")
         w = world({1: {"t_plan": 0.02, "t_gen": 0.1, "qa": ["FAIL:b", "PASS"], "t_qa": 0.03, "t_fix": 0.03},
-                   2: {"t_plan": 0.04, "t_gen": 1.0},
-                   3: {"t_plan": 0.08, "t_gen": 0.03}}, prep=4)
+                   2: {"t_plan": 0.04, "t_gen": 1.0}, 3: {"t_plan": 0.08, "t_gen": 0.03}}, prep=4)
         out, _ = run(w)
         report(ok_run(out), "the step reports ran", step_of(out) or out)
         report(w.gen_order == [(1, False), (2, False), (1, True), (3, False)],
@@ -575,10 +577,8 @@ def main():
         w.sc[1]["build"] = "pass"
         before = list(w.calls[2])
         out3, _ = run(w, app=app, thread="redrive")
-        report(ok_run(out3), "third run on the same thread: the step reports ran, no stale failure",
-               step_of(out3) or out3)
-        report(w.built(1) and w.calls[2] == before, "it builds the repaired short and leaves the built one alone",
-               w.calls)
+        report(ok_run(out3), "third run on the same thread: the step reports ran, no stale failure", step_of(out3) or out3)
+        report(w.built(1) and w.calls[2] == before, "it builds the repaired short and leaves the built one alone", w.calls)
     finally:
         shutil.rmtree(base, ignore_errors=True)
 
