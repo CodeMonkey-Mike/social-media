@@ -24,7 +24,8 @@
 # login wait (up to 10 min), same human pacing, same confirmation detection,
 # same write-back semantics, same exit codes.
 # Documented divergences ONLY: (a) final machine line (POST OK/FAIL) for the
-# LangGraph wrapper to parse; (b) this header/status block.
+# LangGraph wrapper to parse; (b) this header/status block; (c) a short with no
+# caption text stops before posting (exit 1).
 import io
 import json
 import os
@@ -40,7 +41,7 @@ from typing import Any
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from strip_hashtags import build_caption  # noqa: E402
+from strip_hashtags import caption_or_stop  # noqa: E402
 
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -196,8 +197,8 @@ def main() -> None:
         print("Video not found:", video_path, file=sys.stderr)
         sys.exit(1)
 
-    caption = build_caption(short["platforms"][PLATFORM].get("caption_override") or short.get("caption"),
-                            short.get("tags"), PLATFORM)
+    caption = caption_or_stop(short["platforms"][PLATFORM].get("caption_override") or short.get("caption"),
+                              short.get("tags"), PLATFORM, short.get("id"), short.get("title"))
 
     print(f'\nShort: "{short["title"]}"')
     print(f'File:  {video_path} ({short["duration_seconds"]}s)')

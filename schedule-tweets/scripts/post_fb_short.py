@@ -38,8 +38,8 @@
 # has not surfaced, so the top of the list is the PREVIOUS short, and that URL
 # got recorded and "verified" as ours (2026-08-10 duplicate pair; again
 # 2026-08-28 on ewp-20260827-october-zombies-impact). This is a deliberate
-# behavioral fix, not an accidental drift, and it carries one write-back change:
-# submitted-but-no-URL is posted_unverified (never re-post) instead of failed.
+# behavioral fix, not an accidental drift, and it carries one write-back change: submitted-but-no-URL is
+# posted_unverified (never re-post) instead of failed. (d) A short with no caption text stops before posting (exit 1).
 import io
 import json
 import os
@@ -52,7 +52,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from strip_hashtags import build_caption  # noqa: E402
+from strip_hashtags import caption_or_stop  # noqa: E402
 
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -248,8 +248,8 @@ def main() -> None:
         print("Video not found:", video_path, file=sys.stderr)
         sys.exit(1)
 
-    caption = build_caption(short["platforms"][PLATFORM].get("caption_override") or short.get("caption"),
-                            short.get("tags"), PLATFORM)
+    caption = caption_or_stop(short["platforms"][PLATFORM].get("caption_override") or short.get("caption"),
+                              short.get("tags"), PLATFORM, short.get("id"), short.get("title"))
 
     print(f'Short: "{short["title"]}"')
     print(f'File:  {video_path} ({short["duration_seconds"]}s)')
