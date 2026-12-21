@@ -96,9 +96,17 @@ def duration(path: Path) -> float:
 
 def video_facts(path: Path) -> tuple[dict[str, str], float]:
     v: dict[str, str] = probe(path, "stream=width,height,r_frame_rate,pix_fmt,color_range,color_space,color_transfer,color_primaries", "v:0")
-    num, den = (v.get("r_frame_rate", "0/1").split("/") + ["1"])[:2]
-    fps = float(num) / float(den or 1)
-    return v, fps
+    return v, frame_rate(path, v.get("r_frame_rate", "0/1"))
+
+
+def frame_rate(path: Path, rate: str) -> float:
+    """ffprobe's r_frame_rate as fps ("30/1", "30000/1001", "25"). A rate that isn't one (ffprobe's "0/0" for an
+    unknown rate, "N/A", a zero denominator) is the FATAL line, never a traceback."""
+    num, den = (rate.split("/") + ["1"])[:2]
+    try:
+        return float(num) / float(den or 1)
+    except (ValueError, ZeroDivisionError):
+        fatal(f"{path}: ffprobe read r_frame_rate={rate!r}, which is not a frame rate")
 
 
 def has_audio(path: Path) -> bool:
