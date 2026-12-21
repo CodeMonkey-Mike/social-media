@@ -38,6 +38,7 @@
 # non-zero, via process.exit(1) in the JS).
 # Documented divergences ONLY: (a) final machine line (POST OK/FAIL) for the
 # LangGraph wrapper to parse; (b) this header/status block.
+import io
 import json
 import os
 import random
@@ -45,12 +46,15 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from strip_hashtags import strip_hashtags, build_caption  # noqa: E402,F401
+from strip_hashtags import build_caption  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 SHORTS_JSON = HERE.parent / "data" / "shorts.json"
@@ -73,29 +77,29 @@ ACTION_MIN = int(os.environ.get("RM_ACTION_MIN") or 2000)
 ACTION_MAX = int(os.environ.get("RM_ACTION_MAX") or 5000)
 
 
-def rnd(a, b):
+def rnd(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def now_iso_z():
+def now_iso_z() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def json_dumps(data):
+def json_dumps(data: object) -> str:
     return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
 
-def save(data):
+def save(data: dict[str, Any]) -> None:
     SHORTS_JSON.write_text(json_dumps(data), encoding="utf-8")
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = rnd(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {ms / 1000:.1f}s{' (' + label + ')' if label else ''}", flush=True)
     page.wait_for_timeout(ms)
 
 
-def type_human(page, locator, text):
+def type_human(page: Any, locator: Any, text: str) -> None:
     locator.click()
     page.wait_for_timeout(rnd(300, 700))
     for ch in text:
@@ -103,7 +107,7 @@ def type_human(page, locator, text):
         page.wait_for_timeout(rnd(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
-def norm(s):
+def norm(s: str) -> str:
     s = (s or "").lower()
     s = re.sub(r"&#0?39;|&apos;", "'", s)
     s = re.sub(r"&amp;", "&", s)
@@ -111,7 +115,7 @@ def norm(s):
     return s.strip()
 
 
-def main():
+def main() -> None:
     data = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
 
     # Bail if anything is stuck in 'posting' — those need manual review. Prior
@@ -133,8 +137,7 @@ def main():
                 "views": None, "views_captured_at": None, "caption_override": None,
             }
 
-    short = next((s for s in data["shorts"] if (s["platforms"].get(PLATFORM) or {}).get("status") == "pending"),
-                 None)
+    short = next((s for s in data["shorts"] if (s["platforms"].get(PLATFORM) or {}).get("status") == "pending"), None)
     if not short:
         print("No pending Rumble shorts. Exiting.")
         sys.exit(0)
@@ -146,8 +149,7 @@ def main():
 
     # Rumble title max 100 chars
     title = (short.get("title") or "")[:RUMBLE_TITLE_MAX]
-    description = build_caption(short["platforms"][PLATFORM].get("caption_override") or short.get("caption"),
-                                short.get("tags"), PLATFORM)
+    description = build_caption(short["platforms"][PLATFORM].get("caption_override") or short.get("caption"), short.get("tags"), PLATFORM)
     tags = short.get("tags") or []
     tags_csv = ", ".join(t.strip() for t in tags)
 
@@ -167,8 +169,7 @@ def main():
             CHROME_PROFILE, channel="chrome", headless=False, slow_mo=50,
             ignore_default_args=["--enable-automation"],
             args=["--disable-blink-features=AutomationControlled"], no_viewport=True)
-        browser.add_init_script(
-            "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+        browser.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
         page = browser.pages[0] if browser.pages else browser.new_page()
 
         try:
@@ -307,7 +308,7 @@ def main():
             # -- Check for licensing page (agreement checkboxes + Submit) --------------------------
             url = None
 
-            def check_agreement_boxes():
+            def check_agreement_boxes() -> None:
                 label_text_groups = [
                     ["You have not signed an exclusive agreement", "exclusive agreement"],
                     ["Check here if you agree", "agree to our terms", "terms of service", "I agree"],
@@ -335,8 +336,8 @@ def main():
             for i in range(60):
                 page.wait_for_timeout(500)
                 cur_url = page.url
-                if RUMBLE_V_RE.search(cur_url):
-                    url = RUMBLE_V_RE.search(cur_url).group(0).rstrip(".")
+                if v_match := RUMBLE_V_RE.search(cur_url):
+                    url = v_match.group(0).rstrip(".")
                     print(f"  Video URL from navigation: {url}")
                     break
 
@@ -345,8 +346,7 @@ def main():
                 # Check for licensing page after ~2.5s
                 if i == 4:
                     page_text = page.evaluate("() => document.body.innerText")
-                    on_licensing_page = ("exclusive agreement" in page_text.lower()
-                                         or "check here if you agree" in page_text.lower())
+                    on_licensing_page = ("exclusive agreement" in page_text.lower() or "check here if you agree" in page_text.lower())
                     has_submit = page.get_by_role("button", name="Submit").count() > 0
                     if on_licensing_page or has_submit:
                         print("Licensing page detected — checking agreement boxes...", flush=True)
@@ -385,11 +385,10 @@ def main():
             # a short. Never write a wrong URL: if we can't confirm, mark posted_unverified.
             title_needle = norm(title)[:40]
 
-            def capture_short_url_by_title():
+            def capture_short_url_by_title() -> str | None:
                 for attempt in range(1, 7):
                     try:
-                        page.goto("https://rumble.com/account/content", wait_until="domcontentloaded",
-                                 timeout=30000)
+                        page.goto("https://rumble.com/account/content", wait_until="domcontentloaded", timeout=30000)
                         page.wait_for_timeout(4000)
                         # ROW-BOUNDARY FIX (2026-08-13). The previous matcher climbed up to
                         # 5 ancestors from each anchor and accepted ANY ancestor whose text
@@ -443,7 +442,7 @@ def main():
                             for o in data.get("shorts", [])
                             if o is not short and (o.get("title") or "").strip()]
 
-            def verify_live(u):
+            def verify_live(u: str) -> str:
                 want = norm(title)[:25]
                 ua = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                       "(KHTML, like Gecko) Chrome/120 Safari/537.36")
@@ -456,6 +455,7 @@ def main():
                             or re.search(r'og:title"\s+content="([^"]*)"', html, re.I)
                         got = norm(m.group(1) if m else "")
                         if got and want and want in got:
+                            assert m is not None, "got is empty when m is None"
                             print(f'  Liveness \u2713 (title="{m.group(1)}")')
                             return "live"
                         if got and any(t and (t in got or got in t) for t in other_titles):
