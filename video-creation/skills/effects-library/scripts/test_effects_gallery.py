@@ -35,21 +35,47 @@ def test_the_url_points_at_the_catalog_file_from_a_theme_page():
     assert (page.parent / rel).resolve() == (G.VC / "assets" / "music" / "Tiki Time" / ROW["primary_file"]).resolve()
 
 
+CATALOG: dict[str, dict[str, Any]] = {"tiki-time": ROW, "lounge-lover": {"id": "lounge-lover", "title": "Lounge Lover", "artist": "Dresden, The Flamingo",
+                                                                           "bpm": 80, "folder": "assets/music/Lounge Lover", "primary_file": "a.wav"}}
+OPTION: dict[str, Any] = {"id": "lounge-lover", "like": "tiki-time", "why": "the same lounge world", "caution": "the punchiest file", "file": "b.wav"}
+
+
 def test_a_player_carries_the_audio_the_catalog_facts_and_what_the_bed_did():
-    html = G.music_player(TRACK, ROW)
+    html = G.music_player(TRACK, CATALOG)
     assert '<audio controls preload="none" src="../../../../assets/music/Tiki%20Time/' in html
     for text in ("Tiki Time", "Dresden, The Flamingo", "113 bpm", "C minor", "Chapter 2", "23 under", "a sparse lounge vamp"):
         assert text in html
 
 
 def test_an_id_the_catalog_does_not_hold_is_said_on_the_page_not_hidden():
-    html = G.music_player({"id": "no-such-track"}, None)
+    html = G.music_player({"id": "no-such-track"}, CATALOG)
     assert "no-such-track" in html and "not in the music catalog" in html and "<audio" not in html
 
 
 def test_text_from_the_library_is_escaped():
-    html = G.music_player({"id": "tiki-time", "why": "<b>loud</b> & proud"}, ROW)
+    html = G.music_player({"id": "tiki-time", "why": "<b>loud</b> & proud"}, CATALOG)
     assert "&lt;b&gt;loud&lt;/b&gt; &amp; proud" in html
+
+
+def test_an_option_says_which_bed_it_is_like_carries_its_caution_and_plays_the_file_it_names():
+    html = G.music_player(OPTION, CATALOG)
+    assert "like Tiki Time" in html and "the same lounge world" in html and "the punchiest file" in html
+    assert 'src="../../../../assets/music/Lounge%20Lover/b.wav"' in html          # `file`, not the catalog's first file
+
+
+def test_a_theme_gets_two_cards_the_beds_it_used_then_the_options():
+    theme = {"music": {"rule": "calm beds", "options_rule": "picked on fit, not by ear", "tracks": [TRACK], "options": [OPTION]}}
+    cards = G.music_cards(theme, CATALOG)
+    assert len(cards) == 2
+    assert "Music for this look" in cards[0] and "calm beds" in cards[0] and "lounge-lover" not in cards[0]
+    assert "Other beds that fit" in cards[1] and "picked on fit, not by ear" in cards[1] and "not used in the source video" in cards[1]
+    assert G.theme_tracks(theme, "options") == [OPTION]
+    assert G.music_badge(theme) == '<span class="badge mus">1 music bed(s) + 1 option(s)</span>'
+
+
+def test_options_alone_make_no_badge_and_a_theme_with_beds_only_has_one_card():
+    assert G.music_badge({"music": {"options": [OPTION]}}) == ""
+    assert len(G.music_cards({"music": {"rule": "calm beds", "tracks": [TRACK]}}, CATALOG)) == 1
 
 
 def test_the_card_holds_one_player_for_each_bed_and_the_themes_rule():
@@ -75,7 +101,8 @@ def test_every_bed_of_the_real_library_has_a_file_name_in_the_real_music_catalog
     lib = json.loads(G.LIB.read_text(encoding="utf-8"))
     catalog = G.music_catalog()
     for tid, theme in lib["themes"].items():
-        for track in G.theme_tracks(theme) if isinstance(theme, dict) else []:
+        rows = G.theme_tracks(theme) + G.theme_tracks(theme, "options") if isinstance(theme, dict) else []
+        for track in rows:
             row = catalog.get(str(track.get("id")))
             assert row is not None, f"{tid}: {track.get('id')}"
             assert row.get("folder") and row.get("primary_file"), f"{tid}: {track.get('id')}"

@@ -9,8 +9,9 @@
     SFX catalog index (assets/sfx/library.json -> index), so the edit plan can name it and the mixer can find the file;
   - every asset path it names (assets{}, the theme's textures{} / graphics{}) exists on disk;
   - every theme's `devices` list names real devices and every device belongs to exactly one theme;
-  - every music id a theme names (`music.tracks[].id`) exists in the music catalog (assets/music/library.json), so the
-    browse dashboard can play it and a music plan can name it;
+  - every music id a theme names (`music.tracks[].id`, `music.options[].id`) exists in the music catalog
+    (assets/music/library.json), so the browse dashboard can play it and a music plan can name it; an option's `like`
+    is one of the theme's own beds, and a `file` a row names is a file of that track in the catalog;
   - a device that names an `engine` has that file under the Remotion repo's src/effects/ (a device without one is reported as
     "no engine yet", which is allowed: the comp-builder builds it to the row's numbers); a row marked
     `house_rule_conflict` is DOCUMENTATION ONLY (it records what a source did against a house rule) and must name no engine.
@@ -72,24 +73,58 @@ def asset_paths(row: dict[str, Any]) -> list[str]:
     return out
 
 
-def music_named(theme: dict[str, Any]) -> list[str]:
-    """The music catalog ids a theme row names (`music.tracks[].id`), in its order."""
+def music_rows(theme: dict[str, Any], key: str) -> list[dict[str, Any]]:
+    """A theme's music rows under `key`: "tracks" (the beds its source video used) or "options" (beds offered beside them)."""
     music = theme.get("music")
-    tracks = music.get("tracks") if isinstance(music, dict) else None
-    return [str(t.get("id")) for t in tracks or [] if isinstance(t, dict)]
+    rows = music.get(key) if isinstance(music, dict) else None
+    return [t for t in rows or [] if isinstance(t, dict)]
+
+
+def music_named(theme: dict[str, Any]) -> list[str]:
+    """The music catalog ids a theme row names (`music.tracks[].id`, then `music.options[].id`), in its order."""
+    return [str(t.get("id")) for key in ("tracks", "options") for t in music_rows(theme, key)]
+
+
+def music_catalog() -> dict[str, dict[str, Any]]:
+    """The music catalog's rows by id (empty when the catalog file is not there: then every named id fails)."""
+    if not MUSIC_INDEX.is_file():
+        return {}
+    return {str(r["id"]): r for r in load(MUSIC_INDEX).get("tracks", []) if isinstance(r, dict) and r.get("id")}
 
 
 def music_known() -> set[str]:
-    """Every id of the music catalog (empty when the catalog file is not there: then every named id fails)."""
-    if not MUSIC_INDEX.is_file():
-        return set()
-    return {str(r["id"]) for r in load(MUSIC_INDEX).get("tracks", []) if isinstance(r, dict) and r.get("id")}
+    """Every id of the music catalog."""
+    return set(music_catalog())
+
+
+def track_files(row: dict[str, Any]) -> set[str]:
+    """Every file name the music catalog holds for one track: its first file and its section cuts."""
+    sections = row.get("sections")
+    if isinstance(sections, str):                      # some rows keep the list as JSON text
+        sections = json.loads(sections) if sections.startswith("[") else []
+    names = {str(s.get("file")) for s in sections or [] if isinstance(s, dict) and s.get("file")}
+    return names | {str(row.get("primary_file"))}
 
 
 def music_fails(themes: dict[str, Any], known: set[str]) -> list[str]:
     """One line for every music id a theme names that the music catalog does not hold."""
     return [f"theme {tid}: music id {mid!r} is not in the music catalog (assets/music/library.json)"
             for tid, t in themes.items() for mid in music_named(t) if mid not in known]
+
+
+def option_fails(themes: dict[str, Any], catalog: dict[str, dict[str, Any]]) -> list[str]:
+    """What is wrong with a theme's music rows beyond their ids: an option whose `like` is not one of the theme's own
+    beds, and a `file` that is not a file of its track in the music catalog."""
+    out: list[str] = []
+    for tid, t in themes.items():
+        beds = {str(b.get("id")) for b in music_rows(t, "tracks")}
+        for row in music_rows(t, "tracks") + music_rows(t, "options"):
+            mid, like, file = str(row.get("id")), row.get("like"), row.get("file")
+            if like is not None and like not in beds:
+                out.append(f"theme {tid}: option {mid!r} is `like` {like!r}, which is not one of the theme's own beds")
+            if file and mid in catalog and file not in track_files(catalog[mid]):
+                out.append(f"theme {tid}: music id {mid!r} names the file {file!r}, which the music catalog does not list for it")
+    return out
 
 
 def print_music(theme: dict[str, Any]) -> None:
@@ -116,7 +151,7 @@ def check(lib: dict[str, Any]) -> int:
             p = EFFECTS / rel.split(" (")[0].strip()
             if not p.exists():
                 fails.append(f"theme {tid} {role}: missing on disk {p.relative_to(REPO).as_posix()}")
-    fails += music_fails(themes, music_known())
+    fails += music_fails(themes, music_known()) + option_fails(themes, music_catalog())
     for did, row in devices.items():
         if did not in owner:
             fails.append(f"device {did} belongs to no theme")
