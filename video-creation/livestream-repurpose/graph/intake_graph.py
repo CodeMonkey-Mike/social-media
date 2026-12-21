@@ -46,9 +46,11 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Optional, TypedDict
+from typing import Any, Mapping, Optional, Required, TypedDict
 
 from langgraph.graph import StateGraph, START, END
+from intake_types import (DeriveOut, EncodeOut, FailUpdate, Heartbeat, IntakeUpdate, JsonFallback, LongformOut,
+                          QueueOut, TranscribeOut, VerticalOut)
 
 HERE = Path(__file__).resolve().parent                    # .../livestream-repurpose/graph
 LSR = HERE.parent                                         # .../livestream-repurpose
@@ -87,40 +89,40 @@ FLAG_RE = re.compile(r"^FLAG (.+)")
 
 class IntakeState(TypedDict, total=False):
     # inputs (set by run.py, deterministic for the whole run)
-    source: str              # the raw recording (pre-rename path)
+    source: Required[str]    # the raw recording (pre-rename path)
     media_dir: str
     stem: str                # folder name = the load-bearing artifact name
-    slug: str                # no-spaces slug (staged folder, longs id, batch id)
-    meta_path: str           # longform-meta.json (title/description/tags handoff artifact)
-    min_sil: float           # the desilencer's ONE knob — caller-specified, never defaulted
+    slug: Required[str]      # no-spaces slug (staged folder, longs id, batch id)
+    meta_path: Required[str]  # longform-meta.json (title/description/tags handoff artifact)
+    min_sil: Required[float]  # the desilencer's ONE knob — caller-specified, never defaulted
     skip_longform: bool
     cpu_verticalize: bool
     test_sandbox: str        # "" = real run; else scratch dir replacing prod write targets
-    stub: str                # "" = real; ok|fail = structural test, no ffmpeg/whisper
+    stub: Required[str]      # "" = real; ok|fail = structural test, no ffmpeg/whisper
     # derived paths (run.py computes once; nodes never re-derive)
-    master: str              # "<stem> LOW BPS.mp4"
-    vertical: str            # "<stem> LOW BPS VERTICAL.mp4"
-    tdir: str                # transcripts/<stem LOW BPS VERTICAL>/
-    tjson: str
-    staged_root: str
-    longs_file: str
+    master: Required[str]    # "<stem> LOW BPS.mp4"
+    vertical: Required[str]  # "<stem> LOW BPS VERTICAL.mp4"
+    tdir: Required[str]      # transcripts/<stem LOW BPS VERTICAL>/
+    tjson: Required[str]
+    staged_root: Required[str]
+    longs_file: Required[str]
     # bookkeeping
     master_duration_s: float
     longs_before: int
-    encode_out: dict
-    longform_out: dict
-    queue_out: dict
-    vertical_out: dict
-    transcribe_out: dict
-    derive_out: dict
-    intake: dict             # verify_derive's final assembled summary
+    encode_out: Required[EncodeOut]  # encode, the first node, writes it on both returns; every later node has it
+    longform_out: LongformOut
+    queue_out: QueueOut
+    vertical_out: VerticalOut
+    transcribe_out: TranscribeOut
+    derive_out: DeriveOut
+    intake: dict[str, object]  # verify_derive's final assembled summary
     status: str              # running | done | failed
     error: Optional[str]
 
 
 # ── helpers (shape shared with lane_graph.py) ────────────────────────────────
 
-def _read_json(path, fallback):
+def _read_json(path: str | Path, fallback: JsonFallback) -> Any | JsonFallback:   # Any: the parsed JSON
     try:
         return json.loads(Path(path).read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -129,7 +131,7 @@ def _read_json(path, fallback):
         return fallback
 
 
-def _write_json_atomic(path: Path, data):
+def _write_json_atomic(path: Path, data: object):
     tmp = Path(str(path) + ".tmp")
     tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     os.replace(tmp, path)
@@ -139,19 +141,19 @@ def _now_iso():
     return datetime.now().isoformat(timespec="seconds")
 
 
-CURRENT_BATCH = None
+current_batch: Optional[str] = None
 
 
-def set_current_batch(batch):
+def set_current_batch(batch: str):
     """Stamp the live heartbeat with the batch/slug this invocation serves. Run
     records only land when a run ENDS, so while a segment is in flight the
     dashboard's pipeline view has no other way to know which batch is live —
     without this, a new batch's intake renders under the previous batch's name."""
-    global CURRENT_BATCH
-    CURRENT_BATCH = batch
+    global current_batch
+    current_batch = batch
 
 
-def write_progress(prog: dict):
+def write_progress(prog: Mapping[str, object]):
     """Publish the live heartbeat. A dashboard feed must never fail a real run."""
     try:
         DATA.mkdir(parents=True, exist_ok=True)
@@ -174,13 +176,13 @@ def finish_progress(status: str, error: Optional[str] = None):
         pass
 
 
-def record_run(lane: int, thread: str, final: dict, started_at: str, ended_at: str,
-               duration_s: float, stub: str = "", requested=None) -> dict:
+def record_run(lane: int, thread: str, final: object, started_at: str, ended_at: str,
+               duration_s: float, stub: str = "", requested: object = None) -> dict[str, object]:
     """Append one finished run to lane_runs.json (same record shape as linkedin's;
     no profile_views — this automation has no rationed browser resource)."""
     status = final.get("status", "unknown") if isinstance(final, dict) else "unknown"
     summary = final.get(LANE_SUMMARY_KEY.get(lane, ""), None) if isinstance(final, dict) else None
-    record = {
+    record: dict[str, object] = {
         "run_id": f"{thread}@{started_at}",
         "lane": lane,
         "lane_name": LANE_NAMES.get(lane, str(lane)),
@@ -207,16 +209,15 @@ def record_run(lane: int, thread: str, final: dict, started_at: str, ended_at: s
     return record
 
 
-def _ffprobe_duration(path) -> Optional[float]:
+def _ffprobe_duration(path: str | Path) -> Optional[float]:
     try:
         return float(subprocess.check_output(
-            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-             "-of", "csv=p=0", str(path)]).decode().strip())
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]).decode().strip())
     except Exception:
         return None
 
 
-def _ffprobe_geometry(path):
+def _ffprobe_geometry(path: str | Path):
     try:
         out = subprocess.check_output(
             ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -227,14 +228,15 @@ def _ffprobe_geometry(path):
         return None
 
 
-def _bitrate_mbps(path) -> Optional[float]:
+def _bitrate_mbps(path: str | Path) -> Optional[float]:
     d = _ffprobe_duration(path)
     if not d:
         return None
     return os.path.getsize(path) * 8 / d / 1e6
 
 
-def _run_streaming(cmd, lane=1, node=None, stub="", total_s=None):
+def _run_streaming(cmd,
+                   lane: int = 1, node: Optional[str] = None, stub: str = "", total_s: Optional[float] = None):
     """Run a wrapped script, tee its output live, publish the heartbeat, and
     return (returncode, output). The scripts print curated PROGRESS n% lines
     (ffmpeg) and whisper prints per-segment timestamps — both are mapped onto the
@@ -243,9 +245,8 @@ def _run_streaming(cmd, lane=1, node=None, stub="", total_s=None):
     20+ minutes)."""
     env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"}
     started = _now_iso()
-    prog = {
-        "lane": lane, "lane_name": LANE_NAMES.get(lane), "node": node,
-        "batch": CURRENT_BATCH,
+    prog: Heartbeat = {
+        "lane": lane, "lane_name": LANE_NAMES.get(lane), "node": node, "batch": current_batch,
         "status": "running", "stub": bool(stub),
         "started_at": started, "updated_at": started,
         "pid": None, "index": None, "total": None,
@@ -253,14 +254,14 @@ def _run_streaming(cmd, lane=1, node=None, stub="", total_s=None):
     }
     write_progress(prog)
 
-    proc = subprocess.Popen(
-        cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        text=True, encoding="utf-8", errors="replace", env=env, cwd=str(REPO_ROOT))
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                            errors="replace", env=env, cwd=str(REPO_ROOT))
     prog["pid"] = proc.pid
     write_progress(prog)
 
-    captured = []
+    captured: list[str] = []
     last_publish = 0.0
+    assert proc.stdout is not None   # stdout=PIPE above, so Popen always opens it
     for line in proc.stdout:
         print(line, end="", flush=True)
         captured.append(line)
@@ -293,13 +294,13 @@ def _run_streaming(cmd, lane=1, node=None, stub="", total_s=None):
     return proc.returncode, "".join(captured)
 
 
-def _script_cmd(name, *args):
+def _script_cmd(name: str, *args: str):
     return [sys.executable, "-u", str(SCRIPTS / name), *args]
 
 
-def _fail(out_key, parsed, rc, output, what) -> dict:
-    return {out_key: parsed, "status": "failed",
-            "error": f"{what} exit code {rc}; output tail:\n{output[-1500:]}"}
+def _fail(out_key: str, parsed: Mapping[str, object], rc: int, output: str, what: str) -> FailUpdate:
+    return FailUpdate({out_key: parsed, "status": "failed",
+                       "error": f"{what} exit code {rc}; output tail:\n{output[-1500:]}"})
 
 
 # ── stubs (structural tests — no ffmpeg, no whisper, no data writes) ─────────
@@ -332,7 +333,7 @@ def _stub_script(node: str, kind: str) -> str:
     return "\n".join(lines)
 
 
-def _cmd_for(state: IntakeState, node: str, real_cmd):
+def _cmd_for(state: IntakeState, node: str, real_cmd: list[str]):
     if state.get("stub"):
         return [sys.executable, "-c", _stub_script(node, state["stub"])]
     return real_cmd
@@ -340,21 +341,20 @@ def _cmd_for(state: IntakeState, node: str, real_cmd):
 
 # ── nodes ────────────────────────────────────────────────────────────────────
 
-def encode(state: IntakeState) -> IntakeState:
+def encode(state: IntakeState) -> IntakeUpdate | FailUpdate:
     """Phase 1 Step 1: source -> LOW BPS master (encode_low_bps.py, which also does
     the rename-to-folder-name housekeeping)."""
     cmd = _cmd_for(state, "encode", _script_cmd("encode_low_bps.py", state["source"]))
     rc, output = _run_streaming(cmd, node="encode", stub=state.get("stub", ""))
-    m = next((OUT_DURATION_RE.match(l) for l in output.splitlines()
-              if OUT_DURATION_RE.match(l)), None)
-    parsed = {"reported_duration_s": float(m.group(1)) if m else None,
-              "output_tail": output[-2000:]}
+    m = next((OUT_DURATION_RE.match(l) for l in output.splitlines() if OUT_DURATION_RE.match(l)), None)
+    parsed: EncodeOut = {"reported_duration_s": float(m.group(1)) if m else None,
+                         "output_tail": output[-2000:]}
     if rc != 0:
         return _fail("encode_out", parsed, rc, output, "encode_low_bps.py")
     return {"encode_out": parsed, "status": "running"}
 
 
-def verify_encode(state: IntakeState) -> IntakeState:
+def verify_encode(state: IntakeState) -> IntakeUpdate:
     """Trust the disk: the master must exist, be ~the reported duration, and be a
     genuinely low-bitrate file (an un-honored -rc cap is a documented failure)."""
     if state.get("stub"):
@@ -379,14 +379,14 @@ def verify_encode(state: IntakeState) -> IntakeState:
             "master_duration_s": d, "status": "running"}
 
 
-def longform(state: IntakeState) -> IntakeState:
+def longform(state: IntakeState) -> IntakeUpdate | FailUpdate:
     """Lane 1: canonical desilencer (--nvenc, one pass) -> staged longform/<slug>/."""
     cmd = _cmd_for(state, "longform", _script_cmd(
         "longform_stage.py", "--master", state["master"], "--slug", state["slug"],
         "--min-sil", str(state["min_sil"]), "--staged-root", state["staged_root"]))
     rc, output = _run_streaming(cmd, node="longform", stub=state.get("stub", ""))
     lines = output.splitlines()
-    parsed = {
+    parsed: LongformOut = {
         "reported_duration_s": next((float(m.group(1)) for m in map(OUT_DURATION_RE.match, lines) if m), None),
         "removed_s": next((float(m.group(1)) for m in map(REMOVED_RE.match, lines) if m), None),
         "thumb": next((m.group(1) for m in map(THUMB_RE.match, lines) if m), None),
@@ -397,7 +397,7 @@ def longform(state: IntakeState) -> IntakeState:
     return {"longform_out": parsed, "status": "running"}
 
 
-def verify_longform(state: IntakeState) -> IntakeState:
+def verify_longform(state: IntakeState) -> IntakeUpdate:
     if state.get("stub"):
         return {"longform_out": {**state.get("longform_out", {}), "verified": "(stub - skipped)"},
                 "status": "running"}
@@ -425,7 +425,7 @@ def verify_longform(state: IntakeState) -> IntakeState:
             "status": "running"}
 
 
-def queue(state: IntakeState) -> IntakeState:
+def queue(state: IntakeState) -> IntakeUpdate | FailUpdate:
     """Append to longs.json via longs_append.py --if-absent (idempotent by id, so a
     checkpoint-resumed re-run of this node can never double-queue)."""
     longs_before = len(_read_json(state["longs_file"], {}).get("longs", []) or [])
@@ -439,14 +439,14 @@ def queue(state: IntakeState) -> IntakeState:
     lines = output.splitlines()
     appended = next((m.group(1) for m in map(APPENDED_RE.match, lines) if m), None)
     already = next((m.group(1) for m in map(ALREADY_RE.match, lines) if m), None)
-    parsed = {"queued_id": appended or already, "already_present": bool(already),
-              "output_tail": output[-1500:]}
+    parsed: QueueOut = {"queued_id": appended or already, "already_present": bool(already),
+                        "output_tail": output[-1500:]}
     if rc != 0:
         return _fail("queue_out", parsed, rc, output, "longs_append.py")
     return {"queue_out": parsed, "longs_before": longs_before, "status": "running"}
 
 
-def verify_queue(state: IntakeState) -> IntakeState:
+def verify_queue(state: IntakeState) -> IntakeUpdate:
     if state.get("stub"):
         return {"queue_out": {**state.get("queue_out", {}), "verified": "(stub - skipped)"},
                 "status": "running"}
@@ -477,7 +477,7 @@ def verify_queue(state: IntakeState) -> IntakeState:
             "status": "running"}
 
 
-def vertical(state: IntakeState) -> IntakeState:
+def vertical(state: IntakeState) -> IntakeUpdate | FailUpdate:
     """Phase 1 Step 1B: LOW BPS -> 1080x1920 VERTICAL (verticalize.py)."""
     args = ["verticalize.py", state["master"]]
     if state.get("cpu_verticalize"):
@@ -486,7 +486,7 @@ def vertical(state: IntakeState) -> IntakeState:
     rc, output = _run_streaming(cmd, node="vertical", stub=state.get("stub", ""))
     lines = output.splitlines()
     probe = next((m for m in map(PROBE_RE.match, lines) if m), None)
-    parsed = {
+    parsed: VerticalOut = {
         "reported_duration_s": next((float(m.group(1)) for m in map(OUT_DURATION_RE.match, lines) if m), None),
         "probe": probe.group(0) if probe else None,
         "output_tail": output[-2000:],
@@ -496,7 +496,7 @@ def vertical(state: IntakeState) -> IntakeState:
     return {"vertical_out": parsed, "status": "running"}
 
 
-def verify_vertical(state: IntakeState) -> IntakeState:
+def verify_vertical(state: IntakeState) -> IntakeUpdate:
     """Independent from-disk probe — the geometry rule (1080x1920 SAR 1:1) is the
     one that silently ships a STRETCHED video when violated."""
     if state.get("stub"):
@@ -520,7 +520,7 @@ def verify_vertical(state: IntakeState) -> IntakeState:
             "status": "running"}
 
 
-def transcribe(state: IntakeState) -> IntakeState:
+def transcribe(state: IntakeState) -> IntakeUpdate | FailUpdate:
     """Phase 2 Step 1: local Whisper (small, word timestamps) on the VERTICAL."""
     Path(state["tdir"]).mkdir(parents=True, exist_ok=True)
     if not state.get("stub"):
@@ -549,13 +549,13 @@ def transcribe(state: IntakeState) -> IntakeState:
     cmd = _cmd_for(state, "transcribe", real)
     rc, output = _run_streaming(cmd, node="transcribe", stub=state.get("stub", ""),
                                 total_s=state.get("master_duration_s"))
-    parsed = {"output_tail": output[-1500:]}
+    parsed: TranscribeOut = {"output_tail": output[-1500:]}
     if rc != 0:
         return _fail("transcribe_out", parsed, rc, output, "whisper")
     return {"transcribe_out": parsed, "status": "running"}
 
 
-def verify_transcribe(state: IntakeState) -> IntakeState:
+def verify_transcribe(state: IntakeState) -> IntakeUpdate:
     if state.get("stub"):
         return {"transcribe_out": {"verified": "(stub - skipped)", "words": 0},
                 "status": "running"}
@@ -573,8 +573,8 @@ def verify_transcribe(state: IntakeState) -> IntakeState:
         return {"status": "failed",
                 "error": f"transcript covers only {last_end:.0f}s of a {md:.0f}s stream "
                          "(whisper died early?)"}
-    toks = [w.get("word", "").strip().lower() for s in data["segments"]
-            for w in s.get("words", [])]
+    toks: list[str] = [w.get("word", "").strip().lower() for s in data["segments"]
+                       for w in s.get("words", [])]
     if toks:
         top, n = max(((t, toks.count(t)) for t in set(toks)), key=lambda x: x[1])
         if words > 50 and n / words > 0.5:
@@ -587,11 +587,11 @@ def verify_transcribe(state: IntakeState) -> IntakeState:
             "status": "running"}
 
 
-def derive(state: IntakeState) -> IntakeState:
+def derive(state: IntakeState) -> IntakeUpdate | FailUpdate:
     """Phase 2 Steps 2-3 in the CORRECT order: glossary fixes on the JSON first
     (fix_transcript_glossary.py), THEN parse/chunk so _plain/_words/_chunks_90s
     inherit the corrections."""
-    outputs = []
+    outputs: list[str] = []
     for label, real in (
         ("glossary", _script_cmd("fix_transcript_glossary.py", state["tjson"])),
         ("parse", _script_cmd("parse_transcript.py", state["tjson"])),
@@ -606,7 +606,7 @@ def derive(state: IntakeState) -> IntakeState:
             break                              # one stub invocation covers the node
     all_out = "\n".join(outputs)
     lines = all_out.splitlines()
-    parsed = {
+    parsed: DeriveOut = {
         "glossary": next((m.group(1) for m in map(GLOSSARY_RE.match, lines) if m), None),
         "flags": [m.group(1) for m in map(FLAG_RE.match, lines) if m and m.group(1) != "none"],
         "output_tail": all_out[-1500:],
@@ -614,7 +614,7 @@ def derive(state: IntakeState) -> IntakeState:
     return {"derive_out": parsed, "status": "running"}
 
 
-def verify_derive(state: IntakeState) -> IntakeState:
+def verify_derive(state: IntakeState) -> IntakeUpdate:
     """Final verify: the three text artifacts exist and are non-trivial, then the
     whole-run summary is assembled (this is what the report + dashboard show)."""
     if not state.get("stub"):
@@ -628,7 +628,7 @@ def verify_derive(state: IntakeState) -> IntakeState:
                              + ", ".join(os.path.basename(m) for m in missing)}
     lf = state.get("longform_out", {})
     q = state.get("queue_out", {})
-    summary = {
+    summary: dict[str, object] = {
         "slug": state.get("slug"),
         "sandbox": bool(state.get("test_sandbox")),
         "master_duration_s": state.get("master_duration_s"),
@@ -654,8 +654,8 @@ def verify_derive(state: IntakeState) -> IntakeState:
 
 # ── routing ──────────────────────────────────────────────────────────────────
 
-def _route(next_name):
-    def route(state):
+def _route(next_name: str):
+    def route(state: Mapping[str, object]):   # not the state class: LangGraph would read it as the branch's input
         return next_name if state.get("status") == "running" else "halt"
     return route
 
@@ -666,7 +666,7 @@ def route_after_verify_encode(state: IntakeState) -> str:
     return "vertical" if state.get("skip_longform") else "longform"
 
 
-def build_intake_graph(checkpointer=None):
+def build_intake_graph(checkpointer: Any = None) -> Any:   # Any: LangGraph's saver and compiled graph
     g = StateGraph(IntakeState)
     for name, fn in (("encode", encode), ("verify_encode", verify_encode),
                      ("longform", longform), ("verify_longform", verify_longform),
