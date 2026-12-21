@@ -102,6 +102,7 @@
 # OUTPUT, diagnose, then re-run (with --resume if the failure was environmental).
 
 import argparse
+import io
 import json
 import os
 import re
@@ -111,22 +112,27 @@ import sys
 import time
 from datetime import date, datetime
 from pathlib import Path
+from typing import Any, Mapping
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from intake_graph import (  # noqa: E402
     CHECKPOINT_DB, DATA, LONGS_FILE, STAGED_ROOT, TRANSCRIPTS,
-    _ffprobe_geometry, build_intake_graph, finish_progress, record_run,
+    ffprobe_geometry, build_intake_graph, finish_progress, record_run,
     set_current_batch,
 )
+from segment_types import ExpectedImage, SegmentReport
+from shorts_types import FinishExpected
 from shorts_graph import (  # noqa: E402
     build_cut_graph, build_finish_graph, build_publish_graph, build_tighten_graph,
 )
-from repurpose_graph import build_repurpose_graph  # noqa: E402
+from repurpose_graph import RepurposeState, build_repurpose_graph  # noqa: E402
 from batch_graph import (  # noqa: E402  (the batch orchestrator, 2026-09-10)
-    GATE_EXIT_CODE, build_batch_graph, build_lane3_graph, lanes_status,
+    GATE_EXIT_CODE, BatchState, build_batch_graph, build_lane3_graph, lanes_status,
     print_lanes_footer, reg_entry as batch_reg_entry, reg_write as batch_reg_write,
 )
 from langgraph.types import Command  # noqa: E402
@@ -144,11 +150,14 @@ import run_queue as RQ  # noqa: E402  (the machine-wide run queue + supervisor, 
 RETRY_BATCH = {"intake", "lane2_select", "lane2_cut", "lane2_tighten_plan", "lane2_tighten", "lane2_finish", "lane2_build"}
 
 
-def _gate_of(final):
+def _gate_of(final: Mapping[str, Any]) -> str:
     """The HITL gate a batch run stopped at ('4b' / '2nd'), for the desktop notification."""
     intr = final.get("__interrupt__") or []
     v = intr[0].value if intr and hasattr(intr[0], "value") else {}
     return (v or {}).get("gate", "next") if isinstance(v, dict) else "next"
+
+def _at_gate(final: Mapping[str, Any]) -> bool:
+    return bool(final.get("__interrupt__"))
 
 VIDEO_EXTS = {".mp4", ".mkv", ".mov"}
 MIN_FREE_GB = 5   # LOW BPS + vertical + staged longform for a 1-2h stream, with margin
@@ -191,7 +200,7 @@ def validate_meta(path: str):
         sys.exit(1)
 
 
-def report_intake(final) -> int:
+def report_intake(final: Mapping[str, Any]) -> int:
     status = final.get("status", "?")
     print(f"GRAPH {status.upper()}")
     if status != "done":
@@ -246,7 +255,7 @@ def report_intake(final) -> int:
     return 0
 
 
-def report_cut(final) -> int:
+def report_cut(final: Mapping[str, Any]) -> int:
     status = final.get("status", "?")
     print(f"GRAPH {status.upper()}")
     if status != "done":
@@ -320,8 +329,7 @@ def main_cut():
                     json.dump({"$note": "TEST SANDBOX batches.json — not production",
                                "batches": []}, f, indent=2)
         else:
-            out_base = args.out_base or str(
-                REPO_ROOT / "video-creation" / "shorts" / args.batch)
+            out_base = args.out_base or str(REPO_ROOT / "video-creation" / "shorts" / args.batch)
             registry_root = args.registry_root or str(REPO_ROOT)
 
         plan_path = os.path.abspath(args.plan) if args.plan else os.path.join(
@@ -343,8 +351,7 @@ def main_cut():
         else:
             sv = plan.get("source_vertical")
             if not sv:
-                print("clip-plan.json has no source_vertical and no --master given.",
-                      file=sys.stderr)
+                print("clip-plan.json has no source_vertical and no --master given.", file=sys.stderr)
                 sys.exit(1)
             master = sv if os.path.isabs(sv) else str(REPO_ROOT / sv)
         if not os.path.isfile(master):
@@ -352,7 +359,7 @@ def main_cut():
             sys.exit(1)
 
         validate_plan(plan, master)          # fail fast, same checks the cutter runs
-        geo = _ffprobe_geometry(master)
+        geo = ffprobe_geometry(master)
         if geo is None:
             print(f"cannot probe the master: {master}", file=sys.stderr)
             sys.exit(1)
@@ -409,7 +416,7 @@ def main_cut():
     sys.exit(report_cut(final))
 
 
-def report_tighten(final) -> int:
+def report_tighten(final: Mapping[str, Any]) -> int:
     status = final.get("status", "?")
     print(f"GRAPH {status.upper()}")
     if status != "done":
@@ -504,8 +511,7 @@ def main_tighten():
             out_base = os.path.join(sandbox, "shorts", args.batch)
             os.makedirs(out_base, exist_ok=True)
         else:
-            out_base = args.out_base or str(
-                REPO_ROOT / "video-creation" / "shorts" / args.batch)
+            out_base = args.out_base or str(REPO_ROOT / "video-creation" / "shorts" / args.batch)
 
         plan_path = os.path.abspath(args.plan) if args.plan else os.path.join(
             out_base, "tighten-plan.json")
@@ -533,8 +539,7 @@ def main_tighten():
         else:
             sv = clip_plan.get("source_vertical")
             if not sv:
-                print("clip-plan.json has no source_vertical and no --master given.",
-                      file=sys.stderr)
+                print("clip-plan.json has no source_vertical and no --master given.", file=sys.stderr)
                 sys.exit(1)
             master = sv if os.path.isabs(sv) else str(REPO_ROOT / sv)
         if not os.path.isfile(master):
@@ -555,7 +560,7 @@ def main_tighten():
             print(f"transcript has no word timestamps: {transcript}", file=sys.stderr)
             sys.exit(1)
         measures = validate_tighten_plan(tighten_plan, clip_plan, clip_dur(master), words)
-        geo = _ffprobe_geometry(master)
+        geo = ffprobe_geometry(master)
         if geo is None:
             print(f"cannot probe the master: {master}", file=sys.stderr)
             sys.exit(1)
@@ -612,7 +617,7 @@ def main_tighten():
     sys.exit(report_tighten(final))
 
 
-def report_finish(final) -> int:
+def report_finish(final: Mapping[str, Any]) -> int:
     status = final.get("status", "?")
     print(f"GRAPH {status.upper()}")
     if status != "done":
@@ -692,8 +697,7 @@ def main_finish():
                       "with progress.json + tightened spines first)", file=sys.stderr)
                 sys.exit(1)
         else:
-            out_base = args.out_base or str(
-                REPO_ROOT / "video-creation" / "shorts" / args.batch)
+            out_base = args.out_base or str(REPO_ROOT / "video-creation" / "shorts" / args.batch)
 
         prog = load_progress(Path(out_base))
         # clips Mike deleted at the 4b/2nd gate carry gate="deleted-<gate>" and stay in
@@ -751,11 +755,11 @@ def main_finish():
             spine_durs[c["slug"]] = d
         measures = validate_filler_plan(plan, prog_clips, spine_durs)
 
-        expected = [{"n": c.get("n"), "slug": c["slug"],
-                     "base_s": round(measures[c["slug"]]["base_s"], 3),
-                     "removed_s": round(measures[c["slug"]]["removed_s"], 3),
-                     "n_spans": len(measures[c["slug"]]["spans"])}
-                    for c in prog_clips]
+        expected: list[FinishExpected] = [{"n": c.get("n"), "slug": c["slug"],
+                                           "base_s": round(measures[c["slug"]]["base_s"], 3),
+                                           "removed_s": round(measures[c["slug"]]["removed_s"], 3),
+                                           "n_spans": len(measures[c["slug"]]["spans"])}
+                                          for c in prog_clips]
         init = {
             "batch": args.batch, "plan_path": plan_path, "out_base": out_base,
             "assets_root": assets_root, "model": args.model,
@@ -803,7 +807,7 @@ def main_finish():
     sys.exit(report_finish(final))
 
 
-def report_publish(final) -> int:
+def report_publish(final: Mapping[str, Any]) -> int:
     status = final.get("status", "?")
     print(f"GRAPH {status.upper()}")
     if status != "done":
@@ -828,8 +832,9 @@ def report_publish(final) -> int:
 
 def main_publish():
     import importlib.util
-    spec = importlib.util.spec_from_file_location(
-        "publish_shorts", str(REPO_ROOT / "scripts" / "publish-shorts.py"))
+    spec = importlib.util.spec_from_file_location("publish_shorts", str(REPO_ROOT / "scripts" / "publish-shorts.py"))
+    assert spec is not None          # a .py path always gives a spec ...
+    assert spec.loader is not None   # ... with a source loader
     publish_shorts = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(publish_shorts)   # one source of truth: its own validators
 
@@ -938,11 +943,10 @@ def main_publish():
             ok = c.get("phase") == "7-built" and "PASS" in str(c.get("gate", ""))
             (ready if ok else pending).append(c)
         if not ready:
-            print("no clip is at '7-built' with a PASS gate yet - nothing to publish.",
-                  file=sys.stderr)
+            print("no clip is at '7-built' with a PASS gate yet - nothing to publish.", file=sys.stderr)
             print(f"  pending: {[c['slug'] for c in pending]}", file=sys.stderr)
             sys.exit(1)
-        ready_slugs = [c["slug"] for c in ready]
+        _ = [c["slug"] for c in ready]
         if pending:
             print("  " + "-" * 68)
             print(f"  INCREMENTAL PUBLISH - staging {len(ready)} ready clip(s); "
@@ -972,8 +976,7 @@ def main_publish():
             slug = publish_shorts.NUM_PREFIX.sub("", c["slug"])
             render = os.path.join(out_root, args.batch, f"{c.get('n')}-{slug}.mp4")
             if not os.path.isfile(render):
-                print(f"render missing for clip {c.get('n')} ({slug}): {render}",
-                      file=sys.stderr)
+                print(f"render missing for clip {c.get('n')} ({slug}): {render}", file=sys.stderr)
                 sys.exit(1)
             if slug not in meta:
                 print(f"publish-meta.json has no entry for {slug!r} — every surviving "
@@ -1031,7 +1034,7 @@ def main_publish():
     sys.exit(report_publish(final))
 
 
-def report_repurpose(final) -> int:
+def report_repurpose(final: Mapping[str, Any]) -> int:
     status = final.get("status", "?")
     print(f"GRAPH {status.upper()}")
     if status != "done":
@@ -1096,7 +1099,7 @@ def main_repurpose():
     args = ap.parse_args()
 
     if args.stub:
-        init = {
+        init: RepurposeState = {
             "batch": "stub-batch", "plan_path": "stub-plan.json",
             "run_date": str(date.today()), "data_dir": "stub-data",
             "images_base": "stub-images", "registry": "", "registry_root": "stub",
@@ -1175,7 +1178,7 @@ def main_repurpose():
 
         sub_for = {"x-tweets": "x", "yt-posts": "yt", "ig-single": "ig",
                    "ig-carousel": "ig"}
-        expected_images = [
+        expected_images: list[ExpectedImage] = [
             {"id": im["image_id"], "purpose": im["purpose"], "slug": im["slug"],
              "file": os.path.join(images_base, sub_for[im["purpose"]],
                                   f"{im['purpose']}-{im['image_id']}-{im['slug']}.png")}
@@ -1272,8 +1275,7 @@ def main():
             print(f"source must be one of {sorted(VIDEO_EXTS)}", file=sys.stderr)
             sys.exit(1)
         if os.path.splitext(os.path.basename(source))[0].endswith(" LOW BPS"):
-            print("source is already a LOW BPS file — point at the RAW recording.",
-                  file=sys.stderr)
+            print("source is already a LOW BPS file — point at the RAW recording.", file=sys.stderr)
             sys.exit(1)
         media_dir = os.path.dirname(source)
         stem = os.path.basename(media_dir)       # the folder name IS the artifact name
@@ -1379,7 +1381,7 @@ def main():
     sys.exit(report_intake(final))
 
 
-def report_post(final) -> int:
+def report_post(final: Mapping[str, Any]) -> int:
     status = final.get("status", "?")
     print(f"GRAPH {status.upper()}")
     if status != "done":
@@ -1403,7 +1405,7 @@ def main_post():
     sys.path.insert(0, str(REPO_ROOT / "schedule-tweets" / "scripts" / "lib"))
     from longform_queue import pick_next_longform   # noqa: E402  (one source of truth)
     from posting_graph import (  # noqa: E402
-        build_post_graph, LONGFORM_SCRIPTS, SHORT_SCRIPTS,
+        PostState, build_post_graph, LONGFORM_SCRIPTS, SHORT_SCRIPTS,
     )
 
     ap = argparse.ArgumentParser(prog="run.py post",
@@ -1420,9 +1422,9 @@ def main_post():
     args = ap.parse_args()
 
     if args.stub:
-        init = {"kind": args.kind, "platform": args.platform or "rumble",
-                "entry_id": "stub-entry", "entry_title": "stub", "stub": args.stub,
-                "status": "running"}
+        init: PostState = {"kind": args.kind, "platform": args.platform or "rumble",
+                           "entry_id": "stub-entry", "entry_title": "stub", "stub": args.stub,
+                           "status": "running"}
         thread = args.thread or f"post-stub-{datetime.now():%Y%m%d-%H%M%S}"
         banner = f"Post graph | STUB MODE: {args.stub}"
     else:
@@ -1446,8 +1448,7 @@ def main_post():
                      {"status": "pending"}).get("status") == "pending"),
                 None)
             if not entry:
-                print(f"Nothing pending for {args.platform} in shorts.json.",
-                      file=sys.stderr)
+                print(f"Nothing pending for {args.platform} in shorts.json.", file=sys.stderr)
                 sys.exit(1)
             stuck = [s for s in sdata.get("shorts") or []
                      if (s.get("platforms", {}).get(args.platform) or {})
@@ -1462,8 +1463,7 @@ def main_post():
         else:
             job = pick_next_longform(args.platform)   # also runs the platform allow-list gate
             if not job:
-                print(f"Nothing pending for {args.platform} in longs.json.",
-                      file=sys.stderr)
+                print(f"Nothing pending for {args.platform} in longs.json.", file=sys.stderr)
                 sys.exit(1)
             entry, video_path = job["entry"], job["video_path"]
             thumb_ok = bool(job.get("thumb_path"))
@@ -1532,11 +1532,11 @@ def main_post():
 # Exit codes: 0 done · 1 failed · 2 WAITING on a human gate (the resume command is printed).
 
 
-def _parse_ints(csv):
+def _parse_ints(csv: str | None) -> list[int]:
     return [int(x) for x in (csv or "").replace(" ", "").split(",") if x]
 
 
-def _parse_list(csv):
+def _parse_list(csv: str | None) -> list[str]:
     return [x for x in (csv or "").replace(" ", "").split(",") if x]
 
 
@@ -1544,7 +1544,7 @@ def _now_iso_run():
     return datetime.now().isoformat(timespec="seconds")
 
 
-def report_batch(final, batch):
+def report_batch(final: Mapping[str, Any], batch: str) -> int:
     status = final.get("status", "?")
     intr = final.get("__interrupt__")
     if intr:
@@ -1625,8 +1625,8 @@ def main_batch():
 
     if args.stub:
         batch = "stub-batch"
-        init = {"batch": batch, "source": "stub.mkv", "stub": args.stub, "steps": {},
-                "status": "running", "until": args.until, "approve": approve}
+        init: BatchState = {"batch": batch, "source": "stub.mkv", "stub": args.stub, "steps": {},
+                            "status": "running", "until": args.until, "approve": approve}
         thread = args.thread or f"batch-stub-{datetime.now():%Y%m%d-%H%M%S}"
         print(f"Batch orchestrator | STUB MODE: {args.stub}")
     else:
@@ -1637,7 +1637,7 @@ def main_batch():
         if source and not os.path.isfile(source):
             print(f"source not found: {source}", file=sys.stderr)
             sys.exit(1)
-        batch = args.batch or slugify(Path(source).parent.name)
+        batch = args.batch or slugify(Path(os.path.abspath(args.source)).parent.name)
         media_dir = str(Path(source).parent) if source else None
         e = batch_reg_entry(batch)
         if not media_dir and e and e.get("source_media"):
@@ -1690,7 +1690,7 @@ def main_batch():
     else:
         first = init
 
-    def invoke(retry):
+    def invoke(retry: bool):
         try:
             return app.invoke(init if retry else first, config)
         except Exception as e:
@@ -1704,7 +1704,7 @@ def main_batch():
         final = invoke(False)
     else:
         final = RQ.supervise(f"livestream batch {batch}", "batch", batch, invoke, RETRY_BATCH,
-                             lambda f: bool(f.get("__interrupt__")), skip=args.skip_queue, describe_gate=_gate_of)
+                             _at_gate, skip=args.skip_queue, describe_gate=_gate_of)
     ended_at = _now_iso_run()
     rc = report_batch(final, batch)
     status = "waiting" if rc == GATE_EXIT_CODE else final.get("status", "failed")
@@ -1753,7 +1753,7 @@ def main_lane3():
     started_at = _now_iso_run()
     t0 = time.monotonic()
     try:
-        final = app.invoke(init, config)
+        final: dict[str, Any] = app.invoke(init, config)   # Any: LangGraph's invoke gives dict[str, Any]
     except Exception as e:
         final = {"status": "failed", "error": f"lane 3 graph crashed: {e!r}"}
     ended_at = _now_iso_run()
@@ -1786,10 +1786,10 @@ def main_status():
     sys.exit(1 if lanes_status(args.batch)["pending"] else 0)
 
 
-def _with_lanes_footer(fn, key, batch_field="batch"):
+def _with_lanes_footer(fn: SegmentReport, key: str, batch_field: str = "batch") -> SegmentReport:
     """Every segment report now ends with the BATCH LANES footer, so a pending lane is
     visible at the end of EVERY invocation, not only in the intake's frontier banner."""
-    def wrapped(final):
+    def wrapped(final: Mapping[str, Any]) -> int:
         rc = fn(final)
         try:
             s = final.get(key) if isinstance(final, dict) else None

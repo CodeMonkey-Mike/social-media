@@ -67,7 +67,7 @@ from langgraph.types import Overwrite, Send, interrupt
 
 import intake_graph as ig
 from intake_graph import (  # noqa: F401
-    DATA, LONGS_FILE, REPO_ROOT, TRANSCRIPTS, _now_iso, _read_json, _write_json_atomic,
+    DATA, LONGS_FILE, REPO_ROOT, TRANSCRIPTS, now_iso, read_json, write_json_atomic,
     write_progress,
 )
 from livestream_types import BatchUpdate, ClipSlots, ClipUpdate, LanesStatus, MediaPaths, NodeUpdate
@@ -111,13 +111,13 @@ def _add_clip_results(old: Optional[List[dict[str, Any]]], new: Optional[List[di
 
 class BatchState(TypedDict, total=False):
     batch: Required[str]
-    source: Required[str]
-    media_dir: str
+    source: Required[Optional[str]]   # None on a --batch re-drive without --source (run.py main_batch)
+    media_dir: Optional[str]
     min_sil: float               # Lane 1 longform desilence knob (canonical 0.5)
     shorts_min_sil: float        # Lane 2 5B knob (canonical 0.25)
     skip_longform: bool
     skip_shorts: bool            # --skip-shorts: no Lane 2 at all (Mike's per-run ask; persisted as pipelines.shorts=skip)
-    publish_date: str
+    publish_date: Optional[str]  # run.py: --publish-date, None when not given
     until: str
     approve: List[str]
     delete_4b: List[int]
@@ -125,7 +125,7 @@ class BatchState(TypedDict, total=False):
     missed: Optional[str]        # --missed "...": what the clip-strategist should have found (evals recall)
     missed_gate: str             # the gate that --missed was said at
     max_builders: int
-    max_prep: int                # clips in steps 1-3 (plan, images, image check) at once; env BATCH_MAX_PREP
+    max_prep: Optional[int]      # clips in steps 1-3 (plan, images, image check) at once; env BATCH_MAX_PREP
     build_clips: List[int]       # per-run --clips scope for lane2_build (empty = every surviving clip)
     build_plan: dict[str, Any]   # lane2_build -> lane2_build_join: the shorts sent to clip_build, awaited, verified
     clip_results: Annotated[List[dict[str, Any]], _add_clip_results]   # one {n, slug, error} row per clip_build run
@@ -148,7 +148,7 @@ def slugify(stem: str) -> str:
 
 
 def reg_entry(batch: str) -> Optional[dict[str, Any]]:
-    d = _read_json(BATCHES, None)
+    d = read_json(BATCHES, None)
     if not isinstance(d, dict):
         return None
     for e in d.get("batches", []):
@@ -169,8 +169,7 @@ def reg_write(entry: dict[str, Any]):
             found = True
     if not found:
         d["batches"].append(entry)
-    BATCHES.write_text(json.dumps(d, indent=indent, ensure_ascii=False),
-                       encoding="utf-8", newline="\n")
+    BATCHES.write_text(json.dumps(d, indent=indent, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
 def prog_path(batch: str) -> Path:
@@ -178,13 +177,13 @@ def prog_path(batch: str) -> Path:
 
 
 def prog(batch: str) -> dict[str, Any]:
-    p = _read_json(prog_path(batch), None)
+    p = read_json(prog_path(batch), None)
     return p if isinstance(p, dict) else {}
 
 
 def prog_write(batch: str, p: dict[str, Any]):
     p["last_updated"] = datetime.now().isoformat(timespec="seconds")
-    _write_json_atomic(prog_path(batch), p)
+    write_json_atomic(prog_path(batch), p)
 
 
 def clip_plan_path(batch: str) -> Path:
@@ -212,7 +211,7 @@ def media_paths(state: BatchState) -> MediaPaths:
     artifact name — the intake graph's own rule)."""
     e = reg_entry(state["batch"])
     media_dir = Path(state.get("media_dir") or (
-        Path(state["source"]).parent if state.get("source") else MEDIA / state["batch"]))
+        Path(source).parent if (source := state.get("source")) else MEDIA / state["batch"]))
     name = media_dir.name
     tdir = Path(e["transcripts_dir"]) if e and e.get("transcripts_dir") \
         else TRANSCRIPTS / f"{name} LOW BPS VERTICAL"
@@ -233,7 +232,7 @@ def media_paths(state: BatchState) -> MediaPaths:
 
 
 def longs_has(batch: str) -> bool:
-    d = _read_json(LONGS_FILE, None)
+    d = read_json(LONGS_FILE, None)
     items = d.get("longs", d) if isinstance(d, dict) else d
     if not isinstance(items, list):
         return False
@@ -268,7 +267,7 @@ def pid_alive(pid: Optional[int]) -> bool:
 
 
 def shorts_queued(batch: str) -> int:
-    d = _read_json(SHORTS_QUEUE, None)
+    d = read_json(SHORTS_QUEUE, None)
     items = d.get("shorts", d) if isinstance(d, dict) else d
     if not isinstance(items, list):
         return 0
@@ -286,13 +285,13 @@ def queue_counts(batch: str) -> dict[str, int]:
     the queue, so it is not counted."""
     sys.path.insert(0, str(REPO_ROOT / "repurpose" / "scripts"))
     from queue_writer import QUEUE_FILES, _entry_key  # noqa: E402
-    plan = _read_json(lane3_plan_path(batch), None)
+    plan = read_json(lane3_plan_path(batch), None)
     plan = plan if isinstance(plan, dict) else {}
     out = {}
     for plan_key, (fn, listkey) in QUEUE_FILES.items():
         own = {_entry_key(plan_key, e) for e in plan.get(plan_key) or [] if isinstance(e, dict)}
         own.discard(None)
-        d = _read_json(REPO_ROOT / "schedule-tweets" / "data" / fn, None)
+        d = read_json(REPO_ROOT / "schedule-tweets" / "data" / fn, None)
         items = (d.get(listkey) if isinstance(d, dict) else d) or []
         out[fn.replace(".json", "")] = sum(
             1 for x in items if isinstance(x, dict)
@@ -304,7 +303,7 @@ def queue_counts(batch: str) -> dict[str, int]:
 
 def _step(state: BatchState | Lane3State, node: str, status: str, detail: str = "") -> dict[str, dict[str, str]]:
     steps = dict(state.get("steps") or {})
-    steps[node] = {"status": status, "detail": detail, "at": _now_iso()}
+    steps[node] = {"status": status, "detail": detail, "at": now_iso()}
     print(f"[batch] {node}: {status}{(' — ' + detail) if detail else ''}", flush=True)
     return steps
 
@@ -315,7 +314,7 @@ def _beat(state: Mapping[str, object], node: str, event: str):
     write_progress({
         "lane": LANE_BATCH, "lane_name": "batch", "node": node,
         "batch": state.get("batch"), "status": "running", "stub": bool(state.get("stub")),
-        "started_at": _now_iso(), "updated_at": _now_iso(), "pid": os.getpid(),
+        "started_at": now_iso(), "updated_at": now_iso(), "pid": os.getpid(),
         "index": None, "total": None, "last_event": event[:200], "ok": 0, "errors": 0,
     })
 
@@ -327,7 +326,7 @@ def run_segment(state: Mapping[str, object], node: str, args: List[str]):
         return (0 if state["stub"] == "ok" else 1), f"STUB {state['stub']} {' '.join(args)}"
     cmd = [sys.executable, "-u", str(RUN_PY), *args]
     print(f"[batch] {node}: run.py {' '.join(args)}", flush=True)
-    return ig._run_streaming(cmd, lane=LANE_BATCH, node=node)
+    return ig.run_streaming(cmd, lane=LANE_BATCH, node=node)
 
 
 def spawn_agent(state: Mapping[str, object], node: str, agent: str, prompt: str, log_name: str,
@@ -368,14 +367,14 @@ def _spawn_agent_once(state: Mapping[str, object], node: str, agent: str, prompt
     if marker is not None:
         try:
             marker.parent.mkdir(parents=True, exist_ok=True)
-            marker.write_text(f"{proc.pid} {_now_iso()}", encoding="utf-8")
+            marker.write_text(f"{proc.pid} {now_iso()}", encoding="utf-8")
         except Exception:
             pass
     lines = []
     log = DATA / log_name
     DATA.mkdir(parents=True, exist_ok=True)
     with open(log, "a", encoding="utf-8") as lf:
-        lf.write(f"\n===== {agent} @ {_now_iso()} =====\n")
+        lf.write(f"\n===== {agent} @ {now_iso()} =====\n")
         for line in cast(IO[str], proc.stdout):   # stdout=PIPE, so never None
             lines.append(line)
             lf.write(line)
@@ -401,7 +400,7 @@ def persist_agent_json(out: str, dest: Path, want_key: Optional[str] = None) -> 
     now holds a JSON object (with `want_key`, when given)."""
     def _ok(d: object) -> object:
         return isinstance(d, (dict, list)) and (not want_key or (isinstance(d, dict) and d.get(want_key)))
-    if dest.is_file() and _ok(_read_json(dest, None)):
+    if dest.is_file() and _ok(read_json(dest, None)):
         return True
     cands = re.findall(r"```(?:json)?\s*([\{\[].*?[\}\]])\s*```", out or "", flags=re.S)
     if not cands:
@@ -414,7 +413,7 @@ def persist_agent_json(out: str, dest: Path, want_key: Optional[str] = None) -> 
             continue
         if _ok(data):
             dest.parent.mkdir(parents=True, exist_ok=True)
-            _write_json_atomic(dest, data)
+            write_json_atomic(dest, data)
             print(f"[batch] persisted agent-returned JSON -> {dest}", flush=True)
             return True
     return False
@@ -428,7 +427,7 @@ def _apply_deletes(batch: str, gate: str, deletes: List[int]) -> List[int]:
     applied = []
     if deletes:
         cp_path = clip_plan_path(batch)
-        cp = _read_json(cp_path, None) or {}
+        cp = read_json(cp_path, None) or {}
         keep, gone = [], []
         for c in cp.get("clips", []):
             (gone if int(c.get("clip_id", -1)) in deletes else keep).append(c)
@@ -438,8 +437,8 @@ def _apply_deletes(batch: str, gate: str, deletes: List[int]) -> List[int]:
             # evals record could not say WHAT was rejected.
             cp.setdefault("deleted_at_gate", []).extend(
                 {"gate": gate, "clip_id": c["clip_id"], "slug": c.get("slug"),
-                 "at": _now_iso(), "clip": c} for c in gone)
-            _write_json_atomic(cp_path, cp)
+                 "at": now_iso(), "clip": c} for c in gone)
+            write_json_atomic(cp_path, cp)
             applied = [c["clip_id"] for c in gone]
         p = prog(batch)
         for c in p.get("clips", []):
@@ -452,7 +451,7 @@ def _apply_deletes(batch: str, gate: str, deletes: List[int]) -> List[int]:
 
 def _record_gate(batch: str, gate: str, deletes: List[int], missed: Optional[str] = None) -> str:
     p = prog(batch)
-    p.setdefault("gates", {})[gate] = {"approved_at": _now_iso(), "deleted": deletes}
+    p.setdefault("gates", {})[gate] = {"approved_at": now_iso(), "deleted": deletes}
     if p:
         prog_write(batch, p)
     return _evals_gate(batch, gate, missed)
@@ -489,7 +488,7 @@ def _evals_selected(state: BatchState, master_len: float, log: Path, log_offset:
 
 def _evals_gate(batch: str, gate: str, missed: Optional[str]) -> str:
     try:
-        c = _evals().record_gate(batch, gate, _read_json(clip_plan_path(batch), {}) or {}, missed=missed)
+        c = _evals().record_gate(batch, gate, read_json(clip_plan_path(batch), {}) or {}, missed=missed)
         return (f"evals: {c['kept']} kept, {c['killed']} killed"
                 + (f", {c['missed']} missed" if missed else "")
                 + (f" ({c['already']} already on record)" if c["already"] else ""))
@@ -539,11 +538,11 @@ def intake(state: BatchState) -> BatchUpdate:
                 {"status": "failed", "error": out, "steps": _step(state, node, "failed", out)})
     if intake_done(state):
         return {"steps": _step(state, node, "skipped", "artifacts on disk")}
-    if not state.get("source"):
+    if not (source := state.get("source")):
         err = ("intake artifacts are missing and no --source was given; pass the recording "
                "path to run the intake graph")
         return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    args = ["--source", state["source"], "--min-sil", str(state.get("min_sil", 0.5))]
+    args = ["--source", source, "--min-sil", str(state.get("min_sil", 0.5))]
     if state.get("skip_longform"):
         args.append("--skip-longform")
     rc, out = run_segment(state, node, args)
@@ -563,7 +562,7 @@ def register(state: BatchState) -> BatchUpdate:
     def rel(p: Path) -> str:
         return os.path.relpath(str(p), str(REPO_ROOT)).replace("\\", "/")
     if not e:
-        meta = _read_json(mp["meta"], {}) or {}
+        meta = read_json(mp["meta"], {}) or {}
         e = {
             "batch": batch, "track": "livestream-repurpose", "status": "active", "date": str(date.today()),
             "livestream_title": f"{mp['name']} LOW BPS VERTICAL",
@@ -611,7 +610,7 @@ def _launch_lane3_process(state: BatchState) -> int:
     log = lane3_log_path(batch)
     DATA.mkdir(parents=True, exist_ok=True)
     lf = open(log, "a", encoding="utf-8")
-    lf.write(f"\n===== lane3 launched by batch orchestrator @ {_now_iso()} =====\n")
+    lf.write(f"\n===== lane3 launched by batch orchestrator @ {now_iso()} =====\n")
     lf.flush()
     proc = subprocess.Popen(
         [sys.executable, "-u", str(RUN_PY), "lane3", "--batch", batch, "--resume"],
@@ -684,7 +683,7 @@ def lane2_select(state: BatchState) -> BatchUpdate:
     cp = clip_plan_path(batch)
     if state.get("stub"):
         return {"steps": _step(state, node, "stub")}
-    if cp.is_file() and (_read_json(cp, {}) or {}).get("clips"):
+    if cp.is_file() and (read_json(cp, {}) or {}).get("clips"):
         return {"steps": _step(state, node, "skipped", "clip-plan.json on disk")}
     _beat(state, node, "clip-strategist selecting clips")
     log = DATA / f"agent-clip-strategist-{batch}.log"
@@ -697,13 +696,13 @@ def lane2_select(state: BatchState) -> BatchUpdate:
     sys.path.insert(0, str(SCRIPTS))
     from cut_topics import validate_plan as validate_clip_plan  # noqa: E402
     try:
-        master_len = validate_clip_plan(_read_json(cp, {}), str(media_paths(state)["vertical"]))
+        master_len = validate_clip_plan(read_json(cp, {}), str(media_paths(state)["vertical"]))
     except SystemExit as e:
         err = f"clip-plan.json INVALID: {e}"
         return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
     note = _evals_selected(state, master_len, log, log_offset)
     return {"steps": _step(state, node, "ran",
-                           f"{len(_read_json(cp, {})['clips'])} clips planned; {note}")}
+                           f"{len(read_json(cp, {})['clips'])} clips planned; {note}")}
 
 
 def lane2_cut(state: BatchState) -> BatchUpdate:
@@ -760,7 +759,7 @@ def lane2_tighten_plan(state: BatchState) -> BatchUpdate:
         return {"steps": _step(state, node, "stub")}
     if tp.is_file():
         return {"steps": _step(state, node, "skipped", "tighten-plan.json on disk")}
-    clips = (_read_json(clip_plan_path(batch), {}) or {}).get("clips", [])
+    clips = (read_json(clip_plan_path(batch), {}) or {}).get("clips", [])
     if not clips:
         err = "no surviving clips in clip-plan.json"
         return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
@@ -780,7 +779,7 @@ def lane2_tighten_plan(state: BatchState) -> BatchUpdate:
         parts.append(part)
     merged = []
     for part in parts:
-        data = _read_json(part, None)
+        data = read_json(part, None)
         if isinstance(data, dict) and "clips" in data:
             data = data["clips"]
         if not isinstance(data, list):
@@ -794,12 +793,12 @@ def lane2_tighten_plan(state: BatchState) -> BatchUpdate:
     from tighten_clips import dur as clip_dur, load_words, validate_tighten_plan  # noqa: E402
     mp = media_paths(state)
     try:
-        validate_tighten_plan(plan, _read_json(clip_plan_path(batch), {}),
+        validate_tighten_plan(plan, read_json(clip_plan_path(batch), {}),
                               clip_dur(str(mp["vertical"])), load_words(str(mp["words_json"])))
     except SystemExit as e:
         err = f"merged tighten plan INVALID: {e}"
         return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    _write_json_atomic(tp, plan)
+    write_json_atomic(tp, plan)
     return {"steps": _step(state, node, "ran", f"{len(merged)} clips planned from {len(parts)} part(s)")}
 
 
@@ -900,7 +899,7 @@ def broll_qa_path(batch: str, slug: str) -> Path:
 def broll_items(batch: str, slug: str) -> Optional[List[dict[str, Any]]]:
     """The clip's image worklist, or None when it is missing or malformed. An EMPTY list is
     valid: a clip whose scoped directive exempts it from coverage needs no images."""
-    d = _read_json(broll_list_path(batch, slug), None)
+    d = read_json(broll_list_path(batch, slug), None)
     if not isinstance(d, list):
         return None
     for it in d:
@@ -913,6 +912,12 @@ def broll_items(batch: str, slug: str) -> Optional[List[dict[str, Any]]]:
 
 def _broll_missing(items: List[dict[str, Any]]) -> List[str]:
     return [it["file"] for it in items if not Path(it["file"]).is_file()]
+
+
+def _worklist(batch: str, slug: str, last: Optional[List[dict[str, Any]]]) -> List[dict[str, Any]]:
+    """The worklist on disk; if it is missing or malformed, the last good one (a fix agent may break it), else []."""
+    on_disk = broll_items(batch, slug)
+    return (last or []) if on_disk is None else on_disk
 
 
 def _plan_prompt(state: ClipBuildState, c: dict[str, Any]) -> str:
@@ -1102,14 +1107,14 @@ def _run_generator(state: ClipBuildState, node: str, c: dict[str, Any], n_missin
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     t0 = time.monotonic()
     with open(log, "a", encoding="utf-8") as fh:
-        fh.write(f"\n===== gen_batch @ {_now_iso()} =====\n")
+        fh.write(f"\n===== gen_batch @ {now_iso()} =====\n")
         fh.flush()
         proc = subprocess.Popen(cmd, cwd=str(REPO_ROOT), stdin=subprocess.DEVNULL, stdout=fh,
                                 stderr=subprocess.STDOUT, env=env)
         if marker is not None:
             try:
                 marker.parent.mkdir(parents=True, exist_ok=True)
-                marker.write_text(f"{proc.pid} {_now_iso()}", encoding="utf-8")
+                marker.write_text(f"{proc.pid} {now_iso()}", encoding="utf-8")
             except OSError:
                 pass
         beat_at = 0.0
@@ -1132,8 +1137,7 @@ def _run_generator(state: ClipBuildState, node: str, c: dict[str, Any], n_missin
                     marker.unlink()
                 except OSError:
                     pass
-    print(f"[batch] {node}: clip {n} generator exit {rc} after {(time.monotonic() - t0) / 60:.1f} min",
-          flush=True)
+    print(f"[batch] {node}: clip {n} generator exit {rc} after {(time.monotonic() - t0) / 60:.1f} min", flush=True)
     return rc
 
 
@@ -1291,7 +1295,7 @@ def clip_images(state: ClipBuildState) -> ClipUpdate:
     batch, slug, n = state["batch"], c["slug"], c["n"]
     _hold_prep(state)
     try:
-        items = broll_items(batch, slug)
+        items = _worklist(batch, slug, state.get("items"))
         report = broll_qa_path(batch, slug)
         rnd, remake, verdict = int(state.get("round") or 0), bool(state.get("remake")), state.get("verdict")
         if rnd == 0:
@@ -1373,7 +1377,7 @@ def clip_image_check(state: ClipBuildState) -> ClipUpdate:
         if rc == 0 and (out or "").strip():
             # visual-qa carries no Write tool: its report comes back as text and is persisted here.
             report.write_text(f"# {batch} clip {n} `{slug}`: b-roll visual QA, round {rnd} "
-                              f"({_now_iso()})\n\n{out}", encoding="utf-8")
+                              f"({now_iso()})\n\n{out}", encoding="utf-8")
         print(f"[batch] {CLIP_NODE}: clip {n} image check round {rnd}: {verdict or 'no verdict'}", flush=True)
         missing = _broll_missing(items)
         if verdict == "PASS" and not missing:
@@ -1450,10 +1454,8 @@ def lane2_build(state: BatchState) -> BatchUpdate:
         return {"build_plan": {"stub": True}, "clip_results": Overwrite([])}
     workers = int(os.environ.get("BATCH_MAX_BUILDERS") or state.get("max_builders") or 2)
     workers = max(1, workers)
-    prep_workers = max(1, int(os.environ.get("BATCH_MAX_PREP") or state.get("max_prep")
-                              or PREP_WORKERS_DEFAULT))
-    surviving = [c for c in prog(batch).get("clips", [])
-                 if not str(c.get("gate", "")).startswith("deleted")]
+    prep_workers = max(1, int(os.environ.get("BATCH_MAX_PREP") or state.get("max_prep") or PREP_WORKERS_DEFAULT))
+    surviving = [c for c in prog(batch).get("clips", []) if not str(c.get("gate", "")).startswith("deleted")]
     # --clips scope (Mike, 2026-11-02, batch kaspa-cocktails: "only clip 1 into the queue, the others later",
     # so the shorts do not hog the run queue while a longform has priority). Held clips are NOT deleted:
     # a later `run.py batch --batch <b> --clips N,N --until build` builds them.
@@ -1537,20 +1539,19 @@ def lane2_build_join(state: BatchState) -> BatchUpdate:
 
 
 def _queued_slugs(batch: str) -> set[str]:
-    d = _read_json(SHORTS_QUEUE, None)
+    d = read_json(SHORTS_QUEUE, None)
     items = d.get("shorts", d) if isinstance(d, dict) else d
     out = set()
     for x in items or []:
         if isinstance(x, dict) and x.get("batch") == batch:
-            out.add(x.get("source_clip") or x.get("slug")
-                    or Path(str(x.get("video_path", ""))).stem)
+            out.add(x.get("source_clip") or x.get("slug") or Path(str(x.get("video_path", ""))).stem)
     return out
 
 
 def _queued_date(batch: str) -> Optional[str]:
     """The --date the batch was first staged under. publish refuses a second date for a
     staged batch, so every incremental run must reuse it."""
-    d = _read_json(SHORTS_QUEUE, None)
+    d = read_json(SHORTS_QUEUE, None)
     items = d.get("shorts", d) if isinstance(d, dict) else d
     for x in items or []:
         if isinstance(x, dict) and x.get("batch") == batch:
@@ -1583,7 +1584,7 @@ def lane2_publish(state: BatchState) -> BatchUpdate:
     meta = SHORTS / batch / "publish-meta.json"
     covered = set()
     if meta.is_file():
-        m = _read_json(meta, {}) or {}
+        m = read_json(meta, {}) or {}
         covered = {c.get("slug") for c in (m.get("clips") or []) if isinstance(c, dict)}
     if any(c["slug"] not in covered for c in todo):
         _beat(state, node, "publish-meta-author drafting hooks/captions/tags")
@@ -1594,7 +1595,7 @@ def lane2_publish(state: BatchState) -> BatchUpdate:
                               f"`{prog_path(batch)}`. Keep existing entries exactly as they are. "
                               f"No em dashes.",
                               f"agent-publish-meta-{batch}.log")
-        m = _read_json(meta, {}) if meta.is_file() else {}
+        m = read_json(meta, {}) if meta.is_file() else {}
         covered = {c.get("slug") for c in ((m or {}).get("clips") or []) if isinstance(c, dict)}
         lacking = [c["slug"] for c in todo if c["slug"] not in covered]
         if lacking:
@@ -1647,8 +1648,7 @@ def verify_batch(state: BatchState) -> BatchUpdate:
     node = "verify_batch"
     batch = state["batch"]
     if state.get("stub"):
-        return {"status": "done", "summary": {"stub": True},
-                "steps": _step(state, node, "stub")}
+        return {"status": "done", "summary": {"stub": True}, "steps": _step(state, node, "stub")}
     p = prog(batch)
     clips = [c for c in p.get("clips", []) if not str(c.get("gate", "")).startswith("deleted")]
     queued = _queued_slugs(batch)
@@ -1825,7 +1825,7 @@ def l3_visual_qa(state: Lane3State) -> NodeUpdate:
     report = LANE3_OUT / f"{batch}-lane3-visual-qa.md"
     if report.is_file():
         return {"steps": _step(state, node, "skipped", f"report exists {report.name}")}
-    plan = _read_json(lane3_plan_path(batch), {}) or {}
+    plan = read_json(lane3_plan_path(batch), {}) or {}
     sub = {"x-tweets": "x", "yt-posts": "yt", "ig-single": "ig"}
     files = [str(REPO_ROOT / "schedule-tweets" / "images" / sub.get(im["purpose"], "x") /
                  f"{im['purpose']}-{im['image_id']}-{im['slug']}.png")
@@ -1842,7 +1842,7 @@ def l3_visual_qa(state: Lane3State) -> NodeUpdate:
         # 17/17 PASS came back as chat and "no report" was logged). Persist it ourselves.
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text(f"# {batch} — Lane 3 visual QA (persisted from agent output "
-                          f"{_now_iso()})\n\n{out}", encoding="utf-8")
+                          f"{now_iso()})\n\n{out}", encoding="utf-8")
     detail = "report written" if report.is_file() else f"agent exit {rc}, no report (non-fatal)"
     return {"steps": _step(state, node, "ran", detail)}
 
