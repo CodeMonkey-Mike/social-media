@@ -8,6 +8,7 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import clip_evals as ce  # noqa: E402
@@ -15,15 +16,21 @@ import clip_evals as ce  # noqa: E402
 FAILS = []
 
 
-def check(name, ok, detail=""):
+def check(name: str, ok: object, detail: str = "") -> None:
     print(("PASS  " if ok else "FAIL  ") + name + (f"  ({detail})" if detail and not ok else ""))
     if not ok:
         FAILS.append(name)
 
 
-def clip(cid, slug, *segs):
+def clip(cid: int, slug: str, *segs: tuple[float, float]) -> dict[str, Any]:
     return {"clip_id": cid, "slug": slug, "title": slug, "variant": "full",
             "segments": [{"start": a, "end": b, "why": "x"} for a, b in segs]}
+
+
+def matched_id(found: dict[str, Any] | None) -> object:
+    """The clip_id of the clip best_match found. It must find one: no match fails here, as indexing None did."""
+    assert found is not None
+    return found["clip_id"]
 
 
 def main() -> int:
@@ -39,9 +46,8 @@ def main() -> int:
     long_c = {"clip_id": 1, "slug": "long", "segments": [[100, 180]], "gates": {"4b": "kept"}}
     impact = {"clip_id": 2, "slug": "impact", "segments": [[130, 150]], "gates": {"4b": "killed"}}
     check("a long pick matches the long clip, not the impact clip inside it",
-          ce.best_match([[102, 178]], [long_c, impact])["clip_id"] == 1)
-    check("a short pick matches the impact clip",
-          ce.best_match([[131, 149]], [long_c, impact])["clip_id"] == 2)
+          matched_id(ce.best_match([[102, 178]], [long_c, impact])) == 1)
+    check("a short pick matches the impact clip", matched_id(ce.best_match([[131, 149]], [long_c, impact])) == 2)
     check("a pick somewhere else matches nothing", ce.best_match([[400, 450]], [long_c, impact]) is None)
     check("under half of the shorter clip is not a match", ce.best_match([[170, 230]], [long_c]) is None)
 
@@ -65,7 +71,7 @@ def main() -> int:
     meta = {"prompt_version": "aaaaaaaaaaaa", "model": "fable/max", "brief": None, "prompt_parts": {"agent": "x"}}
     c1, c2, c3, c4 = (clip(1, "kept-both", (0, 60)), clip(2, "killed-4b", (100, 160)),
                       clip(3, "killed-2nd", (200, 260)), clip(4, "kept-both-2", (300, 330), (500, 520)))
-    after_4b = {"clips": [c1, c3, c4], "eval": meta,
+    after_4b: dict[str, Any] = {"clips": [c1, c3, c4], "eval": meta,
                 "deleted_at_gate": [{"gate": "4b", "clip_id": 2, "slug": "killed-4b", "at": "2026-01-01T10:00:00", "clip": c2}]}
     n = ce.record_gate("demo", "4b", after_4b, missed="12:30-13:30 the rant", at="2026-01-01T10:00:00")
     check("gate 4b: 3 kept, 1 killed, 1 missed", (n["kept"], n["killed"], n["missed"]) == (3, 1, 1), str(n))
@@ -158,8 +164,7 @@ def main() -> int:
     added = ce.record_missed("recur", "10:00-12:00, 28:04-28:53 the recurring topic", gate="4b", source="located-in-transcript")
     again = ce.record_missed("recur", "10:00-12:00, 28:04-28:53 the recurring topic")
     table = ce.miss_table(ce.read_record(), "recur")["recur"]
-    check("misses: stretches added later under the same note join the same miss",
-          added == 1 and again == 0 and len(table) == 2
+    check("misses: stretches added later under the same note join the same miss", added == 1 and again == 0 and len(table) == 2
           and table[0]["spans"] == [[180.0, None], [600.0, 720.0], [1684.0, 1733.0]]
           and table[1]["spans"] == [[2000.0, 2060.0]], str(table))
     after = ce.score_record(ce.read_record(), "recur")["rows"][0]
@@ -221,8 +226,7 @@ def main() -> int:
           and feed["totals"]["kills_with_reason"] == 2, str([c["reasons"] for c in demo["clips"]]))
     check("feed: misses, replays and noise ride along", demo["misses_reviewed"] and len(demo["misses"]) == 1
           and demo["replays"] == 2 and len(feed["replays"]) == 5 and len(feed["noise"]) == 1
-          and feed["totals"]["recall_batches"] == 2
-          and demo["misses"][0]["spans"] == [[750.0, 810.0]])
+          and feed["totals"]["recall_batches"] == 2 and demo["misses"][0]["spans"] == [[750.0, 810.0]])
 
     # ── the prompt version ──────────────────────────────────────────────────
     a, b = ce.prompt_info("template one"), ce.prompt_info("template two")
@@ -303,7 +307,10 @@ def main() -> int:
     check("the versioned instruction text has no batch-specific path in it",
           "{chunks}" in template and "{clip_plan}" in template and "{brief}" in template and str(tmp) not in template)
     silent = []
-    bg.write_progress = lambda *a, **k: silent.append(1)
+
+    def no_beat(*a: object, **k: object) -> None:
+        silent.append(1)
+    bg.write_progress = no_beat
     bg._beat({"batch": "x", "no_heartbeat": True}, "n", "e")
     check("a replay does not touch the dashboard heartbeat", not silent)
 
