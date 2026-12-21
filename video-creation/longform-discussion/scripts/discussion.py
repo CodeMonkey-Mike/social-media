@@ -28,18 +28,22 @@ Exit: 0 = OK, 1 = a check failed, 2 = waiting on Mike's gate or a usage error.
 """
 import argparse
 import hashlib
+import io
 import json
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Iterator
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from discussion_types import Json, ScanRow, all_set
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from market_data import load, on_or_before  # noqa: E402
+from market_data import Rows, load  # noqa: E402
 from topics_doc import apply_ruling, build_doc, clock_s, length_line, open_in, rule_from_doc, timestamp_link  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,9 +73,7 @@ CAREFUL_PER_TAB = 2      # fans are watching: a caution is a private note where 
 PRIMARY_COIN = "KAS"
 OTHER_COIN_SHARE = 1 / 3 # his words: "It's almost like 80% of the video is going to be about quant"
 # Mike never says another creator was wrong, on any channel (2026-11-05). Their failed claims stay out of his mouth entirely.
-CALLOUT_RE = re.compile(r"\b(was|is|were|are) wrong\b|\bcorrect(s|ed|ing)? (him|her|them|that|the record)\b|\ba correction\b|\bdebunk|\bfails?\b|"
-                        r"\bleft out\b|\bhold (him|her|them|\w+) to\b|\bbreak from (him|her|them)\b|\bpush back\b|\bactually said\b|"
-                        r"\bthe one who read\b|\bworse than (he|she|they) said\b|\bname (him|her|them)\b", re.I)
+CALLOUT_RE = re.compile(r"\b(was|is|were|are) wrong\b|\bcorrect(s|ed|ing)? (him|her|them|that|the record)\b|\ba correction\b|\bdebunk|\bfails?\b|" r"\bleft out\b|\bhold (him|her|them|\w+) to\b|\bbreak from (him|her|them)\b|\bpush back\b|\bactually said\b|" r"\bthe one who read\b|\bworse than (he|she|they) said\b|\bname (him|her|them)\b", re.I)
 
 
 # ── shared ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -79,11 +81,11 @@ def read_json(p: Path):
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def write_json(p: Path, data):
+def write_json(p: Path, data: object) -> None:
     p.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def walk_strings(node, path=""):
+def walk_strings(node: object, path: str = "") -> Iterator[tuple[str, str]]:
     if isinstance(node, str):
         yield path, node
     elif isinstance(node, dict):
@@ -94,7 +96,7 @@ def walk_strings(node, path=""):
             yield from walk_strings(v, f"{path}[{i}]")
 
 
-def lint_text(node, where: str):
+def lint_text(node: object, where: str) -> list[str]:
     """Persona rules, in code: no em dash anywhere; spoken prompts avoid the two words Mike fumbles or distrusts."""
     errs = []
     for path, s in walk_strings(node):
@@ -122,16 +124,16 @@ def midterm_day(year: int) -> str:
     return (d + timedelta(days=1)).isoformat()
 
 
-def weekly_closes(rows):
+def weekly_closes(rows: Rows) -> list[float]:
     """The last close of each completed week (Sunday), the way a weekly chart bar closes. BTC trades every day."""
-    weeks = {}
+    weeks: dict[tuple[int, ...], tuple[datetime, float]] = {}
     for d, v in rows:
         dt = datetime.strptime(d, "%Y-%m-%d")
         weeks[tuple(dt.isocalendar())[:2]] = (dt, v)
     return [v for dt, v in sorted(weeks.values()) if dt.weekday() == 6]
 
 
-def evaluate(check: dict, today: str):
+def evaluate(check: Json, today: str) -> tuple[str, str]:
     """-> (state, reading): state is LIVE, QUIET or MANUAL."""
     t = check["type"]
     if t == "always":
@@ -179,8 +181,8 @@ def evaluate(check: dict, today: str):
     raise ValueError(f"unknown check type {t}")
 
 
-def scan_entries(entries, today: str):
-    out = []
+def scan_entries(entries: list[Json], today: str) -> list[ScanRow]:
+    out: list[ScanRow] = []
     for e in entries:
         results = [evaluate(c, today) for c in e["when"]["checks"]]
         states = [r[0] for r in results]
@@ -198,7 +200,7 @@ def scan_entries(entries, today: str):
     return out
 
 
-def cmd_scan(_a):
+def cmd_scan(_a: argparse.Namespace) -> int:
     data = read_json(DATASET)
     today = date.today().isoformat()
     res = scan_entries(data["entries"], today)
@@ -222,14 +224,14 @@ def code_url(path: str, line: int) -> str:
     return f"vscode://file/{(REPO / path).as_posix()}:{line}"
 
 
-def lint_code_tab(t, w: str):
+def lint_code_tab(t: Json, w: str) -> list[str]:
     """A line number is true only until the next edit of that file, so every line a code tab cites is re-read on each render
     and each `tabs --check`: `anchor` must be on `line`, and each `anchors[]` text ({line, text, path?}) on its own line."""
     errs = [f"{w}: code tab without {k}" for k in ("path", "line", "anchor") if not t.get(k)]
     if errs:
         return errs
     cited = [(t["path"], t["line"], t["anchor"])] + [(a.get("path") or t["path"], a.get("line"), a.get("text")) for a in t.get("anchors", [])]
-    files = {}
+    files: dict[str, list[str] | None] = {}
     for path, line, text in cited:
         if not (line and text):
             errs.append(f"{w}: an anchor needs line + text")
@@ -250,8 +252,8 @@ def lint_code_tab(t, w: str):
     return errs
 
 
-def lint_tabs(tabs, where: str):
-    errs = []
+def lint_tabs(tabs: list[Json], where: str) -> list[str]:
+    errs: list[str] = []
     for i, t in enumerate(tabs):
         w = f"{where} tab {i + 1}"
         if t.get("kind") not in TAB_KINDS:
@@ -271,7 +273,7 @@ def lint_tabs(tabs, where: str):
     return errs
 
 
-def lint_dataset(data):
+def lint_dataset(data: Json) -> list[str]:
     errs = lint_text(data, "dataset")
     seen = set()
     for e in data["entries"]:
@@ -296,7 +298,7 @@ def lint_dataset(data):
     return errs
 
 
-def tab_line(t):
+def tab_line(t: Json) -> str:
     if t["kind"] == "clip":
         return f"Clip ({clock_s(t['end']) - clock_s(t['start']):.0f} s): [{t['label']}]({timestamp_link(t['url'], t['start'])}). \"{t['words']}\""
     note = f" {t['show']}" if t.get("show") else ""
@@ -305,41 +307,38 @@ def tab_line(t):
     return f"{t['kind'].capitalize()}: [{t['label']}]({t['url']}).{note}"
 
 
-def render_dataset(data):
+def render_dataset(data: Json) -> str:
     today = date.today().isoformat()
     scan = {}
     if LAST_SCAN.is_file():
         last = read_json(LAST_SCAN)
         scan = {r["id"]: r for r in last["results"]}
         today = last["scanned"]
-    L = ["# Market circumstances: what Mike can point out, and when",
-         "",
-         f"_GENERATED from `circumstances.json`, do not hand-edit. Last scan {today}. Run `python scripts/discussion.py scan` for the live read._",
-         ""]
+    lines = ["# Market circumstances: what Mike can point out, and when", "", f"_GENERATED from `circumstances.json`, do not hand-edit. Last scan {today}. Run `python scripts/discussion.py scan` for the live read._", ""]
     for e in data["entries"]:
         state = scan.get(e["id"], {}).get("state", "not scanned")
         flag = " · Mike flagged" if e.get("mike_note") else ""
-        L += [f"## {e['title']}", f"`{e['id']}` · {state} · {e['kind']} · {e['status']}{flag}", "", f"**When:** {e['when']['summary']}"]
+        lines += [f"## {e['title']}", f"`{e['id']}` · {state} · {e['kind']} · {e['status']}{flag}", "", f"**When:** {e['when']['summary']}"]
         for r in scan.get(e["id"], {}).get("readings", []) if state != "QUIET" else []:
-            L.append(f"- Now: {r}")
+            lines.append(f"- Now: {r}")
         if e.get("mike_note"):
-            L += ["", f"**Mike:** {e['mike_note']}"]
-        L += ["", "**Point out:**"] + [f"- {p}" for p in e["point_out"]]
+            lines += ["", f"**Mike:** {e['mike_note']}"]
+        lines += ["", "**Point out:**"] + [f"- {p}" for p in e["point_out"]]
         if e.get("numbers"):
-            L += ["", "**Checked numbers:**"] + [f"- {n['text']} ({n['basis']}, read {n['read']})" for n in e["numbers"]]
+            lines += ["", "**Checked numbers:**"] + [f"- {n['text']} ({n['basis']}, read {n['read']})" for n in e["numbers"]]
         if e.get("mike_angle"):
-            L += ["", f"**Angle:** {e['mike_angle']}"]
+            lines += ["", f"**Angle:** {e['mike_angle']}"]
         if e.get("careful"):
-            L += ["", "**Careful:**"] + [f"- {c}" for c in e["careful"]]
-        L += ["", "**Tabs:**"] + [f"- {tab_line(t)}" for t in e["tabs"]]
-        L += ["", "**Where it came from:**"] + [f"- {s}" for s in e["sources"]] + [""]
-    L += ["## Videos scanned into this dataset", ""]
+            lines += ["", "**Careful:**"] + [f"- {c}" for c in e["careful"]]
+        lines += ["", "**Tabs:**"] + [f"- {tab_line(t)}" for t in e["tabs"]]
+        lines += ["", "**Where it came from:**"] + [f"- {s}" for s in e["sources"]] + [""]
+    lines += ["## Videos scanned into this dataset", ""]
     for v in data.get("videos", []):
-        L.append(f"- {v['scanned']}: [{v['title']}]({v['url']}), {v['creator']} ({v['published']}). Added: {', '.join(v['entries'])}")
-    return "\n".join(L) + "\n"
+        lines.append(f"- {v['scanned']}: [{v['title']}]({v['url']}), {v['creator']} ({v['published']}). Added: {', '.join(v['entries'])}")
+    return "\n".join(lines) + "\n"
 
 
-def cmd_lint(_a):
+def cmd_lint(_a: argparse.Namespace) -> int:
     data = read_json(DATASET)
     errs = lint_dataset(data)
     if errs:
@@ -367,7 +366,7 @@ def load_session(name: str):
     return p, read_json(p)
 
 
-def lint_session(s):
+def lint_session(s: Json) -> list[str]:
     errs = lint_text(s, "session")
     channel = s.get("channel", "crypto")
     if channel not in CHANNELS:
@@ -404,12 +403,12 @@ def lint_session(s):
     return errs + lint_plan(s)
 
 
-def live_tabs(s):
+def live_tabs(s: Json) -> list[tuple[Json, Json]]:
     """[(topic, tab)] still in play: a rejected topic or a dropped tab is not part of the recording."""
     return [(t, tab) for t in s["topics"] if t.get("status") != "REJECTED" for tab in t.get("tabs", []) if not tab.get("dropped")]
 
 
-def lint_plan(s):
+def lint_plan(s: Json) -> list[str]:
     """The length and balance rules, in code, for a session he named himself. He stops and talks at every tab, so tabs ARE runtime."""
     if s.get("shape") != "plan":
         return []
@@ -443,7 +442,7 @@ def lint_plan(s):
     return errs
 
 
-def clips_of(s, approved_only=True):
+def clips_of(s: Json, approved_only: bool = True) -> Iterator[tuple[Json, Json]]:
     for t in s["topics"]:
         if approved_only and t["status"] != "APPROVED":
             continue
@@ -452,12 +451,12 @@ def clips_of(s, approved_only=True):
                 yield t, tab
 
 
-def running_order(s):
+def running_order(s: Json) -> list[Json]:
     by_id = {t["id"]: t for t in s["topics"]}
     return [by_id[i] for i in s.get("order", []) if by_id[i]["status"] == "APPROVED"]
 
 
-def fact_line(f):
+def fact_line(f: Json) -> str:
     src = f["source"]
     link = f"[source]({src})" if src.startswith("http") else src
     return f"- {f['text']} ({link}, read {f['read']})"
@@ -467,7 +466,7 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def deliver_doc(p: Path, s):
+def deliver_doc(p: Path, s: Json) -> Path | None:
     """Write TOPICS.docx, but never over Mike's edits: an edited or ruled document is his, not a generated view."""
     doc = p.parent / "TOPICS.docx"
     if s.get("approved_on"):
@@ -483,7 +482,7 @@ def deliver_doc(p: Path, s):
     return doc
 
 
-def number_tabs(s):
+def number_tabs(s: Json) -> list[tuple[int, Json, Json]]:
     """[(n, topic, tab)] in the order Mike records: the running order, each topic's tabs in place."""
     rows, n = [], 0
     for t in running_order(s):
@@ -495,12 +494,12 @@ def number_tabs(s):
     return rows
 
 
-def render_rundown(s):
-    L = [f"# Rundown: {s['session']}", "", "_Generated from TOPICS.json. Talking points, not a script: say it your way._", ""]
+def render_rundown(s: Json) -> str:
+    lines = [f"# Rundown: {s['session']}", "", "_Generated from TOPICS.json. Talking points, not a script: say it your way._", ""]
     if s.get("video", {}).get("kept"):
-        L += ["**Title and thumbnail you kept:**"] + [f"- {x}" for x in s["video"]["kept"]] + [""]
+        lines += ["**Title and thumbnail you kept:**"] + [f"- {x}" for x in s["video"]["kept"]] + [""]
 
-    def under(holder):
+    def under(holder: Json) -> list[str]:
         """What he says while this tab is up: his own notes first, then the talking points, facts and cautions."""
         out = []
         if holder.get("mike_notes") or holder.get("mike_edits"):
@@ -516,20 +515,20 @@ def render_rundown(s):
 
     numbered = number_tabs(s)
     for i, t in enumerate(running_order(s), 1):
-        L += [f"## {i}. {t['title']}", ""]
+        lines += [f"## {i}. {t['title']}", ""]
         if t.get("mike_notes") or t.get("mike_edits"):
-            L += under({"mike_notes": t.get("mike_notes", []), "mike_edits": t.get("mike_edits", [])})
+            lines += under({"mike_notes": t.get("mike_notes", []), "mike_edits": t.get("mike_edits", [])})
         if t.get("no_tab"):
-            L += ["### No tab, on camera", ""] + under(t["no_tab"])
+            lines += ["### No tab, on camera", ""] + under(t["no_tab"])
         for n, owner, tab in numbered:
             if owner is t:
                 where = f"{tab['path']}:{tab['line']}" if tab["kind"] == "code" else tab.get("file") or tab.get("url")
                 extra = f" {tab['show']}" if tab.get("show") else ""
-                L += [f"### Tab {n}, {tab['kind']}: {tab['label']}", "", f"{where}{extra}", ""] + under(tab)
-    return "\n".join(L)
+                lines += [f"### Tab {n}, {tab['kind']}: {tab['label']}", "", f"{where}{extra}", ""] + under(tab)
+    return "\n".join(lines)
 
 
-def cmd_render(a):
+def cmd_render(a: argparse.Namespace) -> int:
     p, s = load_session(a.session)
     errs = lint_session(s)
     if errs:
@@ -556,7 +555,7 @@ def cmd_render(a):
     return 0
 
 
-def approve_from_doc(p: Path, s, name: str):
+def approve_from_doc(p: Path, s: Json, name: str) -> int:
     doc = p.parent / "TOPICS.docx"
     if not doc.is_file():
         print(f"GATE no {doc}. Run: discussion.py render {name}")
@@ -589,7 +588,7 @@ def approve_from_doc(p: Path, s, name: str):
     return 0
 
 
-def cmd_approve(a):
+def cmd_approve(a: argparse.Namespace) -> int:
     p, s = load_session(a.session)
     if a.from_doc:
         return approve_from_doc(p, s, a.session)
@@ -625,13 +624,13 @@ def cmd_approve(a):
     return 0
 
 
-def require_gate(s, name):
+def require_gate(s: Json, name: str) -> None:
     if not running_order(s):
         print(f"GATE waiting on Mike: no approved topics in {name}. Run after he rules: discussion.py approve {name} --from-doc")
         sys.exit(2)
 
 
-def cmd_clips(a):
+def cmd_clips(a: argparse.Namespace) -> int:
     p, s = load_session(a.session)
     if a.before_ruling and not a.only:   # Mike asked for this one clip by name; the rest of the list is still his to rule on
         print("FAIL --before-ruling needs --only CLIP-N: it is for one clip Mike asked for, never the whole list")
@@ -650,8 +649,7 @@ def cmd_clips(a):
             continue
         slug = re.sub(r"[^a-z0-9]+", "-", tab["label"].lower()).strip("-")[:40]
         out = out_dir / f"{order_pos[t['id']]:02d}-{tab['id']}-{slug}.mp4"
-        cmd = [sys.executable, "-u", str(CAPTURE), "--url", tab["url"], "--start", tab["start"], "--end", tab["end"],
-               "--out", str(out), "--caption", tab["caption"], "--caption-pos", tab.get("caption_pos", "bottom")]
+        cmd = [sys.executable, "-u", str(CAPTURE), "--url", tab["url"], "--start", tab["start"], "--end", tab["end"], "--out", str(out), "--caption", tab["caption"], "--caption-pos", tab.get("caption_pos", "bottom")]
         if tab.get("expect"):
             cmd += ["--expect", tab["expect"]]
         print(f"CAPTURE {tab['id']} {tab['start']}-{tab['end']} from {tab['url']}", flush=True)
@@ -704,7 +702,7 @@ def write_player(mp4: Path, title: str) -> Path:
     return page
 
 
-def tab_target(tab):
+def tab_target(tab: Json) -> str | None:
     """What actually opens: an approved clip's local PLAYER page, every other tab's URL. None = not ready (a clip not
     captured yet, or a local chart still 'pending' its build)."""
     if tab["kind"] == "clip":
@@ -719,7 +717,7 @@ def tab_target(tab):
 WALL_RE = re.compile(r"log in to unlock|sign in to continue|subscribe to continue|subscribe to read|verify you are human|access denied|unusual traffic", re.I)
 
 
-def check_tabs(rows, shots: Path):
+def check_tabs(rows: list[tuple[int, Json, Json]], shots: Path) -> int:
     from playwright.sync_api import sync_playwright
     shots.mkdir(parents=True, exist_ok=True)
     problems = 0
@@ -763,7 +761,7 @@ def check_tabs(rows, shots: Path):
     return problems
 
 
-def cmd_tabs(a):
+def cmd_tabs(a: argparse.Namespace) -> int:
     p, s = load_session(a.session)
     require_gate(s, a.session)
     rows = number_tabs(s)
@@ -787,14 +785,16 @@ def cmd_tabs(a):
             return 1
         # a NEW window in Mike's normal Chrome, so his logins apply. Never closes or restarts anything.
         web = [tab_target(tab) for _, _, tab in rows if tab["kind"] != "code"]
+        assert all_set(web)   # the missing check above found every one of these targets
         subprocess.Popen([chrome, "--new-window"] + web)
         for tab in code_tabs:
+            assert editor   # code_tabs is not empty here, so `code` was found or this returned above
             subprocess.Popen([editor, "--goto", f"{REPO / tab['path']}:{tab['line']}"])
         print(f"OPENED {len(web)} tabs in a new Chrome window" + (f" and {len(code_tabs)} files in VS Code" if code_tabs else ""))
     return 1 if bad else 0
 
 
-def cmd_status(a):
+def cmd_status(a: argparse.Namespace) -> int:
     _p, s = load_session(a.session)
     counts = {k: sum(t["status"] == k for t in s["topics"]) for k in TOPIC_STATUS}
     print(f"SESSION {a.session} researched={s['researched']} {counts}")
@@ -807,7 +807,7 @@ def cmd_status(a):
     return 0
 
 
-def cmd_series(a):
+def cmd_series(a: argparse.Namespace) -> int:
     """One line per month researched, then the next month. A topic's `ai` (yes / no) says whether AI was part of the
     breakthrough itself; `week: true` marks a "this week" closer, which is counted apart from the month."""
     d = SERIES / a.name
