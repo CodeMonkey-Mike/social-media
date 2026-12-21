@@ -5,12 +5,13 @@ import os
 import tempfile
 import time
 import unittest
+from collections.abc import Sequence
 from pathlib import Path
 
 import cache_cleanup as CC
 
 
-def touch(p, old=True):
+def touch(p: Path, old: bool = True):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_bytes(b"x" * 10)
     if old:
@@ -38,7 +39,7 @@ class Base(unittest.TestCase):
     def tearDown(self):
         self._t.cleanup()
 
-    def run_it(self, found=(), live=()):
+    def run_it(self, found: Sequence[str] = (), live: Sequence[str] = ()):
         return CC.cmd_run(self.cfg, all_check=lambda c: list(found), live_check=lambda: list(live))
 
     def assert_untouched(self):

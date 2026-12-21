@@ -29,15 +29,21 @@ notification (gate reached / done / failed again). Posting is never retried (har
 """
 import argparse
 import ctypes
+import io
 import json
 import os
 import re
 import sys
 import time
 import uuid
+from collections.abc import Callable, Collection, Generator
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:   # types only: both annotate local variables, which Python never evaluates
+    from run_queue_types import PopenKw, QueueEntry
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -76,7 +82,7 @@ def _proc_start(pid: int):
         k32.CloseHandle(h)
 
 
-def _alive(entry) -> bool:
+def _alive(entry: dict[str, Any]) -> bool:
     st = _proc_start(int(entry.get("pid", 0)))
     return st is not None and (not entry.get("pstart") or st == entry["pstart"])
 
@@ -84,7 +90,7 @@ def _alive(entry) -> bool:
 # ── locked state ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 @contextmanager
-def _locked():
+def _locked() -> Generator[dict[str, Any], None, None]:
     STATE.mkdir(parents=True, exist_ok=True)
     fh = open(LOCK, "a+b")
     try:
@@ -131,11 +137,11 @@ def _now():
     return datetime.now().isoformat(timespec="seconds")
 
 
-def _holder(data):
+def _holder(data: dict[str, Any]) -> dict[str, Any] | None:
     return next((e for e in data["entries"] if e["status"] == "running" and not e.get("skip")), None)
 
 
-def _waiting(data):
+def _waiting(data: dict[str, Any]) -> list[dict[str, Any]]:
     return [e for e in data["entries"] if e["status"] == "waiting"]
 
 
@@ -146,13 +152,13 @@ class Cancelled(SystemExit):
 
 
 @contextmanager
-def turn(label: str, kind: str = "run", project: str = "", skip: bool = False, poll: float = POLL_S):
+def turn(label: str, kind: str = "run", project: str = "", skip: bool = False, poll: float = POLL_S) -> Generator[str | None, None, None]:
     """Hold the machine for one run. Nested calls (a child of a run that already holds the turn) pass straight through."""
     if os.environ.get(HELD_ENV):
         yield os.environ.get(ID_ENV)
         return
     skip = skip or bool(os.environ.get(SKIP_ENV))
-    me = {"id": uuid.uuid4().hex[:6], "label": label, "kind": kind, "project": project, "pid": os.getpid(),
+    me: QueueEntry = {"id": uuid.uuid4().hex[:6], "label": label, "kind": kind, "project": project, "pid": os.getpid(),
           "pstart": _proc_start(os.getpid()) or 0, "queued_at": _now(), "started_at": None,
           "status": "running" if skip else "waiting", "skip": skip}
     if skip:
@@ -215,14 +221,14 @@ def wait_while_paused(label: str, poll: float = POLL_S) -> float:
 
 # ── the supervisor ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-def failed_node(final: dict):
+def failed_node(final: dict[str, Any]) -> str | None:
     for node, st in reversed(list((final.get("steps") or {}).items())):
         if isinstance(st, dict) and st.get("status") == "failed":
             return node
     return None
 
 
-def supervise(label, kind, project, invoke, retry_nodes, is_gate, skip=False, describe_gate=None):
+def supervise(label: str, kind: str, project: str, invoke: Callable[[bool], dict[str, Any]], retry_nodes: Collection[str], is_gate: Callable[[dict[str, Any]], bool], skip: bool = False, describe_gate: Callable[[dict[str, Any]], str | None] | None = None) -> dict[str, Any]:
     """Run ONE graph invocation inside the turn; re-drive once on a failure of a node in `retry_nodes` (or a crash).
     `invoke(retry: bool) -> final`; `is_gate(final) -> bool`. Returns the final state (the caller reports + exits)."""
     with turn(label, kind=kind, project=project, skip=skip):
@@ -268,14 +274,14 @@ REPORT_ENV = "RUN_QUEUE_REPORT"   # supervise() touches this file once it has se
 LOGS = STATE / "logs"
 
 
-def _spawn_detached(argv, log_path):
+def _spawn_detached(argv: list[str], log_path: str | Path):
     flags = 0
     if os.name == "nt":
         flags = 0x00000008 | 0x00000200 | 0x08000000   # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW
     import subprocess
     out = open(log_path, "ab")
-    kw = dict(stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, close_fds=True,
-              env={**os.environ, DETACHED_ENV: "1", "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"})
+    kw: PopenKw = {"stdin": subprocess.DEVNULL, "stdout": out, "stderr": subprocess.STDOUT, "close_fds": True,
+                   "env": {**os.environ, DETACHED_ENV: "1", "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"}}
     try:
         return subprocess.Popen(argv, creationflags=flags | 0x01000000, **kw)   # + CREATE_BREAKAWAY_FROM_JOB
     except OSError:
@@ -331,7 +337,7 @@ def detach(label: str, attach: bool = True):
         sys.exit(0)
 
 
-def write_rc(rc_path, rc) -> None:
+def write_rc(rc_path: str | Path, rc: int) -> None:
     """Write a run's exit code so that no reader ever sees the file empty. The launcher (detach) reads it the moment it
     exists, and an empty read counts as exit 1, so a run that succeeded looked failed. A plain write_text creates the
     file first and fills it a moment later; under load test_detach caught it in that gap (2026-12-11). So the code goes
@@ -342,7 +348,7 @@ def write_rc(rc_path, rc) -> None:
     os.replace(tmp, p)
 
 
-def _guard(label, rc_path, argv, log=None):
+def _guard(label: str, rc_path: str | Path, argv: list[str], log: str | None = None) -> int:
     """Run the real run as a child; if it ends without having sent its own notification, send one."""
     import subprocess
     marker = Path(str(rc_path) + ".reported")
@@ -419,5 +425,6 @@ def _cli():
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     _cli()
