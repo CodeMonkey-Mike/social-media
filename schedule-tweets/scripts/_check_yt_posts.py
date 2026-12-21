@@ -5,6 +5,7 @@
 # (Python port of _check-yt-posts.js, 2026-11-22; the JS file is deleted.)
 #
 # Usage:  python scripts/_check_yt_posts.py
+import io
 import socket
 import subprocess
 import sys
@@ -12,7 +13,8 @@ import time
 
 from playwright.sync_api import sync_playwright
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 CDP_PORT = 9223
 CHROME_EXE = r"C:\Program Files\Google\Chrome\Application\chrome.exe"

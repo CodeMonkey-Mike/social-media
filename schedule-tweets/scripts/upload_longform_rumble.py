@@ -8,18 +8,21 @@
 #   - stdout is unbuffered + machine lines (POST OK/POST FAIL) for the graph.
 #   - the post-run inspection hold is 60s (was 5 min) — the graph wrapper, not a
 #     human terminal, owns the run now.
+import io
 import os
 import random
 import re
 import sys
-import time
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from longform_queue import pick_next_longform, record_longform_post, strip_music_credits  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\rumblebot-profile"
 RUMBLE_UPLOAD_URL = "https://rumble.com/upload.php"
@@ -33,17 +36,17 @@ ACTION_MIN = int(os.environ.get("LFR_ACTION_MIN") or 2000)
 ACTION_MAX = int(os.environ.get("LFR_ACTION_MAX") or 5000)
 
 
-def rnd(a, b):
+def rnd(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = rnd(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {ms / 1000:.1f}s{' (' + label + ')' if label else ''}", flush=True)
     page.wait_for_timeout(ms)
 
 
-def type_human(page, locator, text):
+def type_human(page: Any, locator: Any, text: str) -> None:
     locator.click()
     page.wait_for_timeout(rnd(300, 700))
     for ch in text:
@@ -51,7 +54,7 @@ def type_human(page, locator, text):
         page.wait_for_timeout(rnd(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
-def main():
+def main() -> None:
     job = pick_next_longform("rumble")
     if not job:
         print("No pending Rumble longform in longs.json (every entry already posted/skipped).",
@@ -215,7 +218,7 @@ def main():
                 upload_btn.evaluate("el => el.click()")
             print("  Clicked Upload ✓", flush=True)
 
-            def check_agreement_boxes():
+            def check_agreement_boxes() -> None:
                 label_text_groups = [
                     ["You have not signed an exclusive agreement", "exclusive agreement"],
                     ["Check here if you agree", "agree to our terms", "terms of service", "I agree"],

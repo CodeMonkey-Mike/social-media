@@ -4,14 +4,17 @@
 # (Python port of _diag-ig-create.js, 2026-11-22; the JS file is deleted.)
 #
 # Usage:  python scripts/_diag_ig_create.py
+import io
 import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 from playwright.sync_api import sync_playwright
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\igbot-profile"
 WORKSPACE_ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +42,7 @@ DUMP_JS = r"""
 """
 
 
-def dump(page, label):
+def dump(page: Any, label: str) -> None:
     info = page.evaluate(DUMP_JS)
     print(f"\n===== {label} =====")
     print("input[type=file] count:", len(info["fileInputs"]),
@@ -52,7 +55,7 @@ def dump(page, label):
         print("screenshot fail", e)
 
 
-def click_center(page, locator):
+def click_center(page: Any, locator: Any) -> None:
     """Real mouse click at the element's centre (falls back to a locator click)."""
     box = locator.bounding_box()
     if box:

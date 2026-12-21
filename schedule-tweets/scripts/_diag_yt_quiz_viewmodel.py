@@ -10,13 +10,15 @@
 #
 # NEVER clicks Post — it abandons the composer by reloading. Safe to run any time.
 #   python scripts/_diag_yt_quiz_viewmodel.py
+import io
 import json
 import socket
 import subprocess
 import sys
 import time
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 CHROME_EXE = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\ytbot-profile"

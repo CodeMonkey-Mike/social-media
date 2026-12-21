@@ -26,7 +26,6 @@ import html as _html
 import http.server
 import io
 import json
-import os
 import re
 import subprocess
 import sys

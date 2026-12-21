@@ -32,6 +32,7 @@
 # the text-poll composer has NOT followed the quiz onto the ViewModel components — `ytd-poll-attachment`
 # and `tp-yt-paper-input.poll-option-input input` are still the live widget, so every selector below
 # remains correct (the JS twin, deleted 2026-11-22, was still posting fine on them).
+import io
 import json
 import math
 import os
@@ -42,9 +43,12 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 YT_JSON = Path(__file__).resolve().parent.parent / "data" / "yt-text-polls.json"
 CHROME_EXE = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -65,38 +69,38 @@ PRE_POST_MIN = int(os.environ.get("YTP_PRE_POST_MIN", 30000))  # ms before click
 PRE_POST_MAX = int(os.environ.get("YTP_PRE_POST_MAX", 90000))
 
 
-def js_round(x):
+def js_round(x: float) -> int:
     """Match JS Math.round (half rounds up) instead of Python's round-half-to-even."""
     return math.floor(x + 0.5)
 
 
-def random_between(a, b):
+def random_between(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def now_iso_z():
+def now_iso_z() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def save(data):
+def save(data: dict[str, Any]) -> None:
     YT_JSON.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = random_between(ACTION_MIN, ACTION_MAX)
     suffix = f" ({label})" if label else ""
     print(f"  ~ {ms / 1000:.1f}s pause{suffix}")
     page.wait_for_timeout(ms)
 
 
-def long_wait(page, min_ms, max_ms, label=""):
+def long_wait(page: Any, min_ms: int, max_ms: int, label: str = "") -> None:
     ms = random_between(min_ms, max_ms)
     suffix = f" ({label})" if label else ""
     print(f"  waiting {js_round(ms / 1000)}s{suffix}...", flush=True)
     page.wait_for_timeout(ms)
 
 
-def type_human(page, text):
+def type_human(page: Any, text: str) -> None:
     for ch in text:
         page.keyboard.type(ch)
         page.wait_for_timeout(random_between(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
@@ -104,7 +108,7 @@ def type_human(page, text):
 
 # Click that survives composer overlays / custom Polymer handlers: try Playwright's
 # actionability-checked click, fall back to a native JS click dispatched on the element.
-def robust_click(locator, label=""):
+def robust_click(locator: Any, label: str = "") -> None:
     try:
         locator.click(timeout=5000)
     except Exception:
@@ -112,7 +116,7 @@ def robust_click(locator, label=""):
         locator.evaluate("el => el.click()")
 
 
-def is_cdp_ready():
+def is_cdp_ready() -> bool:
     try:
         with socket.create_connection(("127.0.0.1", CDP_PORT), timeout=0.6):
             return True
@@ -120,7 +124,7 @@ def is_cdp_ready():
         return False
 
 
-def start_chrome():
+def start_chrome() -> subprocess.Popen[bytes] | None:
     if is_cdp_ready():
         print(f"Chrome already on port {CDP_PORT} \u2713")
         return None
@@ -146,7 +150,7 @@ def start_chrome():
     raise RuntimeError(f"Chrome did not open port {CDP_PORT} within 12s. Close all Chrome windows and re-run.")
 
 
-def get_recent_post_urls(page, count=5):
+def get_recent_post_urls(page: Any, count: int = 5) -> list[str]:
     page.goto(POSTS_URL)
     try:
         page.wait_for_load_state("domcontentloaded", timeout=30000)
@@ -169,7 +173,7 @@ def get_recent_post_urls(page, count=5):
 
 # -- Main --------------------------------------------------------------------------
 
-def main():
+def main() -> None:
     data = json.loads(YT_JSON.read_text(encoding="utf-8"))
     poll = next((p for p in data["polls"] if p["status"] == "pending"), None)
     if not poll:

@@ -9,13 +9,15 @@
 #
 # NEVER clicks Post. Abandons the composer by navigating away.
 #   python scripts/_diag_yt_quiz_correct.py
+import io
 import json
 import socket
 import subprocess
 import sys
 import time
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 CHROME_EXE = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\ytbot-profile"

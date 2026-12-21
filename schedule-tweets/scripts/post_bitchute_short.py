@@ -10,20 +10,23 @@
 # without-positive-confirmation gate, same og:title liveness check with
 # posted_unverified fallback. Documented divergences ONLY: final machine line
 # (POST OK/FAIL platform=bitchute).
+import io
 import json
 import os
 import random
 import re
 import subprocess
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stderr, io.TextIOWrapper):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 SHORTS_JSON = Path(__file__).resolve().parent.parent / "data" / "shorts.json"
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\bitchutebot-profile"
@@ -39,26 +42,25 @@ PRE_COMPOSE_MIN = int(os.environ.get("BC_PRE_COMPOSE_MIN", 10000))
 PRE_COMPOSE_MAX = int(os.environ.get("BC_PRE_COMPOSE_MAX", 25000))
 
 
-def rnd(a, b):
+def rnd(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def now_iso_z():
+def now_iso_z() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def save(data):
-    SHORTS_JSON.write_text(json.dumps(data, indent=2, ensure_ascii=False),
-                           encoding="utf-8")
+def save(data: dict[str, Any]) -> None:
+    SHORTS_JSON.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
-def action_pause(page, label=""):
+def action_pause(page: Any, label: str = "") -> None:
     ms = rnd(ACTION_MIN, ACTION_MAX)
     print(f"  ~ {ms / 1000:.1f}s{' (' + label + ')' if label else ''}", flush=True)
     page.wait_for_timeout(ms)
 
 
-def type_human(page, locator, text):
+def type_human(page: Any, locator: Any, text: str) -> None:
     locator.click()
     page.wait_for_timeout(rnd(200, 500))
     for ch in text:
@@ -66,7 +68,7 @@ def type_human(page, locator, text):
         page.wait_for_timeout(rnd(CHAR_DELAY_MIN, CHAR_DELAY_MAX))
 
 
-def scrape_content_page(page):
+def scrape_content_page(page: Any) -> list[dict[str, str]]:
     """Scrape the logged-in /content (Studio) dashboard for {title, url, videoId}
     per video card. Used for both the pre-upload duplicate check and the
     post-upload publish confirmation."""
@@ -97,16 +99,16 @@ def scrape_content_page(page):
         " return items; }")
 
 
-def _norm_title(s):
+def _norm_title(s: str) -> str:
     return re.sub(r"\s+", " ", (s or "").strip().lower())
 
 
-def find_by_title(items, target):
+def find_by_title(items: list[dict[str, str]], target: str) -> dict[str, str] | None:
     t = _norm_title(target)
     return next((it for it in items if _norm_title(it["title"]) == t), None)
 
 
-def ensure_thumb_file(short, video_path):
+def ensure_thumb_file(short: dict[str, Any], video_path: str) -> str | None:
     """Resolve a thumbnail IMAGE file for BitChute's custom-thumbnail input.
     Grab Thumbnail is unreliable for some clips (silent no-register ->
     missing-thumbnail modal -> failed publish); a real JPG upload is the robust
@@ -130,7 +132,7 @@ def ensure_thumb_file(short, video_path):
         return None
 
 
-def close_drawer(page):
+def close_drawer(page: Any) -> None:
     """Close BitChute's side drawer if open. Don't toggle if already closed —
     clicking the menu would re-open it."""
     try:
@@ -145,7 +147,7 @@ def close_drawer(page):
         pass
 
 
-def main():
+def main() -> None:
     from strip_hashtags import build_caption
 
     data = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
@@ -156,8 +158,7 @@ def main():
     stuck = [s for s in data["shorts"]
              if (s["platforms"].get(PLATFORM) or {}).get("status") == "posting"]
     if stuck:
-        print(f"{len(stuck)} short(s) stuck in 'posting' — manual review required:",
-              file=sys.stderr)
+        print(f"{len(stuck)} short(s) stuck in 'posting' — manual review required:", file=sys.stderr)
         for s in stuck:
             print(f"  - {s['id']}: {s['title']}", file=sys.stderr)
         print("Check BitChute /content to see if any actually published, then update "
@@ -186,8 +187,7 @@ def main():
 
     file_size = Path(video_path).stat().st_size
     if file_size < MIN_FILE_SIZE:
-        print(f"Video below BitChute 1MB minimum ({file_size} bytes). Skipping.",
-              file=sys.stderr)
+        print(f"Video below BitChute 1MB minimum ({file_size} bytes). Skipping.", file=sys.stderr)
         short["platforms"][PLATFORM]["status"] = "skip"
         short["platforms"][PLATFORM]["error"] = f"Below 1MB minimum ({file_size} bytes)"
         save(data)
@@ -336,7 +336,7 @@ def main():
             action_pause(upload_page, "after tags")
 
             # Thumbnail: custom image upload (reliable), Grab-Thumbnail fallback.
-            def upload_custom_thumbnail():
+            def upload_custom_thumbnail() -> bool:
                 if not thumb_path:
                     return False
                 # Key on file type + image accept: after Proceed the visible file
@@ -375,7 +375,7 @@ def main():
                           "within 60s")
                 return ok
 
-            def grab_thumbnail():
+            def grab_thumbnail() -> bool:
                 try:
                     video_el = upload_page.locator("video").first
                     video_el.evaluate("el => { el.currentTime = 1; }")
@@ -387,7 +387,7 @@ def main():
                 except Exception:
                     return False
 
-            def ensure_thumbnail_registered():
+            def ensure_thumbnail_registered() -> str:
                 if upload_custom_thumbnail():
                     return "custom-upload"
                 if grab_thumbnail():
@@ -440,7 +440,7 @@ def main():
             # Proceed + publish, with missing-thumbnail self-recovery. NEVER mark
             # posted without positive confirmation (a bare no-redirect timeout used
             # to silently false-mark posted, leaving an unpublished draft).
-            def proceed_and_publish():
+            def proceed_and_publish() -> None:
                 proceed_btn.click()
                 print("  First Proceed clicked ✓")
                 upload_page.wait_for_timeout(1500)
@@ -571,12 +571,12 @@ def main():
             # og:title (a phantom URL returns the generic "Bitchute"). Retry while
             # processing; never FAIL on it (publish already confirmed) — mark
             # posted_unverified for a manual look instead of silently trusting.
-            def verify_live(url, expected_title):
+            def verify_live(url: str, expected_title: str) -> bool:
                 if not upload_code:
                     print("  Liveness: skipped (no upload_code URL).")
                     return False
 
-                def norm(s):
+                def norm(s: str) -> str:
                     s = (s or "").lower()
                     s = re.sub(r"&#0?39;|&apos;", "'", s)
                     s = s.replace("&amp;", "&").replace("&quot;", '"')
@@ -596,7 +596,7 @@ def main():
                         html = resp.text()
                         mt = re.search(r'og:title"\s+content="([^"]*)"', html, re.I)
                         got = norm(mt.group(1) if mt else "")
-                        if got and got != "bitchute" and want and want in got:
+                        if mt and got and got != "bitchute" and want and want in got:
                             print(f'  Liveness ✓ (og:title = "{mt.group(1)}")')
                             return True
                         print(f"  Liveness {i}/{tries}: not live yet "

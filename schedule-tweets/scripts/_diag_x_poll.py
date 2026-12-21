@@ -4,12 +4,15 @@
 # (Python port of _diag-x-poll.js, 2026-11-22; the JS file is deleted.)
 #
 # Usage:  python scripts/_diag_x_poll.py
+import io
 import json
 import sys
+from typing import Any
 
 from playwright.sync_api import sync_playwright
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\xbot-profile"
 
@@ -68,7 +71,7 @@ def main():
             print(json.dumps(btns, indent=2, ensure_ascii=False))
 
             # Look for anything that might be "add choice"
-            def has(b, key, word):
+            def has(b: dict[str, Any], key: str, word: str) -> bool:
                 return word in (b.get(key) or "").lower()
 
             add_like = [b for b in btns if

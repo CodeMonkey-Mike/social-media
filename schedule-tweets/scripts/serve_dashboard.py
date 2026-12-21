@@ -4,6 +4,7 @@ import mimetypes
 import os
 import re
 import socketserver
+from typing import Any
 
 BASE_DIR         = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPLY_GUY_DIR    = os.path.join(os.path.dirname(BASE_DIR), "x-reply-guy")
@@ -70,10 +71,10 @@ LONGFORM_GATE_GLOBS = {
 }
 
 
-def longform_gates(batch):
+def longform_gates(batch: str) -> dict[str, bool]:
     import glob as _glob
     proj = os.path.join(REPO_ROOT, *LONGFORM_MEDIA.format(batch=batch).split("/"))
-    gates = {}
+    gates: dict[str, bool] = {}
     for key, rel in LONGFORM_GATE_FILES.items():
         gates[key] = os.path.isfile(os.path.join(proj, *rel.split("/")))
     for key, pats in LONGFORM_GATE_GLOBS.items():
@@ -99,7 +100,7 @@ def longform_gates(batch):
 EVALS_SKILL_DIR = os.path.join(REPO_ROOT, "video-creation", "livestream-repurpose", "skills", "clip-evals")
 
 
-def evals_data():
+def evals_data() -> dict[str, Any]:
     import sys
     if EVALS_SKILL_DIR not in sys.path:
         sys.path.insert(0, EVALS_SKILL_DIR)
@@ -115,12 +116,12 @@ BATCH_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 GRAPH_PROJECT_DIRS = {"longform": LONGFORM_MEDIA}
 
 
-def inflight_heartbeats(automation):
+def inflight_heartbeats(automation: str) -> list[dict[str, Any]]:
     """Every `<data>/lane_progress/<project>.json` for the automation, newest update first."""
     folder = os.path.join(GRAPH_FEED_DIRS[automation], "lane_progress")
     if not os.path.isdir(folder):
         return []
-    out = []
+    out: list[dict[str, Any]] = []
     for fn in os.listdir(folder):
         if not fn.endswith(".json"):
             continue
@@ -142,7 +143,7 @@ def inflight_heartbeats(automation):
     return out
 
 class CORSHandler(http.server.SimpleHTTPRequestHandler):
-    def _serve_file(self, full, no_store=False):
+    def _serve_file(self, full: str, no_store: bool = False) -> None:
         if not os.path.isfile(full):
             self.send_error(404)
             return
@@ -296,7 +297,7 @@ class CORSHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-cache')
         super().end_headers()
 
-    def log_message(self, format, *args):
+    def log_message(self, format: str, *args: Any) -> None:
         pass
 
 class ThreadingHTTPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):

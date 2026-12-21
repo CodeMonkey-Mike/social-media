@@ -7,12 +7,15 @@
 # Posts nothing, uploads nothing, writes nothing to any queue file.
 #
 # Usage:  python scripts/inspect_fb_video.py <url>
+import io
 import math
 import sys
+from typing import Any
 
 from playwright.sync_api import sync_playwright
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\fbbot-profile"
 
@@ -52,21 +55,21 @@ async () => {
 """
 
 
-def _float(s):
+def _float(s: Any) -> float | None:
     try:
         return float(s)
     except (TypeError, ValueError):
         return None
 
 
-def _int(s):
+def _int(s: Any) -> int | None:
     try:
         return int(float(s))
     except (TypeError, ValueError):
         return None
 
 
-def main(url):
+def main(url: str) -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch_persistent_context(
             CHROME_PROFILE,
