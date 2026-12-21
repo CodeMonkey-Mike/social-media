@@ -24,16 +24,22 @@ Machine line: FACE-SCENES windows=N total=<s> [crop=w:h:x:y scale=<s> centered=t
 """
 import argparse
 import importlib.util
+import io
 import json
 import statistics
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+from presentation_script_types import FaceResult, Reframe, ReframeModule
+
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 REFRAME = HERE.parents[2] / "longform-edited" / "scripts" / "measure_face_reframe.py"
@@ -47,7 +53,7 @@ MIN_RUN_S = 0.3            # a face window shorter than this is a glitch, not a 
 MERGE_GAP = 3              # frames: a face run broken by this few non-face frames is one window
 
 
-def _frame_times(video):
+def _frame_times(video: str | Path) -> list[float]:
     """Every video frame's presentation time, in display order (packet pts, sorted: no decode)."""
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts_time",
                         "-of", "csv=p=0", str(video)], capture_output=True, text=True)
@@ -55,17 +61,18 @@ def _frame_times(video):
     return ts
 
 
-def _fps(video):
+def _fps(video: str | Path) -> float:
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate",
                         "-of", "csv=p=0", str(video)], capture_output=True, text=True)
     n, d = r.stdout.strip().split("/")
     return int(n) / int(d)
 
 
-def classify(video):
+def classify(video: str | Path) -> list[bool]:
     """[bool] per frame (display order): True = the full-camera scene."""
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(video), "-an", "-vf", f"scale={SW}:{SH}:flags=area,format=gray",
                           "-fps_mode", "passthrough", "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
+    assert p.stdout is not None                      # stdout=PIPE always gives a pipe
     size, out = SW * SH, []
     while True:
         buf = p.stdout.read(size)
@@ -81,7 +88,7 @@ def classify(video):
     return out
 
 
-def detect(video):
+def detect(video: str | Path) -> list[tuple[float, float]]:
     """[(t_in, t_out)]: the face windows, t_in = the first face frame's time, t_out = the time the next frame starts."""
     flags = classify(video)
     ts = _frame_times(video)
@@ -98,7 +105,7 @@ def detect(video):
             else:
                 cur = [i, i]
                 runs.append(cur)
-    out = []
+    out: list[tuple[float, float]] = []
     for a, b in runs:
         t0 = ts[a]
         t1 = ts[b + 1] if b + 1 < len(ts) else ts[b] + 1 / fps
@@ -107,21 +114,22 @@ def detect(video):
     return out
 
 
-def _reframe_module():
+def _reframe_module() -> ReframeModule:
     spec = importlib.util.spec_from_file_location("measure_face_reframe", REFRAME)
+    assert spec is not None and spec.loader is not None     # a .py path always gives a spec with a source loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod
+    return cast(ReframeModule, mod)                 # loaded from its path: the checker can't know its type
 
 
-def _grab(video, t, dest):
+def _grab(video: str | Path, t: float, dest: Path) -> Path | None:
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{t:.3f}", "-i", str(video), "-frames:v", "1", str(dest)],
                    capture_output=True)
     return dest if dest.is_file() else None
 
 
-def measure(video, windows, out_w=1920, out_h=1080, qa_dir=None, samples=5, eye_line=0.40, max_headroom=0.10,
-            min_scale=1.0, max_scale=1.6):
+def measure(video: str | Path, windows: Sequence[Sequence[float]], out_w: int = 1920, out_h: int = 1080, qa_dir: str | Path | None = None, samples: int = 5, eye_line: float = 0.40, max_headroom: float = 0.10,
+            min_scale: float = 1.0, max_scale: float = 1.6) -> Reframe | None:
     """The one crop (x, y, w, h in spine pixels) that frames every face window for an out_w x out_h output.
     16:9: the longform-edited solver (measure_face_reframe.solve), unchanged. 9:16: the full live height, as wide as
     9:16 allows, centred on his face and kept inside the live picture. Returns a dict, or None when no face is found."""
@@ -190,7 +198,7 @@ def measure(video, windows, out_w=1920, out_h=1080, qa_dir=None, samples=5, eye_
             "scale_needed_by": {k: round(v, 3) for k, v in need.items()}}
 
 
-def proof(video, windows, dest, crop=None):
+def proof(video: str | Path, windows: Sequence[Sequence[float]], dest: str | Path, crop: dict[str, int] | None = None) -> bool:
     """One image per face window: the frame with the crop drawn on it, so a wrong detection or framing shows."""
     tiles = []
     for k, (a, b) in enumerate(windows):
@@ -212,7 +220,7 @@ def proof(video, windows, dest, crop=None):
     return bool(tiles)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Find the full-camera FACE scenes of a scripted standard recording.")
     ap.add_argument("video")
     ap.add_argument("--measure", action="store_true", help="also measure the crop that centres his face")
@@ -221,7 +229,7 @@ def main():
     ap.add_argument("--json", default=None, help="write the result as JSON")
     a = ap.parse_args()
     wins = detect(a.video)
-    res = {"video": str(Path(a.video).resolve()), "windows": [list(w) for w in wins]}
+    res: FaceResult = {"video": str(Path(a.video).resolve()), "windows": [list(w) for w in wins]}
     for w in wins:
         print(f"  face {w[0]:.3f} - {w[1]:.3f} s ({w[1] - w[0]:.2f} s)")
     line = f"FACE-SCENES windows={len(wins)} total={sum(b - a for a, b in wins):.2f}"

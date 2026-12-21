@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 from spot_common import load_resolved, timeline, audio_format, middle_audio_graph, describe  # noqa: E402
 
 
-def probe(p):
+def probe(p: str) -> tuple[int, int, float, int]:
     out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
                                    "-show_entries", "stream=width,height,r_frame_rate,nb_read_frames",
                                    "-of", "json", p]).decode()
@@ -33,13 +33,13 @@ def probe(p):
     return int(s["width"]), int(s["height"]), float(num) / float(den), int(s["nb_read_frames"])
 
 
-def stream_dur(p, kind):
+def stream_dur(p: str, kind: str) -> float:
     out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", f"{kind}:0", "-show_entries",
                                    "stream=duration", "-of", "csv=p=0", p]).decode().strip().rstrip(",")
     return float(out) if out else float("nan")
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--edit", required=True)
     ap.add_argument("--project", required=True)

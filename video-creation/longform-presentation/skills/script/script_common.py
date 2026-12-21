@@ -26,6 +26,8 @@ parse(text) -> {
 """
 import re
 
+from presentation_script_types import Card, Insert, Parsed, ScriptLine, Show
+
 # `whiteboard` (2026-11-25, longest-bear): a hand-drawn beat rendered by the whiteboard-builder's Remotion comp to
 # assets/whiteboard/<id>.mp4 (1920x1080, no audio); like an animated chart it is ONE clip over its lines, with no states.
 KINDS = ("card", "chart-still", "animated-chart", "whiteboard")
@@ -56,11 +58,11 @@ SEP_ROW = re.compile(r"^\|[\s:|-]+\|?$")
 LIST_MARK = re.compile(r"^(?:[-*+]|\d+\.)[ \t]+")
 
 
-def cells(row):
+def cells(row: str) -> list[str]:
     return [c.strip() for c in row.strip().strip("|").split("|")]
 
 
-def spoken_text(rest):
+def spoken_text(rest: str) -> str:
     """The words Mike says: the tagged line without its `(directions)`, whitespace squeezed."""
     prev = None
     while prev != rest:                     # nested parentheses: peel from the inside out
@@ -68,13 +70,13 @@ def spoken_text(rest):
     return re.sub(r"\s+", " ", rest).strip()
 
 
-def parse(text):
+def parse(text: str) -> Parsed:
     settings, cards, lines, shows, tagged, problems = {}, {}, [], [], [], []
-    inserts = []
+    inserts: list[Insert] = []
     section, kind = None, "head"            # head | cards | slide | other
-    pending = []                            # the `[COVER]` lines still waiting for the `[SHOW]` line under them
+    pending: list[ScriptLine] = []          # the `[COVER]` lines still waiting for the `[SHOW]` line under them
 
-    def scene_ends():
+    def scene_ends() -> None:
         for e in pending:
             problems.append((e["n"], "a `[COVER]` line with no `[SHOW]` line under it: the `[SHOW]` line names the card that "
                                      "covers it (`[SHOW]` <card>: what it shows) and comes before the next `[SCREENSHARE]` "
@@ -103,7 +105,7 @@ def parse(text):
                 settings[c[0].lower().strip("`")] = c[1]
             elif kind == "cards" and c and c[0].lower() != "id":
                 cid = c[0].strip("`")
-                row = {"kind": (c[1].lower().strip("`") if len(c) > 1 else ""), "shows": c[2] if len(c) > 2 else "",
+                row: Card = {"kind": (c[1].lower().strip("`") if len(c) > 1 else ""), "shows": c[2] if len(c) > 2 else "",
                        "states": [x.strip().strip("`") for x in re.split(r"[,;]", c[3]) if x.strip().strip("`- ")] if len(c) > 3 else [],
                        "numbers": c[4] if len(c) > 4 else "", "n": n}
                 if cid in cards:
@@ -137,7 +139,7 @@ def parse(text):
                 continue
             if tag == "SHOW":
                 r = None if arg else SHOW_REF.match(rest.strip())
-                sh = {"n": n, "card": r.group(1) if r else None, "state": r.group(2) if r else None,
+                sh: Show = {"n": n, "card": r.group(1) if r else None, "state": r.group(2) if r else None,
                       "text": (r.group(3) if r else rest).strip(), "lines": [e["n"] for e in pending]}
                 if not r:
                     problems.append((n, "`[SHOW]` starts with the card it shows, then a colon: `[SHOW]` <card>: what it shows, or "
@@ -150,7 +152,7 @@ def parse(text):
                 pending.clear()              # a broken `[SHOW]` is reported once, here, not again per line above it
                 shows.append(sh)
                 continue
-            entry = {"n": n, "tag": tag, "card": None, "state": None, "text": spoken_text(rest), "raw": raw, "section": section}
+            entry: ScriptLine = {"n": n, "tag": tag, "card": None, "state": None, "text": spoken_text(rest), "raw": raw, "section": section}
             if tag == "COVER":
                 if arg:
                     problems.append((n, "`[COVER]` takes no card name: the `[SHOW]` line under it names the card, the way a "
@@ -175,7 +177,7 @@ def parse(text):
             "inserts": inserts}
 
 
-def extras(settings):
+def extras(settings: dict[str, str]) -> tuple[dict[str, bool | int], list[str]]:
     """The extras named in the header -> ({"vertical": bool, "short": seconds (0 = off), "yt_post": bool}, [problems]).
     A missing row is off. `short` takes off | on (= SHORT_DEFAULT_S) | a number of seconds ("30", "45 s")."""
     out, bad = {"vertical": False, "short": 0, "yt_post": False}, []
@@ -195,7 +197,7 @@ def extras(settings):
     return out, bad
 
 
-def face_scenes(lines):
+def face_scenes(lines: list[ScriptLine]) -> list[list[int]]:
     """[[line n, ...], ...]: the FACE SCENES, each a run of consecutive `[FACE]` lines (spoken lines only, so a `[NOTE]`
     or a `[SHOW]` line between two `[FACE]` lines never splits a scene)."""
     out, prev = [], None
@@ -209,6 +211,6 @@ def face_scenes(lines):
     return out
 
 
-def card_file(card, state):
+def card_file(card: str, state: str | None) -> str:
     """The still's file name for a card / state: `<id>.png` or `<id>-<state>.png` (the builders' naming)."""
     return f"{card}-{state}.png" if state else f"{card}.png"

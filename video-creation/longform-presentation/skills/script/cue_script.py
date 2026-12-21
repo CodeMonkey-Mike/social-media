@@ -45,18 +45,21 @@ Machine line: SCRIPT-CUE PASS|FAIL lines=N kept=N changed=N missing=N adlibs=N n
 """
 import argparse
 import difflib
+import io
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+from presentation_script_types import AlignHit, CueRow, CueRun, Cues, ScriptLine, Word
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import script_common as SC  # noqa: E402
 import face_scenes as FS  # noqa: E402  (the ONE face-scene detector; cover_runs.py and the desilence preset use it too)
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 LEAD = 0.3            # s: a window may start this much before its first word (inside the pause)
 ADLIB_MIN = 4         # transcript words no line covers, before it is reported as an ad-lib
@@ -73,14 +76,14 @@ ONE_MAG = re.compile(r"\b(?:one|a)\s+(" + MAG_WORDS + r")\b")
 BARE_MAG = re.compile(r"(?<![\d.])(?<!\d\s)\b(" + MAG_WORDS + r")\b")
 
 
-def toks(text):
+def toks(text: str) -> list[str]:
     return TOK.findall(text.lower().replace("’", "'").replace("%", " percent ").replace("&", " and "))
 
 
-def load_words(path):
+def load_words(path: str | Path) -> list[Word]:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     segs = data.get("segments", data) if isinstance(data, dict) else data
-    words = []
+    words: list[Word] = []
     for seg in segs:
         for w in seg.get("words", []):
             raw = w.get("word", w.get("text", ""))
@@ -89,7 +92,7 @@ def load_words(path):
     return words
 
 
-def numbers(text):
+def numbers(text: str) -> list[tuple[float, bool, str]]:
     """[(absolute value, is_percent, as written)] for every number in a line, script side or heard side."""
     t = text.lower().replace("’", "'").replace("$", " ").replace("%", " percent ")
     t = re.sub(r"(?<=\d),(?=\d{3}\b)", "", t)
@@ -98,7 +101,7 @@ def numbers(text):
     t = SMALL_RE.sub(lambda m: SMALL[m.group(1)], t)
     t = ONE_MAG.sub(lambda m: "1 " + m.group(1), t)          # "one billion", "a million"
     t = BARE_MAG.sub(lambda m: "1 " + m.group(1), t)         # "a few hundred dollars" against the script's "a few 100 dollars"
-    out = []
+    out: list[tuple[float, bool, str]] = []
     for m in NUM.finditer(t):
         v = float(m.group(1))
         unit = m.group(2) or m.group(3) or ""
@@ -109,11 +112,11 @@ def numbers(text):
     return out
 
 
-def number_diff(script_text, heard_text):
+def number_diff(script_text: str, heard_text: str) -> tuple[list[str], list[str]]:
     """(only in the script, only in what he said) as written; empty lists when the numbers agree."""
     a, b = numbers(script_text), numbers(heard_text)
     rest = list(b)
-    only_a = []
+    only_a: list[str] = []
     for v, pct, w in a:
         hit = next((x for x in rest if x[1] == pct and abs(x[0] - v) <= 1e-9 * max(1.0, abs(v))), None)
         if hit:
@@ -129,31 +132,30 @@ def number_diff(script_text, heard_text):
     return only_a, only_b
 
 
-def duration_of(spine):
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(spine)],
-                       capture_output=True, text=True)
+def duration_of(spine: str | Path) -> float | None:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(spine)], capture_output=True, text=True)
     try:
         return float(r.stdout.strip())
     except ValueError:
         return None
 
 
-def align(lines, words):
+def align(lines: list[ScriptLine], words: list[Word]) -> tuple[list[AlignHit | None], list[tuple[str, int]]]:
     """Monotonic token alignment. Returns per line: first / last transcript WORD index (or None), score, k_head, k_tail."""
-    S, starts = [], []
+    s_toks, starts = [], []
     for li, e in enumerate(lines):
-        starts.append(len(S))
-        S += [(t, li) for t in toks(e["text"])]
-    starts.append(len(S))
-    T = []
+        starts.append(len(s_toks))
+        s_toks += [(t, li) for t in toks(e["text"])]
+    starts.append(len(s_toks))
+    t_toks: list[tuple[str, int]] = []
     for wi, w in enumerate(words):
-        T += [(t, wi) for t in toks(w["raw"])]
-    sm = difflib.SequenceMatcher(None, [s[0] for s in S], [t[0] for t in T], autojunk=False)
+        t_toks += [(t, wi) for t in toks(w["raw"])]
+    sm = difflib.SequenceMatcher(None, [s[0] for s in s_toks], [t[0] for t in t_toks], autojunk=False)
     per = [[] for _ in lines]
     for a, b, size in sm.get_matching_blocks():
         for k in range(size):
-            per[S[a + k][1]].append((a + k, b + k))
-    res = []
+            per[s_toks[a + k][1]].append((a + k, b + k))
+    res: list[AlignHit | None] = []
     for li, pairs in enumerate(per):
         n_tok = starts[li + 1] - starts[li]
         if not pairs or not n_tok:
@@ -173,10 +175,10 @@ def align(lines, words):
             continue
         res.append({"si_f": best[0][0], "ti_f": best[0][1], "si_l": best[-1][0], "ti_l": best[-1][1], "score": score,
                     "k_head": best[0][0] - starts[li], "k_tail": starts[li + 1] - 1 - best[-1][0]})
-    return res, T
+    return res, t_toks
 
 
-def build(script_path, words_path, spine=None, allow_missing=False, pins=None, allow_face_mismatch=False, inserts_path=None):
+def build(script_path: str | Path, words_path: str | Path, spine: str | Path | None = None, allow_missing: bool = False, pins: dict[str, float] | None = None, allow_face_mismatch: bool = False, inserts_path: str | Path | None = None) -> tuple[Cues | None, list[str]]:
     parsed = SC.parse(Path(script_path).read_text(encoding="utf-8"))
     ins_rec, ins_list = None, []
     if parsed["inserts"]:                    # `[INSERT]` clips (../clip-insert/clip-insert.md): cue the AUGMENTED spine
@@ -186,8 +188,7 @@ def build(script_path, words_path, spine=None, allow_missing=False, pins=None, a
         ins_rec = json.loads(Path(inserts_path).read_text(encoding="utf-8"))
         ins_list = ins_rec["inserts"]
         if Path(words_path).resolve() != Path(ins_rec["words"]).resolve():
-            return None, [f"the script has an `[INSERT]` line: cue the words JSON clip_insert.py wrote ({ins_rec['words']}), "
-                          "not the original; the splice moved everything after it"]
+            return None, [f"the script has an `[INSERT]` line: cue the words JSON clip_insert.py wrote ({ins_rec['words']}), " "not the original; the splice moved everything after it"]
         if spine and Path(spine).resolve() != Path(ins_rec["spine"]).resolve():
             return None, [f"the script has an `[INSERT]` line: cue the spine clip_insert.py wrote ({ins_rec['spine']})"]
     bad = [f"line {n}: {msg}" for n, msg in parsed["problems"]]
@@ -206,13 +207,14 @@ def build(script_path, words_path, spine=None, allow_missing=False, pins=None, a
     dur = (duration_of(spine) if spine else None) or round(words[-1]["end"] + 0.35, 3)
 
     matched = [i for i, r in enumerate(res) if r]
+    hits = list(filter(None, res))                   # res[matched[k]] for every k: the matched lines' results, never None
     # each matched line's first / last TOKEN index, extended over the unmatched words at its own head and tail
     first_t, last_t = {}, {}
     for pos, i in enumerate(matched):
-        r = res[i]
-        prev_l = res[matched[pos - 1]]["ti_l"] if pos else -1
+        r = hits[pos]
+        prev_l = hits[pos - 1]["ti_l"] if pos else -1
         g = r["ti_f"] - prev_l - 1
-        k_a = res[matched[pos - 1]]["k_tail"] if pos else 0
+        k_a = hits[pos - 1]["k_tail"] if pos else 0
         k_b = r["k_head"]
         if g <= 0 or (k_a + k_b) == 0:
             tail_ext = head_ext = 0
@@ -226,11 +228,11 @@ def build(script_path, words_path, spine=None, allow_missing=False, pins=None, a
             lo = max(prev_l + 1, ft - 2)
             cands = [c for c in range(lo, r["ti_f"] + 1) if c == 0 or T[c][1] != T[c - 1][1]]
 
-            def gap(c):
+            def gap(c: int) -> float:
                 w = T[c][1]
                 return words[w]["start"] - (words[w - 1]["end"] if w else 0.0)
 
-            def sentence_start(c):
+            def sentence_start(c: int) -> bool:
                 w = T[c][1]
                 return w == 0 or words[w - 1]["raw"].rstrip()[-1:] in ".?!"
             if cands:
@@ -241,16 +243,16 @@ def build(script_path, words_path, spine=None, allow_missing=False, pins=None, a
         if pos:
             last_t[matched[pos - 1]] = min(prev_l + tail_ext, ft - 1)
     if matched:
-        r = res[matched[-1]]
+        r = hits[-1]
         last_t[matched[-1]] = min(len(T) - 1, r["ti_l"] + r["k_tail"])
 
     out_lines, adlibs, mism, flags = [], [], [], []
 
-    def said(a_tok, b_tok):
+    def said(a_tok: int, b_tok: int) -> tuple[str, float, float]:
         wa, wb = T[a_tok][1], T[b_tok][1]
         return "".join(w["raw"] for w in words[wa:wb + 1]).strip(), words[wa]["start"], words[wb]["end"]
 
-    def adlib(a_tok, b_tok, after):
+    def adlib(a_tok: int, b_tok: int, after: int | None) -> None:
         if b_tok - a_tok + 1 < ADLIB_MIN:
             return
         wa, wb = T[a_tok][1], T[b_tok][1]
@@ -261,8 +263,7 @@ def build(script_path, words_path, spine=None, allow_missing=False, pins=None, a
             (f"stays on {lines[after]['card']}" + (f".{lines[after]['state']}" if lines[after]["state"] else "")
              if lines[after]["tag"] == "COVER" else "face scene, centred" if lines[after]["tag"] == "FACE"
              else "screen share, as filmed")
-        adlibs.append({"after_line": None if after is None else lines[after]["n"], "tIn": round(t0, 3), "tOut": round(t1, 3),
-                       "text": text, "scene": scene})
+        adlibs.append({"after_line": None if after is None else lines[after]["n"], "tIn": round(t0, 3), "tOut": round(t1, 3), "text": text, "scene": scene})
 
     if matched and first_t[matched[0]] > 0:
         adlib(0, first_t[matched[0]] - 1, None)
@@ -294,15 +295,15 @@ def build(script_path, words_path, spine=None, allow_missing=False, pins=None, a
             t_in[nxt] = round(ins["at"] + ins["dur"], 3)
     live_idx = sorted(t_in)
     for i, e in enumerate(lines):
-        row = {"n": e["n"], "tag": e["tag"], "card": e["card"], "state": e["state"], "text": e["text"]}
+        row: CueRow = {"n": e["n"], "tag": e["tag"], "card": e["card"], "state": e["state"], "text": e["text"]}
         if i in t_in:
             pos = live_idx.index(i)
             t_out = t_in[live_idx[pos + 1]] if pos + 1 < len(live_idx) else round(dur, 3)
             if e["n"] in cut_after:
                 t_out = round(cut_after[e["n"]][0], 3)
-            if res[i]:
+            if ri := res[i]:
                 heard, s0, s1 = said(first_t[i], last_t[i])
-                status, score = ("KEPT" if res[i]["score"] >= KEPT else "CHANGED"), res[i]["score"]
+                status, score = ("KEPT" if ri["score"] >= KEPT else "CHANGED"), ri["score"]
             else:                                            # not matched, but pinned by hand: what he says in its window
                 ws_ = [w for w in words if t_in[i] - 0.05 <= w["start"] < t_out]
                 heard = "".join(w["raw"] for w in ws_).strip()
@@ -310,8 +311,7 @@ def build(script_path, words_path, spine=None, allow_missing=False, pins=None, a
                 status, score = "PINNED", 0.0
             if str(e["n"]) in (pins or {}) and res[i]:
                 status += " (pinned)"
-            row.update({"status": status, "score": round(score, 3), "tIn": t_in[i], "tOut": t_out,
-                        "said_in": round(s0, 3), "said_out": round(s1, 3), "heard": heard})
+            row.update({"status": status, "score": round(score, 3), "tIn": t_in[i], "tOut": t_out, "said_in": round(s0, 3), "said_out": round(s1, 3), "heard": heard})
             only_s, only_h = number_diff(e["text"], heard)
             if only_s or only_h:
                 mism.append({"n": e["n"], "kind": "different" if (only_s and only_h) else "left out" if only_s else "added",
@@ -321,11 +321,11 @@ def build(script_path, words_path, spine=None, allow_missing=False, pins=None, a
             row.update({"status": "MISSING", "score": 0.0, "tIn": None, "tOut": None, "said_in": None, "said_out": None, "heard": ""})
         out_lines.append(row)
 
-    problems = []
+    problems: list[str] = []
     live = [r for r in out_lines if r["status"] != "MISSING"]
     for a, b in zip(live, live[1:]):
-        gap = cut_after[a["n"]][1] if a["n"] in cut_after else 0.0       # the clips sit between these two lines
-        if not (a["tIn"] < b["tIn"] and abs(a["tOut"] + gap - b["tIn"]) < 1e-3):
+        gap_s = cut_after[a["n"]][1] if a["n"] in cut_after else 0.0     # the clips sit between these two lines
+        if not (a["tIn"] < b["tIn"] and abs(a["tOut"] + gap_s - b["tIn"]) < 1e-3):
             problems.append(f"windows not monotonic at script lines {a['n']} -> {b['n']} ({a['tIn']} -> {b['tIn']})")
     if live and not live[-1]["tIn"] < live[-1]["tOut"]:
         problems.append(f"the last line's window is empty ({live[-1]['tIn']} -> {live[-1]['tOut']})")
@@ -344,7 +344,7 @@ def build(script_path, words_path, spine=None, allow_missing=False, pins=None, a
                              "(the covers fade out and straight back in; consider making it a cover line)")
             continue
         if cur is None:
-            cur = {"id": f"run-{len(runs) + 1:02d}", "tIn": r["tIn"], "tOut": r["tOut"], "lines": [], "segments": []}
+            cur: CueRun | None = {"id": f"run-{len(runs) + 1:02d}", "tIn": r["tIn"], "tOut": r["tOut"], "lines": [], "segments": []}
             runs.append(cur)
         cur["tOut"] = r["tOut"]
         cur["lines"].append(r["n"])
@@ -366,6 +366,7 @@ def build(script_path, words_path, spine=None, allow_missing=False, pins=None, a
     # FACE SCENES (5): where the recording is on the full-camera scene, and does every `[FACE]` line sit inside one?
     face_windows, face_check = [], []
     if has_face:
+        assert spine is not None                     # has_face with no spine returned above
         face_windows = [list(w) for w in FS.detect(spine)]
         for ins in ins_list:                 # a pillarboxed clip has black side bars too: never a face window, never zoomed
             a0, a1 = ins["at"], ins["at"] + ins["dur"]
@@ -405,7 +406,7 @@ def build(script_path, words_path, spine=None, allow_missing=False, pins=None, a
     n_diff = sum(1 for m in mism if m["kind"] == "different")
     machine = (f"SCRIPT-CUE {'FAIL' if problems else 'PASS'} lines={len(out_lines)} kept={n_kept} changed={n_chg} missing={n_miss} "
                f"adlibs={len(adlibs)} number_mismatches={n_diff} runs={len(runs)} faces={len(face_windows)}")
-    cues = {"script": str(Path(script_path).resolve()), "words": str(Path(words_path).resolve()),
+    cues: Cues = {"script": str(Path(script_path).resolve()), "words": str(Path(words_path).resolve()),
             "spine": str(Path(spine).resolve()) if spine else None, "duration": round(dur, 3),
             "lead_s": LEAD, "allow_missing": bool(allow_missing),
             "pins": pins or {},
@@ -419,113 +420,112 @@ def build(script_path, words_path, spine=None, allow_missing=False, pins=None, a
     return cues, problems
 
 
-def mmss(t):
+def mmss(t: float) -> str:
     return f"{int(t // 60)}:{t % 60:05.2f}"
 
 
-def extras_line(cues):
+def extras_line(cues: Cues) -> str:
     """The extras named in the script header, as one line (script.md, "The extras": each is built only when it is on)."""
     ex = cues.get("extras") or {}
     return ("Extras named in the script header: vertical cut " + ("ON" if ex.get("vertical") else "off") + ", short "
             + (f"ON ({ex['short']} s)" if ex.get("short") else "off") + ", YT post " + ("ON" if ex.get("yt_post") else "off") + ".")
 
 
-def report(cues):
-    L = ["# CUE-REPORT", "",
+def report(cues: Cues) -> str:
+    lines = ["# CUE-REPORT", "",
          f"_Written by `cue_script.py` from `{Path(cues['script']).name}` and `{Path(cues['words']).name}`. Regenerated on every run: "
          "fix the script or pass a flag, never edit this file. Times are FINAL-spine seconds._", "",
          f"`{cues['machine']}`", ""]
-    L += [extras_line(cues), ""]
-    L += ["## 1. Numbers he said differently from the script (read these first)", ""]
+    lines += [extras_line(cues), ""]
+    lines += ["## 1. Numbers he said differently from the script (read these first)", ""]
     diff = [m for m in cues["number_mismatches"] if m["kind"] == "different"]
     other = [m for m in cues["number_mismatches"] if m["kind"] != "different"]
     if diff:
-        L += ["| script line | at | the script says | he said | the line as heard |", "|---|---|---|---|---|"]
+        lines += ["| script line | at | the script says | he said | the line as heard |", "|---|---|---|---|---|"]
         for m in diff:
-            L.append(f"| {m['n']} | {mmss(m['tIn'])} | {', '.join(m['script_only'])} | {', '.join(m['heard_only'])} | {m['heard']} |")
-        L += ["", "A mismatch is a FLAG, not a failure: a card prints the sourced figure, the voice says the other one. Mike rules "
+            lines.append(f"| {m['n']} | {mmss(m['tIn'])} | {', '.join(m['script_only'])} | {', '.join(m['heard_only'])} | {m['heard']} |")
+        lines += ["", "A mismatch is a FLAG, not a failure: a card prints the sourced figure, the voice says the other one. Mike rules "
               "(re-record the line, or leave it); Whisper can also mishear a number, so listen at the timecode before raising it.", ""]
     else:
-        L += ["None: no number was said differently from the script.", ""]
+        lines += ["None: no number was said differently from the script.", ""]
     if other:
-        L += ["Numbers only left out or only added (not counted in the machine line; usually harmless, a dropped year or an extra figure):",
+        lines += ["Numbers only left out or only added (not counted in the machine line; usually harmless, a dropped year or an extra figure):",
               "", "| script line | at | in the script only | said only | the line as heard |", "|---|---|---|---|---|"]
         for m in other:
-            L.append(f"| {m['n']} | {mmss(m['tIn'])} | {', '.join(m['script_only'])} | {', '.join(m['heard_only'])} | {m['heard']} |")
-        L.append("")
+            lines.append(f"| {m['n']} | {mmss(m['tIn'])} | {', '.join(m['script_only'])} | {', '.join(m['heard_only'])} | {m['heard']} |")
+        lines.append("")
     miss = [r for r in cues["lines"] if r["status"] == "MISSING"]
-    L += ["## 2. Script lines he did not say", ""]
+    lines += ["## 2. Script lines he did not say", ""]
     if miss:
-        L += ["| script line | scene | the line |", "|---|---|---|"]
+        lines += ["| script line | scene | the line |", "|---|---|---|"]
         for r in miss:
             sc = r["tag"] if r["tag"] != "COVER" else f"COVER {r['card']}" + (f".{r['state']}" if r["state"] else "")
-            L.append(f"| {r['n']} | {sc} | {r['text']} |")
-        L += ["", "A missing `[COVER]` line has no window, so that card (or state) never shows for it. "
+            lines.append(f"| {r['n']} | {sc} | {r['text']} |")
+        lines += ["", "A missing `[COVER]` line has no window, so that card (or state) never shows for it. "
               + ("Accepted with --allow-missing." if cues["allow_missing"] else "The run FAILS until it is re-run with --allow-missing "
                  "(Mike dropped the lines) or the script is fixed."), ""]
     else:
-        L += ["None.", ""]
+        lines += ["None.", ""]
     chg = [r for r in cues["lines"] if r["status"].startswith(("CHANGED", "PINNED"))]
-    L += ["## 3. Lines he reworded", ""]
+    lines += ["## 3. Lines he reworded", ""]
     if chg:
-        L += ["| script line | at | match | as scripted | as heard |", "|---|---|---|---|---|"]
+        lines += ["| script line | at | match | as scripted | as heard |", "|---|---|---|---|---|"]
         for r in chg:
-            L.append(f"| {r['n']} | {mmss(r['said_in'])} | {r['score']:.2f} | {r['text']} | {r['heard']} |")
-        L.append("")
+            lines.append(f"| {r['n']} | {mmss(r['said_in'])} | {r['score']:.2f} | {r['text']} | {r['heard']} |")
+        lines.append("")
     else:
-        L += ["None.", ""]
-    L += ["## 4. Ad-libs (said, in no script line)", ""]
+        lines += ["None.", ""]
+    lines += ["## 4. Ad-libs (said, in no script line)", ""]
     if cues["adlibs"]:
-        L += ["| after script line | from | to | on screen | what he said |", "|---|---|---|---|---|"]
+        lines += ["| after script line | from | to | on screen | what he said |", "|---|---|---|---|---|"]
         for a in cues["adlibs"]:
-            L.append(f"| {a['after_line'] if a['after_line'] is not None else '(start)'} | {mmss(a['tIn'])} | {mmss(a['tOut'])} | "
+            lines.append(f"| {a['after_line'] if a['after_line'] is not None else '(start)'} | {mmss(a['tIn'])} | {mmss(a['tOut'])} | "
                      f"{a['scene']} | {a['text']} |")
-        L.append("")
+        lines.append("")
     else:
-        L += ["None.", ""]
-    L += ["## 5. Flags", ""]
-    L += [f"- {f}" for f in cues["flags"]] or ["None."]
-    L += [f"- **FAIL:** {p}" for p in cues["problems"]]
+        lines += ["None.", ""]
+    lines += ["## 5. Flags", ""]
+    lines += [f"- {f}" for f in cues["flags"]] or ["None."]
+    lines += [f"- **FAIL:** {p}" for p in cues["problems"]]
     if cues.get("face_windows") or cues.get("face_check"):
-        L += ["", "## 5b. Face scenes (the full-camera OBS scene, found in the picture)", ""]
-        L += [f"- full-camera window {mmss(w)} to {mmss(z)} ({z - w:.2f} s)" for w, z in cues.get("face_windows", [])] \
+        lines += ["", "## 5b. Face scenes (the full-camera OBS scene, found in the picture)", ""]
+        lines += [f"- full-camera window {mmss(w)} to {mmss(z)} ({z - w:.2f} s)" for w, z in cues.get("face_windows", [])] \
             or ["- no full-camera window found in the spine"]
         for c in cues.get("face_check", []):
-            L.append(f"- script line {c['n']} `[FACE]`, said {mmss(c['said_in'])} to {mmss(c['said_out'])}: "
+            lines.append(f"- script line {c['n']} `[FACE]`, said {mmss(c['said_in'])} to {mmss(c['said_out'])}: "
                      + ("on the full-camera scene" if c["ok"] else f"**only {c['on_face_s']:.2f} s on the full-camera scene**"))
     if cues.get("inserts"):
-        L += ["", "## 5c. Clips spliced in (their own voice; `clip_insert.py`)", ""]
+        lines += ["", "## 5c. Clips spliced in (their own voice; `clip_insert.py`)", ""]
         for ins in cues["inserts"]:
-            L.append(f"- {ins['id']}: {len(ins['clips'])} clip(s), {mmss(ins['at'])} to {mmss(ins['at'] + ins['dur'])} ({ins['dur']:.2f} s), "
+            lines.append(f"- {ins['id']}: {len(ins['clips'])} clip(s), {mmss(ins['at'])} to {mmss(ins['at'] + ins['dur'])} ({ins['dur']:.2f} s), "
                      f"after script line {ins['after_line']}; no cover plays over them")
-    L += ["", "## 6. Cover runs (one clip each, built by `cover_runs.py`)", ""]
+    lines += ["", "## 6. Cover runs (one clip each, built by `cover_runs.py`)", ""]
     if cues["runs"]:
-        L += ["| run | from | to | length | cards in order |", "|---|---|---|---|---|"]
+        lines += ["| run | from | to | length | cards in order |", "|---|---|---|---|---|"]
         for run in cues["runs"]:
             order = " > ".join(f"{s['card']}{'.' + s['state'] if s['state'] else ''} ({s['tOut'] - s['tIn']:.1f} s)" for s in run["segments"])
-            L.append(f"| {run['id']} | {mmss(run['tIn'])} | {mmss(run['tOut'])} | {run['tOut'] - run['tIn']:.1f} s | {order} |")
-        L.append("")
+            lines.append(f"| {run['id']} | {mmss(run['tIn'])} | {mmss(run['tOut'])} | {run['tOut'] - run['tIn']:.1f} s | {order} |")
+        lines.append("")
     else:
-        L += ["No cover run: the whole video plays as filmed.", ""]
-    L += ["## 7. Every line", "", "| script line | scene | window in | window out | status | as heard |", "|---|---|---|---|---|---|"]
+        lines += ["No cover run: the whole video plays as filmed.", ""]
+    lines += ["## 7. Every line", "", "| script line | scene | window in | window out | status | as heard |", "|---|---|---|---|---|---|"]
     for r in cues["lines"]:
         sc = r["tag"] if r["tag"] != "COVER" else f"COVER {r['card']}" + (f".{r['state']}" if r["state"] else "")
         if r["status"] == "MISSING":
-            L.append(f"| {r['n']} | {sc} | | | MISSING | ({r['text']}) |")
+            lines.append(f"| {r['n']} | {sc} | | | MISSING | ({r['text']}) |")
         else:
-            L.append(f"| {r['n']} | {sc} | {r['tIn']:.3f} | {r['tOut']:.3f} | {r['status']} | {r['heard']} |")
-    return "\n".join(L).replace(chr(0x2014), ", ") + "\n"
+            lines.append(f"| {r['n']} | {sc} | {r['tIn']:.3f} | {r['tOut']:.3f} | {r['status']} | {r['heard']} |")
+    return "\n".join(lines).replace(chr(0x2014), ", ") + "\n"
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Cue a SCRIPT.md against the final spine's word timings.")
     ap.add_argument("script")
     ap.add_argument("--words", required=True, help="the FINAL spine's <name>.medium-words.json")
     ap.add_argument("--spine", default=None, help="the FINAL spine (for its duration; recorded for cover_runs.py)")
     ap.add_argument("--out-dir", default=None, help="default: <script folder>/overlays")
     ap.add_argument("--allow-missing", action="store_true", help="Mike dropped the missing [COVER] lines on purpose: do not fail on them")
-    ap.add_argument("--allow-face-mismatch", action="store_true",
-                    help="Mike accepts a [FACE] line that is not on the full-camera scene: a flag, not a failure")
+    ap.add_argument("--allow-face-mismatch", action="store_true", help="Mike accepts a [FACE] line that is not on the full-camera scene: a flag, not a failure")
     ap.add_argument("--inserts", default=None,
                     help="`[INSERT]` clips: <out-dir>/inserts.json from clip_insert.py bake (default); then --words / --spine are the "
                          "<spine>+clips files it wrote")
