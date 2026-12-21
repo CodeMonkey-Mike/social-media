@@ -310,7 +310,7 @@
     }
    },
    "music": {
-    "rule": "what carried this look in the kitchen video (its MUSIC-PLAN, Mike 2026-12-20: 'your choice of music for this type of video is awesome'): calm instrumental beds with few transients, seated about 23 dB under the voice (5 to 7 dB lower than the videos before it) so the music never pulls attention from the information; the few lifts held to 21 to 22 under. One bed per chapter card, six tracks for six cards, each carved on its own measured bars. A new look gets a new sound (the order-tickets chapter has its own lounge vamp). The one lift of a chapter is placed on its biggest camera move. The tracks themselves are rows of the music catalog (assets/music/library.json); the usage ledger still asks a new video not to repeat the tracks of the video before it unless Mike waives it, so take the KIND of bed from here first.",
+    "rule": "what carried this look in the kitchen video (its MUSIC-PLAN, Mike 2026-12-20: 'your choice of music for this type of video is awesome'): calm instrumental beds with few transients, seated about 23 dB under the voice (5 to 7 dB lower than the videos before it) so the music never pulls attention from the information; the few lifts held to 21 to 22 under. One bed per chapter card, six tracks for six cards, each carved on its own measured bars. A new look gets a new sound (the order-tickets chapter has its own lounge vamp). The one lift of a chapter is placed on its biggest camera move. The tracks themselves are rows of the music catalog (assets/music/library.json).",
     "source_plan": "longform-edited/media/kitchen/MUSIC-PLAN.json (2026-12-19), levels measured against the voice at -20.7 LUFS",
     "tracks": [
      {
@@ -360,6 +360,75 @@
       "play_from_sec": 28.88,
       "seat": "24 under on the verse, 22 under on the chorus",
       "why": "the rising bed of the close: it starts almost from nothing, the strings enter on 'So instead, I type a command', the full band arrives for 'my job is deciding', and a held chord lands on the last word"
+     }
+    ],
+    "options_rule": "Beds the kitchen video did NOT use, offered 2026-12-20 at Mike's ask (\"a few other music files that are similar to the ones you chose ... similar in style, such as mellow\"). Each was picked on FIT alone, from the music catalog's own words and measurements: mood, characteristics, instruments, energy, and how smooth the file measures (`aggression`: 0 is a smooth pad, 100 is punchy drums). None was picked by ear, so listen here before one goes into a video. `like` names the bed of the six it sits closest to. Whether another video already used a track was not a reason to leave it out (Mike: \"just find what sounds good\"). Ordered by fit, the closest first.",
+    "options": [
+     {
+      "id": "tidal-light",
+      "like": "soft-focus",
+      "file": "Moments_Tidal_Light_instrumental_3_28-5.wav",
+      "play_from_sec": 58,
+      "why": "the closest fit in the catalog by its own words: mellow, minimal, building, atmospheric; reflective, hopeful, calm. Piano, synth, ambient tones and strings, and one of the two smoothest files on this page (aggression 30; Soft Focus is 38). 130 bpm against 110.",
+      "caution": "It takes about a minute to come up from near silence, so the player starts 58 s in; use it where a chapter may open quietly, or start it late. The player is its instrumental file (the catalog's first file has background vocals)."
+     },
+     {
+      "id": "what-we-must",
+      "like": "grains-of-hope",
+      "why": "ambient like Grains Of Hope, and calmer: ambient tones, piano, strings and synth at 71 bpm (74); atmospheric, beautiful, mellow, minimal, dreamy. The smoothest of the sixteen files on this page (aggression 27; the six beds run 38 to 84). 4:47 long, sounding from its first seconds, and it fades out."
+     },
+     {
+      "id": "next-door-stomp",
+      "like": "mellow-glow",
+      "why": "warm guitars like Mellow Glow, in the same key (A major): acoustic guitars and nothing else, 83 bpm (98); minimal, mellow, soulful, cruising. About as lively as Mellow Glow (aggression 69 against 74), at one level from its first second. 2:09 long, so a long chapter loops it."
+     },
+     {
+      "id": "duff-and-a-shot",
+      "like": "tiki-time",
+      "why": "lounge like Tiki Time, by way of soul: organ, drums and bass at 122 bpm (113); retro, atmospheric, cruising, mellow, soulful; calm, romantic, happy. A little smoother than Tiki Time (aggression 69 against 77). One of the elevator beds Mike picked for coding videos on 2026-10-14."
+     },
+     {
+      "id": "lounge-lover",
+      "like": "tiki-time",
+      "why": "by the artist of Tiki Time, in the same lounge world: guitar, mallets and percussion at 80 bpm (113); soulful, retro, dreamy, mellow. One of the elevator beds Mike picked for coding videos on 2026-10-14.",
+      "caution": "The punchiest file on this page (aggression 95; Tiki Time is 77): seat it lower than the others, or use its quiet middle, 60 to 84 s of the file."
+     },
+     {
+      "id": "oh-mega",
+      "like": "grains-of-hope",
+      "why": "the one bed Mike tagged by hand as a calm, chill explainer bed (2026-11-03): R&B and indie at 74 bpm, the tempo of Grains Of Hope; beautiful, dreamy, mellow.",
+      "caution": "Calm ONLY in its intro (0 to 60 s) and its verse (88 to 126 s). The choruses are loud, so a video uses those two cuts, never the whole file."
+     },
+     {
+      "id": "slow-rise",
+      "like": "divine-land",
+      "file": "EVOE_Slow_Rise_instrumental_4_36-4.wav",
+      "used": "heard before: golden-kitty, 2026-10-02",
+      "why": "a hopeful underscore that builds, like Divine Land: ambient tones, piano, strings and guitar at 120 bpm (120); atmospheric, beautiful, building; inspiring, hopeful, reflective. Smooth (aggression 33 against 46).",
+      "caution": "Its two peaks are big (104 to 140 s and 200 to 240 s of the file, with big drums): the bed is its first 100 s. The player is its instrumental file."
+     },
+     {
+      "id": "deliverance",
+      "like": "divine-land",
+      "file": "Cody_Martin_Deliverance_instrumental_full_3_12-5.wav",
+      "play_from_sec": 12,
+      "used": "heard before: reset, 2026-10-30",
+      "why": "by the composer of Divine Land: synth, ambient tones, guitar and drums at 90 bpm (120); atmospheric, building, soaring; inspiring, hopeful, calm (aggression 42 against 46).",
+      "caution": "It climbs for about 110 s and then holds one high level to its end: closer to a close than to a bed. The player is its instrumental file."
+     },
+     {
+      "id": "kitsune",
+      "like": "divine-land",
+      "file": "Cody_Martin_Kitsune_instrumental_full_2_57-5.wav",
+      "play_from_sec": 10,
+      "used": "heard before: left-behind, 2026-11-02",
+      "why": "also by the composer of Divine Land, with the same soft orchestral build: synth, piano, strings and drums at 120 bpm (120); atmospheric, dreamy; reflective, calm. A little smoother (aggression 38 against 46). The player is its instrumental file."
+     },
+     {
+      "id": "shoulders-of-orion",
+      "like": "slide",
+      "why": "synthwave like Slide, for a hook: synth bass, synths and electronic drums at 123 bpm (124); chill, quirky; retro, mellow, dreamy, cruising. 3:59 long at one steady level.",
+      "caution": "As punchy as Slide (aggression 87 against 84): for an opening, not for a quiet chapter."
      }
     ]
    }

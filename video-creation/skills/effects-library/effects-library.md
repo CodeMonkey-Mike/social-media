@@ -36,6 +36,14 @@ they are just effects, regardless of sound or not."_
   from the catalog's own file, started where the video used it; `effects_catalog.py check` fails on an id the music catalog
   does not hold. It is a record of what worked, not a licence to repeat: the usage ledger
   (`../usage-ledger/usage-ledger.md`) still asks a new video not to reuse the tracks of the video before it.
+  **`music.options`** (Mike, 2026-12-20: "a few other music files that are similar to the ones you chose ... similar in
+  style, such as mellow") are beds the source video did NOT use, offered beside the six: `{id, like, why}` plus an
+  optional `caution`, `file` (another file of the same track in the catalog, such as its instrumental cut) and
+  `play_from_sec`. `like` names the bed of the theme it sits closest to. They get their own card on the browse page,
+  "Other beds that fit", so Mike can listen before one is used. They are picked on FIT alone, from the catalog's words and
+  measurements, never by ear, and whether another video used a track is not a reason to leave it out (Mike: "just find
+  what sounds good"). The check fails on a `like` that is not one of the theme's own beds and on a `file` the music
+  catalog does not list for that track.
 - **Sounds stay in the SFX catalog** (`assets/sfx/<set>/library.json`, every file a row, `sfx_catalog.py check`). A device
   names its sounds by catalog id; the edit plan's `[WHOOSH]` / `[ACCENT]` rows name the same id. The 2023 set is
   `assets/sfx/kinetic-text/`, the 2022 set `assets/sfx/halloween-2022/`, each row carrying `device`.
@@ -131,7 +139,7 @@ adding a device, a `browse_cues` window or a demo render (it skips excerpts alre
     lasts 0.34 to 1.7 s, 0.56 s at the median) or measured on the finished file with `motion_read.py`.
   - All but one device were SILENT in the source. `bc-big-pull-back` carries the catalog whoosh `cinematic-whoosh-06`.
   - It is the first theme with `music` (section 1): the six beds of the kitchen's MUSIC-PLAN, seated about 23 dB under the
-    voice.
+    voice, and ten `options` beside them (the catalog's closest mellow fits, one or more for each of the six).
   - Files: `themes/board-camera-2026/CUE-SHEET.md` (the kitchen's camera plan, every beat of the seven worlds) and
     `themes/board-camera-2026/_source/kitchen/kitchen-FINAL.mp4` (the finished video, git-ignored, the ONLY copy once
     the project folder is deleted). Browse page: `browse/board-camera/gallery.html`.
