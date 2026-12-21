@@ -120,7 +120,7 @@ The second input is for "Add more images" and is unreliable — it can replace t
 search box carries a hidden single-file input (`ytSearchboxComponentHiddenFileInput`, search by image) earlier in the
 DOM, and the upload fails on it with `Non-multiple file input can only accept single file` (before the Post click,
 nothing posted). The Python poster targets `input[type="file"][multiple]:not(.ytSearchboxComponentHiddenFileInput)`.
-The JS twin above still takes `.first()`: it breaks the same way once the crypto account gets the new search box.
+The JS twin above (deleted 2026-11-22) took `.first()`, which fails the same way on the new search box.
 
 ## CRITICAL — never click the "+" in the thumbnail strip
 

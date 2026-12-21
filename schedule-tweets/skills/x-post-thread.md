@@ -114,7 +114,7 @@ Write full text to system clipboard, verify composer is empty, focus, `Ctrl+V`, 
 
 ## ✅ FIXED 2026-08-12 — the `tweetTextarea_5` timeout below is CLOSED (fix #1 landed in `post_thread.py`)
 
-Applied the canonical fix in the Python port (the JS twin is frozen rollback): wait on
+Applied the canonical fix in the Python port (the JS twin was deleted 2026-10-21): wait on
 `state="attached"` with a 30s timeout, then `scroll_into_view_if_needed()`, then click with a
 native-JS-click fallback. **Validated live on a 7-tweet thread** (`thread-2026-08-12-200-week-line`,
 7/7 articles + 7/7 snippets verified) — tweets 6 and 7 composed with no hesitation, so the defect was
