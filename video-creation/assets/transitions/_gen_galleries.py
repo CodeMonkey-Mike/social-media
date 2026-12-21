@@ -24,11 +24,15 @@ Run it where the rendered clips are (browse/**/<id>.mp4 is not in git). A clip t
 no poster and no cache-busting number, so a run in a checkout without the clips writes poorer pages.
 """
 import argparse
+import io
 import json
 import re
 import subprocess
 import sys
+from collections.abc import Iterable
 from pathlib import Path
+
+from transition_types import Galleries, GalleryCounts, ParsedRow
 
 CSS = """
 :root{color-scheme:dark}
@@ -55,7 +59,7 @@ _MISSING = object()
 _INDEX_KEY = re.compile(r"0|[1-9]\d*")
 
 
-def js_str(v) -> str:
+def js_str(v: object) -> str:
     """A value the way a JS template string prints it, so the pages match the JS ones: 1.0 -> '1', a missing
     field -> 'undefined', null -> 'null'."""
     if v is _MISSING:
@@ -69,7 +73,7 @@ def js_str(v) -> str:
     return str(v)
 
 
-def js_truthy(v) -> bool:
+def js_truthy(v: object) -> bool:
     """JS truthiness: an empty list or object counts as true there."""
     if v is _MISSING or v is None:
         return False
@@ -80,7 +84,7 @@ def js_truthy(v) -> bool:
     return True
 
 
-def js_key_order(keys):
+def js_key_order(keys: Iterable[str]) -> list[str]:
     """The order a JS object lists its keys in: whole-number names first, lowest first, then every other name in
     the order it was added. The library has variants named "1" to "4", so this decides the order of the cards."""
     keys = list(keys)
@@ -96,7 +100,7 @@ def page(crumb: str, title: str, body_html: str) -> str:
             f'<div class="grid">{body_html}</div></body></html>')
 
 
-def fid_badge(fidelity) -> str:
+def fid_badge(fidelity: object) -> str:
     if fidelity == "near-1:1":
         return '<span class="badge near">near-1:1</span>'
     return '<span class="badge approx">approximate</span>'
@@ -120,15 +124,15 @@ def make_poster(mp4: Path, jpg: Path) -> bool:
         return False
 
 
-def group(rows):
+def group(rows: list[ParsedRow]) -> Galleries:
     """category -> variant -> rows, each level in the order the JS object would list it."""
-    cats = {}
+    cats: Galleries = {}
     for r in rows:
         cats.setdefault(r["category"], {}).setdefault(r["variant"], []).append(r)
     return {c: {v: cats[c][v] for v in js_key_order(cats[c])} for c in js_key_order(cats)}
 
 
-def build(root: Path, posters: bool = True) -> dict:
+def build(root: Path, posters: bool = True) -> GalleryCounts:
     browse = root / "browse"
     lib = json.loads((root / "library.json").read_text(encoding="utf-8"))
     cats = group(lib["transitions"])
@@ -194,7 +198,8 @@ def main():
     ap.add_argument("--no-posters", action="store_true",
                     help="do not run ffmpeg: use the poster frames that are already on disk")
     args = ap.parse_args()
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     root = Path(args.root) if args.root else Path(__file__).resolve().parent
     r = build(root, posters=not args.no_posters)
     print(f"Generated galleries: root + {r['categories']} category page(s) + {r['leaves']} leaf page(s), "

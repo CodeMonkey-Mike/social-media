@@ -13,6 +13,7 @@ Presets:
   arial-black = wise-man / crypto-promo: UPPERCASE, 3-4 word KARAOKE (per-word timings) -> captions.json
 """
 import argparse, json, os, re, subprocess, sys, tempfile
+from captions_types import CapWord, RawWord
 
 WHISPER = r"C:/Users/mnede/AppData/Local/Programs/Python/Python312/Scripts/whisper.exe"
 
@@ -3516,7 +3517,7 @@ PHRASE_CORRECTIONS = [
 ]
 
 
-def apply_phrases(words, _passes=4):
+def apply_phrases(words: list[CapWord], _passes: int = 4) -> list[CapWord]:
     """Rewrite multi-word mishears on the token sequence. Runs AFTER cleanup().
 
     Runs to a FIXPOINT (bounded): one correction can CREATE the input of another
@@ -3532,7 +3533,7 @@ def apply_phrases(words, _passes=4):
     return words
 
 
-def _apply_phrases_once(words):
+def _apply_phrases_once(words: list[CapWord]) -> list[CapWord]:
     out, i = [], 0
     while i < len(words):
         hit = None
@@ -3969,7 +3970,7 @@ PROTECTED_DOUBLES = [
 ]
 
 
-def _protected_idx(norm):
+def _protected_idx(norm: list[CapWord]) -> set[int]:
     """Indices of `norm` that sit inside a PROTECTED_DOUBLES run (exempt from stutter collapse)."""
     prot, cores = set(), [core(w["w"]) for w in norm]
     for key in PROTECTED_DOUBLES:
@@ -3980,18 +3981,18 @@ def _protected_idx(norm):
     return prot
 
 
-def clean_token(w):
+def clean_token(w: str) -> str:
     t = w.strip().lower()
     for pat, rep in CORRECTIONS:
         t = re.sub(pat, rep, t)
     return t
 
 
-def core(w):
+def core(w: str) -> str:
     return re.sub(r"[^a-z0-9]", "", w.lower())
 
 
-def load_words(path):
+def load_words(path: str) -> list[RawWord]:
     data = json.load(open(path, encoding="utf-8"))
     out = []
     for seg in data["segments"]:
@@ -4002,7 +4003,7 @@ def load_words(path):
     return out
 
 
-def transcribe(video):
+def transcribe(video: str) -> list[RawWord]:
     with tempfile.TemporaryDirectory() as td:
         wav = os.path.join(td, "a.wav")
         subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", video,
@@ -4013,10 +4014,10 @@ def transcribe(video):
         return load_words(os.path.join(td, "a.json"))
 
 
-def cleanup(raw):
+def cleanup(raw: list[RawWord]) -> list[CapWord]:
     """Shared cleanup: corrections, drop fillers, merge premine / NN% / NNx, collapse stutters."""
     words, i = [], 0
-    norm = [{"t": round(w["start"], 3), "end": round(w["end"], 3), "w": clean_token(w["w"])} for w in raw]
+    norm: list[CapWord] = [{"t": round(w["start"], 3), "end": round(w["end"], 3), "w": clean_token(w["w"])} for w in raw]
     prot = _protected_idx(norm)
     while i < len(norm):
         cur = norm[i]; c = core(cur["w"])
@@ -4070,7 +4071,7 @@ def cleanup(raw):
     return words
 
 
-def _quote_marks(words, quote):
+def _quote_marks(words: list[CapWord], quote: str) -> tuple[set[int], int]:
     """Resolve --quote 'A:B' into (set_of_open_indices, close_index) over the CLEANED word list.
 
     ⛔ WHY THIS EXISTS (2026-08-10, tutorial clip 8 `freaking-early-not-degen-impact`): some clips
@@ -4113,7 +4114,7 @@ def _quote_marks(words, quote):
     return opens, last
 
 
-def build_montserrat(words, var, colorize, max_words=3, max_short=5, max_secs=0.0, quote=""):
+def build_montserrat(words: list[CapWord], var: str, colorize: dict[str, set[str]], max_words: int = 3, max_short: int = 5, max_secs: float = 0.0, quote: str = "") -> str:
     # word caps: max_words normally, up to max_short if every word in the group is very small (<=4 chars).
     # Defaults 3/5 = shorts. LONGFORM-EDITED uses 2/4 (Mike, 2026-06-17) -> --max-words 2 --max-short 4.
     #
@@ -4127,7 +4128,7 @@ def build_montserrat(words, var, colorize, max_words=3, max_short=5, max_secs=0.
     # arial-black preset has always had (its MAX_SECS = 1.6); montserrat just never got one.
     # Set it ABOVE any deliberately-held vowel in the clip (that clip's protected 2.74 s "ohhh man"
     # forced 2.80), so a genuine sustain still gets ONE caption.
-    def is_short(x): return len(re.sub(r"[^a-z0-9]", "", x["w"].lower())) <= 4
+    def is_short(x: CapWord) -> bool: return len(re.sub(r"[^a-z0-9]", "", x["w"].lower())) <= 4
     chunks, cur = [], []
     for j, w in enumerate(words):
         # decide the cap from the group INCLUDING w, then flush BEFORE adding if it would overflow
@@ -4144,7 +4145,7 @@ def build_montserrat(words, var, colorize, max_words=3, max_short=5, max_secs=0.
     if cur:
         chunks.append(cur)
 
-    def colour(tok):
+    def colour(tok: str) -> str:
         clean = tok.lower().strip(".,!?'\"")
         for tag, words_ in colorize.items():
             if clean in words_:
@@ -4157,7 +4158,7 @@ def build_montserrat(words, var, colorize, max_words=3, max_short=5, max_secs=0.
     q_open, q_close = _quote_marks(words, quote)
     q_idx = {id(w): i for i, w in enumerate(words)}
 
-    def deco(x):
+    def deco(x: CapWord) -> str:
         i = q_idx[id(x)]
         s = colour(x["w"])
         if i in q_open:
@@ -4176,7 +4177,7 @@ def build_montserrat(words, var, colorize, max_words=3, max_short=5, max_secs=0.
     return "\n".join(lines)
 
 
-def build_arial_black(words):
+def build_arial_black(words: list[CapWord]) -> str:
     MAX_WORDS, MAX_SECS = 4, 1.6
     groups, cur = [], []
 
@@ -4223,7 +4224,6 @@ def main():
     raw = transcribe(args.transcribe) if args.transcribe else load_words(args.words)
     words = apply_phrases(cleanup(raw))
     print(f"clean words: {len(words)}  end: {words[-1]['end']:.2f}s", file=sys.stderr)
-
     if args.style == "montserrat":
         colorize = {}
         for part in args.colorize.split():

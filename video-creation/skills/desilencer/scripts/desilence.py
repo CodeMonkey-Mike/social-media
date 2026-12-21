@@ -61,20 +61,20 @@ FADE = 0.008  # 8 ms declick fade at each kept-segment edge
 RENDER_BATCH_AUTO, RENDER_BATCH_SIZE = 60, 40
 
 
-def dur(p):
+def dur(p: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]
     ).decode().strip())
 
 
-def has_video(p):
+def has_video(p: str) -> bool:
     out = subprocess.check_output(
         ["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries",
          "stream=codec_type", "-of", "csv=p=0", p]).decode().strip()
     return "video" in out
 
 
-def levels(f):
+def levels(f: str) -> list[tuple[float, float]]:
     """Per-WIN (20 ms) RMS level in dBFS via ffmpeg astats -> [(t, rms_db), ...]."""
     n = int(round(44100 * WIN))
     r = subprocess.run(
@@ -88,8 +88,8 @@ def levels(f):
     return [(ts[i], vs[i]) for i in range(m)]
 
 
-def coalesce(regs):
-    out = []
+def coalesce(regs: list[list[Any]]) -> list[list[Any]]:
+    out: list[list[Any]] = []
     for typ, s, e in regs:
         if out and out[-1][0] == typ:
             out[-1][2] = e
@@ -98,13 +98,13 @@ def coalesce(regs):
     return out
 
 
-def regions(lv):
+def regions(lv: list[tuple[float, float]]) -> list[list[Any]]:
     """Hysteresis state machine -> [['aud'|'sil', s, e], ...]. Short audio blips (< MIN_AUD)
     are absorbed into silence so clicks/breath-onsets can't protect a pause. NO min-silence
     collapse here — which silences to actually CUT is a zone decision made by the caller."""
     if not lv:
         return []
-    regs = []
+    regs: list[list[Any]] = []
     st = 'sil'
     start = lv[0][0]
     for t, v in lv:
@@ -119,7 +119,7 @@ def regions(lv):
     return coalesce(regs)
 
 
-def face_windows(src, total):
+def face_windows(src: str, total: float) -> list[tuple[float, float]]:
     """The NON-black picture spans = the FACE windows of a cover-blacked spine (cover-blackout paints every
     COVER beat black, so black = cover). ffmpeg blackdetect (>= 0.1 s black, pixel threshold 0.10); a face
     sliver under 0.1 s is ignored. Used by --pad-cover-only."""
@@ -192,7 +192,8 @@ FACE_PAUSE_MAX = 2.5    # a held silence longer than this inside a face scene is
 FACE_PAUSE_KEEP = 0.45  # what is left of it (half after the word before, half before the word after)
 
 
-def face_inner_spans(face, regs, max_pause=FACE_PAUSE_MAX, keep=FACE_PAUSE_KEEP):
+def face_inner_spans(face: list[tuple[float, float]] | None, regs: list[list[Any]],
+                     max_pause: float | None = FACE_PAUSE_MAX, keep: float = FACE_PAUSE_KEEP) -> list[tuple[float, float]]:
     """--keep-face-pauses (Mike, lets-get-rich 2026-10-31: "the face scenes are intentional"): for every FACE window,
     the span from its FIRST audio onset to its LAST audio end. Every pause between the first and the last spoken word
     of a face scene is his delivery (a point at the screen, a beat before the payoff) and is never cut; the dead air
@@ -216,7 +217,7 @@ def face_inner_spans(face, regs, max_pause=FACE_PAUSE_MAX, keep=FACE_PAUSE_KEEP)
     return spans
 
 
-def protect_cuts(cuts, spans):
+def protect_cuts(cuts: list[tuple[float, float]], spans: list[tuple[float, float]]) -> list[tuple[float, float]]:
     """Subtract the protected spans from every cut; a remnant under 20 ms is dropped."""
     out = []
     for a, b in cuts:
@@ -236,7 +237,7 @@ def protect_cuts(cuts, spans):
     return out
 
 
-def complement(cuts, total):
+def complement(cuts: list[tuple[float, float]], total: float) -> tuple[list[tuple[float, float]], float]:
     keeps, cur = [], 0.0
     removed = 0.0
     for a, b in sorted(cuts):
@@ -249,7 +250,7 @@ def complement(cuts, total):
     return keeps, removed
 
 
-def _filter_script(keeps, vid, declick, t0=0.0):
+def _filter_script(keeps: list[tuple[float, float]], vid: bool, declick: bool | float, t0: float = 0.0) -> str:
     """The ONE trim/atrim(+afade declick)+concat graph, span times shifted by t0
     (0 for the single-pass path; the window start for a batched part)."""
     parts, labels = [], []
@@ -269,8 +270,8 @@ def _filter_script(keeps, vid, declick, t0=0.0):
     return "\n".join(parts)
 
 
-def _encode_args(vid, bps, nvenc):
-    args = []
+def _encode_args(vid: bool, bps: str, nvenc: bool) -> list[str]:
+    args: list[str] = []
     if vid:
         args += ["-map", "[outv]"]
         if nvenc:
@@ -282,7 +283,7 @@ def _encode_args(vid, bps, nvenc):
     return args
 
 
-def _ffmpeg_graph(in_args, src, fc_text, fc_path, enc_args, out):
+def _ffmpeg_graph(in_args: list[str], src: str, fc_text: str, fc_path: str, enc_args: list[str], out: str) -> None:
     with open(fc_path, "w", encoding="utf-8") as f:
         f.write(fc_text)
     cmd = ["ffmpeg", "-y", *in_args, "-i", src, "-filter_complex_script", fc_path,
@@ -296,7 +297,8 @@ def _ffmpeg_graph(in_args, src, fc_text, fc_path, enc_args, out):
         print("FFMPEG FAIL:\n", r.stderr[-2000:]); sys.exit(1)
 
 
-def render(src, keeps, out, vid, bps, nvenc, declick, batch=0):
+def render(src: str, keeps: list[tuple[float, float]], out: str, vid: bool, bps: str, nvenc: bool, declick: bool | float,
+           batch: int = 0) -> None:
     n = len(keeps)
     enc = _encode_args(vid, bps, nvenc)
     size = batch if batch > 0 else (RENDER_BATCH_SIZE if n > RENDER_BATCH_AUTO else 0)
@@ -410,6 +412,7 @@ def main():
             print("--pad-cover-only / --keep-face-pauses need a video stream (black = cover)"); sys.exit(1)
         face = face_windows(args.src, total)
     if args.pad_cover_only and args.any_pad:
+        assert face is not None   # the branch above set it (or exited): same condition
         print(f"pad-cover-only: {len(face)} FACE window(s) get no pad: "
               + ", ".join(f"{a:.2f}-{b:.2f}" for a, b in face))
     cuts = zone_cuts(regs, split, pre, post, args.pad, args.pad_head,

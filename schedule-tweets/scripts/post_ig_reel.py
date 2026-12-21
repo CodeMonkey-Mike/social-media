@@ -23,7 +23,7 @@
 # is computed and logged but never compared, and the hover-strategy's
 # `tcx`/`tcy` trigger-center coords are computed but never used (into `_` now; the actual
 # hover targets the trigger locator directly). Documented divergences ONLY:
-# the final machine line (POST OK/FAIL) + this header comment.
+# the final machine line (POST OK/FAIL) + this header comment + a clean stop (exit 1) for a short with no caption text.
 #
 # DELIBERATE FIX (2026-09-24, after p-20260922-110x-in-8-days-community-wins
 # failed with "IG returned an error after Share: Something went wrong" and
@@ -58,7 +58,8 @@ from typing import Any
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from strip_hashtags import build_caption  # noqa: E402
+from strip_hashtags import caption_or_stop  # noqa: E402
+from ig_composer import open_new_post_dialog  # noqa: E402
 
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -259,10 +260,10 @@ def main() -> None:
         print(f"Video file not found: {video_path}", file=sys.stderr)
         sys.exit(1)
 
-    caption = build_caption(
+    caption = caption_or_stop(
         short["platforms"][PLATFORM].get("caption_override") or short.get("caption"),
         short.get("tags"),
-        PLATFORM,
+        PLATFORM, short.get("id"), short.get("title"),
     )
 
     print(f'\nReel: "{short["title"]}"')
@@ -320,27 +321,7 @@ def main() -> None:
             # -- Open Create menu -> Post -----------------------------------------------
             # Instagram converts video uploads to Reels automatically via the Post flow.
             print("Opening Create \u2192 Post...")
-            create_btn = None
-            for sel in ['a[href="/create/select-type/"]', '[aria-label="New post"]', '[aria-label="Create"]']:
-                el = page.locator(sel).first
-                if el.count() > 0:
-                    create_btn = el
-                    break
-            if not create_btn:
-                create_btn = page.locator('text="Create"').first
-            mouse_click(page, create_btn)
-            page.wait_for_timeout(1500)
-
-            # Click "Post" from the expanded sidebar
-            post_link = page.get_by_role("link", name=re.compile(r"^Post$")).or_(
-                page.get_by_role("button", name=re.compile(r"^Post$"))
-            ).first
-            if post_link.count() == 0:
-                post_link = page.locator("a, button, span, div").filter(has_text=re.compile(r"^Post$")).first
-            if post_link.count() > 0:
-                mouse_click(page, post_link)
-                print("  Clicked Post \u2713")
-            page.wait_for_timeout(1500)
+            open_new_post_dialog(page, mouse_click, settle_ms=1500)
 
             # -- Upload video file --------------------------------------------------------
             print("Uploading video...")

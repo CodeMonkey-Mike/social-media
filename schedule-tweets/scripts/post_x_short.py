@@ -23,6 +23,8 @@
 #     status of 'posted' or 'failed' — NOT on the early "no pending X shorts" exit
 #     or the pre-launch "video file not found" exit, neither of which touch
 #     platforms.x.status in the JS.
+#   - a short with no caption text (or no `caption` key) stops before posting: a line on stderr,
+#     exit 1, no machine line, shorts.json untouched (2026-12-21).
 #
 # Deliberate fix (2026-11-18; the JS twin, since deleted, had the defect): both passes of that day's
 # run failed pre-Post with `locator.click: Timeout 30000ms` on tweetTextarea_0, a
@@ -51,7 +53,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from strip_hashtags import build_caption  # noqa: E402
+from strip_hashtags import caption_or_stop  # noqa: E402
 
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -206,7 +208,7 @@ def main() -> None:
         print(f"Video file not found: {video_path}", file=sys.stderr)
         sys.exit(1)
 
-    caption = build_caption(short["caption"], short.get("tags"), PLATFORM)
+    caption = caption_or_stop(short.get("caption"), short.get("tags"), PLATFORM, short.get("id"), short.get("title"))
 
     # X has a 280 char limit — warn if caption is over
     if len(caption) > 280:

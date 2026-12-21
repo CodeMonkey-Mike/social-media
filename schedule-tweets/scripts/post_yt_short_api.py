@@ -269,7 +269,7 @@ def find_via_rss(channel_id: str, target: str, attempts: int = 5, base_delay: fl
                 print(f"    RSS attempt {i + 1}/{attempts} failed ({err}); retrying in {wait:g}s",
                       flush=True)
                 time.sleep(wait)
-    raise last_err if last_err is not None else TypeError("exceptions must derive from BaseException")
+    raise last_err if last_err is not None else ValueError(f"find_via_rss: attempts must be 1 or more, got {attempts}")
 
 
 def _walk_initial_data(obj: object, out: list[dict[str, str]]) -> None:
