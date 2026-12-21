@@ -36,6 +36,10 @@ Usage:
   python cue_scenes.py "<project>.scenes.json" --provisional --emit-ts ...
 """
 import argparse, difflib, json, math, os, re, subprocess, sys
+from collections.abc import Callable
+from typing import Any
+
+from spotlight_types import Pause, ReportRow, SpotWord
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -49,16 +53,16 @@ TROUGH_SCAN = (0.7, 0.15)   # s scanned before / after the planned (first-word) 
 ITEM_KINDS = ("bullets", "block", "flow")   # scene kinds whose `items` carry their own cues (the active highlight)
 
 
-def norm(s):
+def norm(s: str) -> str:
     s = s.lower().replace("’", "'")
     s = re.sub(r"[^a-z0-9$%' ]+", " ", s)
     s = re.sub(r"\s+", " ", s).strip()
     return s
 
 
-def load_words(path):
+def load_words(path: str) -> list[SpotWord]:
     data = json.load(open(path, encoding="utf-8"))
-    words = []
+    words: list[SpotWord] = []
     for seg in data["segments"]:
         for w in seg.get("words", []):
             n = norm(w["word"])
@@ -67,7 +71,7 @@ def load_words(path):
     return words
 
 
-def best_match(words, cue, t_from, t_to, n_tok):
+def best_match(words: list[SpotWord], cue: str, t_from: float, t_to: float, n_tok: int) -> tuple[float, float | None, str]:
     """best (score, t, matched_text) for cue among windows whose first word starts in [t_from, t_to)."""
     cue_n = norm(cue)
     cue_first = cue_n.split()[0] if cue_n else ""
@@ -89,12 +93,12 @@ def best_match(words, cue, t_from, t_to, n_tok):
     return best
 
 
-def resolve(spec, words, min_score, lookahead):
+def resolve(spec: dict[str, Any], words: list[SpotWord], min_score: float, lookahead: float) -> list[ReportRow]:
     fps = spec.get("fps", 30)
-    snap = lambda t: math.floor(t * fps + 1e-6) / fps
-    report = []
+    snap: Callable[[float], float] = lambda t: math.floor(t * fps + 1e-6) / fps
+    report: list[ReportRow] = []
 
-    def find(cue, t_from, label, hard_end=None):
+    def find(cue: str, t_from: float, label: str, hard_end: float | None = None) -> tuple[float | None, float, str]:
         n_tok = len(norm(cue).split())
         t_to = hard_end if hard_end is not None else t_from + lookahead
         sc, t, txt = best_match(words, cue, t_from, t_to, n_tok)
@@ -157,7 +161,7 @@ def resolve(spec, words, min_score, lookahead):
 
 
 # ---------------------------------------------------------------- chapter pauses
-def rms_bins(path, start, length, bin_s=0.01):
+def rms_bins(path: str, start: float, length: float, bin_s: float = 0.01) -> list[tuple[float, float]]:
     n = int(round(44100 * bin_s))
     r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", f"{max(0.0, start):.3f}", "-t", f"{length:.3f}", "-i", path, "-vn",
                         "-af", f"aresample=44100,asetnsamples=n={n}:p=0,astats=metadata=1:reset=1,"
@@ -168,7 +172,7 @@ def rms_bins(path, start, length, bin_s=0.01):
     return [(max(0.0, start) + i * bin_s, v) for i, v in enumerate(vals)]
 
 
-def trough_before(edit, planned):
+def trough_before(edit: str, planned: float) -> tuple[float | None, str]:
     """centre of the quiet gap right before the planned first-word time -> (at, note) or (None, why)."""
     bins = rms_bins(edit, planned - TROUGH_SCAN[0], TROUGH_SCAN[0] + TROUGH_SCAN[1])
     runs, cur = [], None
@@ -184,19 +188,19 @@ def trough_before(edit, planned):
     # the gap before the word = the LONGEST quiet run that starts before the planned time (+50 ms Whisper slack);
     # ties go to the latest. Never "the last run": a Whisper word start can be late by 0.4 s, and then the last
     # quiet run is a dip INSIDE the word (ch09 of history-of-crypto, a 40 ms dip chosen over the 300 ms gap).
-    cands = [r for r in runs if r[0] <= planned + 0.05]
+    cands: list[list[float]] = [r for r in runs if r[0] <= planned + 0.05]
     if not cands:
         return None, f"no quiet run (<= {TROUGH_DB:.0f} dB, >= {TROUGH_MIN*1000:.0f} ms) in [{planned-TROUGH_SCAN[0]:.2f}, {planned+TROUGH_SCAN[1]:.2f}]"
     r = max(cands, key=lambda r: (round(r[1] - r[0], 3), r[0]))
     return (r[0] + r[1]) / 2.0, f"gap {r[0]:.2f}-{r[1]:.2f} ({(r[1]-r[0])*1000:.0f} ms)"
 
 
-def plan_pauses(spec, edit, report):
+def plan_pauses(spec: dict[str, Any], edit: str | None, report: list[ReportRow]) -> list[Pause]:
     """Plan the chapter pauses on the EDIT timeline; fills spec['timeline']; may move head_until back."""
     fps = spec.get("fps", 30)
-    snap = lambda t: math.floor(t * fps + 1e-6) / fps
+    snap: Callable[[float], float] = lambda t: math.floor(t * fps + 1e-6) / fps
     default = float(spec.get("chapter_pause", 0) or 0)
-    pauses = []
+    pauses: list[Pause] = []
     for s in spec["scenes"]:
         if s.get("kind") != "chapter":
             continue
@@ -237,7 +241,7 @@ def plan_pauses(spec, edit, report):
     return pauses
 
 
-def provisional(spec, gap):
+def provisional(spec: dict[str, Any], gap: float) -> None:
     spec["head_until"]["t"] = 0.0
     t = 0.0
     for s in spec["scenes"]:
@@ -254,14 +258,14 @@ def provisional(spec, gap):
                         "middle_frames": round(spec["tail_from"]["t"] * spec.get("fps", 30))}
 
 
-def tc(t):
+def tc(t: float | None) -> str:
     if t is None:
         return "   --:--  "
     m, s = divmod(t, 60)
     return f"{int(m)}:{s:05.2f}".rjust(9)
 
 
-def emit_ts(spec, path, comp_hint):
+def emit_ts(spec: dict[str, Any], path: str, comp_hint: str) -> int:
     """the comp's data: every time on the PAUSED timeline (what the middle render plays)."""
     keep_scene = {"id", "kind", "t", "eyebrow", "title", "icon", "sub", "label", "items", "active", "date",
                   "num", "peak", "crash", "cycles", "variant", "text", "rows", "note"}
@@ -303,7 +307,7 @@ def emit_ts(spec, path, comp_hint):
     return len(scenes)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="resolve spotlight scene cues against the EDIT word timings")
     ap.add_argument("spec")
     ap.add_argument("--words", help="<EDIT>.medium-words.json (word-level Whisper of the FINAL EDIT)")

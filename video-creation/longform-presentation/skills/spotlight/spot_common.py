@@ -13,11 +13,14 @@ sample-exact (atrim + concat, 8 ms fades at the inserted edges). cue_scenes.py p
   a chapter card starts AT its pause (t_paused = at + earlier pauses), the chapter's first word follows the silence.
 """
 import json, os, subprocess
+from typing import Any
+
+from spotlight_types import Timeline
 
 FADE = 0.008   # s, the declick fade on an EDIT slice edge that meets an inserted silence (the desilencer's value)
 
 
-def load_resolved(project):
+def load_resolved(project: str) -> dict[str, Any]:
     name = os.path.basename(os.path.abspath(project))
     path = os.path.join(project, f"{name}.scenes.resolved.json")
     if not os.path.isfile(path):
@@ -25,7 +28,7 @@ def load_resolved(project):
     return json.load(open(path, encoding="utf-8"))
 
 
-def timeline(spec):
+def timeline(spec: dict[str, Any]) -> Timeline:
     """{fps, head, tail (EDIT s), pauses [(at_edit, dur)], pause_total, tail_paused, middle_frames}"""
     fps = spec.get("fps", 30)
     head = spec["head_until"]["t"]
@@ -37,23 +40,23 @@ def timeline(spec):
     else:
         pauses, frames = [], round((tail - head) * fps)
     total = sum(d for _, d in pauses)
-    return dict(fps=fps, head=head, tail=tail, pauses=sorted(pauses), pause_total=total,
+    return Timeline(fps=fps, head=head, tail=tail, pauses=sorted(pauses), pause_total=total,
                 tail_paused=tail + total, middle_frames=frames)
 
 
-def paused(t, pauses):
+def paused(t: float, pauses: list[tuple[float, float]]) -> float:
     """EDIT second -> paused-timeline second."""
     return t + sum(d for a, d in pauses if a <= t)
 
 
-def audio_format(path):
+def audio_format(path: str) -> tuple[int, str]:
     out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
                                    "stream=sample_rate,channel_layout", "-of", "json", path]).decode()
     s = json.loads(out)["streams"][0]
     return int(s.get("sample_rate", 44100)), s.get("channel_layout", "stereo") or "stereo"
 
 
-def middle_audio_graph(tl, sr, layout, src="0:a", out="ma"):
+def middle_audio_graph(tl: Timeline, sr: int, layout: str, src: str = "0:a", out: str = "ma") -> list[str]:
     """filter_complex lines that produce [out] = the EDIT audio of [head, tail) with every pause's silence inserted.
     Sample-exact: atrim slices + anullsrc silences, one concat. Returns the list of lines (each ends with ';')."""
     head, tail = tl["head"], tl["tail"]
@@ -85,7 +88,7 @@ def middle_audio_graph(tl, sr, layout, src="0:a", out="ma"):
     return lines
 
 
-def describe(tl):
+def describe(tl: Timeline) -> str:
     s = (f"middle window EDIT {tl['head']:.3f} -> {tl['tail']:.3f} s"
          f" (+ {len(tl['pauses'])} chapter pauses = {tl['pause_total']:.2f} s) = {tl['middle_frames']} frames @ {tl['fps']}")
     return s
