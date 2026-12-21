@@ -2,7 +2,9 @@
 No network: gh is never called. Run: python -m pytest -p no:cacheprovider scripts/test_pr_stats.py"""
 
 import sys
+from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pr_stats  # noqa: E402
@@ -11,16 +13,17 @@ BOT = {"login": "claude"}
 MIKE = {"login": "CodeMonkey-Mike"}
 
 
-def pr(number, state, created, merged=None, closed=None, reviews=(), comments=(), commits=()):
+# A pull request as `gh pr list --json` returns it: parsed JSON, which pr_stats reads as dict[str, Any].
+def pr(number: int, state: str, created: str, merged: str | None = None, closed: str | None = None, reviews: Iterable[dict[str, Any]] = (), comments: Iterable[dict[str, Any]] = (), commits: Iterable[dict[str, str]] = ()) -> dict[str, Any]:
     return {"number": number, "state": state, "createdAt": created, "mergedAt": merged, "closedAt": closed,
             "reviews": list(reviews), "comments": list(comments), "commits": list(commits)}
 
 
-def review(author, state, at):
+def review(author: dict[str, str], state: str, at: str):
     return {"author": author, "state": state, "submittedAt": at}
 
 
-def commit(at):
+def commit(at: str):
     return {"committedDate": at}
 
 
