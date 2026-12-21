@@ -4630,6 +4630,24 @@
                 }
             }
         ],
+        "./video-creation/livestream-repurpose/graph/intake_graph.py": [
+            {
+                "code": "reportUnknownParameterType",
+                "range": {
+                    "startColumn": 19,
+                    "endColumn": 22,
+                    "lineCount": 1
+                }
+            },
+            {
+                "code": "reportMissingParameterType",
+                "range": {
+                    "startColumn": 19,
+                    "endColumn": 22,
+                    "lineCount": 1
+                }
+            }
+        ],
         "./video-creation/livestream-repurpose/graph/posting_graph.py": [
             {
                 "code": "reportPrivateUsage",
