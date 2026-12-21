@@ -19,10 +19,12 @@ import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 from fnmatch import fnmatch
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 VIDEO = HERE.parents[1]  # video-creation/
@@ -50,7 +52,7 @@ class Config:
     batches: Path = REPO / "batches.json"
     batch_marks: Path = BATCH_MARKS
     ae_root: Path = Path(os.environ.get("LOCALAPPDATA", r"C:\Users\mnede\AppData\Local")) / "Temp" / "Adobe" / "After Effects"
-    render_dirs: list = field(default_factory=lambda: [
+    render_dirs: list[Path] = field(default_factory=lambda: [
         Path(os.environ.get("LOCALAPPDATA", r"C:\Users\mnede\AppData\Local")) / "Temp",
         Path(r"D:\remotion-tmp"), Path(r"D:\remotion-work"), Path(r"D:\tmp")])  # a missing D: is simply skipped
     disk: str = "C:\\"
@@ -86,8 +88,8 @@ def process_blockers():
         return [f"process check failed ({e})"]
 
 
-def project_dirs(cfg):
-    out = []
+def project_dirs(cfg: Config) -> list[Path]:
+    out: list[Path] = []
     for rel, nested in PROJECT_ROOTS:
         root = cfg.video / rel
         if not root.is_dir():
@@ -97,11 +99,11 @@ def project_dirs(cfg):
     return out
 
 
-def project_states(cfg):
+def project_states(cfg: Config) -> list[tuple[Path, str]]:
     """Each project folder and where it stands: "complete" (it carries the mark), "empty" (no work in it), "in progress"
     (paused, at a gate or forgotten: all count) or "unreadable: <error>". The one definition of a finished project: the
     blockers below and cleanup's logs-and-temp target (cleanup/targets/logs_and_temp.py) both read it."""
-    out = []
+    out: list[tuple[Path, str]] = []
     for d in project_dirs(cfg):
         try:
             if not any(d.iterdir()):
@@ -115,10 +117,10 @@ def project_states(cfg):
     return out
 
 
-def project_blockers(cfg):
+def project_blockers(cfg: Config) -> list[str]:
     """A project is finished only when its folder carries the mark. Paused, at a gate or forgotten: all in progress. An empty
     folder holds no work and is skipped."""
-    out = []
+    out: list[str] = []
     for d, state in project_states(cfg):
         if state == "in progress":
             out.append(f"project in progress: {d.relative_to(cfg.video).as_posix()}")
@@ -127,7 +129,7 @@ def project_blockers(cfg):
     return out
 
 
-def open_batches(cfg):
+def open_batches(cfg: Config) -> list[tuple[Any, Any]]:
     """Livestream repurposes in progress: anything not `completed` in batches.json, unless Mike declared it complete.
     -> [(batch, status)]. It raises when batches.json or the marks cannot be read, and every caller fails closed. The one
     definition: batch_blockers below and cleanup's logs-and-temp target both read it."""
@@ -138,7 +140,7 @@ def open_batches(cfg):
             if b.get("status") != "completed" and b.get("batch") not in marked]
 
 
-def batch_blockers(cfg):
+def batch_blockers(cfg: Config) -> list[str]:
     """Livestream repurposes: anything not `completed` in batches.json is in progress, unless Mike declared it complete."""
     try:
         return [f"livestream batch in progress: {b} ({s})" for b, s in open_batches(cfg)]
@@ -146,7 +148,7 @@ def batch_blockers(cfg):
         return [f"batches.json could not be read ({e})"]
 
 
-def blockers(cfg):
+def blockers(cfg: Config) -> list[str]:
     return queue_blockers() + process_blockers() + project_blockers(cfg) + batch_blockers(cfg)
 
 
@@ -157,8 +159,8 @@ def live_blockers():
 
 # ── what goes ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def targets(cfg):
-    out = []
+def targets(cfg: Config) -> list[Path]:
+    out: list[Path] = []
     if cfg.ae_root.is_dir():
         for ver in sorted(p for p in cfg.ae_root.iterdir() if p.is_dir()):
             out += [c for c in ver.iterdir() if c.is_dir() and fnmatch(c.name, AE_CACHE_NAME)]
@@ -175,7 +177,7 @@ def targets(cfg):
     return out
 
 
-def size_of(paths, budget=SIZE_BUDGET_S):
+def size_of(paths: Iterable[Path], budget: float = SIZE_BUDGET_S):
     """(bytes, complete). Stops at the budget: a floor, never a stalled walk."""
     total, end = 0, time.time() + budget
     for p in paths:
@@ -190,18 +192,18 @@ def size_of(paths, budget=SIZE_BUDGET_S):
     return total, True
 
 
-def _gb(n):
+def _gb(n: float):
     return f"{n / 1e9:.1f} GB"
 
 
-def is_fresh(path, fresh_min):
+def is_fresh(path: Path, fresh_min: float):
     try:
         return (time.time() - path.stat().st_mtime) < fresh_min * 60
     except OSError:
         return False
 
 
-def remove(path):
+def remove(path: Path):
     if path.is_dir():
         shutil.rmtree(path, ignore_errors=True)
     else:
@@ -214,7 +216,7 @@ def remove(path):
 
 # ── commands ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def report_blocked(found, cfg):
+def report_blocked(found: list[str], cfg: Config):
     print(f"BLOCKED: {len(found)} thing(s) in progress, nothing deleted:")
     for b in found:
         print(f"  - {b}")
@@ -225,7 +227,7 @@ def report_blocked(found, cfg):
               "This tool will not clear them while work is in progress: it is Mike's call.")
 
 
-def cmd_check(cfg, argv_blockers=blockers):
+def cmd_check(cfg: Config, argv_blockers: Callable[[Config], list[str]] = blockers):
     found = argv_blockers(cfg)
     tg = targets(cfg)
     size, whole = size_of(tg)
@@ -237,7 +239,7 @@ def cmd_check(cfg, argv_blockers=blockers):
     return 0
 
 
-def cmd_run(cfg, all_check=blockers, live_check=live_blockers):
+def cmd_run(cfg: Config, all_check: Callable[[Config], list[str]] = blockers, live_check: Callable[[], list[str]] = live_blockers):
     found = all_check(cfg)
     if found:
         report_blocked(found, cfg)
@@ -263,7 +265,7 @@ def cmd_run(cfg, all_check=blockers, live_check=live_blockers):
     return 0
 
 
-def cmd_complete_batch(cfg, name, note):
+def cmd_complete_batch(cfg: Config, name: str, note: str):
     data = json.loads(cfg.batches.read_text(encoding="utf-8"))
     rows = data["batches"] if isinstance(data, dict) else data
     if not any(b.get("batch") == name for b in rows):
@@ -275,7 +277,7 @@ def cmd_complete_batch(cfg, name, note):
     return 0
 
 
-def find_project(cfg, name):
+def find_project(cfg: Config, name: str) -> Path:
     p = Path(name)
     if p.is_absolute() and p.is_dir():
         return p
@@ -285,7 +287,7 @@ def find_project(cfg, name):
     return hits[0]
 
 
-def cmd_complete(cfg, name, note):
+def cmd_complete(cfg: Config, name: str, note: str):
     d = find_project(cfg, name)
     (d / MARK).write_text(json.dumps({"completed_at": datetime.now().isoformat(timespec="seconds"), "note": note}, indent=2), encoding="utf-8")
     print(f"marked complete: {d}")
