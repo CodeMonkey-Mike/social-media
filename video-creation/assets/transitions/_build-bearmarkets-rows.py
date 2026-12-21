@@ -39,23 +39,26 @@ Usage (from the repo root):
 """
 import argparse
 import hashlib
+import io
 import json
 import math
 import subprocess
 import sys
 from decimal import Decimal
 from pathlib import Path
+from typing import NoReturn
 
 import numpy as np
+from transition_types import BuiltRow, ParsedRow, PumpkinMeasure, PunchParams, RunText, ShakeMeasure
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent                       # video-creation/assets/transitions
 LIB_JSON = HERE / "library.json"
 SHAKE_DIR = HERE / "lib" / "shake"
 PUMPKIN = HERE / "lib" / "scary" / "scary-pumpkin-fire.webm"
-IDS = ("motion-shake-optics-2x-long", "motion-shake-optics-3x-long", "zoom-mirror-punch-in",
-       "scary-pumpkin-fire", "scary-6-normal75")
+IDS = ("motion-shake-optics-2x-long", "motion-shake-optics-3x-long", "zoom-mirror-punch-in", "scary-pumpkin-fire", "scary-6-normal75")
 COMP_FPS = 30
 W, H = 1920, 1080
 DOC_NOTE = (" BEAR MARKETS 5 (added 2026-10-25, _build-bearmarkets-rows.py, the transitions Mike's 2022 video "
@@ -75,7 +78,7 @@ LENS_PX_PER_K = 5.4         # MotionShake lens: displacement px = k * 5.4 * nx *
 # ---------------------------------------------------------------- mirror punch (Finzar "Nice Camera Shake")
 # Keyframes as in the preset (.prfpset) and the Bear Markets instance (V2 54.300, fx dump), t = s after the cut,
 # AE speed (iv/ov, units per second) + influence (ii/oi). Scale/Skew land at 0.3333 s, Position at 0.4167 s.
-PUNCH_PARAMS = {
+PUNCH_PARAMS: PunchParams = {
     "cut": 0.5,
     "innerScale": 33.333333,      # source 33.4 % (mirror lines at 1/3, 2/3); 1/3 so the 300 % rest pose is exact
     "scale": [
@@ -111,13 +114,14 @@ PUMPKIN_DY = 15
 VP9_CRF = 24
 
 
-def die(msg):
+def die(msg: str) -> NoReturn:
     print(f"BEAR MARKETS BUILD FAIL: {msg}", file=sys.stderr)
     sys.exit(1)
 
 
-def run(cmd, binary=False):
-    r = subprocess.run(cmd, capture_output=True, **({} if binary else {"text": True, "encoding": "utf-8", "errors": "replace"}))
+def run(cmd: list[str], binary: bool = False) -> str | bytes:
+    kw: RunText = {} if binary else {"text": True, "encoding": "utf-8", "errors": "replace"}
+    r = subprocess.run(cmd, capture_output=True, **kw)
     if r.returncode != 0:
         err = r.stderr if not binary else r.stderr.decode("utf-8", "replace")
         die(f"command failed ({r.returncode}): {' '.join(map(str, cmd))}\n{err[-2000:]}")
@@ -130,18 +134,18 @@ def js_round(x: float) -> int:
 
 # ------------------------------------------------------------------ JS-compatible JSON (byte-identical to the file
 # the _build-*.js scripts wrote with JSON.stringify(d, null, 2); same serializer as _build-scary-rows.py)
-def js_number(x):
+def js_number(x: float) -> str:
     if isinstance(x, bool):
         return "true" if x else "false"
     if isinstance(x, int):
         return str(x)
     if x != x or x in (float("inf"), float("-inf")):
         return "null"
-    if x == 0:
+    if x == 0.0:
         return "0"
     sign = "-" if x < 0 else ""
     t = Decimal(repr(abs(x))).as_tuple()
-    digits, exp = list(t.digits), t.exponent
+    digits, exp = list(t.digits), int(t.exponent)  # a finite number's exponent: NaN and inf returned above
     while len(digits) > 1 and digits[-1] == 0:
         digits.pop()
         exp += 1
@@ -159,7 +163,7 @@ def js_number(x):
     return sign + out
 
 
-def js_dump(o, ind=0):
+def js_dump(o: object, ind: int = 0) -> str:
     sp = "  "
     if o is None:
         return "null"
@@ -192,11 +196,11 @@ def load_lib():
 
 
 # ------------------------------------------------------------------ ingest: shakes
-def shake_path(n):
+def shake_path(n: str) -> Path:
     return SHAKE_DIR / f"motion-shake-optics-{n}-60s.json"
 
 
-def ingest_shake(src_dir: Path, rows_by_id):
+def ingest_shake(src_dir: Path, rows_by_id: dict[str, ParsedRow]):
     SHAKE_DIR.mkdir(parents=True, exist_ok=True)
     for n, (preset, _) in SHAKES.items():
         src = src_dir / f"motion-shake-optics-{n}-60s-cornerpin.json"
@@ -269,7 +273,7 @@ def ingest_pumpkin(src: Path):
 
 
 # ------------------------------------------------------------------ measure: shakes
-def measure_shake(n, rows_by_id):
+def measure_shake(n: str, rows_by_id: dict[str, ParsedRow]) -> ShakeMeasure:
     path = shake_path(n)
     if not path.is_file():
         die(f"shake master missing: {path} (run with --ingest-shake <study data dir>)")
@@ -317,7 +321,7 @@ def measure_shake(n, rows_by_id):
 
 
 # ------------------------------------------------------------------ measure: pumpkin
-def measure_pumpkin():
+def measure_pumpkin() -> PumpkinMeasure:
     if not PUMPKIN.is_file():
         die(f"pumpkin plate missing: {PUMPKIN} (run with --ingest-pumpkin <source .mov>)")
     pr = json.loads(run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(PUMPKIN)]))
@@ -367,8 +371,8 @@ def measure_pumpkin():
 
 
 # ------------------------------------------------------------------ rows
-def shake_row(m, n):
-    preset, used = SHAKES[n]
+def shake_row(m: ShakeMeasure, n: str) -> BuiltRow:
+    _, used = SHAKES[n]
     return {
         "id": f"motion-shake-optics-{n}-long",
         "category": "MOTION",
@@ -423,7 +427,7 @@ def shake_row(m, n):
     }
 
 
-def punch_row():
+def punch_row() -> BuiltRow:
     return {
         "id": "zoom-mirror-punch-in",
         "category": "ZOOM",
@@ -466,7 +470,7 @@ def punch_row():
     }
 
 
-def pumpkin_row(m):
+def pumpkin_row(m: PumpkinMeasure) -> BuiltRow:
     return {
         "id": "scary-pumpkin-fire",
         "category": "SCARY",
@@ -522,7 +526,7 @@ def pumpkin_row(m):
     }
 
 
-def normal75_row(s6):
+def normal75_row(s6: ParsedRow) -> BuiltRow:
     p6 = s6["params"]
     win = js_round(s6["durationSeconds"] * COMP_FPS)
     swap = next(f for f in range(win) if f / (win - 1) >= p6["cut"])
@@ -579,7 +583,7 @@ def normal75_row(s6):
 
 
 # ------------------------------------------------------------------ merge
-def merge(rows):
+def merge(rows: list[BuiltRow]) -> tuple[int, int, bool]:
     raw, doc = load_lib()
     if js_dump(doc).encode("utf-8") != raw:
         die("library.json does not round-trip byte-identically through the JS-compatible serializer; "
@@ -621,6 +625,7 @@ def merge(rows):
 
 
 def main():
+    assert __doc__ is not None   # the module docstring above; -OO strips it and this assert alike
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--ingest-shake", help="folder holding motion-shake-optics-{2x,3x}-60s-cornerpin.json (the study exports)")
     ap.add_argument("--ingest-pumpkin", help="the 4K ProRes 4444 alpha source evil-pumpkin-with-fire-...-utc.mov")
@@ -637,24 +642,19 @@ def main():
     s6 = by_id.get("scary-6")
     if not s6 or s6.get("engine") != "StingerPlate":
         die("library row scary-6 (StingerPlate) missing: run _build-scary-rows.py first")
-    print(f"\n{'shake':6} {'keys':>5} {'dur s':>6} {'lensK':>6} {'tx px':>6} {'ty px':>6} {'roll':>5} {'overscan':>8} "
-          f"{'edge margin':>12} {'KB':>5}")
+    print(f"\n{'shake':6} {'keys':>5} {'dur s':>6} {'lensK':>6} {'tx px':>6} {'ty px':>6} {'roll':>5} {'overscan':>8} {'edge margin':>12} {'KB':>5}")
     for n, m in sm.items():
-        print(f"{n:6} {m['keys']:>5} {m['dur']:>6} {m['lensK']:>6g} {m['tx']:>6.0f} {m['ty']:>6.0f} {m['rot']:>5.2f} "
-              f"{(m['scale'] - 1) * 100:>7.2f}% {m['edge_margin']:>7.1f} px@{m['edge_t']:.2f}s {m['kb']:>5.0f}")
+        print(f"{n:6} {m['keys']:>5} {m['dur']:>6} {m['lensK']:>6g} {m['tx']:>6.0f} {m['ty']:>6.0f} {m['rot']:>5.2f} {(m['scale'] - 1) * 100:>7.2f}% {m['edge_margin']:>7.1f} px@{m['edge_t']:.2f}s {m['kb']:>5.0f}")
     print(f"\npumpkin plate: {pm['frames']} frames, {pm['mb']:.1f} MB, md5 {pm['md5']}, alpha {pm['alpha_min']}-{pm['alpha_max']}; "
-          f"window {pm['win']} f, swap frame {pm['swap']} (cut {pm['cut']}), swap {pm['flash_vs_cut_s']:+.2f} s from "
-          f"the TransitionClip cut frame")
+          f"window {pm['win']} f, swap frame {pm['swap']} (cut {pm['cut']}), swap {pm['flash_vs_cut_s']:+.2f} s from the TransitionClip cut frame")
     cov = pm["cov"]
-    print("  opaque share (alpha > 0.95) at 113 % / y +15: " + " · ".join(
-        f"+{f / COMP_FPS:.1f}s {cov[f] * 100:.0f}%" for f in (0, 21, 30, 45, 57, 63, 90, 150, 240, 270, pm['swap'], pm['win'] - 1)))
+    print("  opaque share (alpha > 0.95) at 113 % / y +15: " + " · ".join(f"+{f / COMP_FPS:.1f}s {cov[f] * 100:.0f}%" for f in (0, 21, 30, 45, 57, 63, 90, 150, 240, 270, pm['swap'], pm['win'] - 1)))
     print(f"  first frame >= 90 %: {pm['first90']} (+{(pm['first90'] or 0) / COMP_FPS:.2f} s), max {pm['cov_max'] * 100:.1f} %")
     if a.report:
         return
     rows = [shake_row(sm["2x"], "2x"), shake_row(sm["3x"], "3x"), punch_row(), pumpkin_row(pm), normal75_row(s6)]
     n_old, n_new, changed = merge(rows)
-    print(f"\nBEAR MARKETS BUILD OK: {len(rows)} rows merged into {LIB_JSON.name} ({n_old} -> {n_new} rows"
-          f"{'' if changed else ', file unchanged'})")
+    print(f"\nBEAR MARKETS BUILD OK: {len(rows)} rows merged into {LIB_JSON.name} ({n_old} -> {n_new} rows{'' if changed else ', file unchanged'})")
 
 
 if __name__ == "__main__":

@@ -27,20 +27,20 @@ Usage:
 import argparse, os, subprocess, sys
 
 
-def dur(p):
+def dur(p: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "csv=p=0", p]).decode().strip())
 
 
-def stream_dur(p, kind):
+def stream_dur(p: str, kind: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-select_streams", f"{kind}:0",
          "-show_entries", "stream=duration", "-of", "csv=p=0", p]).decode().strip())
 
 
-def parse_spans(items):
-    out = []
+def parse_spans(items: list[str]) -> list[tuple[float, float]]:
+    out: list[tuple[float, float]] = []
     for c in items:
         a, b = c.split("-")
         out.append((float(a), float(b)))
