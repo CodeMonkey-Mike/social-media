@@ -20,21 +20,21 @@ Usage:
 import argparse, json, os, re, subprocess, sys, tempfile
 
 
-def run(cmd):
+def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(cmd, capture_output=True, text=True)
 
 
-def duration(p):
+def duration(p: str) -> float:
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "csv=p=0", p]).decode().strip())
 
 
-def detect_silences(src, noise, d):
+def detect_silences(src: str, noise: str, d: float) -> list[tuple[float, float]]:
     r = run(["ffmpeg", "-i", src, "-af", f"silencedetect=noise={noise}:d={d}", "-f", "null", "-"])
     starts = [float(x) for x in re.findall(r"silence_start:\s*([\d.]+)", r.stderr)]
     ends = [float(x) for x in re.findall(r"silence_end:\s*([\d.]+)", r.stderr)]
-    spans = []
+    spans: list[tuple[float, float]] = []
     for s in starts:
         e = next((e for e in ends if e > s), None)
         if e is not None:
