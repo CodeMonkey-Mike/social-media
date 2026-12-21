@@ -23,11 +23,15 @@ What this checks:
 
 Usage:  python scripts/check-fable-fallback.py        exit 0 = every spawner falls back, 1 = something does not.
 """
+import io
 import re
 import sys
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
+from typing import cast
 
+assert isinstance(sys.stdout, io.TextIOWrapper)  # a stdout without reconfigure() stops here, as the bare call did
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_DIRS = {"node_modules", ".git", "__pycache__", "media", "private", "assets"}
@@ -54,7 +58,7 @@ def report(ok: bool, label: str):
     print(f"{'PASS' if ok else 'FAIL'}  {label}")
 
 
-def py_files():
+def py_files() -> Iterator[Path]:
     for p in ROOT.rglob("*.py"):
         if any(part in SKIP_DIRS for part in p.relative_to(ROOT).parts[:-1]):
             continue
@@ -96,25 +100,30 @@ fake = tmp / "fake_claude.py"
 fake.write_text(FAKE_CLI, encoding="utf-8")
 
 
-def proof(label, rc, out, log: Path):
+def proof(label: str, rc: int, out: str, log: Path) -> None:
     text = log.read_text(encoding="utf-8") if log.is_file() else ""
     i_limit, i_opus = text.find("reached your Fable limit"), text.find("OPUS RAN")
     report(rc == 0 and "OPUS RAN" in out and 0 <= i_limit < i_opus, f"{label}: refused on Fable, then ran on Opus")
 
 
+def no_beat(*a: object, **k: object) -> None:
+    """The graphs' dashboard heartbeat (`_beat`), stubbed: a check never writes the live dashboard."""
+
+
 sys.path.insert(0, str(ROOT / "video-creation" / "longform-edited" / "graph"))
 import common as C  # noqa: E402
-C.DATA, C._beat, C.claude_cmd = tmp / "longform", (lambda *a, **k: None), (lambda: [sys.executable, str(fake)])
+C.DATA, C._beat, C.claude_cmd = tmp / "longform", no_beat, (lambda: [sys.executable, str(fake)])
 st = {"project": "fable-fallback-check"}
 rc, out = C.spawn_agent(st, "check", "coverage-strategist", "line one\nline two", "a.log")
 proof("longform spawn_agent (longform / vertical / short lanes)", rc, out, C.DATA / "a.log")
-res = C.spawn_agents_parallel(st, "check", [("transition-strategist", "p", "b.log"), ("music-placement-strategist", "p", "c.log")])
+res = cast(dict[str, tuple[int, str]], C.spawn_agents_parallel(
+    st, "check", [("transition-strategist", "p", "b.log"), ("music-placement-strategist", "p", "c.log")]))
 for a, lg in (("transition-strategist", "b.log"), ("music-placement-strategist", "c.log")):
     proof(f"longform spawn_agents_parallel {a}", *res[a], C.DATA / lg)
 
 sys.path.insert(0, str(ROOT / "video-creation" / "livestream-repurpose" / "graph"))
 import batch_graph as B  # noqa: E402
-B.DATA, B._beat, B.claude_cmd = tmp / "batch", (lambda *a, **k: None), (lambda: [sys.executable, str(fake)])
+B.DATA, B._beat, B.claude_cmd = tmp / "batch", no_beat, (lambda: [sys.executable, str(fake)])
 B.DATA.mkdir(parents=True, exist_ok=True)
 rc, out = B.spawn_agent({"batch": "fable-fallback-check"}, "check", "clip-strategist", "line one\nline two", "d.log")
 proof("batch spawn_agent (Lane 2 + Lane 3)", rc, out, B.DATA / "d.log")
