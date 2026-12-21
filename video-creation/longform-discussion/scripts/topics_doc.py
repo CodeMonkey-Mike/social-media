@@ -34,6 +34,8 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from typing import Any
+from discussion_types import Json, NewTopic, Piece, Ruling
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 BODY, BULLET, TOPIC, TAB = "Normal", "List Bullet", "Heading 1", "Heading 2"
@@ -76,24 +78,24 @@ class Line:
     """One paragraph of a topic. pieces = [(text, url or None, "bold" | "muted" | "warn" | None)]."""
     kind: str      # why_now | angle | tab | where | show | words | context | prompt | fact | careful
     topic: int
-    owner: object  # the tab this line sits under, or the topic's no_tab bucket, or None for a topic-level line
-    obj: object    # the fact or tab dict, or the string itself
+    owner: Json | None  # the tab this line sits under, or the topic's no_tab bucket, or None for a topic-level line
+    obj: Any            # the fact or tab dict, or the string itself: which one, only `kind` says
     style: str
-    pieces: list
+    pieces: list[Piece]
 
     @property
     def text(self) -> str:
         return "".join(p[0] for p in self.pieces)
 
 
-def fact_pieces(f):
+def fact_pieces(f: Json) -> list[Piece]:
     when = short_date(f["read"])
     if f["source"].startswith("http"):
         return [(f["text"], None, None), (" (", None, "muted"), ("source", f["source"], None), (f", read {when})", None, "muted")]
     return [(f["text"], None, None), (f" ({f['source']}, read {when})", None, "muted")]
 
 
-def tab_pieces(t):
+def tab_pieces(t: Json) -> list[Piece]:
     if t["kind"] == "clip":
         secs = clock_s(t["end"]) - clock_s(t["start"])
         # once downloaded, the link is his local MP4 of only those seconds; until then, the source at the clip's first second
@@ -105,7 +107,7 @@ def tab_pieces(t):
     return [(f"{word}: ", None, None), (t["label"], t["url"], None)]
 
 
-def child_lines(tid, owner):
+def child_lines(tid: int, owner: Json) -> list[Line]:
     """What Mike says while this tab is up. Holds what he dropped earlier too, so a re-ruling can restore it."""
     lines = [Line("highlight", tid, owner, p, BULLET, [("Highlight: ", None, "highlight"), (f'"{p}"', None, None)]) for p in owner.get("highlights", [])]
     lines += [Line("inspiring", tid, owner, p, BULLET, [("Inspiring: ", None, "inspire"), (p, None, None)]) for p in owner.get("inspiring", [])]
@@ -116,11 +118,10 @@ def child_lines(tid, owner):
     return lines
 
 
-def layout(t):
+def layout(t: Json) -> list[Line]:
     """Every paragraph of one topic in reading order: the topic's framing, then each tab with what to say under it."""
     tid = t["id"]
-    lines = [Line("why_now", tid, None, t["why_now"], BODY, [("Why now: ", None, "bold"), (t["why_now"], None, None)]),
-             Line("angle", tid, None, t["angle"], BODY, [("Your angle: ", None, "bold"), (t["angle"], None, None)])]
+    lines = [Line("why_now", tid, None, t["why_now"], BODY, [("Why now: ", None, "bold"), (t["why_now"], None, None)]), Line("angle", tid, None, t["angle"], BODY, [("Your angle: ", None, "bold"), (t["angle"], None, None)])]
     if t.get("no_tab"):
         lines += child_lines(tid, t["no_tab"])
     for tab in t["tabs"]:
@@ -139,7 +140,7 @@ def layout(t):
     return lines
 
 
-def est_minutes(s):
+def est_minutes(s: Json) -> float:
     """Tabs are runtime, because he stops and talks at each one. Money and I: 14:58 over around 12 sources, so 1.25 minutes a tab.
     A deck says how long it takes (`minutes`). A topic with no tabs is his face for around a minute."""
     total = 0.0
@@ -151,22 +152,21 @@ def est_minutes(s):
     return total
 
 
-def length_line(s):
+def length_line(s: Json) -> str:
     n = sum(1 for t in s["topics"] if t.get("status") != "REJECTED" for tab in t.get("tabs", []) if not tab.get("dropped"))
     if s.get("shape") == "plan" or any(t.get("status") == "APPROVED" for t in s["topics"]):
         return f"Length: {n} tabs, around {round(est_minutes(s))} minutes at a source a minute."
     return f"Length: this is a menu of {n} tabs, around {round(est_minutes(s))} minutes if you kept it all. A 15-minute video is around 12 tabs, so keep around that many."
 
 
-def preface_lines(s):
+def preface_lines(s: Json) -> list[str]:
     lines = [f"Discussion topics: {s['session']}", length_line(s),
              f"Researched {short_date(s['researched'])}. Each topic lists its tabs in the order you'd open them. Under each tab "
              "is what to say while it's on screen.",
              "Delete anything you don't want: a whole topic, a tab, or one line. What's left is your list. Move a topic, tab or "
              "fact to change the order or which tab it goes with, and type notes anywhere.",
              "Tip: View > Navigator (F5) lists the topics and tabs. Drag one to move it, or right-click it and delete it. "
-             "Ctrl+click opens a link, and a clip's link opens at its first second.",
-             "Save and close this when you're done, then tell me. Nothing downloads before that."]
+             "Ctrl+click opens a link, and a clip's link opens at its first second.", "Save and close this when you're done, then tell me. Nothing downloads before that."]
     if any(tab.get("kind") == "code" for t in s["topics"] for tab in t.get("tabs", [])):
         lines.append("A Code link opens that file in VS Code at the line. The file and line are written under it too: in VS Code, "
                      "Ctrl+P finds the file and Ctrl+G jumps to the line.")
@@ -175,22 +175,22 @@ def preface_lines(s):
     return lines
 
 
-def video_lines(s):
+def video_lines(s: Json) -> list[tuple[str, str]]:
     """Title and thumbnail ideas for the whole recording: (kind, text). Delete the ones you don't want."""
     video = s.get("video") or {}
     return [("title", x) for x in video.get("titles", [])] + [("thumbnail", x) for x in video.get("thumbnails", [])]
 
 
 # ── writing ───────────────────────────────────────────────────────────────────────────────────────────────────────────
-def build_doc(s, out: Path):
-    from docx import Document
+def build_doc(s: Json, out: Path) -> None:
+    from docx import Document   # Types: the type checker's environment has no python-docx, so a docx style or paragraph is typed Any
     from docx.enum.text import WD_LINE_SPACING
     from docx.opc.constants import RELATIONSHIP_TYPE as RT
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
     from docx.shared import Inches, Pt, RGBColor
 
-    def set_font(style, size, bold=None, rgb=None):
+    def set_font(style: Any, size: float, bold: bool | None = None, rgb: str | None = None) -> None:
         style.font.name, style.font.size = FONT, Pt(size)
         if bold is not None:
             style.font.bold = bold
@@ -201,7 +201,7 @@ def build_doc(s, out: Path):
             fonts.attrib.pop(qn(f"w:{attr}"), None)
         fonts.set(qn("w:eastAsia"), FONT)
 
-    def add_link(par, text, url):
+    def add_link(par: Any, text: str, url: str) -> None:
         link = OxmlElement("w:hyperlink")
         link.set(qn("r:id"), par.part.relate_to(url, RT.HYPERLINK, is_external=True))
         run = OxmlElement("w:r")
@@ -219,7 +219,7 @@ def build_doc(s, out: Path):
         link.append(run)
         par._p.append(link)
 
-    def add_text(par, text, mark):
+    def add_text(par: Any, text: str, mark: str | None) -> None:
         run = par.add_run()
         run.bold = True if mark in ("bold", "warn", "inspire", "highlight") else None
         if mark in ("muted", "warn", "inspire", "highlight"):
@@ -231,7 +231,7 @@ def build_doc(s, out: Path):
             if chunk:
                 run.add_text(chunk)
 
-    def add_label(text):
+    def add_label(text: str) -> None:
         par = doc.add_paragraph()
         par.add_run(text).bold = True
         par.paragraph_format.space_before, par.paragraph_format.space_after = Pt(8), Pt(3)
@@ -294,7 +294,7 @@ def open_in(path: Path):
         return "Word"
 
 
-def live_text(node) -> str:
+def live_text(node: ET.Element) -> str:
     """The text a reader sees: tracked deletions and the source side of a tracked move do not count."""
     out = []
     for child in node:
@@ -311,23 +311,23 @@ def live_text(node) -> str:
     return "".join(out)
 
 
-def read_doc(path: Path):
+def read_doc(path: Path) -> list[tuple[str, int, list[str]]]:
     """-> [(text, heading level or 0, [comment texts])], every non-empty paragraph in document order."""
     with zipfile.ZipFile(path) as z:
         body = ET.fromstring(z.read("word/document.xml"))
         styles = ET.fromstring(z.read("word/styles.xml"))
-        notes = {}
+        notes: dict[str | None, str] = {}
         if "word/comments.xml" in z.namelist():
             for c in ET.fromstring(z.read("word/comments.xml")).iter(W + "comment"):
                 notes[c.get(W + "id")] = " ".join(" ".join(live_text(p) for p in c.iter(W + "p")).split())
     # An app or a localized install can rename a style's id, but the name inside the file stays "heading 1".
-    levels = {}
+    levels: dict[str | None, int] = {}
     for st in styles.iter(W + "style"):
         name = st.find(W + "name")
         m = re.fullmatch(r"heading ([12])", name.get(W + "val", "").lower()) if name is not None else None
         if m:
             levels[st.get(W + "styleId")] = int(m.group(1))
-    out = []
+    out: list[tuple[str, int, list[str]]] = []
     for p in body.iter(W + "p"):
         props = p.find(W + "pPr")
         style = props.find(W + "pStyle") if props is not None else None
@@ -339,7 +339,7 @@ def read_doc(path: Path):
     return out
 
 
-def heading_topic(text, topics, seen):
+def heading_topic(text: str, topics: dict[int, Json], seen: "dict[int, list[Section]]") -> tuple[int | None, str]:
     """-> (topic id or None, title as he left it). The number decides; a heading that lost it falls back to the title."""
     m = re.match(r"\s*(\d+)\s*[.):]\s*", text)
     if m and int(m.group(1)) in topics:
@@ -349,7 +349,7 @@ def heading_topic(text, topics, seen):
     return (titles[close[0]], text) if close else (None, text)
 
 
-def closest_line(text, candidates):
+def closest_line(text: str, candidates: list[Line]) -> Line | None:
     """The deleted-looking line this paragraph is an edit of, or None if it is a new note."""
     key, best, best_score = norm(text), None, 0.6
     for line in candidates:
@@ -362,17 +362,17 @@ def closest_line(text, candidates):
 
 @dataclass(eq=False)
 class Section:
-    tab: object = None                          # the tab's Line, or None for what sits above a topic's first tab
-    items: list = field(default_factory=list)   # Line, or str until it is resolved
-    notes: list = field(default_factory=list)
-    edits: list = field(default_factory=list)
+    tab: Line | None = None                                    # the tab's Line, or None for what sits above a topic's first tab
+    items: list[Line | str] = field(default_factory=list)      # Line, or str until it is resolved
+    notes: list[str] = field(default_factory=list)
+    edits: list[dict[str, str]] = field(default_factory=list)
 
 
-def rule_from_doc(path: Path, s):
+def rule_from_doc(path: Path, s: Json) -> Ruling:
     """Read the saved document into a ruling, without changing the session."""
     topics = {t["id"]: t for t in s["topics"]}
     own = {t["id"]: layout(t) for t in s["topics"]}
-    index = {}
+    index: dict[str, list[Line]] = {}
     for lines in own.values():
         for line in lines:
             index.setdefault(norm(line.text), []).append(line)
@@ -380,10 +380,9 @@ def rule_from_doc(path: Path, s):
     video = {norm(text): (kind, text) for kind, text in video_lines(s)}
     paras = read_doc(path)
     tab_headings = {norm(p[0]) for p in paras if p[1] == 2}
+    claimed: set[int] = set()
 
-    claimed = set()
-
-    def take(text, cur, tabs):
+    def take(text: str, cur: int, tabs: bool) -> Line | None:
         # The same line can live in two topics: its own topic's copy wins, then any free copy (he moved it).
         options = [x for x in index.get(norm(text), []) if id(x) not in claimed and (x.kind == "tab") == tabs]
         line = next((x for x in options if x.topic == cur), options[0] if options else None)
@@ -398,7 +397,8 @@ def rule_from_doc(path: Path, s):
         if level == 1:
             tid, title = heading_topic(text, topics, sections)
             if tid is None:
-                cur, sec = {"title": text, "notes": []}, None
+                cur: NewTopic | int | None = {"title": text, "notes": []}   # cur: a new topic, a topic id, or None above the first
+                sec = None
                 new_topics.append(cur)
             elif tid in sections:
                 errors.append(f"topic {tid} appears twice in the document")
@@ -418,6 +418,7 @@ def rule_from_doc(path: Path, s):
             if text:
                 cur["notes"].append(text)
         elif text:
+            assert sec is not None   # cur is a topic id here, and a Section was made with it
             tab = take(text, cur, tabs=True)
             if tab is None and level == 2:   # a heading he reworded, or one he made up
                 options = [x for x in own[cur] if x.kind == "tab" and id(x) not in claimed and norm(x.text) not in tab_headings]
@@ -439,6 +440,7 @@ def rule_from_doc(path: Path, s):
             elif cur is None:
                 general.append(note)
             else:
+                assert sec is not None   # cur is a topic id here, as above
                 sec.notes.append(f'Comment on "{text[:70]}": {note}')
 
     for tid, secs in sections.items():
@@ -454,18 +456,16 @@ def rule_from_doc(path: Path, s):
                 else:
                     sec.notes.append(item)
             sec.items = [x for x in sec.items if isinstance(x, Line)]
-
     if not order:
         errors.append("no topics are left in the document")
-    return {"order": order, "errors": errors, "general": general, "new_topics": new_topics, "sections": sections, "own": own,
-            "claimed": claimed, "retitled": retitled, "kept_video": kept_video}
+    return {"order": order, "errors": errors, "general": general, "new_topics": new_topics, "sections": sections, "own": own, "claimed": claimed, "retitled": retitled, "kept_video": kept_video}
 
 
-def apply_ruling(s, r):
+def apply_ruling(s: Json, r: Ruling) -> tuple[bool, list[str]]:
     """Write a ruling into the session. Rebuilt whole each time, so narrowing further or restoring a line both work.
     -> (changed, report lines)."""
     in_doc, own, claimed = r["sections"], r["own"], r["claimed"]
-    report = []
+    report: list[str] = []
     kept, tabs_kept = {}, {}
     for t in s["topics"]:
         for holder in [t, t.get("no_tab") or {}] + t["tabs"]:
@@ -480,6 +480,7 @@ def apply_ruling(s, r):
                 tabs_kept[tid].append(sec.tab.obj)
             bucket = kept.setdefault(id(holder), {field: [] for field in CHILD_KINDS.values()})
             for line in sec.items:
+                assert isinstance(line, Line)   # rule_from_doc resolved every item to a Line
                 if line.kind in CHILD_KINDS:
                     bucket[CHILD_KINDS[line.kind]].append(line.obj)
             target = sec.tab.obj if sec.tab else t
@@ -517,7 +518,6 @@ def apply_ruling(s, r):
                     holder["careful_dropped"] = lost
             else:
                 holder[name] = bucket[name] + ([] if ruled else lost)
-
     changed = False
     for t in s["topics"]:
         tid = t["id"]
@@ -560,6 +560,7 @@ def apply_ruling(s, r):
                 report.append(f"MOVED tab to topic {tid} from topic {sec.tab.topic}: {where}")
                 changed = True
             for line in sec.items:
+                assert isinstance(line, Line)   # as above
                 if line.kind in CHILD_KINDS and line.owner is not holder:
                     report.append(f"MOVED to '{where}' in topic {tid}: {line.text[:90]}")
                     changed = True
@@ -571,7 +572,6 @@ def apply_ruling(s, r):
                 changed = True
     s["order"] = r["order"]
     changed = changed or r["order"] != [t["id"] for t in s["topics"]]
-
     if video_lines(s):
         all_video = video_lines(s)
         if len(r["kept_video"]) != len(all_video):

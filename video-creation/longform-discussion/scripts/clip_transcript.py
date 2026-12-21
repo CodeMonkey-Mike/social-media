@@ -14,16 +14,19 @@ Prints "<id> | <title> | <channel> | <YYYYMMDD> | <duration>", then "[m:ss] text
 Exit: 0 = printed, 1 = no captions could be fetched.
 """
 import argparse
+import io
 import re
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
-def parse_vtt(path: Path):
+def parse_vtt(path: Path) -> list[tuple[int, str]]:
     """[(seconds, text)] with YouTube's rolling-caption repeats removed."""
     rows, last, cur = [], "", 0
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -40,7 +43,7 @@ def parse_vtt(path: Path):
     return rows
 
 
-def parse_words(path: Path):
+def parse_words(path: Path) -> list[tuple[float, str]]:
     """[(seconds, word)] from YouTube's word-timed cue lines ("word<00:00:01.230><c> next</c>"); [] when the VTT has none."""
     words, cue = [], 0.0
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -64,11 +67,11 @@ def norm(w: str) -> str:
     return re.sub(r"[^a-z0-9]", "", w.lower())
 
 
-def phrase_window(words, first: str, last: str, pad: float = 0.4):
+def phrase_window(words: list[tuple[float, str]], first: str, last: str, pad: float = 0.4) -> tuple[float, float] | None:
     """The window from the first run of `first` to the next run of `last` after it: M:SS.s-M:SS.s, or None."""
     toks = [norm(w) for _, w in words]
     a, b = [norm(x) for x in first.split()], [norm(x) for x in last.split()]
-    find = lambda needle, frm: next((i for i in range(frm, len(toks) - len(needle) + 1) if toks[i:i + len(needle)] == needle), None)
+    find: Callable[[list[str], int], int | None] = lambda needle, frm: next((i for i in range(frm, len(toks) - len(needle) + 1) if toks[i:i + len(needle)] == needle), None)
     i = find(a, 0)
     if i is None:
         return None
@@ -84,7 +87,7 @@ def clock(s: float) -> str:
     return f"{int(s // 60)}:{s % 60:04.1f}" if s < 3600 else f"{int(s // 3600)}:{int(s % 3600 // 60):02d}:{s % 60:04.1f}"
 
 
-def paragraphs(rows, every: int):
+def paragraphs(rows: list[tuple[int, str]], every: int) -> list[tuple[int, str]]:
     out, buf, start = [], [], None
     for t, text in rows:
         start = t if start is None else start
@@ -97,7 +100,7 @@ def paragraphs(rows, every: int):
     return out
 
 
-def fetch(url: str, tmp: Path):
+def fetch(url: str, tmp: Path) -> tuple[str, Path | None]:
     info = subprocess.run(
         ["yt-dlp", "--no-playlist", "--skip-download", "--write-auto-subs", "--write-subs", "--sub-langs", "en-orig,en",
          "--sub-format", "vtt", "--no-simulate", "--ignore-errors", "--print",
