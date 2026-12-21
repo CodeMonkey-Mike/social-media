@@ -37,14 +37,17 @@ Waiver (Mike's explicit call only): a top-level `"usage_waivers": {"<track id | 
 Exit: 0 = ok / PASS · 1 = FAIL · 2 = usage.
 """
 import argparse
+import io
 import json
 import re
 import sys
 from collections import Counter, defaultdict
 from datetime import date, datetime
 from pathlib import Path
+from usage_ledger_types import Candidate, CatalogTrack, Coverage, KeyUses, Ledger, MusicAgg, MusicPool, MusicReport, MusicRow, MusicUses, Report, TransLib, TransOption, TransReport, TransRow, TransSlot, VideoEntry, Waivers
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -64,20 +67,20 @@ RECENT_N = 3
 
 
 # ---------------------------------------------------------------- catalogs
-def music_catalog():
+def music_catalog() -> list[CatalogTrack]:
     return json.loads(MUSIC_LIB.read_text(encoding="utf-8"))["tracks"]
 
 
-def trans_catalog():
+def trans_catalog() -> TransLib:
     raw = json.loads(TRANS_LIB.read_text(encoding="utf-8"))
     return {r["id"]: r for r in raw["transitions"]}
 
 
-def roles_of(t):
+def roles_of(t: CatalogTrack) -> set[str]:
     return set(t.get("roles") or []) | set((t.get("analysis") or {}).get("roles") or []) | set(t.get("roles_pinned") or [])
 
 
-def match_track(source_file, cat):
+def match_track(source_file: str, cat: list[CatalogTrack]) -> str:
     """A bed's source_file -> the catalog track id (by the track's folder, then by file name)."""
     norm = str(source_file).replace("\\", "/").lower()
     parts = [p for p in norm.split("/") if p]
@@ -93,7 +96,7 @@ def match_track(source_file, cat):
     return "unknown:" + (parts[-2] if len(parts) > 1 else name or "?")
 
 
-def tkey(tid, lib):
+def tkey(tid: str, lib: TransLib) -> str:
     """The ROTATION key of a transition id: library rows rotate by look (CATEGORY/Variant, 'Short' folded
     in), hand / rmn moves by their name ('cube-3d' and 'cube' are the same card move)."""
     src, _, name = tid.partition(":")
@@ -105,7 +108,7 @@ def tkey(tid, lib):
     return re.sub(r"-3d$", "", name)
 
 
-def slot_of(tid, key, bucket="", role=""):
+def slot_of(tid: str, key: str, bucket: str = "", role: str = "") -> str:
     b, r = bucket.lower(), role.lower()
     if r == "punch-leak" or key.startswith("LIGHT LEAKS/"):
         return "face_leak"                      # the library light leak on a face punch-in (overlays.md 1, 2026-10-07)
@@ -153,18 +156,18 @@ def slot_of(tid, key, bucket="", role=""):
 
 
 # ---------------------------------------------------------------- reading a project
-def project_dir(name_or_path):
+def project_dir(name_or_path: str) -> Path:
     p = Path(name_or_path)
     return p.resolve() if (p.is_absolute() or p.is_dir()) else (MEDIA / name_or_path).resolve()
 
 
-def music_of(proj: Path, cat):
+def music_of(proj: Path, cat: list[CatalogTrack]) -> tuple[list[MusicRow] | None, Waivers]:
     f = proj / "MUSIC-PLAN.json"
     if not f.is_file():
         return None, {}
     plan = json.loads(f.read_text(encoding="utf-8"))
     beds = sorted(plan.get("beds") or [], key=lambda b: float(b["span"][0]))
-    agg = {}
+    agg: dict[str, MusicAgg] = {}
     for i, b in enumerate(beds):
         tid = match_track(b.get("source_file", ""), cat)
         inten, reg = str(b.get("intensity", "")).lower(), str(b.get("register", "")).lower()
@@ -180,11 +183,11 @@ def music_of(proj: Path, cat):
         ch = str(b.get("chapter", "")).replace(" ", "")
         if ch and ch not in row["chapters"]:
             row["chapters"].append(ch)
-    rows = [{"id": r["id"], "pools": sorted(r["pools"], key=POOLS.index), "chapters": r["chapters"]} for r in agg.values()]
+    rows: list[MusicRow] = [{"id": r["id"], "pools": sorted(r["pools"], key=POOLS.index), "chapters": r["chapters"]} for r in agg.values()]
     return rows, (plan.get("usage_waivers") or {})
 
 
-def transitions_of(proj: Path, lib):
+def transitions_of(proj: Path, lib: TransLib) -> tuple[list[TransRow] | None, Waivers, str | None]:
     """(rows, waivers, source). Prefers TRANSITION-PLAN.json (bucket + role known); falls back to the prefixed
     ids written in TRANSITIONS.md (older videos), where the slot is derived from what the move is."""
     f = proj / "TRANSITION-PLAN.json"
@@ -211,11 +214,11 @@ def transitions_of(proj: Path, lib):
             key = tkey(tid, lib)
             slot = slot_of(tid, key)
             counts[(slot, tid, tid if slot == "face_leak" else key)] += 1
-    rows = [{"slot": s, "id": i, "key": k, "count": n} for (s, i, k), n in sorted(counts.items())]
+    rows: list[TransRow] = [{"slot": s, "id": i, "key": k, "count": n} for (s, i, k), n in sorted(counts.items())]
     return rows, waivers, source
 
 
-def delivered_date(proj: Path):
+def delivered_date(proj: Path) -> str | None:
     finals = sorted(proj.glob("*-FINAL.mp4"), key=lambda p: p.stat().st_mtime)
     if finals:
         return datetime.fromtimestamp(finals[-1].stat().st_mtime).date().isoformat()
@@ -223,27 +226,26 @@ def delivered_date(proj: Path):
 
 
 # ---------------------------------------------------------------- ledger
-def load_ledger():
+def load_ledger() -> Ledger:
     if LEDGER.is_file():
         return json.loads(LEDGER.read_text(encoding="utf-8"))
     return {"$doc": "Usage ledger: the music and the transitions every finished video used, so the next video picks "
                     "something else. Written by video-creation/skills/usage-ledger/usage_ledger.py (record), read by its "
-                    "report / check commands. One entry per video, oldest first. Do not hand-edit picks; re-run record.",
-            "videos": []}
+                    "report / check commands. One entry per video, oldest first. Do not hand-edit picks; re-run record.", "videos": []}
 
 
-def save_ledger(data):
+def save_ledger(data: Ledger) -> None:
     data["videos"].sort(key=lambda v: (v.get("date") or "", v.get("project") or ""))
     LEDGER.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
-def history(ledger, track, exclude=None):
+def history(ledger: Ledger, track: str, exclude: str | None = None) -> list[VideoEntry]:
     vids = [v for v in ledger["videos"] if v.get("track") == track and v.get("project") != exclude]
     return sorted(vids, key=lambda v: (v.get("date") or "", v.get("project") or ""))
 
 
 # ---------------------------------------------------------------- commands
-def cmd_record(a):
+def cmd_record(a: argparse.Namespace) -> int:
     proj = project_dir(a.project)
     if not proj.is_dir():
         print(f"usage: no such project folder {proj}", file=sys.stderr)
@@ -254,27 +256,25 @@ def cmd_record(a):
     if music is None and trans is None:
         print(f"USAGE-RECORD FAIL project={proj.name} (no MUSIC-PLAN.json, TRANSITION-PLAN.json or TRANSITIONS.md)")
         return 1
-    entry = {"project": proj.name, "track": a.track, "date": a.date or delivered_date(proj) or date.today().isoformat(),
-             "source": a.source, "transitions_from": tsrc, "music": music or [], "transitions": trans or []}
+    entry: VideoEntry = {"project": proj.name, "track": a.track, "date": a.date or delivered_date(proj) or date.today().isoformat(), "source": a.source, "transitions_from": tsrc, "music": music or [], "transitions": trans or []}
     led = load_ledger()
     led["videos"] = [v for v in led["videos"] if v.get("project") != proj.name] + [entry]
     save_ledger(led)
-    print(f"USAGE-RECORD ok project={proj.name} date={entry['date']} music={len(entry['music'])} "
-          f"transition_rows={sum(t['count'] for t in entry['transitions'])} ledger={LEDGER}")
+    print(f"USAGE-RECORD ok project={proj.name} date={entry['date']} music={len(entry['music'])} transition_rows={sum(t['count'] for t in entry['transitions'])} ledger={LEDGER}")
     return 0
 
 
-def _used_music(vids):
+def _used_music(vids: list[VideoEntry]) -> MusicUses:
     """track id -> [(date, project, pools)] newest last."""
-    out = defaultdict(list)
+    out: MusicUses = defaultdict(list)
     for v in vids:
         for m in v.get("music") or []:
             out[m["id"]].append((v.get("date"), v["project"], m.get("pools") or []))
     return out
 
 
-def _used_keys(vids, slot):
-    out = defaultdict(list)
+def _used_keys(vids: list[VideoEntry], slot: str) -> KeyUses:
+    out: KeyUses = defaultdict(list)
     for v in vids:
         for t in v.get("transitions") or []:
             if t["slot"] == slot:
@@ -283,7 +283,7 @@ def _used_keys(vids, slot):
     return out
 
 
-def cmd_check(a):
+def cmd_check(a: argparse.Namespace) -> int:
     proj = project_dir(a.project)
     cat, lib = music_catalog(), trans_catalog()
     vids = history(load_ledger(), a.track, exclude=proj.name)
@@ -304,6 +304,7 @@ def cmd_check(a):
                 if tid.startswith("unknown:"):
                     warns.append(f"music: {where} is not a catalog track, so its use cannot be rotated (promote it to library.json or accept)")
                 elif tid in prev_ids:
+                    assert prev is not None  # prev_ids is empty when there is no previous video
                     if waivers.get(tid):
                         warns.append(f"music: {where} repeats the previous video ({prev['project']}), WAIVED: {waivers[tid]}")
                     else:
@@ -312,7 +313,7 @@ def cmd_check(a):
                 elif tid in recent_ids:
                     warns.append(f"music: {where} was used {len([1 for v in recent if any(x['id'] == tid for x in v.get('music') or [])])}x in the last {len(recent)} videos (last: {recent_ids[tid]})")
     if a.what in ("transitions", "all"):
-        trans, waivers, tsrc = transitions_of(proj, lib)
+        trans, waivers, _ = transitions_of(proj, lib)
         if trans is None:
             infos.append("no TRANSITION-PLAN.json yet")
         else:
@@ -322,6 +323,7 @@ def cmd_check(a):
                 recent_keys = {t["key"] for v in recent for t in v.get("transitions") or [] if t["slot"] == slot}
                 for k in mine:
                     if k in prev_keys:
+                        assert prev is not None  # prev_keys is empty when there is no previous video
                         if waivers.get(k):
                             warns.append(f"transitions: {slot} = {k} repeats the previous video ({prev['project']}), WAIVED: {waivers[k]}")
                         else:
@@ -340,20 +342,19 @@ def cmd_check(a):
         print(f"WARN  {w}")
     for f in fails:
         print(f"FAIL  {f}")
-    print(f"USAGE-LINT {'FAIL' if fails else 'PASS'} what={a.what} fails={len(fails)} warns={len(warns)} "
-          f"previous={(prev or {}).get('project', 'none')} project={proj.name}")
+    print(f"USAGE-LINT {'FAIL' if fails else 'PASS'} what={a.what} fails={len(fails)} warns={len(warns)} previous={(prev or {}).get('project', 'none')} project={proj.name}")
     return 1 if fails else 0
 
 
-def _music_report(vids, cat, top):
+def _music_report(vids: list[VideoEntry], cat: list[CatalogTrack], top: int) -> MusicReport:
     used = _used_music(vids)
     prev, recent = (vids[-1] if vids else None), vids[-RECENT_N:]
     prev_ids = {m["id"] for m in (prev or {}).get("music") or []}
     recent_ids = {m["id"] for v in recent for m in v.get("music") or []}
-    pools = {}
+    pools: dict[str, MusicPool] = {}
     for pool in POOLS:
         role = POOL_ROLE[pool]
-        cands = []
+        cands: list[Candidate] = []
         for t in cat:
             if role not in roles_of(t):
                 continue
@@ -368,7 +369,7 @@ def _music_report(vids, cat, top):
                           "has_license_code": bool(t.get("yt_license_code"))})
         order = {"fresh": 0, "used": 1, "recent": 2, "BLOCKED": 3}
 
-        def fit(c, pool=pool):
+        def fit(c: Candidate, pool: str = pool) -> tuple[int, ...]:
             """Within one freshness tier, list the likeliest fits first (a hint, never a substitute for judgment)."""
             ag = c["aggression"] if c["aggression"] is not None else 50
             if pool == "subtle_bed":
@@ -387,13 +388,13 @@ def _music_report(vids, cat, top):
             "blocked_tracks": sorted(prev_ids), "recent_tracks": sorted(recent_ids - prev_ids), "pools": pools}
 
 
-def _trans_report(vids, lib):
+def _trans_report(vids: list[VideoEntry], lib: TransLib) -> TransReport:
     prev, recent = (vids[-1] if vids else None), vids[-RECENT_N:]
-    fams = defaultdict(list)
+    fams: defaultdict[str, list[str]] = defaultdict(list)
     for r in lib.values():
         fams[f"{r['category']}/{re.sub(r' Short$', '', r['variant'])}"].append(r["id"])
     used_ids = Counter(t["id"].split(":", 1)[1] for v in vids for t in v.get("transitions") or [] if t["id"].startswith("lib:"))
-    slots = {}
+    slots: dict[str, TransSlot] = {}
     for slot in ROTATING + ADVISORY:
         used = _used_keys(vids, slot)
         prev_keys = sorted({t["key"] for t in (prev or {}).get("transitions") or [] if t["slot"] == slot})
@@ -408,7 +409,7 @@ def _trans_report(vids, lib):
             options = sorted(f"lib:{i}" for i, r in lib.items() if r.get("category") == "LIGHT LEAKS")   # per id
         else:
             options = sorted(k for k in fams if k.startswith("GLITCH/"))
-        rows = []
+        rows: list[TransOption] = []
         for k in options:
             h = used.get(k, [])
             status = ("BLOCKED" if (k in prev_keys and slot in ROTATING) else "recent" if k in recent_keys else "fresh" if not h else "used")
@@ -417,20 +418,19 @@ def _trans_report(vids, lib):
         order = {"fresh": 0, "used": 1, "recent": 2, "BLOCKED": 3}
         rows.sort(key=lambda c: (order[c["status"]], c["times_used"], c["last_used"] or ""))
         slots[slot] = {"gated": slot in ROTATING, "previous_video": prev_keys, "options": rows}
-    coverage = {}
+    coverage: dict[str, Coverage] = {}
     for cat_name in sorted({r["category"] for r in lib.values()}):
         ids = [i for i, r in lib.items() if r["category"] == cat_name]
         looks = sorted({k for k in fams if k.startswith(cat_name + "/")})
         used_looks = sorted({k for k in looks if any(used_ids.get(i) for i in fams[k])})
         coverage[cat_name] = {"rows": len(ids), "rows_used": sum(1 for i in ids if used_ids.get(i)),
                               "looks": len(looks), "looks_used": len(used_looks)}
-    return {"previous_video": (prev or {}).get("project"), "slots": slots, "constant_house_style": list(CONSTANT),
-            "library_coverage": coverage}
+    return {"previous_video": (prev or {}).get("project"), "slots": slots, "constant_house_style": list(CONSTANT), "library_coverage": coverage}
 
 
-def cmd_report(a):
+def cmd_report(a: argparse.Namespace) -> int:
     vids = history(load_ledger(), a.track, exclude=a.exclude_project)
-    out = {"ledger": str(LEDGER), "track": a.track, "videos_on_record": [f"{v.get('date')} {v['project']}" for v in vids]}
+    out: Report = {"ledger": str(LEDGER), "track": a.track, "videos_on_record": [f"{v.get('date')} {v['project']}" for v in vids]}
     if a.what in ("music", "all"):
         out["music"] = _music_report(vids, music_catalog(), a.top)
     if a.what in ("transitions", "all"):

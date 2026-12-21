@@ -10,6 +10,7 @@ video-creation/cache/music-sourcing/recon/playlist-<id>.json. Step 1 of bulk-dow
 import json
 import re
 import sys
+from typing import Any  # a Playwright request or response: the type checker's environment has no Playwright
 
 from soundstripe import algolia_get_object, cache_dir, launch
 
@@ -23,7 +24,7 @@ IDS_JS = """() => { const out = [];
   return out; }"""
 
 
-def dump(name, obj, indent=2):
+def dump(name: str, obj: object, indent: int = 2) -> None:
     (RECON / name).write_text(json.dumps(obj, indent=indent, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
@@ -37,12 +38,12 @@ def main():
     state = {"token": None}
     songs = []
 
-    def on_request(req):
+    def on_request(req: Any) -> None:
         t = req.headers.get("x-soundstripe-auth-token")
         if t and not state["token"]:
             state["token"] = t
 
-    def on_response(resp):
+    def on_response(resp: Any) -> None:
         u = resp.url
         if "api.soundstripe.com" in u:
             try:
