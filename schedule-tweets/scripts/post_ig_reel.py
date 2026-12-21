@@ -23,7 +23,7 @@
 # is computed and logged but never compared, and the hover-strategy's
 # `tcx`/`tcy` trigger-center coords are computed but never used (into `_` now; the actual
 # hover targets the trigger locator directly). Documented divergences ONLY:
-# the final machine line (POST OK/FAIL) + this header comment.
+# the final machine line (POST OK/FAIL) + this header comment + a clean stop (exit 1) for a short with no caption text.
 #
 # DELIBERATE FIX (2026-09-24, after p-20260922-110x-in-8-days-community-wins
 # failed with "IG returned an error after Share: Something went wrong" and
@@ -58,7 +58,7 @@ from typing import Any
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from strip_hashtags import build_caption  # noqa: E402
+from strip_hashtags import caption_or_stop  # noqa: E402
 
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -259,10 +259,10 @@ def main() -> None:
         print(f"Video file not found: {video_path}", file=sys.stderr)
         sys.exit(1)
 
-    caption = build_caption(
+    caption = caption_or_stop(
         short["platforms"][PLATFORM].get("caption_override") or short.get("caption"),
         short.get("tags"),
-        PLATFORM,
+        PLATFORM, short.get("id"), short.get("title"),
     )
 
     print(f'\nReel: "{short["title"]}"')

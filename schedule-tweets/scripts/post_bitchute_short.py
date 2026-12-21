@@ -9,7 +9,7 @@
 # fallback, same 3-attempt missing-thumbnail self-recovery, same never-mark-posted-
 # without-positive-confirmation gate, same og:title liveness check with
 # posted_unverified fallback. Documented divergences ONLY: final machine line
-# (POST OK/FAIL platform=bitchute).
+# (POST OK/FAIL platform=bitchute); a short with no caption text stops before posting (exit 1).
 import io
 import json
 import os
@@ -148,7 +148,7 @@ def close_drawer(page: Any) -> None:
 
 
 def main() -> None:
-    from strip_hashtags import build_caption
+    from strip_hashtags import caption_or_stop
 
     data = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
 
@@ -194,9 +194,9 @@ def main() -> None:
         sys.exit(1)
 
     title = (short.get("title") or "").strip()
-    description = build_caption(
+    description = caption_or_stop(
         short["platforms"][PLATFORM].get("caption_override") or short.get("caption"),
-        short.get("tags"), PLATFORM)
+        short.get("tags"), PLATFORM, short.get("id"), short.get("title"))
     # BitChute: max 3 search terms, space-separated, no #. The Search Terms field
     # rejects anything but letters A-Z, and that validation popup is misread by our
     # publish flow as the missing-thumbnail modal (it blocks the second Proceed).

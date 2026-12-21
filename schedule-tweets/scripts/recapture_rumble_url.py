@@ -29,7 +29,8 @@
 # caught and written back as a 'failed' status. This port preserves that
 # asymmetry deliberately: only the JS's own explicit, named failure points
 # (usage error, short-id not found, short not found on /account/content after
-# 6 attempts) exit cleanly with a message; anything else propagates as an
+# 6 attempts), and one added on 2026-12-21 (the short removed from shorts.json
+# before the write-back), exit cleanly with a message; anything else propagates as an
 # unhandled Python exception (traceback to stderr, exit code 1), matching
 # Node's default unhandled-rejection behavior for the same case.
 #
@@ -38,16 +39,22 @@
 # that post_rumble_short.py adds, matching the JS twin exactly), same
 # closest-ancestor title-match selector logic, same liveness re-check, same
 # re-read-immediately-before-write on shorts.json, same exit codes (1 for
-# usage/short-not-found, 2 for not-found-on-account-content, implicit 0 on
-# success regardless of live/unverified).
+# usage/short-not-found, 2 for not-found-on-account-content and for a short
+# removed from shorts.json meanwhile, implicit 0 on success regardless of live/unverified).
 # Documented divergences ONLY: (a) final machine line (POST OK/FAIL) for the
 # LangGraph wrapper to parse, emitted only at the JS's own explicit exit
-# points (never inside a fabricated catch-all); (b) this header/status block.
+# points (never inside a fabricated catch-all); (b) this header/status block;
+# (c) order D1-8, 2026-12-21: the write-back to shorts.json is lib/shorts_queue.py's
+# record_rumble_url (same bytes written), and a short removed from shorts.json while
+# the browser looked is said plainly with its URL, nothing written, exit 2 (it was
+# an AssertionError).
 import io
 import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -57,7 +64,6 @@ if isinstance(sys.stderr, io.TextIOWrapper):
 HERE = Path(__file__).resolve().parent
 SHORTS_JSON = HERE.parent / "data" / "shorts.json"
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\rumblebot-profile"
-PLATFORM = "rumble"
 
 short_id = sys.argv[1] if len(sys.argv) > 1 else None
 if not short_id:
@@ -74,10 +80,6 @@ def norm(s: str) -> str:
     return s.strip()
 
 
-def json_dumps(data: object) -> str:
-    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-
-
 def main() -> None:
     data = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
     shorts_list = data.get("shorts") or data
@@ -91,6 +93,7 @@ def main() -> None:
     print(f'Recapturing Rumble URL for "{title}"')
 
     from playwright.sync_api import sync_playwright
+    from shorts_queue import record_rumble_url
 
     with sync_playwright() as p:
         browser = p.chromium.launch_persistent_context(
@@ -146,21 +149,10 @@ def main() -> None:
                 if i < 5:
                     page.wait_for_timeout(20000)
 
-            data2 = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
-            shorts_list2 = data2.get("shorts") or data2
-            short2 = next((s for s in shorts_list2 if s.get("id") == short_id), None)
-            assert short2 is not None
-            short2["platforms"][PLATFORM]["url"] = short_url
-            short2["platforms"][PLATFORM]["status"] = "posted" if live else "posted_unverified"
-            if live:
-                short2["platforms"][PLATFORM].pop("error", None)
-            else:
-                short2["platforms"][PLATFORM]["error"] = (
-                    "URL captured from /account/content but public page not confirmed live "
-                    "in window: re-check the URL manually.")
-            SHORTS_JSON.write_text(json_dumps(data2), encoding="utf-8")
-            status = short2["platforms"][PLATFORM]["status"]
-            print(f"Updated shorts.json: {short_id} -> {short_url} ({status})")
+            status = record_rumble_url(SHORTS_JSON, short_id, short_url, live)
+            if status is None:
+                print("POST FAIL platform=rumble reason=short-removed-from-shorts-json", flush=True)
+                sys.exit(2)
             print(f"POST OK platform=rumble url={short_url} status={status}", flush=True)
         finally:
             try:

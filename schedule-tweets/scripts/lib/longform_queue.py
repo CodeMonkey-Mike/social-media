@@ -100,8 +100,8 @@ def record_longform_post(platform: str, title: str | None, url: str | None, stat
         row["platforms"][platform]["posted_at"] = _now_iso_z()
         LONGS_JSON.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n",
                               encoding="utf-8")
-        print(f"longs.json updated ✓ ({platform} -> {status})")
-        return True
     except Exception as e:
         print(f"WARNING: longs.json write failed ({e}) — record the URL manually.")
         return False
+    print(f"longs.json updated ✓ ({platform} -> {status})")
+    return True

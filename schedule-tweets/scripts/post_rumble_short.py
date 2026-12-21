@@ -36,8 +36,8 @@
 # script never calls an explicit success exit on any of the 3 non-error
 # outcomes, matching the JS twin exactly — only the catch-all error path exits
 # non-zero, via process.exit(1) in the JS).
-# Documented divergences ONLY: (a) final machine line (POST OK/FAIL) for the
-# LangGraph wrapper to parse; (b) this header/status block.
+# Documented divergences ONLY: (a) final machine line (POST OK/FAIL) for the LangGraph wrapper to
+# parse; (b) this header/status block; (c) a short with no caption text stops before posting (exit 1).
 import io
 import json
 import os
@@ -49,7 +49,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from strip_hashtags import build_caption  # noqa: E402
+from strip_hashtags import caption_or_stop  # noqa: E402
 
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -149,7 +149,7 @@ def main() -> None:
 
     # Rumble title max 100 chars
     title = (short.get("title") or "")[:RUMBLE_TITLE_MAX]
-    description = build_caption(short["platforms"][PLATFORM].get("caption_override") or short.get("caption"), short.get("tags"), PLATFORM)
+    description = caption_or_stop(short["platforms"][PLATFORM].get("caption_override") or short.get("caption"), short.get("tags"), PLATFORM, short.get("id"), short.get("title"))
     tags = short.get("tags") or []
     tags_csv = ", ".join(t.strip() for t in tags)
 
