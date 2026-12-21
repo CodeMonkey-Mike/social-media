@@ -31,6 +31,7 @@ Exit: 0 done · 1 failed · 3 paused for --deadline (re-run resumes).
 """
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -40,8 +41,10 @@ import sys
 import tempfile
 import threading
 import time
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 VC = HERE.parents[1]                                   # video-creation/
@@ -67,11 +70,11 @@ class DeadlineReached(RuntimeError):
     pass
 
 
-def log(msg):
+def log(msg: str):
     print(f"{datetime.now():%H:%M:%S} {msg}", flush=True)
 
 
-def _remotion(args):
+def _remotion(args: list[str]):
     fake = os.environ.get(FAKE_ENV)
     return [sys.executable, fake, *args] if fake else ["npx", "remotion", *args]
 
@@ -83,16 +86,16 @@ def _cwd():
     return str(REMOTION)
 
 
-def _run(cmd, **kw):
+def _run(cmd: list[str], **kw: Any):
     return subprocess.run(cmd, cwd=_cwd(), shell=(os.name == "nt" and cmd[0] == "npx"),
                           capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
 
 
-def _ffprobe(path, *args):
+def _ffprobe(path: Path, *args: str):
     return subprocess.run(["ffprobe", "-v", "error", *args, str(path)], capture_output=True, text=True).stdout.strip()
 
 
-def _frame_pts(path):
+def _frame_pts(path: Path):
     out = _ffprobe(path, "-select_streams", "v:0", "-show_entries", "packet=pts_time", "-of", "csv=p=0")
     return sorted(float(x.strip(",")) for x in out.split() if x.strip(",") not in ("", "N/A"))
 
@@ -100,7 +103,7 @@ def _frame_pts(path):
 frame_pts = _frame_pts   # public name for callers outside this module (the test)
 
 
-def _audio_seconds(path):
+def _audio_seconds(path: Path):
     """End of the last audio packet (pts + duration): works for the .mkv chunks, whose streams carry no duration field."""
     out = _ffprobe(path, "-select_streams", "a:0", "-show_entries", "packet=pts_time,duration_time", "-of", "csv=p=0")
     end = None
@@ -117,7 +120,7 @@ def _audio_seconds(path):
 audio_seconds = _audio_seconds   # public name for callers outside this module (the test)
 
 
-def _kill_tree(pid):
+def _kill_tree(pid: int):
     if os.name == "nt":
         subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
     else:
@@ -129,7 +132,7 @@ def _kill_tree(pid):
 
 # ── bundle + composition metadata ───────────────────────────────────────────────────────────────────────────────────
 
-def bundle(public_dir: Path, dest: Path, entry="src/index.ts"):
+def bundle(public_dir: Path, dest: Path, entry: str = "src/index.ts"):
     # The ONE place a chunked render bundles, so the guard sits here: the shared assets folder (18 GB) is never the
     # public folder (Mike, 2026-12-09). Remotion copies the whole public folder into every bundle.
     try:
@@ -149,7 +152,7 @@ def bundle(public_dir: Path, dest: Path, entry="src/index.ts"):
     return dest
 
 
-def comp_frames(bundle_dir: Path, comp: str, props=None):
+def comp_frames(bundle_dir: Path, comp: str, props: str | Path | None = None):
     """(durationInFrames, fps) of `comp` as the bundle resolves it (input props included)."""
     # no --log=error here: Remotion prints the composition table at INFO level, so --log=error hides the table itself
     args = ["compositions", str(bundle_dir)] + ([f"--props={Path(props).resolve()}"] if props else [])   # Remotion's cwd is not ours
@@ -161,7 +164,7 @@ def comp_frames(bundle_dir: Path, comp: str, props=None):
     raise RenderFailed(f"composition {comp} not found in the bundle: {(r.stdout + r.stderr)[-600:]}")
 
 
-def fingerprint(bundle_dir: Path, public_dir: Path, flags):
+def fingerprint(bundle_dir: Path, public_dir: Path, flags: list[str]):
     h = hashlib.sha256()
     for p in sorted(bundle_dir.glob("*.js")):
         h.update(p.name.encode()); h.update(p.read_bytes())
@@ -175,7 +178,7 @@ def fingerprint(bundle_dir: Path, public_dir: Path, flags):
 
 # ── one chunk, watched ──────────────────────────────────────────────────────────────────────────────────────────────
 
-def _render_chunk(bundle_dir, comp, path: Path, a, b, flags, logpath: Path, stall_s, first_frame_s, on_frame):
+def _render_chunk(bundle_dir: Path, comp: str, path: Path, a: int, b: int, flags: list[str], logpath: Path, stall_s: float, first_frame_s: float, on_frame: Callable[[int], None]):
     """Render frames a..b into `path`; returns (ok, why, last_frame). Kills the process tree on a stall."""
     cmd = _remotion(["render", str(bundle_dir), comp, str(path), "--codec=h264-mkv", f"--frames={a}-{b}", *flags])
     state = {"frame": -1, "t": time.time()}
@@ -185,6 +188,7 @@ def _render_chunk(bundle_dir, comp, path: Path, a, b, flags, logpath: Path, stal
                              encoding="utf-8", errors="replace", shell=(os.name == "nt" and cmd[0] == "npx"))
 
         def reader():
+            assert p.stdout is not None   # can't fire: stdout=subprocess.PIPE above
             for line in p.stdout:
                 lf.write(line)
                 for m in re.finditer(r"Rendered\s+(\d+)/(\d+)", line):
@@ -214,7 +218,7 @@ def _render_chunk(bundle_dir, comp, path: Path, a, b, flags, logpath: Path, stal
     return True, "", state["frame"]
 
 
-def _verify_chunk(path: Path, a, b, fps, audio, last=False):
+def _verify_chunk(path: Path, a: int, b: int, fps: float, audio: bool, last: bool = False):
     if not path.is_file():
         return "no output file"
     n = len(_frame_pts(path))
@@ -232,9 +236,9 @@ def _verify_chunk(path: Path, a, b, fps, audio, last=False):
 
 # ── the render ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def render(*, comp, out, public_dir, quality, frames=None, chunk=CHUNK, audio=True, concurrency=4, ov_cache_mb=None,
-           props=None, extra=None, label=None, deadline=None, workdir=None, stall_s=STALL_S, first_frame_s=FIRST_FRAME_S,
-           attempts=ATTEMPTS, keep_chunks=False, report=None):
+def render(*, comp: str, out: str | Path, public_dir: str | Path, quality: list[str], frames: tuple[int, ...] | None = None, chunk: int = CHUNK, audio: bool = True, concurrency: int = 4, ov_cache_mb: int | None = None,
+           props: str | Path | None = None, extra: list[str] | None = None, label: str | None = None, deadline: datetime | None = None, workdir: str | Path | None = None, stall_s: float = STALL_S, first_frame_s: float = FIRST_FRAME_S,
+           attempts: int = ATTEMPTS, keep_chunks: bool = False, report: str | Path | None = None) -> dict[str, str | int | float]:
     """Render `comp` (frames A-B inclusive, default all) into `out` (.mp4) chunk by chunk. Raises RenderFailed, or
     DeadlineReached when --deadline stops it cleanly (a re-run resumes). `report` = a log path beside the output: the
     per-chunk attempt history is written there, and every FAILED attempt's log is copied next to it (the evidence)."""
@@ -264,8 +268,8 @@ def _write_report(report: Path):
                 shutil.copyfile(src, report.with_name(f"{report.stem}.{name}.attempt{k}.log"))
 
 
-def _render(*, comp, out, public_dir, quality, frames, chunk, audio, concurrency, ov_cache_mb, props, extra, label,
-            deadline, workdir, stall_s, first_frame_s, attempts, keep_chunks, report):
+def _render(*, comp: str, out: str | Path, public_dir: str | Path, quality: list[str], frames: tuple[int, ...] | None, chunk: int, audio: bool, concurrency: int, ov_cache_mb: int | None, props: str | Path | None, extra: list[str] | None, label: str | None,
+            deadline: datetime | None, workdir: str | Path | None, stall_s: float, first_frame_s: float, attempts: int, keep_chunks: bool, report: str | Path | None) -> dict[str, str | int | float]:
     out, public_dir = Path(out).resolve(), Path(public_dir).resolve()
     try:                                                 # before the work dir and the queue turn: fail at once
         sibling_repos.check_public_dir(public_dir)
@@ -291,7 +295,7 @@ def _render(*, comp, out, public_dir, quality, frames, chunk, audio, concurrency
         raise RenderFailed(f"frames {a0}-{b0} outside the composition (0-{total - 1})")
     fp = fingerprint(bdir, public_dir, flags)
     man_p = work / "manifest.json"
-    man = json.loads(man_p.read_text(encoding="utf-8")) if man_p.is_file() else {}
+    man: dict[str, Any] = json.loads(man_p.read_text(encoding="utf-8")) if man_p.is_file() else {}
     if man.get("fingerprint") != fp:
         for old in work.glob("chunk-*.mkv"):
             old.unlink()
@@ -301,7 +305,7 @@ def _render(*, comp, out, public_dir, quality, frames, chunk, audio, concurrency
     want = b0 - a0 + 1
     done_frames, last_pct = 0, [-1]
 
-    def progress(n_in_chunk):
+    def progress(n_in_chunk: int):
         pct = int(100 * (done_frames + n_in_chunk) / want)
         if pct != last_pct[0]:
             last_pct[0] = pct
@@ -327,7 +331,7 @@ def _render(*, comp, out, public_dir, quality, frames, chunk, audio, concurrency
             path.unlink(missing_ok=True)
             lp = work / f"{name}.attempt{len(rec['attempts']) + 1}.log"
             t0 = time.time()
-            ok, why, last = _render_chunk(bdir, comp, path, a, b, flags, lp, stall_s, first_frame_s, progress)
+            _, why, last = _render_chunk(bdir, comp, path, a, b, flags, lp, stall_s, first_frame_s, progress)
             bad = why or _verify_chunk(path, a, b, fps, audio, last=(b == total - 1))
             rec["attempts"].append({"at": datetime.now().isoformat(timespec="seconds"), "ok": not bad, "why": bad,
                                     "last_frame": last, "log": lp.name, "seconds": round(time.time() - t0)})
@@ -394,7 +398,7 @@ def _work_root():
     return Path(root) / "chunked-render"
 
 
-def _deadline(s):
+def _deadline(s: str | None):
     if not s:
         return None
     h, m = map(int, s.split(":"))
@@ -403,7 +407,8 @@ def _deadline(s):
 
 
 def main():
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description="Chunked, resumable, watched Remotion render (chunked-render.md).")
     ap.add_argument("--comp", required=True)
     ap.add_argument("--out", required=True)

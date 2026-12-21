@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -24,11 +25,11 @@ RQ.supervise("test run", "test", "t", invoke, set(), lambda f: False)
 '''
 
 
-def _kill_tree(pid):
+def _kill_tree(pid: int) -> None:
     subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True)
 
 
-def _wait(cond, secs, what):
+def _wait(cond: Callable[[], object], secs: float, what: str) -> None:
     t = time.time() + secs
     while time.time() < t:
         if cond():
@@ -37,7 +38,7 @@ def _wait(cond, secs, what):
     raise AssertionError(f"timed out waiting for: {what}")
 
 
-def _setup(secs):
+def _setup(secs: float) -> tuple[Path, Path, dict[str, str]]:
     d = Path(tempfile.mkdtemp(prefix="rq-detach-"))
     fake = d / "fake_run.py"
     fake.write_text(FAKE.format(here=str(HERE)), encoding="utf-8")
@@ -47,12 +48,12 @@ def _setup(secs):
     return d, fake, env
 
 
-def _notes(d):
+def _notes(d: Path) -> str:
     f = d / "state" / "notifications.log"
     return f.read_text(encoding="utf-8") if f.is_file() else ""
 
 
-def _rc_files(d):
+def _rc_files(d: Path) -> list[Path]:
     return list((d / "state" / "logs").glob("*.rc")) if (d / "state" / "logs").is_dir() else []
 
 
@@ -88,7 +89,7 @@ def test_run_killed_is_notified():
 
 
 def test_dead_entry_pruned_with_notice():
-    d, fake, env = _setup(0)
+    d, _, env = _setup(0)
     st = d / "state"
     st.mkdir(parents=True)
     (st / "queue.json").write_text(json.dumps({"paused": False, "entries": [
