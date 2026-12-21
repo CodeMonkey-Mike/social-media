@@ -17,6 +17,8 @@ Usage:
       --out "<project> FINAL-v3.mp4" [--margin 0.25] [--dry-run]
 """
 import argparse, json, math, os, subprocess, sys
+from collections.abc import Callable
+from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -26,13 +28,13 @@ from render_spotlight import run_render, nb_frames  # noqa: E402
 ENTRANCE = 0.65     # s: cross-fade 0.35 + scale-in 0.6 -> a scene is settled 0.65 s after its start
 
 
-def scene_times(spec):
+def scene_times(spec: dict[str, Any]) -> dict[str, float]:
     """{key: paused time} for every scene, bullet item and pause of a resolved spec."""
     tl = spec.get("timeline", {})
     pl = [(p["at"], p["dur"]) for p in tl.get("pauses", [])]
     pause_of = {p["scene"]: p for p in tl.get("pauses", [])}
-    shift = lambda t: t + sum(d for a, d in pl if a <= t)
-    out = {}
+    shift: Callable[[float], float] = lambda t: t + sum(d for a, d in pl if a <= t)
+    out: dict[str, float] = {}
     for s in spec["scenes"]:
         out[f"scene:{s['id']}"] = pause_of[s["id"]]["t_paused"] if s["id"] in pause_of else shift(s["t"])
         for j, it in enumerate(s.get("items", [])):
@@ -43,12 +45,12 @@ def scene_times(spec):
     return out
 
 
-def edit_time(t, pauses):
+def edit_time(t: float, pauses: list[tuple[float, float]]) -> float:
     """paused second -> EDIT second (t must not lie inside a pause)."""
     return t - sum(d for T, d in pauses if T + d <= t + 1e-6)
 
 
-def window_audio(w0, w1, pauses, src, sr, layout, lab):
+def window_audio(w0: float, w1: float, pauses: list[tuple[float, float]], src: str, sr: int, layout: str, lab: str) -> list[str]:
     """filter lines for [lab] = the audio of paused [w0, w1): EDIT slices + the pauses' silence inside it."""
     segs, cur = [], w0
     for T, d in pauses:
@@ -81,13 +83,13 @@ def window_audio(w0, w1, pauses, src, sr, layout, lab):
     return lines
 
 
-def stream_dur(p, kind):
+def stream_dur(p: str, kind: str) -> float:
     out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", f"{kind}:0", "-show_entries",
                                    "stream=duration", "-of", "csv=p=0", p]).decode().strip().rstrip(",")
     return float(out) if out else float("nan")
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", required=True)
     ap.add_argument("--comp", required=True)
@@ -133,8 +135,8 @@ def main():
         else:
             windows.append([lo, hi, [why]])
     head, tail_p = tn["head"], tn["tail_paused"]
-    snap_lo = lambda t: math.floor((max(t, head) - head) * fps) / fps + head
-    snap_hi = lambda t: math.ceil((min(t, tail_p) - head) * fps) / fps + head
+    snap_lo: Callable[[float], float] = lambda t: math.floor((max(t, head) - head) * fps) / fps + head
+    snap_hi: Callable[[float], float] = lambda t: math.ceil((min(t, tail_p) - head) * fps) / fps + head
     windows = [(snap_lo(lo), snap_hi(hi), why) for lo, hi, why in windows]
     print(f"{len(windows)} window(s) to re-render ({sum(hi - lo for lo, hi, _ in windows):.1f} s of {tail_p - head:.1f} s):")
     for i, (lo, hi, why) in enumerate(windows):
@@ -167,7 +169,7 @@ def main():
     # video trims are by FRAME NUMBER (a window edge like 260.6667 s written as seconds lands on either side of the
     # frame at 260.66667 depending on rounding; v3 of history-of-crypto came out 2 frames long and 67 ms out of sync
     # from exactly that). Audio trims are sample-exact seconds at full precision.
-    fr = lambda t: round(t * fps)
+    fr: Callable[[float], int] = lambda t: round(t * fps)
     fc, order, prev = [], [], 0.0
     for i, (lo, hi, _) in enumerate(windows):
         fc.append(f"[0:v]trim=start_frame={fr(prev)}:end_frame={fr(lo)},setpts=PTS-STARTPTS[v{i}a];")

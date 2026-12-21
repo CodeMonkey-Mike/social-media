@@ -42,32 +42,38 @@ Machine line: SCRIPT-LINT PASS|FAIL lines=N covers=N screenshares=N faces=N card
 """
 import argparse
 import importlib.util
+import io
 import re
 import sys
 from pathlib import Path
+from typing import cast
+
+from presentation_script_types import LintScreenplay, ScriptLine
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import script_common as SC  # noqa: E402
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 SCREENPLAY_LINT = HERE.parents[2] / "longform-edited" / "skills" / "doc-reference" / "lint_screenplay.py"
 EM_DASH = chr(0x2014)
 NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
-def screenplay_gate():
+def screenplay_gate() -> LintScreenplay | None:
     """The longform-edited screenplay lint module (the one source of Mike's spoken-word rules), or None."""
     if not SCREENPLAY_LINT.is_file():
         return None
     spec = importlib.util.spec_from_file_location("lint_screenplay", SCREENPLAY_LINT)
+    assert spec is not None and spec.loader is not None     # a .py path always gives a spec with a source loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod
+    return cast(LintScreenplay, mod)                # loaded from its path: the checker can't know its type
 
 
-def spoken_rule_fails(spoken):
+def spoken_rule_fails(spoken: list[ScriptLine]) -> dict[int, list[str]] | None:
     """Run every spoken line through lint_screenplay.lint() as a canonical COVER line; return {script line n: [messages]}.
     Only the per-line findings are kept (the screenplay's own section requirements do not apply to a SCRIPT.md)."""
     ls = screenplay_gate()
@@ -75,7 +81,7 @@ def spoken_rule_fails(spoken):
         return None
     synth = "\n".join(f"{ls.EMOJI['COVER']} `[COVER]` {e['text']}" for e in spoken)
     fails = ls.lint(synth, ear_rule="fail")[0]      # rule 20 (written for the ear) is ON for a script; lint() below routes it
-    out = {}
+    out: dict[int, list[str]] = {}
     for f in fails:
         m = re.match(r"^line (\d+): (.*)$", f, re.S)
         if not m:
@@ -86,9 +92,9 @@ def spoken_rule_fails(spoken):
     return out
 
 
-def numbers_in(text):
+def numbers_in(text: str) -> list[str]:
     """Number strings worth checking against RESEARCH.md: decimals, anything of 2+ digits. Commas dropped."""
-    out = []
+    out: list[str] = []
     for m in NUM_RE.finditer(text):
         v = m.group(0).replace(",", "").rstrip(".")
         if "." in v or len(v) >= 2:
@@ -96,7 +102,7 @@ def numbers_in(text):
     return out
 
 
-def lint(text, research_text=None, recorded=False):
+def lint(text: str, research_text: str | None = None, recorded: bool = False) -> tuple[list[str], list[str], int, int, int, int, int]:
     """recorded: a master sits in `raw/` next to the script, so a line written for the eye only WARNs (the take is built)."""
     fails, warns = [], []
     p = SC.parse(text)
@@ -104,8 +110,7 @@ def lint(text, research_text=None, recorded=False):
         fails.append(f"line {n}: {msg}")
     for n, tag, written in p["tagged"]:    # the script previews like a screenplay: emoji, then the tag as a gray chip
         if not written:
-            fails.append(f"line {n}: write the tag the screenplay way, its emoji and then the tag in code ticks: "
-                         f"{SC.EMOJI[tag]} `[{tag}]`")
+            fails.append(f"line {n}: write the tag the screenplay way, its emoji and then the tag in code ticks: " f"{SC.EMOJI[tag]} `[{tag}]`")
     ls = screenplay_gate()
     drift = [t for t in SC.EMOJI if ls is not None and ls.EMOJI.get(t) != SC.EMOJI[t]]
     if drift:
@@ -193,6 +198,7 @@ def lint(text, research_text=None, recorded=False):
             for msg in rule[n]:
                 if "em dash" in msg:
                     continue                    # already reported for the whole file
+                assert ls is not None           # rule is not None: screenplay_gate() found the lint file, as it did for ls
                 if msg.startswith(ls.EAR_PREFIX) and recorded:
                     warns.append(f"line {n}: {msg} [raw/ holds a recording: fix it only on a line still to be recorded]")
                 else:
@@ -240,7 +246,7 @@ def lint(text, research_text=None, recorded=False):
     return fails, warns, len(spoken), covers, shares, len(scenes), len(cards)
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(description="Format gate for a longform-presentation SCRIPT.md (scripted option).")
     ap.add_argument("script")
     ap.add_argument("--research", default=None, help="RESEARCH.md, the only number source (default: next to the script)")
