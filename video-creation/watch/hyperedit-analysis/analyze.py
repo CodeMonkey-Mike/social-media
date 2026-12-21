@@ -1,4 +1,5 @@
-import glob, os, json
+import glob, json
+from typing import Any  # Any: a numpy array (the type checker's environment has no numpy)
 import numpy as np
 from PIL import Image
 
@@ -29,8 +30,8 @@ print('mean change:', round(float(diff.mean()),2), 'median:', round(float(np.med
 
 # Cut detection: local maxima that are large relative to local neighborhood.
 # A hard cut = score is a peak AND well above the rolling baseline.
-def detect_cuts(diff, abs_thresh, rel_mult, win=15, min_gap=4):
-    cuts = []
+def detect_cuts(diff: Any, abs_thresh: float, rel_mult: float, win: int = 15, min_gap: int = 4) -> list[int]:
+    cuts: list[int] = []
     last = -999
     for i in range(2, N-1):
         s = diff[i]

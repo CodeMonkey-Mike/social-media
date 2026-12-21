@@ -13,18 +13,21 @@ Output: JSON array of { title, author, duration, url, previewImage, previewVideo
 Uses the dedicated envato-profile Chrome (never the main profile; per-profile kills only).
 """
 import argparse
+import io
 import json
 import random
 import sys
 import time
 import urllib.parse
+from typing import Any  # Any: a Playwright page (the type checker's environment has no Playwright)
 
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # video-creation/skills/
 from cache_path import cache_path  # noqa: E402  shared tool cache: video-creation/cache/<tool>/
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 PROFILE_DIR = r"C:\Users\mnede\AppData\Local\Google\Chrome\envato-profile"
 
 EXTRACT_JS = """
@@ -57,11 +60,11 @@ EXTRACT_JS = """
 """
 
 
-def rnd(a, b):
+def rnd(a: int, b: int) -> int:
     return random.randint(a, b)
 
 
-def dismiss_promo(page):
+def dismiss_promo(page: Any) -> None:
     """Close any visible promo modal (2026-11-10: the "You asked, a lot. Now you choose." AI-models dialog sits
     over the grid, so the lazy grid never scrolls and only 3 cards mount). Close = [role=dialog] button[aria-label=Close]."""
     closes = page.locator('[role="dialog"] button[aria-label="Close"]')

@@ -9,6 +9,7 @@ YouTube's 1546x423 centre strip (what phones show); desktop/tablet see the full 
   python build_banner.py v4   -> same prints, big two-line wordmark in the desktop right wing instead (mobile shows none)
 Outputs faithful-crypto-banner-<v>.png (upload) + _preview-safe-<v>.png (strip + band outlined)."""
 import math, sys
+from typing import Any  # Any: a Pillow image (the type checker's environment has no Pillow)
 from PIL import Image, ImageFilter, ImageDraw, ImageFont, ImageEnhance
 
 SRC = '../source-photos/'
@@ -19,7 +20,7 @@ PINK, TEAL, PLUM = (255, 47, 164), (0, 229, 255), (10, 4, 16)
 V = sys.argv[1] if len(sys.argv) > 1 else 'v1'
 
 
-def inscribed(w, h, deg):
+def inscribed(w: int, h: int, deg: float) -> tuple[int, int]:
     a = math.radians(deg); sa, ca = abs(math.sin(a)), abs(math.cos(a))
     if w <= 2 * sa * ca * h or abs(sa - ca) < 1e-10:
         x = 0.5 * min(w, h); wr, hr = (x / sa, x / ca) if w < h else (x / ca, x / sa)
@@ -28,7 +29,7 @@ def inscribed(w, h, deg):
     return int(wr), int(hr)
 
 
-def load(name, angle=0.0):
+def load(name: str, angle: float = 0.0) -> Any:
     im = Image.open(SRC + name).convert('RGB')
     if angle:
         rot = im.rotate(angle, resample=Image.BICUBIC, expand=True); iw, ih = inscribed(im.width, im.height, angle)
@@ -36,7 +37,7 @@ def load(name, angle=0.0):
     return im
 
 
-def tile(im, box, height, depth=None, feather=50, radius=150):
+def tile(im: Any, box: tuple[float, float, float, float], height: int, depth: tuple[float, float, float, float] | None = None, feather: int = 50, radius: int = 150) -> tuple[Any, Any]:
     """crop box (fractions) -> resized to height; optional depth ellipse (fractions of the crop) keeps faces sharp,
     softens the rest; returns (image, alpha mask with feathered rounded edges)"""
     w, h = im.size; c = im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)))
@@ -51,7 +52,7 @@ def tile(im, box, height, depth=None, feather=50, radius=150):
     return c, m.filter(ImageFilter.GaussianBlur(F * 0.9))
 
 
-def print_tile(im, box, photo_h, angle, border=16, bottom=58):
+def print_tile(im: Any, box: tuple[float, float, float, float], photo_h: int, angle: float, border: int = 16, bottom: int = 58) -> tuple[Any, Any]:
     """a physical photo print: white frame (fatter at the bottom), tilted, with a soft drop shadow"""
     w, h = im.size; c = im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)))
     c = c.resize((int(c.width * photo_h / c.height), photo_h), Image.LANCZOS)
@@ -63,7 +64,7 @@ def print_tile(im, box, photo_h, angle, border=16, bottom=58):
     return card, sh
 
 
-def wordline(canvas, cx, cy, fs):
+def wordline(canvas: Any, cx: int, cy: int, fs: int) -> None:
     """single-line wordmark centred at (cx, cy), same gradient + glow"""
     font = ImageFont.truetype('C:/Windows/Fonts/ariblk.ttf', fs); l = 'FAITHFUL CRYPTO'
     d = ImageDraw.Draw(canvas); tw = d.textlength(l, font=font); wx0 = int(cx - tw / 2); wy0 = int(cy - fs * 0.6)
@@ -74,13 +75,19 @@ def wordline(canvas, cx, cy, fs):
         col = tuple(int(PINK[k] + (255 - PINK[k]) * (t / 0.55)) for k in range(3)) if t < 0.55 else tuple(int(255 + (TEAL[k] - 255) * ((t - 0.55) / 0.45)) for k in range(3))
         for y in range(max(0, wy0 - 10), min(H, int(wy0 + fs * 1.3))):
             gp[x, y] = col
-    canvas.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), text.filter(ImageFilter.GaussianBlur(26)).point(lambda v: min(255, int(v * 1.6))))
-    canvas.paste(Image.new('RGB', (W, H), PINK), (0, 0), text.filter(ImageFilter.GaussianBlur(22)).point(lambda v: min(255, int(v * 0.9))))
-    canvas.paste(Image.new('RGB', (W, H), (0, 0, 0)), (4, 6), text.filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * 0.8)))
+    def dark_glow(v: int) -> int:
+        return min(255, int(v * 1.6))
+    def pink_glow(v: int) -> int:
+        return min(255, int(v * 0.9))
+    def shadow(v: int) -> int:
+        return int(v * 0.8)
+    canvas.paste(Image.new('RGB', (W, H), (0, 0, 0)), (0, 0), text.filter(ImageFilter.GaussianBlur(26)).point(dark_glow))
+    canvas.paste(Image.new('RGB', (W, H), PINK), (0, 0), text.filter(ImageFilter.GaussianBlur(22)).point(pink_glow))
+    canvas.paste(Image.new('RGB', (W, H), (0, 0, 0)), (4, 6), text.filter(ImageFilter.GaussianBlur(5)).point(shadow))
     canvas.paste(grad, (0, 0), text)
 
 
-def wordmark(canvas, right_x, cy, fs, glow=1.0):
+def wordmark(canvas: Any, right_x: int, cy: int, fs: int, glow: float = 1.0) -> int:
     font = ImageFont.truetype('C:/Windows/Fonts/ariblk.ttf', fs); lines = ['FAITHFUL', 'CRYPTO']
     d = ImageDraw.Draw(canvas); tw = max(d.textlength(l, font=font) for l in lines); th = fs * 1.02 * len(lines)
     wx1 = right_x; wx0 = int(wx1 - tw); wy0 = int(cy - th / 2) + 6
@@ -93,8 +100,12 @@ def wordmark(canvas, right_x, cy, fs, glow=1.0):
         col = tuple(int(PINK[k] + (255 - PINK[k]) * (t / 0.55)) for k in range(3)) if t < 0.55 else tuple(int(255 + (TEAL[k] - 255) * ((t - 0.55) / 0.45)) for k in range(3))
         for y in range(max(0, wy0 - 10), min(H, int(wy0 + th) + 10)):
             gp[x, y] = col
-    canvas.paste(Image.new('RGB', (W, H), PINK), (0, 0), text.filter(ImageFilter.GaussianBlur(30)).point(lambda v: min(255, int(v * 1.1 * glow))))
-    canvas.paste(Image.new('RGB', (W, H), (0, 0, 0)), (6, 8), text.filter(ImageFilter.GaussianBlur(6)).point(lambda v: int(v * 0.7)))
+    def pink_glow(v: int) -> int:
+        return min(255, int(v * 1.1 * glow))
+    def shadow(v: int) -> int:
+        return int(v * 0.7)
+    canvas.paste(Image.new('RGB', (W, H), PINK), (0, 0), text.filter(ImageFilter.GaussianBlur(30)).point(pink_glow))
+    canvas.paste(Image.new('RGB', (W, H), (0, 0, 0)), (6, 8), text.filter(ImageFilter.GaussianBlur(6)).point(shadow))
     canvas.paste(grad, (0, 0), text)
     return wx0
 

@@ -20,6 +20,7 @@ import json
 import sys
 import time
 from pathlib import Path
+from typing import Any  # Any: a styles.json / vocabularies.json entry (parsed JSON)
 from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
@@ -49,7 +50,7 @@ def font_link(families: list[str]) -> str:
     return f'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{q}&display=block">'
 
 
-def build_page(item: dict, template: str) -> Path:
+def build_page(item: dict[str, Any], template: str) -> Path:
     tpl, prefix, kind = TEMPLATES[template]
     html = tpl.read_text(encoding="utf-8")
     if kind == "pens":
@@ -65,7 +66,7 @@ def build_page(item: dict, template: str) -> Path:
     return out
 
 
-def render(jobs: list[tuple[str, dict]]) -> None:
+def render(jobs: list[tuple[str, dict[str, Any]]]) -> None:
     """jobs = [(template, item)] rendered in one browser session."""
     from playwright.sync_api import sync_playwright
 
@@ -76,7 +77,9 @@ def render(jobs: list[tuple[str, dict]]) -> None:
         except Exception:
             browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
-        page.on("pageerror", lambda e: print(f"[pageerror] {e}", file=sys.stderr))
+        def on_pageerror(e: object) -> None:
+            print(f"[pageerror] {e}", file=sys.stderr)
+        page.on("pageerror", on_pageerror)
         for template, item in jobs:
             prefix = TEMPLATES[template][1]
             page_path = build_page(item, template)
@@ -92,12 +95,12 @@ def render(jobs: list[tuple[str, dict]]) -> None:
         browser.close()
 
 
-def active(item: dict) -> bool:
+def active(item: dict[str, Any]) -> bool:
     """Rejected / set-aside candidates stay in the JSON for the record but are neither rendered nor shown."""
     return True  # Mike (2026-10-30): every candidate stays visible as an option
 
 
-def badge(item: dict) -> str:
+def badge(item: dict[str, Any]) -> str:
     if item.get("status") == "current":
         return '<span class="badge">current pick</span>'
     if item.get("status_note"):
@@ -105,7 +108,7 @@ def badge(item: dict) -> str:
     return ""
 
 
-def pen_card(st: dict) -> str:
+def pen_card(st: dict[str, Any]) -> str:
     pal = st["palette"]
     swatches = "".join(f'<i title="{k}" style="background:{v}"></i>' for k, v in pal.items())
     swatches = f'<i title="bg" style="background:{st["bg"]};outline:1px solid #555"></i><i title="ink" style="background:{st["ink"]};outline:1px solid #555"></i>' + swatches
@@ -132,7 +135,7 @@ def pen_card(st: dict) -> str:
   </section>"""
 
 
-def vocab_card(v: dict) -> str:
+def vocab_card(v: dict[str, Any]) -> str:
     return f"""
   <section class="card" data-id="vocab:{v['id']}">
     <a href="samples/vocabulary-{v['id']}.png" target="_blank"><img src="samples/vocabulary-{v['id']}.png" alt="{v['name']}"></a>
@@ -144,11 +147,11 @@ def vocab_card(v: dict) -> str:
   </section>"""
 
 
-def build_dashboard(styles: list[dict], vocabs: list[dict]) -> None:
+def build_dashboard(styles: list[dict[str, Any]], vocabs: list[dict[str, Any]]) -> None:
     vocab_cards = [vocab_card(v) for v in vocabs if active(v) and (SAMPLES / f"vocabulary-{v['id']}.png").exists()]
     pen_cards = [pen_card(s) for s in styles if active(s)]
-    gone_v = [f"{v['name']} ({v.get('status_note', v['status'])})" for v in vocabs if not active(v)]
-    gone_p = [f"{s['name']} ({s.get('status_note', s['status'])})" for s in styles if not active(s)]
+    _gone_v = [f"{v['name']} ({v.get('status_note', v['status'])})" for v in vocabs if not active(v)]
+    _gone_p = [f"{s['name']} ({s.get('status_note', s['status'])})" for s in styles if not active(s)]
     gone_v_html = ""
     gone_p_html = ""
 
@@ -243,7 +246,7 @@ def main() -> int:
         return 1
     only = set(a.only.split(",")) if a.only else None
     templates = list(TEMPLATES) if a.template == "all" else [a.template]
-    jobs: list[tuple[str, dict]] = []
+    jobs: list[tuple[str, dict[str, Any]]] = []
     for t in templates:
         items = styles if TEMPLATES[t][2] == "pens" else vocabs
         jobs += [(t, it) for it in items if (only and it["id"] in only) or (not only and active(it))]

@@ -38,8 +38,8 @@ LONGFORM_SCRIPTS = {
     "bitchute": "upload_longform_bitchute.py",
     "facebook": "upload_longform_facebook.py",
 }
-# Shorts/social posters join this map ONLY as each port is live-blessed; until
-# then the JS twin stays the invoked poster (bless-pending doctrine).
+# Shorts/social posters join this map ONLY as each is live-blessed through this graph;
+# until then that Python poster is run on its own (every JS poster was deleted 2026-11-22).
 SHORT_SCRIPTS = {
     "bitchute": "post_bitchute_short.py",
 }

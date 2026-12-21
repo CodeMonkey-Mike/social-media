@@ -27,7 +27,7 @@ CANDIDATES = [
 ]
 
 
-def find_spine(clip_dir, slug, output_mp4):
+def find_spine(clip_dir: str, slug: str, output_mp4: str | None) -> str | None:
     # -final.mp4 (5C) outranks progress.json `output_mp4`: 5C runs AFTER the phase that
     # recorded output_mp4, so when both exist the recorded path is the stale spine.
     final = os.path.join(clip_dir, f"{slug}-final.mp4")
