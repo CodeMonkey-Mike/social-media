@@ -53,6 +53,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Final
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 
@@ -65,7 +66,7 @@ HERE = Path(__file__).resolve().parent
 SHORTS_JSON = HERE.parent / "data" / "shorts.json"
 CHROME_PROFILE = r"C:\Users\mnede\AppData\Local\Google\Chrome\rumblebot-profile"
 
-short_id = sys.argv[1] if len(sys.argv) > 1 else None
+short_id: Final = sys.argv[1] if len(sys.argv) > 1 else None
 if not short_id:
     print("Usage: python scripts/recapture_rumble_url.py <short-id>", file=sys.stderr)
     print("POST FAIL platform=rumble reason=usage-missing-short-id", flush=True)
