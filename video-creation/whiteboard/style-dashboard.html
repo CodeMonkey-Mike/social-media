@@ -36,7 +36,7 @@
 <body>
 <header>
   <h1>Whiteboard style picker</h1>
-  <p>Two separate decisions. <b>A. Drawing vocabulary</b>: HOW things are drawn (bodies, faces, objects), 7 candidates on one identical scene. <b>B. Pen</b>: ink, wobble, fills and fonts, 17 candidates, each shown on a simple scene and on richer drawings. Every candidate stays as an option (a multi-chapter video may want a dark pen in one chapter and a light one in another); the badge marks the current pick. Star, leave notes, Export, paste the JSON to Claude. Frames: <code>video-creation/whiteboard/samples/</code></p>
+  <p>Two separate decisions. <b>A. Drawing vocabulary</b>: HOW things are drawn (bodies, faces, objects), 7 candidates on one identical scene. <b>B. Pen</b>: ink, wobble, fills and fonts, 18 candidates, each shown on a simple scene and on richer drawings. Every candidate stays as an option (a multi-chapter video may want a dark pen in one chapter and a light one in another); the badge marks the current pick. Star, leave notes, Export, paste the JSON to Claude. Frames: <code>video-creation/whiteboard/samples/</code></p>
   <button id="exp">Export picks</button>
 </header>
 <h1 class="sec">A. Drawing vocabularies</h1>
@@ -316,6 +316,23 @@
       <div class="head"><h2>Mograph & Night kitchen <code>mograph-kitchen</code><span class="badge note">Mike, 2026-12-19: for the kitchen video's whiteboard beats (MoGraph black in the night-kitchen colours). Every other pen stays an option.</span></h2><button class="fav" title="favorite">☆</button></div>
       <p class="blurb">Mograph black re-coloured for the kitchen video (Mike, 2026-12-19: whiteboarding in 'Mograph Black' with the colours adapted to the video's own theme; he picked Theme A, 'Night kitchen', for the whole video). The colours are that theme's, from its approved stills (longform-edited/media/kitchen/_previews/theme-options/A-night-kitchen/NOTES.md): a professional kitchen at night under heat lamps, a near-black page #050505, headings in the chef's pale gold #FFE08A. The role palette keeps its names: gold = the key thing, here the orders and tasks (amber #FFB020), brown = people, here the cooks and every agent that builds (flame orange #FF7A1A), green = good, here the tasters, the checks and PASS (mint #2EE6A6), red = the hot thing, here FAIL and a refusal (#FF4D4D), blue = networks and machines, here the critic and GitHub (violet #A78BFA), grey = ghosted (a dark warm grey #2A2420). Same mode, fonts, glow and shape language as mograph-black: black, glossy rounded tiles with outer glow, coin discs, packets on glowing paths, bold caps labels with glow, no hand-drawn strokes.</p>
       <div class="sw"><i title="bg" style="background:#050505;outline:1px solid #555"></i><i title="ink" style="background:#ffffff;outline:1px solid #555"></i><i title="blue" style="background:#A78BFA"></i><i title="gold" style="background:#FFB020"></i><i title="red" style="background:#FF4D4D"></i><i title="green" style="background:#2EE6A6"></i><i title="brown" style="background:#FF7A1A"></i><i title="grey" style="background:#2A2420"></i></div>
+      <table>
+        <tr><td>mode</td><td>mograph</td><td>fill</td><td>solid</td></tr>
+        <tr><td>roughness</td><td>0</td><td>bowing</td><td>0</td></tr>
+        <tr><td>ink width</td><td>0</td><td>caps</td><td>yes</td></tr>
+        <tr><td>heading font</td><td>Poppins</td><td>label font</td><td>Poppins</td></tr>
+      </table>
+      <textarea class="notes" placeholder="notes for Claude: what to keep, what to change"></textarea>
+    </div>
+  </section>
+  <section class="card" data-id="pen:mograph-pond">
+    <a href="samples/mograph-pond.png" target="_blank"><img src="samples/mograph-pond.png" alt="Mograph & The pond"></a>
+    <div class="lbl">the pen on the simple scene</div>
+    <a href="samples/vocab-mograph-pond.png" target="_blank"><img src="samples/vocab-mograph-pond.png" alt="Mograph & The pond on richer drawings"></a><div class="lbl">the same pen on richer drawings (horse, people with hair, hay, tree)</div>
+    <div class="meta">
+      <div class="head"><h2>Mograph & The pond <code>mograph-pond</code><span class="badge note">Mike, 2026-12-21: chapter 8 of the quantum video (whiteboard beats WB7 and WB8). Every other pen stays an option.</span></h2><button class="fav" title="favorite">☆</button></div>
+      <p class="blurb">Mograph black re-coloured for chapter 8 of the quantum video, theme 'the pond' (Mike agreed to the chapter themes on 2026-12-21): deep teal #14b8a6, lifted for text. Black page, headings in pale teal #7ff0e0. The role palette keeps its names: gold = the key thing (teal #2dd4bf), blue = water and machines (#38a3d1), red = the hot thing (coral #ff6b5e), green = good (#9be564), brown = people (sand #d9b77a), grey = ghosted (dark teal #12312f). Same mode, fonts, glow and shape language as mograph-black.</p>
+      <div class="sw"><i title="bg" style="background:#000000;outline:1px solid #555"></i><i title="ink" style="background:#ffffff;outline:1px solid #555"></i><i title="blue" style="background:#38a3d1"></i><i title="gold" style="background:#2dd4bf"></i><i title="red" style="background:#ff6b5e"></i><i title="green" style="background:#9be564"></i><i title="brown" style="background:#d9b77a"></i><i title="grey" style="background:#12312f"></i></div>
       <table>
         <tr><td>mode</td><td>mograph</td><td>fill</td><td>solid</td></tr>
         <tr><td>roughness</td><td>0</td><td>bowing</td><td>0</td></tr>

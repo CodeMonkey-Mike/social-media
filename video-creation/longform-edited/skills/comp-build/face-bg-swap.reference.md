@@ -4,8 +4,10 @@ _The complete recipe for regenerating the room behind Mike on a face window with
 Everything needed lives HERE and in `longform-edited/scripts/`; no project folder is the reference (project folders are
 deleted after publish). Proven on kaspa-30bps F1 (2026-07-24), golden-kitty F1 to F5 (2026-10-02) and every-job F1 (2026-10-07)._
 
+_This is the route for a GREEN-SCREEN take. A take against a plain wall goes by "The wall route" at the end of this file._
+
 ## Why this method, and the two things it never does
-- Mike's face footage is NEVER chroma-keyed or AI-matted (keying eats face patches on the unevenly lit wall; matting
+- Mike's GREEN-SCREEN footage is NEVER chroma-keyed or AI-matted (keying eats face patches on the unevenly lit wall; matting
   "messes up my eyes"). The whole frame is REGENERATED from the footage, so his face comes back as a rendition of the take.
 - **480p ONLY, every generation, including tests** (repo hard rule). Remotion upscales for free; 720p and 1080p only burn credits.
 
@@ -89,3 +91,25 @@ Nano Banana Pro backdrop reference: a few credits. A 502 from the CLI still bill
 - Clip not a whole number of seconds: Seedance stretches it to the integer `--duration`, lips drift. `--whole-seconds` always.
 - One 11 s generation: shirt redrawn, look changed. Halves at footage joins.
 - Returned audio is the model's own speech: throw it away, re-time the picture to the real voice, keep the spine audio.
+
+## The wall route (a webcam take against a plain wall, no green screen)
+_Approved in motion on quantum (2026-12-22, F1 to F7, F9 and a circle). His real frames, nothing generated, no credits. The scripts
+are still that project's own (`media/quantum/_previews/face-background/work/`, scene names and outlines written in): move them into
+a shared tool before that folder is recycled, or before the next video needs this._
+1. **Frames from the RAW recording, matched to the final spine one for one.** The spine is re-encoded and cut, so find each spine
+   frame's own raw frame by picture, and prove it: the difference stays level over the whole window, no spike.
+2. **Outline:** `birefnet-portrait` (ONNX, fp16, on the GPU). Everything inside the outline is forced solid, so no pixel of his face
+   or eyes can go see-through. The model drops the microphone arm: give it its own drawn outline, one per recording session (the
+   camera and the arm move between sessions).
+3. **The room is a still,** relit in code to the look Mike picked. The wall's colour is taken off his skin, hair edge and hands.
+4. **Head box followed in every frame,** counting only the area close to the crown: a raised hand must not drag it. When it did, the
+   wall's green stayed on his jaw for 4 frames and the flicker check did not see it.
+5. **Hands:** a fast hand is a blur. Its colour follows the hand's own connected shape and its edge takes the hand's own colour,
+   or it shows a pale halo. A few flat or clipped frames in the fastest moves are normal: name them to Mike.
+6. **Cloth that catches the wall's light** (a grey hood lining) drifts brown to teal as he moves. Pull it to neutral inside a mask that
+   leaves his neck out by shape, not by a fixed box.
+7. **Export** at 30 fps, no audio, with the sidecar JSON (`window_s`, `window_starts_at_clip_s` 0, `face_point_out`).
+8. **Checks on EVERY frame, not a sample:** wall colour left on the lower face, pixels that flash between neighbours, the lips against
+   the spine (the same frame must match best, not one earlier or later), the hood's colour in the EXPORTED clip. Then look at a sheet of
+   the frames with hands up.
+9. **Mike sees** a review video of the scenes with the final audio, and rules per scene.
