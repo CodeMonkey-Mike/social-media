@@ -12,10 +12,10 @@ switched on here 2026-12-10 for the pilot). Each agent reads this file before it
 - **Read first:** `playbooks/pull-requests.md`, the PR flow every change here follows.
 - **Worktree setup:** one step. A worktree has no `.venv-check`, the bare environment the type checker reads
   libraries from (`pyrightconfig.json`), so basedpyright counts differently until it exists. Before counting type
-  errors, the cook and the taster build it the way `scripts/check.py`'s `ensure_types_venv` does:
-  `python -m venv --without-pip .venv-check`. Beyond that, the checks need only Python and the claude-toolkit repo,
-  which a worktree under `.claude/worktrees/` finds by walking up to the main checkout's parent folder
-  (`scripts/sibling_repos.py`).
+  errors, the cook and the taster build it with `python scripts/check.py --list` (any run of `scripts/check.py`
+  does it: `ensure_types_venv` makes the environment and puts pytest in it, the only library the checker may see).
+  Beyond that, the checks need only Python and the claude-toolkit repo, which a worktree under `.claude/worktrees/`
+  finds by walking up to the main checkout's parent folder (`scripts/sibling_repos.py`).
 
 ## The ledger
 

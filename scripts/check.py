@@ -17,7 +17,8 @@ What it runs:
   - **Ruff** (`ruff.toml`): undefined names, unused imports and variables, pycodestyle's errors. What each file broke
     on 2026-12-12 is listed per file in `ruff.toml`; a file comes off that list when it is cleaned up.
   - **Types:** basedpyright in strict mode for our own code (`pyrightconfig.json`), against `.venv-check`, a bare
-    Python environment this script makes, so this machine and CI see the same (no) libraries. The errors that
+    Python environment this script makes with pytest alone in it (the test files type their fixtures, Mike,
+    2026-12-22), so this machine and CI see the same libraries. The errors that
     existed on 2026-12-12 are recorded in `.claude/basedpyright-baseline.json`; only new ones fail.
   - **Code limits:** the toolkit's code-limits plugin with `.claude/code-limits.json`. What was over a limit on
     2026-12-12 is in `.claude/code-limits-baseline.json` at its size, and may not grow.
@@ -55,6 +56,9 @@ from sibling_repos import toolkit_dir  # noqa: E402
 
 CODE_LIMITS = str(toolkit_dir() / "plugins" / "code-limits" / "scripts" / "code_limits.py")
 TYPES_VENV = REPO_ROOT / ".venv-check"
+# The only library the type checker sees: the test files type their fixtures with pytest's own types (Mike,
+# 2026-12-22). Its version is the pin in requirements-check.txt, so the checker and the tests never differ.
+TYPES_VENV_LIBS = ("pytest",)
 
 
 def placement_args() -> list[str]:
@@ -69,10 +73,24 @@ def placement_args() -> list[str]:
     return ["--config", str(copy)]
 
 
+def types_venv_pins() -> list[str]:
+    """requirements-check.txt's pin lines for TYPES_VENV_LIBS, e.g. ["pytest==9.1.1"]."""
+    lines = (REPO_ROOT / "scripts" / "requirements-check.txt").read_text(encoding="utf-8").splitlines()
+    return [ln.strip() for ln in lines if ln.split("==")[0].strip() in TYPES_VENV_LIBS]
+
+
 def ensure_types_venv() -> None:
-    """The type checker reads libraries from .venv-check only (pyrightconfig.json): a bare environment, made once."""
+    """The type checker reads libraries from .venv-check only (pyrightconfig.json): a bare environment with only
+    TYPES_VENV_LIBS in it, made once. A stamp file names the pins installed, so a changed pin installs again."""
     if not (TYPES_VENV / "pyvenv.cfg").is_file():
         subprocess.run([PY, "-m", "venv", "--without-pip", str(TYPES_VENV)], check=True, capture_output=True)
+    pins, stamp = types_venv_pins(), TYPES_VENV / "check-libs.txt"
+    if stamp.is_file() and stamp.read_text(encoding="utf-8") == "\n".join(pins):
+        return
+    python = TYPES_VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    subprocess.run([PY, "-m", "pip", "--python", str(python), "install", "--quiet", "--disable-pip-version-check",
+                    *pins], check=True, stdout=subprocess.DEVNULL)
+    stamp.write_text("\n".join(pins), encoding="utf-8")
 
 # Repo-wide checks: (name, command, run from). Each exits 0 when clean.
 CHECKS = [
