@@ -5,8 +5,10 @@ the run-queue turn is taken and before anything is bundled or rendered (it used 
 turn and the bundle). A good value reaches render() as the same tuple as before. main() runs with the turn, render(),
 notify() and log() replaced by stand-ins that record each call: no queue, no Remotion, no ffmpeg, no toast.
 Run: python -m pytest -q -p no:cacheprovider video-creation/skills/chunked-render/test_chunked_render_cli.py"""
+import atexit
 import io
 import os
+import shutil
 import sys
 import tempfile
 from collections.abc import Generator
@@ -14,11 +16,12 @@ from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-HERE = Path(__file__).resolve().parent
 os.environ["RUN_QUEUE_STATE_DIR"] = tempfile.mkdtemp(prefix="chunked-render-cli-test-")   # never the real queue
 os.environ["RUN_QUEUE_NO_TOAST"] = "1"                                                     # never pop a toast
-sys.path.insert(0, str(HERE))
-import chunked_render as CR  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import chunked_render as CR
+
+atexit.register(shutil.rmtree, os.environ["RUN_QUEUE_STATE_DIR"], ignore_errors=True)   # leave nothing in %TEMP%
 
 Calls = list[tuple[str, object]]
 
