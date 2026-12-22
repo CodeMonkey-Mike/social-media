@@ -8,6 +8,8 @@ basedpyright==1.40.2
 # Imported by test files (test_asset_qa_retry, test_clip_evals, the Fable-fallback check: LangGraph; overlay-alpha:
 # Pillow), at this machine's versions.
 langgraph==1.2.10
+# check-lane2-build.py runs the livestream graph on the SQLite checkpointer run.py uses.
+langgraph-checkpoint-sqlite==3.1.0
 pillow==12.2.0
 # The board-camera tools read video frames (skills/board-camera/test_motion_read.py makes its own small clips).
 numpy==2.4.3

@@ -12,7 +12,8 @@ What it runs:
   other file is a pytest file: `python -m pytest -q <file>`. Every test here keeps its state in a temp folder, so they
   run side by side.
 - **The repo-wide checks** (CHECKS below): file placement (the full scan), the harness limits, the Fable fallback, the
-  chunked-render rule and the queue-data persona lint.
+  chunked-render rule, the queue-data persona lint and the livestream graph's build step (`check-lane2-build.py`, 69
+  cases with every outside effect faked; Mike, 2026-12-22).
 - **The code checks of roadmap K4 (2026-12-12):**
   - **Ruff** (`ruff.toml`): undefined names, unused imports and variables, pycodestyle's errors. What each file broke
     on 2026-12-12 is listed per file in `ruff.toml`; a file comes off that list when it is cleaned up.
@@ -99,6 +100,7 @@ CHECKS = [
     ("Fable fallback in every spawner", [PY, "scripts/check-fable-fallback.py"], "."),
     ("Remotion renders go through chunked-render", [PY, "scripts/check-remotion-render.py"], "."),
     ("queue data persona lint", [PY, "scripts/persona-lint.py"], "."),
+    ("livestream graph build step", [PY, "scripts/check-lane2-build.py"], "."),
     ("Ruff", [PY, "-m", "ruff", "check", "--no-cache", "--quiet", "."], "."),
     ("types (basedpyright, strict)", [PY, "-m", "basedpyright"], "."),
     ("code limits", [PY, CODE_LIMITS], "."),
