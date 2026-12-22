@@ -152,8 +152,10 @@ refuses a plan where a move starts before the one before it has landed.
 prop). (1) The wall itself is a `<Wall>` object in the passage's Parts file, the FIRST child of `BoardCamera`, in world
 pixels and larger than any shot, so its surface travels with the camera. (2) The pools of light sit in world pixels too,
 behind the thing they light. (3) Grain and vignette come AFTER `BoardCamera`, fixed to the screen. Behind it all the look
-kit's root class has the wall's colour, so no move can show an edge. A metal wall as it was built, with the order of the
-layers: `reference/SteelWall.tsx`.
+kit's root class has the wall's colour, so no move can show an edge. A metal wall as it was built, the script that makes
+its texture, and the order of the layers: `reference/SteelWall.tsx`. Mike approves the wall with the parts: one of the
+pictures of step 2 shows a part on it. `chart-builder` makes the texture for that picture and saves it in the video's
+`assets/board/`, where the world loads the same file.
 
 The same plan, in words, is the video's `CAMERA-PLAN.md` at the project root: one row per beat, five columns (the
 beat's number, draft time, what he says, what the camera does and in which direction, what arrives). It is written BEFORE the code and it
@@ -181,7 +183,7 @@ Rules for the world:
   test the task got to the kitchen before the picture did.)
 - A new place is never left empty: something happens in it within about a second of its opening.
 - Text is real text (HTML), so it stays sharp at any zoom. No fine line patterns on the wall: they shimmer under a
-  slow push. Motion blur stays light (the reference is sharp in its fastest moves).
+  slow push (a seam between two big sheets, one line every 1000 px or more, is fine). Motion blur stays light (the reference is sharp in its fastest moves).
 - Every rest drifts: a slow push, about 1% of the width a second.
 - When the camera goes inside an object, the object may open up to make room, and its neighbours move out of the way.
 
@@ -242,8 +244,8 @@ What the joins taught, all seen on frames:
   own face pick.
 - **A title card inside or beside a passage** pauses the spine, so the world stands still under it. Never put a key across it.
 - **Two boards back to back:** neither camera may be moving while both are on screen. The shared camera's motion blur is one
-  SVG filter with one fixed id, so the two would share it. The rest at the end of a passage, and a first view that stands
-  still, already see to that.
+  SVG filter with one fixed id, so the two would share it. The passage that ends is at rest by rule; the one that begins
+  must hold its first view still until the join is over (about half a second). Tell its builder that a board comes before it.
 
 The assets a world loads sit in the video's `assets/board/`.
 

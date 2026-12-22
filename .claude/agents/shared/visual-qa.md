@@ -50,7 +50,8 @@ You operate inside the `social-media` repo (working directory is the repo root).
    `video-creation/longform-edited/skills/board-camera/board-camera.md` step 2):** the picture shows separate objects as
    they will sit on a wall, in the theme its spec names. Items 3, 4 and 7 of this list (house fonts, house palette,
    slide anatomy, fills the frame) do not apply: judge the fonts and colours against that look's sheet,
-   `media/<project>/_previews/board/look-<id>.md` (missing = FAIL, say so). What FAILS: a part cut
+   `media/<project>/_previews/board/look-B1.md` for `BOARD B1` (when the spec says `Theme: same as B1`, that B1 sheet;
+   no sheet = FAIL, say so). What FAILS: a part cut
    off or overlapping another, a label too small to read, a wrong word or number, one finished slide in place of parts, a
    box where the row names a real object (a key, a lock), a colour or font that belongs to no role of the theme.
 5. **CAPTIONS.** Lowercase, phrase-grouped (2 words normally, up to 4 if all ≤4 chars — not single words),

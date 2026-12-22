@@ -49,7 +49,8 @@ the row's beat (CHn@...). Receipts and real marks keep their real pixels.
    Your outputs differ too: the pictures are `<id>-<part and state>.png` (one part each, letters and hyphens only after the
    id), `<id>.spec.md` lists the parts and the word each belongs to with NO choreography (the motion is `board-builder`'s),
    and per look you write the look sheet and the review page, `media/<project>/_previews/board/look-<passage id>.md` and
-   `.html`. Name both in your report.
+   `.html`. One picture shows a part ON THE WALL; a wall texture is made as `reference/SteelWall.tsx` says and saved in
+   `media/<project>/assets/board/`. Name them all in your report.
 - Explainer graphics are SYSTEM-DESIGN views (nodes + arrows + labeled flows), never tables and never
   AI imagery. No em dashes on screen.
 

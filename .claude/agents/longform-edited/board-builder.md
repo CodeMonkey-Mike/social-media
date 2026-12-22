@@ -136,7 +136,8 @@ whole job is motion that follows his words, with nothing on screen early and not
     riding along; an SVG `<text>` never enters by `scale()` (it jitters): opacity or position only.
 12. **The clock is SPINE seconds** (`t`) everywhere; only the plan and the review's corner show draft time.
 13. **Your last view rests at least half a second** before the passage's end (the join's transition starts early, and a
-    close-up that lands with it is never seen), and the first view is on the wall before the first word.
+    close-up that lands with it is never seen), and the first view is on the wall before the first word. When the shot
+    before is ANOTHER BOARD, your first view also stands still until that join is over (about half a second).
 
 ## How you check your own work (required, never skipped)
 1. Type-check: `npx tsc --noEmit -p .` in the Remotion repo, its output filtered to your own file names (other

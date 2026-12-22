@@ -8,8 +8,17 @@ const box: React.CSSProperties = { position: 'absolute', left: WALL.l, top: WALL
 // Pools of light where the work is: left, top, width, height, strength. Warm here; a cold look uses a cold white.
 const LIGHTS = [[-1160, 420, 1300, 900, 0.12], [810, 900, 1300, 820, 0.15], [1790, 500, 1500, 1300, 0.10]];
 
-/** Brushed metal, almost plain. The texture is a PICTURE (long horizontal white streaks on transparent, 2600x1100, laid over the whole
- *  wall at a quarter strength): the first version drew it far too strong, and fine lines drawn in CSS shimmer in a slow push. */
+/** Brushed metal, almost plain. The texture is a PICTURE, long horizontal white streaks on transparent, laid over the whole
+ *  wall at a quarter strength: the first version drew it far too strong, and a fine pattern of CSS lines shimmers in a slow
+ *  push. (The seams below are no pattern: one line every 1100 to 1300 px.) A script that makes one like it:
+ *
+ *    import numpy as np; from PIL import Image
+ *    W, H, RUN = 2600, 1100, 420                                       # RUN = how long a streak is, in pixels
+ *    n = np.random.default_rng(7).normal(size=(H // 3, W + RUN))
+ *    c = np.cumsum(n, axis=1); s = c[:, RUN:] - c[:, :-RUN]            # each row smeared sideways on its own
+ *    a = Image.fromarray(np.clip(28 + 25 * s / s.std(), 0, 255).astype("uint8")).resize((W, H), Image.BICUBIC)
+ *    Image.merge("RGBA", [Image.new("L", (W, H), 255)] * 3 + [a]).save("<project>/assets/board/wall-brush.png")
+ */
 export const Wall: React.FC = () => (
   <>
     <div style={{ ...box, background: '#17191C' }} />
@@ -24,9 +33,10 @@ export const Wall: React.FC = () => (
 );
 
 /** The order of the layers. `camera` = <BoardCamera keys={KEYS} t={t}> with <Wall /> first and the objects after it. */
-export const Layers: React.FC<{ css: string; camera: React.ReactNode; hud?: string }> = ({ css, camera, hud }) => (
+export const Layers: React.FC<{ css: string; defs: React.ReactNode; camera: React.ReactNode; hud?: string }> = ({ css, defs, camera, hud }) => (
   <AbsoluteFill className="kw" style={{ background: '#17191C' }}>
     <style>{css}</style>
+    {defs}{/* the look kit's glyphs and SVG filters (<KwDefs />): without them every glyph and stamp is empty */}
     {camera}
     <div className="vig" />{/* the vignette (and the grain, in a look that has it): fixed to the screen */}
     {hud && <div className="hud">{hud}</div>}
