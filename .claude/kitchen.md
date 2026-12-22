@@ -95,12 +95,4 @@ files can't run here any more.
   lists in `.claude/blast-radius.json` (among them `scripts/check.py`, the other `scripts/check-*.py`,
   `scripts/persona-lint.py`, the commit hook, the two baselines and `.claude/settings.json`). This is roadmap S2,
   "report, don't loosen".
-  - **One exception, order D1-8 only** (Mike, 2026-12-21: "Yes, you can add an exception to that rule for this
-    order only."). Tickets T10 and T16 of `.claude/kitchen/orders/d1-types-run-8.md` may edit the six files that
-    rule `check-files` lists under `except`: `scripts/check-lane2-build.py`, `scripts/persona-lint.py`,
-    `scripts/check-fable-fallback.py`, `pyrightconfig.json`, `ruff.toml` and `.claude/code-limits-baseline.json`.
-    They may only tighten a check (fix the errors for real, add search paths, drop stale ignores, lower baseline
-    entries to the real size), never loosen one; the taster proves it. `scripts/check.py`, the workflows, the hooks,
-    the type baseline and `.claude/blast-radius.json` stay locked. No other order or ticket gets this. The session
-    takes this exception out when D1-8 ends, with the `except` list.
 - **D:** write anything to it (Mike, 2026-11-08).

@@ -148,3 +148,6 @@ logs have no clip numbers. The old prompt versions could not be recovered, so al
 18. **Make it a check** (added 2026-12-18, roadmap K8, built that day; not ranked yet). A correction to an agent
     turned into a check that fails, by a fresh agent that proves it red then green and deletes the prose rule;
     a mistake log counts the checks and flags anything corrected twice. Same file.
+19. **Types find bugs** (added 2026-12-22, roadmap D1 and S21, built that day; not ranked yet). Typing 10,698
+    errors of old code, types only, turned up real bugs, among them a poster that would have posted the word "None";
+    then each was fixed with a test that fails first. Same file.

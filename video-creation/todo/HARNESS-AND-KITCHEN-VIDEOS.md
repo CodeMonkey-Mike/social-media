@@ -215,6 +215,31 @@ without a login fails before any AI call.
 K8, toolkit PRs #58 to #60, each repo's mistake log (the toolkit's is `.claude/agent-mistakes.md`).
 Re-count: `python claude-toolkit/plugins/make-it-a-check/scripts/mistakes.py --root <repo> count`.
 
+## 9. Types find bugs
+
+**What it is:** social-media had 10,698 type errors in 373 files when strict types came in (2026-12-13; new code has
+had to be typed since). Kitchen orders D1-1 to D1-8 typed the old code, with a rule: types only, and the taster proves
+each file still does the same thing by comparing its code with the types stripped (Python's `ast`). Bugs a cook or
+taster finds are reported, not fixed. On 2026-12-22 the list was down to 17 errors in 1 file. Then Mike asked "can we
+fix them now?" (roadmap S21): every bug the typing turned up was fixed in its own commit, each with a test that fails
+first.
+
+**Moments worth showing:**
+- The posters: a short with no caption would have posted the word "None", or crashed. The type checker saw that
+  `build_caption` can return None; now such a short stops before any browser or API call.
+- `cut_clips.py`'s missing-phrase crash: the order left the file out, Mike: "you can fix it."
+- The shortcut Mike undid (2026-12-18): one `__all__` line hid 413 errors. Mike: "No, I don't want to keep those
+  errors"; the rule since: typing fixes errors for real, never declares them away.
+- S20: a D1-7 cook found that a livestream fix round dies on a missing image list; it went on the roadmap first,
+  then got its fix with a test.
+- D1-8: 18 PRs, every one approved on the first review, through three memory stops and the weekly usage limit; the
+  cooks and tasters logged 71 smaller finds along the way.
+- The chart: errors left per order, 10,698 down to 17.
+
+**Where the facts are:** roadmap D1 and S21; the order files `.claude/kitchen/orders/d1-types-run-*.md` (each ends
+with "How it ended"); the ledgers `.claude/kitchen/ledger-*.md` (local, git-ignored: "Found along the way"); PRs #33
+to #107.
+
 ## Open for Mike
 
 - Which track for each: a video he records over the screen (longform-presentation), or the AI voice-over explainer
@@ -224,3 +249,5 @@ Re-count: `python claude-toolkit/plugins/make-it-a-check/scripts/mistakes.py --r
   Idea 6 (tests) follows the feature map: its areas name the browser tests. Idea 7 (MCP) can close idea 5 or stand
   alone as "when to use MCP, and when not". Idea 8 (checks) follows blast radius: the same move, from a
   sentence to a rule that fails, for code instead of actions.
+  Idea 9 (types find bugs) fits after the kitchen (2) or before checks (8): the strict type check is one of those
+  checks, and the bugs it found are the payoff.
