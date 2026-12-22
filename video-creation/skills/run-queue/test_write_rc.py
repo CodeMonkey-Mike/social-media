@@ -7,9 +7,9 @@ reader polling as hard as it can saw an empty file in 41 and 51 of 400 plain wri
 Run: python -m pytest -q -p no:cacheprovider video-creation/skills/run-queue/test_write_rc.py
 """
 import importlib.util
-import os
 import threading
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -17,17 +17,18 @@ HERE = Path(__file__).resolve().parent
 
 
 @pytest.fixture
-def rq(tmp_path, monkeypatch):
+def rq(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     monkeypatch.setenv("RUN_QUEUE_STATE_DIR", str(tmp_path / "state"))  # never the real queue
     monkeypatch.setenv("RUN_QUEUE_NO_TOAST", "1")
     monkeypatch.syspath_prepend(str(HERE))
     spec = importlib.util.spec_from_file_location("run_queue_under_test", HERE / "run_queue.py")
+    assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
-def test_writes_the_code_and_leaves_no_temp_file(rq, tmp_path):
+def test_writes_the_code_and_leaves_no_temp_file(rq: ModuleType, tmp_path: Path) -> None:
     f = tmp_path / "20261211-000000-test.rc"
     rq.write_rc(f, 0)
     assert f.read_text() == "0"
@@ -36,15 +37,15 @@ def test_writes_the_code_and_leaves_no_temp_file(rq, tmp_path):
     assert sorted(p.name for p in tmp_path.iterdir() if p.is_file()) == [f.name]
 
 
-def test_a_reader_never_sees_the_file_empty(rq, tmp_path):
+def test_a_reader_never_sees_the_file_empty(rq: ModuleType, tmp_path: Path) -> None:
     """A reader polls each new file as hard as it can while write_rc writes it; every read must be the code."""
     empty = 0
     for i in range(300):
         f = tmp_path / f"run{i}.rc"
-        seen = []
+        seen: list[str] = []
         stop = threading.Event()
 
-        def reader():
+        def reader() -> None:
             while not stop.is_set():
                 if f.is_file():
                     try:
