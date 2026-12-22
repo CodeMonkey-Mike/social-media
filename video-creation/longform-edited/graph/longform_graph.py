@@ -1343,7 +1343,7 @@ def _insert_troughs(plan: dict[str, Any], spine: Path) -> list[str]:
     return bad
 
 
-def _face_body_prompt(proj: Path, faces: list[tuple[float, float]], wins: Optional[list[dict[str, Any]]] = None) -> str:
+def _face_body_prompt(proj: Path, faces: list[tuple[float, float]], wins: Optional[Sequence[Mapping[str, object]]] = None) -> str:
     """The FACE BODY clause of the coverage prompt (screen-share face mode, house rule #1b; mixed, #1c: `wins` = the
     visible windows with their kind from scripts/window_kinds.py)."""
     if C.face_mode(proj) == "mixed":
