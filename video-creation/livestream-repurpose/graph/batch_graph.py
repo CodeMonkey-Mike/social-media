@@ -889,8 +889,8 @@ def broll_qa_path(batch: str, slug: str) -> Path:
 
 
 def broll_items(batch: str, slug: str) -> Optional[List[dict[str, Any]]]:
-    """The clip's image worklist, or None when it is missing or malformed. An EMPTY list is
-    valid: a clip whose scoped directive exempts it from coverage needs no images."""
+    """The clip's image worklist, or None when it is missing or malformed. An EMPTY list is valid from the
+    plan step only (an exempt clip needs no images); in a fix round it is a broken file (option B, Mike 2026-12-22)."""
     d = read_json(broll_list_path(batch, slug), None)
     if not isinstance(d, list):
         return None
@@ -907,9 +907,9 @@ def _broll_missing(items: List[dict[str, Any]]) -> List[str]:
 
 
 def _worklist(batch: str, slug: str, last: Optional[List[dict[str, Any]]]) -> List[dict[str, Any]]:
-    """The worklist on disk; if it is missing or malformed, the last good one (a fix agent may break it), else []."""
+    """The worklist on disk; if it is missing, malformed or emptied (a fix agent may), the last good one, else []."""
     on_disk = broll_items(batch, slug)
-    return (last or []) if on_disk is None else on_disk
+    return (last or []) if on_disk is None or (not on_disk and last) else on_disk
 
 
 def _plan_prompt(state: ClipBuildState, c: dict[str, Any]) -> str:
@@ -1072,12 +1072,12 @@ def _move_aside(batch: str, slug: str, files: List[str], rnd: int) -> None:
 
 
 def _restore_worklist(batch: str, slug: str, items: List[dict[str, Any]], rnd: int) -> None:
-    """gen_batch.py reads the worklist FILE: a missing or malformed one (a fix agent may break it) goes aside like a
-    failed image, and the list this round goes on with is written back. A valid file, an empty one too, is kept."""
-    if broll_items(batch, slug) is None:
+    """gen_batch.py reads the worklist FILE: a missing, malformed or emptied one (a fix agent may break it) goes aside
+    like a failed image, and the list this round goes on with is written back. Any other valid file is kept."""
+    if (on_disk := broll_items(batch, slug)) is None or (not on_disk and items):
         _move_aside(batch, slug, [str(broll_list_path(batch, slug))], rnd)
         write_json_atomic(broll_list_path(batch, slug), items)
-        print(f"[batch] {CLIP_NODE}: {slug}: worklist missing or malformed, last good list written back", flush=True)
+        print(f"[batch] {CLIP_NODE}: {slug}: worklist missing, malformed or emptied, last good list back", flush=True)
 
 
 def _kill_tree(pid: int) -> None:
