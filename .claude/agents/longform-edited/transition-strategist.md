@@ -59,6 +59,10 @@ You operate inside the `social-media` repo (working directory is the repo root).
    every spliced clip (its OWN voice at a spine pause) gets bucket `insert` rows: one `insert-in` and one
    `insert-out`, both at its `splice_at` (the comp lands them on the paused window's edges), default `hand:fade`
    0.5 s, `sfx_duck` false. `lint_transitions.py` fails the plan without them.
+10. **A BOARD** (cover rows whose chart id has a `containers[]` row with a `shows` starting `BOARD <id>`; rule
+   `video-creation/longform-edited/skills/board-camera/board-camera.md` step 6): one world whose camera never cuts, so NO
+   transition between its rows, only where the board begins and ends. A cut from a board into a face is a plain cross
+   dissolve (`hand:fade`).
 
 ## Variety across videos (Mike, 2026-10-01) — read the ledger BEFORE you pick
 Run `python video-creation/skills/usage-ledger/usage_ledger.py report --what transitions --exclude-project "<project>"` (doc: `video-creation/skills/usage-ledger/usage-ledger.md`).

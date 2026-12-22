@@ -41,10 +41,16 @@ the row's beat (CHn@...). Receipts and real marks keep their real pixels.
    often committed there) + **DATA.md** (every number + the do-not-air guards; on-screen wording obeys
    them exactly) + TRANSITIONS.md (marquee moves that constrain state design, e.g. a MELT between two
    states means state B must open post-transform).
-5. **`video-creation/longform-edited/skills/board-camera/board-camera.md`**, ONLY when the dispatch says the video
-   is a BOARD (one world, one camera): you then draw PARTS as they sit on the wall (a ticket, a station, a card), each
-   on its own, never a finished 1920x1080 screen, and the review page says in its first line that these are parts,
-   not screens (step 2).
+5. **`video-creation/longform-edited/skills/board-camera/board-camera.md`**, ONLY for a BOARD (one world, one camera):
+   the dispatch says so, or the id's `shows` text starts `BOARD <id>, PARTS, NOT A SCREEN`. You then draw PARTS as they
+   sit on the wall (a ticket, a station, a card), each on its own, never a finished 1920x1080 screen, and the review page
+   says in its first line that these are parts, not screens. The look is the THEME the row names, worked out with step 2's
+   table: it replaces the house palette, fonts and slide anatomy of sources 2 and 3. Numbers and labels stay DATA.md's.
+   Your outputs differ too: the pictures are `<id>-<part and state>.png` (one part each, letters and hyphens only after the
+   id), `<id>.spec.md` lists the parts and the word each belongs to with NO choreography (the motion is `board-builder`'s),
+   and per look you write the look sheet and the review page, `media/<project>/_previews/board/look-<passage id>.md` and
+   `.html`. One picture shows a part ON THE WALL; a wall texture is made as `reference/SteelWall.tsx` says and saved in
+   `media/<project>/assets/board/`. Name them all in your report.
 - Explainer graphics are SYSTEM-DESIGN views (nodes + arrows + labeled flows), never tables and never
   AI imagery. No em dashes on screen.
 

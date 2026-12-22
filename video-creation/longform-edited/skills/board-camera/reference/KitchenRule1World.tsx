@@ -11,7 +11,7 @@
 //   where and when .......... ./KitchenRule1Cues.ts
 //   the objects ............. ./KitchenRule1Parts.tsx
 //   the look ................ ./KitchenNightTheme.tsx (+ chart C10's own rules)
-// Clock: `t` is SPINE seconds. The plan in words: media/kitchen/CAMERA-PLAN.md, section B. The world also carries the
+// Clock: `t` is SPINE seconds. The plan in words: assets/effects/themes/board-camera-2026/CUE-SHEET.md, section B. The world also carries the
 // 2.8 s glance back at rule 1 (spine 255.48 to 258.30), 45 s after it leaves.
 import React from 'react';
 import { BoardCamera, CamKey, View, checkKeys } from './board/camera';
