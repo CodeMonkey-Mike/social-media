@@ -51,8 +51,8 @@ finds nothing. The log tell is a bare `Upload page:` line with nothing after it,
 `https://www.bitchute.com/content` dashboard placeholder, which looks recorded on the dashboard but
 is not a video URL. All nine videos were live on the channel the whole time.
 
-**Fixed in `post_bitchute_short.py`** (canonical port; the JS twin is frozen rollback and still has
-it, so post BitChute shorts through the POST graph): it re-reads `upload_page.url` late, right
+**Fixed in `post_bitchute_short.py`** (canonical port; the JS twin, which still had it, was deleted
+2026-11-22): it re-reads `upload_page.url` late, right
 before Proceed, when the param is reliably present. And when there genuinely is no code, it now
 writes **`url: null`** rather than the placeholder — a null is honest and is exactly what the
 reconciler looks for.

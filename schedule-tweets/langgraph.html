@@ -1111,7 +1111,7 @@ const AUTOMATIONS = [
           front_door: 'platform allow-list (longform = rumble/bitchute/facebook ONLY; YouTube longform is Mike\'s manual upload) · a pending entry must exist in longs.json · its video verified on disk · the invocation IS Mike\'s decision to post',
           chain: ['post', 'verify_post'],
           consumes: 'the next pending longs.json entry for that platform + the staged mp4',
-          produces: 'one live platform post via the CANONICAL ported Python uploader (upload_longform_<p>.py; JS twins frozen rollback) · the uploader\'s own title-keyed longs.json write-back (posted / posted_unverified + url) — the duplicate-post guard',
+          produces: 'one live platform post via the CANONICAL ported Python uploader (upload_longform_<p>.py; JS twins deleted 2026-11-22) · the uploader\'s own title-keyed longs.json write-back (posted / posted_unverified + url) — the duplicate-post guard',
           ends: 'verify_post re-reads longs.json FROM DISK and requires the flip + a URL. One attempt by topology: on failure READ THE LOG — never relaunch on reflex, a "failed" post may already be live. SEQUENTIAL ONLY across platforms. Shorts/social posters join as their ports are blessed.',
           note: 'Live-blessed 2026-08-11 on lf-20260811-last-year: rumble + bitchute clean first-pass; facebook needed one diagnosed pre-action re-run (cold-profile nav timeout, nothing had posted).' },
       ],

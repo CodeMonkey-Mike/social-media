@@ -116,8 +116,8 @@ comparing hooks. Plain tweets are never match candidates. The log line now reads
 `Not found in N recent POLL post(s) (scanned M posts)` - if N is 0 while M is large, the widget
 selectors have drifted and need re-checking.
 
-**Landed in `scripts/post_x_poll.py`** (the canonical Python port; the JS twin is frozen
-rollback and still carries the bug, so post polls with the Python port).
+**Landed in `scripts/post_x_poll.py`** (the canonical Python port; the JS twin, which
+still carried the bug, was deleted 2026-11-22).
 
 **Recovery if it happens again:** the poll was NOT posted. Reset that ONE row to `pending` and
 re-run. **Do not bulk-reset every `posted` row with an empty `poll_url`** - a blank `poll_url` is

@@ -26,7 +26,7 @@ VERTICAL master is an ADAPTER: a full-length 1080x1920 canvas (black) on the pau
 painted in after the cut plan is approved (the `s_paint_16x9` node runs `scripts/short_spans_from_16x9.py --face-from-render`; skipped when the master is already painted from the same plan). The span pictures come from the 16:9 comp rendered WITHOUT its caption track
 (`render_comp.py --frames a-b --props <json with "captions": false, "pops": false>`; the comp exposes `inputProps.captions` and
 `inputProps.pops`, the painter passes both since lets-get-rich 2026-11-01), re-framed per
-span: FACE spans crop 608x1080 on the measured face centre (`assets/vertical/face-crop.json`, `measure_face_crop.py`),
+span: FACE spans crop 608x1080 on the centre (the comp centres the face) or on the face measured on the render (`--face-from-render`, below),
 cover spans centre-crop (the variety rule overlays native-vertical alternates on Envato / AI-still spans anyway). The flag
 file `assets/short/from-16x9.json` tells `s_captions` that NOTHING is burned, so every span gets the short's captions.
 Brief the strategist to prefer FACE spans and croppable covers and to avoid charts, receipts and text cards.

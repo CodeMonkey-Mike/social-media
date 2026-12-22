@@ -110,10 +110,10 @@ since the port, so treat a first run as its test): `check_fb_longform.py` · `ch
 `_diag_ig_reel.py` · `_diag_x_poll_selectors.py` · `_diag_x_poll.py` ·
 `_diag_bitchute_thumb.py <video.mp4>` · and `yt_reauth.py` (the YouTube token re-auth, `yt-post-vertical.md`).
 
-**Suite-wide documented divergences from the (deleted) JS twins (the ONLY two + one deliberate fix):**
+**Suite-wide documented divergences from the (deleted) JS twins (two + one deliberate fix; each poster's header lists its own):**
 1. A final machine line `POST OK platform=<p> ...` / `POST FAIL platform=<p> reason=...`
-   at the same terminal points where the JS wrote a terminal queue status (parsed by the
-   POST graph).
+   at the same terminal points where the JS wrote a terminal queue status (not parsed: the
+   POST graph goes by the exit code and the queue file).
 2. The port header block (`CANONICAL Python port … BLESS-PENDING`).
 3. **Chrome closes on ALL paths, including failure.** Node's `process.exit(1)` inside
    `catch` skips `finally`, so the JS twins left Chrome open after a failure — an orphaned
@@ -1212,7 +1212,7 @@ then reports the new version. The failure is strictly pre-page (nothing typed, n
 row `posting` -> `pending` (Node) and run once more. It posted first try and every later launch was normal.
 Cheap pre-flight for any run: if the Application folder lists two version directories, expect this on launch #1.
 
-### Rumble JS twin still writes the NEIGHBOUR's id (the 2026-08-13 guard lives only in the port)
+### Rumble JS twin still writes the NEIGHBOUR's id (the 2026-08-13 guard lives only in the port; the JS twin was deleted 2026-11-22)
 `post-rumble-short.js` captured `rumble.com/shorts/v7gr2b6` for "It Is Going to Be Illegal for Humans to Drive";
 liveness showed the PREVIOUS short's title 5/5, and `grep -c v7gr2b6 data/shorts.json` = 2 (the ledger-reseller
 row already owned it, confirmed by the public `<title>`). The "never record a URL that failed title verification"

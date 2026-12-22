@@ -96,8 +96,8 @@ processing lag. The documented grep-for-duplicates guard below could not catch i
 the mis-assigned ids were *new* ids sitting on the wrong rows, not ids already recorded elsewhere.
 **A title comparison catches it instantly; a duplicate-id check never will.**
 
-**Fixed in `post_rumble_short.py`** (the canonical port; the JS twin is frozen rollback and STILL
-CARRIES THIS BUG, so run Rumble shorts through the POST graph):
+**Fixed in `post_rumble_short.py`** (the canonical port; the JS twin, which STILL
+CARRIED THIS BUG, was deleted 2026-11-22):
 - Pass 1 matches the anchor's **own text** — Rumble renders the title as its own link inside the
   row, so no climbing is needed and no row boundary can be crossed.
 - Pass 2 only climbs while the ancestor holds a **single distinct `/shorts/v` id**, and bails the

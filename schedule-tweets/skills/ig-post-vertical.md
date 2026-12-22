@@ -180,7 +180,7 @@ button was already clicked, so the run is past the point of no return in the sam
 Post is. IG's generic "try again" does not distinguish "we rejected it, nothing published" from
 "we published it and the client lost the response." A blind re-run risks a duplicate reel.
 
-**Superseded 2026-09-24:** `post_ig_reel.py` now runs this grid check itself (see "Share outcome is decided by a Reels-grid baseline diff" above); the manual procedure below applies only to the frozen JS twin.
+**Superseded 2026-09-24:** `post_ig_reel.py` now runs this grid check itself (see "Share outcome is decided by a Reels-grid baseline diff" above); the manual procedure below applied only to the JS twin, deleted 2026-11-22.
 
 **Correct handling:** leave the row `failed`, report it at the end of the run, and let Mike
 eyeball the IG profile grid. If the reel is genuinely absent, reset `ig_reels.status` to
