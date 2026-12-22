@@ -330,7 +330,9 @@
     {
       "root": "video-creation/livestream-repurpose/skills/remotion-shorts-build/scripts",
       "extraPaths": [
-        "video-creation/livestream-repurpose/skills/remotion-shorts-build/scripts"
+        "video-creation/livestream-repurpose/skills/remotion-shorts-build/scripts",
+        "scripts",
+        "video-creation/shorts/_tooling"
       ]
     },
     {
@@ -450,7 +452,8 @@
     {
       "root": "video-creation/ai-engineering/skills/remotion-explainer-build",
       "extraPaths": [
-        "video-creation/ai-engineering/skills/remotion-explainer-build"
+        "video-creation/ai-engineering/skills/remotion-explainer-build",
+        "scripts"
       ]
     },
     {
@@ -550,6 +553,12 @@
       ]
     },
     {
+      "root": "video-creation/longform-edited/skills/board-camera",
+      "extraPaths": [
+        "video-creation/longform-edited/skills/board-camera"
+      ]
+    },
+    {
       "root": "video-creation/longform-edited/skills/clip-inserts",
       "extraPaths": [
         "video-creation/longform-edited/skills/clip-inserts"
@@ -564,13 +573,15 @@
     {
       "root": "video-creation/longform-edited/skills/doc-reference",
       "extraPaths": [
-        "video-creation/longform-edited/skills/doc-reference"
+        "video-creation/longform-edited/skills/doc-reference",
+        "video-creation/longform-edited/scripts"
       ]
     },
     {
       "root": "video-creation/longform-edited/skills/edit-plan-and-cue-sheet",
       "extraPaths": [
-        "video-creation/longform-edited/skills/edit-plan-and-cue-sheet"
+        "video-creation/longform-edited/skills/edit-plan-and-cue-sheet",
+        "video-creation/longform-edited/scripts"
       ]
     },
     {
@@ -630,7 +641,8 @@
     {
       "root": "video-creation/longform-presentation/skills/spotlight",
       "extraPaths": [
-        "video-creation/longform-presentation/skills/spotlight"
+        "video-creation/longform-presentation/skills/spotlight",
+        "scripts"
       ]
     },
     {
@@ -666,7 +678,8 @@
     {
       "root": "video-creation/skills/effects-library/scripts",
       "extraPaths": [
-        "video-creation/skills/effects-library/scripts"
+        "video-creation/skills/effects-library/scripts",
+        "scripts"
       ]
     },
     {
@@ -678,7 +691,8 @@
     {
       "root": "video-creation/skills/music-sourcing/scripts",
       "extraPaths": [
-        "video-creation/skills/music-sourcing/scripts"
+        "video-creation/skills/music-sourcing/scripts",
+        "video-creation/skills"
       ]
     },
     {
@@ -756,13 +770,18 @@
     {
       "root": "video-creation/livestream-repurpose/graph",
       "extraPaths": [
-        "video-creation/livestream-repurpose/graph"
+        "video-creation/livestream-repurpose/graph",
+        "video-creation/livestream-repurpose/skills/clip-evals",
+        "scripts",
+        "schedule-tweets/scripts/lib",
+        "video-creation/shorts/_tooling"
       ]
     },
     {
       "root": "video-creation/livestream-repurpose/scripts",
       "extraPaths": [
-        "video-creation/livestream-repurpose/scripts"
+        "video-creation/livestream-repurpose/scripts",
+        "video-creation/shorts/_tooling"
       ]
     },
     {
@@ -780,13 +799,16 @@
     {
       "root": "video-creation/longform-edited/graph",
       "extraPaths": [
-        "video-creation/longform-edited/graph"
+        "video-creation/longform-edited/graph",
+        "video-creation/longform-edited/scripts",
+        "scripts"
       ]
     },
     {
       "root": "video-creation/longform-edited/scripts",
       "extraPaths": [
-        "video-creation/longform-edited/scripts"
+        "video-creation/longform-edited/scripts",
+        "scripts"
       ]
     },
     {
@@ -816,19 +838,22 @@
     {
       "root": "video-creation/skills/chunked-render",
       "extraPaths": [
-        "video-creation/skills/chunked-render"
+        "video-creation/skills/chunked-render",
+        "scripts"
       ]
     },
     {
       "root": "video-creation/skills/elevenlabs-lipsync",
       "extraPaths": [
-        "video-creation/skills/elevenlabs-lipsync"
+        "video-creation/skills/elevenlabs-lipsync",
+        "video-creation/skills"
       ]
     },
     {
       "root": "video-creation/skills/envato-broll",
       "extraPaths": [
-        "video-creation/skills/envato-broll"
+        "video-creation/skills/envato-broll",
+        "video-creation/skills"
       ]
     },
     {
@@ -882,7 +907,8 @@
     {
       "root": "video-creation/whiteboard/scripts",
       "extraPaths": [
-        "video-creation/whiteboard/scripts"
+        "video-creation/whiteboard/scripts",
+        "scripts"
       ]
     },
     {
@@ -894,7 +920,10 @@
     {
       "root": "cleanup/targets",
       "extraPaths": [
-        "cleanup/targets"
+        "cleanup/targets",
+        "cleanup",
+        "scripts",
+        "video-creation/skills/cache-cleanup"
       ]
     },
     {
@@ -906,13 +935,16 @@
     {
       "root": "repurpose/scripts",
       "extraPaths": [
-        "repurpose/scripts"
+        "repurpose/scripts",
+        "scripts"
       ]
     },
     {
       "root": "schedule-tweets/scripts",
       "extraPaths": [
-        "schedule-tweets/scripts"
+        "schedule-tweets/scripts",
+        "schedule-tweets/scripts/lib",
+        "video-creation/livestream-repurpose/skills/clip-evals"
       ]
     },
     {
@@ -930,13 +962,16 @@
     {
       "root": "x-reply-guy/scripts",
       "extraPaths": [
-        "x-reply-guy/scripts"
+        "x-reply-guy/scripts",
+        "scripts"
       ]
     },
     {
       "root": "cleanup",
       "extraPaths": [
-        "cleanup"
+        "cleanup",
+        "scripts",
+        "video-creation/shorts/_tooling"
       ]
     },
     {
