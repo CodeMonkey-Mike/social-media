@@ -104,7 +104,7 @@ video. Rows marked **CONFIRM** carry a reason this script supplies that no sourc
 | Image-check rounds | 2 at most (`BROLL_QA_ROUNDS = 2`) | `batch_graph.py` line 916 |
 | Tighten target / ceiling | around 10% / 15% hard of the words | ARCH 5; `validate_tighten_plan` |
 | Retry caps | 2 image rounds, 1 respawn, 1 re-drive | CONCEPTS 5 |
-| Overload wait | 60 s then respawn once (`API_OVERLOAD_WAIT_S = 60`) | `batch_graph.py` line 396 |
+| Overload wait | 60 s then respawn once (`API_OVERLOAD_WAIT_S = 60`) | claude-toolkit `plugins/headless-agent/scripts/headless_agent.py` line 59 |
 | Tool-call cutoff | 10 minutes | ARCH 6.5 |
 | One clip's images before the move to code | 146 minutes | ARCH 6.5 |
 | Image time | around 5 minutes an image | ARCH 11.11 |

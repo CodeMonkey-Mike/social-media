@@ -34,9 +34,7 @@
                ".claude/stop-check.json", ".claude/code-limits.json", ".claude/harness-check.json",
                ".claude/basedpyright-baseline.json", ".claude/code-limits-baseline.json", ".claude/settings.local.json",
                ".claude/blast-radius.json", ".claude/settings.json"],
-     "except": ["scripts/check-lane2-build.py", "scripts/persona-lint.py", "scripts/check-fable-fallback.py",
-                "pyrightconfig.json", "ruff.toml", ".claude/code-limits-baseline.json"],
-     "why": "These files define the checks and the blast-radius rules and switch the plugins on, so that no agent loosens a check or a rule, or switches the plugin off, without Mike. The except list is open for order D1-8 only (tickets T10 and T16), because Mike said yes on 2026-12-21 to typing the three check scripts and to fixing the found bugs, which include pyrightconfig.json's missing paths, ruff.toml's stale ignores and the size baseline's loose run.py entries. Those tickets may only tighten a check, never loosen one. The session takes the except list out when the order ends."},
+     "why": "These files define the checks and the blast-radius rules and switch the plugins on, so that no agent loosens a check or a rule, or switches the plugin off, without Mike."},
 
     {"name": "no-posting", "size": "kitchen",
      "runs": ["schedule-tweets/scripts/**", "**/post_*.py", "**/upload_*.py", "**/_check_*.py", "**/_diag_*.py",
