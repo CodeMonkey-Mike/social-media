@@ -35,6 +35,8 @@ livestream-repurpose/transcripts/
 #   A copy put back here (a stale script writing to the old path) can never be committed.
 todo/demos/
 # ^ private work recordings: never commit anything from here, transcripts and notes included
+todo/private/
+# ^ Mike's private notes and lists (2026-12-22): they stay on his machine, like todo/demos/. Never commit anything from here.
 skills/music-sourcing/.algolia-key
 # ^ Soundstripe's public search key, read by skills/music-sourcing/scripts/algolia_key.py
 skills/elevenlabs-lipsync/Users*-profile/
