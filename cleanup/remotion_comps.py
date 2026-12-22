@@ -28,7 +28,8 @@ of Root.tsx. Stale shorts-shaped ORPHANS that Root.tsx no longer reaches go too 
 captions*.ts, data*.ts, _index-*.tsx scratch roots, _gen_*.py generators, unregistered kit comps).
 
 SAFETY (live run): Root.tsx is rewritten FIRST and type-checked (`npx tsc --noEmit`, zero errors under
-src/) BEFORE any file moves; a failed check restores Root.tsx and recycles nothing. The run is skipped
+src/) BEFORE any file moves; a failed check restores Root.tsx and recycles nothing. A side-effect import in
+Root.tsx that the import graph can't read (`import'./x'`, no space) stops the run. The run is skipped
 while a shorts render holds the stage lock. Files go to the Recycle Bin (cleanup/lib.py), never deleted.
 Exit 0 = done / nothing to do / skipped · 1 = failed.
 """
@@ -133,6 +134,16 @@ def import_statement(stmt: str) -> re.Match[str] | None:
             or re.match(r"""\s*import(?=[\s{*'"])\s*(?:(\S.*?)\s*(?<![\w$])from\s*)?['"]([^'"]+)['"]""", stmt, re.S))
 
 
+def stop_on_unseen_side_effect(stmt: str, mm: re.Match[str], line: int) -> None:
+    """A side-effect import (`import './x'`, nothing imported) that the import graph doesn't read: written without the
+    space after `import`, IMPORT_RE gives it no edge, so the file it names would look unused, its import would be cut
+    from Root.tsx and the file recycled. Stop instead of guessing (Mike, 2026-12-22); nothing is written that way."""
+    spec = mm.group(2)
+    if mm.group(1) is None and spec.startswith(".") and spec not in {a or b for a, b in IMPORT_RE.findall(stmt)}:
+        raise Abort(f"Root.tsx line {line}: the import graph can't read the side-effect import "
+                    f"`{' '.join(stmt.split())}`: write it as `import '{spec}';`, then run again")
+
+
 def element_end(text: str, i: int) -> int:
     """End offset of the self-closing <Composition ... /> that starts at i (brace- and string-aware)."""
     depth, quote, j = 0, None, i
@@ -175,6 +186,7 @@ def parse_root(text: str) -> tuple[list[RootImport], list[Element]]:
                 stmt += lines[j]
             mm = import_statement(stmt)
             assert mm is not None
+            stop_on_unseen_side_effect(stmt, mm, i + 1)
             spec = mm.group(2)
             imports.append({"start": pos, "end": pos + len(stmt), "first": pos if comment_at is None else comment_at,
                             "spec": spec, "locals": import_locals(mm.group(1) or ""), "file": resolve("Root.tsx", spec) if spec.startswith(".") else None})

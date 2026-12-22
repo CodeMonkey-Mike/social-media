@@ -5,6 +5,10 @@ TypeScript lets an import go without the space after `import` (`import{X} from '
 `import"./side"`) and before `from` (`import {X}from'./y'`). parse_root, which reads the imports at the top of the
 Remotion repo's Root.tsx, stopped on such a line with an AssertionError.
 
+The import graph (IMPORT_RE) still reads no import without the space (Mike, 2026-12-21: keep it). A side-effect import
+written that way (`import'./side'`) would then be cut from Root.tsx and its file recycled, so parse_root stops on it
+with a plain Abort that says how to write it (Mike, 2026-12-22). Every other import without a space still reads.
+
 remotion_comps.py is never imported: its top level finds the Remotion repo beside this one and builds paths into it, and
 the module moves files to the Recycle Bin. The names in LIFTED are defined from its source with ast in a namespace of
 their own, with SRC (the Remotion repo's src/) pointed at a stand-in folder made in a temp folder. Every Root.tsx text
@@ -20,7 +24,7 @@ from pathlib import Path
 
 COMPS = Path(__file__).resolve().parent / "remotion_comps.py"
 LIFTED = {"Abort", "read", "resolve", "import_locals", "import_statement", "element_end", "parse_root", "IDENT_RE",
-          "STRING_RE"}
+          "STRING_RE", "IMPORT_RE", "stop_on_unseen_side_effect"}
 ROOT_BODY = "\nexport const RemotionRoot: React.FC = () => {\n  return (\n    <>\n    </>\n  );\n};\n"
 HEAD = "// the comment above the import\n"
 TAIL = "\nimport Kept from './y';\n"
@@ -34,8 +38,6 @@ PAIRS = [
     ("import {Y}from'./y';", "import {Y} from './y';"),
     ("import Y,{Z}from'./y';", "import Y, {Z} from './y';"),
     ("import type {T}from'./y';", "import type {T} from './y';"),
-    ("import\"./side\";", "import \"./side\";"),
-    ("import'./side'", "import './side'"),
     ("import{\n  A,\n  B,\n}from'./dir';", "import {\n  A,\n  B,\n} from './dir';"),
 ]
 
@@ -102,6 +104,14 @@ def test_an_import_without_a_space_reads_like_the_one_with_it(tmp_path: Path) ->
         got = imports_of(namespace, HEAD + tight + TAIL)
         assert got == [moved(imp, len(spaced) - len(tight), len(HEAD)) for imp in want], tight
         assert got[0]["start"] == len(HEAD) and got[0]["end"] == len(HEAD + tight) + 1, tight
+
+
+def test_a_side_effect_import_the_graph_cannot_read_stops(tmp_path: Path) -> None:
+    namespace = lifted(stand_in_src(tmp_path))
+    for tight in ("import'./side'", "import\"./side\";", "import'./side';\n// a comment"):
+        assert stops(namespace, HEAD + tight + TAIL) == (
+            f"Abort: Root.tsx line 2: the import graph can't read the side-effect import `{tight.splitlines()[0]}`: "
+            "write it as `import './side';`, then run again"), tight
 
 
 def test_imports_with_the_spaces_read_as_before(tmp_path: Path) -> None:
