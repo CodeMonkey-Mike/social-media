@@ -2,7 +2,13 @@
 
 _Canonical skill (Mike, 2026-12-20). The rule for an **animation-first** video: when Mike asks for visuals "like Jesse
 Eckel's video", for "one board", for "zooming in and zooming out", this file is what gets built. Code: `motion_read.py`
-and `frame_sheets.py` here; the camera itself is `src/board/camera.tsx` in the Remotion repo. First video: `kitchen`._
+and `frame_sheets.py` here; the camera itself is `src/board/camera.tsx` in the Remotion repo._
+
+**This file, `reference/` beside it, the `board-builder` agent and the shared kit `src/board/` are the source of truth
+(Mike, 2026-12-21).** Building a board never needs another video's project folder or its Remotion files: those are
+deleted after the video is published, and `kitchen` (the first board video) is named below only to say where a rule comes
+from. A video's own documents hold what is true of that video alone: which passages are boards, each one's theme, the
+camera plan, what Mike approved. A lesson that would help the next board is written HERE the same day.
 
 **To SEE it:** the look is the theme "Board camera" (`board-camera-2026`) of the effects library. Its browse page plays 21
 examples cut from the kitchen video, one card per kind of move, and the six music beds that carried them:
@@ -73,6 +79,9 @@ Each step has a file. A step is not skipped because the one before it was approv
 
 ### 1. Read the reference with the tools, in numbers
 
+Only when Mike brings a reference that is not measured yet. A video in the style as it stands uses the numbers above: this
+step is done, and nothing about it goes into the screenplay.
+
 ```
 python video-creation/longform-edited/skills/board-camera/frame_sheets.py <video> <start> <end> <out prefix> --fps 2
 python video-creation/longform-edited/skills/board-camera/frame_sheets.py <video> <start> <end> <out prefix> --every 1
@@ -92,31 +101,85 @@ station, a card), not a finished screen, and the review page says so in its firs
 look. They are not screens: the camera decides what is in frame." A still he approves fixes colours, type, shapes and
 textures. It fixes no framing.
 
+**Every chapter may have its own theme.** The style is the camera and the objects; the theme is only the paint. A video
+can carry several board looks, one per chapter or passage, and each gets its own parts, its own approval and its own look
+kit. What Mike gives is usually a sentence (blue, with some silver because the thing is metal). Turn it into these.
+The filled table is a file, the LOOK SHEET, `<project>/_previews/board/look-<id>.md` (`<id>` = the first passage in that
+look: `look-B1.md`), and the parts are shown to Mike on one page beside it, `look-<id>.html`. `chart-builder` writes both;
+`visual-qa` judges the parts against the sheet and `board-builder` builds the look kit from it:
+
+| Decide | How | The two looks that worked |
+|---|---|---|
+| **The wall** | one near-black, tinted toward the theme, almost plain. The first test's wall texture was far too strong | order tickets: `#17191C`, a faint brushed grain · night kitchen: `#050505` with one soft pool of light behind the subject |
+| **The material** | what the objects are MADE of, one or two materials and the light on them. This is what stops a look from being "boxes in another colour" | a steel rail with paper tickets hanging from it · dark glass tiles with a glowing outline |
+| **The colour roles** | one colour per ROLE (the hero thing, the worker, the good result, the bad result), the same in every shot. Good and bad stay readable whatever the theme is | yellow highlighter, green PASS, red FAIL · amber for the order, flame for the worker, mint for pass, red for fail |
+| **The kinds of shape** | a PLACE (outlined region with its name on a plate), an ACTOR or OBJECT (solid tile or thing with a glyph), a ROUTE (a line that draws itself), a MARK (stamp, ring, highlighter) | both looks have exactly these four |
+| **The type** | two families: a heavy one for names, a mono or plain one for small text | Barlow Condensed + IBM Plex Mono · Poppins 800 + JetBrains Mono |
+| **The one hot thing** | at any moment ONE object is solid, bright and glowing; everything else is quieter. That is the hierarchy | the task in flight |
+
+Real things beat boxes: when he says "private key", a key; when he says "locked", a padlock that closes. Draw glyphs and
+objects in SVG or CSS, never emoji or an icon font, and never text inside a generated picture.
+
+The parts are drawn by `chart-builder` (it reads this step) as HTML pages, one page per subject of the wall, so the same
+CSS and SVG go into the look kit unchanged. The house slide style (Playfair and DM Sans, green and cyan, a headline over a
+divider, a frame filled to its edges) does NOT apply to a board's parts: the theme above replaces it, for the builder and
+for `visual-qa`. Both know a part by its row in the plan: its `shows` text starts `BOARD <id>, PARTS, NOT A SCREEN` and
+names the theme (a second passage in the same look: `Theme: same as B1`).
+
+The pictures are `assets/charts/<chart id>-<part and state>.png`, letters and hyphens only after the id (`C5-key-rest`,
+`C5-key-used`): they never appear in the video themselves, and that name is what makes them count as placed through their
+chart's rows. `<chart id>.spec.md` lists the parts and the word each one belongs to. It holds NO choreography: what moves,
+and when, is the camera plan's (step 3).
+
 ### 3. The world file and the camera plan
 
-In the Remotion repo, three files per PASSAGE and one look kit per look (the kitchen's seven worlds are
-`src/KitchenWorld*`, `KitchenRule1*`, `KitchenRule2*` ...; rule 1 is kept in `reference/` beside this file):
+In the Remotion repo, three files per PASSAGE and one look kit per LOOK (one passage's three files and two look kits
+are kept in `reference/` beside this file). A passage has ONE name, its id from the screenplay (`B1`), used everywhere:
+`<Project>B1World.tsx`, the world id `b1` in the composition, the heading `## B1 · ...` in the camera plan.
 
 | File | Holds |
 |---|---|
 | `<Project><Passage>Cues.ts` | where every object sits (world pixels) and when it arrives (spine seconds), each cue beside the word it lands on |
 | `<Project><Passage>Parts.tsx` | one component per object, drawn at second `t` |
 | `<Project><Passage>World.tsx` | the camera plan (`KEYS`) and the assembly; the review composition |
-| `<Project>...Theme.tsx` | the look kit, shared by the video's passages in that look: the approved CSS, scoped; fonts, glyphs, palette; no motion |
+| `<Project><Look>Theme.tsx` | the look kit, shared by the video's passages in that look: the approved CSS, scoped; fonts, glyphs, palette; no motion. Two looks in one video = two kits, each with its own scope class and its own prefix on every SVG id (`ab-key`, never `key`): two worlds can be on screen together during a join, and SVG ids are global |
 
 The camera plan is a list of `CamKey` for `BoardCamera` (`src/board/camera.tsx`): the view to rest on
 (`[centre x, centre y, visible width]`) and the second the move LANDS, which is the start of the word. `checkKeys`
 refuses a plan where a move starts before the one before it has landed.
 
+**The wall is three layers, and `BoardCamera` draws none of them** (a comment in it mentions a `wall`; there is no such
+prop). (1) The wall itself is a `<Wall>` object in the passage's Parts file, the FIRST child of `BoardCamera`, in world
+pixels and larger than any shot, so its surface travels with the camera. (2) The pools of light sit in world pixels too,
+behind the thing they light. (3) Grain and vignette come AFTER `BoardCamera`, fixed to the screen. Behind it all the look
+kit's root class has the wall's colour, so no move can show an edge. A metal wall as it was built, with the order of the
+layers: `reference/SteelWall.tsx`.
+
 The same plan, in words, is the video's `CAMERA-PLAN.md` at the project root: one row per beat, five columns (the
 beat's number, draft time, what he says, what the camera does and in which direction, what arrives). It is written BEFORE the code and it
-is what Mike corrects. (The kitchen's first one was written beside its test, in `_previews/board-proof/`.)
+is what Mike corrects. One section per passage, its heading starting with the passage's name (`lint_docset.py` looks it
+up). Two real rows, and the two keys the first became:
+
+| # | Draft time | He says | The camera | What arrives or moves |
+|---|---|---|---|---|
+| 2 | 0:49.2 | "which in this case is a repo" | pushes IN on the plate | the tag "= a repo" slides out of the plate on "repo" |
+| 5 | 0:53.5 | "and the chef receives and reviews the order." | pulls BACK and RIGHT to make room | the CHEF station drops in beside the ticket on "chef"; a highlighter runs down the five rows as it reviews |
+
+```ts
+{ land: 190.86, dur: 0.62, view: V.head, roll: 0.4, drift: 0.008 },   // "every repo": back and down, the repo drops in
+{ land: 191.66, dur: 0.46, view: V.term, roll: -0.4 },                // "has one command": in on the terminal
+```
 
 Rules for the world:
 
 - Objects are laid out with wall between them. Two objects never touch edge to edge.
 - A wide shot that shows a whole process must fit in one frame at 0.7x zoom or more, or its labels cannot be read
-  (the kitchen's first layout needed 0.62x and was pulled tighter).
+  (a first layout that needed 0.62x was pulled tighter).
+- Lay the wall out in the order he talks, left to right, with a second row under it when the talk returns or drops a
+  level. The fast travels are then short, and the big pull back has a picture to show.
+- A part that flies or is carried never runs ahead of the camera: the follow lands when the part lands. (In the first
+  test the task got to the kitchen before the picture did.)
+- A new place is never left empty: something happens in it within about a second of its opening.
 - Text is real text (HTML), so it stays sharp at any zoom. No fine line patterns on the wall: they shimmer under a
   slow push. Motion blur stays light (the reference is sharp in its fastest moves).
 - Every rest drifts: a slow push, about 1% of the width a second.
@@ -124,11 +187,18 @@ Rules for the world:
 
 ### 4. THE MOTION TEST, before the board is built
 
-About 10 to 15 seconds of the hardest passage, rendered with his voice, plus the `CAMERA-PLAN.md`. Mike watches it
-and approves it or corrects it. Then the rest is built.
+10 to 15 seconds, the hardest stretch of the first passage, rendered with his voice, plus that passage's whole camera plan
+in words. ONLY that stretch is built: the look kit, the objects it needs, its keys. Mike watches it and approves it or
+corrects it. Then the rest of the passage is built, then the others. (A passage under 20 seconds is its own test.)
 
 **No pre-approval covers this step.** If Mike has pre-approved the gates and gone to bed, the run stops here and
-waits. The kitchen's test took one minute to render; skipping it cost a night and a day.
+waits. The first test took one minute to render; skipping it had cost a night and a day.
+
+His answer goes on record the same minute, in the `Motion test:` line of the project log's `BOARD PASSAGES` block, in his
+words and with the date. `comp-builder` stops when that line says anything else.
+
+A video with several looks needs ONE motion test. A later look needs its parts approved (step 2), and its first passage is
+shown to Mike before any other passage in that look is built.
 
 ### 5. Measure our own render
 
@@ -143,46 +213,113 @@ Then the usual frame check: an overview sheet at 2 frames a second, and every fr
 
 ### 6. Into the composition
 
-Built on the kitchen video (2026-12-20). A world is not a new kind of cover: the cover rows it replaces KEEP their
-row, their ref and their times in `COVER-PLAN.json` and in the comp's `COVERS`, so every plan document and every lint
-still lines up. Three things change:
+A world is not a new kind of cover: the cover rows it stands for KEEP their row, their ref and their times in
+`COVER-PLAN.json` and in the comp's `COVERS`, so every plan document and every lint still lines up. The code to write
+into the composition is **`reference/mount.tsx`** (the two clocks, the `world` rows, the hold at a cut). Three things:
 
-- **The comp** marks those rows `world: '<id>'` and draws the world at the SPINE second that is airing: the inverse
-  of `sh()`, which holds still through a card pause (`spineAt` in `Kitchen.tsx`). Consecutive rows of one world need
-  nothing between them: the world's own camera travels, so every in-chapter slide inside the passage is deleted.
+- **The comp** marks those rows `world: '<id>'` and draws the world at the SPINE second that is airing: `spineAt`, the
+  inverse of `sh()`, which holds still through a card pause. Consecutive rows of one world need nothing between them:
+  the world's own camera travels, so no transition of any kind sits inside a passage.
 - **`COVER-PLAN.json`** lists the passages: `board_passages: [{world, tIn, tOut, comp, plan: "CAMERA-PLAN.md, section X"}]`.
-  `lint_docset.py` then requires `CAMERA-PLAN.md` at the project root with a section for each one.
+  `world` = the world id (`b1`), `tIn` / `tOut` = SPINE seconds, `comp` = the world's file (`<Project>B1World.tsx`), `plan`
+  ends in the passage's name (`section B1`). A world that comes back later in the video is a second row with the same
+  `world`. `lint_docset.py` then requires `CAMERA-PLAN.md` at the project root with a heading starting `B1` for each one.
 - **The joins.** Into a world from an old page: match the frame (the world's first view is the page's last framing,
   measured, not guessed) and use a plain fade, or the house cross-fade when the two pictures differ. Out of a world:
-  the next cover's own move. A library engine or a slide that used to show the old page on one side must show the
-  world, held on the frame at the cut (`ChartFor` with `lo` / `hi` does both).
+  the next cover's own move. A library engine that shows a board row on one side must show the world, held on the frame
+  at the cut (`ChartFor` with `lo` / `hi`).
+
+What the joins taught, all seen on frames:
+
+- **Matching a frame means every measure of it.** A label 35 px shorter than the old page's doubled a name during a 0.5 s
+  fade. Lay the two pictures over each other before calling them matched.
+- **The last view needs time at rest.** A close-up that landed two frames before the next chapter card started turning
+  was never seen. The last key lands at least half a second before the join starts, on an earlier word if it has to.
+- **A face scene inside a passage:** the world keeps running underneath, on the same clock, so the camera is already
+  where the words are when the picture comes back. No key and no arrival he must see lands under the face. The cut from a
+  board INTO a face is a plain cross dissolve (Mike, 2026-12-20: "remove the glitch transition and use normal cross
+  dissolve"), the one exception to the rule that a cut to his face is never a plain fade; the cut back out is the video's
+  own face pick.
+- **A title card inside or beside a passage** pauses the spine, so the world stands still under it. Never put a key across it.
+- **Two boards back to back:** neither camera may be moving while both are on screen. The shared camera's motion blur is one
+  SVG filter with one fixed id, so the two would share it. The rest at the end of a passage, and a first view that stands
+  still, already see to that.
 
 The assets a world loads sit in the video's `assets/board/`.
+
+**Sound.** A board is quiet. In the first board video (12 minutes, seven worlds) the arrivals, pushes and stamps carry NO
+sound; the one effect on a board is a soft whoosh (`cinematic-whoosh-06`) under the big pull back. The movement is
+carried by the music: a mellow, steady bed, with its own hits placed on the big camera moves. The beds that worked and
+ten more like them are on the theme's page (`effects_catalog.py report --theme board-camera-2026`); how loud a bed sits is
+the video's own ruling, never this file's.
+
+### 7. Corrections, after Mike has seen it
+
+His two notes on the first finished video were the same fault: items that lit together on the LAST word of a list
+instead of each on its own. So, before he sees a passage, read every list in it against the word timings.
+
+A correction is a re-render of its own seconds, spliced in, never the whole video: the changed window through
+`scripts/render_comp.py --mode final --frames A-B`, then one ffmpeg concat with the finished mix's audio copied. The window
+starts and ends where the camera is AT REST and nothing is arriving, one key before the change and one after it: a seam
+inside a move, or inside the settle after one, shows as a small jump. Check the frames on both sides of every seam.
+`render_comp.py` refuses to start under 5 GB free: read what it prints before you splice.
+
+## A board planned from the start, step by step in the graph
+
+The first board video got its worlds AFTER a draft. A video whose screenplay already calls for boards goes in this order.
+The graph has no board step of its own, so the session does the lines in bold. (Written 2026-12-21 from the graph's code;
+no video has been through it from the start yet. Correct it here when one has.)
+
+| When | What happens for a board passage |
+|---|---|
+| Screenplay | the VISUAL-PLAN names each passage: an id (`BOARD B1`), its beats, its theme in a sentence. 15 s or more each. A passage may be a chapter, two beats of one, or a 30 to 60 s scene in a regular mix |
+| Project log, before the plan step | **the session writes the block below into `Hard constraints`**: the coverage, music, edit-plan, transition and comp agents are all handed that file (the asset builders and `visual-qa` are not) |
+| GATE spine | the word timings are final. No cue is written before this |
+| `coverage` | the passage is consecutive `animated-chart` rows in `cover_beats` with no gap, one row per beat of talk, its chart id in `asset` (`C5`), one chart id per SUBJECT of the wall. Each id's `containers[]` row says what it is in `shows`, starting `BOARD B1, PARTS, NOT A SCREEN. Theme: ...`: that text is all the parts' builder and `visual-qa` are given. No Envato clip, picture, slide, receipt or whiteboard inside the window. A real document he names goes before or after the passage, or into the wall as a framed object. `board_passages` stays OUT for now: the document check after this step fails a plan that lists passages with no `CAMERA-PLAN.md` |
+| GATE plan | Mike sees which seconds are boards |
+| `assets` | `chart-builder` draws the PARTS of each subject, not screens (step 2), as `assets/charts/<id>.html` + `<id>-<state>.png`; `visual-qa` judges them against the theme. The graph wants at least one picture per id, which these are |
+| `edit_plan`, `transitions` | event rows on his words; NO transition row between two rows of one passage, only at its two ends |
+| **GATE blueprint: hold it here** | **(1) Mike approves each look from its page `look-<id>.html` (step 2). (2) `board-builder` writes the first passage's whole plan and builds its 10 to 15 s test; the session renders and measures it; Mike rules; the session writes his answer in the log's `Motion test:` line (step 4). (3) The rest of that passage, then the others. (4) The session merges the plans into `CAMERA-PLAN.md` and adds `board_passages` to `COVER-PLAN.json` (step 6). Only then is the gate approved** |
+| `comp_build` | `comp-builder` MOUNTS the finished worlds (`reference/mount.tsx`); it does not build them, and it stops if the motion test has no approval on record |
+| `verify_comp` | measures every passage of the draft. A stretch under 8 s is not judged: look at that one by eye |
+
+The block for the project log (fill in the brackets):
+
+```
+- **BOARD PASSAGES ([Mike's words], [date]).** Rules: video-creation/longform-edited/skills/board-camera/board-camera.md.
+  B1 = [chapter and beats], theme [sentence]. B2 = ...
+  For the coverage plan: consecutive animated-chart rows, nothing else inside the window, each id's `shows` starting
+  "BOARD B1, PARTS, NOT A SCREEN. Theme: ...", and no `board_passages` key yet. For the edit plan and the transitions: no
+  transition row inside a window. For the comp-builder: the worlds are built by board-builder; mount them, never build
+  a page. Motion test: [not approved yet / approved by Mike on date].
+```
 
 ## Who builds a world: the `board-builder` agent
 
 `.claude/agents/longform-edited/board-builder.md` (Fable at max effort; the Opus fallback is automatic). It builds ONE
 passage: the camera plan in words first, then the world's three files, then its own check on still frames. It never
-renders video and never touches the composition. On the kitchen video four of the seven worlds were built in the main
-session and three by general agents from a written brief; that brief is now this agent, so it outlives the video's
-folder. What it builds on is shared kit in the Remotion repo, `src/board/`: `camera.tsx`, `ease.ts` (the maths),
-`review.tsx` (the review composition) and `demo.tsx` (the smallest world, runnable on its own). A full-size world to
-read: `reference/` beside this file.
+renders video and never touches the composition. What it builds on is shared kit in the Remotion repo, `src/board/`:
+`camera.tsx`, `ease.ts` (the maths), `review.tsx` (the review composition) and `demo.tsx` (the smallest world, runnable on
+its own). A full-size world to read, and two look kits: `reference/` beside this file.
 
 The session that drives the video does the rest, in this order:
 
 1. **Brief it.** One prompt per passage: the project folder and its prefix, the passage's name, its window on the
-   spine and its draft offset, the word-timings JSON and the spine file, where the approved look lives (and the
-   project's look kit in Remotion when it has one), the fact source, and what the passage replaces and joins.
-2. **The first passage goes alone, and it is the motion test** (step 4): the hardest 10 to 15 s, or the first whole
-   passage. It also creates the project's look kit when there is none. Mike approves it before any other passage is
-   dispatched. No pre-approval covers that.
+   spine and its draft offset, every face scene and every pause inside that window, the word-timings JSON and the spine
+   file, WHICH look it is in, its look sheet and where its approved parts live (and that look's kit in Remotion when it
+   exists), the fact source, what the passage replaces and joins, and whether to build the TEST stretch (which seconds)
+   or the whole passage. **The draft offset** is every pause before the passage added up: title cards (1.5 s each unless
+   the video says otherwise), clip inserts, and the `spine pause` rows of `EDIT-PLAN.md`. It only sets the time printed on
+   the review; the world itself runs on spine seconds.
+2. **The first passage goes alone, its test stretch first** (step 4). It also creates the look kit. When Mike has approved
+   the test, send the SAME builder on to finish the passage. No other passage is dispatched before that, and no
+   pre-approval covers it.
 3. **Then the rest, side by side if you like.** Each builder has its own files and its own bundle entry, so two
    builders do not collide. Check the run queue first: they bundle and shoot stills.
 4. **When a builder reports:** register its review composition in `Root.tsx`, render it with the chunked renderer
    (`--comp <Project><Passage>Review`, `--public-dir <project>/_previews/board/public`, `--crf 18`), run
    `motion_read.py <clip> --gate board`, look at an overview sheet (`frame_sheets.py`), and send what you find back to
-   the same builder. Then Mike sees it.
+   the same builder. Then Mike sees it: his voice only, no music, the video's own time printed in the corner.
 5. **Mount it** (step 6) and merge the builder's plan file into the project's `CAMERA-PLAN.md`, one section a passage.
 
 The longform graph does not spawn this agent: the session dispatches it. (Open, like the motion-test gate below.)
@@ -212,3 +349,7 @@ The longform graph does not spawn this agent: the session dispatches it. (Open, 
 - **2026-12-20, the `board-builder` agent.** Mike: "yes, we need a dedicated agent for it". The brief three of the
   kitchen's worlds were built from became the agent; the maths, the review composition and a demo world moved into
   the shared kit `src/board/`; rule 1 of the kitchen was kept in `reference/` as the full-size example.
+- **2026-12-21, the skill stands on its own.** Mike: "make sure the skill associated with the board camera effect has all
+  the necessary information ... the skill and agent made for it, should be the source of truth." Moved in from the first
+  video's own files: how to make a new look, the mounting code, both look kits whole, the joins, sound, corrections, and
+  the order of work for a video whose boards are planned from the start.

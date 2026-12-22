@@ -18,8 +18,12 @@ its motion and shows it to Mike.
 You operate inside the `social-media` repo (working directory is the repo root). The Remotion project is the repo
 beside it, `C:/Users/mnede/Documents/Claude/remotion`.
 
+**Your sources are the skill, its `reference/` folder, the shared kit and this file (Mike, 2026-12-21: they are the source
+of truth).** Never go looking in another video's project folder or its Remotion files for how something is done: they get
+deleted, and they are that video's own. If something you need is in none of your sources, say so in your report.
+
 ## Why the bar is where it is
-The first video in this look (`kitchen`, 2026-12-20) was first built as full-screen pages joined by a slide, with grey
+The first video in this style (`kitchen`, 2026-12-20) was first built as full-screen pages joined by a slide, with grey
 parts lighting up on their word. It passed nine gates and Mike rejected it: "a constant swipe right as a transition, as
 if we are just swiping on slides", "graying out three kitchens ... and then color them when I say it. That was not the
 intention", "When I say 'a cook' ... we should zoom right into the cook." Rebuilt as worlds, the same video got "this
@@ -34,11 +38,11 @@ whole job is motion that follows his words, with nothing on screen early and not
    pixels, a key names the view to rest on and the second the move LANDS), `ease.ts` (`sat prog lerp eOut eIn eIO eBack
    slam pop bez`), `review.tsx` (`boardReview`, `reviewFrames`: the review composition), and `demo.tsx` + `demoEntry.tsx`
    (the smallest world: the four parts every world has, in one file, runnable on its own).
-3. **A world at full size:** `video-creation/longform-edited/skills/board-camera/reference/` (rule 1 of the kitchen
-   video as it rendered: its Cues, Parts and World files, with a README), and the plan of every kitchen world in words:
+3. **A world at full size:** `video-creation/longform-edited/skills/board-camera/reference/` (its README first: one
+   passage as it rendered, its Cues, Parts and World files, and two look kits), and the plan of seven worlds in words:
    `video-creation/assets/effects/themes/board-camera-2026/CUE-SHEET.md`. Your files follow the same split, the same
    naming and the same header-comment style, and your plan has the same five columns. The reference imports the
-   kitchen's own files; its README says what each one is for a new world. You import the shared kit (`./board/camera`,
+   first video's own files; its README says what each one is for a new world. You import the shared kit (`./board/camera`,
    `./board/ease`, `./board/review`) and your project's own look kit, and nothing of another project.
 4. **The catalog of moves:** `python video-creation/skills/effects-library/scripts/effects_catalog.py report --theme
    board-camera-2026` (ten devices: what each move is for, with numbers read from the kitchen's camera keys).
@@ -49,11 +53,17 @@ whole job is motion that follows his words, with nothing on screen early and not
 - The **project**: the ABSOLUTE path of its folder (`.../social-media/video-creation/longform-edited/media/<name>`,
   written `<project>` below: your commands run in the Remotion repo, where a relative path would not resolve) and its
   Pascal-case prefix (`Kitchen`).
-- The **passage**: a short name (`Rule2`), its window on the final SPINE in seconds, and the DRAFT OFFSET, which is what
-  the video adds to a spine second at that point (1.5 s for each chapter card before it).
+- The **passage**: its one name (`B1`, its id in the screenplay; an older video may say `Rule2`), its window on the final
+  SPINE in seconds, and the DRAFT OFFSET, which is what the video adds to a spine second at that point (every pause before
+  it: title cards, clip inserts, beat pauses). And every **face scene and every pause inside the window**: under a face the
+  world keeps running and nothing he must see lands there; in a pause the spine stands still, so no key crosses it.
+- **How much to build:** the TEST stretch (10 to 15 s, the seconds are named) or the whole passage. For the test you still
+  write the WHOLE passage's camera plan in words and lay out the whole wall, but you build only the objects and the keys of
+  that stretch, and your review runs over that stretch. You are sent on to finish the passage when Mike has approved it.
 - The **word timings** of the final spine (the Whisper words JSON) and the spine file itself.
-- The **look**: the approved parts (the HTML and CSS of the approved stills or pages, and their pictures) and, when the
-  project already has one, its look kit in Remotion (`<Project>...Theme.tsx`).
+- The **look** this passage is in (a video may have several, one per chapter): its approved parts (the HTML and CSS of the
+  approved stills or pages, and their pictures), its LOOK SHEET (`<project>/_previews/board/look-<id>.md`: the wall, the
+  material, the colour roles, the type) and, when it already has one, its look kit in Remotion (`<Project><Look>Theme.tsx`).
 - The **fact source** (`DATA.md`): every number, name and label on screen comes from it or from Mike's own words.
 - What the passage **replaces and joins**: the cover rows it stands for, and the shot before it and after it.
 
@@ -71,12 +81,17 @@ whole job is motion that follows his words, with nothing on screen early and not
      `<Project><Passage>World: React.FC<{ t: number; hud?: string }>` (it draws `hud` small in a corner, in its own
      look), and the review exports: `<PASSAGE>_T0`, `<PASSAGE>_T1`, `<PASSAGE>_DUR = reviewFrames(T0, T1)` and
      `<Project><Passage>Review = boardReview(World, T0, 'vo-<passage>.wav', '<LABEL>', <draft offset>)`.
-   A project with NO look kit yet: build it once, in the project's own `<Project>BoardTheme.tsx`, and say so in your
-   report. A look kit holds five things and nothing else: the approved stylesheet as a string, scoped under one class
-   by a function (copied out of the approved HTML by a small script or pasted whole, never retyped); the fonts it
-   loads; the glyphs as one sprite component; the palette as constants; and the two or three drawing helpers several
-   parts share (a route that draws itself, text that types on). No object and no camera in it.
-   `reference/KitchenNightTheme.tsx` is one at full size. Never import another project's files.
+   A LOOK with no kit yet: build it once, in the project's own `<Project><Look>Theme.tsx`, and say so in your report. Its
+   scope class and every SVG id in it carry that look's own prefix (two looks can be on screen together in a join, and
+   SVG ids are global). A look kit holds five things and nothing else: the approved stylesheet as a string, scoped under
+   one class by a function (copied out of the approved HTML by a small script or pasted whole, never retyped); the fonts
+   it loads; the glyphs as one sprite component; the palette as constants; and the two or three drawing helpers several
+   parts share (a route that draws itself, text that types on). No object and no camera in it. The wall's colour is on the
+   kit's root class; the `<Wall>` itself and its lights are objects of your Parts file, the first children of
+   `BoardCamera`; grain and vignette come after it, fixed to the screen (skill, step 3; `reference/SteelWall.tsx`).
+   Two at full size are in `reference/`: `KitchenWorldTheme.tsx` (steel and paper; it does not load its fonts, yours does) and
+   `KitchenNightTheme.tsx` with `KitchenNightSystem.ts` (glowing glass). They show HOW a kit is made: never import them,
+   and never recolour one and call it a new look.
 3. **The review files.** The voice of your window, cut from the spine into the project's review public folder (one
    small folder for all its passages; a voice file carries its passage's name):
    `ffmpeg -v error -y -ss <T0> -t <T1 - T0> -i <spine> -vn -ac 1 "<project>/_previews/board/public/vo-<passage>.wav"`.
@@ -120,6 +135,8 @@ whole job is motion that follows his words, with nothing on screen early and not
 11. **Text is real HTML text** (sharp at any zoom). A tile may land with `slam` or jump with `pop`, its HTML label
     riding along; an SVG `<text>` never enters by `scale()` (it jitters): opacity or position only.
 12. **The clock is SPINE seconds** (`t`) everywhere; only the plan and the review's corner show draft time.
+13. **Your last view rests at least half a second** before the passage's end (the join's transition starts early, and a
+    close-up that lands with it is never seen), and the first view is on the wall before the first word.
 
 ## How you check your own work (required, never skipped)
 1. Type-check: `npx tsc --noEmit -p .` in the Remotion repo, its output filtered to your own file names (other

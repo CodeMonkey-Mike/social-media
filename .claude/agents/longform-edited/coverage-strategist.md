@@ -38,9 +38,11 @@ You operate inside the `social-media` repo (working directory is the repo root).
    never as a muted cover. Your plan carries them as `clip_inserts[]` (schema below); the graph dry-runs every
    `splice_at` against the silence-trough snapper and halts the plan on a boundary with no trough.
 5c. `video-creation/longform-edited/skills/board-camera/board-camera.md`, ONLY when the screenplay's VISUAL-PLAN calls
-   for a board (one world, one camera): a board passage is ONE continuous cover with a camera plan, beat by beat (what
-   he says, what the camera does, what arrives). Never one full-screen page per stop, and never a part that waits on
-   screen greyed out for its word.
+   for a board (one world, one camera): a board passage is ONE unbroken picture, planned as consecutive `animated-chart`
+   rows, one per beat of talk, with the chart id in `asset`; each row's `what` says what he names there and what arrives.
+   Never one full-screen page per stop, and never a part that waits on screen greyed out for its word. The camera plan is
+   not yours (`board-builder` writes it). The exact rows, and why `board_passages` stays out of your plan: the skill's
+   section "A board planned from the start".
 6. `persona/persona.json` — voice, brand, what a real chart/coin looks like, no-em-dash, etc.
 7. The **final-spine word-level transcript** you are handed (`*.medium-words.json`) — the timecode source of
    truth for every beat's `tIn`/`tOut`. Cue strictly off the transcript; omit anything he did not say.

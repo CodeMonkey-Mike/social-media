@@ -50,6 +50,10 @@ it never discovers what is missing.
 8. `video-creation/longform-edited/skills/clip-inserts/clip-inserts.md` when COVER-PLAN.json carries `clip_inserts`
    (a third-party clip that plays with its OWN voice while the spine pauses): the seed already holds one `[INSERT]`
    row per insert at its `splice_at`.
+9. `video-creation/longform-edited/skills/board-camera/board-camera.md` when a cover row is part of a BOARD (its chart
+   id's `containers[]` row has a `shows` starting `BOARD <id>`): one world and a camera that never cuts. One row per thing that arrives, on its own word; no
+   transition row between two rows of the same board, only at its two ends; no sound per arrival (its "Sound" paragraph); a beat pause inside it freezes the whole world, so
+   put it elsewhere or flag it. The parts' pictures count as placed through the id.
 
 ## What you author (the judgment slices)
 - **Sub-point spotlight rows**: one `[DIAGRAM]`/`[CHART]`/`[CONTAINER]` row per STATE, at the word onset
