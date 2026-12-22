@@ -22,7 +22,6 @@ import os
 import re
 import sys
 import time
-from typing import cast
 from .cleanup_types import Plan
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -83,7 +82,7 @@ def plan(repo_root: str, age_days_max: int = 30) -> Plan:
     if not os.path.isdir(projects):
         return out
     now = time.time()
-    for entry in sorted(cast(list[os.DirEntry[str]], scan(projects)), key=lambda e: e.name):
+    for entry in sorted(scan(projects), key=lambda e: e.name):
         if entry_kind(entry) != "dir":
             continue
         for sid, paths in sorted(sessions_in(os.path.join(projects, entry.name)).items()):
