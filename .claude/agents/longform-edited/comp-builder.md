@@ -67,9 +67,11 @@ You operate inside the `social-media` repo (working directory is the repo root).
 5. `assets/captions.json` + the generated `remotion/src/<Project>Captions.ts`: import `ZCAPTIONS` and
    `CAPTION_WINDOWS`; render only inside the windows, topmost, the §8 Montserrat style verbatim.
 5b. `video-creation/longform-edited/skills/board-camera/board-camera.md`, ONLY when the plan has a board passage:
-   it is built with the shared camera `./board/camera` (one world, a list of views that land on the word), never as
-   pages joined by a slide, and `motion_read.py --gate board` must print `BOARD-MOTION PASS` on that passage of the
-   draft. If the plan has a board and Mike has not approved its motion test, STOP and say so: no pre-approval covers it.
+   its world is already built (by `board-builder`, on the shared camera `./board/camera`) and you MOUNT it (step 6, with
+   the code in `reference/mount.tsx` beside the skill), never as pages joined by a slide; `motion_read.py --gate board`
+   must print `BOARD-MOTION PASS` on that passage of the draft. A board's `assets/charts/<id>.spec.md` lists parts, not a
+   choreography for you. STOP and say so if a world's files are missing, or if the `Motion test:` line of the
+   `BOARD PASSAGES` block in `PROJECT-LOG.md` (`Hard constraints`) does not say Mike approved it: no pre-approval covers it.
 6. `video-creation/assets/transitions/README.md` + `library.json` for the engines; copy each used id's plates /
    tiles / masks / sfx into the project's `assets/transitions/` (lint_transition_assets.py checks `row.params`).
 
