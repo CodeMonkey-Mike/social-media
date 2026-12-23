@@ -965,10 +965,10 @@ def s_captions(state: ShortState) -> C.NodeUpdate:
     # solana 2026-12-14). Which words a span keeps, and why, is short_captions.words_in_span.
     full = json.loads((proj / "spine" / "FINAL-TIME-words.json").read_text(encoding="utf-8"))
     # wl = every kept word (final time): a group's END is its last word's end (the '353x' hold, lets-get-rich 2026-11-01)
-    rows, wl, r = SC.caption_rows(BUILD_CAPTIONS, full, table["spans"], work)   # r = a FAILED builder run, else None
+    fixes = _mishear_fixes(_mishear_source(proj), _sh_fn(proj, scope)[0])
+    rows, wl, r = SC.caption_rows(BUILD_CAPTIONS, SC.fix_words(full, fixes), table["spans"], work)   # r = a FAILED builder run, else None
     if r is not None:
         return C.fail_node(state, node, "build_captions.py failed on the FINAL-TIME words", (r.stderr or r.stdout)[-600:])
-    fixes = _mishear_fixes(_mishear_source(proj), _sh_fn(proj, scope)[0])
     fps = float(table.get("fps") or 30)
     band = _pres_caption_band(proj) if pres else None
     ss_wins = _pres_windows(proj, "SCREENSHARE") if band else []

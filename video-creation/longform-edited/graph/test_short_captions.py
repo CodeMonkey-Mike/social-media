@@ -77,3 +77,27 @@ def test_caption_rows_never_cross_a_span_seam(tmp_path: Path) -> None:
     assert not any("live" in h.lower() and "dtcc" in h.lower() for _, h in rows), said
     assert len(wl) == 6
     assert json.loads((tmp_path / "FINAL-TIME-words.span-02.json").read_text(encoding="utf-8"))["segments"][0]["words"][0]["word"] == " DTCC"
+
+
+def slope() -> dict[str, Any]:
+    return {"segments": [{"words": [w("It", 10.0, 10.1), w("is", 10.1, 10.2), w("in", 10.2, 10.3), w("a", 10.3, 10.4), w("slope", 10.4, 10.8)]}]}
+
+
+def test_a_fix_that_the_grouping_would_split_is_applied_to_the_words() -> None:
+    out = SC.fix_words(slope(), [("It is in a slope", "It isn't a slope", [10.05])])
+    ws = out["segments"][0]["words"]
+    assert texts(ws) == ["It", "isn't", "a", "slope"]
+    assert (ws[1]["start"], ws[1]["end"]) == (10.1, 10.3)      # the new word keeps the seconds of the two it replaces
+
+
+def test_a_fix_touches_only_its_own_moment_and_never_the_input() -> None:
+    full = slope()
+    assert texts(SC.fix_words(full, [("It is in a slope", "It isn't a slope", [55.0])])["segments"][0]["words"]) == ["It", "is", "in", "a", "slope"]
+    SC.fix_words(full, [("It is in a slope", "It isn't a slope", [10.05])])
+    assert texts(full["segments"][0]["words"]) == ["It", "is", "in", "a", "slope"]
+
+
+def test_a_fixed_word_keeps_its_punctuation_and_an_untimed_fix_is_left_to_the_groups() -> None:
+    full = {"segments": [{"words": [w("The", 1.0, 1.1), w("thread,", 1.1, 1.5), w("is", 1.6, 1.7)]}]}
+    assert texts(SC.fix_words(full, [("thread is", "threat is", [1.2])])["segments"][0]["words"]) == ["The", "threat,", "is"]
+    assert texts(SC.fix_words(full, [("thread is", "threat is", None)])["segments"][0]["words"]) == ["The", "thread,", "is"]
