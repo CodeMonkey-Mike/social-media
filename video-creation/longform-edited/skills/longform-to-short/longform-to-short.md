@@ -333,6 +333,10 @@ One continuous bed across the whole short, chosen from the project's `MUSIC-PLAN
 bed that scored the chapter the hook came from), at the house level (~16-18 dB under VO — measure LUFS,
 never guess). Optional: a soft whoosh on each seam. The CTA line sits at VO level, not under the bed.
 
+**The longform's HITS do not come along by themselves (quantum 2026-12-23).** The VO is cut from the spine, so a riser or a boom that
+sits on a chart's move is missing and the move plays in silence. Take it over from the EDIT-PLAN rows into `assets/short/hits.json`
+(`[{"file": <repo-relative>, "at": <short second>, "gain_db": -8, "play_s": 0.75}]`, the row's own gain): `mix_short.py` lays them.
+
 **A NO-MUSIC video's short has no bed either (pieverse 2026-11-14, in code: `mix_short.py`).** When `MUSIC-PLAN.json` says
 `"no_music": true` (Mike's ruling on record) the mix lays no bed, and `"no_sfx": true` drops the seam whoosh: the short is the VO
 spans + the shared CTA take. Default until Mike rules otherwise; adding a bed later is an audio-only re-mix (`--redo s_mix`).
