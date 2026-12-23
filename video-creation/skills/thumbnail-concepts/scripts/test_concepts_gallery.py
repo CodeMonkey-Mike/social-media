@@ -80,3 +80,9 @@ def test_missing_pictures_are_listed_not_failed(tmp_path: Path):
     listed = G.missing_files(LIB, tmp_path)
     assert any(line.startswith("quantum-12-lightning: quantum-2026-12/concept-12-lightning.jpg") for line in listed)
     assert G.problems(LIB) == []
+
+def test_a_card_never_shows_the_same_badge_twice():
+    for cid, row in LIB["concepts"].items():
+        texts = G.badges(row).split("</span>")[:-1]
+        labels = [t.split(">")[-1] for t in texts]
+        assert len(labels) == len(set(labels)), (cid, labels)

@@ -122,10 +122,11 @@ def esc(value: Any) -> str:
 
 def badges(row: Row) -> str:
     items = [("winner", "winner")] if row["status"] == "winner" else []
+    words = "words in code" if row["words_in_code"] else "words in the picture"
     items.append(("", row["mode"]))
-    if row.get("family"):
+    if row.get("family") and row["family"] != words:          # a family named after its words would say it twice
         items.append(("", row["family"]))
-    items.append(("", "words in code" if row["words_in_code"] else "words in the picture"))
+    items.append(("", words))
     return "".join(f'<span class="badge {cls}">{esc(text)}</span>' for cls, text in items)
 
 
