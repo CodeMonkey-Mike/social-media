@@ -114,7 +114,9 @@ whole job is motion that follows his words, with nothing on screen early and not
    -f f32le -` into numpy, the level of every 10 ms): the word starts where the level climbs out of the dip before it.
    An arrival may lead its word by about 2 frames; it never trails it.
 4. **Every camera move is a zoom joined to a travel:** a push into the thing named, a pull back that makes room for the
-   next, or a fast travel across bare wall. A move lasts 0.4 to 0.9 s; a long travel or the big pull back up to 1.7 s.
+   next, or a fast travel across bare wall. A move lasts 0.4 to 0.9 s, never under 0.4 (it reads as a jump), 0.55 or more
+   when it crosses the wall or there is something to read at either end; a long travel or the big pull back up to 1.7 s.
+   At every instant of a travel part of one object is in the picture (arc wider with `rho` above 1, or move them closer).
    It LANDS on the word: the key's `land` is the word's start, a tenth of a second late at most, so the move happens
    BEFORE the word. The one exception is a follow, which lands when the part it rides with lands.
 5. **A process is shown running**, then the camera goes into one part of it: a slip travels a route, a counter counts,
@@ -125,7 +127,8 @@ whole job is motion that follows his words, with nothing on screen early and not
    on average, about two thirds of the moves or more changing the zoom, no rest over 4 s, and no hard cut, ever. The
    gate is the floor, not the aim: it fails only under a move every 4 s, under half the moves a zoom, or over a 15 s rest.
 8. **Nothing is cut by the frame edge at rest:** no cropped word, no sliver of a neighbour. Check every resting view
-   against the box of everything that exists at that second. (During a move anything may pass.)
+   against the box of everything that exists at that second. (During a move anything may pass.) A push in on a LABEL keeps
+   the thing it names in the picture. A plate lands from 1.25 times its size, not 1.5, or the edge cuts its first frame.
 9. **Objects have wall between them** and never touch. A wide shot whose labels have to be read is at 0.7x zoom or
    more (a visible width of 2740 px or less), and every label is at least 24 px tall on screen in the widest shot it
    rests in. The one big pull back that shows many copies may go wider, when the labels it needs are drawn larger for it.
@@ -135,9 +138,12 @@ whole job is motion that follows his words, with nothing on screen early and not
 11. **Text is real HTML text** (sharp at any zoom). A tile may land with `slam` or jump with `pop`, its HTML label
     riding along; an SVG `<text>` never enters by `scale()` (it jitters): opacity or position only.
 12. **The clock is SPINE seconds** (`t`) everywhere; only the plan and the review's corner show draft time.
-13. **Your last view rests at least half a second** before the passage's end (the join's transition starts early, and a
-    close-up that lands with it is never seen), and the first view is on the wall before the first word. When the shot
-    before is ANOTHER BOARD, your first view also stands still until that join is over (about half a second).
+13. **The last thing to happen has about a second at rest.** Your last view rests at least half a second before the
+    passage's end (the join's transition starts early, and a close-up that lands with it is never seen), and the first
+    view is on the wall before the first word. When the shot before is ANOTHER BOARD, your first view also stands still
+    until that join is over (about half a second).
+14. **Nothing is wiped on with a straight clip edge.** The one thing that waits dim is a CAPTION MOMENT's sentence, whole
+    and out of frame until the camera reaches it (`overlays.md` section 3; the brief names it).
 
 ## How you check your own work (required, never skipped)
 1. Type-check: `npx tsc --noEmit -p .` in the Remotion repo, its output filtered to your own file names (other

@@ -187,6 +187,25 @@ Rules for the world:
 - Every rest drifts: a slow push, about 1% of the width a second.
 - When the camera goes inside an object, the object may open up to make room, and its neighbours move out of the way.
 
+What a failed motion test taught (quantum, 2026-12-22: its first version was sent back by our own check, the second is
+the one Mike approved, "i like the video. keep going"):
+
+- **A push in on a LABEL keeps the thing it names in the picture.** The first version went so far into "A REFRIGERATOR"
+  that the machine was a sliver at the edge and a third of the frame was empty.
+- **No move under 0.4 s,** and 0.55 to 0.8 s when it crosses the wall or there is something to read at either end. Under
+  about 0.35 s a move reads as a jump (`motion_read.py` calls it a pop and does not count it).
+- **No empty frame inside a travel.** At every instant part of one object is in the picture: put the two objects closer,
+  or let the camera arc wider in the middle (`rho` above 1). Two nearly bare frames are the most allowed.
+- **Nothing is wiped on with a straight clip edge.** A thing that arrives is a whole thing that lands.
+- **A plate lands from 1.25 times its size, not 1.5:** from 1.5 the frame edge cuts it on its first frame.
+- **The last thing to happen in a passage has about a second at rest** to be seen.
+- **Aim well above the gate on zooms:** two thirds of the moves change the visible width clearly (1.3x or more in, 0.75x
+  or less out). An object that turns or spins and fills the frame confuses the tool, which then reads fewer zooms: let
+  the wall, its light or a still neighbour be seen moving with the camera.
+
+A sentence of his written on the wall (a CAPTION MOMENT, for a line he re-recorded) has its own rule:
+`../overlays/overlays.md` section 3.
+
 ### 4. THE MOTION TEST, before the board is built
 
 10 to 15 seconds, the hardest stretch of the first passage, rendered with his voice, plus that passage's whole camera plan
@@ -355,3 +374,7 @@ The longform graph does not spawn this agent: the session dispatches it. (Open, 
   the necessary information ... the skill and agent made for it, should be the source of truth." Moved in from the first
   video's own files: how to make a new look, the mounting code, both look kits whole, the joins, sound, corrections, and
   the order of work for a video whose boards are planned from the start.
+- **2026-12-23, quantum delivered.** The first video with FOUR board worlds in four looks (blue steel, Bitcoin orange and
+  brass, violet heist, amber clockwork), each built by its own `board-builder`, side by side once the first motion test
+  was approved. Mike approved all four looks at once from the look sheets, then the draft with one note, and called the
+  video excellent. The lessons of its first motion test are in step 3.
