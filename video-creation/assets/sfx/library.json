@@ -1884,6 +1884,150 @@
    "license": "from Mike's 2023 project; short SFX, no Content-ID code; confirm origin before a new commercial use outside Mike's channels"
   },
   {
+   "id": "lightning-01",
+   "folder": "lightning",
+   "file": "lightning/lightning-01.mp3",
+   "title": "Lightning 01 (the zap of the template)",
+   "duration_sec": 0.71,
+   "attack_sec": 0.28,
+   "peak_dbfs": -14.9,
+   "tail_sec": 0.42,
+   "type": "accent",
+   "mood_class": "tense",
+   "character": "electric zap, the shortest hit, a single hard crack",
+   "trigger": "the lightning clip of the same number (lightning-01-glow.webm or lightning-01-tight.webm): the zap starts on the clip's first frame, never on its own",
+   "best_for": "only with its own lightning clip (the effects theme electricity-2026). Place it so that its crack, the loudest moment (attack_sec), falls in a gap between two words; if its tail would ring over the next word, play only its start and fade it out over 0.30 s. -2 to -7.5 dB on the file under a voice at our level",
+   "used_in": [
+    "CodeMonkey 046 556.56 and 591.26",
+    "quantum CH6 927.72, -2 dB, played 0 to 0.45 s with a 0.30 s fade-out"
+   ],
+   "source": "the sound inside Mike's After Effects template 'Lightning 01.aegraphic' (a zip: the project and its zap), the pack he used in CodeMonkey 046; copy of the template in assets/effects/themes/electricity-2026/_source/templates/",
+   "license": "from Mike's own template pack (used in his CodeMonkey 046 video); origin per file unknown; short SFX, no Content-ID code; confirm origin before a new commercial use outside Mike's channels"
+  },
+  {
+   "id": "lightning-02",
+   "folder": "lightning",
+   "file": "lightning/lightning-02.mp3",
+   "title": "Lightning 02 (the zap of the template)",
+   "duration_sec": 1.33,
+   "attack_sec": 0.33,
+   "peak_dbfs": -0.3,
+   "tail_sec": 0.56,
+   "type": "accent",
+   "mood_class": "tense",
+   "character": "electric zap, a long crackle that runs low across the frame",
+   "trigger": "the lightning clip of the same number (lightning-02-glow.webm or lightning-02-tight.webm): the zap starts on the clip's first frame, never on its own",
+   "best_for": "only with its own lightning clip (the effects theme electricity-2026). Place it so that its crack, the loudest moment (attack_sec), falls in a gap between two words; if its tail would ring over the next word, play only its start and fade it out over 0.30 s. -2 to -7.5 dB on the file under a voice at our level",
+   "used_in": [
+    "CodeMonkey 046 571.50 and 582.15",
+    "quantum CH6 841.68, -7.5 dB"
+   ],
+   "source": "the sound inside Mike's After Effects template 'Lightning 02.aegraphic' (a zip: the project and its zap), the pack he used in CodeMonkey 046; copy of the template in assets/effects/themes/electricity-2026/_source/templates/",
+   "license": "from Mike's own template pack (used in his CodeMonkey 046 video); origin per file unknown; short SFX, no Content-ID code; confirm origin before a new commercial use outside Mike's channels"
+  },
+  {
+   "id": "lightning-03",
+   "folder": "lightning",
+   "file": "lightning/lightning-03.mp3",
+   "title": "Lightning 03 (the zap of the template)",
+   "duration_sec": 1.15,
+   "attack_sec": 0.5,
+   "peak_dbfs": 1.0,
+   "tail_sec": 0.22,
+   "type": "accent",
+   "mood_class": "tense",
+   "character": "electric zap, a crackle that travels round a shape (the heart)",
+   "trigger": "the lightning clip of the same number (lightning-03-glow.webm or lightning-03-tight.webm): the zap starts on the clip's first frame, never on its own",
+   "best_for": "only with its own lightning clip (the effects theme electricity-2026). Place it so that its crack, the loudest moment (attack_sec), falls in a gap between two words; if its tail would ring over the next word, play only its start and fade it out over 0.30 s. -2 to -7.5 dB on the file under a voice at our level",
+   "used_in": [
+    "CodeMonkey 046 525.42"
+   ],
+   "source": "the sound inside Mike's After Effects template 'Lightning 03.aegraphic' (a zip: the project and its zap), the pack he used in CodeMonkey 046; copy of the template in assets/effects/themes/electricity-2026/_source/templates/",
+   "license": "from Mike's own template pack (used in his CodeMonkey 046 video); origin per file unknown; short SFX, no Content-ID code; confirm origin before a new commercial use outside Mike's channels"
+  },
+  {
+   "id": "lightning-05",
+   "folder": "lightning",
+   "file": "lightning/lightning-05.mp3",
+   "title": "Lightning 05 (the zap of the template)",
+   "duration_sec": 0.84,
+   "attack_sec": 0.63,
+   "peak_dbfs": -13.2,
+   "tail_sec": 0.2,
+   "type": "accent",
+   "mood_class": "tense",
+   "character": "electric zap, a busy double crack",
+   "trigger": "the lightning clip of the same number (lightning-05-glow.webm or lightning-05-tight.webm): the zap starts on the clip's first frame, never on its own",
+   "best_for": "only with its own lightning clip (the effects theme electricity-2026). Place it so that its crack, the loudest moment (attack_sec), falls in a gap between two words; if its tail would ring over the next word, play only its start and fade it out over 0.30 s. -2 to -7.5 dB on the file under a voice at our level",
+   "used_in": [
+    "CodeMonkey 046 558.82"
+   ],
+   "source": "the sound inside Mike's After Effects template 'Lightning 05.aegraphic' (a zip: the project and its zap), the pack he used in CodeMonkey 046; copy of the template in assets/effects/themes/electricity-2026/_source/templates/",
+   "license": "from Mike's own template pack (used in his CodeMonkey 046 video); origin per file unknown; short SFX, no Content-ID code; confirm origin before a new commercial use outside Mike's channels"
+  },
+  {
+   "id": "lightning-06",
+   "folder": "lightning",
+   "file": "lightning/lightning-06.mp3",
+   "title": "Lightning 06 (the zap of the template)",
+   "duration_sec": 1.1,
+   "attack_sec": 0.44,
+   "peak_dbfs": -10.1,
+   "tail_sec": 0.44,
+   "type": "accent",
+   "mood_class": "tense",
+   "character": "electric zap, the big full-frame hit: a crack, then a wide buzzing tail",
+   "trigger": "the lightning clip of the same number (lightning-06-glow.webm or lightning-06-tight.webm): the zap starts on the clip's first frame, never on its own",
+   "best_for": "only with its own lightning clip (the effects theme electricity-2026). Place it so that its crack, the loudest moment (attack_sec), falls in a gap between two words; if its tail would ring over the next word, play only its start and fade it out over 0.30 s. -2 to -7.5 dB on the file under a voice at our level",
+   "used_in": [
+    "CodeMonkey 046 'best used car to buy' 504.57",
+    "quantum (crypto channel, 2026-12-23) CH6 794.30, -2 dB"
+   ],
+   "source": "the sound inside Mike's After Effects template 'Lightning 06.aegraphic' (a zip: the project and its zap), the pack he used in CodeMonkey 046; copy of the template in assets/effects/themes/electricity-2026/_source/templates/",
+   "license": "from Mike's own template pack (used in his CodeMonkey 046 video); origin per file unknown; short SFX, no Content-ID code; confirm origin before a new commercial use outside Mike's channels"
+  },
+  {
+   "id": "lightning-07",
+   "folder": "lightning",
+   "file": "lightning/lightning-07.mp3",
+   "title": "Lightning 07 (the zap of the template)",
+   "duration_sec": 0.65,
+   "attack_sec": 0.13,
+   "peak_dbfs": -2.9,
+   "tail_sec": 0.3,
+   "type": "accent",
+   "mood_class": "tense",
+   "character": "electric zap, a ringing zap (the rings)",
+   "trigger": "the lightning clip of the same number (lightning-07-glow.webm or lightning-07-tight.webm): the zap starts on the clip's first frame, never on its own",
+   "best_for": "only with its own lightning clip (the effects theme electricity-2026). Place it so that its crack, the loudest moment (attack_sec), falls in a gap between two words; if its tail would ring over the next word, play only its start and fade it out over 0.30 s. -2 to -7.5 dB on the file under a voice at our level",
+   "used_in": [
+    "CodeMonkey 046 530.80"
+   ],
+   "source": "the sound inside Mike's After Effects template 'Lightning 07.aegraphic' (a zip: the project and its zap), the pack he used in CodeMonkey 046; copy of the template in assets/effects/themes/electricity-2026/_source/templates/",
+   "license": "from Mike's own template pack (used in his CodeMonkey 046 video); origin per file unknown; short SFX, no Content-ID code; confirm origin before a new commercial use outside Mike's channels"
+  },
+  {
+   "id": "lightning-08",
+   "folder": "lightning",
+   "file": "lightning/lightning-08.mp3",
+   "title": "Lightning 08 (the zap of the template)",
+   "duration_sec": 0.99,
+   "attack_sec": 0.21,
+   "peak_dbfs": -2.9,
+   "tail_sec": 0.53,
+   "type": "accent",
+   "mood_class": "tense",
+   "character": "electric zap, a fast, bright crack",
+   "trigger": "the lightning clip of the same number (lightning-08-glow.webm or lightning-08-tight.webm): the zap starts on the clip's first frame, never on its own",
+   "best_for": "only with its own lightning clip (the effects theme electricity-2026). Place it so that its crack, the loudest moment (attack_sec), falls in a gap between two words; if its tail would ring over the next word, play only its start and fade it out over 0.30 s. -2 to -7.5 dB on the file under a voice at our level",
+   "used_in": [
+    "CodeMonkey 046 546.91",
+    "quantum CH6 862.03, -5 dB, played 0 to 0.60 s with a 0.30 s fade-out"
+   ],
+   "source": "the sound inside Mike's After Effects template 'Lightning 08.aegraphic' (a zip: the project and its zap), the pack he used in CodeMonkey 046; copy of the template in assets/effects/themes/electricity-2026/_source/templates/",
+   "license": "from Mike's own template pack (used in his CodeMonkey 046 video); origin per file unknown; short SFX, no Content-ID code; confirm origin before a new commercial use outside Mike's channels"
+  },
+  {
    "id": "creepy-orchestral-rise",
    "folder": "risers",
    "file": "risers/Creepy_Orchestral_Rise.wav",

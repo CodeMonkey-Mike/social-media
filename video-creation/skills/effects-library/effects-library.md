@@ -22,7 +22,9 @@ they are just effects, regardless of sound or not."_
   2 to 4 dated or labelled fact cards** over photos or footage (cool and measured, never loud); **`board-camera-2026`
   ("Board camera") for an animation-first explainer of how a system works**: one world of separate objects and one camera
   that never cuts, a whole passage at a time (its rules are `../../longform-edited/skills/board-camera/board-camera.md`,
-  the theme row only catalogs the moves and plays the examples). One theme per video or per chapter, never two themes
+  the theme row only catalogs the moves and plays the examples); **`electricity-2026` ("Electricity") for a serious
+  "here is what actually happened" chapter told through documents**: a lightning hit on each big moment, a slow shake
+  under each document, one droning bed. One theme per video or per chapter, never two themes
   mixed inside one chapter. Each theme row's `rule` says how it is used whole.
 - **The catalog of record is `video-creation/assets/effects/library.json`**: `devices` (keyed by id, the motion numbers at
   1920x1080, the sound ids and offsets, the asset paths, the source-video cues) + `themes` (keyed by id: source, look,
@@ -124,6 +126,32 @@ adding a device, a `browse_cues` window or a demo render (it skips excerpts alre
    folder under `assets/sfx/` (`sfx-library.md` section 3).
 3. A NEW ENGINE: `remotion/src/effects/<theme>/<Device>.tsx`, parametric (every number from the row is a prop with the
    row's value as default), plus a row in the theme's demo comp; set `engine` on the device row; `check` must PASS.
+
+## 5e. State (2026-12-23)
+
+- **NEW THEME `electricity-2026` (label "Electricity", Mike's word), captured 2026-12-23** when the quantum video was
+  delivered (Mike: "we need to create the effects section in the effects library for the electricity theme that we have in
+  that chapter"). What it is: lightning on the big moments of a chapter of documents, a slow shake under every document,
+  one droning bed. What the library holds for it: **4 devices**, **8 lightning clips**, **7 zaps**, **15 source excerpts**,
+  **4 demo clips** and **1 music bed**.
+  - `el-lightning-hit`: a frame-filling bolt on a big moment with the cut under it (clips 06, 02, 08, 01; four in the
+    quantum chapter). `el-lightning-shape`: a shaped bolt round the thing he shows (clips 03, 05, 07; the 046 video only).
+    `el-document-shake`: the transitions rows `motion-shake-3d-1x / 2x / 4x` under a held document, run forward and back,
+    with a slow push-in. `el-source-shakes`: DOCUMENTATION ONLY, the 046 video's tremble and hard shake, which Mike ruled
+    out for a document ("a little bit too rapid to be showing a receipt").
+  - Two sources: Mike's CodeMonkey 046 "best used car to buy" (the Lights Out passage, read from its Premiere project)
+    and chapter 6 of the quantum video (read from its composition and edit plan). Both passages are copied into
+    `themes/electricity-2026/_source/` (git-ignored), with his seven After Effects templates.
+  - Sounds: the new set `assets/sfx/lightning/` (the zap inside each template). A zap starts on its clip's first frame
+    and never sits on a word: its crack goes in a gap between two words, and a tail that would ring over the next word is
+    cut short with a 0.30 s fade-out.
+  - Music: `lights-out`, 18.8 dB under the voice, one level for the whole chapter.
+  - The four demo clips (`_demo/el-*.mp4`) are cut from the sample Mike approved on 2026-12-22 ("The new example file is
+    great. All three of them work"). NO SHARED ENGINE yet: the quantum video drew the lightning and the shake in its own
+    files. A render never reads a clip from the shared assets folder: copy the clips a video uses into its own assets.
+  - Files: `themes/electricity-2026/CUE-SHEET.md` (both time maps, what Mike said, how the clips were rendered from his
+    templates). Browse page: `browse/electricity/gallery.html`. The longform-edited doc knows the same look by its bed, as
+    the `lights-out` chapter theme.
 
 ## 5d. State (2026-12-20)
 

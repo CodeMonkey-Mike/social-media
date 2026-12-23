@@ -35,6 +35,13 @@ Themes:
   `_source/kitchen/` holds the finished video (git-ignored). The rules of the look:
   `video-creation/longform-edited/skills/board-camera/board-camera.md`.
 
+- `electricity-2026` ("Electricity", 2026-12-23): lightning on the big moments, a slow shake under every document and one droning
+  bed, from Mike's CodeMonkey 046 video and chapter 6 of the quantum video. 4 devices: `el-lightning-hit`, `el-lightning-shape`,
+  `el-document-shake` (the transitions library's Shake 3D rows, run forward and back) and `el-source-shakes` (documentation only:
+  the 046 video's own rapid shakes, which Mike ruled out for a document). `themes/electricity-2026/graphics/` holds the 8 lightning
+  clips (clear background), `_source/` his 7 After Effects templates and the two source passages, `CUE-SHEET.md` both time maps
+  and how the clips were rendered. Zaps: `../sfx/lightning/`. Music: `lights-out`. No shared engine yet.
+
 `_demo/`: one demo clip per device (`kt-*.mp4`, `hw-*.mp4`, with sound) + `gallery.html`; `_demo/pub/` is the minimal
 public dir the demos render with (it mirrors these theme paths, the sfx folders, the shake track data and the demo photos).
 
