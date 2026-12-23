@@ -1,0 +1,381 @@
+{
+ "$doc": "THE THUMBNAIL CONCEPTS LIBRARY (Mike, 2026-12-23: \"save all these examples in the assets section in the same way we save the effects into a folder. We can have example thumbnails.\"). A CONCEPT = one finished example thumbnail + the PICTURE it was built on + how it was made, kept so that a later video can start from it. Skill (how to pick one, how to make a new thumbnail from it, how to add a set): video-creation/skills/thumbnail-concepts/thumbnail-concepts.md. Browse page: browse/gallery.html, rebuilt by scripts/concepts_gallery.py. The pictures are git-ignored (they live in this folder on the machine); this catalog, the README and the browse page are tracked.",
+ "$schema_note": "`sets` keyed by set id: one video's examples (label, video, track, date, folder, brief = what Mike asked for in his words, recipes = the script that rebuilds the set, winner = the concept id that shipped or null). `concepts` keyed by concept id. Row: set - n (its number in the set, the one Mike says) - name - mode (light | dark | face) - family (the kind of build) - look - tag and words (what is written on it; never an em dash) - picture (what the drawing shows) - file (the finished example) - art (the picture alone, with no words, to build on) - refs (the stills given to the image model as style references) - made_with - prompt (the brief the picture was made from) - recipe (the function of the set's recipes script) - words_in_code (false = the words are part of the picture, so a new wording means a new picture) - type - use_for (the field to pick by) - status (winner = shipped | example | kept = a take he liked but did not use) - notes. Paths are relative to this folder.",
+ "sets": {
+  "quantum-2026-12": {
+   "label": "Quantum, no face (crypto channel)",
+   "video": "Deep Dive: How Quantum Computing CAN and WILL Hack Blockchains",
+   "track": "longform-edited",
+   "date": "2026-12-23",
+   "folder": "quantum-2026-12",
+   "brief": "Mike: \"I don't want to put my face in the thumbnail.\" He pointed at two channels whose no-face thumbnails \"seem to indicate that the video has whiteboarding\" and get the views. Concepts 1 to 4 put that recipe on white paper; he answered that they \"mostly imply that the whiteboarding is in light mode\" and asked for more \"using some of the styles from our video\". Concepts 5 to 12 are those, one per look of the video. His words for the thumbnail: \"Detailed Explanation. The Quantum Computer Bitcoin Threat\".",
+   "recipes": "video-creation/skills/thumbnail-concepts/scripts/quantum_examples.py",
+   "winner": "quantum-12-lightning"
+  },
+  "face-takes": {
+   "label": "Face takes he liked but did not use",
+   "video": "evals (2026-10-20) and inference",
+   "track": "longform-edited",
+   "date": "2026-10-20",
+   "folder": "",
+   "brief": "Takes with Mike's face that he liked, kept for a later video. The face templates and what he picked each time are in the session memory note on thumbnails.",
+   "recipes": "",
+   "winner": null
+  }
+ },
+ "concepts": {
+  "quantum-01-safecracker": {
+   "set": "quantum-2026-12",
+   "n": 1,
+   "name": "Safecracker",
+   "mode": "light",
+   "family": "ink on white paper",
+   "look": "A 19th-century pen-and-ink engraving on white paper, one gold wash and one orange coin",
+   "tag": "DETAILED EXPLANATION",
+   "words": [
+    "THE QUANTUM COMPUTER",
+    "BITCOIN THREAT"
+   ],
+   "picture": "The gold chandelier holds a stethoscope to a vault door with the Bitcoin coin on it",
+   "file": "quantum-2026-12/concept-01-safecracker.jpg",
+   "art": "quantum-2026-12/art/light-1-safecracker.png",
+   "refs": [],
+   "made_with": "Higgsfield gpt_image_2, 16:9, 2k, quality high (7 credits)",
+   "prompt": "Vintage pen-and-ink engraving illustration with fine cross-hatching and stippling, like a 19th-century newspaper etching. Crisp black ink on a pure white paper background (#FFFFFF). Wide 16:9 composition. The drawing sits only in the lower half of the frame, on a thin ground line, and the upper 45 percent of the image is completely empty pure white paper. No text, no letters, no numbers, no captions, no labels, no signature, no border, no people. The scene, left to right: on the left, a quantum computer drawn as a tiered chandelier (the dilution-refrigerator look: stacked round metal plates joined by many thin vertical tubes and looping wires, tapering down to one small chip at the bottom), hanging on a short chain. On the right, a massive round bank vault door with rivets and a combination dial. A stethoscope tube runs from the chip at the bottom of the chandelier across to the vault, with the stethoscope head pressed against the combination dial, as if the machine is listening for the combination. In the centre of the vault door sits one large Bitcoin coin. Colour: everything is black and white, with exactly two exceptions. The quantum chandelier is tinted in a warm metallic gold wash. The Bitcoin coin is flat bright orange (#F7931A) with a white Bitcoin B symbol and thin orange sunburst rays around it.",
+   "recipe": "c1_safecracker",
+   "words_in_code": true,
+   "type": "Bodoni MT Condensed Bold, ink #12161c and Bitcoin orange; the tag is a Georgia Bold ink pill",
+   "use_for": "A threat or heist metaphor where two objects face each other",
+   "status": "example"
+  },
+  "quantum-02-stopwatch": {
+   "set": "quantum-2026-12",
+   "n": 2,
+   "name": "Stopwatch",
+   "mode": "light",
+   "family": "ink on white paper",
+   "look": "The same engraving look, two big objects only",
+   "tag": "DETAILED EXPLANATION",
+   "words": [
+    "21 SECONDS",
+    "ON PAPER"
+   ],
+   "picture": "A pocket stopwatch beside a padlock that has just sprung open",
+   "file": "quantum-2026-12/concept-02-stopwatch.jpg",
+   "art": "quantum-2026-12/art/light-2-stopwatch.png",
+   "refs": [],
+   "made_with": "Higgsfield gpt_image_2, 16:9, 2k, quality high (7 credits)",
+   "prompt": "Vintage pen-and-ink engraving illustration with fine cross-hatching and stippling, like a 19th-century newspaper etching. Crisp black ink on a pure white paper background (#FFFFFF). Wide 16:9 composition. The drawing sits only in the lower half of the frame, on a thin ground line, and the upper 45 percent of the image is completely empty pure white paper. No text, no letters, no numbers, no captions, no labels, no signature, no border, no people. The scene: on the left, one large antique pocket stopwatch standing upright, its dial showing only tick marks (no numerals), one thin hand pointing a little past the top. On the right, one heavy old iron padlock that has just sprung open, its shackle popped up and swung aside, a few small motion lines around the shackle. The body of the padlock carries one large Bitcoin coin. Only these two objects, large and bold, easy to read at a small size. Colour: everything is black and white, with exactly one exception. The Bitcoin coin on the padlock is flat bright orange (#F7931A) with a white Bitcoin B symbol and thin orange sunburst rays around it.",
+   "recipe": "c2_stopwatch",
+   "words_in_code": true,
+   "type": "Bodoni MT Black, ink and Bitcoin orange",
+   "use_for": "A number-led headline with two objects that explain it",
+   "status": "example",
+   "notes": "\"On paper\" is there on purpose: in the video the 21 seconds is a design for 13 linked machines, not a machine that exists."
+  },
+  "quantum-03-sitting-ducks": {
+   "set": "quantum-2026-12",
+   "n": 3,
+   "name": "Sitting ducks",
+   "mode": "light",
+   "family": "ink on white paper",
+   "look": "The same engraving look, a scene that runs edge to edge",
+   "tag": "DETAILED EXPLANATION",
+   "words": [
+    "6.8 MILLION",
+    "SITTING DUCKS"
+   ],
+   "picture": "A row of engraved ducks on a pond, each carrying a coin, a crosshair on the first",
+   "file": "quantum-2026-12/concept-03-sitting-ducks.jpg",
+   "art": "quantum-2026-12/art/light-3-sitting-ducks.png",
+   "refs": [],
+   "made_with": "Higgsfield gpt_image_2, 16:9, 2k, quality high (7 credits)",
+   "prompt": "Vintage pen-and-ink engraving illustration with fine cross-hatching and stippling, like a 19th-century newspaper etching. Crisp black ink on a pure white paper background (#FFFFFF). Wide 16:9 composition. The drawing sits only in the lower half of the frame, on a thin ground line, and the upper 45 percent of the image is completely empty pure white paper. No text, no letters, no numbers, no captions, no labels, no signature, no border, no people. The scene: a calm pond with reeds, and a row of five ducks sitting still on the water in a line, the nearest duck large in the left foreground and the others getting smaller toward the right background. Each duck carries one round Bitcoin coin on its side, like a badge. A thin black target crosshair circle is centred on the largest duck. Soft ripples under each duck. Colour: everything is black and white, with exactly one exception. Every Bitcoin coin is flat bright orange (#F7931A) with a white Bitcoin B symbol; the coin on the largest duck also has thin orange sunburst rays around it.",
+   "recipe": "c3_sitting_ducks",
+   "words_in_code": true,
+   "type": "Bodoni MT Black, ink and Bitcoin orange",
+   "use_for": "A figure of speech drawn literally",
+   "status": "example",
+   "notes": "6.8 million BTC is the March 2026 figure Mike says in the video."
+  },
+  "quantum-04-whiteboard": {
+   "set": "quantum-2026-12",
+   "n": 4,
+   "name": "Marker whiteboard",
+   "mode": "light",
+   "family": "words in the picture",
+   "look": "A real office whiteboard with dry-erase marker lettering and doodles",
+   "tag": "DETAILED EXPLANATION",
+   "words": [
+    "THE QUANTUM COMPUTER",
+    "BITCOIN THREAT"
+   ],
+   "picture": "His words hand-lettered over a four-step diagram: public key, quantum computer, private key, Bitcoin",
+   "file": "quantum-2026-12/concept-04-whiteboard.jpg",
+   "art": "quantum-2026-12/art/light-4-whiteboard.png",
+   "refs": [],
+   "made_with": "Higgsfield gpt_image_2, 16:9, 2k, quality high (7 credits)",
+   "prompt": "A real office whiteboard seen straight on, filling the whole 16:9 frame edge to edge with no frame or wall visible: a clean glossy white surface with very faint eraser smudges. Everything on it is hand-drawn with dry-erase markers, confident and neat, like a teacher who draws well. At the top left, small, in red marker inside a hand-drawn red box, the words: DETAILED EXPLANATION Below it, very large bold hand-lettered capitals on two lines, filling most of the width. Line one in black marker: THE QUANTUM COMPUTER. Line two in red marker: BITCOIN THREAT. A quick marker underline under line two. In the lower third, a simple four-step diagram drawn left to right with thick arrows between the steps: (1) a padlock doodle with the small label \"public key\", (2) a quantum computer doodle drawn as a tiered chandelier of stacked plates and thin tubes, in blue marker, with the small label \"quantum computer\", (3) an old key doodle with the small label \"private key\", (4) a round Bitcoin coin doodle coloured in orange marker with the B symbol. Spell every word exactly as written. No other text, no people, no hands, no logos.",
+   "recipe": "c4_whiteboard",
+   "words_in_code": false,
+   "type": "Hand lettering, drawn by the image model",
+   "use_for": "The most literal \"this is explained on a whiteboard\"; a new wording means a new picture",
+   "status": "example"
+  },
+  "quantum-05-blue-steel-plates": {
+   "set": "quantum-2026-12",
+   "n": 5,
+   "name": "Blue steel plates",
+   "mode": "dark",
+   "family": "board plates",
+   "look": "The video's CH2 board look (B1): a blue steel wall, brushed-silver plates with two rivets, one lit blue plate",
+   "tag": "DETAILED EXPLANATION",
+   "words": [
+    "THE QUANTUM COMPUTER",
+    "BITCOIN THREAT"
+   ],
+   "picture": "The gold chandelier wired by one blue line into an open silver padlock with the coin on it",
+   "file": "quantum-2026-12/concept-05-blue-steel-plates.jpg",
+   "art": "quantum-2026-12/art/dark-5-blue-steel.png",
+   "refs": [
+    "quantum-2026-12/refs/look-blue-steel.png"
+   ],
+   "made_with": "Higgsfield gpt_image_2, 16:9, 2k, quality high (7 credits), 1 reference still",
+   "prompt": "Use the reference image only for its visual style: a clean motion-graphics look with brushed silver metal parts with small rivets, lit from above, and cold blue glowing lines (#7fb4e6) with a bright core. Make a new picture in that exact style on a pure black background (#000000). The scene sits in the lower 55 percent of a wide 16:9 frame, and the upper 45 percent stays pure black. Left to right: on the left, a quantum computer drawn as a tiered chandelier (stacked round plates joined by thin vertical tubes and looping wires, tapering down to one small chip at the bottom), in polished gold, the only gold thing in the picture. From its chip, one thin glowing cold-blue line runs along the bottom to the right and into the keyhole of a large brushed-silver padlock with two rivets, whose shackle has just popped open. On the body of the padlock, one round Bitcoin coin in flat bright orange (#F7931A) with a white Bitcoin B symbol, softly glowing. Big, bold, simple shapes that still read at a small size. No text, no letters, no numbers, no labels, no people, no frame, no floor, no wall.",
+   "recipe": "c5_blue_steel",
+   "words_in_code": true,
+   "type": "Saira Condensed ExtraBold stamped into plates drawn in code",
+   "use_for": "A board-camera video: the plates are its own title device",
+   "status": "example"
+  },
+  "quantum-06-neon-whiteboard": {
+   "set": "quantum-2026-12",
+   "n": 6,
+   "name": "Neon whiteboard",
+   "mode": "dark",
+   "family": "dark whiteboard",
+   "look": "The video's CH3 whiteboard look: neon outline cards on black, heavy sans capitals",
+   "tag": "DETAILED EXPLANATION",
+   "words": [
+    "THE QUANTUM COMPUTER",
+    "BITCOIN THREAT"
+   ],
+   "picture": "One row of four steps joined by arrows: public key, quantum computer, private key, Bitcoin",
+   "file": "quantum-2026-12/concept-06-neon-whiteboard.jpg",
+   "art": "quantum-2026-12/art/dark-6-neon-whiteboard.png",
+   "refs": [
+    "quantum-2026-12/refs/look-neon-whiteboard.png"
+   ],
+   "made_with": "Higgsfield gpt_image_2, 16:9, 2k, quality high (7 credits), 1 reference still",
+   "prompt": "Use the reference image only for its visual style: a dark-mode motion-graphics whiteboard on pure black, with rounded-rectangle cards drawn as thin glowing neon outlines (yellow #FFD60A and blue #4f7cff), bold flat icons, and small pill labels in bold white geometric sans capitals. Make a new picture in that exact style on a pure black background (#000000). In the lower 50 percent of a wide 16:9 frame (the upper half stays pure black), draw one row of four large items joined by three thick glowing white arrows, left to right: (1) a padlock inside a yellow neon outline card, with the pill label PUBLIC KEY under it. (2) a quantum computer drawn as a tiered chandelier (stacked round plates joined by thin vertical tubes and looping wires, tapering down to one small chip at the bottom) inside a blue neon outline card, with the pill label QUANTUM COMPUTER under it. (3) an old-style key inside a yellow neon outline card, with the pill label PRIVATE KEY under it. (4) one round Bitcoin coin in flat bright orange (#F7931A) with a white Bitcoin B symbol, softly glowing, with no card and no label. Spell the three labels exactly as written. No other text, no people.",
+   "recipe": "c6_neon_whiteboard",
+   "words_in_code": true,
+   "type": "Montserrat 900, white then yellow #FFD60A with a glow; the tag is an outline pill",
+   "use_for": "Any explainer: a headline over one row of three or four steps. Reads best at phone size",
+   "status": "example"
+  },
+  "quantum-07-brass-counter": {
+   "set": "quantum-2026-12",
+   "n": 7,
+   "name": "Brass counter",
+   "mode": "dark",
+   "family": "board plates",
+   "look": "The video's CH4 board look (B2): brass and Bitcoin orange on near-black",
+   "tag": "DETAILED EXPLANATION",
+   "words": [
+    "21 SECONDS",
+    "ON PAPER"
+   ],
+   "picture": "The brass flip counter of the video beside a sprung brass padlock and its key",
+   "file": "quantum-2026-12/concept-07-brass-counter.jpg",
+   "art": "quantum-2026-12/art/dark-7-brass.png",
+   "refs": [
+    "quantum-2026-12/refs/look-brass.png"
+   ],
+   "made_with": "Higgsfield gpt_image_2, 16:9, 2k, quality high (7 credits), 1 reference still",
+   "prompt": "Use the reference image only for its visual style: polished brass objects with a steel shackle, clean smooth shading, a warm orange glow. Make a new picture in that exact style on a pure black background (#000000). The scene sits in the right 45 percent of a wide 16:9 frame, and the left 55 percent stays pure black. One very large polished-brass padlock with a steel shackle that has just sprung open: the shackle popped up and swung aside, with a few short orange motion lines. A soft orange glow behind the padlock. On the body of the padlock, one round Bitcoin coin in flat bright orange (#F7931A) with a white Bitcoin B symbol, softly glowing. Leaning against the padlock in front, one large brass key like the one in the reference. Big, bold, simple shapes that still read at a small size. No text, no letters, no numbers, no labels, no people, no frame, no floor, no wall.",
+   "recipe": "c7_brass_counter",
+   "words_in_code": true,
+   "type": "Archivo Black: the counter, a brass tag and a lit orange plate, all drawn in code",
+   "use_for": "A number-led headline; the picture sits on the right, the words on the left",
+   "status": "example"
+  },
+  "quantum-08-pipeline": {
+   "set": "quantum-2026-12",
+   "n": 8,
+   "name": "The pipeline",
+   "mode": "dark",
+   "family": "real still of the video",
+   "look": "The video's CH5 violet diagram card",
+   "tag": "DETAILED EXPLANATION",
+   "words": [
+    "The quantum computer",
+    "Bitcoin threat"
+   ],
+   "picture": "The video's real Shor diagram: public key in, three stages, private key out",
+   "file": "quantum-2026-12/concept-08-pipeline.jpg",
+   "art": "quantum-2026-12/art/video-pipeline-diagram.png",
+   "refs": [],
+   "made_with": "No generated picture: the video's own 4K diagram still, cropped with soft edges onto a background rebuilt from its edges",
+   "prompt": "",
+   "recipe": "c8_pipeline",
+   "words_in_code": true,
+   "type": "Playfair Display 900, sentence case, white then violet #b46cff; a DM Sans kicker",
+   "use_for": "A video that already has one strong system-design diagram: the thumbnail is a true preview of it",
+   "status": "example"
+  },
+  "quantum-09-cliff": {
+   "set": "quantum-2026-12",
+   "n": 9,
+   "name": "The cliff",
+   "mode": "dark",
+   "family": "real still of the video",
+   "look": "The video's CH7 amber chart card",
+   "tag": "DETAILED EXPLANATION",
+   "words": [
+    "From trillions of years",
+    "to seconds"
+   ],
+   "picture": "The video's real clock chart, without its title and its row of dials, with one amber tag on its last point",
+   "file": "quantum-2026-12/concept-09-cliff.jpg",
+   "art": "quantum-2026-12/art/video-cliff-chart.png",
+   "refs": [],
+   "made_with": "No generated picture: the video's own chart still",
+   "prompt": "",
+   "recipe": "c9_cliff",
+   "words_in_code": true,
+   "type": "Playfair Display 900, white then amber #ffb020; the tag \"21 SECONDS, ON PAPER\" in the chart's own tag style",
+   "use_for": "A video whose point is one chart",
+   "status": "example"
+  },
+  "quantum-10-pond": {
+   "set": "quantum-2026-12",
+   "n": 10,
+   "name": "The pond",
+   "mode": "dark",
+   "family": "dark whiteboard",
+   "look": "The video's CH8 look: flat glowing teal shapes on black",
+   "tag": "DETAILED EXPLANATION",
+   "words": [
+    "6.8 MILLION",
+    "SITTING DUCKS"
+   ],
+   "picture": "Five teal ducks with coins on glowing ponds, a red crosshair on the first",
+   "file": "quantum-2026-12/concept-10-pond.jpg",
+   "art": "quantum-2026-12/art/dark-10-pond.png",
+   "refs": [
+    "quantum-2026-12/refs/look-pond.png"
+   ],
+   "made_with": "Higgsfield gpt_image_2, 16:9, 2k, quality high (7 credits), 1 reference still",
+   "prompt": "Use the reference image only for its visual style: a flat-shaded, softly glowing teal duck (#2fd3b5) sitting on a glowing blue pond ellipse, on pure black. Make a new picture in that exact style on a pure black background (#000000). The scene sits in the lower 55 percent of a wide 16:9 frame, and the upper 45 percent stays pure black. A row of five of these teal ducks, each sitting on its own glowing blue pond ellipse, the nearest duck large at the left and the others getting smaller toward the right. On the side of every duck, one round Bitcoin coin in flat bright orange (#F7931A) with a white Bitcoin B symbol, softly glowing. A thin glowing red crosshair circle (#ff4d63) is centred on the largest duck. Big, bold, simple shapes that still read at a small size. No text, no letters, no numbers, no labels, no people, no frame, no floor, no wall.",
+   "recipe": "c10_pond",
+   "words_in_code": true,
+   "type": "Montserrat 900, white then teal #2fd3b5 with a glow",
+   "use_for": "A figure of speech drawn literally, in dark mode",
+   "status": "example"
+  },
+  "quantum-11-case-file": {
+   "set": "quantum-2026-12",
+   "n": 11,
+   "name": "The case file",
+   "mode": "dark",
+   "family": "words in the picture",
+   "look": "The video's CH6 look: ivory paper on charcoal, a red marker and a red stamp",
+   "tag": "DETAILED EXPLANATION",
+   "words": [
+    "THE QUANTUM COMPUTER",
+    "BITCOIN THREAT"
+   ],
+   "picture": "A tilted ivory case-file card with a paperclip, a coin sticker, a red marker loop and a red stamp",
+   "file": "quantum-2026-12/concept-11-case-file.jpg",
+   "art": "quantum-2026-12/art/dark-11-case-file.png",
+   "refs": [
+    "quantum-2026-12/refs/look-case-file.png"
+   ],
+   "made_with": "Higgsfield gpt_image_2, 16:9, 2k, quality high (7 credits), 1 reference still",
+   "prompt": "Use the reference image only for its visual style: ivory paper cards with typed headings and red rubber stamps, on a dark charcoal wall. Make a new wide 16:9 picture in that style. A dark charcoal wall (#141416) with one soft pool of light. In the centre, one very large ivory paper case-file card that fills most of the frame, tilted about 2 degrees, with a metal paperclip at its top left and a round Bitcoin coin sticker (flat bright orange with a white Bitcoin B symbol) at its top right corner. Typed on the card in a heavy slab-serif typewriter face, dark ink, very large, on two lines that fill the width of the card. Line one: THE QUANTUM COMPUTER. Line two: BITCOIN THREAT. Line two is circled with one rough red marker loop. At the top of the card, a small typed grey line: CASE FILE · DECEMBER 2026 Across the lower right corner of the card, a red rubber stamp, tilted, inside a red rounded box: DETAILED EXPLANATION Spell every word exactly as written. No other text, no people, no hands.",
+   "recipe": "c11_case_file",
+   "words_in_code": false,
+   "type": "Typewriter slab, drawn by the image model",
+   "use_for": "A documents or receipts video; a new wording means a new picture",
+   "status": "example"
+  },
+  "quantum-12-lightning": {
+   "set": "quantum-2026-12",
+   "n": 12,
+   "name": "Lightning",
+   "mode": "dark",
+   "family": "full-frame picture",
+   "look": "Mike's lightning look: the video's photoreal gold chandelier and its cyan-white arcs, on black",
+   "tag": "DETAILED EXPLANATION",
+   "words": [
+    "THE QUANTUM COMPUTER",
+    "BITCOIN THREAT"
+   ],
+   "picture": "The chandelier fires cyan arcs into a cracked Bitcoin coin",
+   "file": "quantum-2026-12/concept-12-lightning.jpg",
+   "art": "quantum-2026-12/art/dark-12-lightning.png",
+   "refs": [
+    "quantum-2026-12/refs/chandelier.png",
+    "quantum-2026-12/refs/look-lightning-arcs.jpg"
+   ],
+   "made_with": "Higgsfield gpt_image_2, 16:9, 2k, quality high (7 credits), 2 reference images",
+   "prompt": "Two reference images. Image 1 is the quantum computer to draw: a photoreal golden chandelier of stacked plates, thin tubes and looping wires with a chip at the bottom. Image 2 shows the electricity style to use: cartoon energy arcs, thin jagged white lines with a thick soft cyan glow (#3fd0ff). Make a new wide 16:9 picture on a pure black background (#000000). In the upper left, the golden quantum chandelier from image 1, hanging, large. From the chip at its bottom, several of the cyan-white electric arcs from image 2 shoot diagonally down to the lower right and strike one round Bitcoin coin in flat bright orange (#F7931A) with a white Bitcoin B symbol, softly glowing. The coin is large, cracked where the arcs hit it, with small white sparks. The upper right area and the lower left corner stay pure black. High contrast and dramatic. No text, no letters, no numbers, no labels, no people, no frame.",
+   "recipe": "c12_lightning",
+   "words_in_code": true,
+   "type": "Montserrat 900 Italic in two justified blocks: white top right, red #ff4d63 bottom left; a cyan outline pill",
+   "use_for": "A video with one dramatic image. The picture runs corner to corner and the words take the two empty corners",
+   "status": "winner",
+   "notes": "Mike, 2026-12-23: \"the winner is Concept 12\", \"looks awesome\". Shipped as the quantum thumbnail."
+  },
+  "evals-skeptical-yellow-banners": {
+   "set": "face-takes",
+   "n": 1,
+   "name": "Skeptical, hand on chin, yellow banners",
+   "mode": "face",
+   "family": "face + banners",
+   "look": "Mike's own room, a skeptical look with a hand on the chin, two yellow banners with heavy black type",
+   "tag": "",
+   "words": [
+    "(banner words of the video)"
+   ],
+   "picture": "Take B of the evals thumbnail, the runner-up to the shipped take A",
+   "file": "skeptical-hand-on-chin-yellow-banners.png",
+   "art": "",
+   "refs": [
+    "skeptical-hand-on-chin-yellow-banners.reference.jpg"
+   ],
+   "made_with": "Higgsfield nano_banana_pro, 16:9, 2k: image 1 = a face frame of Mike from the spine, image 2 = the reference thumbnail",
+   "prompt": "See skeptical-hand-on-chin-yellow-banners.prompt.txt beside the picture.",
+   "recipe": "",
+   "words_in_code": false,
+   "type": "Heavy black type on yellow banners, drawn by the image model",
+   "use_for": "A video Mike wants his face on: change the banner words in the prompt and pass a fresh face frame",
+   "status": "kept"
+  },
+  "inference-what-is-inference": {
+   "set": "face-takes",
+   "n": 2,
+   "name": "What is Inference, take A",
+   "mode": "face",
+   "family": "face + banners",
+   "look": "The same skeptical look on a blue wall, two yellow banners on the left",
+   "tag": "",
+   "words": [
+    "What is",
+    "Inference"
+   ],
+   "picture": "Take A of the inference thumbnail",
+   "file": "inference-thumb-take-a.jpg",
+   "art": "",
+   "refs": [],
+   "made_with": "Not recorded when it was saved here",
+   "prompt": "",
+   "recipe": "",
+   "words_in_code": false,
+   "type": "Heavy black sans on yellow banners",
+   "use_for": "A \"what is X\" video with his face",
+   "status": "kept"
+  }
+ }
+}
