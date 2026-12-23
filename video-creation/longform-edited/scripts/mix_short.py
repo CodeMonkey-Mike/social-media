@@ -7,7 +7,7 @@ crossfade at every splice (the desilenced spine leaves only a narrow trough betw
 appends the SHARED CTA take (`video-creation/assets/vo/cta-watch-full.mp3`, "Click below to watch the full video",
 Mike's cloned voice, never re-generated per project) at VO level over the outro card, lays ONE continuous bed from
 MUSIC-PLAN.json (the bed that scored the hook's chapter, at its measured seat, faded out at the end), a soft whoosh
-on each seam, and muxes onto the rendered short (video copied). A NO-MUSIC plan (`"no_music": true`) lays no bed and
+on each seam plus the hits of assets/short/hits.json, and muxes onto the rendered short (video copied). A NO-MUSIC plan (`"no_music": true`) lays no bed and
 `"no_sfx": true` drops the whoosh (pieverse 2026-11-14: Mike's "no music, no sound effects" ruling covers the short too).
 
 Usage: python mix_short.py <media/<project>> --video <short-video.mp4> --work <_previews/short/work> [--out <mp4>]
@@ -68,6 +68,36 @@ def seat_db(bed_file: Path, bed_in: float, total: float, wavs: list[Path]) -> fl
     if v is None or b is None:
         sys.exit("FATAL: could not measure the VO / bed loudness to seat the bed")
     return round(v - UNDER_LU - b, 2)
+
+
+def seam_whooshes(spans: list[dict[str, Any]], gain_db: float) -> list[dict[str, Any]]:
+    """The soft whoosh on every seam; none into a SILENT span (a held picture is no cut)."""
+    return [{"file": WHOOSH, "at": float(s["out_start"]) - 0.08, "gain_db": gain_db} for s in spans[1:] if not s.get("silent")] if WHOOSH.is_file() else []
+
+
+def extra_hits(proj: Path, plan: dict[str, Any]) -> list[dict[str, Any]]:
+    """The hits the short takes over from the longform: assets/short/hits.json, `[{"file": <repo-relative>, "at": <short s>, "gain_db": -8,
+    "play_s": 0.75}]` (quantum 2026-12-23: the riser and the boom on "cliff" are in the longform's mix, not in its spine, so the
+    chart dropped in silence). A `"no_sfx": true` music plan drops them, as it drops the whoosh."""
+    f = proj / "assets" / "short" / "hits.json"
+    if plan.get("no_sfx") is True or not f.is_file():
+        return []
+    hits = [{**h, "file": REPO / h["file"]} for h in json.loads(f.read_text(encoding="utf-8"))]
+    missing = [str(h["file"]) for h in hits if not h["file"].is_file()]
+    if missing:
+        sys.exit("FATAL: hits.json names sounds that are not on disk: " + ", ".join(missing))
+    return hits
+
+
+def sound_layers(sounds: list[dict[str, Any]], k: int) -> tuple[list[str], list[str], list[str]]:
+    """(ffmpeg inputs, filter chains, mix labels) that lay each sound at its second `at`; `k` = the first input index they take."""
+    inputs: list[str] = []
+    chains: list[str] = []
+    for n, s in enumerate(sounds, k):
+        ms, play = int(max(0.0, float(s["at"])) * 1000), f"atrim=end={float(s['play_s']):.3f}," if s.get("play_s") else ""
+        inputs += ["-i", str(s["file"])]
+        chains.append(f"[{n}:a]{play}aformat=sample_rates=48000:channel_layouts=stereo,volume={10 ** (float(s['gain_db']) / 20):.4f},adelay={ms}|{ms}[w{n}]")
+    return inputs, chains, [f"[w{n}]" for n in range(k, k + len(sounds))]
 
 
 def main() -> None:
@@ -165,14 +195,8 @@ def main() -> None:
                       f"afade=t=in:st=0:d=0.3,afade=t=out:st={max(0.0, total - 0.6):.3f}:d=0.6,volume={g:.6f}[bed]")
         k += 1
         mix.append("[bed]")
-    if not no_whoosh and WHOOSH.is_file():
-        for s in spans[1:]:
-            inputs += ["-i", str(WHOOSH)]
-            t = float(s["out_start"]) - 0.08
-            chains.append(f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={10 ** (a.whoosh_db / 20):.4f},"
-                          f"adelay={int(max(0, t) * 1000)}|{int(max(0, t) * 1000)}[w{k}]")
-            mix.append(f"[w{k}]")
-            k += 1
+    more, laid, labels = sound_layers(([] if no_whoosh else seam_whooshes(spans, a.whoosh_db)) + extra_hits(proj, plan), k)
+    inputs, chains, mix = inputs + more, chains + laid, mix + labels
     # duration=longest, then trim to the picture: `duration=first` ended the audio with the LAST SPOKEN SPAN and
     # silently dropped the CTA + the bed tail (kaspa-vprogs short, caught by Mike on first watch 2026-09-29)
     fc = ";".join(chains) + ";" + "".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=longest,apad=whole_dur={total:.3f},atrim=end={total:.3f}[ao]"

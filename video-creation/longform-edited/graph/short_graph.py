@@ -32,6 +32,7 @@ from langgraph.graph import StateGraph, START, END
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 import short_captions as SC  # noqa: E402
+import short_cards as SCARDS  # noqa: E402
 import longform_graph as G  # noqa: E402
 import vertical_graph as V  # noqa: E402
 
@@ -857,11 +858,7 @@ def s_vertical_cards(state: ShortState) -> C.NodeUpdate:
             holds.append({"file": str(png.relative_to(proj)).replace("\\", "/"), "overlay_short": h["overlay_short"],
                           "replaces": f"{h['id']} sliver on a span edge ({(h['b'] - h['a']) * 30:.1f} frames)"})
     hits = [h for h in hits if not h["edge"]]
-    seen, todo = set(), []
-    for h in hits:
-        if h["id"] not in seen:
-            seen.add(h["id"])
-            todo.append(h)
+    todo = SCARDS.first_of_each(hits)
 
     def vfile(h: dict[str, Any]) -> Optional[Path]:
         c = sorted(vdir.glob(f"{h['id']}-*v.png")) + sorted(vdir.glob(f"{h['id']}-v*.png"))
@@ -919,7 +916,7 @@ def s_vertical_cards(state: ShortState) -> C.NodeUpdate:
         f = vfile(h)
         if f and ok(f):
             cards[h["id"]] = {"id": h["id"], "kind": h["kind"], "file": str(f.relative_to(proj)).replace("\\", "/"),
-                              "overlay_short": h["overlay_short"], "replaces": h["what"][:120]}
+                              "overlay_short": h["overlay_short"], "replaces": h["what"][:120], **SCARDS.live_note(f)}
     C.write_json_atomic(vj, {"note": "16:9-sourced short: native-vertical rebuilds + face holds the short comp overlays (SHORT seconds); "
                                       "written by s_vertical_cards", "cards": list(cards.values()), "holds": holds})
     if left:
@@ -968,10 +965,10 @@ def s_captions(state: ShortState) -> C.NodeUpdate:
     # solana 2026-12-14). Which words a span keeps, and why, is short_captions.words_in_span.
     full = json.loads((proj / "spine" / "FINAL-TIME-words.json").read_text(encoding="utf-8"))
     # wl = every kept word (final time): a group's END is its last word's end (the '353x' hold, lets-get-rich 2026-11-01)
-    rows, wl, r = SC.caption_rows(BUILD_CAPTIONS, full, table["spans"], work)   # r = a FAILED builder run, else None
+    fixes = _mishear_fixes(_mishear_source(proj), _sh_fn(proj, scope)[0])
+    rows, wl, r = SC.caption_rows(BUILD_CAPTIONS, SC.fix_words(full, fixes), table["spans"], work)   # r = a FAILED builder run, else None
     if r is not None:
         return C.fail_node(state, node, "build_captions.py failed on the FINAL-TIME words", (r.stderr or r.stdout)[-600:])
-    fixes = _mishear_fixes(_mishear_source(proj), _sh_fn(proj, scope)[0])
     fps = float(table.get("fps") or 30)
     band = _pres_caption_band(proj) if pres else None
     ss_wins = _pres_windows(proj, "SCREENSHARE") if band else []
@@ -1139,7 +1136,7 @@ def s_comp(state: ShortState) -> C.NodeUpdate:
                   f"Variant overlays (Mike's variety rule): `{proj / 'assets' / 'short' / 'variants.json'}`; for each entry overlay the file full-frame over "
                   "its `overlay_short` window (copy the file into the public dir under variants/ first), with the same ingress the vertical used.\n"
                   f"Native-vertical cards (16:9-sourced mode only): `{proj / 'assets' / 'short' / 'vertical-cards.json'}` when it exists; overlay "
-                  "every `cards` entry full-frame over its `overlay_short` window (hard in/out on the window edges, UNDER any variant that fades in "
+                  "every `cards` entry (one with a `live` note: MOUNT the component it names, never its PNG) full-frame over its `overlay_short` window (hard in/out on the window edges, UNDER any variant that fades in "
                   "over it) and every `holds` entry (a face frame) over its window: no frame of a cropped 16:9 card may show.\n"
                   f"Outro: the last {outro:.3f} s hold the last span's final frame and bring in a full-frame TITLE-SLIDE card reading exactly "
                   "\"WATCH THE FULL VIDEO\" in the locked container stylesheet (dark, Playfair headline, green accent word, no em dash), with a "

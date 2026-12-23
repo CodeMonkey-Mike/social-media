@@ -1,7 +1,8 @@
 """short_captions.py: how the short lane picks and groups its caption words (s_captions in short_graph.py calls these).
 
-Kept out of short_graph.py because that file and s_captions are at their code-limits size. Two jobs:
+Kept out of short_graph.py because that file and s_captions are at their code-limits size. Three jobs:
 
+fix_words(): the timecoded mishear fixes, applied to the words before they are grouped.
 caption_rows(): the caption groups, built by build_captions.py ONCE PER SPAN, so a group never crosses a span seam, from the
 words each span keeps (words_in_span: a word's MIDPOINT inside the span, minus the CUT SENTENCE'S TAIL at the in-point).
 merge_groups(): two clean-ups on the final groups: a FLASH joins the group before it, a LONE mid-sentence word joins the next.
@@ -54,6 +55,48 @@ def _span_segments(full: dict[str, Any], a: float, b: float) -> list[dict[str, A
             segs.append({**sg, "words": ws, "text": " ".join(str(w["word"]).strip() for w in ws),
                          "start": ws[0]["start"], "end": ws[-1]["end"]})
     return segs
+
+
+def _plain(token: object) -> str:
+    """A word as it is compared: no case, no punctuation at its ends."""
+    return str(token).strip().strip(".,!?;:\"()[]").lower().replace("\u2019", "'")
+
+
+def _swap(words: list[dict[str, Any]], i: int, wrong: list[str], right: list[str]) -> None:
+    """Rewrite words[i : i + len(wrong)] to `right`, in place. The words both share at the start and the end stay as they are, with
+    their own times; what differs in between becomes ONE token over the same seconds ("is in" -> "isn't")."""
+    a = 0
+    while a < min(len(wrong), len(right)) and wrong[a] == _plain(right[a]):
+        a += 1
+    z = 0
+    while z < min(len(wrong), len(right)) - a and wrong[-1 - z] == _plain(right[len(right) - 1 - z]):
+        z += 1
+    old, mid = words[i + a: i + len(wrong) - z], " ".join(right[a: len(right) - z])
+    if not old or not mid:
+        return
+    tail = str(old[-1]["word"]).rstrip()
+    mark = tail[len(tail.rstrip(".,!?;:")):] if mid[-1] not in ".,!?;:" else ""
+    words[i + a: i + len(wrong) - z] = [{**old[0], "word": " " + mid + mark, "end": old[-1].get("end", old[-1]["start"])}]
+
+
+def _fix_segment(words: list[dict[str, Any]], wrong: str, right: str, at: list[float], tol: float) -> None:
+    """Apply one timecoded fix, in place, wherever the wrong words stand at one of its moments."""
+    want = [_plain(x) for x in wrong.split()]
+    for i in range(len(words) - len(want), -1, -1):
+        run = words[i: i + len(want)]
+        if [_plain(w["word"]) for w in run] == want and any(float(run[0]["start"]) - tol <= t <= float(run[-1]["end"]) + tol for t in at):
+            _swap(words, i, want, right.split())
+
+
+def fix_words(full: dict[str, Any], fixes: list[tuple[str, str, Optional[list[float]]]], tol: float = 0.3) -> dict[str, Any]:
+    """The transcript with every TIMECODED mishear fix applied to its WORDS, before they are grouped. A fix applied to finished groups
+    misses a phrase the grouping splits: quantum 2026-12-23, "It is in a slope" -> "It isn't a slope" fell across 'it is in a' /
+    'slope where', and the short was about to say the opposite of what he said. Untimed fixes stay with the group pass."""
+    segs = [{**sg, "words": [dict(w) for w in sg.get("words", [])]} for sg in full.get("segments", [])]
+    for wrong, right, at in fixes:
+        for sg in segs if at and wrong.split() else []:
+            _fix_segment(sg["words"], wrong, right, at or [], tol)
+    return {**full, "segments": segs}
 
 
 def caption_rows(builder: Path, full: dict[str, Any], spans: list[dict[str, Any]],

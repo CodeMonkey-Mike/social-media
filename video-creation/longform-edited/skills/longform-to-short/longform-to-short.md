@@ -51,6 +51,19 @@ SHORT time; receipts -> mobile-view captures. Never a 608 px crop, never a lette
 fallback only, with Mike's OK). FACE spans keep the measured face crop. Every rebuilt asset passes visual-qa. Reset's short did
 this by hand (C4 debt ticker payoff + H4 card s1, ResetShort.tsx `NATIVE_CARDS`); the lane does not yet automate the card/chart
 rebuild (see the 'not yet in code' note under the edge-text gate).
+**A chart that MOVES in the longform moves in the short (quantum, 2026-12-23; in code: `graph/short_cards.py`).** `s_vertical_cards` makes one
+PNG per card. For a chart that acts on his words for more than about 5 s (the quantum clock: 11.9 s, a slope drawn and wiped, the
+line dropping on "cliff", four answers) build it LIVE instead: `src/<Project>Short<Chart>.tsx` in the Remotion repo, a pure function
+of the frame, the approved chart's own maths and cues on a 1080x1920 page, everything above y 1390. Put its last frame in
+`assets/short/vertical-cards/<id>-<slug>-v.png` (visual-qa judges that) and a note beside it, `<id>-<slug>-v.live.md`, that names the
+component and its first frame; the card entry then carries `live` and the short comp mounts the component. Do it while the lane is
+sourcing variants: a card whose PNG is already there is judged, not rebuilt.
+**What the longform's context explained, the short must carry itself.** The same chart printed AROUND 2036 and AROUND 2056 under two
+clocks; in the video those stood beside FORECASTS, NOT FACTS. Cold, a year reads as a date for the machine, so the short's clocks
+say IF IT EXISTS and ON PAPER, the video's own tags. Read every label of a rebuilt card as someone who has seen nothing else.
+**No vertical stock clip of the subject exists (quantum BR-1, 298 clips checked, twice):** do not ship the crop. Generate one 9:16
+still of it in the video's look (`gpt_image_2`, the video's own image as the reference), animate it in code (an even push, its light
+breathing, a little haze) and save it as `assets/short/vid/<id>-<slug>.mp4`: `s_variants` takes and judges it like a stock clip.
 **The 16:9 comp MUST honor `captions: false` (reset 2026-10-30, Mike rejected the short):** Reset.tsx rendered its own big burned
 captions regardless of the prop, so every face span carried 16:9 captions sliced at both edges ("debt gets pa") under the short's own.
 Every longform comp declares `captions?: boolean` (and `pops?: boolean` when it has kinetic word pops) and renders
@@ -319,6 +332,10 @@ seeking cost. Point `--public-dir` at the folder holding the intermediates and t
 One continuous bed across the whole short, chosen from the project's `MUSIC-PLAN.json` (usually the
 bed that scored the chapter the hook came from), at the house level (~16-18 dB under VO — measure LUFS,
 never guess). Optional: a soft whoosh on each seam. The CTA line sits at VO level, not under the bed.
+
+**The longform's HITS do not come along by themselves (quantum 2026-12-23).** The VO is cut from the spine, so a riser or a boom that
+sits on a chart's move is missing and the move plays in silence. Take it over from the EDIT-PLAN rows into `assets/short/hits.json`
+(`[{"file": <repo-relative>, "at": <short second>, "gain_db": -8, "play_s": 0.75}]`, the row's own gain): `mix_short.py` lays them.
 
 **A NO-MUSIC video's short has no bed either (pieverse 2026-11-14, in code: `mix_short.py`).** When `MUSIC-PLAN.json` says
 `"no_music": true` (Mike's ruling on record) the mix lays no bed, and `"no_sfx": true` drops the seam whoosh: the short is the VO
