@@ -571,6 +571,10 @@ video on this track with music + SFX.) Follow `assets/sfx/Impacts/WHEN-TO-USE-IM
   variant per receipt; the shake goes with that music. Mostly receipts, though any still cover may take one. The
   EDIT-PLAN tags it `[MOTION] lib:<id>` on the receipt row; the comp wraps the receipt (with its push) in the engine,
   a pan fitted to the slot, a shake ping-ponged so it never stops (comp-build.md section 6, MOTION).
+  Since 2026-12-23 the whole look is the effects theme **`electricity-2026`** ("Electricity"): the shake rule
+  (`el-document-shake`: a scroll takes 1x, two documents in a row never the same strength), Mike's LIGHTNING hits with
+  their zaps (`el-lightning-hit`, about one per document, never on a word) and the bed, with every number and play
+  buttons (`video-creation/assets/effects/browse/electricity/gallery.html`).
 - **RECEIPT TREATMENT is decided per receipt, by what the receipt is FOR (Mike, 2026-10-21; every video, every bed).**
   Mike: "you never do it unless I tell you"; the 3D pan was only required in `lights-out` chapters, so it never happened
   elsewhere. The decision is case by case, never a quota; it tends to land on about 30 percent of receipts:

@@ -105,6 +105,13 @@ face hold — the leak goes under the text.
   with the shot), `[HW-PUNCH]` for `hw-drop-bounce` / `hw-zoom-punch` (on the jump cut), `[HW-CTA]` for `hw-subscribe-like-bell`.
   The look's splits and pumpkin stinger are TRANSITIONS rows (`[TRANSITION]`). `hw-keyed-presenter` is never placed (house rule:
   never key or matte Mike's face).
+- **Theme `electricity-2026`** ("Electricity": lightning and a slow shake in a chapter of documents; rows `el-*` in the
+  effects library, time map `assets/effects/themes/electricity-2026/CUE-SHEET.md`). EDIT-PLAN rows: a lightning hit is an
+  `[ACCENT] lightning-NN` row (the zap's catalog id, its `file start`, its MIX GAIN, and a play window with a fade-out when
+  the tail would ring over a word) that names the clip, its size and the cut under it; the clip sits ABOVE the covers. The
+  shake is `[MOTION] lib:motion-shake-3d-1x|2x|4x` on the document's `[RECEIPT]` row. Captions are not affected. No shared
+  engine yet: the comp-builder builds both to the rows' numbers, and copies the clips into the video's own
+  `assets/kt-renders/lightning/`.
 
 <!-- Future overlays (film grain, vignette, light flares, scanlines, etc.) get their own numbered rule here,
      each stating: trigger · look · placement (how it relates to transitions/cuts) · verify. -->
