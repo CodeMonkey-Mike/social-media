@@ -20,6 +20,13 @@ livestream batch starts. Mike never tells one session to wait for another again 
 
 Those outside keep their own rules (posting one script at a time; find-jobs never beside a LinkedIn lane).
 
+**One VIDEO is one job (Mike, 2026-12-22).** "I would have assumed that the Quantum video is the entire job (regardless of
+whether or not we're producing a whiteboarding file and some other file)." The turn belongs to the video, not to each of its
+pieces: while a video has its turn, its own hand-spawned builders (board worlds, whiteboards, chart builders) work side by
+side without queuing behind each other. ANOTHER video's build waits. What still holds inside one video: one render at a
+time, and look at the free memory before it (a Remotion render of a longform needs 6 to 8 GB; under about 5 GB free, Claude
+Code stops background work).
+
 ## What Mike does
 
 Nothing different: start runs as always. A run that has to wait prints `QUEUED #n behind <run>` and waits in its own

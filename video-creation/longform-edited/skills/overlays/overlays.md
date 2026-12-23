@@ -113,5 +113,22 @@ face hold — the leak goes under the text.
   engine yet: the comp-builder builds both to the rows' numbers, and copies the clips into the video's own
   `assets/kt-renders/lightning/`.
 
+## 3. Caption moment: his sentence written in the scene, for a line he RE-RECORDED (Mike, 2026-12-22, quantum)
+- **What it is for.** A line recorded later sounds different (his pitch, not the level), and neither a word swap nor a
+  second Adobe pass fixes it. So the picture owns it. Mike: "when I say those sentences, you can zoom and pan into
+  captions of me saying that sentence. it is just another pattern interrupt ... and then we zoom back out and show the chart."
+- **ONLY the re-recorded sentence gets one, nothing after it.** On the draft the big caption ran on over two more sentences
+  of the original recording; Mike's one note on the whole video: "only the edited sentence gets the captions ... perhaps
+  zoom back into the article that we are showing." The camera is back on the picture as the next sentence starts.
+- **It is an object in the SAME scene,** beside the chart, the receipt or the drawing: the camera travels to it as he starts
+  the sentence and pulls back as he ends it. Never a cut to a text card, never a label that says it was added later.
+- **His exact words, large,** whole and dim from before the camera arrives (out of frame until then), each word lit on its
+  own measured word start and near white after it. Montserrat 800 in every one of a video's moments, so it reads as one
+  device; only the colour is the scene's own (hand-lettered in a whiteboard scene).
+- **In the plans:** the sentence and the picture around it are ONE cover row, its `shows` starting `CAPTION MOMENT n:`; no
+  b-roll clip and no still image over it; no transition row inside it (the camera move is the transition); no shake on a
+  page that carries one. The longform's own caption track stays off under it.
+- **Verify:** at the first word of the NEXT sentence the picture shows the chart or the page, not the sentence.
+
 <!-- Future overlays (film grain, vignette, light flares, scanlines, etc.) get their own numbered rule here,
      each stating: trigger · look · placement (how it relates to transitions/cuts) · verify. -->
