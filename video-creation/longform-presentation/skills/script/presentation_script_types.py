@@ -1,9 +1,9 @@
 """presentation_script_types.py: the shapes the scripted-presentation tools in this folder build and pass around (order
 D1-8, ticket T1, 2026-12-21).
 
-Types only: importing this module runs nothing but definitions. script_common.py, cue_script.py, lint_script.py and
-face_scenes.py import it for real. They are run as scripts from this folder, and every script that imports them
-(../card-overlays/cover_runs.py, ../clip-insert/clip_insert.py, ../desilence/desilence_preset.py) puts this folder on
+Types only: importing this module runs nothing but definitions. script_common.py, cue_script.py and the
+modules it is cut into, lint_script.py and face_scenes.py import it for real. They are run as scripts from this folder, and
+every script that imports them (../card-overlays/cover_runs.py, ../clip-insert/clip_insert.py, ../desilence/desilence_preset.py) puts this folder on
 sys.path first, so this module is found the same way they are. Its name is unique in the repo on purpose:
 longform-edited has a `script_types` module of its own, and a process can load both folders.
 The records of ../clip-insert/clip_insert_types.py (ScriptLine, Insert, Word) are the same records, written the same way.
@@ -63,14 +63,14 @@ class Parsed(TypedDict):
 
 
 class Word(TypedDict):
-    """One transcript word (cue_script.load_words)."""
+    """One transcript word (transcript_words.load_words)."""
     start: float
     end: float
     raw: str
 
 
 class AlignHit(TypedDict):
-    """cue_script.align()'s match for one script line: the first and last script token (si_) and transcript token
+    """script_aligner.align()'s match for one script line: the first and last script token (si_) and transcript token
     (ti_) of its best cluster, the share of its tokens matched, and its tokens left before / after the cluster."""
     si_f: int
     ti_f: int
@@ -81,7 +81,7 @@ class AlignHit(TypedDict):
     k_tail: int
 
 
-# One line of cues.json (cue_script.build): made with five keys of the script line, then row.update() adds seven more
+# One line of cues.json (cue_lines.cue_rows): made with five keys of the script line, then row.update() adds seven more
 # (status, score, tIn, tOut, said_in, said_out, heard), and a MISSING line's times are None where a said line's are
 # floats. A dict reshaped in place like that has no TypedDict without changing the code, so its values are Any.
 CueRow = dict[str, Any]
