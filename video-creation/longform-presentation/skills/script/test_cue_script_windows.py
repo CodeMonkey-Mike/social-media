@@ -277,14 +277,22 @@ def test_clips_that_leave_the_line_before_no_room(demo: Demo) -> None:
     assert demo.cues()["problems"] == ["windows not monotonic at script lines 4 -> 6 (0.7 -> 0.5)"]
 
 
-@pytest.mark.parametrize(("gone", "error"), [("after_line", KeyError), ("line", KeyError), ("at", KeyError), ("dur", KeyError)])
-def test_a_clip_with_a_key_missing_stops_it(demo: Demo, gone: str, error: type[Exception]) -> None:
+def test_a_hole_between_two_windows_is_a_fail(demo: Demo) -> None:
+    """The clips end the window of a line that is not the one before them."""
+    demo.script(share(A), share(B), CLIPS, share(names("c", 8)))
+    demo.said((1.0, A), (6.0, B), (20.0, names("c", 8)))
+    demo.inserts(clip(4.3, 5.0, after=4, line=6))
+    assert demo.cues()["problems"] == ["windows not monotonic at script lines 4 -> 5 (0.7 -> 5.7)"]
+
+
+@pytest.mark.parametrize("gone", ["after_line", "line", "at", "dur"])
+def test_a_clip_with_a_key_missing_stops_it(demo: Demo, gone: str) -> None:
     demo.script(share(A), CLIPS, share(B))
     demo.said((1.0, A), (10.0, B))
     entry = clip(4.3, 5.5, after=4, line=5)
     del entry[gone]
     demo.inserts(entry)
-    with pytest.raises(error, match=gone):
+    with pytest.raises(KeyError, match=gone):
         demo.main()
     assert not (demo.overlays / "cues.json").exists()
 

@@ -48,6 +48,7 @@ def off_camera(n: int, inside: str, length: str, start: str, end: str) -> str:
     ([(9.8, 13.4)], 3.1, True),
     ([(10.14, 13.1)], 2.96, True),                          # 0.15 s of slack: the switch lands on the first syllable
     ([(10.16, 13.1)], 2.94, False),
+    ([(10.1234, 13.1)], 2.98, True),                        # kept to 0.01 s
     ([(9.0, 11.0), (11.1, 14.0)], 3.0, True),               # two windows count together
     ([(9.0, 11.0), (12.0, 14.0)], 2.1, False),
     ([(1.0, 2.0), (15.0, 16.0)], 0.0, False),

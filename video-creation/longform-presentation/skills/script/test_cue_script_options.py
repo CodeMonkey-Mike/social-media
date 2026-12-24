@@ -157,6 +157,12 @@ def test_a_pin_written_by_hand(demo: Demo) -> None:
     assert [r["status"] for r in cues["lines"]] == ["KEPT", "KEPT", "KEPT (pinned)"]
 
 
+def test_the_pin_file_is_left_as_it_is_when_no_pin_is_given(demo: Demo) -> None:
+    demo.write_json("cue-pins.json", {"5": 3.5})
+    assert windows(demo.cues())[5] == (3.5, 7.7)
+    assert demo.text("cue-pins.json") == '{"5": 3.5}'
+
+
 @pytest.mark.parametrize("pin", ["5", "5=", "x=1", "=1", "5=soon", "5.0=1"])
 def test_a_pin_that_is_no_number_stops_it_before_anything_is_written(demo: Demo, pin: str) -> None:
     with pytest.raises(ValueError):

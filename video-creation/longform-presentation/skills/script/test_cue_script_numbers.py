@@ -53,6 +53,7 @@ def compared(demo: Demo, scripted: str, heard: str) -> tuple[str, list[str], lis
     ("5m and 2bn and 3b", "5 million and 2 billion and three billion"),
     ("1 trillion coins", "1000 billion coins"),
     ("1.1 million coins", "1,100,000 coins"),                # 1100000.0000000001: near enough
+    ("1.0000000001 coins", "1 coins"),
     ("5 MILLION coins", "5 million coins"),
     ("1 paid install", "one paid install"),
     ("one paid install", "1 paid install"),
