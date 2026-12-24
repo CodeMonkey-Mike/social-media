@@ -5,13 +5,13 @@ Track D, D3). Mike, the same evening: split them by the code rules at the same t
 `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/kitchen/scripts/run_order.py
 .claude/kitchen/orders/d3-size-limits-run-1.md`._
 
-**Kitchens at once: one, until the backend's order is done. Then two** (Mike). It is done when
-`C:/Users/mnede/Documents/Claude/mikeneder-be/.claude/kitchen/ledger.json` has a `finished` time later than 2026-12-24
-03:00Z. Look before each new cook. With two, one works on `batch_graph.py` and the other on `longform_graph.py`.
+**Kitchens at once: three** (Mike, 2026-12-24, on going to bed: "i stopped a lot of resources. feel free to open many
+kitchens now"). It overrides the kitchen file's 2, and nothing waits for the backend's order any more. One works on
+`batch_graph.py`, one on `longform_graph.py` and one on pieces 4 to 6. Tickets on the same file still go one after another.
 
 **More files, added the same night** (Mike, 2026-12-23: "we will try to tackle some more large files"): pieces 4 to 6
-below. They share no code with the first three. The kitchen that isn't on `longform_graph.py` takes them, in that
-order, once pieces 1 and 2 are merged. `longform_graph.py` never waits for them.
+below. They share no code with the first three. The third kitchen takes them, in that order, side by side with the
+other two. `longform_graph.py` never waits for them.
 
 ## What I want
 
@@ -132,9 +132,10 @@ and the longform `short_graph.py` and `vertical_graph.py` (beyond the import lin
   instructions named above, and the size list through `--shrink`. No check file.
 - A pull request that conflicts with master gets a merge round (merge `origin/master` in, run `--shrink` again). No
   rebase, no force push.
-- **Memory:** the backend's restaurant runs at the same time. One `scripts/check.py`, basedpyright or test run at a time,
-  every run stopped once it has its answer. Before starting a cook or a taster, look at the free memory
-  (`(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory`, in KB). Under 5 GB: wait for a running one to end.
+- **Memory:** other restaurants run at the same time. Two `scripts/check.py`, basedpyright or test runs at once while more
+  than 8 GB is free, otherwise one, every run stopped once it has its answer. Before starting a cook or a taster, look at
+  the free memory (`(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory`, in KB). Under 5 GB: wait for a running
+  one to end.
 
 ## Done means
 
