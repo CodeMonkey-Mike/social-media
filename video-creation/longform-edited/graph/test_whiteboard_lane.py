@@ -159,6 +159,18 @@ def test_the_old_stills_are_set_aside_before_a_build(outside: Outside) -> None:
                                                  *(f"_old-TIME/{still}" for still in STILLS)])
 
 
+def test_a_folder_named_like_a_still_is_none(outside: Outside) -> None:
+    """It isn't counted, and it stays where it is when the old stills are set aside."""
+    made_before(outside)
+    folder = outside.qa_dir() / "WB1-f90.png"
+    folder.mkdir()
+    outside.scene().unlink()
+    outside.builds = [Built(stills=2)]
+    assert run_lane(outside, row()) == [
+        f"WB1: the builder wrote 2 QA still(s) into {outside.qa_dir()} (at least 3 needed)"]
+    assert folder.is_dir()
+
+
 # ── a build that is asked for ───────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("why", ["the clip failed the common visual-qa", "--redo"])
 def test_a_build_that_is_asked_for(outside: Outside, why: str) -> None:
