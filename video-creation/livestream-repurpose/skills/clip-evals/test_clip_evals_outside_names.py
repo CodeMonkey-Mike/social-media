@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[4]
 LANE = "video-creation/livestream-repurpose"
 OUTSIDE = (f"{LANE}/graph/evals_record.py", f"{LANE}/skills/clip-evals/seed_verdicts.py",
            f"{LANE}/skills/clip-evals/test_clip_evals.py", "schedule-tweets/scripts/serve_dashboard.py")
-# How the functions that got a new body are called: the ones that hand the record's folder to a cut module.
+# How the functions that got a new body are called: the ones that hand the record's folder to a cut module, and the
+# scores, which test_clip_evals.py and the dashboard call.
 CALLED = {
     "read_record": "()",
     "save_transcripts": "(batch, sources, master_seconds=None, brief=None)",
@@ -30,6 +31,18 @@ CALLED = {
     "record_gate": "(batch, gate, plan, missed=None, at=None, source='gate')",
     "record_missed": "(batch, text, gate=None, at=None, source='cli')",
     "record_reasons": "(batch, text, at=None, source='cli')",
+    "clip_table": "(lines, batch=None)",
+    "miss_table": "(lines, batch=None)",
+    "score_record": "(lines, batch=None)",
+    "load_replays": "(batch=None)",
+    "score_replay": "(rep, clips, misses)",
+    "score_replays": "(lines, batch=None)",
+    "pick_agreement": "(a, b)",
+    "noise_table": "(replays, scored)",
+    "dashboard_data": "()",
+    "print_score": "(rec, rep, detail=True)",
+    "save_score": "(rec, rep)",
+    "check_replay_plan": "(plan, limit)",
 }
 
 
@@ -91,6 +104,10 @@ def test_the_functions_with_a_new_body_are_called_the_old_way() -> None:
     signatures = {name: inspect.signature(getattr(clip_evals, name)) for name in CALLED}
     assert {name: str(s.replace(parameters=[p.replace(annotation=bare) for p in s.parameters.values()],
                                 return_annotation=bare)) for name, s in signatures.items()} == CALLED
+
+
+def test_the_limits_of_the_score_are_still_read_there() -> None:
+    assert (clip_evals.MATCH_MIN, clip_evals.MISS_NEAR_S, clip_evals.REUSE_MIN_S) == (0.5, 30.0, 10.0)
 
 
 def test_the_collector_finds_every_way_a_name_is_taken() -> None:

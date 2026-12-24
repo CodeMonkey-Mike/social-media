@@ -2,12 +2,14 @@
 tests of clip_evals.py and of the modules cut from it only (order D3-1): nothing else imports it.
 
 fake_evals(monkeypatch, folder) sets clip_evals.EVALS and clip_evals.SHORTS to folders in pytest's temp folder and the
-clock to one that ticks a second each time it is read, for the length of a `with`, with the watch on.
+clock to one that ticks a second each time it is read, for the length of a `with`, with the watch on. command(...) runs
+one of clip_evals.py's commands in it, through main(), in this process.
 
 THE WATCH. evals/clip-verdicts.jsonl is Mike's record of the clips he kept and killed, and there is no second copy of
 its newest lines. only_written_in(folder) switches on an audit hook, which Python calls before it opens, moves or
 removes a file: a change outside the folder, and any look into the real evals folder, is refused before it happens,
-and fails the test even when the code under test swallows the refusal.
+and fails the test even when the code under test swallows the refusal. So is the start of a process: `replay` starts a
+real Claude agent, and every test of it puts a stand-in in its place (fake_strategist.py).
 """
 from __future__ import annotations
 
@@ -31,6 +33,9 @@ WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_TRUNC
 # The audit events that change a file or a folder without opening it, and how many of their arguments are paths.
 PATHS_CHANGED = {"os.rename": 2, "os.link": 2, "os.symlink": 2, "os.mkdir": 1, "os.rmdir": 1, "os.remove": 1,
                  "os.truncate": 1, "os.chmod": 1, "os.utime": 1}
+# The audit events of a process that is about to start.
+STARTS = frozenset({"subprocess.Popen", "_winapi.CreateProcess", "os.system", "os.startfile", "os.startfile/2", "os.exec",
+                    "os.spawn", "os.posix_spawn"})
 
 
 @dataclass
@@ -46,6 +51,8 @@ class Watch:
         return files
 
     def see(self, event: str, args: tuple[Any, ...]) -> None:
+        if event in STARTS:
+            self._refuse(f"starts a process: {event} {args}")
         if event == "open":
             self._opened(args[0], bool((args[2] or 0) & WRITE_FLAGS))
         for path in args[:PATHS_CHANGED.get(event, 0)]:
@@ -128,6 +135,14 @@ def fake_evals(monkeypatch: pytest.MonkeyPatch, root: Path) -> Generator[FakeEva
     monkeypatch.setattr(ce, "now_iso", lambda: f"tick {next(ticks)}")
     with only_written_in(root) as watch:
         yield FakeEvals(root, watch)
+
+
+def command(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], *args: str) -> tuple[int, str, str]:
+    """`python clip_evals.py <args>`: its exit code, what it printed, and what it said on the error stream."""
+    monkeypatch.setattr(sys, "argv", ["clip_evals.py", *args])
+    code = ce.main()
+    out = capsys.readouterr()
+    return code, out.out, out.err
 
 
 def clip(cid: int, slug: str, *segments: tuple[float, float]) -> Row:
