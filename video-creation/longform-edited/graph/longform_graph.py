@@ -33,7 +33,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Callable, Mapping, Optional, Required, Sequence, TypedDict
+from typing import Any, Callable, Mapping, Optional, Sequence
 
 from langgraph.graph import StateGraph, START, END
 
@@ -41,46 +41,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 import spine_pads as SP  # noqa: E402
 import board_gate  # noqa: E402  the motion gate of a draft's board passages
+from longform_state import LongformState as LongformState, project_dir as _proj, redo_requested as _redo  # noqa: E402
+from media_probe import ffprobe_values as _ffprobe, probe_duration as probe_duration  # noqa: E402
 from recycle import recycle_paths  # noqa: E402,F401  (vertical_graph reaches it through this module)
 sys.path.append(str(C.REPO_ROOT / "scripts"))
 from sibling_repos import chatgpt_image_dir, remotion_dir  # noqa: E402  the toolkit's chatgpt-image + the Remotion repo
-
-
-class LongformState(TypedDict, total=False):
-    # inputs (set by run.py)
-    project: Required[str]  # folder name under longform-edited/media/
-    project_dir: Required[str]
-    brief: Optional[str]    # the concept brief (written into PROJECT-LOG by init_project)
-    constraints: Optional[str]
-    title: Optional[str]
-    scope: str              # the recorded take's scope: ALL (single take) or CH1-CH3 ...
-    face_max: Optional[int]  # mechanical gate: max [FACE] beats the screenplay may carry
-    card_pause: Optional[float]  # build: title-card pause seconds (default 1.5)
-    caption_windows: Optional[str]  # build: extra caption windows a-b,a-b (cold-open exception)
-    envato_max: Optional[int]   # plan: Envato video budget (default scales with runtime, see _default_budgets)
-    chatgpt_max: Optional[int]  # plan: ChatGPT image budget (default scales with runtime, see _default_budgets)
-    coarse_sil: Optional[float]  # spine: the COARSE one-zone min-silence (default 0.7)
-    sil_pre: Optional[float]     # spine: FINAL two-zone intro min-silence (default 0.25)
-    sil_post: Optional[float]    # spine: FINAL two-zone body min-silence (default 0.5)
-    pad_tail: Optional[float]    # spine: BOTH desilence passes, silence kept after the sentence before a cut (default 0)
-    pad_head: Optional[float]    # spine: BOTH desilence passes, silence kept before the sentence after a cut (default = pad_tail)
-    split: Optional[float]       # spine: the hook-end second for the two-zone pass
-    bursts: Optional[str]        # spine: Mike's burst timestamps "a-b,c-d" (from the spine review)
-    until: Required[str]    # stop after this gate is approved
-    approve: list[str]      # gates approved on this invocation
-    done: list[str]         # placeholder nodes marked done by hand on this invocation
-    redo: list[str]         # nodes to re-run even if their artifact exists
-    stub: Required[str]     # "" = real; ok|fail = structural test
-    thread: str             # checkpoint thread (for the printed resume command)
-    # bookkeeping
-    steps: dict[str, dict[str, str]]
-    status: str             # running | done | failed
-    error: Optional[str]
-    summary: dict[str, object]
-
-
-def _proj(state: LongformState) -> Path:
-    return Path(state["project_dir"])
 
 
 # B-roll / image budgets scale with RUNTIME (Mike, 2026-10-07: "a default of 5 for a 5-minute video, much more for a
@@ -97,29 +62,6 @@ def _default_budgets(duration_s: float):
     minutes = max(0.0, float(duration_s or 0.0)) / 60.0
     return (max(ENVATO_FLOOR, math.ceil(minutes * ENVATO_PER_MIN)),
             max(CHATGPT_FLOOR, math.ceil(minutes * CHATGPT_PER_MIN)))
-
-
-def _redo(state: LongformState, node: str) -> bool:
-    return node in (state.get("redo") or [])
-
-
-def _ffprobe(path: Path, *entries: str) -> list[str]:
-    try:
-        out = subprocess.run(
-            ["ffprobe", "-v", "error", "-show_entries", ",".join(entries),
-             "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
-            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
-        return [l.strip() for l in out.stdout.splitlines() if l.strip()]
-    except Exception:
-        return []
-
-
-def probe_duration(path: Path) -> Optional[float]:
-    v = _ffprobe(path, "format=duration")
-    try:
-        return float(v[0])
-    except Exception:
-        return None
 
 
 # ── PRE-PRODUCTION ───────────────────────────────────────────────────────────
