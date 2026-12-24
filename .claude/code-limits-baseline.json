@@ -26,8 +26,7 @@
   "video-creation/longform-presentation/skills/card-overlays/cover_runs.py": 665,
   "video-creation/longform-presentation/skills/code-zoom/code_zoom.py": 509,
   "video-creation/longform-presentation/skills/script/cue_script.py": 571,
-  "video-creation/skills/music-sourcing/scripts/soundstripe.py": 637,
-  "video-creation/topic-radar/build_dashboard.py": 902
+  "video-creation/skills/music-sourcing/scripts/soundstripe.py": 637
  },
  "function_lines": {
   "cleanup/remotion_comps.py::make_plan": 82,
@@ -118,7 +117,6 @@
   "video-creation/skills/music-sourcing/scripts/download_ss_sfx.py::main": 119,
   "video-creation/skills/music-sourcing/scripts/soundstripe.py::cmd_download": 148,
   "video-creation/skills/music-sourcing/scripts/soundstripe.py::cmd_download_alt": 81,
-  "video-creation/topic-radar/build_dashboard.py::render": 161,
   "video-creation/whiteboard/scripts/render_styles.py::build_dashboard": 84,
   "x-reply-guy/scripts/auto_reply_post.py::main": 87,
   "x-reply-guy/scripts/post_image_reply.py::post_image_reply": 114,
@@ -418,10 +416,6 @@
   "video-creation/skills/usage-ledger/usage_ledger.py::music_of": 18,
   "video-creation/skills/usage-ledger/usage_ledger.py::slot_of": 29,
   "video-creation/skills/usage-ledger/usage_ledger.py::transitions_of": 14,
-  "video-creation/topic-radar/build_dashboard.py::main": 15,
-  "video-creation/topic-radar/build_dashboard.py::outlet_clips": 13,
-  "video-creation/topic-radar/build_dashboard.py::polymarket_events": 21,
-  "video-creation/topic-radar/build_dashboard.py::render": 36,
   "video-creation/topic-radar/fetch-x-policy.py::scrape_account": 19,
   "x-reply-guy/scripts/auto_reply_post.py::main": 18,
   "x-reply-guy/scripts/auto_reply_scan.py::collect_top": 16,
