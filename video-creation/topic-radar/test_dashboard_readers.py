@@ -157,11 +157,12 @@ def test_only_live_events_count_the_busiest_first(radar: Radar) -> None:
 
 
 def test_the_cap_per_search_counts_an_event_shown_already(radar: Radar) -> None:
-    """The cap is taken first and what an earlier search showed is left out of it after, so a later search adds fewer."""
+    """The cap is taken first and what an earlier search showed is left out of it after, so a later search adds fewer:
+    "two" stops at a and b, and never comes to d."""
     radar.config("polymarket.json", {"queries": ["one", "two", "three"], "events_per_query": 2})
     a, b, c = event("a", volume24hr=3), event("b", volume24hr=2), event("c", volume24hr=1)
     radar.answer(SEARCH + "one", json.dumps({"events": [a, c]}))
-    radar.answer(SEARCH + "two", json.dumps({"events": [c, b, a]}))
+    radar.answer(SEARCH + "two", json.dumps({"events": [c, event("d", volume24hr=1.5), b, a]}))
     radar.answer(SEARCH + "three", json.dumps({"events": [a, c]}))
     built = radar.build()
     assert [(card.title, card.meta) for card in built.cards()] == [

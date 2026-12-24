@@ -195,7 +195,8 @@ def test_a_yt_dlp_that_fails_after_printing_keeps_what_it_printed(radar: Radar) 
 
 
 def test_a_yt_dlp_that_fails_with_nothing_printed_is_the_outlet_s_error(radar: Radar) -> None:
-    """The error is the command, cut at 200 letters; yt-dlp's own words stand on a second line, which is left out."""
+    """The error is the command, cut at 200 letters. yt-dlp's own words stand on a second line: past the cut here, and left
+    out of a shorter error too (the two tests below)."""
     radar.outlet()
     radar.tapes[CHANNEL + "UC-Money TV/videos"] = Tape("", 1, "ERROR: sign in")
     built = radar.build()
@@ -211,13 +212,14 @@ def test_a_look_up_that_fails_costs_the_outlet_its_clips(radar: Radar) -> None:
     radar.tapes[WATCH + "bare"] = Tape("", 1, "ERROR: private")
     built = radar.build()
     assert built.rows("news") == []
-    assert built.lines()[1] == "Money TV (news)       ERROR: Command failed: " + " ".join(look_up("bare"))
+    assert built.lines()[1:3] == ["Money TV (news)       ERROR: Command failed: " + " ".join(look_up("bare")),
+                                  "Polymarket            0 event(s)"]
 
 
 def test_a_missing_yt_dlp_is_the_outlet_s_error(radar: Radar) -> None:
     radar.outlet()
     radar.tapes[CHANNEL + "UC-Money TV/videos"] = FileNotFoundError("no such file\non this machine")
-    assert radar.build().lines()[1] == "Money TV (news)       ERROR: no such file"
+    assert radar.build().lines()[1:3] == ["Money TV (news)       ERROR: no such file", "Polymarket            0 event(s)"]
 
 
 # ── which titles are crypto ───────────────────────────────────────────────────────────────────────────────────────────
