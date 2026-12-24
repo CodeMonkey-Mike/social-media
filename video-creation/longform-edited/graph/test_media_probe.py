@@ -16,10 +16,11 @@ import pytest
 GRAPH = Path(__file__).resolve().parent
 sys.path.insert(0, str(GRAPH))
 import longform_graph as G  # noqa: E402
+import media_probe  # noqa: E402
 
 FILM = Path("raw") / "ALL.mkv"
 # by the name the graph's own code calls it
-ffprobe: Callable[..., list[str]] = getattr(G, "_ffprobe")
+ffprobe: Callable[..., list[str]] = media_probe.ffprobe_values
 
 
 class FakeRun:
