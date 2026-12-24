@@ -200,7 +200,8 @@ def test_budgets_that_pass(outside: Outside, budget: object) -> None:
 # ── the library ─────────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("library", [
     [{"id": i} for i in IDS], {"rows": [{"id": i} for i in IDS], "transitions": []},
-    {"rows": [], "transitions": [{"id": i} for i in IDS]}, {"Blocks": [{"id": i} for i in IDS], "$doc": "by category"}])
+    {"rows": [], "transitions": [{"id": i} for i in IDS]}, {"rows": [{"id": i} for i in IDS], "transitions": [{"id": "not this one"}]},
+    {"Blocks": [{"id": i} for i in IDS], "$doc": "by category"}])
 def test_the_shapes_the_library_may_have(outside: Outside, library: object) -> None:
     library_of(outside).write_text(json.dumps(library), encoding="utf-8")
     assert step(run(outside, clean()), "transitions") == WRITTEN
