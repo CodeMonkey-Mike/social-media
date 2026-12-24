@@ -1,0 +1,81 @@
+"""Pins how the longform graph asks ffprobe about a media file, while longform_graph.py is split into one module per stage
+(Mike's order D3-1, roadmap D3): the command it runs, and what it makes of the answer. `subprocess.run` is replaced, so
+no ffprobe starts and no media file is needed.
+
+Run: python -m pytest -q -p no:cacheprovider video-creation/longform-edited/graph/test_media_probe.py
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+
+GRAPH = Path(__file__).resolve().parent
+sys.path.insert(0, str(GRAPH))
+import longform_graph as G  # noqa: E402
+
+FILM = Path("raw") / "ALL.mkv"
+# by the name the graph's own code calls it
+ffprobe: Callable[..., list[str]] = getattr(G, "_ffprobe")
+
+
+class FakeRun:
+    """subprocess.run: keeps each call, and answers with `answer` or raises it."""
+
+    def __init__(self, answer: str | Exception) -> None:
+        self.answer = answer
+        self.commands: list[list[str]] = []
+        self.options: list[dict[str, object]] = []
+
+    def __call__(self, cmd: list[str], **options: object) -> subprocess.CompletedProcess[str]:
+        self.commands.append(cmd)
+        self.options.append(options)
+        if isinstance(self.answer, Exception):
+            raise self.answer
+        return subprocess.CompletedProcess(cmd, 0, self.answer, "")
+
+
+def answer_with(monkeypatch: pytest.MonkeyPatch, answer: str | Exception) -> FakeRun:
+    fake = FakeRun(answer)
+    monkeypatch.setattr(subprocess, "run", fake)
+    return fake
+
+
+@pytest.mark.parametrize(("entries", "joined"), [
+    (["format=duration"], "format=duration"),
+    (["stream=start_time,duration", "format=duration"], "stream=start_time,duration,format=duration"),
+])
+def test_the_command(monkeypatch: pytest.MonkeyPatch, entries: list[str], joined: str) -> None:
+    run = answer_with(monkeypatch, "")
+    ffprobe(FILM, *entries)
+    assert run.commands == [["ffprobe", "-v", "error", "-show_entries", joined,
+                             "-of", "default=noprint_wrappers=1:nokey=1", str(FILM)]]
+    assert run.options == [{"capture_output": True, "text": True, "encoding": "utf-8", "errors": "replace",
+                            "timeout": 120}]
+
+
+def test_the_answer_is_its_lines_without_the_empty_ones(monkeypatch: pytest.MonkeyPatch) -> None:
+    answer_with(monkeypatch, "0.000000\n\n  12.480000 \n")
+    assert ffprobe(FILM, "stream=start_time,duration") == ["0.000000", "12.480000"]
+
+
+def test_a_raising_ffprobe_is_no_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    answer_with(monkeypatch, FileNotFoundError("ffprobe"))
+    assert ffprobe(FILM, "format=duration") == []
+
+
+def test_probe_duration_asks_for_the_duration(monkeypatch: pytest.MonkeyPatch) -> None:
+    run = answer_with(monkeypatch, "754.321000\n")
+    assert G.probe_duration(FILM) == 754.321
+    assert run.commands == [["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                             "-of", "default=noprint_wrappers=1:nokey=1", str(FILM)]]
+
+
+@pytest.mark.parametrize("answer", ["", "\n", "N/A\n", FileNotFoundError("ffprobe"),
+                                    subprocess.TimeoutExpired("ffprobe", 120)])
+def test_probe_duration_is_none_without_a_number(monkeypatch: pytest.MonkeyPatch, answer: str | Exception) -> None:
+    answer_with(monkeypatch, answer)
+    assert G.probe_duration(FILM) is None
