@@ -13,6 +13,10 @@ kitchens now"). It overrides the kitchen file's 2, and nothing waits for the bac
 below. They share no code with the first three. The third kitchen takes them, in that order, side by side with the
 other two. `longform_graph.py` never waits for them.
 
+**Four more, added 2026-12-24 in the morning** (Mike, on stepping away: "open up at least three kitchens for the social
+media repo to keep working on those large files"): pieces 7 to 10 below. **Three kitchens, and a fourth only while more
+than 12 GB is free** when it starts. One stays on `longform_graph.py`. The others take pieces 7 to 10, one file each.
+
 ## What I want
 
 Limits: 500 lines a file, 80 a function, complexity 12, nesting 4 (`.claude/code-limits.json`). What the old code broke
@@ -112,8 +116,42 @@ then **starts real agents and real image generation in Mike's ChatGPT**.
 - Pin the commands they build (ffmpeg, the browser) as lists, letter for letter, for the 16:9 and the `--vertical` way.
   Nothing is rendered.
 
-**Not tonight, because they lean on pieces 2 and 3:** the livestream `graph/run.py`, `shorts_graph.py`, `clip_evals.py`,
-and the longform `short_graph.py` and `vertical_graph.py` (beyond the import lines piece 3 names).
+### 7. `video-creation/livestream-repurpose/graph/run.py` (1,826 lines, 20 entries)
+
+- Mike's agents run it by path. Every subcommand (`cut`, `tighten`, `finish`, `publish`, `repurpose`, `post`, `batch`,
+  `lane3`, `status`, and the plain intake), its options, messages, machine lines and exit codes stay the same. The commands
+  it tells people to run next are pinned letter for letter.
+- Eight `main_*` functions hold nearly all of it. The natural cut is one module per subcommand, and `run.py` keeps the
+  table of subcommands and the start.
+- It gives every graph its checkpoint file and thread. Those paths and names don't change: batches are resumed for days.
+- `test_batch_graph_outside_names.py` reads `run.py` to find what it takes from `batch_graph`. When that import moves to a
+  new module, the test follows it, so it never passes on an empty list.
+- It registers with the machine-wide run queue. No test may touch the real queue file.
+
+### 8. `video-creation/livestream-repurpose/skills/clip-evals/clip_evals.py` (1,023 lines, 10 entries)
+
+- Run by path (`CLAUDE.md` names it) and imported by `batch_graph.py`'s modules, `seed_verdicts.py`, its own test and
+  `schedule-tweets/scripts/serve_dashboard.py`. List every user first; what they take stays importable from `clip_evals`.
+- **It keeps Mike's record of kept and killed clips.** No test writes that record: made-up folders only.
+- The scores, the tables and the dashboard's data are the same, value for value. `dashboard_data` has complexity 51.
+- `cmd_replay` starts a real agent: replaced in every test.
+
+### 9. `video-creation/livestream-repurpose/graph/shorts_graph.py` (1,181 lines, 8 entries), after piece 8
+
+- Four graphs in one file: cut, tighten, finish, publish. One module each, and what they share in its own.
+- `run.py` and `intake_graph.py` take names from it, and the text patterns that read the scripts' machine lines are pinned
+  with real-looking lines. Node names, state keys and stored classes don't change, as in pieces 2 and 3.
+- `publish` reaches Mike's posting queues: made-up queue files only.
+
+### 10. `video-creation/longform-edited/scripts/mix_music.py` (592 lines; `main` is 435 lines, complexity 211)
+
+- Run by path from `longform_graph.py` and `vertical_graph.py`. Its options, machine lines, `mix-audio.json` and exit codes
+  stay the same.
+- **The ffmpeg command is the product:** its filter text is pinned letter for letter, for a plan with beds, ducks, each kind
+  of sound effect and library transitions, for each option, and for `--plan-preview`. ffmpeg and ffprobe never run.
+
+**Not in this order, because they lean on piece 3 while it is being cut:** the longform `short_graph.py` and
+`vertical_graph.py` (beyond the import lines piece 3 names).
 
 ## Rules for this order
 
