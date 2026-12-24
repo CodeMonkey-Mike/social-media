@@ -106,3 +106,18 @@ def test_an_ffprobe_that_cant_start_crashes_the_count(monkeypatch: pytest.Monkey
     answer_with(monkeypatch, FileNotFoundError("ffprobe"))
     with pytest.raises(FileNotFoundError):
         frames(FILM)
+
+
+# ── whether a film has sound ────────────────────────────────────────────────────────────────────────────────────────
+def test_the_command_that_asks_for_sound(monkeypatch: pytest.MonkeyPatch) -> None:
+    run = answer_with(monkeypatch, "audio\n")
+    assert media_probe.carries_audio(FILM) is True
+    assert run.commands == [["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_type",
+                             "-of", "csv=p=0", str(FILM)]]
+    assert run.options == [{"capture_output": True, "text": True}]
+
+
+@pytest.mark.parametrize(("answer", "sound"), [("audio\naudio\n", True), ("", False), ("\n", False), ("video\n", False)])
+def test_a_film_carries_audio(monkeypatch: pytest.MonkeyPatch, answer: str, sound: bool) -> None:
+    answer_with(monkeypatch, answer)
+    assert media_probe.carries_audio(FILM) is sound
