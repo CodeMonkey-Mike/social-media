@@ -2,8 +2,8 @@
 says when it can't write his document (order D3-1, ticket T25, 2026-12-24).
 
 Every case runs the command line (main) on a made-up session in a temp folder. The Word document is never read or built:
-rule_from_doc, apply_ruling, build_doc and open_in answer from the case, the day is 2026-11-20, and a process that would
-start fails the test. No real session is read or written.
+rule_from_doc, apply_ruling, build_doc and open_in answer from the case, the day is 2026-11-20, and a process or a browser
+that would start fails the test. No real session is read or written.
 
 Run: python -m pytest -q -p no:cacheprovider video-creation/longform-discussion/scripts/test_discussion_approve.py
 """
@@ -13,6 +13,7 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
+from types import ModuleType
 from typing import Self
 
 import pytest
@@ -91,6 +92,21 @@ class Desk:
             return changed, report or []
         self.patch.setattr(discussion, "rule_from_doc", rule_from_doc)
         self.patch.setattr(discussion, "apply_ruling", apply_ruling)
+
+
+@pytest.fixture(autouse=True)
+def browsers(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The browsers a case asked for. Playwright is a made-up module here, which writes the call down and refuses it."""
+    asked: list[str] = []
+
+    def sync_playwright() -> None:
+        asked.append("sync_playwright")
+        raise AssertionError("a real browser was about to start")
+    playwright = ModuleType("playwright.sync_api")
+    vars(playwright)["sync_playwright"] = sync_playwright
+    monkeypatch.setitem(sys.modules, "playwright", ModuleType("playwright"))
+    monkeypatch.setitem(sys.modules, "playwright.sync_api", playwright)
+    return asked
 
 
 @pytest.fixture
@@ -233,7 +249,7 @@ def test_from_doc_that_he_narrowed(desk: Desk) -> None:
 
 # ── the gate ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("order", [[], [2, 1]])
-def test_nothing_runs_before_his_ruling(desk: Desk, order: list[int]) -> None:
+def test_nothing_runs_before_his_ruling(desk: Desk, browsers: list[str], order: list[int]) -> None:
     """An order that names topics he hasn't approved is no ruling: the real `solana` session has that shape."""
     before = desk.write({**session(topic(1, clip("CLIP-1")), topic(2, chart())), "order": order})
     rc, lines = desk.run("status", "demo")
@@ -242,6 +258,7 @@ def test_nothing_runs_before_his_ruling(desk: Desk, order: list[int]) -> None:
     assert desk.run("clips", "demo") == (2, [NOT_YET])
     assert desk.run("clips", "demo", "--only", "CLIP-1") == (2, [NOT_YET])
     assert desk.run("tabs", "demo", "--check", "--open") == (2, [NOT_YET])
+    assert browsers == []
     assert desk.saved_text() == before and [f.name for f in desk.folder.iterdir()] == ["TOPICS.json"]
 
 
