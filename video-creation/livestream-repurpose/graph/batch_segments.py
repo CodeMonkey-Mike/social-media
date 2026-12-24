@@ -17,15 +17,16 @@ from typing import Any
 from batch_publish import RunSegment
 from batch_state import BatchState
 from clip_build import Beat
-from livestream_types import BatchUpdate
+from livestream_types import BatchUpdate, MediaPaths
 from step_record import record_step
 
 
 @dataclass(frozen=True)
 class SegmentTools:
     """What the nodes use from outside, for one call of a node."""
-    intake_done: Callable[[BatchState], bool]       # is everything the intake makes on disk?
-    progress: Callable[[str], dict[str, Any]]       # batch -> its progress.json, read now
+    media_paths: Callable[[BatchState], MediaPaths]     # where the batch's intake artifacts are, worked out now
+    longs_has: Callable[[str], bool]                    # batch -> is its longform video in the posting queue?
+    progress: Callable[[str], dict[str, Any]]           # batch -> its progress.json, read now
     beat: Beat
     run_segment: RunSegment
 
@@ -38,7 +39,10 @@ def run_intake(state: BatchState, tools: SegmentTools) -> BatchUpdate:
         rc, out = tools.run_segment(state, node, ["--source", "stub.mkv"])
         return ({"steps": record_step(state, node, "stub")} if rc == 0 else
                 {"status": "failed", "error": out, "steps": record_step(state, node, "failed", out)})
-    if tools.intake_done(state):
+    def done() -> bool:
+        return _is_made(tools.media_paths(state)) and (
+            bool(state.get("skip_longform")) or tools.longs_has(state["batch"]))
+    if done():
         return {"steps": record_step(state, node, "skipped", "artifacts on disk")}
     if not (source := state.get("source")):
         err = ("intake artifacts are missing and no --source was given; pass the recording "
@@ -48,10 +52,15 @@ def run_intake(state: BatchState, tools: SegmentTools) -> BatchUpdate:
     if state.get("skip_longform"):
         args.append("--skip-longform")
     rc, out = tools.run_segment(state, node, args)
-    if rc != 0 or not tools.intake_done(state):
+    if rc != 0 or not done():
         err = f"intake graph exit {rc} or artifacts still missing; tail:\n{out[-1200:]}"
         return {"status": "failed", "error": err, "steps": record_step(state, node, "failed", err)}
     return {"steps": record_step(state, node, "ran")}
+
+
+def _is_made(mp: MediaPaths) -> bool:
+    """The vertical master and its transcript are on disk."""
+    return mp["plain"].is_file() and mp["words_json"].is_file() and mp["vertical"].is_file()
 
 
 # ── its shorts ──────────────────────────────────────────────────────────────────────────────────────────────────────

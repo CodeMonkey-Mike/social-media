@@ -3,9 +3,10 @@ D3-1).
 
 The tighten-strategist writes it in groups of four clips. Each function is one step: the clips that survived the 4b
 gate, one part file per group, the parts read back into one list, the whole plan, and the tightener's own check of it. A
-step that can't go on raises TightenPlanError with the message the graph's step fails with.
+step that can't go on raises TightenPlanError with the message the graph's step fails with. plan_tightening is the
+graph's node, which takes them in their order.
 
-batch_graph.py keeps `_tighten_prompt` and the `lane2_tighten_plan` node, and passes in every path, the day's date and
+batch_graph.py keeps the names `_tighten_prompt` and `lane2_tighten_plan`, and passes in every path, the day's date and
 the call that starts an agent: the checks set fakes on batch_graph, and a copy in here would go past them
 (test_batch_graph_faked_names.py).
 """
@@ -13,11 +14,16 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from agent_json import persist_agent_json
-from intake_graph import read_json
+from batch_state import BatchState
+from clip_build import Beat, SpawnAgent
+from intake_graph import read_json, write_json_atomic
+from livestream_types import BatchUpdate, MediaPaths
+from step_record import record_step
 
 Clip = dict[str, Any]   # one clip of clip-plan.json (parsed JSON)
 # (the group's clips, the part file to write, "group k/n") -> the agent's exit code and its text
@@ -110,3 +116,42 @@ def check_plan(plan: dict[str, Any], clip_plan: dict[str, Any], vertical: Path, 
         validate_tighten_plan(plan, clip_plan, clip_dur(str(vertical)), load_words(str(words_json)))
     except SystemExit as e:
         raise TightenPlanError(f"merged tighten plan INVALID: {e}") from e
+
+
+# ── the node ────────────────────────────────────────────────────────────────────────────────────────────────────────
+@dataclass(frozen=True)
+class TightenTools:
+    """What the node uses from outside, for one call of it."""
+    clip_plan: Path                                         # the batch's clip-plan.json
+    plan: Path                                              # tighten-plan.json, which the node writes
+    folder: Path                                            # the batch's folder, for the part files
+    scripts: Path                                           # the tightener's folder
+    prompt: Callable[[BatchState, list[Clip], Path], str]   # batch_graph._tighten_prompt
+    media_paths: Callable[[BatchState], MediaPaths]         # where the batch's intake artifacts are, worked out now
+    today: Callable[[], str]                                # asked when the date is needed: the agents may run past midnight
+    beat: Beat
+    spawn_agent: SpawnAgent
+
+
+def plan_tightening(state: BatchState, tools: TightenTools) -> BatchUpdate:
+    node = "lane2_tighten_plan"
+    batch = state["batch"]
+    if state.get("stub"):
+        return {"steps": record_step(state, node, "stub")}
+    if tools.plan.is_file():
+        return {"steps": record_step(state, node, "skipped", "tighten-plan.json on disk")}
+    def ask_strategist(group: list[Clip], part: Path, which: str) -> tuple[int, str]:
+        tools.beat(state, node, f"tighten-strategist {which}")
+        return tools.spawn_agent(state, node, "tighten-strategist", tools.prompt(state, group, part),
+                                 f"agent-tighten-strategist-{batch}.log")
+    try:
+        clips = surviving_clips(read_json(tools.clip_plan, {}))
+        parts = author_parts(groups_of_four(clips), tools.folder, ask_strategist)
+        merged = merge_parts(parts)
+        plan = whole_plan(batch, merged, tools.today())
+        mp = tools.media_paths(state)
+        check_plan(plan, read_json(tools.clip_plan, {}), mp["vertical"], mp["words_json"], tools.scripts)
+    except TightenPlanError as e:
+        return {"status": "failed", "error": str(e), "steps": record_step(state, node, "failed", str(e))}
+    write_json_atomic(tools.plan, plan)
+    return {"steps": record_step(state, node, "ran", f"{len(merged)} clips planned from {len(parts)} part(s)")}

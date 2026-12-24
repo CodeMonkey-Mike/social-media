@@ -33,7 +33,7 @@ from livestream_types import ClipFiles, ClipSlots, ClipUpdate
 # One agent per decision, plain code where there is nothing to decide:
 #   1 PLAN    remotion-builder writes BROLL-PLAN.md + broll-images.json and stops
 #   2 IMAGES  the `chatgpt` stage lock is taken HERE, in code, and gen_batch.py runs HERE, in code
-#             (2026-11-23: no agent around the generator; see _run_generator)
+#             (2026-11-23: no agent around the generator; see image_generator.py)
 #   3 QA      visual-qa opens every image; on a FAIL the failed files are moved aside in code, an
 #             image-gen agent rewrites only those prompts, and step 2 runs again (BROLL_QA_ROUNDS)
 #   4 BUILD   remotion-builder builds the composition from the images on disk

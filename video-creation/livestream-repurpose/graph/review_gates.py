@@ -2,19 +2,25 @@
 
 His verdict comes from the command line (flag_verdict) or as the answer to the interrupt that stops the run (ask_mike).
 A deleted clip leaves clip-plan.json (delete_from_plan) and is marked in progress.json, where the approval is kept too
-(mark_deleted, approve: they change the progress dict they are given, and batch_graph.py saves it).
+(mark_deleted, approve: they change the progress dict they are given, and batch_graph.py saves it). pass_gate is the
+graph's node, the same one for both gates.
 
-batch_graph.py keeps `_gate`, `_apply_deletes` and `_record_gate`, and passes in every path: the checks set fakes on
-batch_graph, and a copy in here would go past them (test_batch_graph_faked_names.py).
+batch_graph.py keeps the names `_gate`, `_apply_deletes` and `_record_gate`, and passes in every path: the checks set
+fakes on batch_graph, and a copy in here would go past them (test_batch_graph_faked_names.py).
 """
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Callable, Collection
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, NamedTuple
 
+from batch_state import BatchState
+from clip_build import Beat
 from intake_graph import now_iso, read_json, write_json_atomic
 from langgraph.types import interrupt
+from livestream_types import BatchUpdate
+from step_record import record_step
 
 
 class Verdict(NamedTuple):
@@ -79,3 +85,33 @@ def mark_deleted(progress: dict[str, Any], gate: str, deletes: Collection[int]) 
 
 def approve(progress: dict[str, Any], gate: str, deletes: list[int]) -> None:
     progress.setdefault("gates", {})[gate] = {"approved_at": now_iso(), "deleted": deletes}
+
+
+# ── the node ────────────────────────────────────────────────────────────────────────────────────────────────────────
+@dataclass(frozen=True)
+class GateTools:
+    """What the node uses from outside, for one call of it."""
+    progress: Callable[[str], dict[str, Any]]                   # batch -> its progress.json, read now
+    dashboard: Path                                             # the page Mike reviews the shorts on
+    apply_deletes: Callable[[str, str, list[int]], list[int]]   # batch_graph._apply_deletes: (batch, gate, clip numbers)
+    record: Callable[[str, str, list[int], str | None], str]    # batch_graph._record_gate: (batch, gate, deleted, missed)
+    beat: Beat
+
+
+def pass_gate(state: BatchState, gate: str, delete_key: str, tools: GateTools) -> BatchUpdate:
+    """`delete_key`: the key of the state that holds the clip numbers given with this gate's approval."""
+    node = f"gate_{gate}"
+    batch = state["batch"]
+    if state.get("stub"):
+        return {"steps": record_step(state, node, "stub")}
+    already = (tools.progress(batch).get("gates") or {}).get(gate)
+    if already:
+        return {"steps": record_step(state, node, "skipped", f"approved {already.get('approved_at')}")}
+    verdict = flag_verdict(gate, state.get("approve") or [], state.get(delete_key) or [],
+                           state.get("missed"), state.get("missed_gate"))
+    if verdict is None:
+        tools.beat(state, node, f"WAITING on Mike's {gate} review")
+        verdict = ask_mike(batch, gate, str(tools.dashboard))
+    applied = tools.apply_deletes(batch, gate, verdict.deletes)
+    note = tools.record(batch, gate, applied, verdict.missed)
+    return {"steps": record_step(state, node, "ran", f"approved {verdict.how}; deleted {applied}; {note}")}
