@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from io import TextIOBase
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
@@ -38,18 +38,24 @@ RUN_SECONDS = 90.26                             # how long the made-up graph tak
 GOOD_SIZE, GOOD_LENGTH = b"1080,1920,1:1\r\n", b"2700.4\r\n"    # what ffprobe says of the vertical master
 # Each subcommand's builder: a subcommand that isn't here would get its real graph.
 BUILDERS = {"cut": "build_cut_graph", "tighten": "build_tighten_graph"}
-# The modules a stand-in is set on. Each holds the names it uses, so a stand-in is set wherever its name is.
-HOLDERS = (run,)
+# Their names have stand-ins of their own: intake_graph's below, batch_graph's in fake_batch.py.
+ON_THEIR_OWN = {"intake_graph", "batch_graph"}
 Builder = Callable[..., Any]                    # LangGraph's compiled graph has no type a caller can use
 WRITE_JSON, SET_CURRENT_BATCH = ig.write_json_atomic, ig.set_current_batch
 
 
 def put(patch: pytest.MonkeyPatch, name: str, stand_in: object) -> None:
-    """The one place that says WHERE a stand-in for a name of run.py is put."""
-    holders = [module for module in HOLDERS if name in vars(module)]
-    assert holders, f"no module holds {name} any more"
+    """The one place that says WHERE a stand-in for a name of run.py is put: on run.py and on every other module of this
+    folder that has the name. So a module newly cut from run.py gets it too, and can't reach the real thing."""
+    holders = [module for module in [*sys.modules.values()] if name in vars(module) and is_part_of_run_py(module)]
+    assert holders, f"no module has {name} any more"
     for module in holders:
         patch.setattr(module, name, stand_in)
+
+
+def is_part_of_run_py(module: ModuleType) -> bool:
+    return (Path(vars(module).get("__file__") or "").parent == GRAPH and module.__name__ not in ON_THEIR_OWN
+            and not module.__name__.startswith(("test_", "fake_")))
 
 
 # ── what a call said ────────────────────────────────────────────────────────────────────────────────────────────────
