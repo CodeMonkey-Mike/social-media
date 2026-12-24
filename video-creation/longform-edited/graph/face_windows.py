@@ -20,7 +20,7 @@ def _rows_with_seconds(as_recorded: str) -> list[tuple[float, float]]:
 
 
 def windows_in_table(proj: Path) -> list[tuple[float, float]]:
-    """FACE windows from AS-RECORDED.md's table, whatever the video's face mode. None without the document."""
+    """FACE windows from AS-RECORDED.md's table, whatever the video's face mode. Empty without the document."""
     ar = C.doc(proj, "as_recorded")
     return _rows_with_seconds(ar.read_text(encoding="utf-8")) if ar.is_file() else []
 

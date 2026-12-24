@@ -1,4 +1,4 @@
-"""whiteboard_render.py: renders the clip of a whiteboard beat, and takes it only at the length of the beat's window."""
+"""whiteboard_render.py: renders a whiteboard beat to a clip as long as the beat's window."""
 import shutil
 import sys
 from pathlib import Path
