@@ -11,7 +11,7 @@ from the graphs.
 """
 import threading
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import Any, NamedTuple, TypedDict
 
 
 class NodeUpdate(TypedDict, total=False):
@@ -54,6 +54,19 @@ class MediaPaths(TypedDict):
     words: Path
     words_json: Path
     meta: Path
+
+
+class ClipFiles(NamedTuple):
+    """batch_graph._clip_files: the files and folders one short's build step reads, writes or names to an agent."""
+    folder: Path     # the short's own folder
+    plan: Path       # BROLL-PLAN.md
+    worklist: Path   # broll-images.json
+    report: Path     # broll-visual-qa.md, what the image check said
+    rejected: Path   # where failed images go
+    marker: Path     # .building.pid: the pid of the agent or the generator at work on the short
+    project: Path    # the batch's folder
+    assets: Path     # the batch's render-assets, where the images go
+    progress: Path   # the batch's progress.json
 
 
 class ClipSlots(TypedDict):

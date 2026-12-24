@@ -1,10 +1,10 @@
 """Guards the split of batch_graph.py (Mike's order D3-1, roadmap D3): every name the outside takes from batch_graph is
 still there.
 
-Six files use batch_graph from outside: run.py, clip_evals.py, two checks and two tests. Some take their names inside a
-function (clip_evals.py's replay), where a missing one shows only when that function runs. This reads each file with
-`ast`, collects the names it takes, and looks each one up on the imported module. Importing batch_graph runs nothing,
-and nothing on it is called here.
+The files of OUTSIDE use batch_graph from outside: run.py, clip_evals.py, two checks and the tests. Some take their
+names inside a function (clip_evals.py's replay), where a missing one shows only when that function runs. This reads each
+file with `ast`, collects the names it takes, and looks each one up on the imported module. Importing batch_graph runs
+nothing, and nothing on it is called here.
 
 Run: python -m pytest -q -p no:cacheprovider video-creation/livestream-repurpose/graph/test_batch_graph_outside_names.py
 """
@@ -24,7 +24,12 @@ OUTSIDE = ("video-creation/livestream-repurpose/graph/run.py",
            "video-creation/livestream-repurpose/graph/test_clip_images.py",
            "video-creation/livestream-repurpose/graph/test_batch_registry_and_lanes.py",
            "video-creation/livestream-repurpose/graph/test_batch_agent_prompts.py",
-           "video-creation/livestream-repurpose/graph/test_batch_select_gates_tighten.py")
+           "video-creation/livestream-repurpose/graph/test_batch_select_gates_tighten.py",
+           "video-creation/livestream-repurpose/graph/fake_clip_build.py",
+           "video-creation/livestream-repurpose/graph/test_clip_build_prompts.py",
+           "video-creation/livestream-repurpose/graph/test_clip_build_images.py",
+           "video-creation/livestream-repurpose/graph/test_clip_build_steps.py",
+           "video-creation/livestream-repurpose/graph/test_clip_build_limits.py")
 
 
 def names_imported(tree: ast.Module) -> set[str]:
