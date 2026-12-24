@@ -23,7 +23,8 @@
 # The stages that have left this file (order D3-1, one stage at a time): PRE-PRODUCTION, now preproduction.py; SPINE, now
 # spine_prep.py up to verify_spine and enhance_speech.py around [gate spine]; and PLAN up to [gate plan], now
 # as_recorded_doc.py, cover_plan.py, music_plan.py and plan_gate.py. After that gate, assets is now asset_factory.py, with
-# its whiteboard lane in whiteboard_lane.py, and verify_assets is now verify_assets.py.
+# its whiteboard lane in whiteboard_lane.py, verify_assets is now verify_assets.py, edit_plan is now edit_plan.py, and what
+# follows transitions, up to [gate blueprint], is now blueprint_gate.py.
 #
 # Wave A (built): init_project · research (data-researcher agent) · screenplay
 # (screenplay-strategist agent + the Convention-5 format lint, skills/doc-reference/lint_screenplay.py) ·
@@ -51,13 +52,16 @@ from asset_factory import assets as assets  # noqa: E402  the assets node (NODES
 from asset_files import (  # noqa: E402  (vertical_graph and short_graph reach them through this module)
     IMAGE_EXT as IMAGE_EXT, VIDEO_EXT as VIDEO_EXT, asset_files as asset_files)
 from asset_folders import ASSET_FOLDERS as ASSET_FOLDERS  # noqa: E402  (vertical_graph reaches it through this module)
+from blueprint_gate import (  # noqa: E402  the last nodes before the build (NODES finds them here)
+    reconcile_docs as reconcile_docs, lint_docset as lint_docset, gate_blueprint as gate_blueprint)
+from blueprint_lints import LINT_TRANSITIONS  # noqa: E402
 from builder_jobs import BUILDER_OF as BUILDER_OF  # noqa: E402  (vertical_graph reaches it through this module)
 from chapter_headers import card_titles as card_titles  # noqa: E402  (its test takes it here)
-from clips_to_watch import with_clips as _with_clips, write_clips_to_watch as write_clips_to_watch  # noqa: E402  (its test takes the second here)
+from clips_to_watch import with_clips, write_clips_to_watch as write_clips_to_watch  # noqa: E402  (its test takes both here)
 from comp_name import pascal as pascal  # noqa: E402  (short_graph and vertical_graph reach it through this module)
 from container_look import container_theme_prompt as _container_theme_prompt  # noqa: E402  for the comp-builder's prompt
 from cover_plan import coverage as coverage  # noqa: E402  the coverage node (NODES finds it here)
-from docset_lint import run_lint_docset  # noqa: E402
+from edit_plan import edit_plan as edit_plan  # noqa: E402  the edit plan's node (NODES finds it here)
 from enhance_speech import (  # noqa: E402  the nodes of the enhanced sound, with the last gate of the spine
     enhance_handoff as enhance_handoff, gate_spine as gate_spine, enhance_remux as enhance_remux)
 from longform_state import LongformState as LongformState, project_dir as _proj, redo_requested as _redo  # noqa: E402
@@ -87,6 +91,7 @@ from sibling_repos import remotion_dir  # noqa: E402  the Remotion repo
 
 # by the names the whiteboard lane had for them while it was here: test_media_probe.py and test_verify_assets.py still use them
 _wb_frames, _wb_window_frames = count_frames, wb_window_frames
+_with_clips = with_clips   # by the name the gates had for it: test_clips_to_watch.py still takes it here
 _whiteboard_lane = whiteboard_lane   # by the name the assets node had for it: whiteboard_samples.py runs the lane by it
 # vertical_graph and short_graph reach it through this module. It has its type here, and not only its import, because
 # test_asset_qa_retry.py puts a lambda in its place, and the type checker reads what that lambda is from this line.
@@ -95,113 +100,8 @@ mid_frame: Callable[[Path, Path], Optional[Path]] = _mid_frame
 
 # ── PLAN ─────────────────────────────────────────────────────────────────────
 
-EP_SKILL = C.SKILLS / "edit-plan-and-cue-sheet"
-GEN_EDITPLAN = EP_SKILL / "gen_editplan.py"
-LIST_FACE_JOINS = EP_SKILL.parents[1] / "scripts" / "list_face_joins.py"   # spine/jumpcuts-final.json (overlays.md 1)
-LINT_EDIT_PLAN = EP_SKILL / "lint_edit_plan.py"
-EP_LINT_RE = re.compile(r"^EDIT-PLAN-LINT (PASS|FAIL) events=(\d+) say=(\d+) fails=(\d+) warns=(\d+)", re.M)
-
-
-def _lint_edit_plan(state: LongformState, node: str, proj: Path, duration: float):
-    args = [sys.executable, "-u", str(LINT_EDIT_PLAN), str(proj)] + (["--duration", f"{duration:.3f}"] if duration else [])
-    rc, out = C.run_streaming(args, state, node)
-    m = EP_LINT_RE.search(out or "")
-    return (rc == 0 and bool(m) and m.group(1) == "PASS"), (m.group(2) if m else "?"), (m.group(5) if m else "?"), out
-
-
-def _edit_plan_face_mode_clause(proj: Path) -> str:
-    """Screen-share face mode (house rule #1b): the seed carries no punch / leak rows; the FACE rows name their deck-area body.
-    Mixed (#1c): the same for the SCREENSHARE windows only; the gated FACE windows keep the normal face treatment."""
-    if C.face_mode(proj) == "mixed":
-        try:
-            plan = json.loads(C.doc(proj, "cover_plan").read_text(encoding="utf-8"))
-        except Exception:
-            plan = {}
-        vw = plan.get("visible_windows") or []
-        fbs = plan.get("face_body") or []
-        return ("FACE MODE = MIXED (house rule #1c): the visible windows are of two kinds (COVER-PLAN visible_windows: "
-                + ", ".join(f"F{w.get('n')} {float(w.get('tIn') or 0):.2f}-{float(w.get('tOut') or 0):.2f} {w.get('kind')}" for w in vw)
-                + "). Each SCREENSHARE window is Mike's OBS screen share played verbatim, its deck area painted by the comp with "
-                "COVER-PLAN face_body[]: " + "; ".join(f"{r.get('id')} F{r.get('face')} {float(r.get('tIn') or 0):.2f}-{float(r.get('tOut') or 0):.2f} s "
-                                                     f"{r.get('cover_type')} {r.get('asset')}" for r in fbs)
-                + ". Write that body (id, asset, state) into each SCREENSHARE FACE row's text; NO [PUNCH-IN], [LIGHTLEAK], [GLITCH] or "
-                "caption row inside a SCREENSHARE window (the seed carries none there). The `kind: face` windows are the gated face: "
-                "keep their punch-in, leak / glitch and caption rows exactly as for any gated video. Keep the `[SCREEN SHARE ...]` / "
-                "`[kind: face ...]` tag on every FACE row, and name the kind on each FACE span row of the CUE-SHEET.\n")
-    if C.face_mode(proj) != "screenshare":
-        return ""
-    try:
-        fbs = json.loads(C.doc(proj, "cover_plan").read_text(encoding="utf-8")).get("face_body") or []
-    except Exception:
-        fbs = []
-    return ("FACE MODE = SCREEN SHARE (house rule #1b): every FACE window is Mike's OBS screen share played verbatim, its deck area "
-            "painted by the comp with COVER-PLAN face_body[]: "
-            + "; ".join(f"{r.get('id')} F{r.get('face')} {float(r.get('tIn') or 0):.2f}-{float(r.get('tOut') or 0):.2f} s {r.get('cover_type')} {r.get('asset')}" for r in fbs)
-            + ". Write that body (id, asset, state) into each FACE row's text so the event log reads it; NO [PUNCH-IN], [LIGHTLEAK] or "
-            "[GLITCH] rows in this video (the seed carries none; a screen share is never zoomed), no caption rows, and no SFX hung on a "
-            "screen-share beat's body change beyond what the CUE-SHEET's container rules allow.\n")
-
-
-def edit_plan(state: LongformState) -> C.NodeUpdate:
-    """Wave D node 3 (2026-09-28): the pre-build BLUEPRINT pair. gen_editplan.py (the Python port of the
-    retired _gen_editplan.example.js, now PRE-build from the verified plans) seeds the event log; the
-    edit-plan-author agent (opus/high) refines it into EDIT-PLAN.md + authors CUE-SHEET.md (sub-point
-    spotlight rows, the SFX layer by measured tail, face treatment, zero orphans); lint_edit_plan.py is
-    the code gate (format, monotonic timecodes, SAY coverage, zero orphans, every hard hit has its SFX
-    event, every card has its impact, cue-sheet sections, no em dashes)."""
-    node = "edit_plan"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    ep, cs = C.doc(proj, "edit_plan"), C.doc(proj, "cue_sheet")
-    fs = C.final_spine(proj, scope)
-    duration = (probe_duration(fs) or 0.0) if fs else 0.0
-    if not (ep.is_file() and cs.is_file() and not _redo(state, node)):
-        # the joins inside every FACE window (frame-exact): the punch-in + library light leak land ON them (overlays.md 1)
-        rc, out = C.run_streaming([sys.executable, "-u", str(LIST_FACE_JOINS), str(proj), "--scope", scope], state, node)
-        if rc != 0:
-            return C.fail_node(state, node, "list_face_joins.py failed to write spine/jumpcuts-final.json", out)
-        rc, out = C.run_streaming([sys.executable, "-u", str(GEN_EDITPLAN), str(proj), "--scope", scope], state, node)
-        if rc != 0:
-            return C.fail_node(state, node, "gen_editplan.py failed to seed the event log", out)
-        seed = proj / "_previews" / "EDIT-PLAN.seed.md"
-        prompt = (f"Author the pre-build blueprint pair for the longform-edited project `{proj.name}` (folder `{proj}`): "
-                  f"`{ep}` and `{cs}`.\nSeed event log (every SAY line, cover beat, bed, duck, hard hit, FACE window and chapter "
-                  f"card, already on FINAL-spine seconds): `{seed}`. FINAL spine: `{fs}` ({duration:.2f}s, 30 fps).\n"
-                  f"Plans: `{C.doc(proj, 'as_recorded')}` (chapter map + FACE windows + flags), `{C.doc(proj, 'cover_plan')}`, "
-                  f"`{C.doc(proj, 'music_plan')}` (beds, automation, hard hits, the ONE vibe-cut duck), `{C.doc(proj, 'project_log')}` "
-                  f"(Mike's rulings for THIS video: read its `Open flags` section, every flag is load-bearing, e.g. face background-swap "
-                  f"clips in assets/face-swap/, image slots that play a motion clip from assets/img-motion/, on-screen figure rules).\n"
-                  f"FACE joins: `{proj / 'spine' / 'jumpcuts-final.json'}` (every desilencer/defumbler jump cut inside each FACE window, frame-exact). "
-                  + ("The seed already carries `[PUNCH-IN]` + `[GLITCH]` on each punch point (FACE STYLE glitch, Mike 2026-10-16: a random "
-                     "glitch offset / glitch blocks hit across the join, a random split swinging offset on every cover->face cut-in, NO light "
-                     "leaks): keep them ON those joins (never a fixed +2 s punch); a window with no interior join gets neither.\n"
-                     if C.face_style(proj) == "glitch" else
-                     "The seed already carries `[PUNCH-IN]` + `[LIGHTLEAK]` on each punch point: keep them ON those joins (never a fixed +2 s punch, "
-                     "never a mid-hold leak pulse); a window with no interior join gets neither (overlays.md section 1, Mike 2026-10-07).\n") +
-                  _edit_plan_face_mode_clause(proj) +
-                  f"Built assets + their word-cued states: `{proj / 'assets'}` (read assets/diagrams/_state-cues.md and "
-                  "assets/charts/*.spec.md; card states are the -sN files).\n"
-                  "SFX kit: video-creation/assets/sfx/ (Impacts/library.json + WHEN-TO-USE-IMPACTS.md, risers/). Pick every impact by "
-                  "MEASURED tail and name the file in the log.\n"
-                  "Follow your agent definition: refine the seed (never re-derive timecodes), remove the SEED marker and every "
-                  "placeholder, zero orphans, no em dashes, write ONLY the two files, then run "
-                  f"`python {LINT_EDIT_PLAN} \"{proj}\" --duration {duration:.3f}` until it prints EDIT-PLAN-LINT PASS and "
-                  "report its last line plus every open decision that would move a cue.")
-        rc, out = C.spawn_agent(state, node, "edit-plan-author", prompt, f"agent-edit-plan-{proj.name}.log")
-        for p in (ep, cs):
-            if not p.is_file() or p.stat().st_size < 1500:
-                return C.fail_node(state, node, f"edit-plan-author did not write {p.name} (rc {rc})", out)
-    ok, events, warns, out = _lint_edit_plan(state, node, proj, duration)
-    if not ok:
-        return C.fail_node(state, node, "EDIT-PLAN.md / CUE-SHEET.md fail lint_edit_plan.py (see FAIL lines above; fix and re-drive, "
-                                    "--redo edit_plan re-runs the author)", out)
-    return {"steps": C.record_step(state, node, "ran", f"EDIT-PLAN.md ({events} events) + CUE-SHEET.md written, lint PASS ({warns} warning(s))")}
-
-
 TRANSITION_LIB = C.REPO_ROOT / "video-creation" / "assets" / "transitions" / "library.json"
 RENDER_TRANSITIONS = C.SKILLS / "comp-build" / "render_transitions.py"
-LINT_TRANSITIONS = C.SKILLS / "comp-build" / "lint_transitions.py"
 TR_LINT_RE = re.compile(r"^TRANSITIONS-LINT (PASS|FAIL) rows=(\d+) fails=(\d+) warns=(\d+)", re.M)
 
 
@@ -430,53 +330,6 @@ def transitions(state: LongformState) -> C.NodeUpdate:
     if rc != 0 or not m or m.group(1) != "PASS":
         return C.fail_node(state, node, "TRANSITIONS.md fails lint_transitions.py (see FAIL lines above)", out)
     return {"steps": C.record_step(state, node, "ran", f"TRANSITION-PLAN.json ok ({m.group(2)} scene changes), {v_msg}, TRANSITIONS.md rendered, lint PASS")}
-
-
-RECONCILE_DOCS = EP_SKILL / "reconcile_docs.py"
-RECONCILE_RE = re.compile(r"^RECONCILE (PASS|FAIL) resolved=(\d+) placeholders_left=(\d+) fails=(\d+)", re.M)
-
-
-def reconcile_docs(state: LongformState) -> C.NodeUpdate:
-    """Wave D node 5 (2026-09-28): pure code. reconcile_docs.py fans the TRANSITION-PLAN.json picks back into
-    the EDIT-PLAN.md / CUE-SHEET.md rows still marked `→TRANSITIONS.md` (matched by timecode + role), then
-    CROSS-CHECKS the blueprint set (zero placeholders, every plan row / cover beat / bed start has its event,
-    every [TRANSITION] carries a prefixed id, TRANSITIONS.md §5 complete, no em dashes). The two document
-    lints re-run afterwards so the fan-in cannot break a format the earlier nodes proved."""
-    node = "reconcile_docs"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    fs = C.final_spine(proj, scope)
-    duration = (probe_duration(fs) or 0.0) if fs else 0.0
-    rc, out = C.run_streaming([sys.executable, "-u", str(RECONCILE_DOCS), str(proj), "--apply"], state, node)
-    m = RECONCILE_RE.search(out or "")
-    if rc != 0 or not m or m.group(1) != "PASS":
-        return C.fail_node(state, node, "blueprint set does not reconcile (see FAIL lines above; fix the named rows by hand, then re-drive)", out)
-    ok, _, _, out2 = _lint_edit_plan(state, node, proj, duration)
-    if not ok:
-        return C.fail_node(state, node, "EDIT-PLAN.md / CUE-SHEET.md fail lint_edit_plan.py after the fan-in", out2)
-    rc, out3 = C.run_streaming([sys.executable, "-u", str(LINT_TRANSITIONS), str(proj)], state, node)
-    if rc != 0:
-        return C.fail_node(state, node, "TRANSITIONS.md fails lint_transitions.py after the fan-in", out3)
-    return {"steps": C.record_step(state, node, "ran", f"{m.group(2)} transition pick(s) fanned into the event log, cross-check PASS, both lints PASS")}
-
-
-def lint_docset(state: LongformState) -> C.NodeUpdate:
-    """The PRE-BUILD gate in code: skills/doc-reference/lint_docset.py (ported from lint-docset.js 2026-09-28; the JS
-    was deleted 2026-11-27). The full §13 set + §13a naming + the transcript-first order, every video."""
-    node = "lint_docset"
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    ok, warns, out = run_lint_docset(state, node, "build")
-    if not ok:
-        return C.fail_node(state, node, "document set fails the pre-build gate (see FAIL lines above)", out)
-    return {"steps": C.record_step(state, node, "ran", f"docset PASS ({warns} warning(s) to review)")}
-
-
-def gate_blueprint(state: LongformState) -> C.NodeUpdate:
-    proj = _proj(state)
-    return C.gate(state, "blueprint", "the pre-build blueprint: EDIT-PLAN, CUE-SHEET, TRANSITIONS",
-                  _with_clips(proj, [C.doc(proj, "edit_plan"), C.doc(proj, "cue_sheet"), C.doc(proj, "transitions")]))
 
 
 # ── BUILD ────────────────────────────────────────────────────────────────────
