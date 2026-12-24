@@ -9,10 +9,14 @@ Track D, D3). Mike, the same evening: split them by the code rules at the same t
 `C:/Users/mnede/Documents/Claude/mikeneder-be/.claude/kitchen/ledger.json` has a `finished` time later than 2026-12-24
 03:00Z. Look before each new cook. With two, one works on `batch_graph.py` and the other on `longform_graph.py`.
 
+**More files, added the same night** (Mike, 2026-12-23: "we will try to tackle some more large files"): pieces 4 to 6
+below. They share no code with the first three. The kitchen that isn't on `longform_graph.py` takes them, in that
+order, once pieces 1 and 2 are merged. `longform_graph.py` never waits for them.
+
 ## What I want
 
 Limits: 500 lines a file, 80 a function, complexity 12, nesting 4 (`.claude/code-limits.json`). What the old code broke
-is held in `.claude/code-limits-baseline.json`. At the end these three files, and every module cut from them, have no
+is held in `.claude/code-limits-baseline.json`. At the end these files, and every module cut from them, have no
 entry there. **What the scripts do stays exactly the same:** the same files written, the same prompts to the agents
 letter for letter, the same commands in the same order, the same messages and exit codes. They make Mike's live videos.
 
@@ -83,6 +87,34 @@ then **starts real agents and real image generation in Mike's ChatGPT**.
 - The biggest: `comp_build` 145 lines, `coverage` 136, `card_pauses` 129, `assets` 121, `_cover_plan_check` 119 with
   complexity 77.
 
+### 4. `video-creation/longform-discussion/scripts/discussion.py` (867 lines, 13 entries) and `topics_doc.py` (588, 8)
+
+- Mike runs `discussion.py` by path with its subcommands. Its path, its commands, their options, output and exit codes
+  stay the same. What `test_discussion_tabs.py` takes from it stays importable.
+- It reaches out to the web, a browser and downloads. The guard refuses running it, so nothing is proved by a real run:
+  the tests import it with every request, browser and subprocess replaced.
+- `topics_doc.py` writes the topics document Mike reads and rules on. The document is byte for byte the same on made-up
+  sessions, for both channels.
+
+### 5. `video-creation/topic-radar/build_dashboard.py` (902 lines, 6 entries)
+
+- Mike runs it by path, and it writes `dashboard.html`. The page is byte for byte the same from the same made-up
+  answers and the same clock.
+- The guard refuses running it, as above: tests only, with every request replaced.
+- `cut_topics.py`, `finish_batch.py`, `tighten_clips.py`, `fetch-x-policy.py` and `radar_types.py` name a
+  `build_dashboard`. Look which of them mean this file, and keep those working.
+
+### 6. `video-creation/longform-presentation/skills/card-overlays/cover_runs.py` (665 lines, 9 entries) and
+`skills/script/cue_script.py` beside it (571, 7)
+
+- Both are run by path and imported by their neighbours (`card_overlays.py`, `share_pages.py`, `face_scenes.py`), and
+  `short_graph.py` uses `cover_runs.py`. List every user first; paths, options and imported names stay.
+- Pin the commands they build (ffmpeg, the browser) as lists, letter for letter, for the 16:9 and the `--vertical` way.
+  Nothing is rendered.
+
+**Not tonight, because they lean on pieces 2 and 3:** the livestream `graph/run.py`, `shorts_graph.py`, `clip_evals.py`,
+and the longform `short_graph.py` and `vertical_graph.py` (beyond the import lines piece 3 names).
+
 ## Rules for this order
 
 - **Test first.** Before a function is split, a test pins what it does today on small made-up inputs, with every agent,
@@ -96,7 +128,7 @@ then **starts real agents and real image generation in Mike's ChatGPT**.
 - **The size list only shrinks,** and only by running
   `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/code-limits/scripts/code_limits.py --shrink` from the
   worktree's root. The taster reads its diff: removals and lower numbers only.
-- **What may change:** the three scripts, new modules, data files and tests beside them, their callers' imports, the
+- **What may change:** the scripts the pieces name, new modules, data files and tests beside them, their callers' imports, the
   instructions named above, and the size list through `--shrink`. No check file.
 - A pull request that conflicts with master gets a merge round (merge `origin/master` in, run `--shrink` again). No
   rebase, no force push.
