@@ -148,7 +148,7 @@ def test_nothing_left(read: Read) -> None:
 # ── a topic's heading ────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("heading, title", [
     ("1. The coin that held", "The coin that held"), ("1) KASPA  holds its level", None), (" 1 : Kaspa holds", "Kaspa holds"),
-    ("Kaspa holds its level", None), ("Kaspa holds the level", "Kaspa holds the level"),
+    ("Kaspa holds its level", None), ("Kaspa holds the level", "Kaspa holds the level"), ("Kaspa's level held", "Kaspa's level held"),
     ("9. Kaspa holds its level", "9. Kaspa holds its level"), ("3. Kaspa holds its level", "taken for topic 3")])
 def test_a_reworded_topic_heading(read: Read, heading: str, title: str | None) -> None:
     """The number decides. Without one of the session's numbers, the title decides."""
@@ -162,6 +162,21 @@ def test_a_reworded_topic_heading(read: Read, heading: str, title: str | None) -
         want["sections"][3] = want["sections"].pop(1)
     elif title:
         want["retitled"] = {1: title}
+    assert read(paras) == want
+
+
+@pytest.mark.parametrize("heading, start", [("Kaspa held up", "1. "), ("Kaspa holds the level", None)])
+def test_a_heading_that_is_no_topics_title_is_a_topic_to_find(read: Read, heading: str, start: str | None) -> None:
+    """One too far from every title, and one close to a title whose topic was already there above it."""
+    paras, want = doc(), untouched()
+    if start:   # in the place of topic 1's own heading, so what is under it are his notes on the new topic
+        paras[at(paras, start)] = (heading, 1, [])
+        notes = want["not_found"][1] = [text for sec in want["sections"].pop(1) for text in ([sec["tab"]] if sec["tab"] else []) + sec["items"]]
+        want["order"] = [2, 3]
+    else:
+        paras.append((heading, 1, []))
+        notes = []
+    want["new_topics"] = [{"title": heading, "notes": notes}]
     assert read(paras) == want
 
 
@@ -232,6 +247,24 @@ def test_a_new_tab_heading_is_a_note_and_what_follows_stays_on_the_tab_before(re
     assert read(paras) == want
 
 
+def test_a_heading_close_to_a_tab_that_is_still_there_is_not_that_tab(read: Read) -> None:
+    """It comes before the chart's own heading, which has not been read yet at that point."""
+    paras, want = doc(), untouched()
+    paras.insert(at(paras, CHART), ("Kaspa weekly chart, again", 2, []))
+    want["sections"][1][0]["notes"] = ["New tab wanted: Kaspa weekly chart, again"]
+    assert read(paras) == want
+
+
+def test_a_line_that_says_what_a_deleted_tab_heading_said_is_a_note(read: Read) -> None:
+    """Only a heading can be a tab reworded. The tab is gone, and its lines are said to camera."""
+    paras, want = doc(), untouched()
+    paras[at(paras, CHART)] = ("Kaspa weekly chart", 0, [])
+    want["sections"][1][0]["items"] += want["sections"][1].pop(1)["items"]
+    want["sections"][1][0]["notes"] = ["Kaspa weekly chart"]
+    want["not_found"][1] = [CHART]
+    assert read(paras) == want
+
+
 def test_a_tab_heading_that_lost_its_style_and_a_line_that_got_it(read: Read) -> None:
     paras, want = doc(), untouched()
     paras[at(paras, CLIP)] = (CLIP, 0, [])
@@ -267,7 +300,7 @@ def test_a_moved_line_goes_with_the_tab_it_is_under_now(read: Read) -> None:
 
 @pytest.mark.parametrize("line, now, kind", [
     (CLOSED, "Kaspa closed at $0.12, down 3.4% on the week", "fact"), (BLOCKS, "since May 2025 (m", "fact"),
-    (CANDLE, "Careful: Todays candle isn't closed", "careful"), (CLOSED, "$0.12, -3.4% on", "fact"),
+    (CANDLE, "Careful: Todays candle isn't closed", "careful"), (CLOSED, "$0.12, -3.4% on", "fact"), (CANDLE, "Today's candle is open", "careful"),
     (CLOSED, CLOSED.replace("-", "\u2013"), None), (CANDLE, CANDLE.replace("'", "\u2019").upper(), None)])
 def test_a_reworded_line_is_still_that_line(read: Read, line: str, now: str, kind: str | None) -> None:
     """A piece of 15 characters or more is that line. What an app changes by itself (a curled quote) is no edit."""
@@ -278,7 +311,7 @@ def test_a_reworded_line_is_still_that_line(read: Read, line: str, now: str, kin
     assert read(paras) == want
 
 
-@pytest.mark.parametrize("now", ["May 2025 (mark", "Kaspa went down on the week"])
+@pytest.mark.parametrize("now", ["May 2025 (mark", "Kaspa went down on the week", "Ten blocks a second since the upgrade"])
 def test_a_line_that_is_too_short_or_too_far_from_any_is_his_note(read: Read, now: str) -> None:
     paras, want = doc(), untouched()
     paras[at(paras, BLOCKS)] = (now, 0, [])
@@ -302,6 +335,16 @@ def test_an_edit_is_matched_to_the_closest_line_that_is_missing(read: Read) -> N
     assert read(paras) == want
 
 
+def test_an_edit_that_fits_two_missing_lines_is_the_later_one(tmp_path: Path) -> None:
+    s = crypto_session()
+    s["topics"][2]["no_tab"]["prompts"] = ["Start on the weekly close.", "End on the weekly close, then sign off."]
+    paras = as_delivered(s)[:-2] + [("on the weekly close", 0, [])]
+    got = plain(rule_from_doc(save(tmp_path / "TOPICS.docx", paras), s))
+    later = "Say: End on the weekly close, then sign off."
+    assert got["sections"][3][0]["edits"] == [{"kind": "prompt", "was": later, "now": "on the weekly close"}]
+    assert got["not_found"][3] == ["Say: Start on the weekly close."]
+
+
 def test_notes_and_comments_go_with_the_tab_or_topic_they_are_on(read: Read) -> None:
     paras, want = doc(), untouched()
     paras[at(paras, "1. ")][2].append("lead with this")
@@ -312,7 +355,10 @@ def test_notes_and_comments_go_with_the_tab_or_topic_they_are_on(read: Read) -> 
     paras[at(paras, long)][2].append("x")
     want["sections"][1][0]["notes"] = ['Comment on "1. Kaspa holds its level": lead with this']
     want["sections"][1][1]["notes"] = [f'Comment on "{long[:70]}": x', f'Comment on "{CLOSED}": say it slowly', f'Comment on "{CLOSED}": and twice']
-    want["sections"][1][2]["notes"] = ["Ask chat what they think here."]
+    context = "Context check: He answers a student, and the next point is a separate one."      # cut at 70 characters
+    paras[at(paras, context)][2].append("which class?")
+    want["sections"][1][2]["notes"] = [
+        'Comment on "Context check: He answers a student, and the next point is a separate ": which class?', "Ask chat what they think here."]
     want["sections"][2][1]["notes"] = ['Comment on "": which one was it?']
     assert read(paras) == want
 
@@ -325,7 +371,9 @@ def test_the_same_line_in_two_topics(tmp_path: Path) -> None:
     paras = as_delivered(s)
     paras.insert(at(paras, "4. "), (bye, 0, []))
     paras = [*paras, (bye, 0, [])]
-    got = plain(rule_from_doc(save(tmp_path / "TOPICS.docx", paras), s))
+    r = rule_from_doc(save(tmp_path / "TOPICS.docx", paras), s)
+    got = plain(r)
+    assert [x.topic for x in r["sections"][3][0].items if isinstance(x, Line)] == [3, 3, 3, 4]
     lines = ["Why now: Every video ends on your face.", "Your angle: Back to the thesis.", bye]
     assert got["sections"] == {3: [section(None, *lines, bye)], 4: [{**section(None, *lines[:2]), "notes": [bye, bye]}]}
     assert got["not_found"] == {3: [], 4: []}

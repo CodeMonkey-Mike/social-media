@@ -137,6 +137,16 @@ def test_a_second_ruling_can_restore_a_dropped_tab_with_its_facts_and_cautions(a
     assert s == want
 
 
+def test_a_restored_tab_is_reported_as_reordered_even_in_its_old_place(apply: Apply) -> None:
+    """The order before is counted without the dropped tabs, so one that is back always reads as a new order."""
+    s, want = crypto_session(), approved()
+    want["topics"][1]["tabs"][3]["prompts"] = []
+    s["topics"][1]["tabs"][3].update(dropped=True, prompts=[])
+    assert apply(s, as_delivered(s)) == (True, ["REORDERED tabs in topic 2: The rate decision, explained > The exchange's post > "
+                                                "Will they cut in December? > Every cut since 2019"])
+    assert s == want
+
+
 def test_reordered_tabs(apply: Apply) -> None:
     s, want = crypto_session(), approved()
     paras = as_delivered(s)

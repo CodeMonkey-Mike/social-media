@@ -113,6 +113,14 @@ def test_what_the_lines_look_like(tmp_path: Path) -> None:
     assert f"{bullet}<w:r><w:rPr><w:b/></w:rPr><w:t>Say: </w:t></w:r><w:r><w:t>Good morning, legends.</w:t></w:r>" in shown
 
 
+def test_a_hyphen_between_two_numbers_is_no_minus_sign(tmp_path: Path) -> None:
+    pytest.importorskip("docx")
+    s = ai_session()
+    s["topics"][0]["tabs"][0]["prompts"] = ["Around 5-10 a day, or -$3 each."]
+    shown = paragraphs(parts(s, tmp_path / "TOPICS.docx")["word/document.xml"])
+    assert any(x.endswith("<w:r><w:t>Around 5-10 a day, or </w:t><w:noBreakHyphen/><w:t>$3 each.</w:t></w:r>") for x in shown)
+
+
 def test_a_line_that_starts_with_a_minus_sign(tmp_path: Path) -> None:
     pytest.importorskip("docx")
     s = ai_session()
