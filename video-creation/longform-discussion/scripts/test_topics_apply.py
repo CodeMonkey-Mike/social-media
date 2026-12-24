@@ -175,6 +175,33 @@ def test_a_tab_moved_out_of_a_topic_he_rejected(apply: Apply) -> None:
     assert s == want
 
 
+def test_a_tab_with_only_its_heading_deleted_leaves_its_lines_to_the_one_above(apply: Apply) -> None:
+    """Its lines are still in the document, so the report counts none of them as removed with it."""
+    s, want = crypto_session(), approved()
+    paras = as_delivered(s)
+    del paras[at(paras, CLIP)]
+    assert apply(s, paras) == (True, ["REMOVED tab from topic 1: The founder on network effects",
+                                      "MOVED to 'Kaspa weekly chart' in topic 1: Say: Even the founder says it is a trap."])
+    chart, clip = want["topics"][0]["tabs"]
+    chart["prompts"] += clip["prompts"]
+    clip.update(dropped=True, prompts=[])
+    assert s == want
+
+
+def test_a_topic_with_only_its_heading_deleted_is_rejected_and_its_tabs_move_up(apply: Apply) -> None:
+    s, want = crypto_session(), approved()
+    paras = as_delivered(s)
+    del paras[at(paras, "2. ")]
+    labels = [tab["label"] for tab in s["topics"][1]["tabs"]]
+    assert apply(s, paras) == (True, [
+        "REORDERED tabs in topic 1: Kaspa weekly chart > The founder on network effects > " + " > ".join(labels),
+        *[f"MOVED tab to topic 1 from topic 2: {x}" for x in labels]])
+    want["order"], want["topics"][1]["status"] = [1, 3], "REJECTED"
+    want["topics"][0]["tabs"] += want["topics"][1]["tabs"]
+    want["topics"][1]["tabs"] = []
+    assert s == want
+
+
 def test_a_reworded_tab_and_a_new_one(apply: Apply) -> None:
     s, want = crypto_session(), approved()
     paras = as_delivered(s)
