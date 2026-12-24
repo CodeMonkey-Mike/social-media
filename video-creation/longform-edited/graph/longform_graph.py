@@ -62,7 +62,7 @@ from enhance_speech import (  # noqa: E402  the nodes of the enhanced sound, wit
     enhance_handoff as enhance_handoff, gate_spine as gate_spine, enhance_remux as enhance_remux)
 from longform_state import LongformState as LongformState, project_dir as _proj, redo_requested as _redo  # noqa: E402
 from media_probe import count_frames, probe_duration as probe_duration  # noqa: E402
-from middle_frame import mid_frame as mid_frame  # noqa: E402  (vertical_graph and short_graph reach it through this module)
+from middle_frame import mid_frame as _mid_frame  # noqa: E402
 from music_plan import music_plan as music_plan  # noqa: E402  the music plan's node (NODES finds it here)
 from plan_gate import gate_plan as gate_plan  # noqa: E402  the gate after it
 from plan_variety import (  # noqa: E402  the variety rule, for the transitions too, and the ledger stage_longform records in
@@ -88,6 +88,9 @@ from sibling_repos import remotion_dir  # noqa: E402  the Remotion repo
 # by the names the whiteboard lane had for them while it was here: test_media_probe.py and test_verify_assets.py still use them
 _wb_frames, _wb_window_frames = count_frames, wb_window_frames
 _whiteboard_lane = whiteboard_lane   # by the name the assets node had for it: whiteboard_samples.py runs the lane by it
+# vertical_graph and short_graph reach it through this module. It has its type here, and not only its import, because
+# test_asset_qa_retry.py puts a lambda in its place, and the type checker reads what that lambda is from this line.
+mid_frame: Callable[[Path, Path], Optional[Path]] = _mid_frame
 
 
 # ── PLAN ─────────────────────────────────────────────────────────────────────
