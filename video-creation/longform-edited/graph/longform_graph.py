@@ -20,8 +20,9 @@
 #   DELIVER         final_render -> verify_final -> definition_of_done -> stage_longform -> END
 #   any node        -> (failed) -> END                                   <- HALT route
 #
-# The stages that have left this file (order D3-1, one stage at a time): PRE-PRODUCTION, now preproduction.py, and
-# SPINE up to verify_spine, now spine_prep.py.
+# The stages that have left this file (order D3-1, one stage at a time): PRE-PRODUCTION, now preproduction.py; SPINE, now
+# spine_prep.py up to verify_spine and enhance_speech.py around [gate spine]; and the first step of PLAN, now
+# as_recorded_doc.py.
 #
 # Wave A (built): init_project · research (data-researcher agent) · screenplay
 # (screenplay-strategist agent + the Convention-5 format lint, skills/doc-reference/lint_screenplay.py) ·
@@ -43,15 +44,17 @@ from langgraph.graph import StateGraph, START, END
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 import board_gate  # noqa: E402  the motion gate of a draft's board passages
+from as_recorded_doc import as_recorded as as_recorded  # noqa: E402  the as-recorded node (NODES finds it here)
 from asset_folders import ASSET_FOLDERS as ASSET_FOLDERS  # noqa: E402  (vertical_graph reaches it through this module)
 from clips_to_watch import with_clips as _with_clips, write_clips_to_watch as write_clips_to_watch  # noqa: E402  (its test takes the second here)
+from enhance_speech import (  # noqa: E402  the nodes of the enhanced sound, with the last gate of the spine
+    enhance_handoff as enhance_handoff, gate_spine as gate_spine, enhance_remux as enhance_remux)
 from longform_state import LongformState as LongformState, project_dir as _proj, redo_requested as _redo  # noqa: E402
 from media_probe import probe_duration as probe_duration  # noqa: E402
 from preproduction import (  # noqa: E402  the first stage's nodes (NODES finds them here), and its lint for the test
     init_project as init_project, research as research, screenplay as screenplay, lint_screenplay as lint_screenplay,
     gate_screenplay as gate_screenplay, await_recording as await_recording)
 from recycle import recycle_paths  # noqa: E402,F401  (vertical_graph reaches it through this module)
-from spine_check import spine_check as _spine_check  # noqa: E402
 from spine_prep import (  # noqa: E402  the spine stage's nodes, and video_pads for its test
     compress as compress, defumble as defumble, cover_blackout as cover_blackout, desilence_coarse as desilence_coarse,
     gate_spine_review as gate_spine_review, burst_removal as burst_removal, desilence_final as desilence_final,
@@ -76,206 +79,7 @@ def _default_budgets(duration_s: float):
             max(CHATGPT_FLOOR, math.ceil(minutes * CHATGPT_PER_MIN)))
 
 
-# ── Adobe Podcast Studio Enhance Speech handoff (Mike, 2026-11-04, quant: "in the end, the final process of the spine, I'm going
-# to upload this to Adobe Podcast Studio so we can enhance the audio. You're going to have to drop a WAV file for me").
-# Per video (`run.py --enhance-speech on`). The longform-presentation standard format did this by hand on binance
-# (card-overlays.md procedure step 1); here it is two graph nodes around GATE spine, and the remux tool is shared.
-ENHANCE_TOL = 0.25  # s; AAC priming/padding slack between a spine and its decoded / re-encoded audio (a real mismatch is a cut)
-REMUX_ENHANCED = C.REPO_ROOT / "video-creation" / "longform-presentation" / "skills" / "card-overlays" / "remux_enhanced.py"
-ENHANCED_EXT = (".wav", ".mp3", ".m4a", ".aac", ".flac", ".mp4", ".mov")
-
-
-def _enhance_wav(proj: Path) -> Path:
-    return proj / "spine" / f"{proj.name} FINAL.wav"
-
-
-def _enhanced_returns(proj: Path, scope: str) -> list[Path]:
-    """Mike's file back from Adobe: anything in spine/ with 'enhanced' in its name, or carrying Adobe Podcast Studio's own
-    export tag (`<name>-esv2-50p-bg-10p-music-10p.wav`, seen on quant 2026-11-04), that is not our own remux output."""
-    S = proj / "spine"
-    return sorted((p for p in S.iterdir() if p.is_file() and p.suffix.lower() in ENHANCED_EXT
-                   and ("nhanced" in p.name or re.search(r"-esv\d", p.name))
-                   and not re.match(rf"^{re.escape(scope)}\.[a-z]\.enhanced\.mp4$", p.name)), key=lambda p: p.stat().st_mtime)
-
-
-def enhance_handoff(state: LongformState) -> C.NodeUpdate:
-    """Drops the FINAL spine's audio as `spine/<project> FINAL.wav` (pcm_s16le, the spine's own rate and channels) for Mike's
-    Adobe Podcast Studio pass. Skipped unless the video runs with --enhance-speech on."""
-    node = "enhance_handoff"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    if not C.enhance_speech(proj):
-        return {"steps": C.record_step(state, node, "skipped", "not requested for this video (run.py --enhance-speech on)")}
-    fs = C.final_spine(proj, scope)
-    if not fs:
-        return C.fail_node(state, node, "final spine missing")
-    if ".enhanced." in fs.name:
-        return {"steps": C.record_step(state, node, "skipped", f"{fs.name} already carries the enhanced track")}
-    wav = _enhance_wav(proj)
-    if not wav.is_file() or wav.stat().st_mtime < fs.stat().st_mtime or _redo(state, node):
-        # A decode that HONOURS the timestamps (aresample async): desilence.py renders a long spine in parts and joins them
-        # stream-copied, and a plain decode keeps ~23 ms of AAC priming per later part as audio, so the WAV (and the enhanced
-        # track remuxed from it) would run late against the picture toward the end (measured on clip-evals 2026-11-16:
-        # 236 ms over 8 parts). A spine with no part joins decodes the same either way.
-        rc, out = C.run_streaming(["ffmpeg", "-v", "error", "-y", "-i", str(fs), "-vn", "-map", "0:a:0",
-                                   "-af", "aresample=async=1:min_hard_comp=0.010:first_pts=0",
-                                   "-c:a", "pcm_s16le", str(wav)], state, node)
-        if rc != 0 or not wav.is_file():
-            return C.fail_node(state, node, f"ffmpeg could not write {wav.name}", out)
-    d_fs, d_wav = probe_duration(fs) or 0.0, probe_duration(wav) or 0.0
-    # the WAV is the AAC stream decoded in full, which runs ~50-100 ms past the stream's declared length (encoder
-    # priming + padding): a real mismatch is a whole cut, so the tolerance is ENHANCE_TOL, not a frame (quant, 2026-11-04)
-    if abs(d_fs - d_wav) > ENHANCE_TOL:
-        return C.fail_node(state, node, f"{wav.name} is {d_wav:.3f}s, the spine is {d_fs:.3f}s")
-    return {"steps": C.record_step(state, node, "ran", f"WAV for Adobe Podcast Studio: {wav} ({d_wav:.1f}s). Enhance it and drop the result "
-                                                f"into {proj / 'spine'} with 'enhanced' in its name, or Adobe's own export name (wav / mp3 / m4a / mp4, the same length)")}
-
-
-def gate_spine(state: LongformState) -> C.NodeUpdate:
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    fs = C.final_spine(proj, scope)
-    what = "the FINAL spine, its transcript, and the review flags in PROJECT-LOG"
-    review = [fs or "spine/", C.words_json(proj, scope) or "spine/", C.doc(proj, "project_log")]
-    if C.enhance_speech(proj) and fs and ".enhanced." not in fs.name:
-        what += (f"; ENHANCE SPEECH: run Adobe Podcast Studio on `{_enhance_wav(proj)}` and drop the enhanced file into "
-                 f"`{proj / 'spine'}` (any name containing 'enhanced') BEFORE resuming: the next node remuxes it onto the spine")
-        review.append(_enhance_wav(proj))
-    return C.gate(state, "spine", what, review)
-
-
-def enhance_remux(state: LongformState) -> C.NodeUpdate:
-    """After GATE spine: Mike's enhanced track goes back onto the FINAL spine's video stream (copied, never re-encoded) as the
-    next spine letter `<scope>.<x>.enhanced.mp4`, the transcript sidecars copied to the new stem (same timeline, the remux tool
-    refuses a length mismatch). Waits (exit 2, the how-to printed) while the enhanced file is not in spine/ yet."""
-    node = "enhance_remux"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    if not C.enhance_speech(proj):
-        return {"steps": C.record_step(state, node, "skipped", "not requested for this video")}
-    fs = C.final_spine(proj, scope)
-    if not fs:
-        return C.fail_node(state, node, "final spine missing")
-    if ".enhanced." in fs.name:
-        return {"steps": C.record_step(state, node, "skipped", f"{fs.name} already carries the enhanced track")}
-    found = _enhanced_returns(proj, scope)
-    if not found:
-        return C.placeholder(state, node,
-                             how=f"Run Adobe Podcast Studio Enhance Speech on `{_enhance_wav(proj)}` and drop the enhanced file into "
-                                 f"`{proj / 'spine'}` with 'enhanced' in its name, or Adobe's own export name (wav / mp3 / m4a / mp4; the same length as the spine). "
-                                 "Then re-run: the node remuxes it. `--done enhance_remux` skips the enhancement for this video.",
-                             artifact=lambda: bool(_enhanced_returns(proj, scope)), artifact_desc="the enhanced track in spine/")
-    src = found[-1]
-    letter = chr(ord(fs.name.split(".")[1]) + 1)
-    out = proj / "spine" / f"{scope}.{letter}.enhanced.mp4"
-    rc, log = C.run_streaming([sys.executable, "-u", str(REMUX_ENHANCED), str(fs), str(src), "--out", str(out),
-                               "--tolerance", str(ENHANCE_TOL)], state, node)
-    if rc != 0 or not out.is_file() or "CHECK FAILED" in (log or "") or "OK" not in (log or ""):
-        out.unlink(missing_ok=True)
-        return C.fail_node(state, node, f"remux of {src.name} onto {fs.name} did not verify (length mismatch, or the video stream changed); "
-                                    "the spine is unchanged", log)
-    import shutil
-    copied = []
-    for sfx in (".medium-words.json", ".segments.txt"):
-        s_p = fs.with_name(fs.name[:-4] + sfx)
-        if s_p.is_file():
-            shutil.copy2(s_p, out.with_name(out.name[:-4] + sfx))
-            copied.append(sfx)
-    if C.final_spine(proj, scope) != out:
-        return C.fail_node(state, node, f"{out.name} is not the highest-letter spine after the remux (chain: {sorted(p.name for p in (proj / 'spine').glob(scope + '.?.*.mp4'))})")
-    why = _spine_check(out, drift_ref=C.spine_paths(proj, scope)["lowbps"])
-    if why:
-        return C.fail_node(state, node, f"{out.name}: {why}")
-    return {"steps": C.record_step(state, node, "ran", f"{src.name} remuxed onto {fs.name} -> {out.name} (video stream copied, "
-                                                f"sidecars {'+'.join(copied) or 'none'} carried); the FINAL spine is now {out.name}")}
-
-
 # ── PLAN ─────────────────────────────────────────────────────────────────────
-
-LINT_AS_RECORDED = C.SKILLS / "doc-reference" / "lint_as_recorded.py"
-AR_LINT_RE = re.compile(r"^AS-RECORDED-LINT (PASS|FAIL) faces=(\d+) fails=(\d+)", re.M)
-
-
-def _lint_as_recorded(state: LongformState, node: str, dest: Path, spine: Path):
-    args = [sys.executable, "-u", str(LINT_AS_RECORDED), str(dest)]
-    d = probe_duration(spine)
-    if d:
-        args += ["--duration", f"{d:.3f}"]
-    if (face_max := state.get("face_max")) is not None:
-        args += ["--face-max", str(face_max)]
-    if C.face_mode(_proj(state)) == "mixed":   # house rule #1c: every FACE-windows row names its kind
-        args += ["--face-mode", "mixed"]
-    rc, out = C.run_streaming(args, state, node)
-    m = AR_LINT_RE.search(out or "")
-    ok = rc == 0 and bool(m) and m.group(1) == "PASS"
-    if ok and C.face_mode(_proj(state)) == "mixed":
-        # the ONE window-kind source (scripts/window_kinds.py): AS-RECORDED's kinds, in order, against the cover-blackout map
-        try:
-            wins = C.visible_windows(_proj(state), state.get("scope", "ALL"))
-            print("[longform] visible windows: " + ", ".join(f"F{w['n']} {w['a']:.2f}-{w['z']:.2f} {w['kind']}" for w in wins), flush=True)
-        except C.WindowKindError as e:
-            ok, out = False, (out or "") + f"\nFAIL  window kinds (FACE MODE = mixed): {e}\n"
-            print(f"FAIL  window kinds (FACE MODE = mixed): {e}", flush=True)
-    return ok, (int(m.group(2)) if m else -1), out
-
-
-def _as_recorded_mixed_clause(proj: Path, scope: str) -> str:
-    """FACE MODE = mixed (house rule #1c): the FACE-windows table lists BOTH kinds and names each row's kind."""
-    if C.face_mode(proj) != "mixed":
-        return ""
-    sp = C.spine_paths(proj, scope)
-    return ("FACE MODE = MIXED (Mike, 2026-11-09; longform-edited.md house rule #1c): the picture has TWO kinds of visible window, "
-            "both non-black, so blackdetect finds both: 👤 `[FACE]` beats (the full camera) and 🖥️ `[SCREENSHARE]` beats (Mike's "
-            "screen-share layout: webcam bottom-right, CTA box top-right). List EVERY visible window in `## FACE windows` and name its "
-            "kind in the scripted-beat cell: `CH2 Beat 3 [FACE]` or `CH2 Beat 4 [SCREENSHARE]`, exactly ONE kind per row. Where a "
-            "FACE beat and a SCREENSHARE beat run back to back with no black between them, blackdetect returns ONE window: split it "
-            "into two rows at the OBS scene-switch frame (find the frame from the picture, where the webcam layout appears or "
-            "leaves). The graph reads the kinds with scripts/window_kinds.py and checks them, IN ORDER, against the cover-blackout "
-            f"map `{Path(str(sp['b']) + '.cover.json').name}` in spine/ (it tagged each window from the screenplay); a count or order "
-            "mismatch halts the node. Run `python video-creation/longform-edited/scripts/window_kinds.py \"" + str(proj)
-            + "\"` before you finish: it must print WINDOW-KINDS PASS.\n")
-
-
-def as_recorded(state: LongformState) -> C.NodeUpdate:
-    """Wave C node 1 (2026-09-27): the as-recorded-author agent writes AS-RECORDED.md off the FINAL
-    spine + transcript; the node verifies the SHAPE with lint_as_recorded.py (sections, beat verdicts,
-    timecodes within the spine, the FACE budget). Every later plan step is built to this file."""
-    node = "as_recorded"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    dest = C.doc(proj, "as_recorded")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    fs = C.final_spine(proj, scope)
-    wj = C.words_json(proj, scope)
-    if not fs or not wj:
-        return C.fail_node(state, node, "final spine / word JSON missing (verify_spine should have halted)")
-    if dest.is_file() and dest.stat().st_size > 1500 and not _redo(state, node):
-        ok, faces, out = _lint_as_recorded(state, node, dest, fs)
-        if not ok:
-            return C.fail_node(state, node, "AS-RECORDED.md on disk fails its format lint", out)
-        return {"steps": C.record_step(state, node, "skipped", f"AS-RECORDED.md present, lint PASS ({faces} FACE windows)")}
-    segs = fs.with_name(fs.name[:-4] + ".segments.txt")
-    prompt = (f"Author AS-RECORDED.md for the longform-edited project `{proj.name}` (folder `{proj}`).\n"
-              f"FINAL spine: `{fs}` ({probe_duration(fs) or 0:.2f}s). Word-time JSON (cue source, never edit): `{wj}`. "
-              f"Transcriber breakdown + flags: `{segs}`. Screenplay: `{C.doc(proj, 'screenplay')}`. "
-              f"Rulings + decisions: `{C.doc(proj, 'project_log')}`. Guards: `{C.doc(proj, 'data')}`.\n"
-              f"SHAPE: copy video-creation/longform-edited/skills/doc-reference/AS-RECORDED.reference.md exactly; format owner "
-              "video-creation/longform-edited/screenplay.md § AS-RECORDED. Measure the FACE windows from the picture "
-              "(blackdetect), list the timecode chain from spine/, quote the words as SPOKEN, mark every beat row KEPT / "
-              "CHANGED / AD-LIB / DROPPED, put the Whisper mishears in their own section, and carry the flags.\n"
-              + _as_recorded_mixed_clause(proj, scope) +
-              f"Write EXACTLY this file: `{dest}`. The graph runs lint_as_recorded.py on it and halts on a format failure. "
-              "No em dashes. Finish by printing: AS-RECORDED-OK path=" + str(dest))
-    rc, out = C.spawn_agent(state, node, "as-recorded-author", prompt, f"agent-as_recorded-{proj.name}.log")
-    if not dest.is_file():
-        return C.fail_node(state, node, f"as-recorded-author did not write {dest} (rc {rc})", out)
-    ok, faces, lint_out = _lint_as_recorded(state, node, dest, fs)
-    if not ok:
-        return C.fail_node(state, node, "AS-RECORDED.md failed its format lint (see FAIL lines above; fix, then "
-                                    "--redo as_recorded or resume)", lint_out)
-    return {"steps": C.record_step(state, node, "ran", f"AS-RECORDED.md written, lint PASS ({faces} FACE windows)")}
-
 
 RENDER_COVER_PLAN = C.SCRIPTS / "render_cover_plan.py"
 

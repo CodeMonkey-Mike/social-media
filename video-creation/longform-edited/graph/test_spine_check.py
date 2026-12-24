@@ -23,6 +23,7 @@ GRAPH = Path(__file__).resolve().parent
 sys.path.insert(0, str(GRAPH))
 import common as C  # noqa: E402
 import longform_graph as G  # noqa: E402
+from spine_check import spine_check  # noqa: E402
 
 PROXY, A, B, COARSE = "ALL.lowbps.mp4", "ALL.a.defumbled.mp4", "ALL.b.blackout.mp4", "ALL.c.desilenced.mp4"
 COVER_MAP, CUT_MAP = f"{B}.cover.json", "ALL.c.desilenced.map.json"
@@ -204,7 +205,7 @@ def test_the_first_reason_is_the_one_shown(project: Path, films: FakeFilms, node
 
 
 def test_what_no_step_asks_for_at_once(project: Path, films: FakeFilms) -> None:
-    check: Callable[..., str | None] = getattr(G, "_spine_check")   # by the name the graph's own code calls it
+    check: Callable[..., str | None] = spine_check
     spine = project / "spine"
     films.write({PROXY: Film("60.0"), A: Film("60.0"), B: drifting(0.5, "61.0"), COARSE: drifting(0.5), COVER_MAP: "{}"})
     given = {"shorter_than": spine / PROXY, "same_as": spine / A}
