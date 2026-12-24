@@ -84,6 +84,7 @@ def test_a_replay_is_scored_pick_by_pick() -> None:
     (((100, 109.99), (900, 960)), "unjudged", NEW),
     (((149.5, 160), (229.4, 240), (900, 960)), "unjudged", NEW + "; also reuses 10 s of killed clip 2, 11 s of killed clip 3"),
     (((0, 60), (100, 160)), "hit", "matches kept clip 1 (one); also reuses 60 s of killed clip 2"),
+    (((0, 15), (100, 160)), "bad", "re-picks KILLED clip 2 (two)"),       # clip 1 was killed at the 2nd gate only
 ])
 def test_ten_seconds_of_a_killed_clip_are_flagged_whatever_the_pick_is(
         segments: tuple[tuple[float, float], ...], kind: str, text: str) -> None:
@@ -169,6 +170,12 @@ def test_clips_found_again_are_sorted_lists_in_the_sum_of_all_replays(evals: Fak
         (None, 0.0), (66.7, 75.0)]
 
 
+def test_clips_found_again_are_sorted_by_number_not_as_a_set_holds_them(evals: FakeEvals) -> None:
+    lines = [verdict("b", n, "4b", "kept", None, segments=[[n * 100, n * 100 + 60]]) for n in (8, 1, 16)]
+    put_replays(evals, {"r.json": replay("b", "v", *(clip(n, "x", (n * 100, n * 100 + 60)) for n in (16, 8, 1)))})
+    assert ce.score_replays(lines)["replays"][0]["kept_refound"] == [1, 8, 16]
+
+
 def test_the_record_is_read_through_before_a_replay_file_is_opened(
         evals: FakeEvals, capsys: pytest.CaptureFixture[str]) -> None:
     evals.put("evals/replays/broken.json", "not json")
@@ -188,6 +195,8 @@ def picks(*segments: tuple[float, float]) -> Row:
     (picks((100, 180)), picks((102, 178), (130, 150)), 66.7),        # a pick is paired once
     (picks((0, 100), (0, 40)), picks((0, 50), (0, 90)), 100.0),      # the closest pair first, not the first pair
     (picks((0, 60), (100, 160)), picks((5, 58), (300, 360), (5, 5)), 50.0),    # one without a segment is no pick
+    (picks((0, 100), (0, 8)), picks((0, 30), (5, 105)), 100.0),       # the closest by IoU, not by the share in common
+    (picks((0, 100), (0, 44)), picks((0, 45), (30, 130)), 100.0),     # the loosest pair would take both others' picks
 ])
 def test_how_alike_the_picks_of_two_replays_are(a: Row, b: Row, agreement: float | None) -> None:
     assert (ce.pick_agreement(a, b), ce.pick_agreement(b, a)) == (agreement, agreement)

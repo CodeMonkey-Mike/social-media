@@ -103,6 +103,14 @@ def test_the_plan_the_agent_only_said_is_saved_too(run: Run, evals: FakeEvals, g
     assert json.loads(evals.text(saved(evals)))["plan"] == PLAN
 
 
+def test_a_pick_with_a_long_name_and_one_without_any(run: Run, graph: FakeGraph) -> None:
+    graph.writes = json.dumps({"clips": [
+        clip(1, "one-and-some-of-two-with-a-name-longer-than-its-column", (0, 50), (100, 115)), {"segments": [[1500, 1510]]}]})
+    assert run("demo")[1].splitlines()[3:5] == [
+        "    65.0s  one-and-some-of-two-with-a-name-longer-than-it matches kept clip 1 (one); also reuses 15 s of killed "
+        "clip 2", "    10.0s  None                                           no verdict on record (new territory)"]
+
+
 def test_a_replay_is_numbered_by_the_files_of_its_prompt_version(run: Run, evals: FakeEvals) -> None:
     for name in (f"demo--{VERSION}--r1.invalid.json", f"demo--{VERSION}--r7.json", "demo--other--r1.json",
                  f"demo-two--{VERSION}--r1.json", f"demo--{VERSION}--r1.txt"):

@@ -65,7 +65,7 @@ def _by_number(clips: dict[Any, Row]) -> list[Row]:
     return sorted(clips.values(), key=lambda c: (c["clip_id"] is None, c["clip_id"]))
 
 
-def _shown(m: Row) -> Row:
+def _shown_miss(m: Row) -> Row:
     return {"start": m.get("start"), "end": m.get("end"), "spans": m.get("spans") or [],
             "note": m.get("note"), "gate": m.get("gate")}
 
@@ -81,7 +81,7 @@ def page_batches(lines: list[Row], left_out: set[Any], replays: list[Row],
             c["reasons"] = reasons.get((name, c["clip_id"]), [])
         b["scored"] = name not in left_out
         b["misses_reviewed"] = name in misses
-        b["misses"] = [_shown(m) for m in misses.get(name, [])]
+        b["misses"] = [_shown_miss(m) for m in misses.get(name, [])]
         b["transcript_saved"] = has_transcript(name)
         b["replays"] = sum(1 for r in replays if r.get("batch") == name)
         out_batches.append(b)
