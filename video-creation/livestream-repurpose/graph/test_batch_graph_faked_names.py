@@ -27,7 +27,8 @@ ROOT = Path(__file__).resolve().parents[3]
 # The names the checks replace with a fake on the batch_graph module. The first test proves the list is still right.
 FAKED = frozenset({"SHORTS", "DATA", "spawn_agent", "_run_generator", "_stage_lock", "_beat", "pid_alive",
                    "CHATGPT_TURNS", "time", "claude_cmd", "write_progress", "REPO_ROOT", "BATCHES", "MEDIA",
-                   "TRANSCRIPTS", "LANE3_OUT", "SHORTS_QUEUE", "LONGS_FILE", "date", "run_segment"})
+                   "TRANSCRIPTS", "LANE3_OUT", "SHORTS_QUEUE", "LONGS_FILE", "date", "run_segment",
+                   "_launch_lane3_process"})
 FAKERS = ("scripts/check-lane2-build.py", "scripts/check-fable-fallback.py",
           "video-creation/livestream-repurpose/skills/clip-evals/test_clip_evals.py",
           "video-creation/livestream-repurpose/graph/test_clip_images.py",
@@ -35,7 +36,8 @@ FAKERS = ("scripts/check-lane2-build.py", "scripts/check-fable-fallback.py",
           "video-creation/livestream-repurpose/graph/test_batch_agent_prompts.py",
           "video-creation/livestream-repurpose/graph/test_batch_select_gates_tighten.py",
           "video-creation/livestream-repurpose/graph/fake_clip_build.py",
-          "video-creation/livestream-repurpose/graph/fake_batch.py")
+          "video-creation/livestream-repurpose/graph/fake_batch.py",
+          "video-creation/livestream-repurpose/graph/test_batch_lane3_process.py")
 # There before the split, so not cut from batch_graph.py (intake_graph has a DATA and a write_progress of its own).
 EXEMPT = frozenset({"intake_graph", "livestream_types"})
 # A body with names of its own: what it binds is not bound at module level.

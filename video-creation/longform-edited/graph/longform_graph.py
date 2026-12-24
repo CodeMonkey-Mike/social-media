@@ -21,8 +21,8 @@
 #   any node        -> (failed) -> END                                   <- HALT route
 #
 # The stages that have left this file (order D3-1, one stage at a time): PRE-PRODUCTION, now preproduction.py; SPINE, now
-# spine_prep.py up to verify_spine and enhance_speech.py around [gate spine]; and the first step of PLAN, now
-# as_recorded_doc.py. The check that `coverage` holds its plan to is cover_plan_check.py.
+# spine_prep.py up to verify_spine and enhance_speech.py around [gate spine]; and the first two steps of PLAN, now
+# as_recorded_doc.py and cover_plan.py.
 #
 # Wave A (built): init_project · research (data-researcher agent) · screenplay
 # (screenplay-strategist agent + the Convention-5 format lint, skills/doc-reference/lint_screenplay.py) ·
@@ -47,8 +47,8 @@ import board_gate  # noqa: E402  the motion gate of a draft's board passages
 from as_recorded_doc import as_recorded as as_recorded  # noqa: E402  the as-recorded node (NODES finds it here)
 from asset_folders import ASSET_FOLDERS as ASSET_FOLDERS  # noqa: E402  (vertical_graph reaches it through this module)
 from clips_to_watch import with_clips as _with_clips, write_clips_to_watch as write_clips_to_watch  # noqa: E402  (its test takes the second here)
-from cover_plan_check import cover_plan_check as _cover_plan_check  # noqa: E402
-from deck_area_check import FB_DECK_AREA, FB_TYPES  # noqa: E402
+from comp_name import pascal as pascal  # noqa: E402  (short_graph and vertical_graph reach it through this module)
+from cover_plan import coverage as coverage  # noqa: E402  the coverage node (NODES finds it here)
 from enhance_speech import (  # noqa: E402  the nodes of the enhanced sound, with the last gate of the spine
     enhance_handoff as enhance_handoff, gate_spine as gate_spine, enhance_remux as enhance_remux)
 from longform_state import LongformState as LongformState, project_dir as _proj, redo_requested as _redo  # noqa: E402
@@ -61,230 +61,13 @@ from spine_prep import (  # noqa: E402  the spine stage's nodes, and video_pads 
     compress as compress, defumble as defumble, cover_blackout as cover_blackout, desilence_coarse as desilence_coarse,
     gate_spine_review as gate_spine_review, burst_removal as burst_removal, desilence_final as desilence_final,
     transcribe as transcribe, verify_spine as verify_spine, video_pads as video_pads)
-from whiteboard_beat import (  # noqa: E402  what a whiteboard beat is: the plan asks for it, the assets stage builds by it
-    WB_CANVAS, WB_FPS, wb_on_screen as _wb_on_screen, wb_runtime as _wb_runtime)
+from title_card_pause import DEFAULT_CARD_PAUSE  # noqa: E402
+from whiteboard_beat import WB_CANVAS, WB_FPS  # noqa: E402  the assets stage builds the whiteboard beats by them
 sys.path.append(str(C.REPO_ROOT / "scripts"))
 from sibling_repos import chatgpt_image_dir, remotion_dir  # noqa: E402  the toolkit's chatgpt-image + the Remotion repo
 
 
-# B-roll / image budgets scale with RUNTIME (Mike, 2026-10-07: "a default of 5 for a 5-minute video, much more for a
-# 20-minute one"). Rates calibrated on golden-kitty (7:50, approved with 30 Envato + 15 ChatGPT, about 3.8 + 1.9 a
-# minute, after Mike tripled the old flat 10 + 5); Mike then set the image default to a flat 1 a minute (2026-10-07),
-# to be raised video by video with --chatgpt-max; the old flat numbers stay as FLOORS so a
-# short video keeps what it had. `--envato-max` / `--chatgpt-max` override both.
-ENVATO_PER_MIN, CHATGPT_PER_MIN = 3.0, 1.0   # Mike, 2026-10-07: images 1 a minute by default, raised per video
-ENVATO_FLOOR, CHATGPT_FLOOR = 10, 5
-
-
-def _default_budgets(duration_s: float):
-    import math
-    minutes = max(0.0, float(duration_s or 0.0)) / 60.0
-    return (max(ENVATO_FLOOR, math.ceil(minutes * ENVATO_PER_MIN)),
-            max(CHATGPT_FLOOR, math.ceil(minutes * CHATGPT_PER_MIN)))
-
-
 # ── PLAN ─────────────────────────────────────────────────────────────────────
-
-RENDER_COVER_PLAN = C.SCRIPTS / "render_cover_plan.py"
-
-
-def _insert_troughs(plan: dict[str, Any], spine: Path) -> list[str]:
-    """Every clip insert's splice_at must snap into a silence trough on the SOURCE spine (bake_card_pauses.snap, the
-    lint's own containment guard), checked at the PLAN gate so a bad boundary never reaches the build (every-job,
-    2026-10-08: the point after 'Nvidia' had no 30 ms trough and was only found at bake time). Returns the bad ones."""
-    ins = plan.get("clip_inserts") or []
-    if not ins:
-        return []
-    if str(C.SCRIPTS) not in sys.path:
-        sys.path.insert(0, str(C.SCRIPTS))
-    from bake_card_pauses import snap  # noqa: E402
-    bad = []
-    for r in ins:
-        t = float(r["splice_at"])
-        at, where = snap(spine, t)
-        if at is None:
-            bad.append(f"{r.get('id')} @{t:.2f}s: {where}")
-        else:
-            print(f"[longform] coverage: {r.get('id')} splice {t:.2f}s -> trough {at:.3f}s ({where})", flush=True)
-    return bad
-
-
-def _face_body_prompt(proj: Path, faces: list[tuple[float, float]], wins: Optional[Sequence[Mapping[str, object]]] = None) -> str:
-    """The FACE BODY clause of the coverage prompt (screen-share face mode, house rule #1b; mixed, #1c: `wins` = the
-    visible windows with their kind from scripts/window_kinds.py)."""
-    if C.face_mode(proj) == "mixed":
-        ss = [w for w in wins or [] if w["kind"] == "screenshare"]
-        fc = [w for w in wins or [] if w["kind"] == "face"]
-        return ("FACE MODE = MIXED (Mike's per-video ruling 2026-11-09; longform-edited.md house rule #1c): the visible windows above "
-                "are of TWO kinds. FACE windows (kind face, the normal gated full-screen face: nothing covers them, no face_body) = "
-                + (", ".join(f"F{w['n']} {w['a']:.2f}-{w['z']:.2f}" for w in fc) or "none")
-                + ". SCREENSHARE windows (kind screenshare: Mike SHARING HIS SCREEN, webcam bottom-right + CTA box top-right as "
-                "recorded; the comp PAINTS the deck area x 0 to 1464 of 1920 with content WE choose, cued to his words) = "
-                + (", ".join(f"F{w['n']} {w['a']:.2f}-{w['z']:.2f}" for w in ss) or "none")
-                + ". So the plan carries `face_body[]` for the SCREENSHARE windows ONLY (your definition, section 'Screen-share face "
-                "mode', applied to those windows): one row (or more, consecutive, never overlapping) per SCREENSHARE window: id FB<n>, "
-                "face (the window's F number above), tIn / tOut INSIDE that window (final-spine seconds from the word JSON), cover_type "
-                "one of " + " | ".join(FB_TYPES) + " (never envato-video, never chatgpt-image), `asset` = the id of a receipts[] / "
-                "containers[] / whiteboards[] row (declare it there like any other asset; a whiteboard row also carries `from` = tIn "
-                f"minus the beat's tIn), `state` where a container state applies, canvas '{FB_DECK_AREA}' (the comp scales the normal "
-                "1920x1080 stage into the deck area), spoken, what, notes. The screenplay's `BODY:` line beside each 🖥️ [SCREENSHARE] "
-                "beat says what Mike planned there (AS-RECORDED tells you which beat each window is); keep it unless he dropped the "
-                "line. A face_body row on a FACE window FAILS the graph's check; every SCREENSHARE window MUST have one. Neither "
-                "kind is ever a cover_beats row or a gap problem. The graph stamps `visible_windows` (each window's kind) into the "
-                "file after you save it; do not write that key yourself.\n")
-    if C.face_mode(proj) != "screenshare":
-        return ""
-    return ("FACE MODE = SCREEN SHARE (Mike's per-video ruling; longform-edited.md house rule #1b; your definition, section "
-            "'Screen-share face mode'): every FACE window above is Mike SHARING HIS SCREEN (webcam bottom-right, CTA box top-right, "
-            "as recorded) and the comp PAINTS the deck area (x 0 to 1464 of 1920) with content WE choose, cued to his words. So the plan "
-            "carries `face_body[]`: one row (or more, consecutive, never overlapping) per FACE window: id FB<n>, face (the window's "
-            "ordinal), tIn / tOut INSIDE that window (final-spine seconds from the word JSON), cover_type one of "
-            + " | ".join(FB_TYPES) + " (never envato-video, never chatgpt-image), `asset` = the id of a receipts[] / containers[] / "
-            "whiteboards[] row (declare it there like any other asset; a whiteboard row also carries `from` = tIn minus the beat's "
-            f"tIn), `state` where a container state applies, canvas '{FB_DECK_AREA}' (the comp scales the normal 1920x1080 stage into the "
-            "deck area; no second canvas is built), spoken, what, notes. The screenplay's `BODY:` line on each [FACE] beat says what "
-            "Mike planned there (AS-RECORDED tells you which beat each window is); keep it unless he dropped the line. A FACE window "
-            "is never a cover_beats row and never a gap problem; every FACE window MUST have a face_body row (the graph checks). "
-            f"The FACE windows are {[(round(a, 2), round(z, 2)) for a, z in (faces or [])]}.\n")
-
-
-def coverage(state: LongformState) -> C.NodeUpdate:
-    """Wave C node 2 (2026-09-28): the coverage-strategist (Fable/max, read-only) proposes what is on
-    screen for every cover second; the node persists COVER-PLAN.json, verifies it from disk (schema,
-    consecutive beats, every non-FACE second covered, budget), then renders the canonical BROLL-PLAN.md
-    worklists + EDIT-PLAN-prep.md with scripts/render_cover_plan.py. Mike gates the plan next (GATE 3)."""
-    node = "coverage"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    dest = C.doc(proj, "cover_plan")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    if C.face_mode(proj) == "mixed" and not C.MIXED_PLAN_SUPPORT:
-        return C.fail_node(state, node, "FACE MODE = mixed (canton, Mike 2026-11-09) is supported through the screenplay and the spine "
-                       "only; build the plan / build support (graph/common.py FACE MODE comment) before this node runs")
-    fs = C.final_spine(proj, scope)
-    wj = C.words_json(proj, scope)
-    if not fs or not wj:
-        return C.fail_node(state, node, "final spine / word JSON missing")
-    duration = probe_duration(fs) or 0.0
-    # face windows from AS-RECORDED (measured from the picture there); fallback: none
-    faces = []
-    ar = C.doc(proj, "as_recorded")
-    if ar.is_file():
-        for m in re.finditer(r"^\|\s*\d+\s*\|\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*\|", ar.read_text(encoding="utf-8"), re.M):
-            faces.append((float(m.group(1)), float(m.group(2))))
-    wins = None
-    if C.face_mode(proj) == "mixed":   # house rule #1c: each visible window's kind, from the ONE source (scripts/window_kinds.py)
-        try:
-            wins = C.visible_windows(proj, scope)
-        except C.WindowKindError as e:
-            return C.fail_node(state, node, f"FACE MODE = mixed: the visible windows' kinds cannot be read: {e} (fix AS-RECORDED.md's "
-                                        "FACE windows rows, then --redo coverage)")
-        faces = [(w["a"], w["z"]) for w in wins]
-    wb_share = C.whiteboard_share(proj)
-    card_pause = float(state.get("card_pause") or DEFAULT_CARD_PAUSE)
-    if not (dest.is_file() and not _redo(state, node)):
-        env_default, gpt_default = _default_budgets(duration)
-        # an explicit 0 is a real value (quant, 2026-11-04: NO Envato, NO ChatGPT); only None falls back to the default
-        envato_max = env_default if (env_cap := state.get("envato_max")) is None else int(env_cap)
-        chatgpt_max = gpt_default if (gpt_cap := state.get("chatgpt_max")) is None else int(gpt_cap)
-        prompt = (f"Propose the COVER plan for the longform-edited project `{proj.name}` (folder `{proj}`).\n"
-                  f"FINAL spine: `{fs}` ({duration:.2f}s, 30 fps). Word-level transcript (cue source): `{wj}`. "
-                  f"AS-RECORDED (the as-built script; build to THIS): `{ar}`. DATA.md (every number + the CHART-SOURCE INDEX): "
-                  f"`{C.doc(proj, 'data')}`. SCREENPLAY (the visual plan + SHOW cues): `{C.doc(proj, 'screenplay')}`. "
-                  f"Rulings: `{C.doc(proj, 'project_log')}`.\n"
-                  f"FACE windows (measured from the picture; do NOT cover them): {faces}. Everything else is black video and MUST "
-                  f"be covered: consecutive cover_beats over every non-FACE second, no gap over 0.5 s, nothing past {duration:.2f}s.\n"
-                  f"Budget: Envato video max {envato_max}, ChatGPT images max {chatgpt_max} for this {duration / 60:.1f}-minute video "
-                  "(no asset used twice; each b-roll item is short punctuation, 4 s or less; receipts + code charts are budget-exempt and "
-                  "still come first wherever the script needs a receipt or a chart). "
-                  + (("Mike set BOTH b-roll budgets to ZERO for this video: NO envato-video and NO chatgpt-image rows at all "
-                      "(envato_list and chatgpt_list are []); the cover layer is whiteboard beats, containers, diagrams, real / animated "
-                      "charts and receipts. A receipt may be a SITE CAPTURE that the project log names for Seedance image-to-video motion "
-                      "(a `motion` note on the row; 480p, 16:9, the still is the fallback); that is still a receipt, not a chatgpt-image. "
-                      if (envato_max == 0 and chatgpt_max == 0) else ""))
-                  + (f"Mike RAISED the b-roll budget for this video above the runtime default ({env_default} + {gpt_default}): he wants "
-                     "MORE b-roll than usual, so place close to the max wherever a beat suits a clip or an image, and break long "
-                     "container holds with b-roll cutaways. "
-                     if (envato_max > env_default or chatgpt_max > gpt_default) else
-                     (f"Mike LOWERED the b-roll budget for this video below the runtime default ({env_default} + {gpt_default}): "
-                      "b-roll is sparse punctuation here, so containers, receipts, real charts and the FACE carry the video; a clip or "
-                      "an image only where it earns its seconds, and the caps above are ceilings, not targets. "
-                      if (envato_max < env_default or chatgpt_max < gpt_default) else
-                      f"The budget is sized to the runtime ({ENVATO_PER_MIN:g} Envato + {CHATGPT_PER_MIN:g} ChatGPT a minute): use it "
-                      "wherever a beat suits a clip or an image; containers still carry the explainer beats. "))
-                  + "\n"
-                  "CLIP INSERTS (considered on EVERY video, Mike 2026-10-09; rule video-creation/longform-edited/skills/clip-inserts/clip-inserts.md): "
-                  "for every screenplay `[INSERT]` beat that AS-RECORDED marks `KEPT · INSERT CLIP-n`, emit a `clip_inserts[]` row (id CLIP-<n>, who, "
-                  "says, source URL, start/end in the source as M:SS.s, seconds, `splice_at` = the END of the set-up line's LAST WORD on the final spine "
-                  "from the word JSON, after_words, caption, expect, verify, beats) AND a zero-length cover_beats row at that point (tIn == tOut == "
-                  "splice_at, cover_type 'clip-insert'); the clip plays with its OWN voice at a spine pause, never as a muted cover. The key is REQUIRED: "
-                  "`[]` plus a one-line `clip_inserts_note` when the video has none. The graph dry-runs every splice_at against the silence-trough "
-                  "snapper and halts the plan on a boundary with no trough.\n"
-                  "WHITEBOARD BEATS (contract video-creation/skills/whiteboard-beat/whiteboard-beat.md; your agent definition, section "
-                  "'Whiteboard beats'): every screenplay `WHITEBOARD WBn` [SHOW] line Mike recorded becomes a `whiteboards[]` row (id WB<n>, "
-                  "chapter, tIn/tOut on the FINAL spine from the word JSON, 15 to 30 s, a MECHANISM or FLOW, self-contained; words = the "
-                  "verbatim words in the window; scene = what is drawn, in what order, the payoff; cues = the draw-on events hung on his "
-                  "words; numbers = every number drawn + its DATA.md row; do_not_draw; pen (the screenplay's, e.g. paper-pastel); canvas "
-                  f"'{WB_CANVAS}'; comp '{pascal(proj.name)}WB<n>'; out 'assets/whiteboard/WB<n>.mp4') AND cover_beats rows of cover_type "
-                  "'whiteboard' with `asset` = the id over that window (split ONLY around a FACE window inside it). Whiteboard seconds are "
-                  "budget-exempt (not Envato, not ChatGPT); no other cover overlaps a whiteboard window; no title or clip-insert pause "
-                  "inside one. "
-                  + (f"Mike's WHITEBOARD TARGET for this video: {wb_share[0]:.0%} to {wb_share[1]:.0%} of the delivered runtime "
-                     f"(runtime = this {duration:.1f} s spine + every clip insert's length + {card_pause:g} s per title card; on the "
-                     f"spine alone that is {wb_share[0] * duration:.0f} to {wb_share[1] * duration:.0f} s, more once the pauses are "
-                     "counted): the graph holds the whiteboard ON-SCREEN seconds (the cover rows) to it in code. Put "
-                     "`whiteboard_check` (total seconds, share of the runtime, the target) next to budget_check.\n"
-                     if wb_share else "No whiteboard target is set for this video: use a beat only where the screenplay names one.\n")
-                  + _face_body_prompt(proj, faces, wins)
-                  + "cover_type must be one of: receipt | real-chart | animated-chart | container | diagram | timeline | envato-video | "
-                  "chatgpt-image | whiteboard | clip-insert (a chapter title card is a zero-length beat tIn == tOut with cover_type 'title', a clip insert a "
-                  "zero-length beat with cover_type 'clip-insert'; both pauses are edit-time inserts). EVERY chatgpt_list row carries a `reference` key: a path under "
-                  "schedule-tweets/images/reference/ when the image shows a real thing (token, logo, company, person, product), "
-                  "else the exact string 'none exists (generic approved)'. An envato_list / chatgpt_list row that REUSES a file "
-                  "already in assets/vid/ or assets/img/ keeps that file's number as `n` (reuse BR-4-... = n 4; never renumber "
-                  "1..N, the id is BR-{n} / IMG-{n}). Chart IDs (C1, C2, C3 ...) and "
-                  "receipt IDs come from DATA.md's CHART-SOURCE INDEX. No em dashes in any text.\n"
-                  f"Return the JSON per your definition AND also save it to EXACTLY `{dest}` with Bash (a quoted heredoc). "
-                  "The graph verifies the file from disk (schema, coverage of every second, budget) and halts otherwise.")
-        rc, out = C.spawn_agent(state, node, "coverage-strategist", prompt, f"agent-coverage-{proj.name}.log")
-        if not C.persist_agent_json(out, dest, want_key="cover_beats"):
-            return C.fail_node(state, node, f"coverage-strategist returned no usable COVER-PLAN.json (rc {rc})", out)
-    try:
-        plan = json.loads(dest.read_text(encoding="utf-8"))
-    except Exception as e:
-        return C.fail_node(state, node, f"COVER-PLAN.json invalid JSON: {e}")
-    if wins is not None:
-        # MIXED: stamp every visible window's kind into the plan (from scripts/window_kinds.py, never the strategist) so
-        # render_cover_plan, gen_editplan and lint_covers read one record
-        stamp = [{"n": w["n"], "tIn": w["a"], "tOut": w["z"], "kind": w["kind"]} for w in wins]
-        if plan.get("visible_windows") != stamp:
-            plan["visible_windows"] = stamp
-            C.write_json_atomic(dest, plan)
-    why = _cover_plan_check(plan, faces, duration, wb_share, card_pause, face_mode=C.face_mode(proj))
-    if why:
-        return C.fail_node(state, node, f"COVER-PLAN.json failed verification: {why} (fix COVER-PLAN.json and resume; "
-                                    "--redo coverage re-runs the strategist instead)")
-    bad = _insert_troughs(plan, fs)
-    if bad:
-        return C.fail_node(state, node, "clip insert splice point(s) have no silence trough on the final spine: " + "; ".join(bad)
-                       + " (move splice_at to a different sentence boundary in COVER-PLAN.json, e.g. the end of the previous or next "
-                         "spoken line, and resume; never mid-word)")
-    args = [sys.executable, "-u", str(RENDER_COVER_PLAN), str(proj)] + (["--force"] if _redo(state, node) else [])
-    rc, out = C.run_streaming(args, state, node)
-    if rc != 0:
-        return C.fail_node(state, node, "render_cover_plan.py failed", out)
-    for k in ("broll_plan", "edit_plan_prep"):
-        ok, missing = C.doc_check(C.doc(proj, k), 400, [r"envato", r"chatgpt|image"] if k == "broll_plan" else [r"beat|layer"])
-        if not ok:
-            return C.fail_node(state, node, f"{C.DOCS[k]} not rendered acceptably ({', '.join(missing)})")
-    n = len(plan.get("cover_beats") or [])
-    n_ins = len(plan.get("clip_inserts") or [])
-    n_wb = len(plan.get("whiteboards") or [])
-    wb_s = sum(_wb_on_screen(plan).values())
-    wb_note = (f", {n_wb} whiteboard beat(s) {wb_s:.0f}s = {wb_s / max(1e-6, _wb_runtime(plan, duration, card_pause)):.0%} of the runtime"
-               if n_wb else "")
-    return {"steps": C.record_step(state, node, "ran", f"COVER-PLAN.json ok ({n} cover beats, {n_ins} clip insert(s){wb_note}), BROLL-PLAN + EDIT-PLAN-prep rendered")}
-
 
 LINT_DOCSET = C.SKILLS / "doc-reference" / "lint_docset.py"
 DOCSET_RE = re.compile(r"^DOCSET-LINT (PASS|FAIL) stage=(\w+) fails=(\d+) warns=(\d+)", re.M)
@@ -1593,7 +1376,6 @@ BAKE_CLIP_INSERT = C.SCRIPTS / "bake_clip_insert.py"
 CHECK_CARD_WORDS = C.SCRIPTS / "check_card_words.py"   # no card splits a word (Mike 2026-10-11, retire-early "Kas|pa")   # clip inserts: freeze + THE CLIP'S AUDIO in the VO gap (2026-10-08)
 LINT_PAUSE_SILENCE = C.SKILLS / "comp-build" / "lint-pause-silence.py"
 CHECK_SPINE_FPS = C.SKILLS / "comp-build" / "check_spine_fps.py"
-DEFAULT_CARD_PAUSE = 1.5   # Mike's ruling on kaspa-vprogs (>= the 1 s readable minimum)
 
 
 def _plan_inserts(proj: Path) -> list[tuple[float, Optional[Path], str]]:
@@ -1864,10 +1646,6 @@ def captions(state: LongformState) -> C.NodeUpdate:
 REMOTION = remotion_dir()     # its own repo since 2026-12-09 (was video-creation/remotion); short/vertical graphs read it
 COMP_GATES = C.SKILLS / "comp-build"
 BROLL_MOTION = C.SKILLS / "video-qa" / "check_broll_motion.py"
-
-
-def pascal(slug: str) -> str:
-    return "".join(p[:1].upper() + p[1:] for p in re.split(r"[^A-Za-z0-9]+", slug) if p)
 
 
 def has_audio_stream(video: Path) -> bool:
