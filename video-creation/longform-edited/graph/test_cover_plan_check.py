@@ -19,7 +19,7 @@ import pytest
 
 GRAPH = Path(__file__).resolve().parent
 sys.path.insert(0, str(GRAPH))
-import longform_graph as G  # noqa: E402
+from cover_plan_check import cover_plan_check  # noqa: E402
 from cover_plan_samples import (  # noqa: E402
     CARD_PAUSE, CLEAN, DURATION, FACES, GONE, WB1_FIRST, WB1_LAST, Changes, Plan, bare, changed, gated)
 
@@ -33,10 +33,7 @@ Share = tuple[float, float]
 
 def refusal(plan: Plan, face_mode: str = "gated", share: Share | None = None, faces: Sequence[Share] = FACES,
             pen_file: str | Exception = PENS) -> str | None:
-    """What the check says of the plan. The check is taken by the name the coverage node calls it, and pen.ts, where the
-    kit's pens are read, holds `pen_file` or can't be read."""
-    check: Callable[..., str | None] = getattr(G, "_cover_plan_check")
-
+    """What the check says of the plan, when pen.ts, where the kit's pens are read, holds `pen_file` or can't be read."""
     def read_text(path: Path, *_args: object, **_kwargs: object) -> str:
         assert path == PEN_FILE, f"the check read {path}"
         if isinstance(pen_file, Exception):
@@ -44,7 +41,7 @@ def refusal(plan: Plan, face_mode: str = "gated", share: Share | None = None, fa
         return pen_file
 
     with mock.patch.object(Path, "read_text", read_text):
-        return check(plan, faces, DURATION, share, CARD_PAUSE, face_mode=face_mode)
+        return cover_plan_check(plan, faces, DURATION, share, CARD_PAUSE, face_mode=face_mode)
 
 
 def shown_in_order(plan: Callable[[], Plan], faults: Sequence[tuple[Changes, str]], face_mode: str = "gated",
