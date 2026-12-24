@@ -52,9 +52,10 @@
 # clip_build.py (builds one short; its own parts: short_build_prompts.py, broll_worklist.py, image_rounds.py,
 # build_slots.py, chatgpt_turns.py), batch_build.py (drives a batch's shorts through their builds), batch_publish.py
 # (stages the built shorts in the posting queue), batch_verdict.py (decides whether the batch is complete),
-# step_record.py (records what a node did), short_row.py (what a short's row in progress.json says). The functions here
-# that call them pass this file's own paths, clock and helpers in, because the checks set fakes on THIS module
-# (test_batch_graph_faked_names.py).
+# lane3_process.py (keeps lane 3 running beside a batch), lane3_graph.py (lane 3's own graph), step_routes.py (decides
+# where a graph goes after a node), step_record.py (records what a node did), short_row.py (what a short's row in
+# progress.json says). The functions here that call them pass this file's own paths, clock and helpers in, because the
+# checks set fakes on THIS module (test_batch_graph_faked_names.py).
 
 from __future__ import annotations
 
@@ -79,6 +80,8 @@ import clip_build
 import clip_selection
 import evals_record
 import intake_graph as ig
+import lane3_graph
+import lane3_process
 import lanes_report
 import review_gates
 import tighten_plan
@@ -94,6 +97,7 @@ from intake_graph import (  # noqa: F401
 from livestream_types import BatchUpdate, ClipFiles, ClipUpdate, LanesStatus, MediaPaths, NodeUpdate
 from short_row import is_built as _built, is_deleted
 from step_record import record_step as _step
+from step_routes import after as _after
 
 HERE = Path(__file__).resolve().parent
 RUN_PY = HERE / "run.py"
@@ -120,11 +124,6 @@ LANE_BATCH = 9          # supervisor lane number on the dashboard
 LANE_LANE3 = 8          # the lane-3 wrapper (draft -> repurpose -> visual-qa)
 UNTIL_STAGES = ["4b", "2nd", "finish", "build", "publish"]
 GATE_EXIT_CODE = 2      # "waiting on a human gate" — distinct from 1 = failed
-
-# Windows creation flags so a detached child survives this process ending at a gate.
-_detached = 0
-if os.name == "nt":
-    _detached = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "DETACHED_PROCESS", 0x8)
 
 
 # ── small disk helpers ───────────────────────────────────────────────────────
@@ -419,36 +418,23 @@ def register(state: BatchState) -> BatchUpdate:
     return {"steps": _step(state, node, "ran", "already registered (briefs/pipelines updated)")}
 
 
-def _launch_lane3_process(state: BatchState) -> int:
-    batch = state["batch"]
-    log = lane3_log_path(batch)
+def _launch_lane3_process(batch: str) -> int:
+    """Starts the batch's lane 3: a REAL run (agent, images, posting queues). A test or a check sets its stand-in on
+    this name, and both nodes below get it."""
     DATA.mkdir(parents=True, exist_ok=True)
-    lf = open(log, "a", encoding="utf-8")
-    lf.write(f"\n===== lane3 launched by batch orchestrator @ {now_iso()} =====\n")
-    lf.flush()
-    proc = subprocess.Popen(
-        [sys.executable, "-u", str(RUN_PY), "lane3", "--batch", batch, "--resume"],
-        stdout=lf, stderr=subprocess.STDOUT, cwd=str(REPO_ROOT), env=headless_env(),
-        creationflags=_detached, close_fds=True)
-    lane3_pid_path(batch).write_text(str(proc.pid), encoding="utf-8")
-    print(f"[batch] lane3 running concurrently: pid {proc.pid}, log {log}", flush=True)
-    return proc.pid
+    return lane3_process.start_process(batch, run_py=RUN_PY, folder=REPO_ROOT, log=lane3_log_path(batch),
+                                       pid_file=lane3_pid_path(batch), env=headless_env())
+
+
+def _process_tools() -> lane3_process.ProcessTools:
+    """What the two nodes that keep lane 3 running use from this file, read at each call of a node: see _clip_tools."""
+    return lane3_process.ProcessTools(
+        pipelines=pipelines, pid_file=lane3_pid_path, log_file=lane3_log_path, pid_alive=pid_alive,
+        launch=_launch_lane3_process, beat=_beat, sleep=time.sleep)
 
 
 def launch_lane3(state: BatchState) -> BatchUpdate:
-    node = "launch_lane3"
-    batch = state["batch"]
-    if state.get("stub"):
-        return {"steps": _step(state, node, "stub")}
-    if pipelines(batch).get("repurpose") == "done":
-        return {"steps": _step(state, node, "skipped", "lane 3 already done")}
-    old = lane3_pid_path(batch)
-    if old.is_file():
-        pid = int(old.read_text().strip() or 0)
-        if pid_alive(pid):
-            return {"lane3_pid": pid, "steps": _step(state, node, "skipped", f"lane 3 already running pid {pid}")}
-    pid = _launch_lane3_process(state)
-    return {"lane3_pid": pid, "steps": _step(state, node, "ran", f"pid {pid}")}
+    return lane3_process.launch_lane3(state, _process_tools())
 
 
 def _clip_prompt(state: BatchState) -> str:
@@ -771,33 +757,7 @@ def lane2_publish(state: BatchState) -> BatchUpdate:
 
 
 def join_lane3(state: BatchState) -> BatchUpdate:
-    """Wait for the concurrent Lane 3 process; relaunch it ONCE per invocation if it died
-    before finishing. Lane 3 can never be silently forgotten past this node."""
-    node = "join_lane3"
-    batch = state["batch"]
-    if state.get("stub"):
-        return {"steps": _step(state, node, "stub")}
-    relaunched = False
-    pid = state.get("lane3_pid")
-    if not pid and lane3_pid_path(batch).is_file():
-        pid = int(lane3_pid_path(batch).read_text().strip() or 0)
-    waited = 0
-    while True:
-        if pipelines(batch).get("repurpose") == "done":
-            return {"steps": _step(state, node, "ran" if waited else "skipped",
-                                   f"lane 3 done (waited {waited // 60} min)")}
-        if pid_alive(pid):
-            _beat(state, node, f"waiting on lane 3 (pid {pid}, {waited // 60} min)")
-            time.sleep(30)
-            waited += 30
-            continue
-        if relaunched:
-            err = (f"lane 3 process ended without pipelines.repurpose=done (twice). Read "
-                   f"{lane3_log_path(batch)} and re-run `run.py lane3 --batch {batch} --resume`.")
-            return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-        print(f"[batch] {node}: lane 3 not running and not done — relaunching once", flush=True)
-        pid = _launch_lane3_process(state)
-        relaunched = True
+    return lane3_process.join_lane3(state, _process_tools())
 
 
 def verify_batch(state: BatchState) -> BatchUpdate:
@@ -840,16 +800,6 @@ def _after_launch_lane3(state: BatchState) -> str:
     return "join_lane3" if _shorts_skipped(state) else "lane2_select"
 
 
-def _after(node: str, next_node: str, until_key: Optional[str] = None):
-    def route(state: BatchState) -> str:
-        if state.get("status") == "failed":
-            return END
-        if until_key and state.get("until") == until_key:
-            return "join_lane3"
-        return next_node
-    return route
-
-
 def build_batch_graph(checkpointer: Any = None) -> Any:
     g = StateGraph(BatchState)
     for name, fn in [("intake", intake), ("register", register),
@@ -884,117 +834,28 @@ def build_batch_graph(checkpointer: Any = None) -> Any:
 
 # ── Lane 3 wrapper graph: draft (agent) -> repurpose (segment) -> visual-qa (agent) ─
 
-def _lane3_prompt(batch: str) -> str:
-    return (f"Draft Lane 3 for livestream batch `{batch}`. Load its entry in batches.json and honor "
-            f"briefs.lane3 in full if present. Write and validate "
-            f"`repurpose/output/{batch}-lane3-plan.json` per your instructions, then report.")
-
-
-def _plan_valid(batch: str) -> Optional[str]:
-    p = lane3_plan_path(batch)
-    if not p.is_file():
-        return "plan file missing"
-    sys.path.insert(0, str(REPO_ROOT / "repurpose" / "scripts"))
-    from queue_writer import validate_lane3_plan  # noqa: E402
-    try:
-        plan = json.loads(p.read_text(encoding="utf-8"))
-        if plan.get("batch") != batch:
-            return f"plan batch {plan.get('batch')!r} != {batch!r}"
-        validate_lane3_plan(plan)
-    except SystemExit as e:
-        return f"INVALID: {e}"
-    except Exception as e:
-        return f"unreadable: {e}"
-    return None
+def _lane3_tools() -> lane3_graph.Lane3Tools:
+    """What the nodes of lane 3's graph use from this file, read at each call of a node: see _clip_tools."""
+    return lane3_graph.Lane3Tools(
+        pipelines=pipelines, queue_counts=queue_counts, plan_path=lane3_plan_path, output=LANE3_OUT,
+        writer_scripts=REPO_ROOT / "repurpose" / "scripts", images=REPO_ROOT / "schedule-tweets" / "images",
+        spawn_agent=spawn_agent, run_segment=run_segment)
 
 
 def l3_draft(state: Lane3State) -> NodeUpdate:
-    node = "draft"
-    batch = state["batch"]
-    if state.get("stub"):
-        return {"steps": _step(state, node, "stub")}
-    if pipelines(batch).get("repurpose") == "done":
-        return {"steps": _step(state, node, "skipped", "lane 3 already done")}
-    problem = _plan_valid(batch)
-    if problem is None:
-        return {"steps": _step(state, node, "skipped", "valid plan on disk")}
-    print(f"[lane3] draft needed ({problem})", flush=True)
-    rc, out = spawn_agent(state, node, "lane3-drafter", _lane3_prompt(batch),
-                          f"agent-lane3-drafter-{batch}.log")
-    problem = _plan_valid(batch)
-    if problem:
-        err = f"lane3-drafter exit {rc}; plan {problem}. tail:\n{out[-1000:]}"
-        return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    return {"steps": _step(state, node, "ran", "plan validated")}
+    return lane3_graph.draft_plan(state, _lane3_tools())
 
 
 def l3_repurpose(state: Lane3State) -> NodeUpdate:
-    node = "repurpose"
-    batch = state["batch"]
-    if state.get("stub"):
-        rc, out = run_segment(state, node, ["repurpose", "--batch", batch])
-        return ({"steps": _step(state, node, "stub")} if rc == 0 else
-                {"status": "failed", "error": out, "steps": _step(state, node, "failed", out)})
-    if pipelines(batch).get("repurpose") == "done":
-        return {"steps": _step(state, node, "skipped", "pipelines.repurpose already done")}
-    # never --resume here: the repurpose graph is idempotent (existing images/entries are
-    # skipped) and a --resume on a thread with no checkpoint raises EmptyInputError
-    # (caught live on kaspa, 2026-09-10).
-    rc, out = run_segment(state, node, ["repurpose", "--batch", batch])
-    flag = pipelines(batch).get("repurpose")
-    if rc != 0 or flag not in ("done", "partial"):
-        err = f"repurpose graph exit {rc}; pipelines.repurpose={flag!r}; tail:\n{out[-1500:]}"
-        return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    if flag == "partial":
-        # everything that verified is queued; the HELD ledger names the rest. The batch
-        # supervisor's join relaunches this lane once, which retries the missing images.
-        return {"steps": _step(state, node, "ran", "PARTIAL: some entries held back "
-                               "(see repurpose/output/<batch>-lane3-held.json)")}
-    return {"steps": _step(state, node, "ran", json.dumps(queue_counts(batch)))}
+    return lane3_graph.run_repurpose(state, _lane3_tools())
 
 
 def l3_visual_qa(state: Lane3State) -> NodeUpdate:
-    """Report-only gate: opens every generated image and writes a PASS/FAIL report for
-    Mike. A FAIL never fails the lane (the copy is queued; a bad image is a regen call)."""
-    node = "visual_qa"
-    batch = state["batch"]
-    if state.get("stub"):
-        return {"steps": _step(state, node, "stub")}
-    report = LANE3_OUT / f"{batch}-lane3-visual-qa.md"
-    if report.is_file():
-        return {"steps": _step(state, node, "skipped", f"report exists {report.name}")}
-    plan = read_json(lane3_plan_path(batch), {}) or {}
-    sub = {"x-tweets": "x", "yt-posts": "yt", "ig-single": "ig"}
-    files = [str(REPO_ROOT / "schedule-tweets" / "images" / sub.get(im["purpose"], "x") /
-                 f"{im['purpose']}-{im['image_id']}-{im['slug']}.png")
-             for im in plan.get("images", [])]
-    prompt = (f"Visual-QA every Lane 3 image of batch `{batch}` against its prompt in "
-              f"`{lane3_plan_path(batch)}` and the house style (repurpose/SKILL.md image sections; "
-              f"carousel slides must match their version exemplar, no stray text, no chartreuse "
-              f"drift on V1, counters exactly once). Files:\n" + "\n".join(files) +
-              f"\n\nWrite the per-asset PASS/FAIL report with specific defects and the fix to "
-              f"`{report}`. Report only; change nothing.")
-    rc, out = spawn_agent(state, node, "visual-qa", prompt, f"agent-visual-qa-{batch}.log")
-    if not report.is_file() and rc == 0 and (out or "").strip():
-        # visual-qa carries no Write tool; it returns the report as text (perpspad 2026-09-14:
-        # 17/17 PASS came back as chat and "no report" was logged). Persist it ourselves.
-        report.parent.mkdir(parents=True, exist_ok=True)
-        report.write_text(f"# {batch} — Lane 3 visual QA (persisted from agent output "
-                          f"{now_iso()})\n\n{out}", encoding="utf-8")
-    detail = "report written" if report.is_file() else f"agent exit {rc}, no report (non-fatal)"
-    return {"steps": _step(state, node, "ran", detail)}
+    return lane3_graph.check_images(state, _lane3_tools())
 
 
 def build_lane3_graph(checkpointer: Any = None) -> Any:
-    g = StateGraph(Lane3State)
-    g.add_node("draft", l3_draft)
-    g.add_node("repurpose", l3_repurpose)
-    g.add_node("visual_qa", l3_visual_qa)
-    g.add_edge(START, "draft")
-    g.add_conditional_edges("draft", _after("draft", "repurpose"))
-    g.add_conditional_edges("repurpose", _after("repurpose", "visual_qa"))
-    g.add_edge("visual_qa", END)
-    return g.compile(checkpointer=checkpointer)
+    return lane3_graph.build_lane3_graph(l3_draft, l3_repurpose, l3_visual_qa, checkpointer)
 
 
 # ── the pending-lanes footer (printed by EVERY segment report + `run.py status`) ──
