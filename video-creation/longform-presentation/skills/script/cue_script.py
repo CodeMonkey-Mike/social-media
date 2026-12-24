@@ -63,10 +63,10 @@ import line_windows
 import window_check
 from adlibs import find_adlibs
 from cue_labels import mmss
-from cue_lines import cue_rows
+from cue_lines import cue_rows, with_a_window
 from line_spans import line_spans
 from number_check import number_mismatches
-from presentation_script_types import CueRow, Cues, Parsed, Word
+from presentation_script_types import CueRow, Cues, Mismatch, Parsed, ScriptLine, Word
 from script_aligner import align
 from spine_length import duration_of
 from transcript_words import Transcript, load_words
@@ -101,12 +101,26 @@ def read_inputs(script_path: str | Path, words_path: str | Path, spine: str | Pa
     return Inputs(parsed, clips, words)
 
 
-def machine_line(rows: list[CueRow], adlibs: int, different: int, runs: int, faces: int, failed: bool) -> str:
+def spine_seconds(spine: str | Path | None, words: list[Word]) -> float:
+    """The spine's length, or just after the last word when there is no spine or ffprobe finds none."""
+    return (duration_of(spine) if spine else None) or round(words[-1]["end"] + 0.35, 3)
+
+
+def full_camera_windows(lines: list[ScriptLine], spine: str | Path | None, clips: list[dict[str, Any]]) -> list[list[float]]:
+    """Where the recording is on the full-camera scene. The picture is only looked at for a script with `[FACE]` lines."""
+    if not any(e["tag"] == "FACE" for e in lines):
+        return []
+    assert spine is not None                     # `[FACE]` lines with no spine were refused before
+    return face_check.without_clips(FS.detect(spine), clips)
+
+
+def machine_line(rows: list[CueRow], adlibs: int, mism: list[Mismatch], runs: int, faces: int, failed: bool) -> str:
     n_kept = sum(1 for r in rows if r["status"].startswith("KEPT"))
     n_chg = sum(1 for r in rows if r["status"].startswith(("CHANGED", "PINNED")))
     n_miss = sum(1 for r in rows if r["status"] == "MISSING")
+    n_diff = sum(1 for m in mism if m["kind"] == "different")
     return (f"SCRIPT-CUE {'FAIL' if failed else 'PASS'} lines={len(rows)} kept={n_kept} changed={n_chg} missing={n_miss} "
-            f"adlibs={adlibs} number_mismatches={different} runs={runs} faces={faces}")
+            f"adlibs={adlibs} number_mismatches={n_diff} runs={runs} faces={faces}")
 
 
 def build(script_path: str | Path, words_path: str | Path, spine: str | Path | None = None, allow_missing: bool = False, pins: dict[str, float] | None = None, allow_face_mismatch: bool = False, inserts_path: str | Path | None = None) -> tuple[Cues | None, list[str]]:
@@ -118,29 +132,26 @@ def build(script_path: str | Path, words_path: str | Path, spine: str | Path | N
     lines, pins = parsed["lines"], pins or {}
     hits, toks = align(lines, words)
     heard = Transcript(words, toks)
-    dur = (duration_of(spine) if spine else None) or round(words[-1]["end"] + 0.35, 3)
+    dur = spine_seconds(spine, words)
 
     spans = line_spans(hits, heard)
     adlibs = find_adlibs(lines, spans, heard)
     starts = line_windows.pinned(line_windows.first_starts(lines, spans, heard), lines, pins)
     starts, cut_after = line_windows.around_clips(starts, lines, clips)
     rows = cue_rows(lines, hits, spans, line_windows.windows(starts, lines, cut_after, dur), heard, pins)
-    live = [r for r in rows if r["status"] != "MISSING"]     # the lines that have a window
+    live = with_a_window(rows)
     mism = number_mismatches(live)
     problems = window_check.window_problems(live, cut_after) + ([] if allow_missing else window_check.missing_cover_problems(rows))
     runs = cue_runs.find_runs(live, parsed["cards"], cut_after)
     flags = cue_runs.short_scene_flags(live) + cue_runs.short_card_flags(runs)
 
     # FACE SCENES (5): where the recording is on the full-camera scene, and does every `[FACE]` line sit inside one?
-    face_windows: list[list[float]] = []
-    if any(e["tag"] == "FACE" for e in lines):
-        assert spine is not None                     # `[FACE]` lines with no spine were refused above
-        face_windows = face_check.without_clips(FS.detect(spine), clips)
+    face_windows = full_camera_windows(lines, spine, clips)
     checked = face_check.check_face_lines(live, face_windows)
     (flags if allow_face_mismatch else problems).extend(face_check.off_camera(checked))
     flags += face_check.empty_window_flags(face_windows, checked) + face_check.unsaid_flags(rows)
 
-    machine = machine_line(rows, len(adlibs), sum(1 for m in mism if m["kind"] == "different"), len(runs), len(face_windows), bool(problems))
+    machine = machine_line(rows, len(adlibs), mism, len(runs), len(face_windows), bool(problems))
     cues: Cues = {"script": str(Path(script_path).resolve()), "words": str(Path(words_path).resolve()),
             "spine": str(Path(spine).resolve()) if spine else None, "duration": round(dur, 3),
             "lead_s": line_windows.LEAD, "allow_missing": bool(allow_missing),

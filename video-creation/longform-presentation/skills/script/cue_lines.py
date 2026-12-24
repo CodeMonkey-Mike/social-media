@@ -45,3 +45,8 @@ def cue_rows(lines: list[ScriptLine], hits: list[AlignHit | None], spans: dict[i
             row.update(MISSING)
         rows.append(row)
     return rows
+
+
+def with_a_window(rows: list[CueRow]) -> list[CueRow]:
+    """The rows of the lines he said, or that were pinned."""
+    return [r for r in rows if r["status"] != "MISSING"]
