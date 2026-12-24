@@ -297,6 +297,14 @@ def test_an_absolute_source_vertical_is_taken_as_it_is(repo: FakeSegments) -> No
     assert one_state(repo) == real_state(repo, master=str(master))
 
 
+def test_an_empty_option_is_as_good_as_none(repo: FakeSegments) -> None:
+    empty = [word for option in ("--plan", "--master", "--out-base", "--registry-root", "--thread", "--test-sandbox")
+             for word in (option, "")]
+    call = repo.call("cut", "--batch", "kaspa", *empty)
+    assert (call.said, call.code) == (GOOD_RUN, 0)
+    assert one_state(repo) == real_state(repo)
+
+
 def test_a_master_of_another_size_is_warned_of(repo: FakeSegments) -> None:
     repo.size = b"720,1280\n"
     call = repo.call("cut", "--batch", "kaspa")
@@ -357,13 +365,17 @@ def without(key: str) -> dict[str, Any]:
 
 @pytest.mark.parametrize(("plan", "options", "said"), [
     (PLAN, [], "! --batch is required for a real run.\n"),
+    (PLAN, ["--batch", ""], "! --batch is required for a real run.\n"),
     (None, ["--batch", "kaspa"], "! clip-plan.json not found: <root>/repo/video-creation/shorts/kaspa/clip-plan.json\n"
      + NEEDS_A_PLAN),
     (PLAN, ["--batch", "kaspa", "--plan", "no.json"],
      "! clip-plan.json not found: <root>/here/no.json\n" + NEEDS_A_PLAN),
+    (PLAN, ["--batch", "kaspa", "--plan", "."], "! clip-plan.json not found: <root>/here\n" + NEEDS_A_PLAN),   # a folder
     ('{"clips": ', ["--batch", "kaspa"],
      "! clip-plan.json is not valid JSON: Expecting value: line 1 column 11 (char 10)\n"),
     (without("source_vertical"), ["--batch", "kaspa"], "! clip-plan.json has no source_vertical and no --master given.\n"),
+    ({**PLAN, "source_vertical": ""}, ["--batch", "kaspa"],
+     "! clip-plan.json has no source_vertical and no --master given.\n"),
     ({**PLAN, "source_vertical": "media/no.mp4"}, ["--batch", "kaspa"],
      "! vertical master not found: <root>/repo/media/no.mp4\n"),
     (PLAN, ["--batch", "kaspa", "--master", "no.mp4"], "! vertical master not found: <root>/here/no.mp4\n"),
@@ -377,6 +389,13 @@ def test_a_refusal(repo: FakeSegments, plan: object, options: list[str], said: s
     call = repo.call("cut", *options)
     assert (call.said, call.code, call.crash) == (said, 1, None)
     assert (repo.invoked, repo.data.exists(), repo.files(repo.here)) == ([], False, [])
+
+
+def test_a_plan_that_is_not_utf_8_is_no_json(repo: FakeSegments) -> None:
+    (repo.shorts / "clip-plan.json").write_bytes(b"\xff{}")
+    call = repo.call("cut", "--batch", "kaspa")
+    assert (call.said, call.code) == (
+        "! clip-plan.json is not valid JSON: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte\n", 1)
 
 
 def test_a_master_that_can_not_be_probed(repo: FakeSegments) -> None:

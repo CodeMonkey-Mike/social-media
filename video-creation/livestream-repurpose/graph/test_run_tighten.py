@@ -262,6 +262,8 @@ def test_an_option_that_only_goes_into_the_state(repo: FakeSegments, options: li
 
 @pytest.mark.parametrize(("given", "said"), [
     ("0.25", ""), ("0.2500000001", ""),
+    ("0.15", "min-sil DEVIATION: 0.15s (canonical shorts default is 0.25s). A deviation is Mike's explicit per-batch call; "
+     "this banner is its record (e.g. tutorial ran 0.95 for a captions-only batch, 2026-08-09).\n"),
     ("0.45", "min-sil DEVIATION: 0.45s (canonical shorts default is 0.25s). A deviation is Mike's explicit per-batch call; "
      "this banner is its record (e.g. tutorial ran 0.95 for a captions-only batch, 2026-08-09).\n"),
     ("2", "min-sil DEVIATION: 2.0s (canonical shorts default is 0.25s). A deviation is Mike's explicit per-batch call; "
@@ -270,6 +272,11 @@ def test_a_min_sil_of_its_own(repo: FakeSegments, given: str, said: str) -> None
     call = repo.call("tighten", "--batch", "kaspa", "--min-sil", given)
     assert call.said == GOOD_RUN.replace(USUAL, said).replace("| min-sil 0.25s |", f"| min-sil {float(given)}s |")
     assert one_state(repo) == real_state(repo, min_sil=float(given))
+
+
+def test_the_report_says_the_min_sil_of_the_summary(repo: FakeSegments) -> None:
+    repo.final = {"status": "done", "tighten": {**SUMMARY, "min_sil": 0.45}}
+    assert repo.call("tighten", "--batch", "kaspa").said == GOOD_RUN.replace("(min-sil 0.25s)", "(min-sil 0.45s)")
 
 
 def test_a_thread_is_named_after_the_day_or_as_given(repo: FakeSegments) -> None:
