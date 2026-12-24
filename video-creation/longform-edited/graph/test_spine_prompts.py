@@ -3,8 +3,9 @@ into one module per stage (Mike's order D3-1, roadmap D3): the defumbler's, the 
 passes, the burst-removal's and the transcriber's. What the stage does around its agents is pinned in test_spine_prep.py.
 
 The texts below are what longform_graph.py made before the split. A path inside the project is written «spine/ALL.a.mp4»,
-and a {name} is filled by its test. A prompt that changes on purpose changes here in the same commit. No agent starts:
-`C.spawn_agent` is replaced, and the made-up project is in pytest's temp folder.
+and a {name} is filled by its test. A prompt that changes on purpose changes here in the same commit. Nothing real runs,
+and the made-up project is in pytest's temp folder: `C.spawn_agent` and `subprocess.run`, which the stage uses for ffprobe
+only, are replaced, and a `subprocess.Popen` fails the test.
 
 Run: python -m pytest -q -p no:cacheprovider video-creation/longform-edited/graph/test_spine_prompts.py
 """
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import NamedTuple
@@ -99,6 +101,19 @@ def project(tmp_path: Path) -> Path:
     folder = tmp_path / "prompt-video"
     (folder / "spine").mkdir(parents=True)
     return folder
+
+
+@pytest.fixture(autouse=True)
+def no_program(monkeypatch: pytest.MonkeyPatch) -> None:
+    """subprocess.run, replaced by an ffprobe that can't tell anything about a film, and subprocess.Popen, refused."""
+    def no_answer(cmd: list[str], **_options: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(cmd, 1, "", "")
+
+    def refuse(cmd: list[str], **_options: object) -> None:
+        pytest.fail(f"a real program was about to start: {cmd}")
+
+    monkeypatch.setattr(subprocess, "run", no_answer)
+    monkeypatch.setattr(subprocess, "Popen", refuse)
 
 
 @pytest.fixture(autouse=True)
