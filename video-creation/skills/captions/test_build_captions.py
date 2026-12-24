@@ -1,8 +1,9 @@
 """Tests for build_captions.py: what it prints, byte for byte, on small made-up word files (order D3-1, 2026-12-23).
 
 The script runs by path from another folder, the way the graphs run it. The expected texts were taken from the script
-as it was before its lists moved to data files, so they pin what it did then. Nothing here transcribes. The last tests
-are for correction_lists.py, the loader of those files: a bad row stops the script, and the rows keep their order.
+as it was before its lists moved to data files, so they pin what it did then. Two tables pin one rule a case: what
+cleanup() makes of a few words, and how the montserrat style groups and marks them. Nothing here transcribes. The last
+tests are for correction_lists.py, the loader of those files: a bad row stops the script, and the rows keep their order.
 Run: python -m pytest -q -p no:cacheprovider video-creation/skills/captions/test_build_captions.py"""
 import json
 import os
@@ -12,6 +13,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from build_captions import cleanup, load_words
+from captions_types import CapWord
 from correction_lists import correction, load_list, phrase_correction, protected_double
 
 SCRIPT = Path(__file__).resolve().parent / "build_captions.py"
@@ -182,6 +185,116 @@ def test_the_script_prints_exactly_these_captions(tmp_path: Path, specs: str, ar
     elsewhere.mkdir()
     out = run_script(write_words(tmp_path / "words.json", specs), elsewhere, *args)
     assert out == expected.replace("\n", os.linesep).encode("utf-8")
+
+
+def respelled(words: list[CapWord]) -> str:
+    """What cleanup() made of them, in the notation the word files are written in."""
+    return " ".join(f"{w['w']}@{w['t']}-{w['end']}" for w in words)
+
+
+# One rule of cleanup() a case, with the words it leaves alone: each rule's limits, and the order they are tried in.
+# Three cases are pinned as they are, not as they should be: "in 2026 - we go", "up 2 .7 percent" and "$57 K".
+@pytest.mark.parametrize(("specs", "expected"), [
+    pytest.param("but@0.0-0.18 tenzer@0.19-0.4 bit@1.0-1.1 tenzer@1.11-1.3 bid@2.0-2.1 tenser.@2.11-2.3 the@3.0-3.1 "
+                 "bittensor@3.11-3.3", "bittensor@0.0-0.4 bittensor@1.0-1.3 bittensor@2.0-2.3 bittensor@3.0-3.3",
+                 id="each-bit-syllable-merges"),
+    pytest.param("but@0.0-0.19 bittensor@0.19-0.5", "but@0.0-0.19 bittensor@0.19-0.5", id="bit-syllable-too-long"),
+    pytest.param("but@0.0-0.1 bittensor@0.13-0.5", "but@0.0-0.1 bittensor@0.13-0.5", id="bit-syllable-after-a-gap"),
+    pytest.param("but@0.0-0.1 kaspa@0.11-0.5", "but@0.0-0.1 kaspa@0.11-0.5", id="bit-syllable-before-another-word"),
+    pytest.param("pre@0.0-0.2 mind@0.22-0.4 pre@0.5-0.7 mine.@0.72-0.9 pre@1.0-1.2 mint@1.22-1.4",
+                 "premine@0.0-0.4 premine@0.5-0.9 pre@1.0-1.2 mint@1.22-1.4", id="pre-and-mind-or-mine"),
+    pytest.param("50@0.0-0.2 %@0.22-0.4 60@0.5-0.7 %-plus@0.72-0.9 30@1.0-1.2 percent.@1.22-1.4",
+                 "50%@0.0-0.4 60%@0.5-0.9 30%@1.0-1.4", id="number-and-percent"),
+    pytest.param("353@0.0-0.2 X.@0.22-0.4 up@0.5-0.7 x@0.72-0.9", "353x@0.0-0.4 up@0.5-0.7 x@0.72-0.9",
+                 id="number-and-x"),
+    pytest.param("57@0.0-0.2 K.@0.22-0.4 40@0.5-0.7 k@0.72-0.9 20@1.0-1.2 k,@1.22-1.4 vitamin@1.5-1.7 K@1.72-1.9",
+                 "57k.@0.0-0.4 40k@0.5-0.9 20k,@1.0-1.4 vitamin@1.5-1.7 k@1.72-1.9",
+                 id="number-and-k-keep-the-punctuation"),
+    pytest.param("$57@0.0-0.2 K@0.22-0.4", "57k@0.0-0.4", id="number-and-k-lose-the-dollar"),
+    pytest.param("in@0.0-0.2 2026@0.22-0.4 -@0.42-0.5 we@0.52-0.7 go@0.72-0.9",
+                 "in@0.0-0.2 2026%@0.22-0.5 we@0.52-0.7 go@0.72-0.9", id="number-and-a-lone-sign"),
+    pytest.param("50@0.0-0.2 50@0.22-0.4 %@0.42-0.6", "50@0.0-0.2 50%@0.22-0.6", id="percent-before-stutter"),
+    pytest.param("up@0.0-0.2 2@0.22-0.4 .7@0.42-0.6 percent@0.62-0.8", "up@0.0-0.2 2@0.22-0.4 7%@0.42-0.8",
+                 id="percent-before-decimal-tail"),
+    pytest.param("$1@0.0-0.2 .8@0.22-0.4 million@0.42-0.6 version@0.7-0.9 1@0.92-1.1 .2@1.12-1.3 .3,@1.32-1.5",
+                 "$1.8@0.0-0.4 million@0.42-0.6 version@0.7-0.9 1.2.3,@0.92-1.5", id="decimal-tails-join-a-number"),
+    pytest.param(".5@0.0-0.2 price@0.22-0.4 .7@0.42-0.6 cents@0.62-0.8",
+                 ".5@0.0-0.2 price@0.22-0.4 .7@0.42-0.6 cents@0.62-0.8", id="decimal-tail-after-no-number"),
+    pytest.param("post@0.0-0.2 -having@0.22-0.4 up@0.5-0.7 -to@0.72-0.8 -date.@0.82-1.0",
+                 "post-halving@0.0-0.4 up-to-date.@0.5-1.0", id="hyphen-tails-join-and-are-corrected"),
+    pytest.param("-run@0.0-0.2 we@0.22-0.4 -@0.42-0.5 -@0.52-0.6 go@0.62-0.8",
+                 "-run@0.0-0.2 we@0.22-0.4 -@0.42-0.5 -@0.52-0.6 go@0.62-0.8", id="hyphens-that-stay-alone"),
+    pytest.param("be@0.0-0.2 very,@0.22-0.4 very@0.42-0.6 realistic.@0.62-0.8 very,@1.0-1.2 very@1.22-1.4 "
+                 "good@1.42-1.6",
+                 "be@0.0-0.2 very,@0.22-0.4 very@0.42-0.6 realistic.@0.62-0.8 very,@1.0-1.2 good@1.42-1.6",
+                 id="a-protected-double-stays-and-the-other-goes"),
+    pytest.param("kaspa@0.0-0.2 um@0.22-0.4 kaspa@0.42-0.6 M.@0.62-0.8", "kaspa@0.0-0.2", id="filler-inside-a-stutter"),
+    pytest.param("pre@0.12345-0.45678", "pre@0.123-0.457", id="pre-as-the-last-word"),
+    pytest.param("but@0.0-0.1", "but@0.0-0.1", id="bit-syllable-as-the-last-word"),
+    pytest.param("50@0.0-0.2", "50@0.0-0.2", id="number-as-the-last-word"),
+])
+def test_cleanup_makes_these_words_of_those(tmp_path: Path, specs: str, expected: str) -> None:
+    assert respelled(cleanup(load_words(str(write_words(tmp_path / "words.json", specs))))) == expected
+
+
+STRETCHED = "the@0.0-0.3 550X@0.3-2.28 on@2.28-2.5 NYX@2.5-3.2 on@3.2-3.4 ohhh@3.4-6.4"
+QUOTED = "like@0.0-0.2 holy@0.2-0.4 kaspa@0.4-0.6 moon@1.2-1.4 now.@1.4-1.6 he@1.6-1.8 said@1.8-2.0"
+MONEY = "buy@0.0-0.2 it@0.2-0.4 $1,500,@0.4-0.6 not@0.6-0.8 58x@0.8-1.0 saylor.@1.0-1.2"
+
+
+# One rule of the montserrat style a case. The last is pinned as it is, not as it should be: "price .7" loses its space.
+@pytest.mark.parametrize(("specs", "args", "lines"), [
+    pytest.param("we@0.0-0.2 go@0.2-0.4 up@0.4-0.6 all@0.6-0.8 day,@0.8-1.0 now@1.0-1.2 so@1.2-1.4", [], r"""
+  { t:   0.00, h: 'we go up all day' },
+  { t:   1.00, h: 'now so' },""", id="five-small-words-fit"),
+    pytest.param("we@0.0-0.2 go@0.2-0.4 up@0.4-0.6 higher@0.6-0.8 all@0.8-1.0 day@1.0-1.2 now@1.2-1.4", [], r"""
+  { t:   0.00, h: 'we go up' },
+  { t:   0.60, h: 'higher all day' },
+  { t:   1.20, h: 'now' },""", id="one-longer-word-makes-it-three"),
+    pytest.param("ok@0.0-0.2 so@0.64-0.8 don't@1.26-1.4 wait.@1.4-1.6 what?@1.6-1.8 no!@1.8-2.0 yes,@2.0-2.2 "
+                 "you@2.2-2.4 win,@2.4-2.6", [], r"""
+  { t:   0.00, h: 'ok so' },
+  { t:   1.26, h: 'don\'t wait.' },
+  { t:   1.60, h: 'what?' },
+  { t:   1.80, h: 'no!' },
+  { t:   2.00, h: 'yes, you win' },""", id="a-pause-or-a-sentence-end-breaks"),
+    pytest.param(STRETCHED, [], r"""
+  { t:   0.00, h: 'the 550x on nyx on' },
+  { t:   3.40, h: 'ohhh' },""", id="a-stretched-run-stays-whole"),
+    pytest.param(STRETCHED, ["--max-secs", "2.8"], r"""
+  { t:   0.00, h: 'the 550x on' },
+  { t:   2.50, h: 'nyx on' },
+  { t:   3.40, h: 'ohhh' },""", id="max-secs-splits-it"),
+    pytest.param(QUOTED, ["--quote", "0.2:1.6", "--colorize", "g=kaspa"], r"""
+  { t:   0.00, h: 'like "holy <g>kaspa</g>' },
+  { t:   1.20, h: '"moon now."' },
+  { t:   1.60, h: 'he said' },""", id="quote-opens-again-after-a-pause"),
+    pytest.param(QUOTED, ["--quote", "0.4:1.1", "--colorize", "g=kaspa"], r"""
+  { t:   0.00, h: 'like holy "<g>kaspa</g>"' },
+  { t:   1.20, h: 'moon now.' },
+  { t:   1.60, h: 'he said' },""", id="quote-of-one-coloured-word"),
+    pytest.param(MONEY, ["--colorize", "y=$1,500|58x g=SAYLOR,58x"], r"""
+  { t:   0.00, h: 'buy it <y>$1,500,</y> not <y>58x</y>' },
+  { t:   1.00, h: '<g>saylor.</g>' },""", id="colorize-first-tag-wins"),
+    pytest.param(MONEY, ["--colorize", "y=$1,500"], r"""
+  { t:   0.00, h: 'buy it $1,500, not 58x' },
+  { t:   1.00, h: 'saylor.' },""", id="colorize-splits-at-the-comma"),
+    pytest.param("price@0.0-0.2 .7@0.2-0.4 cents@0.4-0.6", [], r"""
+  { t:   0.00, h: 'price.7 cents' },""", id="a-space-before-a-point-goes"),
+])
+def test_montserrat_groups_and_marks_the_words_like_this(
+        tmp_path: Path, specs: str, args: list[str], lines: str) -> None:
+    out = run_script(write_words(tmp_path / "words.json", specs), tmp_path, "--style", "montserrat", *args)
+    expected = f"export const CAPTIONS: {{ t: number; h: string }}[] = [{lines}\n];\n"
+    assert out == expected.replace("\n", os.linesep).encode("utf-8")
+
+
+def test_a_quote_span_with_no_words_in_it_stops_the_script(tmp_path: Path) -> None:
+    words = write_words(tmp_path / "words.json", QUOTED)
+    ran = subprocess.run([sys.executable, str(SCRIPT), "--words", str(words), "--style", "montserrat",
+                          "--quote", "50:60"], cwd=tmp_path, capture_output=True, text=True)
+    assert (ran.returncode, ran.stdout) == (1, "")
+    assert ran.stderr == "clean words: 7  end: 2.00s\n--quote 50:60: no words fall inside that span\n"
 
 
 def write_rows(path: Path, *rows: object) -> Path:
