@@ -46,7 +46,8 @@ def snapped(ft: int, lo: int, hi: int, heard: Transcript) -> int:
 
 
 def line_spans(hits: list[AlignHit | None], heard: Transcript) -> dict[int, Span]:
-    """Each matched line (by its place in the script) and its span, extended over the unmatched words at its own head and tail."""
+    """Each matched line's first / last TOKEN index, extended over the unmatched words at its own head and tail. The key is the
+    line's place in the script."""
     found = [(i, r) for i, r in enumerate(hits) if r]
     first: list[int] = []
     last: list[int] = []
@@ -54,7 +55,7 @@ def line_spans(hits: list[AlignHit | None], heard: Transcript) -> dict[int, Span
     for _, r in found:
         tail_ext, head_ext = shared_out(r["ti_f"] - prev_l - 1, k_tail, r["k_head"])
         ft = r["ti_f"] - head_ext
-        if head_ext:
+        if head_ext:                                         # snap the start onto a sentence start / the widest pause
             ft = snapped(ft, max(prev_l + 1, ft - 2), r["ti_f"], heard)
         if first:
             last.append(min(prev_l + tail_ext, ft - 1))
