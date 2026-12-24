@@ -13,8 +13,9 @@ Presets:
   arial-black = wise-man / crypto-promo: UPPERCASE, 3-4 word KARAOKE (per-word timings) -> captions.json
 """
 import argparse, json, os, re, subprocess, sys, tempfile
+from collections.abc import Callable
 from pathlib import Path
-from captions_types import CapWord, RawWord
+from captions_types import CapWord, RawWord, Spot
 from correction_lists import correction, load_list, phrase_correction, protected_double
 
 WHISPER = r"C:/Users/mnede/AppData/Local/Programs/Python/Python312/Scripts/whisper.exe"
@@ -127,60 +128,116 @@ def transcribe(video: str) -> list[RawWord]:
         return load_words(os.path.join(td, "a.json"))
 
 
+def _merge(at: Spot, nxt: CapWord, shown: str) -> int:
+    """This token and the next come out as one word, `shown`, over the time of both."""
+    at.words.append({"t": at.cur["t"], "end": nxt["end"], "w": shown})
+    return 2
+
+
+# The rules of cleanup(), one function each. A rule looks at the token cleanup() stands at. When the token is its own, it
+# puts what the caption shows into `at.words` and returns how many tokens it used up; when it isn't, it returns 0.
+
+
+def _drop_filler(at: Spot) -> int:
+    return 1 if at.core in FILLER else 0
+
+
+def _premine(at: Spot) -> int:
+    if at.core == "pre" and at.nxt and core(at.nxt["w"]) in {"mind", "mine"}:
+        return _merge(at, at.nxt, "premine")
+    return 0
+
+
+def _bit_syllable(at: Spot) -> int:
+    # "bit-" syllable + bittensor -> bittensor. Whisper splits "Bittensor" and renders the "bit-"
+    # as a word ("But Tenzer", "the Tenser"). Merge ONLY a sub-0.18s blip butted straight against
+    # the following bittensor token: a genuinely spoken "but"/"the" is longer AND has a gap, so a
+    # real "but bittensor is going to be big" survives intact.
+    if (at.core in BIT_SYLLABLE and at.nxt and core(at.nxt["w"]) == "bittensor"
+            and (at.cur["end"] - at.cur["t"]) <= 0.18 and (at.nxt["t"] - at.cur["end"]) <= 0.02):
+        return _merge(at, at.nxt, "bittensor")
+    return 0
+
+
+def _number_percent(at: Spot) -> int:
+    if (re.fullmatch(r"\d+", at.core) and at.nxt
+            and (core(at.nxt["w"]) in {"", "percent"} or at.nxt["w"].strip().startswith("%"))):
+        return _merge(at, at.nxt, at.core + "%")
+    return 0
+
+
+def _number_x(at: Spot) -> int:
+    if re.fullmatch(r"\d+", at.core) and at.nxt and core(at.nxt["w"]) == "x":
+        return _merge(at, at.nxt, at.core + "x")
+    return 0
+
+
+def _number_k(at: Spot) -> int:
+    # bare number + "k" (a price level: "below 57 K.") -> "57k", same shape as the x/% merges
+    # so the level never splits across two captions or reads as a bare "k". Trailing
+    # punctuation of the "k" token is kept ("K." -> "57k."). (perpspad clip 2, 2026-09-14.)
+    if re.fullmatch(r"\d+", at.core) and at.nxt and core(at.nxt["w"]) == "k":
+        tail = re.sub(r"^[^.,!?]*", "", at.nxt["w"].strip())
+        return _merge(at, at.nxt, at.core + "k" + tail)
+    return 0
+
+
+def _decimal_tail(at: Spot) -> int:
+    # Decimal continuation: Whisper splits a decimal number into TWO tokens, "2" + ".7"
+    # (same failure class as the hyphen continuation below). Grouping can then open a caption
+    # with a bare ".7 cents", and the price the whole short is about reads as two fragments.
+    # Merge the tail into the previous numeric token and keep the whole span.
+    # (new-bottom / kaspa-dagknight-100x, 2026-07-25: "it's at 2 .7 cents".)
+    if (re.fullmatch(r"\.\d+[.,!?]*", at.cur["w"].strip()) and at.words
+            and re.fullmatch(r"\d+", core(at.words[-1]["w"]))):
+        at.words[-1]["w"] = at.words[-1]["w"].rstrip() + at.cur["w"].strip()
+        at.words[-1]["end"] = at.cur["end"]
+        return 1
+    return 0
+
+
+def _hyphen_tail(at: Spot) -> int:
+    # Hyphen continuation: Whisper emits compound words as TWO tokens, "front" + " -run",
+    # "four" + " -year". Grouping can then land the tail in its OWN caption, which renders on
+    # screen as a bare "-run." (5 such captions shipped in October-pumps clip 2 before this was
+    # caught, 2026-07-23). Merge the tail back into the previous word and keep the whole span.
+    # The merge happens AFTER clean_token(), so it can CREATE a token no correction has seen
+    # ("post" + "-having" -> "post-having", which shipped uncorrected). Re-run the corrections
+    # on the merged token.
+    if at.cur["w"].strip().startswith("-") and len(at.cur["w"].strip()) > 1 and at.words:
+        at.words[-1]["w"] = clean_token(at.words[-1]["w"].rstrip() + at.cur["w"].strip())
+        at.words[-1]["end"] = at.cur["end"]
+        return 1
+    return 0
+
+
+def _collapse_stutter(at: Spot) -> int:
+    return 1 if at.words and core(at.words[-1]["w"]) == at.core and at.core and not at.protected else 0
+
+
+def _keep_word(at: Spot) -> int:
+    at.words.append({"t": at.cur["t"], "end": at.cur["end"], "w": at.cur["w"]})
+    return 1
+
+
+# cleanup() offers each token to these rules from the top, and the first one that takes it decides. So THE ORDER IS
+# BEHAVIOUR: a new rule is a new row, put where it has to win. _keep_word takes every token, so it stays last.
+CLEANUP_RULES: list[Callable[[Spot], int]] = [
+    _drop_filler, _premine, _bit_syllable, _number_percent, _number_x, _number_k, _decimal_tail, _hyphen_tail,
+    _collapse_stutter, _keep_word,
+]
+
+
 def cleanup(raw: list[RawWord]) -> list[CapWord]:
     """Shared cleanup: corrections, drop fillers, merge premine / NN% / NNx, collapse stutters."""
-    words, i = [], 0
+    words: list[CapWord] = []
     norm: list[CapWord] = [{"t": round(w["start"], 3), "end": round(w["end"], 3), "w": clean_token(w["w"])} for w in raw]
     prot = _protected_idx(norm)
+    i = 0
     while i < len(norm):
-        cur = norm[i]; c = core(cur["w"])
-        if c in FILLER:
-            i += 1; continue
-        if c == "pre" and i + 1 < len(norm) and core(norm[i+1]["w"]) in {"mind", "mine"}:
-            words.append({"t": cur["t"], "end": norm[i+1]["end"], "w": "premine"}); i += 2; continue
-        # "bit-" syllable + bittensor -> bittensor. Whisper splits "Bittensor" and renders the "bit-"
-        # as a word ("But Tenzer", "the Tenser"). Merge ONLY a sub-0.18s blip butted straight against
-        # the following bittensor token: a genuinely spoken "but"/"the" is longer AND has a gap, so a
-        # real "but bittensor is going to be big" survives intact.
-        if (c in BIT_SYLLABLE and i + 1 < len(norm) and core(norm[i+1]["w"]) == "bittensor"
-                and (cur["end"] - cur["t"]) <= 0.18 and (norm[i+1]["t"] - cur["end"]) <= 0.02):
-            words.append({"t": cur["t"], "end": norm[i+1]["end"], "w": "bittensor"}); i += 2; continue
-        if re.fullmatch(r"\d+", c) and i + 1 < len(norm):
-            nxt = core(norm[i+1]["w"])
-            if nxt in {"", "percent"} or norm[i+1]["w"].strip().startswith("%"):
-                words.append({"t": cur["t"], "end": norm[i+1]["end"], "w": c + "%"}); i += 2; continue
-            if nxt == "x":
-                words.append({"t": cur["t"], "end": norm[i+1]["end"], "w": c + "x"}); i += 2; continue
-            # bare number + "k" (a price level: "below 57 K.") -> "57k", same shape as the x/% merges
-            # so the level never splits across two captions or reads as a bare "k". Trailing
-            # punctuation of the "k" token is kept ("K." -> "57k."). (perpspad clip 2, 2026-09-14.)
-            if nxt == "k":
-                tail = re.sub(r"^[^.,!?]*", "", norm[i+1]["w"].strip())
-                words.append({"t": cur["t"], "end": norm[i+1]["end"], "w": c + "k" + tail}); i += 2; continue
-        # Decimal continuation: Whisper splits a decimal number into TWO tokens, "2" + ".7"
-        # (same failure class as the hyphen continuation below). Grouping can then open a caption
-        # with a bare ".7 cents", and the price the whole short is about reads as two fragments.
-        # Merge the tail into the previous numeric token and keep the whole span.
-        # (new-bottom / kaspa-dagknight-100x, 2026-07-25: "it's at 2 .7 cents".)
-        if (re.fullmatch(r"\.\d+[.,!?]*", cur["w"].strip()) and words
-                and re.fullmatch(r"\d+", core(words[-1]["w"]))):
-            words[-1]["w"] = words[-1]["w"].rstrip() + cur["w"].strip()
-            words[-1]["end"] = cur["end"]
-            i += 1; continue
-        # Hyphen continuation: Whisper emits compound words as TWO tokens, "front" + " -run",
-        # "four" + " -year". Grouping can then land the tail in its OWN caption, which renders on
-        # screen as a bare "-run." (5 such captions shipped in October-pumps clip 2 before this was
-        # caught, 2026-07-23). Merge the tail back into the previous word and keep the whole span.
-        # The merge happens AFTER clean_token(), so it can CREATE a token no correction has seen
-        # ("post" + "-having" -> "post-having", which shipped uncorrected). Re-run the corrections
-        # on the merged token.
-        if cur["w"].strip().startswith("-") and len(cur["w"].strip()) > 1 and words:
-            words[-1]["w"] = clean_token(words[-1]["w"].rstrip() + cur["w"].strip())
-            words[-1]["end"] = cur["end"]
-            i += 1; continue
-        if words and core(words[-1]["w"]) == c and c and i not in prot:
-            i += 1; continue
-        words.append({"t": cur["t"], "end": cur["end"], "w": cur["w"]}); i += 1
+        nxt = norm[i + 1] if i + 1 < len(norm) else None
+        at = Spot(norm[i], core(norm[i]["w"]), nxt, words, i in prot)
+        i += next(taken for rule in CLEANUP_RULES if (taken := rule(at)))
     return words
 
 
@@ -227,7 +284,14 @@ def _quote_marks(words: list[CapWord], quote: str) -> tuple[set[int], int]:
     return opens, last
 
 
-def build_montserrat(words: list[CapWord], var: str, colorize: dict[str, set[str]], max_words: int = 3, max_short: int = 5, max_secs: float = 0.0, quote: str = "") -> str:
+def _ends_group(words: list[CapWord], j: int) -> bool:
+    """A pause over 0.45 s after word `j`, or a sentence end on it, closes its group. So does the last word."""
+    gap_next = (words[j+1]["t"] - words[j]["end"]) if j+1 < len(words) else 99
+    return gap_next > 0.45 or bool(re.search(r"[.?!]$", words[j]["w"]))
+
+
+def _group_words(words: list[CapWord], max_words: int, max_short: int, max_secs: float) -> list[list[CapWord]]:
+    """The words of each caption. The same word objects, not copies: build_montserrat finds them again by id."""
     # word caps: max_words normally, up to max_short if every word in the group is very small (<=4 chars).
     # Defaults 3/5 = shorts. LONGFORM-EDITED uses 2/4 (Mike, 2026-06-17) -> --max-words 2 --max-short 4.
     #
@@ -242,28 +306,56 @@ def build_montserrat(words: list[CapWord], var: str, colorize: dict[str, set[str
     # Set it ABOVE any deliberately-held vowel in the clip (that clip's protected 2.74 s "ohhh man"
     # forced 2.80), so a genuine sustain still gets ONE caption.
     def is_short(x: CapWord) -> bool: return len(re.sub(r"[^a-z0-9]", "", x["w"].lower())) <= 4
-    chunks, cur = [], []
+    chunks: list[list[CapWord]] = []
+    cur: list[CapWord] = []
     for j, w in enumerate(words):
         # decide the cap from the group INCLUDING w, then flush BEFORE adding if it would overflow
         tentative = cur + [w]
         cap = max_short if all(is_short(x) for x in tentative) else max_words
         too_long = bool(max_secs) and bool(cur) and (w["end"] - cur[0]["t"]) > max_secs
         if cur and (len(tentative) > cap or too_long):
-            chunks.append(cur); cur = [w]
+            chunks.append(cur)
+            cur = [w]
         else:
             cur = tentative
-        gap_next = (words[j+1]["t"] - w["end"]) if j+1 < len(words) else 99
-        if gap_next > 0.45 or re.search(r"[.?!]$", w["w"]):
-            chunks.append(cur); cur = []
-    if cur:
-        chunks.append(cur)
+        if _ends_group(words, j):
+            chunks.append(cur)
+            cur = []
+    return chunks
 
-    def colour(tok: str) -> str:
-        clean = tok.lower().strip(".,!?'\"")
-        for tag, words_ in colorize.items():
-            if clean in words_:
-                return f"<{tag}>{tok}</{tag}>"
-        return tok
+
+def _colour(tok: str, colorize: dict[str, set[str]]) -> str:
+    """The word in the first colour tag that lists it. The tag goes around its punctuation too."""
+    clean = tok.lower().strip(".,!?'\"")
+    for tag, words_ in colorize.items():
+        if clean in words_:
+            return f"<{tag}>{tok}</{tag}>"
+    return tok
+
+
+def _decorate(tok: str, colorize: dict[str, set[str]], opens: bool, closes: bool) -> str:
+    """A word as the caption shows it: its colour tag, and a quote mark where a quote opens or closes on it."""
+    s = _colour(tok, colorize)
+    if opens:
+        s = '"' + s
+    if closes:
+        s = s + '"'
+    return s
+
+
+def _ts_array(var: str, captions: list[tuple[float, str]]) -> str:
+    """The captions, each a start time and its text, as the TS array the render imports."""
+    lines = [f"export const {var}: {{ t: number; h: string }}[] = ["]
+    for t, text in captions:
+        text = re.sub(r"\s+([.,?!%])", r"\1", text)
+        text = re.sub(r"[,]+$", "", text).strip().replace("'", "\\'")
+        lines.append(f"  {{ t: {t:6.2f}, h: '{text}' }},")
+    lines.append("];")
+    return "\n".join(lines)
+
+
+def build_montserrat(words: list[CapWord], var: str, colorize: dict[str, set[str]], max_words: int = 3, max_short: int = 5, max_secs: float = 0.0, quote: str = "") -> str:
+    chunks = _group_words(words, max_words, max_short, max_secs)
 
     # Quoted-imagined-speech marks (see _quote_marks). PRESENTATIONAL ONLY: resolved against the
     # already-built `chunks`, injected into the emitted text, never into a token, so nothing above
@@ -271,23 +363,11 @@ def build_montserrat(words: list[CapWord], var: str, colorize: dict[str, set[str
     q_open, q_close = _quote_marks(words, quote)
     q_idx = {id(w): i for i, w in enumerate(words)}
 
-    def deco(x: CapWord) -> str:
+    def shown(x: CapWord) -> str:
         i = q_idx[id(x)]
-        s = colour(x["w"])
-        if i in q_open:
-            s = '"' + s
-        if i == q_close:
-            s = s + '"'
-        return s
+        return _decorate(x["w"], colorize, i in q_open, i == q_close)
 
-    lines = [f"export const {var}: {{ t: number; h: string }}[] = ["]
-    for c in chunks:
-        text = " ".join(deco(x) for x in c)
-        text = re.sub(r"\s+([.,?!%])", r"\1", text)
-        text = re.sub(r"[,]+$", "", text).strip().replace("'", "\\'")
-        lines.append(f"  {{ t: {c[0]['t']:6.2f}, h: '{text}' }},")
-    lines.append("];")
-    return "\n".join(lines)
+    return _ts_array(var, [(c[0]["t"], " ".join(shown(x) for x in c)) for c in chunks])
 
 
 def build_arial_black(words: list[CapWord]) -> str:
