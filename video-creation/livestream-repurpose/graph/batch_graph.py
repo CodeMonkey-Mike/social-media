@@ -50,8 +50,11 @@
 # clip_selection.py (the clip-strategist's plan), tighten_plan.py (the tighten-strategist's plan), review_gates.py
 # (Mike's verdict at a gate), evals_record.py (writes into the evals record), batch_state.py (the graphs' state keys),
 # clip_build.py (builds one short; its own parts: short_build_prompts.py, broll_worklist.py, image_rounds.py,
-# build_slots.py, chatgpt_turns.py). The functions here that call them pass this file's own paths, clock and helpers
-# in, because the checks set fakes on THIS module (test_batch_graph_faked_names.py).
+# build_slots.py, chatgpt_turns.py), batch_build.py (drives a batch's shorts through their builds), batch_publish.py
+# (stages the built shorts in the posting queue), batch_verdict.py (decides whether the batch is complete),
+# step_record.py (records what a node did), short_row.py (what a short's row in progress.json says). The functions here
+# that call them pass this file's own paths, clock and helpers in, because the checks set fakes on THIS module
+# (test_batch_graph_faked_names.py).
 
 from __future__ import annotations
 
@@ -66,11 +69,12 @@ from pathlib import Path
 from typing import IO, Any, List, Mapping, Optional, cast
 
 from langgraph.graph import END, START, StateGraph
-from langgraph.types import Overwrite, Send
 
+import batch_build
+import batch_publish
 import batch_queues
 import batch_registry
-import build_slots
+import batch_verdict
 import clip_build
 import clip_selection
 import evals_record
@@ -88,6 +92,8 @@ from intake_graph import (  # noqa: F401
     write_progress,
 )
 from livestream_types import BatchUpdate, ClipFiles, ClipUpdate, LanesStatus, MediaPaths, NodeUpdate
+from short_row import is_built as _built, is_deleted
+from step_record import record_step as _step
 
 HERE = Path(__file__).resolve().parent
 RUN_PY = HERE / "run.py"
@@ -156,6 +162,10 @@ def clip_plan_path(batch: str) -> Path:
 
 def tighten_plan_path(batch: str) -> Path:
     return SHORTS / batch / "tighten-plan.json"
+
+
+def publish_meta_path(batch: str) -> Path:
+    return SHORTS / batch / "publish-meta.json"
 
 
 def lane3_plan_path(batch: str) -> Path:
@@ -236,13 +246,6 @@ def queue_counts(batch: str) -> dict[str, int]:
 
 
 # ── running things ───────────────────────────────────────────────────────────
-
-def _step(state: BatchState | Lane3State, node: str, status: str, detail: str = "") -> dict[str, dict[str, str]]:
-    steps = dict(state.get("steps") or {})
-    steps[node] = {"status": status, "detail": detail, "at": now_iso()}
-    print(f"[batch] {node}: {status}{(' — ' + detail) if detail else ''}", flush=True)
-    return steps
-
 
 def _beat(state: Mapping[str, object], node: str, event: str):
     if state.get("no_heartbeat"):        # an evals replay (clip_evals.py replay) is not a batch run
@@ -581,10 +584,6 @@ def lane2_finish(state: BatchState) -> BatchUpdate:
     return {"steps": _step(state, node, "ran", "6-transcribed, render-assets staged")}
 
 
-def _built(c: dict[str, Any]) -> bool:
-    return str(c.get("phase", "")) == "7-built" and "PASS" in str(c.get("gate", ""))
-
-
 # ── the per-short build step ────────────────────────────────────────────────────
 # clip_build.py builds one short, and says how it goes. Here is what it is given: the paths, the stage lock, the
 # generator and the other names of this file that the checks set fakes on.
@@ -696,13 +695,6 @@ def build_marker(batch: str, slug: str) -> Path:
     return SHORTS / batch / slug / ".building.pid"
 
 
-def _marker_pid(marker: Path) -> Optional[int]:
-    try:
-        return int(marker.read_text(encoding="utf-8").split()[0])
-    except Exception:
-        return None
-
-
 def _clip_files(batch: str, slug: str) -> ClipFiles:
     folder = clip_dir(batch, slug)
     return ClipFiles(
@@ -738,99 +730,24 @@ def build_clip_graph() -> Any:
     return clip_build.build_clip_graph(clip_plan, clip_images, clip_image_check, clip_build_short)
 
 
+# ── the batch's side of the build step, and publishing ───────────────────────────
+
+def _build_tools() -> batch_build.BuildTools:
+    """What the fan-out and the fan-in use from this file, read at each call of a node: see _clip_tools."""
+    return batch_build.BuildTools(progress=prog, marker=build_marker, pid_alive=pid_alive, beat=_beat,
+                                  sleep=time.sleep)
+
+
 def lane2_build(state: BatchState) -> BatchUpdate:
-    """FAN-OUT: pick the shorts to build and send each to its own clip_build run (`_send_clips`).
-    Up to `max_prep` shorts are in plan / images / image_check at once (env BATCH_MAX_PREP, default
-    4) and at most `max_builders` build at once (env BATCH_MAX_BUILDERS, default 2), each
-    overridable per run so a resumed supervisor can change it. A short whose `.building.pid`
-    marker points at a LIVE process is being built by someone else (a previous supervisor
-    incarnation, or a hand-spawned builder): it is not sent, lane2_build_join WAITS for it."""
-    node = "lane2_build"
-    batch = state["batch"]
-    if state.get("stub"):
-        return {"build_plan": {"stub": True}, "clip_results": Overwrite([])}
-    workers = int(os.environ.get("BATCH_MAX_BUILDERS") or state.get("max_builders") or 2)
-    workers = max(1, workers)
-    prep_workers = max(1, int(os.environ.get("BATCH_MAX_PREP") or state.get("max_prep") or PREP_WORKERS_DEFAULT))
-    surviving = [c for c in prog(batch).get("clips", []) if not str(c.get("gate", "")).startswith("deleted")]
-    # --clips scope (Mike, 2026-11-02, batch kaspa-cocktails: "only clip 1 into the queue, the others later",
-    # so the shorts do not hog the run queue while a longform has priority). Held clips are NOT deleted:
-    # a later `run.py batch --batch <b> --clips N,N --until build` builds them.
-    scope = [int(n) for n in (state.get("build_clips") or [])]
-    if scope:
-        held = [c["n"] for c in surviving if c["n"] not in scope]
-        surviving = [c for c in surviving if c["n"] in scope]
-        print(f"[batch] {node}: scoped by --clips to {scope}; held for later: {held}", flush=True)
-    todo, external = [], []
-    for c in surviving:
-        if _built(c):
-            continue
-        m = build_marker(batch, c["slug"])
-        pid = _marker_pid(m) if m.is_file() else None
-        if pid and pid_alive(pid):
-            external.append({"n": c["n"], "slug": c["slug"], "pid": pid})
-        else:
-            if m.is_file():
-                m.unlink()          # stale marker from a dead builder
-            todo.append(c)
-    plan = {"todo": todo, "external": external, "scoped": bool(scope),
-            "surviving": [{"n": c["n"], "slug": c["slug"]} for c in surviving],
-            "max_prep": prep_workers, "max_builders": workers}
-    if not todo and not external:
-        return {"build_plan": {**plan, "skip": True}, "clip_results": Overwrite([])}
-    print(f"[batch] {node}: {len(todo)} to build (images for {prep_workers} at a time, "
-          f"builds {workers} at a time)"
-          + (f"; {len(external)} already building elsewhere: "
-             f"{[(x['n'], x['pid']) for x in external]}" if external else ""), flush=True)
-    _beat(state, node, f"building {len(todo)} clip(s), {workers} concurrent")
-    build_slots.make_fresh(batch, prep_workers, workers)
-    return {"build_plan": plan, "clip_results": Overwrite([])}
+    return batch_build.fan_out(state, _build_tools())
 
 
 def _send_clips(state: BatchState) -> str | List[object]:
-    """The conditional edge after lane2_build: one Send per short to build, else straight to the join."""
-    plan = state.get("build_plan") or {}
-    if not plan.get("todo"):
-        return "lane2_build_join"
-    return [Send("clip_build", {"batch": state["batch"], "stub": state.get("stub") or "", "clip": c,
-                                "max_prep": plan["max_prep"], "max_builders": plan["max_builders"]})
-            for c in plan["todo"]]
+    return batch_build.send_shorts(state)
 
 
 def lane2_build_join(state: BatchState) -> BatchUpdate:
-    """FAN-IN: runs once every clip_build run has ended. Waits for the shorts outside builders are
-    building, then verifies EVERY surviving short from progress.json. The step keeps the name
-    `lane2_build` (run.py's re-drive list, the run queue and the dashboard read that name)."""
-    node = "lane2_build"
-    batch = state["batch"]
-    plan = state.get("build_plan") or {}
-    if state.get("stub") or plan.get("stub"):
-        return {"steps": _step(state, node, "stub")}
-    if plan.get("skip"):
-        return {"steps": _step(state, node, "skipped",
-                               "every " + ("scoped" if plan.get("scoped") else "surviving") + " clip is 7-built PASS")}
-    rows = sorted(state.get("clip_results") or [], key=lambda r: r.get("n") or 0)
-    errors = [r["error"] for r in rows if r.get("error")]
-    for e in errors:
-        print(f"[batch] {node}: {e}", flush=True)
-    waited = 0
-    for x in plan.get("external") or []:
-        while pid_alive(x["pid"]):
-            _beat(state, node, f"waiting on external builder pid {x['pid']} (clip {x['n']}, {waited // 60} min)")
-            time.sleep(30)
-            waited += 30
-        m = build_marker(batch, x["slug"])
-        if m.is_file():
-            m.unlink()
-    surviving = plan.get("surviving") or []
-    fresh = {c["n"]: c for c in prog(batch).get("clips", [])}
-    still = [c["slug"] for c in surviving if not _built(fresh.get(c["n"], {}))]
-    if still:
-        err = f"clips not 7-built PASS after the builders: {still}" + ("; " + "; ".join(errors) if errors else "")
-        return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    return {"steps": _step(state, node, "ran",
-                           f"{len(plan.get('todo') or [])} built here, {len(plan.get('external') or [])} awaited; "
-                           f"all {len(surviving)} 7-built PASS")}
+    return batch_build.fan_in(state, _build_tools())
 
 
 def _queued_slugs(batch: str) -> set[str]:
@@ -841,53 +758,16 @@ def _queued_date(batch: str) -> Optional[str]:
     return batch_queues.queued_date(read_json(SHORTS_QUEUE, None), batch)
 
 
+def _publish_tools() -> batch_publish.PublishTools:
+    """What the publishing step uses from this file, read at each call of the node: see _clip_tools."""
+    return batch_publish.PublishTools(
+        progress=prog, progress_path=prog_path, meta_path=publish_meta_path, queued_slugs=_queued_slugs,
+        queued_date=_queued_date, today=lambda: str(date.today()), beat=_beat, spawn_agent=spawn_agent,
+        run_segment=run_segment)
+
+
 def lane2_publish(state: BatchState) -> BatchUpdate:
-    """INCREMENTAL: stage every 7-built PASS clip that is not in shorts.json yet (the
-    publish segment is idempotent per clip and names the stragglers). Never skips just
-    because something is already queued (Mike, 2026-09-10: clip 4 went to review while
-    seven builders were still running)."""
-    node = "lane2_publish"
-    batch = state["batch"]
-    if state.get("stub"):
-        rc, out = run_segment(state, node, ["publish", "--batch", batch])
-        return ({"steps": _step(state, node, "stub")} if rc == 0 else
-                {"status": "failed", "error": out, "steps": _step(state, node, "failed", out)})
-    built = [c for c in prog(batch).get("clips", []) if _built(c)]
-    queued = _queued_slugs(batch)
-    todo = [c for c in built if c["slug"] not in queued]
-    if not todo:
-        return {"steps": _step(state, node, "skipped", f"{len(queued)} queued, nothing new to stage")}
-    meta = SHORTS / batch / "publish-meta.json"
-    covered = set()
-    if meta.is_file():
-        m = read_json(meta, {}) or {}
-        covered = {c.get("slug") for c in (m.get("clips") or []) if isinstance(c, dict)}
-    if any(c["slug"] not in covered for c in todo):
-        _beat(state, node, "publish-meta-author drafting hooks/captions/tags")
-        rc, out = spawn_agent(state, node, "publish-meta-author",
-                              f"Author or EXTEND `{meta}` for batch `{batch}` per "
-                              f"`video-creation/PUBLISH-SHORTS.md`: an entry (slug, title, hook, "
-                              f"caption, tags) for EVERY clip that is 7-built with a PASS gate in "
-                              f"`{prog_path(batch)}`. Keep existing entries exactly as they are. "
-                              f"No em dashes.",
-                              f"agent-publish-meta-{batch}.log")
-        m = read_json(meta, {}) if meta.is_file() else {}
-        covered = {c.get("slug") for c in ((m or {}).get("clips") or []) if isinstance(c, dict)}
-        lacking = [c["slug"] for c in todo if c["slug"] not in covered]
-        if lacking:
-            err = (f"publish-meta-author exit {rc}; publish-meta.json still lacks {lacking}. "
-                   f"tail: {out[-800:]}")
-            return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    pub_date = _queued_date(batch) or state.get("publish_date") or str(date.today())
-    rc, out = run_segment(state, node, ["publish", "--batch", batch, "--date", pub_date])
-    now = _queued_slugs(batch)
-    missing = [c["slug"] for c in todo if c["slug"] not in now]
-    if rc != 0 or missing:
-        err = f"publish graph exit {rc}; not staged: {missing}; tail: {out[-1200:]}"
-        return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    return {"steps": _step(state, node, "ran",
-                           f"staged {len(todo)} clip(s) under date {pub_date}; "
-                           f"{len(now)} queued total")}
+    return batch_publish.stage_shorts(state, _publish_tools())
 
 
 def join_lane3(state: BatchState) -> BatchUpdate:
@@ -926,28 +806,18 @@ def verify_batch(state: BatchState) -> BatchUpdate:
     if state.get("stub"):
         return {"status": "done", "summary": {"stub": True}, "steps": _step(state, node, "stub")}
     p = prog(batch)
-    clips = [c for c in p.get("clips", []) if not str(c.get("gate", "")).startswith("deleted")]
+    clips = [c for c in p.get("clips", []) if not is_deleted(c)]
     queued = _queued_slugs(batch)
-    lane2_stage = (
-        "published" if clips and all(c["slug"] in queued for c in clips) else
-        f"partially published ({sum(1 for c in clips if c['slug'] in queued)}/{len(clips)} staged)"
-        if queued else
-        "built" if clips and all(_built(c) for c in clips) else
-        str(p.get("phase") or ("cut" if clips else "not started")))
     summary: dict[str, object] = {
         "batch": batch,
-        "lane1_longform": "queued" if longs_has(batch) else
-                          ("skipped" if state.get("skip_longform") else "MISSING"),
-        "lane2_shorts": "skipped" if (_shorts_skipped(state) and not clips) else lane2_stage,
+        "lane1_longform": batch_verdict.lane1_stage(longs_has(batch), skipped=bool(state.get("skip_longform"))),
+        "lane2_shorts": batch_verdict.lane2_stage(clips, queued, p.get("phase"), skipped=_shorts_skipped(state)),
         "lane2_clips": len(clips),
         "lane3_repurpose": pipelines(batch).get("repurpose", "MISSING"),
         "lane3_queued": queue_counts(batch),
         "until": state.get("until") or "",
     }
-    lane3_ok = summary["lane3_repurpose"] == "done"
-    lane1_ok = summary["lane1_longform"] in ("queued", "skipped")
-    lane2_ok = (summary["lane2_shorts"] in ("published", "skipped")) or bool(state.get("until"))
-    if lane3_ok and lane1_ok and lane2_ok:
+    if batch_verdict.is_complete(summary):
         return {"status": "done", "summary": summary, "steps": _step(state, node, "ran")}
     err = f"batch NOT complete: {json.dumps(summary)}"
     return {"status": "failed", "error": err, "summary": summary,

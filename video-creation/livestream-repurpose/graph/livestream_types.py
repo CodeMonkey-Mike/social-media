@@ -70,7 +70,7 @@ class ClipFiles(NamedTuple):
 
 
 class ClipSlots(TypedDict):
-    """batch_graph._slots: one batch's two limits on the per-short build subgraph."""
+    """build_slots.slots_of: one batch's two limits on the per-short build subgraph."""
     prep: threading.BoundedSemaphore   # clips in plan / images / image_check at once
     build: threading.BoundedSemaphore  # builders at once
     held: set[int]                     # the clip numbers holding a prep slot
