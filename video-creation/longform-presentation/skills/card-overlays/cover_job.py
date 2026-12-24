@@ -74,6 +74,19 @@ def _find_spine(option: str | None, cues_spine: str | None, overlays: Path, spec
     return Path(spine).resolve()
 
 
+def _rate_and_length(spine: Path) -> tuple[int, float]:
+    """The spine's frames per second, as a whole number, and its length in seconds."""
+    num, den = probe(spine, "stream=r_frame_rate")[0].split("/")
+    return round(int(num) / int(den)), float(probe(spine, "format=duration", stream=False)[0])
+
+
+def _card_folders(chosen: list[str], card_set: Path) -> list[Path]:
+    """The --cards-dir folders, else the card set's own four."""
+    if chosen:
+        return [Path(d).resolve() for d in chosen]
+    return [card_set / d for d in ("cards", "diagrams", "charts", "whiteboard")]
+
+
 def _layout(deck_rect: str | None, cam_rect: str | None, bg: str | None, saved: dict[str, Any], spine: Path) -> Layout:
     deck, cam = vertical_frame.source_rects(deck_rect, cam_rect, saved)
     return vertical_frame.stacked_layout(deck, cam, frame_size(spine), bg or saved.get("bg") or vertical_frame.VERT_BG)
@@ -90,17 +103,13 @@ def make_job(a: argparse.Namespace) -> Job:
     old = _saved(overlays / cut.spec)
     wide = _saved(overlays / WIDE.spec) if a.vertical else {}        # where a first vertical run finds the spine and the deck
     spine = _find_spine(a.spine, cues.get("spine"), overlays, (old, wide))
-    num, den = probe(spine, "stream=r_frame_rate")[0].split("/")
-    fps = round(int(num) / int(den))
-    dur = float(probe(spine, "format=duration", stream=False)[0])
+    fps, dur = _rate_and_length(spine)
     layout = _layout(a.deck_rect, a.cam_rect, a.bg, old.get("layout") or {}, spine) if a.vertical else None
-    root = proj / cut.assets
     face_windows = [list(w) for w in cues.get("face_windows", [])]
     return Job(
         cues=cues, proj=proj, overlays=overlays, vertical=a.vertical, region=cut.region, spine=spine, fps=fps, dur=dur,
         plan=run_frames.plan_runs(cues.get("runs", []), face_windows, dur, fps),
-        dirs=[Path(d).resolve() for d in a.cards_dir] if a.cards_dir else [root / d for d in ("cards", "diagrams", "charts", "whiteboard")],
-        crf=a.crf, runs_dir=overlays / cut.runs, cards_json=overlays / cut.spec, old_spec=old,
+        dirs=_card_folders(a.cards_dir, proj / cut.assets), crf=a.crf, runs_dir=overlays / cut.runs, cards_json=overlays / cut.spec, old_spec=old,
         out=a.out or old.get("out") or f"../{proj.name} {cut.name}-v1.mp4",
         deck=a.deck or old.get("deck") or wide.get("deck") or f"../{proj.name}.html",
         layout=layout, has_face_lines=any(r["tag"] == "FACE" for r in cues["lines"]), face_windows=face_windows,
