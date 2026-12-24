@@ -265,7 +265,7 @@ def test_the_listening_copy(demo: Demo) -> None:
 
 
 @pytest.mark.parametrize(("plan", "name"), [
-    ("MUSIC-PLAN.json", ""), ("MUSIC-PLAN.20-under.json", "-20-under"), ("MUSIC-PLAN-b.json", "-b"), ("take-2.json", "-take-2"),
+    ("MUSIC-PLAN.json", ""), ("MUSIC-PLAN.20-under.json", "-20-under"), ("MUSIC-PLAN-b.json", "-b"), ("MUSIC-PLAN..c..json", "-c"), ("take-2.json", "-take-2"),
     ("levels/MUSIC-PLAN.json", "-"), ("levels/MUSIC-PLAN.20-under.json", "-20-under"), ("levels/my MUSIC-PLAN.a.b.json", "-my MUSIC-PLAN.a.b")])
 def test_the_name_of_a_listening_copy(demo: Demo, plan: str, name: str) -> None:
     alt = demo.root / plan
