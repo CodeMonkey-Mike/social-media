@@ -1,21 +1,28 @@
 """batch_registry.py: a batch's entry in batches.json, the repo's list of batches (cut from batch_graph.py, order D3-1).
 
 read_entry and write_entry touch the file. The others only decide: what a new batch's entry holds, and what a run
-changes in the entry of a batch that is already registered.
+changes in the entry of a batch that is already registered. register_batch is the graph's node: it reads, has them
+decide, and writes when there is something to write.
 
-batch_graph.py keeps `reg_entry`, `reg_write`, `pipelines` and the `register` node, and passes in every path and the day's
-date: the checks set fakes on batch_graph, and a copy in here would go past them (test_batch_graph_faked_names.py).
+batch_graph.py keeps the names `reg_entry`, `reg_write`, `pipelines` and `register`, and passes in every path and the
+day's date: the checks set fakes on batch_graph, and a copy in here would go past them
+(test_batch_graph_faked_names.py).
 """
 from __future__ import annotations
 
 import copy
 import json
+import os
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from batch_state import BatchState
 from intake_graph import read_json
+from livestream_types import BatchUpdate, MediaPaths
+from step_record import record_step
 
 
 def read_entry(batches: Path, batch: str) -> dict[str, Any] | None:
@@ -91,3 +98,39 @@ def updated_entry(entry: Mapping[str, Any], *, skip_shorts: bool, briefs: Mappin
         if (e.get("briefs") or {}).get(key) != val:
             e.setdefault("briefs", {})[key] = val
     return e
+
+
+# ── the node ────────────────────────────────────────────────────────────────────────────────────────────────────────
+@dataclass(frozen=True)
+class RegisterTools:
+    """What the node uses from outside, for one call of it."""
+    read_entry: Callable[[str], dict[str, Any] | None]      # batch -> its entry, read now
+    write_entry: Callable[[dict[str, Any]], None]
+    media_paths: Callable[[BatchState], MediaPaths]         # where the batch's intake artifacts are, worked out now
+    root: Path                                              # the repo's: the entry's paths start there
+    today: Callable[[], str]
+
+
+def register_batch(state: BatchState, tools: RegisterTools) -> BatchUpdate:
+    node = "register"
+    batch = state["batch"]
+    if state.get("stub"):
+        return {"steps": record_step(state, node, "stub")}
+    e = tools.read_entry(batch)
+    mp = tools.media_paths(state)
+    def rel(p: Path) -> str:
+        return os.path.relpath(str(p), str(tools.root)).replace("\\", "/")
+    briefs = given_briefs(state.get("lane3_brief"), state.get("clip_brief"))
+    if not e:
+        meta = read_json(mp["meta"], {}) or {}
+        tools.write_entry(new_entry(
+            batch, name=mp["name"], title=meta.get("title"), vertical=rel(mp["vertical"]), plain=rel(mp["plain"]),
+            tdir=rel(mp["tdir"]), today=tools.today(), skip_shorts=bool(state.get("skip_shorts")),
+            skip_longform=bool(state.get("skip_longform")), briefs=briefs))
+        return {"steps": record_step(state, node, "ran",
+                                     "batches.json entry created" + (" (+briefs)" if briefs else ""))}
+    updated = updated_entry(e, skip_shorts=bool(state.get("skip_shorts")), briefs=briefs)
+    if updated == e:
+        return {"steps": record_step(state, node, "skipped", "already registered")}
+    tools.write_entry(updated)
+    return {"steps": record_step(state, node, "ran", "already registered (briefs/pipelines updated)")}

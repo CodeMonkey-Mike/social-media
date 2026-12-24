@@ -21,8 +21,8 @@
 #   any node        -> (failed) -> END                                   <- HALT route
 #
 # The stages that have left this file (order D3-1, one stage at a time): PRE-PRODUCTION, now preproduction.py; SPINE, now
-# spine_prep.py up to verify_spine and enhance_speech.py around [gate spine]; and the first two steps of PLAN, now
-# as_recorded_doc.py and cover_plan.py.
+# spine_prep.py up to verify_spine and enhance_speech.py around [gate spine]; and PLAN up to [gate plan], now
+# as_recorded_doc.py, cover_plan.py, music_plan.py and plan_gate.py. After that gate, verify_assets is now verify_assets.py.
 #
 # Wave A (built): init_project · research (data-researcher agent) · screenplay
 # (screenplay-strategist agent + the Convention-5 format lint, skills/doc-reference/lint_screenplay.py) ·
@@ -37,7 +37,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Callable, Mapping, Optional, Sequence
+from typing import Any, Callable, Optional
 
 from langgraph.graph import StateGraph, START, END
 
@@ -45,260 +45,43 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 import board_gate  # noqa: E402  the motion gate of a draft's board passages
 from as_recorded_doc import as_recorded as as_recorded  # noqa: E402  the as-recorded node (NODES finds it here)
+from asset_expectations import asset_expectations as asset_expectations  # noqa: E402  (vertical_graph reaches it through this module)
+from asset_files import (  # noqa: E402  (vertical_graph and short_graph reach them through this module)
+    IMAGE_EXT as IMAGE_EXT, VIDEO_EXT as VIDEO_EXT, asset_files as asset_files)
 from asset_folders import ASSET_FOLDERS as ASSET_FOLDERS  # noqa: E402  (vertical_graph reaches it through this module)
+from chapter_headers import card_titles as card_titles  # noqa: E402  (its test takes it here)
 from clips_to_watch import with_clips as _with_clips, write_clips_to_watch as write_clips_to_watch  # noqa: E402  (its test takes the second here)
 from comp_name import pascal as pascal  # noqa: E402  (short_graph and vertical_graph reach it through this module)
 from cover_plan import coverage as coverage  # noqa: E402  the coverage node (NODES finds it here)
+from docset_lint import run_lint_docset  # noqa: E402
 from enhance_speech import (  # noqa: E402  the nodes of the enhanced sound, with the last gate of the spine
     enhance_handoff as enhance_handoff, gate_spine as gate_spine, enhance_remux as enhance_remux)
 from longform_state import LongformState as LongformState, project_dir as _proj, redo_requested as _redo  # noqa: E402
-from media_probe import probe_duration as probe_duration  # noqa: E402
+from media_probe import count_frames as _wb_frames, probe_duration as probe_duration  # noqa: E402
+from music_plan import music_plan as music_plan  # noqa: E402  the music plan's node (NODES finds it here)
+from plan_gate import gate_plan as gate_plan  # noqa: E402  the gate after it
+from plan_variety import (  # noqa: E402  the variety rule, for the transitions too, and the ledger stage_longform records in
+    USAGE_LEDGER, usage_check as _usage_check, usage_prompt as _usage_prompt)
 from preproduction import (  # noqa: E402  the first stage's nodes (NODES finds them here), and its lint for the test
     init_project as init_project, research as research, screenplay as screenplay, lint_screenplay as lint_screenplay,
     gate_screenplay as gate_screenplay, await_recording as await_recording)
+from qa_verdicts import (  # noqa: E402  (vertical_graph and short_graph reach them through this module)
+    qa_feedback as qa_feedback, qa_names_id as qa_names_id, qa_stem as qa_stem)
 from recycle import recycle_paths  # noqa: E402,F401  (vertical_graph reaches it through this module)
+from rejected_assets import reject_qa_fails as reject_qa_fails  # noqa: E402  (vertical_graph and short_graph reach it here too)
 from spine_prep import (  # noqa: E402  the spine stage's nodes, and video_pads for its test
     compress as compress, defumble as defumble, cover_blackout as cover_blackout, desilence_coarse as desilence_coarse,
     gate_spine_review as gate_spine_review, burst_removal as burst_removal, desilence_final as desilence_final,
     transcribe as transcribe, verify_spine as verify_spine, video_pads as video_pads)
 from title_card_pause import DEFAULT_CARD_PAUSE  # noqa: E402
-from whiteboard_beat import WB_CANVAS, WB_FPS  # noqa: E402  the assets stage builds the whiteboard beats by them
+from verify_assets import verify_assets as verify_assets  # noqa: E402  the node after the assets (NODES finds it here)
+from whiteboard_beat import (  # noqa: E402  the assets stage builds the whiteboard beats by them
+    WB_CANVAS, WB_FPS, wb_window_frames as _wb_window_frames)
 sys.path.append(str(C.REPO_ROOT / "scripts"))
 from sibling_repos import chatgpt_image_dir, remotion_dir  # noqa: E402  the toolkit's chatgpt-image + the Remotion repo
 
 
 # ── PLAN ─────────────────────────────────────────────────────────────────────
-
-LINT_DOCSET = C.SKILLS / "doc-reference" / "lint_docset.py"
-DOCSET_RE = re.compile(r"^DOCSET-LINT (PASS|FAIL) stage=(\w+) fails=(\d+) warns=(\d+)", re.M)
-
-
-def run_lint_docset(state: LongformState, node: str, stage: str):
-    proj = _proj(state)
-    rc, out = C.run_streaming([sys.executable, "-u", str(LINT_DOCSET), str(proj), "--stage", stage], state, node)
-    m = DOCSET_RE.search(out or "")
-    return (rc == 0 and bool(m) and m.group(1) == "PASS"), (int(m.group(4)) if m else 0), out
-
-
-
-MUSIC_LIB = C.REPO_ROOT / "video-creation" / "assets" / "music" / "library.json"
-# The VARIETY ledger (Mike, 2026-10-01): which music + transitions every delivered video used, so the next one
-# picks something else. report = what the strategists read; check = the gate here; record = stage_longform.
-USAGE_LEDGER = C.REPO_ROOT / "video-creation" / "skills" / "usage-ledger" / "usage_ledger.py"
-USAGE_LINT_RE = re.compile(r"^USAGE-LINT (PASS|FAIL) what=(\w+) fails=(\d+) warns=(\d+)", re.M)
-
-
-def _usage_prompt(proj: Path, what: str) -> str:
-    return (f"VARIETY RULE (the graph verifies it from disk with usage_ledger.py check): FIRST run "
-            f"`python video-creation/skills/usage-ledger/usage_ledger.py report --what {what} --exclude-project \"{proj.name}\"` "
-            "and pick against it. Anything it marks BLOCKED (the previous video used it) is off the table unless "
-            f"`{C.doc(proj, 'project_log')}` records Mike waiving it (then add a top-level `usage_waivers` object naming it). "
-            "Avoid what the last three videos used. Among the options that FIT the beat, prefer `fresh` (never used), then "
-            "the least recently used. Fit comes first: never pick a wrong-mood option only because it is unused.\n")
-
-
-def _usage_check(state: LongformState, node: str, proj: Path, what: str):
-    """usage_ledger.py check: FAIL when the plan repeats the previous video in a rotating pool / slot with no waiver."""
-    if not USAGE_LEDGER.is_file():
-        return True, "usage ledger tool missing (variety not checked)"
-    rc, out = C.run_streaming([sys.executable, "-u", str(USAGE_LEDGER), "check", "--project", str(proj), "--what", what], state, node)
-    m = USAGE_LINT_RE.search(out or "")
-    return bool(rc == 0 and m and m.group(1) == "PASS"), (f"variety {m.group(1)} ({m.group(3)} fails, {m.group(4)} warns)" if m else "no USAGE-LINT line")
-CH_HEADER_RE = re.compile(r"^###\s+(CH\s*\d+)\s*[-:]\s*([^(\n]+?)\s*\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)([^\n]*)", re.M)
-MAX_BREATH_S = 1.0     # house rule #10: a breath between beds, never a silent stretch
-LEVEL_RANGE = (-24.0, -12.0)   # music.md: ~16-22 dB under the VO; anything outside is a typo, not a call
-
-
-def _chapters(proj: Path) -> list[tuple[str, str, float, float, str]]:
-    """[(id, title, tIn, tOut, header_tail)] from AS-RECORDED's `### CHn - TITLE (tIn-tOut) ...` headers."""
-    ar = C.doc(proj, "as_recorded")
-    if not ar.is_file():
-        return []
-    return [(m.group(1).replace(" ", ""), m.group(2).strip(), float(m.group(3)), float(m.group(4)), m.group(5).strip())
-            for m in CH_HEADER_RE.finditer(ar.read_text(encoding="utf-8"))]
-
-
-def card_titles(proj: Path) -> tuple[list[tuple[float, str]], list[str]]:
-    """([(tIn, title)] for every chapter header with `card ON "TITLE"`, [ids of the `card ON` headers with no readable
-    title]). An empty title or one not in straight quotes is listed, so card_pauses fails naming the chapter instead
-    of crashing (empty, or a curly closing quote) or dropping the card (curly quotes on both sides)."""
-    cards: list[tuple[float, str]] = []
-    untitled: list[str] = []
-    for cid, _, ta, _, tail in _chapters(proj):
-        if re.search(r"card\s+ON\b", tail):
-            m = re.search(r'card\s+ON\s*"([^"]+)"', tail)
-            if m:
-                cards.append((ta, m.group(1)))
-            else:
-                untitled.append(cid)
-    return cards, untitled
-
-
-def _resolve_music(path_str: str) -> Optional[Path]:
-    p = Path(str(path_str))
-    for cand in ([p] if p.is_absolute() else [C.REPO_ROOT / p, C.REPO_ROOT / "video-creation" / "assets" / "music" / p]):
-        if cand.is_file():
-            return cand
-    return None
-
-
-def _music_plan_check(plan: dict[str, Any], chapters: list[tuple[str, str, float, float, str]], duration: float):
-    """MUSIC-PLAN.json verified from disk: schema, every chapter has a bed, beds cover the whole spine with
-    at most a breath between them, every source file exists, a bed shorter than its span loops (the bed-A
-    rule), levels sane, no em dashes. Returns a reason or None."""
-    for k in ("beds", "hard_hits", "energy_profile"):
-        if k not in plan:
-            return f"missing key {k}"
-    if "track" not in plan and "tracks" not in plan:
-        return "missing key track/tracks"
-    beds = plan["beds"]
-    if not isinstance(beds, list) or not beds:
-        return "beds is empty"
-    if "\u2014" in json.dumps(plan, ensure_ascii=False):
-        return "em dash in the plan text (persona rule)"
-    try:
-        rows: list[tuple[str, float, float, Any]] = sorted(((str(b["chapter"]).replace(" ", ""), float(b["span"][0]), float(b["span"][1]), b) for b in beds), key=lambda r: r[1])
-    except Exception as e:
-        return f"bed rows malformed: {e}"
-    have = {r[0] for r in rows}
-    for cid, title, a, z, _ in chapters:
-        if cid not in have:
-            return f"{cid} ({title}) has no bed (house rule #10: music covers EVERY chapter)"
-    cursor = 0.0
-    for cid, a, z, b in rows:
-        if z <= a:
-            return f"{cid} bed span {a}-{z} has no length"
-        if a - cursor > MAX_BREATH_S:
-            return f"{a - cursor:.2f}s of silence before the {cid} bed at {a:.2f}s (max breath {MAX_BREATH_S}s)"
-        cursor = max(cursor, z)
-        src = _resolve_music(b.get("source_file", ""))
-        if src is None:
-            return f"{cid} bed source_file not found: {b.get('source_file')}"
-        cover = str(b.get("cover", "")).lower()
-        if cover not in ("loop", "oneshot", "section"):
-            return f"{cid} bed cover must be loop|oneshot|section, got {b.get('cover')!r}"
-        file_len = probe_duration(src) or 0.0
-        avail = file_len - float(b.get("source_in") or 0.0)
-        if cover != "loop" and avail + 0.25 < (z - a):
-            return (f"{cid} bed: {src.name} has {avail:.1f}s from its in-point but the span is {z - a:.1f}s and cover is "
-                    f"'{cover}' (a bed shorter than its span MUST loop, music.md)")
-        if cover == "loop" and avail + 0.25 < (z - a):
-            # REMIX LOOP (Mike, 2026-10-06): a looping bed names a bar-aligned region; the mixer repeats it with aloop.
-            li, lo = b.get("loop_in_sec", b.get("loop_point_sec")), b.get("loop_out_sec")
-            try:
-                li, lo = float(li), float(lo)
-            except (TypeError, ValueError):
-                return (f"{cid} bed loops but names no loop region: give loop_in_sec and loop_out_sec on the beat grid, inside one "
-                        "steady section (music.md section LOOP, Mike 2026-10-06); a whole-file restart is not a loop")
-            if not (0.0 <= li < lo <= file_len + 0.05) or (lo - li) < 1.0:
-                return f"{cid} bed loop region {li:.3f}-{lo:.3f}s is not inside {src.name} ({file_len:.1f}s) or is under 1 s"
-        try:
-            lvl = float(b.get("level_db_under_vo"))
-        except Exception:
-            return f"{cid} bed level_db_under_vo missing"
-        if not (LEVEL_RANGE[0] <= lvl <= LEVEL_RANGE[1]):
-            return f"{cid} bed level_db_under_vo {lvl} outside {LEVEL_RANGE} (music.md: ~16-22 dB under the VO)"
-    if duration - cursor > MAX_BREATH_S:
-        return f"the last {duration - cursor:.2f}s of the spine have no bed"
-    return None
-
-
-NO_MUSIC_RE = re.compile(r"\bno\s+(?:background\s+)?(?:music|bed)\b", re.I)
-
-
-def _no_music_ruled(proj: Path) -> bool:
-    """True when the project's own PROJECT-LOG.md / CONSTRAINTS.md records Mike's "no music" ruling for this video."""
-    for name in ("project_log", "constraints"):
-        try:
-            p = C.doc(proj, name)
-        except Exception:
-            continue
-        if p.is_file() and NO_MUSIC_RE.search(p.read_text(encoding="utf-8", errors="replace")):
-            return True
-    return False
-
-
-def music_plan(state: LongformState) -> C.NodeUpdate:
-    """Wave C node 3 (2026-09-28): the music-placement-strategist (Fable/max, read-only) carves the beds
-    against the FINAL spine's chapter map + the catalog's waveform analysis; the node persists MUSIC-PLAN.json
-    and verifies it from disk (every chapter has a bed, beds cover the spine with at most a breath between,
-    every file exists, short beds loop, levels sane), then runs the plan-stage docset lint so the whole plan
-    stage is complete before GATE 3."""
-    node = "music_plan"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    dest = C.doc(proj, "music_plan")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    fs = C.final_spine(proj, scope)
-    if not fs:
-        return C.fail_node(state, node, "final spine missing")
-    duration = probe_duration(fs) or 0.0
-    chapters = _chapters(proj)
-    if not chapters:
-        return C.fail_node(state, node, "no `### CHn - TITLE (tIn-tOut)` chapter headers in AS-RECORDED.md")
-    if not MUSIC_LIB.is_file():
-        return C.fail_node(state, node, f"music catalog missing: {MUSIC_LIB}")
-    if not (dest.is_file() and not _redo(state, node)):
-        ch_lines = "\n".join(f"  - {cid} {title}: {a:.2f}-{z:.2f}s {tail}" for cid, title, a, z, tail in chapters)
-        prompt = (f"Author the MUSIC bed plan for the longform-edited project `{proj.name}` (folder `{proj}`).\n"
-                  f"FINAL spine: `{fs}` ({duration:.2f}s, 30 fps; every timecode in your plan is a FINAL-spine second, "
-                  "pre-card-pause; the comp routes them through sh()).\n"
-                  f"Chapter map (from AS-RECORDED.md `{C.doc(proj, 'as_recorded')}`, its FACE windows section tells you the face beats):\n{ch_lines}\n"
-                  f"Register / gear map + the MUSIC-MOOD-PLAN with the track shortlist: `{C.doc(proj, 'screenplay')}` "
-                  f"(section MUSIC-MOOD-PLAN); rulings: `{C.doc(proj, 'project_log')}`. Cover plan (the hard beats and marquee "
-                  f"reveals the music must respect): `{C.doc(proj, 'cover_plan')}`.\n"
-                  f"Catalog with the precomputed waveform analysis: `{MUSIC_LIB}` (files under video-creation/assets/music/<folder>/).\n"
-                  "Hard rules the graph verifies from disk: EVERY chapter above appears in `beds`; the beds cover the whole spine "
-                  f"0-{duration:.2f}s with at most a {MAX_BREATH_S}s breath between them (no silent stretch); every `source_file` "
-                  "is an existing file path (absolute, or relative to the repo root); a bed whose file is shorter than its span "
-                  "MUST have cover 'loop' with a REMIX loop region: `loop_in_sec` and `loop_out_sec` on the beat grid, a whole "
-                  "number of bars apart inside one steady section, never a whole-file restart (music.md section LOOP); "
-                  "`level_db_under_vo` between -24 and -12; no em dashes anywhere. "
-                  "Prefer the instrumental variant under VO. Right-align the final bed so its ending lands on the last spoken word "
-                  "when the screenplay asks for it, and state the exact source_in that achieves it.\n"
-                  + _usage_prompt(proj, "music") +
-                  "The screenplay's shortlist was written before this report existed: if a shortlisted track is BLOCKED or was "
-                  "used in the last three videos, replace it with a fresh track of the same role and say so in open_questions.\n"
-                  f"Return the JSON per your definition AND also save it to EXACTLY `{dest}` with Bash (a quoted heredoc).")
-        rc, out = C.spawn_agent(state, node, "music-placement-strategist", prompt, f"agent-music-{proj.name}.log")
-        if not C.persist_agent_json(out, dest, want_key="beds"):
-            return C.fail_node(state, node, f"music-placement-strategist returned no usable MUSIC-PLAN.json (rc {rc})", out)
-    try:
-        plan = json.loads(dest.read_text(encoding="utf-8"))
-    except Exception as e:
-        return C.fail_node(state, node, f"MUSIC-PLAN.json invalid JSON: {e}")
-    if plan.get("no_music") is True:
-        # A video Mike ruled NO MUSIC (pieverse, 2026-11-11): the strategist saves an explicit `no_music: true` plan with empty
-        # beds instead of inventing beds. Accepted ONLY when the ruling is on record in the project's own docs; an empty plan
-        # with no recorded ruling still fails (an empty `beds` otherwise means the strategist skipped the job).
-        if not _no_music_ruled(proj):
-            return C.fail_node(state, node, "MUSIC-PLAN.json says no_music but neither PROJECT-LOG.md nor CONSTRAINTS.md records Mike's "
-                                        "no-music ruling: record it there, or re-run with --redo music_plan to get beds")
-        ok, _, out = run_lint_docset(state, node, "plan")
-        if not ok:
-            return C.fail_node(state, node, "plan-stage document set incomplete (see FAIL lines above)", out)
-        return {"steps": C.record_step(state, node, "ran", f"MUSIC-PLAN.json = NO MUSIC (Mike's ruling is on record), no bed over "
-                                                     f"{len(chapters)} chapters, no ledger entry, plan-stage docset PASS")}
-    why = _music_plan_check(plan, chapters, duration)
-    if why:
-        return C.fail_node(state, node, f"MUSIC-PLAN.json failed verification: {why} (fix MUSIC-PLAN.json and re-drive; "
-                                    "--redo music_plan re-runs the strategist instead)")
-    v_ok, v_msg = _usage_check(state, node, proj, "music")
-    if not v_ok:
-        return C.fail_node(state, node, "MUSIC-PLAN.json repeats the previous video's music (see the USAGE FAIL lines above): pick other "
-                                    "tracks (--redo music_plan re-runs the strategist), or record Mike's waiver as `usage_waivers` in the plan")
-    ok, _, out = run_lint_docset(state, node, "plan")
-    if not ok:
-        return C.fail_node(state, node, "plan-stage document set incomplete (see FAIL lines above)", out)
-    n = len(plan["beds"])
-    return {"steps": C.record_step(state, node, "ran", f"MUSIC-PLAN.json ok ({n} beds over {len(chapters)} chapters), {v_msg}, plan-stage docset PASS")}
-
-
-def gate_plan(state: LongformState) -> C.NodeUpdate:
-    proj = _proj(state)
-    return C.gate(state, "plan", "the cover plan, the music plan and the BROLL-PLAN worklists",
-                  _with_clips(proj, [C.doc(proj, "cover_plan"), C.doc(proj, "music_plan"), C.doc(proj, "broll_plan")]))
-
 
 # ── Wave D node 1+2 (2026-09-28): the ASSET FACTORY fan-out + the reconcile gate ─────────────
 # The five builder agents (slide-builder · chart-builder · receipt-capturer · envato-sourcer ·
@@ -320,133 +103,6 @@ CHUNKED_RENDER = C.REPO_ROOT / "video-creation" / "skills" / "chunked-render" / 
 WB_PUBLIC_DIR = C.REPO_ROOT / "video-creation" / "whiteboard" / "demo" / "pub"
 WB_BEATS_DIR = remotion_dir() / "src" / "whiteboard" / "beats"
 ROOT_TSX = remotion_dir() / "src" / "Root.tsx"
-VIDEO_EXT = (".mp4", ".mov", ".webm")
-IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp")
-
-
-def _container_kind(c: dict[str, Any]) -> str:
-    kind = str(c.get("kind", "")).lower()
-    cid = str(c.get("id", ""))
-    if kind in ("animated-chart", "chart"):
-        return "chart"
-    if kind in ("diagram", "timeline"):
-        return "diagram"
-    if kind == "title" or cid.startswith("title-card"):
-        return "title"
-    return "card"
-
-
-def asset_expectations(plan: dict[str, Any]) -> list[dict[str, Any]]:
-    """Every renderable the cover plan commits to: [{id, kind, folder, spec}]."""
-    exp = []
-    for e in plan.get("envato_list") or []:
-        exp.append({"id": f"BR-{e.get('n')}", "kind": "envato", "folder": ASSET_FOLDERS["envato"],
-                    "spec": f"Envato video, query: {e.get('query')}; beat {e.get('beat')}; target {e.get('seconds')}s"
-                            f"{'; LEADING continuous camera' if e.get('lead') else ''}"})
-    for g in plan.get("chatgpt_list") or []:
-        exp.append({"id": f"IMG-{g.get('n')}", "kind": "chatgpt", "folder": ASSET_FOLDERS["chatgpt"],
-                    "spec": f"ChatGPT image: {g.get('prompt_concept')}; reference: {g.get('reference')}; beat {g.get('beat')}"})
-    for r in plan.get("receipts") or []:
-        exp.append({"id": str(r.get("id")), "kind": "receipt", "folder": ASSET_FOLDERS["receipt"],
-                    "spec": f"Receipt proving: {r.get('claim')}; capture: {r.get('capture')}"
-                            f"{'; VERIFY the claim at capture' if r.get('verify') else ''}"})
-    for ci in plan.get("clip_inserts") or []:   # a third-party clip with its OWN voice (skills/clip-inserts)
-        exp.append({"id": str(ci.get("id")), "kind": "clip-insert", "folder": ASSET_FOLDERS["clip-insert"],
-                    "spec": f"CLIP INSERT (own voice, audio KEPT, caption burned): {ci.get('who', '')} says "
-                            f"{str(ci.get('says', ''))[:160]}; source {ci.get('source')} {ci.get('start')}-{ci.get('end')} "
-                            f"({ci.get('seconds')}s); caption: {ci.get('caption')}"
-                            f"{'; expect: ' + str(ci.get('expect')) if ci.get('expect') else ''}"})
-    for c in plan.get("containers") or []:
-        k = _container_kind(c)
-        exp.append({"id": str(c.get("id")), "kind": k, "folder": ASSET_FOLDERS[k],
-                    "spec": f"{c.get('kind')} container: {c.get('shows')}; beats {', '.join(c.get('beats') or [])}"})
-    for w in plan.get("whiteboards") or []:   # a hand-drawn beat rendered to assets/whiteboard/<id>.mp4 (whiteboard-beat.md)
-        exp.append({"id": str(w.get("id")), "kind": "whiteboard", "folder": ASSET_FOLDERS["whiteboard"], "row": w,
-                    "spec": f"WHITEBOARD beat {w.get('id')} ({w.get('pen')} pen, {w.get('canvas')}, "
-                            f"{float(w.get('tOut') or 0) - float(w.get('tIn') or 0):.1f}s): {str(w.get('scene', ''))[:300]}. A video "
-                            "slot's .mid.png of a whiteboard beat is MID-DRAW: a partly drawn hand-drawn scene on paper is expected; "
-                            "judge legibility, the pen, nothing clipped or overlapping, numbers as planned"})
-    # A planned chapter TITLE beat is a renderable even when no container row names it (retire-early, 2026-10-10: four
-    # title beats, no title containers, and the factory never built the cards). Deduped by id AND by chapter.
-    have_ids = {e["id"] for e in exp}
-    have_ch = {str(bt).split("@")[0].replace(" ", "") for c in plan.get("containers") or [] if _container_kind(c) == "title"
-               for bt in (c.get("beats") or [])}
-    for b in plan.get("cover_beats") or []:
-        if str(b.get("cover_type", "")).lower() != "title":
-            continue
-        ch = str(b.get("chapter", "")).replace(" ", "")
-        cid = str(b.get("asset") or f"title-{ch}")
-        if cid in have_ids or ch in have_ch:
-            continue
-        have_ids.add(cid)
-        have_ch.add(ch)
-        exp.append({"id": cid, "kind": "title", "folder": ASSET_FOLDERS["title"],
-                    "spec": f"{b.get('what') or 'TITLE CARD'} (chapter title slide, the locked title-slide style, the chapter accent "
-                            f"per chapter_themes when present); beat {ch}@{b.get('tIn')}"})
-    return exp
-
-
-def qa_stem(path: object) -> str:
-    """The asset file stem a visual-qa verdict path names: a video is judged by its `<stem>.mid.png` frame, an image by
-    itself (`<stem>.png`). Matching the raw name dropped image verdicts (only-18 short 2026-10-27: a Dell-logo FAIL was ignored)."""
-    name = Path(str(path)).name
-    return name[: -len(".mid.png")] if name.endswith(".mid.png") else Path(name).stem
-
-
-def qa_names_id(stem: str, ident: str) -> bool:
-    return stem == ident or stem.startswith(ident + "-") or stem.startswith(ident + "_")
-
-
-def reject_qa_fails(fails: Sequence[Mapping[str, Any]], files: Sequence[tuple[Optional[Path], Path]], rej: Path) -> list[str]:
-    """Move every asset file whose visual-qa verdict is a FAIL into `rej` (`files` = (file, shown) pairs; a video is judged by
-    its .mid.png), so the run's re-drive rebuilds ONLY that gap with the verdict as the builder's feedback. Left in place, the
-    supervisor's automatic re-drive found every file present, re-judged the same file and failed identically: the retry was a
-    no-op and the run sat failed overnight (inference vertical + only-18 short, 2026-10-27). Returns the moved file names."""
-    bad = {Path(str(a.get("path", ""))).name for a in fails}
-    moved = []
-    for f, shown in files:
-        if Path(shown).name in bad and f is not None and f.is_file():
-            rej.mkdir(parents=True, exist_ok=True)
-            dest = rej / f.name
-            n = 1
-            while dest.exists():
-                n += 1
-                dest = rej / f"{f.stem}.try{n}{f.suffix}"
-            shutil.move(str(f), str(dest))
-            moved.append(f.name)
-    return moved
-
-
-def asset_files(proj: Path, e: dict[str, Any], base: Optional[Path] = None) -> list[Path]:
-    """Files on disk for one expectation: <folder>/<id>.<ext> or <folder>/<id>-*.<ext> (states, slugs).
-    `base` overrides the asset root (the vertical lane reads assets/vertical/)."""
-    d = (base or (proj / "assets")) / e["folder"]
-    if not d.is_dir():
-        return []
-    # a ChatGPT still may also carry its MOTION version (Higgsfield/Seedance image-to-video, e.g. IMG-5-<slug>-slowmo.mp4,
-    # Mike 2026-10-16): it belongs to the same id, so it is claimed (and audio/duplicate-checked) instead of an orphan
-    exts = VIDEO_EXT if e["kind"] in ("envato", "clip-insert", "whiteboard") else (VIDEO_EXT + IMAGE_EXT if e["kind"] in ("receipt", "chatgpt") else IMAGE_EXT)
-    out = []
-    for f in sorted(d.iterdir()):
-        if not f.is_file() or f.suffix.lower() not in exts:
-            continue
-        if f.stem == e["id"] or f.stem.startswith(e["id"] + "-") or f.stem.startswith(e["id"] + "_"):
-            out.append(f)
-    return out
-
-
-def qa_feedback(prev: dict[str, Any], todo: Sequence[dict[str, Any]]) -> str:
-    """The prior visual-qa FAIL entries for the ids being rebuilt, as a fix list for the builder."""
-    lines = []
-    for e in todo:
-        for name, a in prev.items():
-            stem = qa_stem(name)
-            if qa_names_id(stem, e["id"]) and str(a.get("verdict", "")).upper() != "PASS":
-                lines.append(f"- {stem}: " + "; ".join(a.get("defects") or [])[:500] + f" -> FIX: {str(a.get('fix', ''))[:400]}")
-    if not lines:
-        return ""
-    return ("\nYour EARLIER build of these ids FAILED visual-qa. The failing files were moved aside; rebuild them with these defects "
-            "fixed (this is the whole point of the rebuild):\n" + "\n".join(lines))
 
 
 def _container_theme_prompt(proj: Path) -> str:
@@ -549,19 +205,6 @@ def mid_frame(video: Path, dest: Path) -> Optional[Path]:
 # collide. Per beat: the brief (written from COVER-PLAN `whiteboards[]`) -> whiteboard-builder (scene comp + still QA)
 # -> visual-qa on its stills (one rebuild round with the defects) -> chunked-render to assets/whiteboard/<id>.mp4 ->
 # verified from disk (frame count == the window, no audio). The common visual-qa pass then opens the clip's mid frame.
-
-def _wb_frames(video: Path) -> Optional[int]:
-    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries",
-                        "stream=nb_read_packets", "-of", "csv=p=0", str(video)], capture_output=True, text=True)
-    try:
-        return int((r.stdout or "").strip().splitlines()[0])
-    except (ValueError, IndexError):
-        return None
-
-
-def _wb_window_frames(row: dict[str, Any]) -> int:
-    return int(round((float(row["tOut"]) - float(row["tIn"])) * WB_FPS))
-
 
 def _ar_face_windows(proj: Path) -> list[tuple[float, float]]:
     """FACE windows from AS-RECORDED.md (the same table the coverage node reads)."""
@@ -903,86 +546,6 @@ def assets(state: LongformState) -> C.NodeUpdate:
                        + "; ".join(f"{Path(a.get('path', '?')).name}: {', '.join(a.get('defects') or [])[:140]}" for a in fails[:8])
                        + f" (moved {len(moved)} failing file(s) to _previews/qa/rejected/: a re-drive rebuilds ONLY those, with these defects as feedback)")
     return {"steps": C.record_step(state, node, "ran", f"{len(exp)} asset id(s) built ({len(dispatch)} builder(s) dispatched), visual-qa PASS on {len(qa.get('assets', []))} file(s)")}
-
-
-def _has_audio(video: Path) -> bool:
-    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_type",
-                        "-of", "csv=p=0", str(video)], capture_output=True, text=True)
-    return "audio" in (r.stdout or "")
-
-
-def verify_assets(state: LongformState) -> C.NodeUpdate:
-    """Pure-code reconcile of BROLL-PLAN/COVER-PLAN against assets/: every id has its file, zero orphan
-    renderables in the asset folders, no byte-duplicate b-roll (house rule #12), b-roll audio stripped,
-    every file cleared by visual-qa."""
-    node = "verify_assets"
-    proj = _proj(state)
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    plan = json.loads(C.doc(proj, "cover_plan").read_text(encoding="utf-8"))
-    exp = asset_expectations(plan)
-    problems = []
-    claimed = set()
-    for e in exp:
-        files = asset_files(proj, e)
-        if not files:
-            problems.append(f"{e['id']} has no file in assets/{e['folder']}/")
-        claimed.update(files)
-    for sub in sorted(set(ASSET_FOLDERS.values())):
-        d = proj / "assets" / sub
-        for f in sorted(d.iterdir()) if d.is_dir() else []:
-            if f.is_file() and f.suffix.lower() in VIDEO_EXT + IMAGE_EXT and f not in claimed:
-                problems.append(f"orphan renderable not in the plan: assets/{sub}/{f.name}")
-    import hashlib
-    seen = {}
-    for e in exp:
-        if e["kind"] not in ("envato", "chatgpt"):
-            continue
-        for f in asset_files(proj, e):
-            h = hashlib.sha256(f.read_bytes()).hexdigest()
-            if h in seen:
-                problems.append(f"byte-duplicate b-roll: {f.name} == {seen[h]} (house rule #12)")
-            seen[h] = f.name
-            if f.suffix.lower() in VIDEO_EXT and _has_audio(f):
-                problems.append(f"{f.name} still carries an audio stream (strip it: ffmpeg -c copy -an)")
-    # clip inserts are the opposite case: they MUST carry their own voice, at the planned length (skills/clip-inserts)
-    want_len = {str(ci.get("id")): float(ci.get("seconds") or 0) for ci in plan.get("clip_inserts") or []}
-    for e in exp:
-        if e["kind"] != "clip-insert":
-            continue
-        for f in asset_files(proj, e):
-            if not _has_audio(f):
-                problems.append(f"{f.name} has NO audio stream (a clip insert plays with its own voice; recapture with capture_clip_insert.py)")
-            elif want_len.get(e["id"]) and abs((probe_duration(f) or 0) - want_len[e["id"]]) > 0.3:
-                problems.append(f"{f.name} is {(probe_duration(f) or 0):.2f}s, the plan says {want_len[e['id']]:.2f}s")
-    # whiteboard beats: rendered silent (--no-audio; the draw-on SFX are post-mix rows), exactly the window's frames
-    for e in exp:
-        if e["kind"] != "whiteboard":
-            continue
-        for f in asset_files(proj, e):
-            if f.name != f"{e['id']}.mp4":
-                problems.append(f"{f.name}: a whiteboard clip is assets/whiteboard/{e['id']}.mp4, nothing else")
-                continue
-            if _has_audio(f):
-                problems.append(f"{f.name} carries an audio stream (whiteboard beats render with --no-audio)")
-            got, want = _wb_frames(f), _wb_window_frames(e["row"])
-            if got is None or abs(got - want) > 1:
-                problems.append(f"{f.name} has {got} frames, its window is {want} ({float(e['row']['tIn']):.2f}-{float(e['row']['tOut']):.2f}s)")
-    qa_p = proj / "assets" / "VISUAL-QA.json"
-    if not qa_p.is_file():
-        problems.append("assets/VISUAL-QA.json missing (visual-qa never ran)")
-    else:
-        qa = json.loads(qa_p.read_text(encoding="utf-8"))
-        verdict = {Path(a.get("path", "")).name.replace(".mid.png", ""): str(a.get("verdict", "")).upper() for a in qa.get("assets", [])}
-        for f in sorted(claimed):
-            v = verdict.get(f.name) or verdict.get(f.stem)
-            if v is None:
-                problems.append(f"{f.name} was never opened by visual-qa")
-            elif v != "PASS":
-                problems.append(f"{f.name} visual-qa {v}")
-    if problems:
-        return C.fail_node(state, node, f"{len(problems)} reconcile problem(s): " + " | ".join(problems[:12]))
-    return {"steps": C.record_step(state, node, "ran", f"{len(exp)} ids / {len(claimed)} files reconciled, zero orphans, visual-qa clean")}
 
 
 EP_SKILL = C.SKILLS / "edit-plan-and-cue-sheet"

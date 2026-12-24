@@ -12,7 +12,7 @@ curation pass**, it is what the curation step actually applies._
 | Tab | Lane | Source | Config |
 |---|---|---|---|
 | Creator Watch List | Lane 3 | YouTube RSS per creator (precise dates + views) | `creators.json` |
-| News Clips | Lane 2 | yt-dlp pages ~400 uploads per outlet channel, titles filtered by crypto keywords | `outlets.json` + `CRYPTO_RE` regex in `build_dashboard.py` |
+| News Clips | Lane 2 | yt-dlp pages ~400 uploads per outlet channel, titles filtered by crypto keywords | `outlets.json` + `CRYPTO_RE` regex in `news_clips.py` |
 | Crypto Sites | article radar | Site RSS feeds | `sites.json` |
 | Policy Radar | regulation | Polymarket search API (odds cards) + cached X posts from policy reporters | `polymarket.json`, `x-accounts.json` |
 
@@ -53,9 +53,21 @@ two CAPS power words, an active verb with teeth, a parenthetical second hook, **
 | File | What it is |
 |---|---|
 | `PLAYBOOK.md` | The doctrine: lanes, case studies, selection filter, watchlists |
-| `build_dashboard.py` | The builder → writes `dashboard.html` (Python since 2026-11-23; its page was checked byte for byte against the JS builder it replaced, on that day's live data and on stress inputs) |
+| `build_dashboard.py` | The builder → writes `dashboard.html` (Python since 2026-11-23; its page was checked byte for byte against the JS builder it replaced, on that day's live data and on stress inputs). It runs one build: reads the config, has everything fetched, writes the two files, prints a line per source. The work is in the modules below (since 2026-12-24) |
+| `fetch_sources.py` | Asks every source, all at the same time: the feeds, the outlets' uploads, Polymarket |
+| `outside_text.py` | The only two functions that reach outside: one web request, one yt-dlp command |
+| `feed_reader.py` · `feed_window.py` | Reads a feed's text into its entries · keeps the ones inside the window |
+| `news_clips.py` | Which of an outlet's uploads are crypto clips inside the window (`CRYPTO_RE`) |
+| `polymarket_odds.py` | The events and odds picked out of a Polymarket search answer |
+| `newest_first.py` | All outlets' clips, or all sites' articles, in one list |
+| `radar_page.py` | Builds the whole page: `render` |
+| `feed_tabs.py` · `policy_tab.py` | The three feed tabs · the Policy Radar tab |
+| `page_rows.py` · `page_frame.py` | The rows and idea blocks the tabs share · the fixed HTML and CSS |
+| `value_text.py` | Views, ages, volumes and days as short text |
+| `js_compat.py` | Numbers, text and dates by JavaScript's rules, on purpose: never "simplify" them |
 | `fetch-x-policy.py` | Recaches X policy-reporter posts → `x-policy.json` (shared xbot-profile) |
-| `radar_types.py` | The type shapes `build_dashboard.py` and `fetch-x-policy.py` build and read (types only: importing it runs nothing) |
+| `radar_types.py` | The type shapes the builder's modules and `fetch-x-policy.py` build and read (types only: importing it runs nothing) |
+| `test_*.py` · `radar_testbed.py` · `test_dashboard_page.html` | The tests, what they run a build in, and the page one of them must make (never a real dashboard) |
 | `dashboard.html` | **Generated.** Never hand-edit; rebuild instead |
 | `creators.json` · `outlets.json` · `sites.json` · `polymarket.json` · `x-accounts.json` | Source config (hand-edited) |
 | `video-ideas.json` | **Curated by hand.** Survives rebuilds; the real output of the curation pass |

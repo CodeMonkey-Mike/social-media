@@ -80,3 +80,44 @@ def test_probe_duration_asks_for_the_duration(monkeypatch: pytest.MonkeyPatch) -
 def test_probe_duration_is_none_without_a_number(monkeypatch: pytest.MonkeyPatch, answer: str | Exception) -> None:
     answer_with(monkeypatch, answer)
     assert G.probe_duration(FILM) is None
+
+
+# ── how many pictures a whiteboard clip has ─────────────────────────────────────────────────────────────────────────
+frames: Callable[[Path], int | None] = getattr(G, "_wb_frames")   # by the name the whiteboard lane calls it
+
+
+def test_the_command_that_counts_the_frames(monkeypatch: pytest.MonkeyPatch) -> None:
+    run = answer_with(monkeypatch, "600\n")
+    assert frames(FILM) == 600
+    assert run.commands == [["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries",
+                             "stream=nb_read_packets", "-of", "csv=p=0", str(FILM)]]
+    assert run.options == [{"capture_output": True, "text": True}]
+
+
+@pytest.mark.parametrize(("answer", "count"), [
+    ("599", 599), (" 12 \n7\n", 12), ("0\n", 0), ("", None), ("\n", None), ("N/A\n", None), ("600,\n", None), ("6.0", None)])
+def test_the_frames_are_the_first_line(monkeypatch: pytest.MonkeyPatch, answer: str, count: int | None) -> None:
+    answer_with(monkeypatch, answer)
+    assert frames(FILM) == count
+
+
+def test_an_ffprobe_that_cant_start_crashes_the_count(monkeypatch: pytest.MonkeyPatch) -> None:
+    """As it is today: only the command of ffprobe_values catches it."""
+    answer_with(monkeypatch, FileNotFoundError("ffprobe"))
+    with pytest.raises(FileNotFoundError):
+        frames(FILM)
+
+
+# ── whether a film has sound ────────────────────────────────────────────────────────────────────────────────────────
+def test_the_command_that_asks_for_sound(monkeypatch: pytest.MonkeyPatch) -> None:
+    run = answer_with(monkeypatch, "audio\n")
+    assert media_probe.carries_audio(FILM) is True
+    assert run.commands == [["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_type",
+                             "-of", "csv=p=0", str(FILM)]]
+    assert run.options == [{"capture_output": True, "text": True}]
+
+
+@pytest.mark.parametrize(("answer", "sound"), [("audio\naudio\n", True), ("", False), ("\n", False), ("video\n", False)])
+def test_a_film_carries_audio(monkeypatch: pytest.MonkeyPatch, answer: str, sound: bool) -> None:
+    answer_with(monkeypatch, answer)
+    assert media_probe.carries_audio(FILM) is sound
