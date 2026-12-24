@@ -44,6 +44,10 @@
 # Known limitation: the dashboard heartbeat (lane_progress.json) is one file; while Lane 3
 # runs concurrently its segments overwrite the supervisor's heartbeat and vice versa. The
 # run LOG for each is authoritative (graph/data/batch-<b>.log, lane3-<b>.log).
+#
+# Cut out so far (order D3-1): batch_registry.py (a batch's entry in batches.json), batch_queues.py (look-ups in the
+# posting queues), lanes_report.py (the lanes status report). The functions here that call them pass this file's own
+# paths, clock and helpers in, because the checks set fakes on THIS module (test_batch_graph_faked_names.py).
 
 from __future__ import annotations
 
@@ -65,7 +69,10 @@ from typing import IO, Annotated, Any, List, Mapping, Optional, Required, TypedD
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Overwrite, Send, interrupt
 
+import batch_queues
+import batch_registry
 import intake_graph as ig
+import lanes_report
 from intake_graph import (  # noqa: F401
     DATA, LONGS_FILE, REPO_ROOT, TRANSCRIPTS, now_iso, read_json, write_json_atomic,
     write_progress,
@@ -148,28 +155,11 @@ def slugify(stem: str) -> str:
 
 
 def reg_entry(batch: str) -> Optional[dict[str, Any]]:
-    d = read_json(BATCHES, None)
-    if not isinstance(d, dict):
-        return None
-    for e in d.get("batches", []):
-        if e.get("batch") == batch:
-            return e
-    return None
+    return batch_registry.read_entry(BATCHES, batch)
 
 
 def reg_write(entry: dict[str, Any]):
-    raw = BATCHES.read_text(encoding="utf-8")
-    d = json.loads(raw)
-    m = re.search(r'\n( +)"', raw)
-    indent = len(m.group(1)) if m else 2
-    found = False
-    for i, e in enumerate(d["batches"]):
-        if e.get("batch") == entry["batch"]:
-            d["batches"][i] = entry
-            found = True
-    if not found:
-        d["batches"].append(entry)
-    BATCHES.write_text(json.dumps(d, indent=indent, ensure_ascii=False), encoding="utf-8", newline="\n")
+    batch_registry.write_entry(BATCHES, entry)
 
 
 def prog_path(batch: str) -> Path:
@@ -230,12 +220,7 @@ def media_paths(state: BatchState) -> MediaPaths:
 
 
 def longs_has(batch: str) -> bool:
-    d = read_json(LONGS_FILE, None)
-    items = d.get("longs", d) if isinstance(d, dict) else d
-    if not isinstance(items, list):
-        return False
-    return any(x.get("batch") == batch or str(x.get("id", "")).endswith(f"-{batch}")
-               for x in items if isinstance(x, dict))
+    return batch_queues.longs_has(read_json(LONGS_FILE, None), batch)
 
 
 def intake_done(state: BatchState) -> bool:
@@ -247,8 +232,7 @@ def intake_done(state: BatchState) -> bool:
 
 
 def pipelines(batch: str) -> dict[str, Any]:
-    e = reg_entry(batch)
-    return (e or {}).get("pipelines", {}) or {}
+    return batch_registry.pipelines(reg_entry(batch))
 
 
 def pid_alive(pid: Optional[int]) -> bool:
@@ -265,36 +249,16 @@ def pid_alive(pid: Optional[int]) -> bool:
 
 
 def shorts_queued(batch: str) -> int:
-    d = read_json(SHORTS_QUEUE, None)
-    items = d.get("shorts", d) if isinstance(d, dict) else d
-    if not isinstance(items, list):
-        return 0
-    return sum(1 for x in items if isinstance(x, dict) and x.get("batch") == batch)
+    return batch_queues.shorts_queued(read_json(SHORTS_QUEUE, None), batch)
 
 
 def queue_counts(batch: str) -> dict[str, int]:
-    """How many of this batch's Lane 3 entries sit in each queue file (pending or posted).
-
-    Lane 3 rows carry no `batch` field: the queue writer writes the plan's own entries, keyed
-    by id, else image_id, else the tweet text (`queue_writer._entry_key`). So a row counts
-    when its key is one of the entries in `<batch>-lane3-plan.json`; a row that does carry
-    `batch` counts too. The old `batch`-field-only match reported 0 for every Lane 3 queue
-    (found on batch nvidia, 2026-11-24). An entry the repurpose graph held back is not in
-    the queue, so it is not counted."""
+    """How many of this batch's Lane 3 entries sit in each queue file: see batch_queues.lane3_counts."""
     sys.path.insert(0, str(REPO_ROOT / "repurpose" / "scripts"))
     from queue_writer import QUEUE_FILES, _entry_key  # noqa: E402
     plan = read_json(lane3_plan_path(batch), None)
-    plan = plan if isinstance(plan, dict) else {}
-    out = {}
-    for plan_key, (fn, listkey) in QUEUE_FILES.items():
-        own = {_entry_key(plan_key, e) for e in plan.get(plan_key) or [] if isinstance(e, dict)}
-        own.discard(None)
-        d = read_json(REPO_ROOT / "schedule-tweets" / "data" / fn, None)
-        items = (d.get(listkey) if isinstance(d, dict) else d) or []
-        out[fn.replace(".json", "")] = sum(
-            1 for x in items if isinstance(x, dict)
-            and (x.get("batch") == batch or _entry_key(plan_key, x) in own))
-    return out
+    queues = batch_queues.read_lane3_queues(REPO_ROOT / "schedule-tweets" / "data", QUEUE_FILES)
+    return batch_queues.lane3_counts(batch, plan, queues, QUEUE_FILES, _entry_key)
 
 
 # ── running things ───────────────────────────────────────────────────────────
@@ -558,46 +522,19 @@ def register(state: BatchState) -> BatchUpdate:
     mp = media_paths(state)
     def rel(p: Path) -> str:
         return os.path.relpath(str(p), str(REPO_ROOT)).replace("\\", "/")
+    briefs = batch_registry.given_briefs(state.get("lane3_brief"), state.get("clip_brief"))
     if not e:
         meta = read_json(mp["meta"], {}) or {}
-        e = {
-            "batch": batch, "track": "livestream-repurpose", "status": "active", "date": str(date.today()),
-            "livestream_title": f"{mp['name']} LOW BPS VERTICAL",
-            "title": meta.get("title"), "shorts_source": None,
-            "source_media": rel(mp["vertical"]),
-            "transcript_plain": rel(mp["plain"]),
-            "transcripts_dir": rel(mp["tdir"]),
-            "dashboard": None, "directories": [f"video-creation/shorts/{batch}"],
-            "pipelines": {"shorts": "skip" if state.get("skip_shorts") else "active",
-                          "repurpose": "pending",
-                          "longform": "skip" if state.get("skip_longform") else "done"},
-            "note": f"registered by the batch orchestrator {date.today()}",
-        }
-        # first-run briefs were silently dropped here (perpspad 2026-09-14: "only do 4 clips"
-        # never reached the clip-strategist); persist them on create too.
-        briefs = {k: v for k, v in (("lane3", state.get("lane3_brief")), ("clips", state.get("clip_brief"))) if v}
-        if briefs:
-            e["briefs"] = briefs
-        reg_write(e)
+        reg_write(batch_registry.new_entry(
+            batch, name=mp["name"], title=meta.get("title"), vertical=rel(mp["vertical"]), plain=rel(mp["plain"]),
+            tdir=rel(mp["tdir"]), today=str(date.today()), skip_shorts=bool(state.get("skip_shorts")),
+            skip_longform=bool(state.get("skip_longform")), briefs=briefs))
         return {"steps": _step(state, node, "ran", "batches.json entry created" + (" (+briefs)" if briefs else ""))}
-    changed = False
-    e.setdefault("pipelines", {})
-    if "repurpose" not in e["pipelines"]:
-        e["pipelines"]["repurpose"] = "pending"
-        changed = True
-    if state.get("skip_shorts") and e["pipelines"].get("shorts") != "skip":
-        e["pipelines"]["shorts"] = "skip"
-        changed = True
-    # Mike's per-run briefs travel IN the invocation and persist on the registry entry so
-    # every later resume (and the headless agents) read the same words.
-    for key, val in (("lane3", state.get("lane3_brief")), ("clips", state.get("clip_brief"))):
-        if val and (e.get("briefs") or {}).get(key) != val:
-            e.setdefault("briefs", {})[key] = val
-            changed = True
-    if changed:
-        reg_write(e)
-    return {"steps": _step(state, node, "skipped" if not changed else "ran",
-                           "already registered" + (" (briefs/pipelines updated)" if changed else ""))}
+    updated = batch_registry.updated_entry(e, skip_shorts=bool(state.get("skip_shorts")), briefs=briefs)
+    if updated == e:
+        return {"steps": _step(state, node, "skipped", "already registered")}
+    reg_write(updated)
+    return {"steps": _step(state, node, "ran", "already registered (briefs/pipelines updated)")}
 
 
 def _launch_lane3_process(state: BatchState) -> int:
@@ -1540,29 +1477,11 @@ def lane2_build_join(state: BatchState) -> BatchUpdate:
 
 
 def _queued_slugs(batch: str) -> set[str]:
-    d = read_json(SHORTS_QUEUE, None)
-    items = d.get("shorts", d) if isinstance(d, dict) else d
-    out = set()
-    for x in items or []:
-        if isinstance(x, dict) and x.get("batch") == batch:
-            out.add(x.get("source_clip") or x.get("slug") or Path(str(x.get("video_path", ""))).stem)
-    return out
+    return batch_queues.queued_slugs(read_json(SHORTS_QUEUE, None), batch)
 
 
 def _queued_date(batch: str) -> Optional[str]:
-    """The --date the batch was first staged under. publish refuses a second date for a
-    staged batch, so every incremental run must reuse it."""
-    d = read_json(SHORTS_QUEUE, None)
-    items = d.get("shorts", d) if isinstance(d, dict) else d
-    for x in items or []:
-        if isinstance(x, dict) and x.get("batch") == batch:
-            m = re.search(r"(\d{4})(\d{2})(\d{2})", str(x.get("id", "")))
-            if m:
-                return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
-            m = re.search(r"(\d{4}-\d{2}-\d{2})", str(x.get("id", "")))
-            if m:
-                return m.group(1)
-    return None
+    return batch_queues.queued_date(read_json(SHORTS_QUEUE, None), batch)
 
 
 def lane2_publish(state: BatchState) -> BatchUpdate:
@@ -1862,42 +1781,10 @@ def build_lane3_graph(checkpointer: Any = None) -> Any:
 # ── the pending-lanes footer (printed by EVERY segment report + `run.py status`) ──
 
 def lanes_status(batch: str) -> LanesStatus:
-    e = reg_entry(batch) or {}
-    p = prog(batch)
-    clips = [c for c in p.get("clips", []) if not str(c.get("gate", "")).startswith("deleted")]
-    gates = p.get("gates") or {}
-    queued = _queued_slugs(batch)
-    n_q = sum(1 for c in clips if c["slug"] in queued)
-    n_b = sum(1 for c in clips if _built(c))
-    if clips and n_q == len(clips):
-        l2 = "published (queue staged)"
-    elif n_q:
-        l2 = f"{n_q}/{len(clips)} staged, {n_b - n_q} built awaiting publish, {len(clips) - n_b} building; PENDING"
-    elif clips and all(_built(c) for c in clips):
-        l2 = "built, publish PENDING"
-    elif p.get("phase") == "6-transcribed":
-        l2 = "finished, builds PENDING"
-    elif p.get("phase") == "5B-desilenced":
-        l2 = "tightened, 2nd review " + ("approved" if "2nd" in gates else "PENDING (HITL)")
-    elif clips:
-        l2 = "cut, 4b review " + ("approved" if "4b" in gates else "PENDING (HITL)")
-    elif clip_plan_path(batch).is_file():
-        l2 = "clip-plan on disk, cut PENDING"
-    elif (e.get("pipelines") or {}).get("shorts") == "skip":
-        l2 = "skipped"
-    elif e:
-        l2 = "PENDING (no clip-plan)"
-    else:
-        l2 = "PENDING (batch not registered)"
-    rp = (e.get("pipelines") or {}).get("repurpose", "PENDING")
-    l3 = "done" if rp == "done" else "PARTIAL: queued, some entries held back (re-run lane3) PENDING" if rp == "partial" else (
-        "plan on disk, repurpose graph PENDING" if lane3_plan_path(batch).is_file()
-        else "PENDING (no plan)")
-    l1 = "queued" if longs_has(batch) else (
-        "skipped" if (e.get("pipelines") or {}).get("longform") == "skip" else "PENDING")
-    return {"lane1_longform": l1, "lane2_shorts": l2, "lane3_repurpose": l3,
-            "pending": [k for k, v in (("lane1", l1), ("lane2", l2), ("lane3", l3))
-                        if "PENDING" in v]}
+    return lanes_report.lanes_status(
+        reg_entry(batch) or {}, prog(batch), queued=_queued_slugs(batch), is_built=_built,
+        clip_plan_on_disk=clip_plan_path(batch).is_file(), lane3_plan_on_disk=lane3_plan_path(batch).is_file(),
+        longform_queued=longs_has(batch))
 
 
 def print_lanes_footer(batch: str):
@@ -1906,14 +1793,4 @@ def print_lanes_footer(batch: str):
     except Exception as e:  # a footer must never fail a run
         print(f"  (lanes footer unavailable: {e})")
         return
-    print("  --------------------------------------------------------------------")
-    print(f"  BATCH LANES · {batch}")
-    print(f"    lane 1 longform : {s['lane1_longform']}")
-    print(f"    lane 2 shorts   : {s['lane2_shorts']}")
-    print(f"    lane 3 repurpose: {s['lane3_repurpose']}")
-    if s["pending"]:
-        print(f"  ** STILL PENDING: {', '.join(s['pending'])} — the batch is NOT done. "
-              f"`run.py batch --batch {batch} --resume` drives every lane to the end.")
-    else:
-        print("  all three lanes complete.")
-    print("  --------------------------------------------------------------------")
+    lanes_report.print_footer(batch, s)
