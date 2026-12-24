@@ -30,11 +30,7 @@ import argparse
 import hashlib
 import io
 import json
-import re
-import shutil
-import subprocess
 import sys
-import tempfile
 from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
@@ -43,12 +39,16 @@ from discussion_types import Json, all_set
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from code_tab_lint import REPO, lint_code_tab  # noqa: E402
+from clip_capture import capture_clip, clip_path  # noqa: E402
+from code_tab_lint import lint_code_tab as lint_code_tab  # noqa: E402  (test_discussion_lint.py takes it here)
 from dataset_scan import scan_entries  # noqa: E402
 from discussion_lint import TOPIC_STATUS, lint_dataset, lint_session  # noqa: E402
 from discussion_render import render_dataset, render_rundown  # noqa: E402
 from market_data import load  # noqa: E402
 from session_order import number_tabs, running_order  # noqa: E402
+from tab_check import check_tabs  # noqa: E402
+from tab_opener import open_tabs  # noqa: E402
+from tab_target import tab_targets  # noqa: E402
 from topics_doc import apply_ruling, build_doc, length_line, open_in, rule_from_doc  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,8 +57,6 @@ DATASET_MD = ROOT / "circumstances" / "CIRCUMSTANCES.md"
 LAST_SCAN = ROOT / "circumstances" / "last-scan.json"
 MEDIA = ROOT / "media"
 SERIES = ROOT / "series"   # running research that no one recording owns (Mike, 2026-11-19: health-breakthroughs, a month at a time)
-CAPTURE = ROOT.parent / "longform-edited" / "skills" / "clip-inserts" / "capture_clip_insert.py"
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
 
 LONG_CLIP_S = 30.0   # a window longer than this is flagged: Mike asked for "that 15 seconds", not a segment
 
@@ -210,6 +208,22 @@ def approve_from_doc(p: Path, s: Json, name: str) -> int:
     return 0
 
 
+def listed(text: str) -> list[str]:
+    """What a comma-separated option names."""
+    return [x for x in text.split(",") if x]
+
+
+def drop_clips(topics: list[Json], drop: set[str]) -> set[str]:
+    """Marks these clips dropped -> the ids among them that are no clip of this session."""
+    found: set[str] = set()
+    for t in topics:
+        for tab in t["tabs"]:
+            if tab["kind"] == "clip" and tab.get("id") in drop:
+                tab["dropped"] = True
+                found.add(tab["id"])
+    return drop - found
+
+
 def cmd_approve(a: argparse.Namespace) -> int:
     p, s = load_session(a.session)
     if a.from_doc:
@@ -218,8 +232,8 @@ def cmd_approve(a: argparse.Namespace) -> int:
         print("FAIL give --from-doc or --order")
         return 2
     ids = {t["id"]: t for t in s["topics"]}
-    order = [int(x) for x in a.order.split(",") if x]
-    reject = [int(x) for x in a.reject.split(",") if x]
+    order = [int(x) for x in listed(a.order)]
+    reject = [int(x) for x in listed(a.reject)]
     unknown = [i for i in order + reject if i not in ids]
     if unknown:
         print(f"FAIL unknown topic id(s) {unknown}")
@@ -229,15 +243,10 @@ def cmd_approve(a: argparse.Namespace) -> int:
     for i in reject:
         ids[i]["status"] = "REJECTED"
     s["order"] = order
-    drop = {x for x in a.drop_clip.split(",") if x}
-    found = set()
-    for t in s["topics"]:
-        for tab in t["tabs"]:
-            if tab["kind"] == "clip" and tab.get("id") in drop:
-                tab["dropped"] = True
-                found.add(tab["id"])
-    if drop - found:
-        print(f"FAIL unknown clip id(s) {sorted(drop - found)}")
+    drop = set(listed(a.drop_clip))
+    unknown_clips = drop_clips(s["topics"], drop)
+    if unknown_clips:
+        print(f"FAIL unknown clip id(s) {sorted(unknown_clips)}")
         return 2
     s["approved_on"] = date.today().isoformat()
     write_json(p, s)
@@ -252,6 +261,15 @@ def require_gate(s: Json, name: str) -> None:
         sys.exit(2)
 
 
+def clips_to_capture(s: Json, only: str | None, approved_only: bool) -> Iterator[tuple[int, Json]]:
+    """(the number its file starts with, clip): its topic's place in the order, or the topic's id when it has none there."""
+    order_pos = {tid: i + 1 for i, tid in enumerate(s["order"])}
+    for t, tab in clips_of(s, approved_only):
+        if only and tab["id"] != only:
+            continue
+        yield order_pos.setdefault(t["id"], t["id"]), tab
+
+
 def cmd_clips(a: argparse.Namespace) -> int:
     p, s = load_session(a.session)
     if a.before_ruling and not a.only:   # Mike asked for this one clip by name; the rest of the list is still his to rule on
@@ -261,129 +279,14 @@ def cmd_clips(a: argparse.Namespace) -> int:
         require_gate(s, a.session)
     out_dir = p.parent / "clips"
     bad = 0
-    order_pos = {tid: i + 1 for i, tid in enumerate(s["order"])}
-    for t, tab in clips_of(s, approved_only=not a.before_ruling):
-        if a.only and tab["id"] != a.only:
-            continue
-        order_pos.setdefault(t["id"], t["id"])
+    for number, tab in clips_to_capture(s, a.only, approved_only=not a.before_ruling):
         if tab.get("file") and Path(tab["file"]).is_file() and not a.force:
             print(f"SKIP {tab['id']} already captured: {tab['file']}")
             continue
-        slug = re.sub(r"[^a-z0-9]+", "-", tab["label"].lower()).strip("-")[:40]
-        out = out_dir / f"{order_pos[t['id']]:02d}-{tab['id']}-{slug}.mp4"
-        cmd = [sys.executable, "-u", str(CAPTURE), "--url", tab["url"], "--start", tab["start"], "--end", tab["end"], "--out", str(out), "--caption", tab["caption"], "--caption-pos", tab.get("caption_pos", "bottom")]
-        if tab.get("expect"):
-            cmd += ["--expect", tab["expect"]]
-        print(f"CAPTURE {tab['id']} {tab['start']}-{tab['end']} from {tab['url']}", flush=True)
-        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-        ok = next((x for x in r.stdout.splitlines() if x.startswith("CLIP-INSERT-OK")), None)
-        if r.returncode == 0 and ok:
-            tab["file"] = str(out)
-            write_player(out, tab["label"])
-            m = re.search(r'words="(.*)"', ok)
-            tab["heard"] = m.group(1) if m else ""
-            print(ok)
-        else:
-            bad += 1
-            print(f"CLIP-FAIL {tab['id']}: " + " | ".join(r.stdout.strip().splitlines()[-4:]))
+        bad += 0 if capture_clip(tab, clip_path(out_dir, number, tab)) else 1
         write_json(p, s)   # a crash mid-run keeps the clips already captured
     print(f"CLIPS done, {bad} failed")
     return 1 if bad else 0
-
-
-def find_chrome():
-    for c in (Path("C:/Program Files/Google/Chrome/Application/chrome.exe"), Path("C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"), Path.home() / "AppData/Local/Google/Chrome/Application/chrome.exe"):
-        if c.is_file():
-            return str(c)
-    return shutil.which("chrome")
-
-
-PLAYER = """<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>{title}</title>
-<style>html,body{{margin:0;height:100%;background:#000}}video{{width:100%;height:100%;object-fit:contain;display:block;outline:none}}</style>
-</head><body><video src="{src}" controls preload="auto"></video>
-<script>
-const v = document.querySelector('video');
-v.focus();
-addEventListener('keydown', e => {{
-  if (e.code === 'Space' && e.target !== v) {{ e.preventDefault(); v.paused ? v.play() : v.pause(); }}
-  if (e.key === 'r' || e.key === 'R') {{ v.currentTime = 0; v.pause(); }}
-}});
-</script></body></html>
-"""
-
-
-def write_player(mp4: Path, title: str) -> Path:
-    """Why a page and not the bare mp4: Chrome AUTOPLAYS a video opened directly, with sound, background tabs included
-    (measured 2026-11-05), so a window of clip tabs would all talk at once and be over before Mike reached them. This
-    page holds on the first frame until he presses space (or clicks play). R goes back to the start."""
-    page = mp4.with_suffix(".html")
-    page.write_text(PLAYER.format(title=title.replace("<", ""), src=mp4.name), encoding="utf-8")
-    return page
-
-
-def tab_target(tab: Json) -> str | None:
-    """What actually opens: an approved clip's local PLAYER page, every other tab's URL. None = not ready (a clip not
-    captured yet, or a local chart still 'pending' its build)."""
-    if tab["kind"] == "clip":
-        f = tab.get("file")
-        if not f or not Path(f).is_file():
-            return None
-        return write_player(Path(f).resolve(), tab["label"]).as_uri()
-    return None if tab["url"].startswith("pending") else tab["url"]
-
-
-def tab_targets(rows: list[tuple[int, Json, Json]]) -> list[str | None]:
-    """tab_target of each row, in row order, worked out once: it looks at the disk and writes a clip's player page."""
-    return [tab_target(tab) for _, _, tab in rows]
-
-
-# A page that needs Mike's login or a subscription looks fine to a status code, so the text is read too.
-WALL_RE = re.compile(r"log in to unlock|sign in to continue|subscribe to continue|subscribe to read|verify you are human|access denied|unusual traffic", re.I)
-
-
-def check_tabs(rows: list[tuple[int, Json, Json]], shots: Path) -> int:
-    from playwright.sync_api import sync_playwright
-    shots.mkdir(parents=True, exist_ok=True)
-    problems = 0
-    with sync_playwright() as pw, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as prof:
-        ctx = pw.chromium.launch_persistent_context(prof, channel="chrome", headless=True, user_agent=UA, viewport={"width": 1600, "height": 950})
-        pg = ctx.new_page()
-        for n, _t, tab in rows:
-            target = tab_target(tab)
-            if not target:
-                print(f"TAB {n} NOT-READY {tab['label']}: no local file yet")
-                problems += 1
-                continue
-            if tab["kind"] == "code":   # not a browser page: the check is that every cited line still holds its text
-                stale = lint_code_tab(tab, f"tab {n}")
-                print(f"TAB {n} {'STALE ' + '; '.join(stale) if stale else 'OK'} code {tab['path']}:{tab['line']}")
-                problems += 1 if stale else 0
-                continue
-            if "x.com/" in target:
-                print(f"TAB {n} SKIP x.com needs your login, not checkable here: {target}")
-                continue
-            try:
-                r = pg.goto(target, wait_until="domcontentloaded", timeout=45000)
-                pg.wait_for_timeout(5000)
-                status = r.status if r else "local"
-                if tab["kind"] == "clip":
-                    v = pg.evaluate("() => { const v = document.querySelector('video'); return v ? {w: v.videoWidth, err: v.error && v.error.code, dur: v.duration, paused: v.paused} : null; }")
-                    good = bool(v) and not v["err"] and v["w"] > 0 and v["paused"]   # loads, decodes, and waits for Mike
-                    print(f"TAB {n} {'OK' if good else 'FAIL'} clip {v}")
-                    problems += 0 if good else 1
-                else:
-                    wall = WALL_RE.search(pg.locator("body").inner_text(timeout=5000) or "")
-                    state = "WALL" if wall else ("OK" if status == 200 or target.startswith("file:") else "BAD")   # a local deck has no HTTP status
-                    pg.screenshot(path=str(shots / f"tab-{n:02d}.png"))
-                    note = f' "{wall.group(0)}"' if wall else ""
-                    print(f"TAB {n} {state} {status}{note} {pg.title()[:60]} | {target}")
-                    problems += 0 if state == "OK" else 1
-            except Exception as e:
-                print(f"TAB {n} FAIL {type(e).__name__} {target}")
-                problems += 1
-        ctx.close()
-    return problems
 
 
 def cmd_tabs(a: argparse.Namespace) -> int:
@@ -399,22 +302,12 @@ def cmd_tabs(a: argparse.Namespace) -> int:
         print(f"TABS-CHECK {'PASS' if not bad else f'{bad} problem(s)'} screenshots={p.parent / '_tab-check'}")
     if a.open:
         missing = [tab["label"] for (_, _, tab), target in zip(rows, targets) if not target]
-        chrome = find_chrome()
-        if missing or not chrome:
-            print(f"FAIL not opening, not ready: {missing}" if missing else "FAIL Chrome not found")
+        if missing:
+            print(f"FAIL not opening, not ready: {missing}")
             return 1
-        code_tabs = [tab for _, _, tab in rows if tab["kind"] == "code"]   # Code tabs open in VS Code at their line (Chrome would only ask what to do with a vscode:// link).
-        editor = shutil.which("code") if code_tabs else None
-        if code_tabs and not editor:
-            print("FAIL not opening: VS Code's `code` command is not on PATH, and this session has code tabs")
+        assert all_set(targets)   # can't fire: `missing` read these same answers and found none of them empty
+        if not open_tabs(rows, targets):
             return 1
-        web = [target for (_, _, tab), target in zip(rows, targets) if tab["kind"] != "code"]
-        assert all_set(web)   # can't fire: `missing` read these same answers and found none of them empty
-        subprocess.Popen([chrome, "--new-window"] + web)   # a NEW window in Mike's normal Chrome, so his logins apply. Never closes or restarts anything.
-        for tab in code_tabs:
-            assert editor   # code_tabs is not empty here, so `code` was found or this returned above
-            subprocess.Popen([editor, "--goto", f"{REPO / tab['path']}:{tab['line']}"])
-        print(f"OPENED {len(web)} tabs in a new Chrome window" + (f" and {len(code_tabs)} files in VS Code" if code_tabs else ""))
     return 1 if bad else 0
 
 
