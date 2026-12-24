@@ -14,16 +14,16 @@ from tab_target import write_player
 CAPTURE = Path(__file__).resolve().parents[2] / "longform-edited" / "skills" / "clip-inserts" / "capture_clip_insert.py"
 
 
-def clip_path(folder: Path, number: int, clip: Json) -> Path:
+def clip_path(folder: Path, number: int, tab: Json) -> Path:
     """The file it is saved as: <its topic's number>-<its id>-<a slug of its label>.mp4."""
-    slug = re.sub(r"[^a-z0-9]+", "-", clip["label"].lower()).strip("-")[:40]
-    return folder / f"{number:02d}-{clip['id']}-{slug}.mp4"
+    slug = re.sub(r"[^a-z0-9]+", "-", tab["label"].lower()).strip("-")[:40]
+    return folder / f"{number:02d}-{tab['id']}-{slug}.mp4"
 
 
-def capture_command(clip: Json, out: Path) -> list[str]:
-    cmd = [sys.executable, "-u", str(CAPTURE), "--url", clip["url"], "--start", clip["start"], "--end", clip["end"], "--out", str(out), "--caption", clip["caption"], "--caption-pos", clip.get("caption_pos", "bottom")]
-    if clip.get("expect"):
-        cmd += ["--expect", clip["expect"]]
+def capture_command(tab: Json, out: Path) -> list[str]:
+    cmd = [sys.executable, "-u", str(CAPTURE), "--url", tab["url"], "--start", tab["start"], "--end", tab["end"], "--out", str(out), "--caption", tab["caption"], "--caption-pos", tab.get("caption_pos", "bottom")]
+    if tab.get("expect"):
+        cmd += ["--expect", tab["expect"]]
     return cmd
 
 
@@ -45,18 +45,18 @@ def heard_words(ok: str) -> str:
     return m.group(1) if m else ""
 
 
-def capture_clip(clip: Json, out: Path) -> bool:
-    """Captures the clip into `out`, writes its player page, and notes both the file and the words in the clip. True = it is
-    there. A clip that failed is left as it was."""
-    cmd = capture_command(clip, out)
-    print(f"CAPTURE {clip['id']} {clip['start']}-{clip['end']} from {clip['url']}", flush=True)
+def capture_clip(tab: Json, out: Path) -> bool:
+    """Captures the clip into `out`, writes its player page, and notes the file and the words in its tab. True = it is there.
+    The tab of a clip that failed is left as it was."""
+    cmd = capture_command(tab, out)
+    print(f"CAPTURE {tab['id']} {tab['start']}-{tab['end']} from {tab['url']}", flush=True)
     exit_code, printed = run_tool(cmd)
     ok = ok_line(exit_code, printed)
     if not ok:
-        print(f"CLIP-FAIL {clip['id']}: " + " | ".join(printed.strip().splitlines()[-4:]))
+        print(f"CLIP-FAIL {tab['id']}: " + " | ".join(printed.strip().splitlines()[-4:]))
         return False
-    clip["file"] = str(out)
-    write_player(out, clip["label"])
-    clip["heard"] = heard_words(ok)
+    tab["file"] = str(out)
+    write_player(out, tab["label"])
+    tab["heard"] = heard_words(ok)
     print(ok)
     return True
