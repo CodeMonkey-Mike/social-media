@@ -18,7 +18,7 @@
 #
 #   * clip_build    = a SUBGRAPH, one run per short (map-reduce with Send): plan -> images ->
 #                     image_check -> build, image_check looping back to images for a fix round.
-#                     See "the per-short build subgraph" below.
+#                     See "the per-short build SUBGRAPH" in clip_build.py.
 #
 #   * intake        = the Wave 1 intake graph, run as a subprocess (`run.py --source`).
 #   * launch_lane3  = Lane 3 runs CONCURRENTLY as its own detached process
@@ -48,32 +48,30 @@
 # Cut out so far (order D3-1): batch_registry.py (a batch's entry in batches.json), batch_queues.py (look-ups in the
 # posting queues), lanes_report.py (the lanes status report), agent_json.py (saves the JSON an agent returned as text),
 # clip_selection.py (the clip-strategist's plan), tighten_plan.py (the tighten-strategist's plan), review_gates.py
-# (Mike's verdict at a gate), evals_record.py (writes into the evals record). The functions here that call them pass
-# this file's own paths, clock and helpers in, because the checks set fakes on THIS module
-# (test_batch_graph_faked_names.py).
+# (Mike's verdict at a gate), evals_record.py (writes into the evals record), batch_state.py (the graphs' state keys),
+# clip_build.py (builds one short; its own parts: short_build_prompts.py, broll_worklist.py, image_rounds.py,
+# build_slots.py, chatgpt_turns.py). The functions here that call them pass this file's own paths, clock and helpers
+# in, because the checks set fakes on THIS module (test_batch_graph_faked_names.py).
 
 from __future__ import annotations
 
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
-import heapq
-import itertools
-import threading
 import time
-from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
-from typing import IO, Annotated, Any, List, Mapping, Optional, Required, TypedDict, cast
+from typing import IO, Any, List, Mapping, Optional, cast
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Overwrite, Send
 
 import batch_queues
 import batch_registry
+import build_slots
+import clip_build
 import clip_selection
 import evals_record
 import intake_graph as ig
@@ -81,12 +79,15 @@ import lanes_report
 import review_gates
 import tighten_plan
 from agent_json import persist_agent_json as persist_agent_json
+from batch_state import BatchState as BatchState, ClipBuildState as ClipBuildState, Lane3State
+from build_slots import PREP_WORKERS_DEFAULT as PREP_WORKERS_DEFAULT
+from chatgpt_turns import ChatGPTTurns as ChatGPTTurns
 from clip_selection import clip_prompt_template as clip_prompt_template, clip_prompt_text as clip_prompt_text
 from intake_graph import (  # noqa: F401
     DATA, LONGS_FILE, REPO_ROOT, TRANSCRIPTS, now_iso, read_json, write_json_atomic,
     write_progress,
 )
-from livestream_types import BatchUpdate, ClipSlots, ClipUpdate, LanesStatus, MediaPaths, NodeUpdate
+from livestream_types import BatchUpdate, ClipFiles, ClipUpdate, LanesStatus, MediaPaths, NodeUpdate
 
 HERE = Path(__file__).resolve().parent
 RUN_PY = HERE / "run.py"
@@ -118,43 +119,6 @@ GATE_EXIT_CODE = 2      # "waiting on a human gate" — distinct from 1 = failed
 _detached = 0
 if os.name == "nt":
     _detached = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "DETACHED_PROCESS", 0x8)
-
-
-def _add_clip_results(old: Optional[List[dict[str, Any]]], new: Optional[List[dict[str, Any]]]) -> List[dict[str, Any]]:
-    """Reducer for `clip_results`: every clip_build run adds its row. lane2_build clears the list with
-    Overwrite([]) before each fan-out, so a re-drive on the same thread never sees the last run's rows."""
-    return list(old or []) + list(new or [])
-
-
-class BatchState(TypedDict, total=False):
-    batch: Required[str]
-    source: Required[Optional[str]]   # None on a --batch re-drive without --source (run.py main_batch)
-    media_dir: Optional[str]
-    min_sil: float               # Lane 1 longform desilence knob (canonical 0.5)
-    shorts_min_sil: float        # Lane 2 5B knob (canonical 0.25)
-    skip_longform: bool
-    skip_shorts: bool            # --skip-shorts: no Lane 2 at all (Mike's per-run ask; persisted as pipelines.shorts=skip)
-    publish_date: Optional[str]  # run.py: --publish-date, None when not given
-    until: str
-    approve: List[str]
-    delete_4b: List[int]
-    delete_2nd: List[int]
-    missed: Optional[str]        # --missed "...": what the clip-strategist should have found (evals recall)
-    missed_gate: str             # the gate that --missed was said at
-    max_builders: int
-    max_prep: Optional[int]      # clips in steps 1-3 (plan, images, image check) at once; env BATCH_MAX_PREP
-    build_clips: List[int]       # per-run --clips scope for lane2_build (empty = every surviving clip)
-    build_plan: dict[str, Any]   # lane2_build -> lane2_build_join: the shorts sent to clip_build, awaited, verified
-    clip_results: Annotated[List[dict[str, Any]], _add_clip_results]   # one {n, slug, error} row per clip_build run
-    lane3_brief: Optional[str]
-    clip_brief: Optional[str]
-    stub: str
-    steps: dict[str, dict[str, str]]
-    lane3_pid: Optional[int]
-    status: str
-    error: str
-    waiting_gate: str
-    summary: dict[str, object]
 
 
 # ── small disk helpers ───────────────────────────────────────────────────────
@@ -621,34 +585,10 @@ def _built(c: dict[str, Any]) -> bool:
     return str(c.get("phase", "")) == "7-built" and "PASS" in str(c.get("gate", ""))
 
 
-# ── the per-clip build pipeline (Mike, 2026-11-17, built 2026-11-18) ────────────
-# One agent per decision, plain code where there is nothing to decide:
-#   1 PLAN    remotion-builder writes BROLL-PLAN.md + broll-images.json and stops
-#   2 IMAGES  the `chatgpt` stage lock is taken HERE, in code, and gen_batch.py runs HERE, in code
-#             (2026-11-23: no agent around the generator; see _run_generator)
-#   3 QA      visual-qa opens every image; on a FAIL the failed files are moved aside in code, an
-#             image-gen agent rewrites only those prompts, and step 2 runs again (BROLL_QA_ROUNDS)
-#   4 BUILD   remotion-builder builds the composition from the images on disk
-# Before this the builder did all four itself: a builder once quit while waiting on the lock
-# (archie-promo 2026-09-24), nobody but the builder ever looked at a short's images, and the
-# image work ran at the builder's Opus/xhigh tier. Every stage is resumable from disk.
-# Since 2026-11-27 the 4 stages are the 4 nodes of the `clip_build` subgraph (below).
-#
-# SCHEDULING (Mike, 2026-11-23, batch evaa-pieverse took ~9 h for five shorts): steps 1-3 ("prep")
-# and step 4 ("build") have SEPARATE limits. Up to BATCH_MAX_PREP clips (default 4) prep at once, so
-# ChatGPT works through the clips back to back; a clip's build starts the moment its prep ends and
-# at most `max_builders` (default 2, the render ceiling) build at a time. Before, ONE pool of 2 ran
-# each clip's whole chain, so clip 3 could not even plan until clip 1 or 2 had finished BUILDING, and
-# ChatGPT sat idle ~1.5 h waiting on builders' caption checks.
-# Inside the batch, ChatGPT turns go to a REMAKE (fix round) before any clip's first round
-# (`ChatGPTTurns`): a remake is one or two images and is the only thing holding up that clip's build.
-BUILD_SKILL = "video-creation/livestream-repurpose/skills/remotion-shorts-build/SKILL.md"
+# ── the per-short build step ────────────────────────────────────────────────────
+# clip_build.py builds one short, and says how it goes. Here is what it is given: the paths, the stage lock, the
+# generator and the other names of this file that the checks set fakes on.
 STAGE_LOCK = SHORTS / "_tooling" / "stage_lock.py"
-BROLL_QA_ROUNDS = 2
-# 4, not 3 (batch nvidia, 2026-11-24): a prep slot is held through the image check, so with 3 slots
-# clip 4 of 4 could not even PLAN until clip 1's images passed, 1 h 50 min into the build step.
-# A slot that waits for ChatGPT costs nothing; the image work itself still takes turns on the lock.
-PREP_WORKERS_DEFAULT = 4
 # The generator bounds itself (each image ~8 min of capture waits + one retry; an image cap is
 # waited out up to 3 h; another run holding the Chrome profile up to 30 min). This is only the
 # backstop for a wedged process: per image to make, plus the cap and profile allowances.
@@ -672,113 +612,6 @@ def broll_qa_path(batch: str, slug: str) -> Path:
     return clip_dir(batch, slug) / "broll-visual-qa.md"
 
 
-def broll_items(batch: str, slug: str) -> Optional[List[dict[str, Any]]]:
-    """The clip's image worklist, or None when it is missing or malformed. An EMPTY list is valid from the
-    plan step only (an exempt clip needs no images); in a fix round it is a broken file (option B, Mike 2026-12-22)."""
-    d = read_json(broll_list_path(batch, slug), None)
-    if not isinstance(d, list):
-        return None
-    for it in d:
-        if not (isinstance(it, dict) and str(it.get("prompt") or "").strip()
-                and Path(str(it.get("file") or "")).is_absolute()
-                and str(it["file"]).lower().endswith(".png")):
-            return None
-    return d
-
-
-def _broll_missing(items: List[dict[str, Any]]) -> List[str]:
-    return [it["file"] for it in items if not Path(it["file"]).is_file()]
-
-
-def _worklist(batch: str, slug: str, last: Optional[List[dict[str, Any]]]) -> List[dict[str, Any]]:
-    """The worklist on disk; if it is missing, malformed or emptied (a fix agent may), the last good one, else []."""
-    on_disk = broll_items(batch, slug)
-    return (last or []) if on_disk is None or (not on_disk and last) else on_disk
-
-
-def _plan_prompt(state: ClipBuildState, c: dict[str, Any]) -> str:
-    batch = state["batch"]
-    return (
-        f"STAGE 1 of 2 (PLAN ONLY) for vertical short clip {c['n']} `{c['slug']}` of batch `{batch}`. "
-        f"Read the FINALIZED-SHORT contract (`{BUILD_SKILL}`) and its canon, read this clip's scoped "
-        f"directives (`clip_directives.py --batch {batch} --clip {c['n']}`), then author TWO files and STOP:\n"
-        f"1. `{broll_plan_path(batch, c['slug'])}`: the BROLL-PLAN (one row per beat, with the explicit "
-        f"BASE-SHOWING beats, to the coverage budget, the reference-image gate run live).\n"
-        f"2. `{broll_list_path(batch, c['slug'])}`: the image worklist, a JSON array with one object per "
-        f"image to generate: `file` (ABSOLUTE path `{SHORTS / batch / 'render-assets'}\\broll-<batch code><clip n>-<beat>.png`, "
-        f"a name no other clip uses), `prompt` (the full house-style prompt, well-known brands named explicitly), "
-        f"`beat` (the plan row it serves), and `ref` (absolute path of the reference image) ONLY when the plan's "
-        f"reference gate calls for one. Screenshots, code-drawn cards and base-showing beats are NOT in the list. "
-        f"An empty array is correct only when a scoped directive exempts this clip from coverage.\n"
-        f"Do NOT generate images, do NOT touch the ChatGPT browser or the stage locks, do NOT write the "
-        f"composition, do NOT render. A separate image agent generates the list, visual-qa checks it, and you "
-        f"are called again to build. Your final message is one JSON object: "
-        f'{{"broll_plan": "<path>", "broll_list": "<path>", "images": <count>}}.'
-    )
-
-
-def _fix_prompts_prompt(state: ClipBuildState, c: dict[str, Any], report: Path, moved: List[str]) -> str:
-    """The fix round's ONE judgment step: rewrite the failed items' prompts. The agent never runs
-    the generator (the graph does, in code, right after) and never moves files (done in code)."""
-    batch = state["batch"]
-    lst = broll_list_path(batch, c["slug"])
-    names = ", ".join(Path(f).name for f in moved)
-    return (
-        f"FIX ROUND for the ChatGPT b-roll of vertical SHORT clip {c['n']} `{c['slug']}` of livestream batch "
-        f"`{batch}`. visual-qa failed these images: {names}. Its report is `{report}`; the plan is "
-        f"`{broll_plan_path(batch, c['slug'])}`. The failed files are ALREADY moved aside into "
-        f"`{clip_dir(batch, c['slug']) / '_qa' / 'rejected'}` (open them there to see the defect).\n"
-        f"Your ONLY job: in the worklist `{lst}`, rewrite the `prompt` of each of those items so the reported "
-        f"defect cannot recur (say plainly what the image must and must not show, keep the house style, keep "
-        f"`file`, `beat` and `ref` as they are). Touch no other item, no other field, no other file.\n"
-        f"Do NOT run any generator or browser and do NOT touch the ChatGPT profile or any lock: the batch graph "
-        f"generates the missing files itself as soon as you finish.\n"
-        f"Your final message is one JSON object: per rewritten item its `file` name and a one-line `change`."
-    )
-
-
-def _broll_qa_prompt(state: ClipBuildState, c: dict[str, Any], items: List[dict[str, Any]]) -> str:
-    batch = state["batch"]
-    files = "\n".join(it["file"] for it in items if Path(it["file"]).is_file())
-    return (
-        f"Visual-QA every ChatGPT b-roll image of vertical short clip {c['n']} `{c['slug']}` (batch `{batch}`) "
-        f"against ITS prompt in `{broll_list_path(batch, c['slug'])}`, its beat in "
-        f"`{broll_plan_path(batch, c['slug'])}`, and the b-roll rules of `{BUILD_SKILL}` (step 2a brand buckets, "
-        f"step 5 persona inspection: a real logo or real face the prompt did NOT ask for is a FAIL, a named "
-        f"well-known brand the prompt DID ask for is correct; invented numbers or chart figures are a FAIL; "
-        f"wrong subject, wrong coin colour, stray text, artifacts, two near-identical images are FAILs). Files:\n"
-        f"{files}\n\n"
-        f"Report only; change nothing. Give one line per file, exactly `PASS: <file name>` or "
-        f"`FAIL: <file name> | <the defect> | <the prompt fix>`, and make the LAST line exactly "
-        f"`VERDICT: PASS` (every file passed) or `VERDICT: FAIL`."
-    )
-
-
-def _build_prompt(state: ClipBuildState, c: dict[str, Any], notes: str = "") -> str:
-    batch = state["batch"]
-    return (
-        f"STAGE 2 of 2 (BUILD) for vertical short clip {c['n']} `{c['slug']}` of batch `{batch}`: build it to "
-        f"the FINALIZED-SHORT contract (`{BUILD_SKILL}`). The b-roll is ALREADY DONE: the plan is "
-        f"`{broll_plan_path(batch, c['slug'])}`, the generated images are the `file` paths in "
-        f"`{broll_list_path(batch, c['slug'])}`, and the independent image check is "
-        f"`{broll_qa_path(batch, c['slug'])}`. Do NOT generate or regenerate images and do NOT touch the "
-        f"ChatGPT browser or the `chatgpt` lock. Build from what is on disk: the Remotion composition, SFX, "
-        f"captions (captions skill), frame-0 thumbnail, ONE full-quality render via `render_short.py full` (NO "
-        f"low-bitrate draft; fix any defect with `render_short.py splice` / `audio`, never a second full "
-        f"render unless it is clip-wide), then run the mechanical gate "
-        f"(`finalized_short_gate.py --clip {c['n']}`) and self-QA. A beat whose image is missing or still "
-        f"FAILED in the image check is remapped to another clean image of this clip, a code-drawn card or a "
-        f"base-showing beat (update the BROLL-PLAN to match, zero orphans) and named in your report.{notes} "
-        f"WHISPER QA BUDGET (Mike, 2026-11-23): about 15 minutes in all, per the skill's \"Whisper QA budget\" "
-        f"section: medium.en only (no large-v3 on this machine), every decode batched through `whisper_jobs.py` "
-        f"with `--device cpu`, job ids of letters, digits, dot, dash and underscore only. One SFX-masking batch "
-        f"and one caption verify on the final render; a word still in doubt after that goes into `needs_review` "
-        f"for Mike instead of another sweep. "
-        f"Project folder: `{SHORTS / batch}`; progress: `{prog_path(batch)}`. Respect the `render` stage lock "
-        f"(render_short.py takes it itself). Done means progress.json shows this clip phase 7-built with a PASS gate."
-    )
-
-
 def _stage_lock(action: str, stage: str, owner: str) -> int:
     """Acquire records THIS process as the holder: the slot is then broken only if the batch
     process dies, never for its age (a clip waiting out a ChatGPT image cap holds it for hours).
@@ -794,74 +627,7 @@ def _stage_lock(action: str, stage: str, owner: str) -> int:
     return r.returncode
 
 
-class ChatGPTTurns:
-    """In-process turn order for the ChatGPT browser among this batch's clips: a remake (fix
-    round) goes before any clip's first round, then first come, first served. The cross-process
-    `chatgpt` stage lock is still taken INSIDE the turn, so another process (Lane 3, a longform
-    image job) is still waited for. Batch nvidia, 2026-11-24: the stage lock alone is a polling
-    mutex, so clip 1's one-image remake (ready 10:25) was passed over at 11:02 for clip 3's whole
-    first round (7 images, 29 min), and clip 1's build started that much later."""
-
-    def __init__(self):
-        self._cv = threading.Condition()
-        self._waiting: List[tuple[int, int]] = []  # heap of (priority, seq)
-        self._seq = itertools.count()
-        self._busy = False
-
-    @contextmanager
-    def turn(self, remake: bool):
-        with self._cv:
-            ticket = (0 if remake else 1, next(self._seq))
-            heapq.heappush(self._waiting, ticket)
-            while self._busy or self._waiting[0] != ticket:
-                self._cv.wait()
-            heapq.heappop(self._waiting)
-            self._busy = True
-        try:
-            yield
-        finally:
-            with self._cv:
-                self._busy = False
-                self._cv.notify_all()
-
-
 CHATGPT_TURNS = ChatGPTTurns()
-
-
-def _qa_verdict(out: str) -> Optional[str]:
-    m = re.findall(r"^\W*VERDICT:\s*(PASS|FAIL)\b", out or "", flags=re.M | re.I)
-    return m[-1].upper() if m else None
-
-
-def _failed_files(report_text: str, items: List[dict[str, Any]]) -> List[str]:
-    """The worklist `file` paths visual-qa FAILED (`FAIL: <file name> | <defect> | <fix>`)."""
-    names = {m.strip() for m in re.findall(r"^\W*FAIL:\s*([^|\n]+?)\s*\|", report_text or "", flags=re.M)}
-    return [it["file"] for it in items if Path(it["file"]).name in names]
-
-
-def _move_aside(batch: str, slug: str, files: List[str], rnd: int) -> None:
-    """Move failed images into <clip>/_qa/rejected/ (never deleted, never overwritten) so the
-    generator, which only makes MISSING files, regenerates exactly these."""
-    rej = clip_dir(batch, slug) / "_qa" / "rejected"
-    rej.mkdir(parents=True, exist_ok=True)
-    for f in files:
-        src = Path(f)
-        if not src.is_file():
-            continue                                        # already aside (a resumed fix round)
-        k, dst = rnd, rej / f"{src.stem}.rejected-{rnd}{src.suffix}"
-        while dst.exists():
-            k += 1
-            dst = rej / f"{src.stem}.rejected-{k}{src.suffix}"
-        shutil.move(str(src), str(dst))
-
-
-def _restore_worklist(batch: str, slug: str, items: List[dict[str, Any]], rnd: int) -> None:
-    """gen_batch.py reads the worklist FILE: a missing, malformed or emptied one (a fix agent may break it) goes aside
-    like a failed image, and the list this round goes on with is written back. Any other valid file is kept."""
-    if (on_disk := broll_items(batch, slug)) is None or (not on_disk and items):
-        _move_aside(batch, slug, [str(broll_list_path(batch, slug))], rnd)
-        write_json_atomic(broll_list_path(batch, slug), items)
-        print(f"[batch] {CLIP_NODE}: {slug}: worklist missing, malformed or emptied, last good list back", flush=True)
 
 
 def _kill_tree(pid: int) -> None:
@@ -926,12 +692,6 @@ def _run_generator(state: ClipBuildState, node: str, c: dict[str, Any], n_missin
     return rc
 
 
-def _images_note(verdict: Optional[str], missing: List[str], rounds: int) -> str:
-    return (f" NOTE FROM THE GRAPH: after {rounds} image round(s) the image check ended "
-            f"{verdict or 'with no verdict'}" + (f" and these images are missing: {missing}" if missing else "")
-            + ". Read the image check first and remap those beats.")
-
-
 def build_marker(batch: str, slug: str) -> Path:
     return SHORTS / batch / slug / ".building.pid"
 
@@ -943,288 +703,39 @@ def _marker_pid(marker: Path) -> Optional[int]:
         return None
 
 
-# ── the per-short build SUBGRAPH (Mike, 2026-11-22; built 2026-11-27) ─────────────────────────────
-# The 4 steps above are the 4 nodes of ONE small graph per short, and `lane2_build` fans the shorts
-# out to it with Send (map-reduce):
-#
-#   lane2_build ==Send(short)==> clip_build:  START -> plan -> images -> image_check --pass--> build -> END
-#        |                                                    ^              |
-#        |                                                    +----fail------+  (at most BROLL_QA_ROUNDS)
-#        +-- nothing to send --> lane2_build_join <== every clip_build run ==+
-#
-# A SUBGRAPH, not 4 nodes in the batch graph: LangGraph runs in supersteps, so 4 fanned-out nodes
-# would move in lockstep (every short's plan done before any short's images start). One subgraph
-# run per short lets each short move on its own, as the old thread pools did. It is compiled
-# without a checkpointer, so it uses the batch graph's: a checkpoint after every node, under that
-# short's own namespace.
-#
-# Kept in plain code, because a graph has no knob for them:
-#   * the TWO limits. A short holds one of `max_prep` slots from its plan until its images are
-#     settled (the old prep pool: a slot waiting on ChatGPT costs nothing), and at most
-#     `max_builders` builders run at once (the render ceiling). LangGraph's `max_concurrency` is
-#     one number for a whole superstep and cannot say both, so each is a semaphore (`_slots`).
-#   * the ChatGPT turn order (`ChatGPTTurns`: a remake first) and the cross-process `chatgpt`
-#     stage lock, taken in code with its `finally`.
-#   * resume FROM DISK: each node reads what its files already say (the plan files, the image
-#     check's report and its round number), so a batch re-driven on a fresh run skips what is done.
-# A node never raises: a short's failure becomes its row in `clip_results` and the other shorts
-# go on. lane2_build_join verifies every short from progress.json, never from an agent's text.
-
-CLIP_NODE = "lane2_build"   # the label in the batch log and on the dashboard heartbeat, as before
+def _clip_files(batch: str, slug: str) -> ClipFiles:
+    folder = clip_dir(batch, slug)
+    return ClipFiles(
+        folder=folder, plan=broll_plan_path(batch, slug), worklist=broll_list_path(batch, slug),
+        report=broll_qa_path(batch, slug), rejected=folder / "_qa" / "rejected", marker=build_marker(batch, slug),
+        project=SHORTS / batch, assets=SHORTS / batch / "render-assets", progress=prog_path(batch))
 
 
-class ClipBuildState(TypedDict, total=False):
-    # sent in by lane2_build (the Send payload)
-    batch: Required[str]
-    stub: str
-    clip: Required[dict[str, Any]]   # the short's progress.json row (n, slug, ...)
-    max_prep: int
-    max_builders: int
-    # the short's own working state
-    round: int                   # the image round last started (0 = none yet in this run)
-    remake: bool                 # the next images visit is a fix round
-    verdict: Optional[str]       # the last image check's verdict in this run
-    items: List[dict[str, Any]]  # the last valid image worklist (if a fix agent breaks the file)
-    images_done: bool            # the images are settled: go build
-    notes: str                   # what the builder is told about the images
-    error: Optional[str]
-    # handed back to the batch graph: the ONLY key that leaves the subgraph
-    clip_results: Annotated[List[dict[str, Any]], _add_clip_results]
-
-
-class ClipBuildOutput(TypedDict, total=False):
-    clip_results: Annotated[List[dict[str, Any]], _add_clip_results]
-
-
-_SLOTS: dict[str, ClipSlots] = {}   # batch -> {"prep": semaphore, "build": semaphore, "held": {clip n}}
-_SLOTS_GUARD = threading.Lock()
-
-
-def _new_slots(max_prep: int, max_builders: int) -> ClipSlots:
-    return {"prep": threading.BoundedSemaphore(max(1, int(max_prep))),
-            "build": threading.BoundedSemaphore(max(1, int(max_builders))), "held": set()}
-
-
-def _slots(state: ClipBuildState) -> ClipSlots:
-    """This batch's two limits. lane2_build makes them fresh before every fan-out (a re-driven batch
-    with a new --max-prep / --max-builders gets the new numbers); a run resumed from a checkpoint
-    straight into clip_build makes them from the numbers its Send carried."""
-    with _SLOTS_GUARD:
-        s = _SLOTS.get(state["batch"])
-        if s is None:
-            s = _SLOTS[state["batch"]] = _new_slots(state.get("max_prep") or PREP_WORKERS_DEFAULT,
-                                                    state.get("max_builders") or 2)
-        return s
-
-
-def _hold_prep(state: ClipBuildState) -> None:
-    """Take this short's steps 1-3 slot, unless it holds one already (each of plan, images and
-    image_check calls this, so a run resumed into any of them still takes its slot)."""
-    s, n = _slots(state), state["clip"]["n"]
-    with _SLOTS_GUARD:
-        if n in s["held"]:
-            return
-    s["prep"].acquire()
-    with _SLOTS_GUARD:
-        s["held"].add(n)
-
-
-def _free_prep(state: ClipBuildState) -> None:
-    s, n = _slots(state), state["clip"]["n"]
-    with _SLOTS_GUARD:
-        if n not in s["held"]:
-            return
-        s["held"].discard(n)
-    s["prep"].release()
-
-
-def _clip_failed(state: ClipBuildState, error: str) -> ClipUpdate:
-    """End this short's run with an error row; the other shorts go on."""
-    _free_prep(state)
-    c = state["clip"]
-    return {"error": error, "clip_results": [{"n": c["n"], "slug": c["slug"], "error": error}]}
-
-
-def _enter(state: ClipBuildState, step: str, detail: str = "") -> None:
-    print(f"[batch] {CLIP_NODE}: clip {state['clip']['n']} -> {step}" + (f" ({detail})" if detail else ""), flush=True)
+def _clip_tools() -> clip_build.ClipTools:
+    """What a node of the build step uses from this file, read from this module's names at EACH call of a node, so a
+    fake set on one of them is what the node gets. Never kept in a variable of the module, never a default argument."""
+    return clip_build.ClipTools(clip_files=_clip_files, spawn_agent=spawn_agent, run_generator=_run_generator,
+                                stage_lock=_stage_lock, beat=_beat, turns=CHATGPT_TURNS)
 
 
 def clip_plan(state: ClipBuildState) -> ClipUpdate:
-    """Node `plan` (step 1): the builder writes BROLL-PLAN.md + broll-images.json and stops. Skipped
-    when both are on disk."""
-    c = state["clip"]
-    batch, slug, n = state["batch"], c["slug"], c["n"]
-    _hold_prep(state)
-    try:
-        if broll_plan_path(batch, slug).is_file() and broll_items(batch, slug) is not None:
-            _enter(state, "plan", "on disk, skipped")
-            return {}
-        _enter(state, "plan")
-        log = f"agent-remotion-builder-{batch}-{n}.log"
-        spawn_agent(state, CLIP_NODE, "remotion-builder", _plan_prompt(state, c), log,
-                    marker=build_marker(batch, slug))
-        if not broll_plan_path(batch, slug).is_file() or broll_items(batch, slug) is None:
-            return _clip_failed(state, f"clip {n}: the builder's plan stage left no valid BROLL-PLAN.md + "
-                                       f"broll-images.json in {clip_dir(batch, slug)} (log {log})")
-        return {}
-    except Exception as e:
-        return _clip_failed(state, f"clip {n}: {type(e).__name__}: {e}")
+    return clip_build.plan_short(state, _clip_tools())
 
 
 def clip_images(state: ClipBuildState) -> ClipUpdate:
-    """Node `images` (step 2, one round): on a fix round, move the failed images aside and have
-    image-gen rewrite ONLY their prompts; then make every missing image with gen_batch.py, in code,
-    in this short's ChatGPT turn and under the cross-process `chatgpt` lock. Its first visit resumes
-    where the files on disk say the last run stopped, and may find nothing left to do."""
-    c = state["clip"]
-    batch, slug, n = state["batch"], c["slug"], c["n"]
-    _hold_prep(state)
-    try:
-        items = _worklist(batch, slug, state.get("items"))
-        report = broll_qa_path(batch, slug)
-        rnd, remake, verdict = int(state.get("round") or 0), bool(state.get("remake")), state.get("verdict")
-        if rnd == 0:
-            if not items:
-                _enter(state, "images", "no images to make")
-                return {"images_done": True, "notes": ""}
-            done_rounds, remake = 0, False
-            if report.is_file():
-                old = report.read_text(encoding="utf-8")
-                on_disk = _qa_verdict(old)
-                m = re.search(r"visual QA, round (\d+)", old.splitlines()[0] if old else "")
-                done_rounds = int(m.group(1)) if m else 0
-                if not _broll_missing(items):
-                    if on_disk == "PASS":
-                        _enter(state, "images", "passed on disk, skipped")
-                        return {"images_done": True, "notes": ""}
-                    if done_rounds >= BROLL_QA_ROUNDS:
-                        # A re-driven batch: this clip already used its image rounds (batch `ripping`, 2026-11-19:
-                        # clips 1, 6 and 7 ended FAIL after two rounds and their builders remapped). Do not
-                        # regenerate again; the builder gets the same note. Delete the report to force new rounds.
-                        _enter(state, "images", f"{done_rounds} rounds on disk, none left")
-                        return {"images_done": True, "notes": _images_note(on_disk, [], done_rounds)}
-                    remake = on_disk == "FAIL" and done_rounds > 0   # resume AT the fix round, no second look first
-            rnd, verdict = (done_rounds + 1 if remake else 1), None
-        else:
-            rnd += 1
-        _enter(state, "images", f"round {rnd}" + (", remake" if remake else ""))
-        marker = build_marker(batch, slug)
-        if remake:
-            # FIX ROUND: the failed files go aside in code; an agent rewrites ONLY their prompts.
-            failed = _failed_files(report.read_text(encoding="utf-8"), items)
-            if not failed:
-                print(f"[batch] {CLIP_NODE}: clip {n} image check FAILED but names no worklist file; "
-                      f"not regenerating blind", flush=True)
-                return {"round": rnd, "images_done": True,
-                        "notes": _images_note(verdict, [Path(f).name for f in _broll_missing(items)],
-                                              BROLL_QA_ROUNDS)}
-            _move_aside(batch, slug, failed, rnd)
-            spawn_agent(state, CLIP_NODE, "image-gen", _fix_prompts_prompt(state, c, report, failed),
-                        f"agent-image-gen-{batch}-{n}.log", marker=marker)
-            items = broll_items(batch, slug) or items       # the corrected prompts
-        missing = _broll_missing(items)
-        if missing:
-            _restore_worklist(batch, slug, items, rnd)      # the generator reads the file, not `items`
-            owner = f"{batch}-{slug}-images"
-            _beat(state, CLIP_NODE, f"clip {n}: waiting for the ChatGPT browser"
-                                    + (" (remake, goes first)" if remake else ""))
-            with CHATGPT_TURNS.turn(remake=remake):
-                if _stage_lock("acquire", "chatgpt", owner) != 0:
-                    raise RuntimeError("could not take the chatgpt stage lock")
-                try:
-                    _run_generator(state, CLIP_NODE, c, len(missing), marker)
-                finally:
-                    _stage_lock("release", "chatgpt", owner)
-            items = broll_items(batch, slug) or items
-        return {"round": rnd, "remake": remake, "verdict": verdict, "items": items, "images_done": False}
-    except Exception as e:
-        return _clip_failed(state, f"clip {n}: {type(e).__name__}: {e}")
+    return clip_build.make_images(state, _clip_tools())
 
 
 def clip_image_check(state: ClipBuildState) -> ClipUpdate:
-    """Node `image_check` (step 3, one round): visual-qa opens every image against its prompt. PASS
-    -> build. FAIL with rounds left -> back to images for a fix round (the conditional edge after
-    this node is the evaluator-optimizer loop). No verdict to act on, or no rounds left -> build,
-    and the builder is told to remap."""
-    c = state["clip"]
-    batch, slug, n = state["batch"], c["slug"], c["n"]
-    rnd = int(state.get("round") or 1)
-    _hold_prep(state)
-    _enter(state, "image_check", f"round {rnd}")
-    try:
-        items = broll_items(batch, slug) or state.get("items") or []
-        if not any(Path(it["file"]).is_file() for it in items):
-            raise RuntimeError(f"the generator produced none of the {len(items)} images "
-                               f"(log gen-{batch}-{n}.log)")
-        report = broll_qa_path(batch, slug)
-        rc, out = spawn_agent(state, CLIP_NODE, "visual-qa", _broll_qa_prompt(state, c, items),
-                              f"agent-visual-qa-{batch}-clip{n}.log", marker=build_marker(batch, slug))
-        verdict = _qa_verdict(out)
-        if rc == 0 and (out or "").strip():
-            # visual-qa carries no Write tool: its report comes back as text and is persisted here.
-            report.write_text(f"# {batch} clip {n} `{slug}`: b-roll visual QA, round {rnd} "
-                              f"({now_iso()})\n\n{out}", encoding="utf-8")
-        print(f"[batch] {CLIP_NODE}: clip {n} image check round {rnd}: {verdict or 'no verdict'}", flush=True)
-        missing = _broll_missing(items)
-        if verdict == "PASS" and not missing:
-            return {"verdict": verdict, "images_done": True, "notes": ""}
-        remake = verdict == "FAIL" and report.is_file()
-        if (not remake and not missing) or rnd >= BROLL_QA_ROUNDS:
-            # nothing to act on (never regenerate blind), or no rounds left: build, and the builder remaps
-            return {"verdict": verdict, "images_done": True,
-                    "notes": _images_note(verdict, [Path(f).name for f in missing], BROLL_QA_ROUNDS)}
-        return {"verdict": verdict, "remake": remake, "items": items, "images_done": False}
-    except Exception as e:
-        return _clip_failed(state, f"clip {n}: {type(e).__name__}: {e}")
+    return clip_build.check_images(state, _clip_tools())
 
 
 def clip_build_short(state: ClipBuildState) -> ClipUpdate:
-    """Node `build` (step 4): the builder builds and renders the short from what is on disk, at most
-    `max_builders` at once. Success is verified later from progress.json (lane2_build_join)."""
-    c = state["clip"]
-    batch, slug, n = state["batch"], c["slug"], c["n"]
-    _free_prep(state)                # the images are settled: the next short may start its plan
-    print(f"[batch] {CLIP_NODE}: clip {n} images done; queued for build", flush=True)
-    try:
-        with _slots(state)["build"]:
-            _enter(state, "build")
-            spawn_agent(state, CLIP_NODE, "remotion-builder", _build_prompt(state, c, state.get("notes") or ""),
-                        f"agent-remotion-builder-{batch}-{n}.log", marker=build_marker(batch, slug))
-    except Exception as e:
-        return _clip_failed(state, f"clip {n}: {type(e).__name__}: {e}")
-    return {"clip_results": [{"n": n, "slug": slug, "error": None}]}
-
-
-def _after_plan(state: ClipBuildState) -> str:
-    return END if state.get("error") else "images"
-
-
-def _after_images(state: ClipBuildState) -> str:
-    if state.get("error"):
-        return END
-    return "build" if state.get("images_done") else "image_check"
-
-
-def _after_image_check(state: ClipBuildState) -> str:
-    """The fix-round loop: back to images while the check failed and rounds are left."""
-    if state.get("error"):
-        return END
-    return "build" if state.get("images_done") else "images"
+    return clip_build.build_short(state, _clip_tools())
 
 
 def build_clip_graph() -> Any:
-    """ONE short: plan -> images -> image_check -> build, image_check -> images being the fix round."""
-    g = StateGraph(ClipBuildState, output_schema=ClipBuildOutput)
-    g.add_node("plan", clip_plan)
-    g.add_node("images", clip_images)
-    g.add_node("image_check", clip_image_check)
-    g.add_node("build", clip_build_short)
-    g.add_edge(START, "plan")
-    g.add_conditional_edges("plan", _after_plan, ["images", END])
-    g.add_conditional_edges("images", _after_images, ["image_check", "build", END])
-    g.add_conditional_edges("image_check", _after_image_check, ["images", "build", END])
-    g.add_edge("build", END)
-    return g.compile()
+    return clip_build.build_clip_graph(clip_plan, clip_images, clip_image_check, clip_build_short)
 
 
 def lane2_build(state: BatchState) -> BatchUpdate:
@@ -1272,8 +783,7 @@ def lane2_build(state: BatchState) -> BatchUpdate:
           + (f"; {len(external)} already building elsewhere: "
              f"{[(x['n'], x['pid']) for x in external]}" if external else ""), flush=True)
     _beat(state, node, f"building {len(todo)} clip(s), {workers} concurrent")
-    with _SLOTS_GUARD:
-        _SLOTS[batch] = _new_slots(prep_workers, workers)
+    build_slots.make_fresh(batch, prep_workers, workers)
     return {"build_plan": plan, "clip_results": Overwrite([])}
 
 
@@ -1503,14 +1013,6 @@ def build_batch_graph(checkpointer: Any = None) -> Any:
 
 
 # ── Lane 3 wrapper graph: draft (agent) -> repurpose (segment) -> visual-qa (agent) ─
-
-class Lane3State(TypedDict, total=False):
-    batch: Required[str]
-    stub: str
-    steps: dict[str, dict[str, str]]
-    status: str
-    error: str
-
 
 def _lane3_prompt(batch: str) -> str:
     return (f"Draft Lane 3 for livestream batch `{batch}`. Load its entry in batches.json and honor "
