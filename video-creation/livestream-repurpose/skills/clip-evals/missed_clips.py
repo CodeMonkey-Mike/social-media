@@ -57,3 +57,28 @@ def missed_lines(batch: str, text: str, old: list[dict[str, Any]], gate: Optiona
         new.append({"v": SCHEMA, "type": "missed", "batch": batch, "gate": gate, "at": at or now(),
                     **item, "source": source})
     return new
+
+
+def miss_table(lines: list[dict[str, Any]], batch: Optional[str] = None) -> dict[Any, list[dict[str, Any]]]:
+    """{batch: [miss, ...]}. A batch is in here only when a miss review was recorded (the list may be empty).
+    Lines of one batch with the SAME note are ONE miss with several stretches, so a topic that keeps coming back
+    is counted once in recall and can be found by a replay at any of its stretches."""
+    out, by_note = {}, {}
+    for x in lines:
+        if x.get("type") != "missed" or (batch and x.get("batch") != batch):
+            continue
+        items = out.setdefault(x["batch"], [])
+        if x.get("none"):
+            continue
+        note = x.get("note")
+        item: Optional[dict[str, Any]] = by_note.get((x["batch"], note)) if note else None
+        if item is None:
+            item = {"note": note, "gate": x.get("gate"), "at": x.get("at"), "start": x.get("start"),
+                    "end": x.get("end"), "spans": []}
+            items.append(item)
+            if note:
+                by_note[(x["batch"], note)] = item
+        for sp in spans_of(x):
+            if sp not in item["spans"]:
+                item["spans"].append(sp)
+    return out
