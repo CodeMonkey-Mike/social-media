@@ -25,12 +25,12 @@ class Layout(TypedDict):
     panes: list[Pane]
 
 
-# One cover run of cover_runs.py's plan (Job._plan). Its segments are cues.json's (parsed JSON) with "f0" and "frames"
-# added. Both use TypedDict's call form because they have an `in` key, and `in` is a Python keyword.
+# One cover run of cover_runs.py's plan (run_frames.plan_runs). Its segments are cues.json's (parsed JSON) with "f0" and
+# "frames" added. Both use TypedDict's call form because they have an `in` key, and `in` is a Python keyword.
 Run = TypedDict("Run", {"id": str, "in": float, "out": float, "f_in": int, "frames": int, "lines": list[int],
                         "segments": list[dict[str, Any]]})
 
-# The `kind: clip` card cover_runs.py writes into cards.json for one run (Job._write_cards_json).
+# The `kind: clip` card cover_runs.py writes into cards.json for one run (cards_spec.run_card).
 CardEntry = TypedDict("CardEntry", {"id": str, "in": float, "out": float, "say": str, "kind": str, "src": str,
                                     "cover_cards": list[str], "fade_in": NotRequired[bool],
                                     "fade_out": NotRequired[bool]})
