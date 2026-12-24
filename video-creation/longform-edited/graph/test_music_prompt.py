@@ -90,6 +90,13 @@ def test_a_spine_ffprobe_cant_measure(project: Path, outside: Outside) -> None:
     assert outside.calls == [expected(project, length="0.00")]
 
 
+def test_the_transitions_are_planned_by_the_same_rule(project: Path, outside: Outside) -> None:
+    """The transition-strategist's prompt has it word for word, for the transitions."""
+    G.transitions(run_state(project))
+    (rule,) = (line for line in expected(project).prompt.splitlines(keepends=True) if line.startswith("VARIETY RULE"))
+    assert rule.replace("--what music", "--what transitions") in outside.calls[0].prompt
+
+
 # ── its chapter lines ───────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize(("header", "line"), [
     ("### CH1 - THE HOOK (0-40)", "  - CH1 THE HOOK: 0.00-40.00s "),   # nothing after the seconds: the line ends in a space

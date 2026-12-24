@@ -419,3 +419,14 @@ def test_an_approved_gate_asks_nothing(project: Path, outside: Outside) -> None:
     assert gate_step(G.gate_plan(state)) == ("ran", "approved via flag")
     assert gate_step(G.gate_plan(run_state(project)))[0] == "skipped"
     assert outside.questions == []
+
+
+# ── the lint_docset node, which runs the same lint before the build ─────────────────────────────────────────────────
+def test_the_whole_document_set_is_linted_before_the_build(project: Path, outside: Outside) -> None:
+    outside.says["lint_docset.py"] = (0, "WARN DATA.md\nDOCSET-LINT PASS stage=build fails=0 warns=7\n")
+    step = G.lint_docset(run_state(project)).get("steps", {})["lint_docset"]
+    assert (step["status"], step["detail"]) == ("ran", "docset PASS (7 warning(s) to review)")
+    assert outside.commands == [[*docset_command(project)[:-1], "build"]]
+    outside.says["lint_docset.py"] = (1, "FAIL DATA.md\n")
+    assert G.lint_docset(run_state(project)).get("error") == (
+        "lint_docset: document set fails the pre-build gate (see FAIL lines above)\nFAIL DATA.md\n")
