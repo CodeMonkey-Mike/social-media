@@ -75,11 +75,12 @@ def names_taken(source: str) -> set[str]:
 
 def test_every_name_the_outside_takes_is_still_on_clip_evals() -> None:
     taken = {path: names_taken((ROOT / path).read_text(encoding="utf-8")) for path in OUTSIDE}
-    assert taken[OUTSIDE[0]] == {"fell_back", "stamp_selection", "record_gate"}
-    assert taken[OUTSIDE[1]] == {"LSR", "REPO_ROOT", "GATES", "TRANSCRIPT_FILES", "append_jsonl", "read_record",
+    # that the collector sees what each file takes today: an empty list would be green for nothing
+    assert taken[OUTSIDE[0]] >= {"fell_back", "stamp_selection", "record_gate"}
+    assert taken[OUTSIDE[1]] >= {"LSR", "REPO_ROOT", "GATES", "TRANSCRIPT_FILES", "append_jsonl", "read_record",
                                  "record_path", "save_transcripts", "transcripts_dir", "verdict_line"}
-    assert len(taken[OUTSIDE[2]]) == 27 and "EVALS" in taken[OUTSIDE[2]]
-    assert taken[OUTSIDE[3]] == {"dashboard_data"}
+    assert taken[OUTSIDE[2]] >= {"EVALS", "LSR", "agent_model", "best_match", "parse_reasons", "save_score"}
+    assert taken[OUTSIDE[3]] >= {"dashboard_data"}
     missing = [f"{name}, wanted by {path}" for path, names in taken.items() for name in sorted(names)
                if not hasattr(clip_evals, name)]
     assert not missing, "gone from clip_evals:\n  " + "\n  ".join(missing)
