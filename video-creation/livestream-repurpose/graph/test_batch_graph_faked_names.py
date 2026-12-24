@@ -31,7 +31,9 @@ FAKED = frozenset({"SHORTS", "DATA", "spawn_agent", "_run_generator", "_stage_lo
 FAKERS = ("scripts/check-lane2-build.py", "scripts/check-fable-fallback.py",
           "video-creation/livestream-repurpose/skills/clip-evals/test_clip_evals.py",
           "video-creation/livestream-repurpose/graph/test_clip_images.py",
-          "video-creation/livestream-repurpose/graph/test_batch_registry_and_lanes.py")
+          "video-creation/livestream-repurpose/graph/test_batch_registry_and_lanes.py",
+          "video-creation/livestream-repurpose/graph/test_batch_agent_prompts.py",
+          "video-creation/livestream-repurpose/graph/test_batch_select_gates_tighten.py")
 # There before the split, so not cut from batch_graph.py (intake_graph has a DATA and a write_progress of its own).
 EXEMPT = frozenset({"intake_graph", "livestream_types"})
 # A body with names of its own: what it binds is not bound at module level.

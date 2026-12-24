@@ -21,7 +21,10 @@ OUTSIDE = ("video-creation/livestream-repurpose/graph/run.py",
            "scripts/check-lane2-build.py",
            "scripts/check-fable-fallback.py",
            "video-creation/livestream-repurpose/skills/clip-evals/test_clip_evals.py",
-           "video-creation/livestream-repurpose/graph/test_clip_images.py")
+           "video-creation/livestream-repurpose/graph/test_clip_images.py",
+           "video-creation/livestream-repurpose/graph/test_batch_registry_and_lanes.py",
+           "video-creation/livestream-repurpose/graph/test_batch_agent_prompts.py",
+           "video-creation/livestream-repurpose/graph/test_batch_select_gates_tighten.py")
 
 
 def names_imported(tree: ast.Module) -> set[str]:
