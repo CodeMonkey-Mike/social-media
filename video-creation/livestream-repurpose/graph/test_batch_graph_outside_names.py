@@ -17,6 +17,7 @@ import batch_graph
 
 ROOT = Path(__file__).resolve().parents[3]
 OUTSIDE = ("video-creation/livestream-repurpose/graph/run.py",
+           "video-creation/livestream-repurpose/graph/lanes_footer.py",
            "video-creation/livestream-repurpose/skills/clip-evals/clip_evals.py",
            "scripts/check-lane2-build.py",
            "scripts/check-fable-fallback.py",
