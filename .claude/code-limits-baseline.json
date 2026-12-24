@@ -23,7 +23,6 @@
   "video-creation/longform-edited/graph/ytpost_graph.py": 522,
   "video-creation/longform-edited/scripts/mix_music.py": 592,
   "video-creation/longform-presentation/skills/code-zoom/code_zoom.py": 509,
-  "video-creation/longform-presentation/skills/script/cue_script.py": 571,
   "video-creation/skills/music-sourcing/scripts/soundstripe.py": 637
  },
  "function_lines": {
@@ -99,8 +98,6 @@
   "video-creation/longform-presentation/skills/clip-insert/clip_insert.py::bake": 84,
   "video-creation/longform-presentation/skills/clip-insert/crop_clip.py::main": 86,
   "video-creation/longform-presentation/skills/desilence/desilence_preset.py::main": 147,
-  "video-creation/longform-presentation/skills/script/cue_script.py::build": 240,
-  "video-creation/longform-presentation/skills/script/cue_script.py::report": 85,
   "video-creation/longform-presentation/skills/script/lint_script.py::lint": 142,
   "video-creation/longform-presentation/skills/script/script_common.py::parse": 105,
   "video-creation/longform-presentation/skills/spotlight/splice.py::main": 120,
@@ -339,10 +336,6 @@
   "video-creation/longform-presentation/skills/desilence/desilence_preset.py::widen_at_slides": 13,
   "video-creation/longform-presentation/skills/music-bed/drone_bed.py::main": 15,
   "video-creation/longform-presentation/skills/music-bed/music_bed.py::find_loop": 14,
-  "video-creation/longform-presentation/skills/script/cue_script.py::align": 16,
-  "video-creation/longform-presentation/skills/script/cue_script.py::build": 136,
-  "video-creation/longform-presentation/skills/script/cue_script.py::main": 16,
-  "video-creation/longform-presentation/skills/script/cue_script.py::report": 42,
   "video-creation/longform-presentation/skills/script/face_scenes.py::main": 14,
   "video-creation/longform-presentation/skills/script/face_scenes.py::measure": 30,
   "video-creation/longform-presentation/skills/script/lint_script.py::lint": 83,
