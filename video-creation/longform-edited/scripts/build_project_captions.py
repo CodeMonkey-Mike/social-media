@@ -13,7 +13,7 @@ its grouping) and adds the track's rules (skills/captions/captions.md):
     SUBTRACTS a-b from every caption window (e.g. a screen share that ships as filmed: still a FACE window for the
     cover track, but its captions would sit over what Mike is showing). Repeatable; OFF wins over --window.
   - GROUPING = montserrat, 2 words per line, up to 4 if every word is <= 4 chars (the longform numbers).
-  - CORRECTIONS = the tool's brand dict PLUS the project's AS-RECORDED "wrong" -> "right" mishear list.
+  - CORRECTIONS = the tool's lists (JSON beside it) PLUS the project's AS-RECORDED "wrong" -> "right" mishear list.
 Writes:
   <the Remotion repo>/src/<PascalProject>Captions.ts   `export const ZCAPTIONS` (SOURCE-spine seconds; the comp
                                                           routes every t through sh()) + `export const CAPTION_WINDOWS`

@@ -30,7 +30,7 @@ build-ready:
 
 What this deliberately does NOT touch (the HITL gates and agent handoffs stay outside the graph):
   - filler span adjudication (see above; skills/filler-removal/filler-removal.md)
-  - caption corrections (PHRASE_CORRECTIONS / PROTECTED_DOUBLES / verified-words patches)
+  - caption corrections (phrase-corrections.json / protected-doubles.json / verified-words patches)
     — those live in the Phase 7 builder loop against the clip's OWN audio
   - everything Phase 7: BROLL-PLAN, ChatGPT b-roll (browser stack, ports LAST per the
     2026-08-02 decision of record), comp authoring, SFX, renders, the finalized-short gate

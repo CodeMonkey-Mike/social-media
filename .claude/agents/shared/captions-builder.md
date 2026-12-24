@@ -29,8 +29,10 @@ non-authoritative and are exactly how the zebec regression happened. The style b
   `--style montserrat --max-words 2 --max-short 4` (2 words/line, up to 4 if EVERY word is ≤4 chars — this is
   why the reference reads "it up is a", not one word). Shorts use the pack defaults (3/5) unless told otherwise.
   Feed it the FINAL spine's word-timings JSON (`--words <spine>.medium-words.json`) or `--transcribe <spine>`.
-- **Corrections:** ensure the brand CORRECTIONS dict covers this project's mishears (TAO not tau, ZBCN not
-  ZBank/ZBCM, Kaspa not Casper, plus any caller-given ones). If a needed correction is missing, add it.
+- **Corrections:** ensure the correction lists beside the script cover this project's mishears (TAO not tau, ZBCN not
+  ZBank/ZBCM, Kaspa not Casper, plus any caller-given ones): `corrections.json` for one word, `phrase-corrections.json`
+  for a run of words. If a needed correction is missing, add a row with its `why`, the way `captions.md` "Adding a
+  correction" says. Never put one in the script.
 - **Windows:** filter the emitted array to the caller's caption windows (e.g. a 0-31 hook + a face span). Keep
   every group whose `t` falls in a window. Do NOT retype or re-case words by hand.
 - **RENDER STYLE (report it; the comp copies it verbatim):**

@@ -15,10 +15,10 @@ Tool: `captions/build_captions.py`. Style spec: this file.
 1. **Word timings** — local Whisper with `--word_timestamps True` (offline `whisper.exe`; never ask for an
    API key, see `reference_local_whisper_for_watch`). Transcribe on the CLEANEST audio you have; for a
    multi-clip timeline, transcribe each clip on its own audio and offset by cumulative start (most accurate).
-2. **Brand / term correction** — `CORRECTIONS` dict, the single source of truth (was scattered across
-   `clean_token` copies). Current entries: `casper/kasper/caspa -> kaspa`, `sailor -> saylor`,
-   `tau -> tao` (Mike says "tau" for $TAO; the ticker is ALWAYS TAO, never "tau" — see
-   `feedback_tao_not_tau`). **Add new mishears HERE only.**
+2. **Brand / term correction** — three JSON lists beside the script, the single source of truth (was scattered
+   across `clean_token` copies): `corrections.json`, `phrase-corrections.json`, `protected-doubles.json`. For example
+   `casper/kasper/caspa -> kaspa`, `sailor -> saylor`, `tau -> tao` (Mike says "tau" for $TAO; the ticker is ALWAYS
+   TAO, never "tau" — see `feedback_tao_not_tau`). **Add new mishears THERE only: "Adding a correction" below.**
 3. **Cleanup** — drop fillers (`uh um umm hmm`), merge `pre + mine/mind -> premine`, merge a bare number +
    `% / percent / x -> 30% / 353x`, collapse consecutive duplicate words (stutters: "not, not, not").
    Captions are NOT 1:1 with audio; readability wins.
@@ -96,6 +96,29 @@ python video-creation/skills/captions/build_captions.py --transcribe clip.mp4 --
 1-5; the **render** stays in the per-format Remotion component (which must follow the preset's font/stroke/
 karaoke spec above). When a component diverges from its preset, fix the component, not this doc.
 
+## Adding a correction
+The lists are data, not code (2026-12-23). Add a row to the file it belongs in, never to `build_captions.py`:
+
+| File | What it is for | A row |
+|---|---|---|
+| `corrections.json` | ONE word Whisper gets wrong | `{"pattern": "\\bcaspa\\b", "replace": "kaspa", "why": "..."}` |
+| `phrase-corrections.json` | a run of words | `{"match": ["rain", "hike"], "replace": ["rate", "hike"], "why": "..."}` |
+| `protected-doubles.json` | a doubling he means, which step 3 would collapse | `{"match": ["be", "very", "very", "realistic"], "why": "..."}` |
+
+- **`why` is never left out:** the batch and clip, what he says, what Whisper heard, and why the row can't hit an
+  ordinary sentence. Name a clip's own throwaway script as `<clip>/<script>.py`: the commit hook refuses the bare name of
+  a script that isn't in the repo.
+- **`match` holds word cores:** lowercase letters and digits only (`dont`, `50xs`). A word with an apostrophe, a sign or
+  a capital in `match` never matches anything.
+- **Phrase rows: the FIRST one that matches wins,** so a longer run stands above a shorter one that starts the same way.
+  In `corrections.json` every row runs, in order.
+- **`replace` is never longer than `match`** (there are no timings to invent). One word merges the whole run; a shorter
+  one drops the last timings.
+- **Write every backslash of a `pattern` twice** (`\\b`). In JSON a single `\b` is a backspace, so the row loads and
+  never matches.
+
+A row of the wrong shape stops the script with the file, the row's number and what is wrong (`correction_lists.py`).
+
 ## Adding a style
 A new look = a new font = a new preset. Add a `### <font-name>` block here + a branch in `build_captions.py`.
-Do NOT fork the method. If only the brand corrections differ, just extend `CORRECTIONS`.
+Do NOT fork the method. If only the brand corrections differ, just add rows ("Adding a correction" above).

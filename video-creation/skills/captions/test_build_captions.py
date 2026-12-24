@@ -1,15 +1,18 @@
 """Tests for build_captions.py: what it prints, byte for byte, on small made-up word files (order D3-1, 2026-12-23).
 
 The script runs by path from another folder, the way the graphs run it. The expected texts were taken from the script
-as it was before its lists moved to data files, so they pin what it did then. Nothing here transcribes.
+as it was before its lists moved to data files, so they pin what it did then. Nothing here transcribes. The last tests
+are for correction_lists.py, the loader of those files: a bad row stops the script, and the rows keep their order.
 Run: python -m pytest -q -p no:cacheprovider video-creation/skills/captions/test_build_captions.py"""
 import json
 import os
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from correction_lists import correction, load_list, phrase_correction, protected_double
 
 SCRIPT = Path(__file__).resolve().parent / "build_captions.py"
 
@@ -179,3 +182,84 @@ def test_the_script_prints_exactly_these_captions(tmp_path: Path, specs: str, ar
     elsewhere.mkdir()
     out = run_script(write_words(tmp_path / "words.json", specs), elsewhere, *args)
     assert out == expected.replace("\n", os.linesep).encode("utf-8")
+
+
+def write_rows(path: Path, *rows: object) -> Path:
+    path.write_text(json.dumps({"about": "made up", "rows": rows}), encoding="utf-8")
+    return path
+
+
+def test_the_rows_keep_the_order_of_the_file(tmp_path: Path) -> None:
+    path = write_rows(tmp_path / "rows.json",
+                      {"match": ["b", "c", "d"], "replace": ["b", "c"], "why": "shortens"},
+                      {"match": ["b", "c"], "replace": ["bc"], "why": ""},
+                      {"match": ["a", "z"], "replace": ["a", "zed"], "why": ""})
+    assert load_list(path, phrase_correction) == [(("b", "c", "d"), ["b", "c"]), (("b", "c"), ["bc"]),
+                                                  (("a", "z"), ["a", "zed"])]
+
+
+def test_the_other_two_lists_have_their_own_shapes(tmp_path: Path) -> None:
+    corrections = write_rows(tmp_path / "c.json", {"pattern": r"\bcaspa\b", "replace": "kaspa", "why": ""})
+    doubles = write_rows(tmp_path / "d.json", {"match": ["be", "very", "very"], "why": "he means it"})
+    assert load_list(corrections, correction) == [(r"\bcaspa\b", "kaspa")]
+    assert load_list(doubles, protected_double) == [("be", "very", "very")]
+
+
+GOOD: dict[Callable[[object], object], object] = {
+    correction: {"pattern": "a", "replace": "b", "why": ""},
+    phrase_correction: {"match": ["a", "b"], "replace": ["c"], "why": ""},
+    protected_double: {"match": ["a", "a"], "why": ""},
+}
+
+
+@pytest.mark.parametrize(("check", "bad", "problem"), [
+    pytest.param(correction, ["a", "b"], "a row is an object with the keys ['pattern', 'replace', 'why']", id="no-object"),
+    pytest.param(correction, {"pattern": "a", "replace": "b"}, "this one has ['pattern', 'replace']", id="no-why"),
+    pytest.param(correction, {"pattern": "a", "replace": 5, "why": ""}, "`replace` is a text, not 5", id="number"),
+    pytest.param(correction, {"pattern": "a", "replace": "b", "why": None}, "`why` is a text, not None", id="null-why"),
+    pytest.param(phrase_correction, {"match": ["a", "b"], "why": ""}, "this one has ['match', 'why']", id="no-replace"),
+    pytest.param(phrase_correction, {"match": "a b", "replace": ["c"], "why": ""},
+                 "`match` is a list of one or more words, not 'a b'", id="match-is-a-text"),
+    pytest.param(phrase_correction, {"match": [], "replace": [], "why": ""},
+                 "`match` is a list of one or more words, not []", id="match-is-empty"),
+    pytest.param(phrase_correction, {"match": ["a", 2], "replace": ["c"], "why": ""}, "`match` is a text, not 2",
+                 id="number-in-match"),
+    pytest.param(phrase_correction, {"match": ["a", "b"], "replace": ["c", "d", "e"], "why": ""},
+                 "`replace` has 3 words for the 2 in `match`", id="replace-longer-than-match"),
+    pytest.param(protected_double, {"match": ["a", "a"], "replace": ["a"], "why": ""},
+                 "this one has ['match', 'replace', 'why']", id="unknown-key"),
+])
+def test_a_bad_row_stops_with_its_file_number_and_problem(
+        tmp_path: Path, check: Callable[[object], object], bad: object, problem: str) -> None:
+    path = write_rows(tmp_path / "rows.json", GOOD[check], bad, GOOD[check])
+    with pytest.raises(SystemExit) as stop:
+        load_list(path, check)
+    assert str(stop.value).startswith(f"{path}: row 2: ")
+    assert problem in str(stop.value)
+
+
+@pytest.mark.parametrize(("content", "problem"), [
+    pytest.param('{"rows": [', "not valid JSON", id="cut-off"),
+    pytest.param('{"about": "no rows"}', "no list of `rows`", id="no-rows"),
+])
+def test_a_file_that_cannot_be_read_stops_too(tmp_path: Path, content: str, problem: str) -> None:
+    path = tmp_path / "rows.json"
+    path.write_text(content, encoding="utf-8")
+    with pytest.raises(SystemExit) as stop:
+        load_list(path, correction)
+    assert str(stop.value).startswith(f"{path}: {problem}")
+
+
+def test_a_bad_row_beside_the_script_ends_it_with_exit_code_1(tmp_path: Path) -> None:
+    """A copy of the script finds the data beside itself, and a bad row there ends the run before it prints anything."""
+    copy = tmp_path / "copy"
+    copy.mkdir()
+    for name in ("build_captions.py", "captions_types.py", "correction_lists.py", "corrections.json",
+                 "protected-doubles.json"):
+        (copy / name).write_bytes((SCRIPT.parent / name).read_bytes())
+    write_rows(copy / "phrase-corrections.json", {"match": ["a"], "replace": ["b", "c"], "why": ""})
+    words = write_words(tmp_path / "words.json", PHRASE_WORDS)
+    ran = subprocess.run([sys.executable, str(copy / SCRIPT.name), "--words", str(words), "--style", "montserrat"],
+                         cwd=tmp_path, capture_output=True, text=True)
+    assert (ran.returncode, ran.stdout) == (1, "")
+    assert "phrase-corrections.json: row 1: `replace` has 2 words" in ran.stderr
