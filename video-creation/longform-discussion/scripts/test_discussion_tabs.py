@@ -5,23 +5,29 @@ used to call it up to three times per tab (the listing, the `missing` check, the
 between the calls passed the `missing` check and then gave None to the Chrome command. Now the listing, the `missing`
 check and the tabs it opens read one answer per tab.
 
-discussion.py is never imported: its top level does more than imports and definitions (it reconfigures stdout, edits
-sys.path and imports topics_doc, which needs python-docx). cmd_tabs (and tab_targets, where the file has it) are lifted
-from its source with ast and run among stand-ins: a made-up session, tab_target answering from a table, and find_chrome,
-shutil.which, check_tabs and subprocess.Popen faked. Nothing opens Chrome or VS Code, nothing reads a session on disk.
+cmd_tabs is imported and called among stand-ins: a made-up session, tab_target answering from a table, and find_chrome,
+shutil.which, check_tabs and subprocess.Popen faked. (Until order D3-1, ticket T25, 2026-12-24, it was lifted out of the
+script's source with ast, on the belief that importing the script needs python-docx. It doesn't: topics_doc.py imports it
+only when it builds a document.) A stand-in is put in every module that has the name, so it holds whichever of them a part
+of cmd_tabs lives in. Nothing opens Chrome or VS Code, nothing reads a session on disk.
 
 Run: python -m pytest -q -p no:cacheprovider video-creation/longform-discussion/scripts/test_discussion_tabs.py
 """
 import argparse
-import ast
 import contextlib
 import io
+import shutil
+import subprocess
+import sys
 from pathlib import Path
+from types import FunctionType
 
-from discussion_types import all_set
+import pytest
 
-DISCUSSION = Path(__file__).resolve().parent / "discussion.py"
-LIFTED = ("cmd_tabs", "tab_targets")      # tab_targets is the helper the fix adds; master has cmd_tabs only
+import discussion
+
+# discussion.py and every module it takes a function from: where a name that cmd_tabs or one of its parts uses can live.
+HOMES = [sys.modules[name] for name in sorted({f.__module__ for f in vars(discussion).values() if isinstance(f, FunctionType)})]
 CHROME, CODE, REPO = "C:/made-up/chrome.exe", "C:/made-up/code.cmd", Path("C:/made-up-repo")
 TOPICS = Path("made-up/media/demo/TOPICS.json")
 NOT_READY = "(not ready: no local file yet)"
@@ -97,22 +103,26 @@ class Session:
         return CHROME if self.chrome else None
 
 
+def stand_in(patch: pytest.MonkeyPatch, name: str, value: object) -> None:
+    homes = [m for m in HOMES if hasattr(m, name)]
+    assert homes, f"no module of discussion.py has {name} any more"
+    for m in homes:
+        patch.setattr(m, name, value)
+
+
 def run(rows: list[Row], targets: Targets, check: bool = False, open_: bool = True, chrome: bool = True, code: bool = True,
         bad: int = 0) -> tuple[list[str], list[list[str]], object]:
-    """The lifted cmd_tabs on a made-up session -> (the lines it printed, the commands it started, its exit code)."""
+    """cmd_tabs on a made-up session -> (the lines it printed, the commands it started, its exit code)."""
     procs, printed, st = Processes(), io.StringIO(), Session(rows, chrome, bad)
-    namespace: dict[str, object] = {
-        "__name__": "discussion_tabs_test", "argparse": argparse, "Json": dict, "all_set": all_set, "REPO": REPO,
-        "load_session": st.load_session, "require_gate": st.require_gate, "number_tabs": st.number_tabs,
-        "tab_target": targets, "check_tabs": st.check_tabs, "find_chrome": st.find_chrome, "shutil": Which(code),
-        "subprocess": procs}
-    tree = ast.parse(DISCUSSION.read_text(encoding="utf-8"), filename=str(DISCUSSION))
-    nodes: list[ast.stmt] = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in LIFTED]
-    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(DISCUSSION), "exec"), namespace)
-    cmd_tabs = namespace["cmd_tabs"]
-    assert callable(cmd_tabs)
-    with contextlib.redirect_stdout(printed):
-        rc = cmd_tabs(argparse.Namespace(session="demo", check=check, open=open_))
+    stand_ins: dict[str, object] = {
+        "REPO": REPO, "load_session": st.load_session, "require_gate": st.require_gate, "number_tabs": st.number_tabs,
+        "tab_target": targets, "check_tabs": st.check_tabs, "find_chrome": st.find_chrome}
+    with pytest.MonkeyPatch.context() as patch, contextlib.redirect_stdout(printed):
+        for name, value in stand_ins.items():
+            stand_in(patch, name, value)
+        patch.setattr(shutil, "which", Which(code).which)
+        patch.setattr(subprocess, "Popen", procs.Popen)
+        rc = discussion.cmd_tabs(argparse.Namespace(session="demo", check=check, open=open_))
     return printed.getvalue().splitlines(), procs.commands, rc
 
 
