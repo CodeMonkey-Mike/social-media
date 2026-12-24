@@ -40,8 +40,8 @@ def _judged(plan: dict[str, Any], gate: str, at: Optional[str]) -> Iterator[tupl
 
 def gate_lines(batch: str, gate: str, plan: dict[str, Any], old: list[dict[str, Any]], at: Optional[str],
                source: str) -> tuple[list[dict[str, Any]], dict[str, int]]:
-    """The lines to add to the record, which holds `old`, and what became of the clips, counted. `missed` is counted by
-    who asks Mike for it."""
+    """The lines to add to the record, which holds `old`, and what became of the clips, counted. `missed` stays 0:
+    clip_evals.record_gate() fills it in."""
     have = {(x.get("batch"), x.get("clip_id"), x.get("gate")) for x in old if x.get("type") == "verdict"}
     has_proposal = {(x.get("batch"), x.get("clip_id")) for x in old if x.get("proposal")}
     meta = plan.get("eval") or {}
