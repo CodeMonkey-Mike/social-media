@@ -83,6 +83,24 @@ def test_a_request_that_fails_costs_its_own_source_only(radar: Radar, answer: Ex
     assert "Polymarket            0 event(s) ERRORS: crypto: " + plain + "\n" in built.printed
 
 
+def test_two_failures_of_a_kind_stand_one_after_the_other(radar: Radar) -> None:
+    """On the page a line end stands between two outlets or two sites, and nothing between two searches. The printed line
+    puts "; " between those."""
+    radar.config("outlets.json", [{"name": "TV 1", "channel_id": "UC-1"}, {"name": "TV 2", "channel_id": "UC-2"}])
+    radar.config("sites.json", [{"name": "Site 1", "feed": "https://one.test"}, {"name": "Site 2", "feed": "https://two.test"}])
+    radar.config("polymarket.json", {"queries": ["bad", "worse"], "events_per_query": 1})
+    for channel in ("UC-1", "UC-2"):
+        radar.tapes[CHANNEL + channel + "/videos"] = FileNotFoundError("gone")
+    for address in ("https://one.test", "https://two.test", SEARCH + "bad", SEARCH + "worse"):
+        radar.answer(address, refused(500))
+    built = radar.build()
+    error = '<div class="feed-error">'
+    assert f"{error}TV 1 failed: gone</div>\n{error}TV 2 failed: gone</div><div" in built.tab("news")
+    assert f"{error}Site 1 failed: HTTP 500</div>\n{error}Site 2 failed: HTTP 500</div><div" in built.tab("articles")
+    assert f"{error}Polymarket bad: HTTP 500</div>{error}Polymarket worse: HTTP 500</div><div" in built.tab("policy")
+    assert built.lines()[5] == "Polymarket            0 event(s) ERRORS: bad: HTTP 500; worse: HTTP 500"
+
+
 # ── answers of the wrong kind ─────────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("answer", ["", "<html>Just a moment...</html>", "not xml <<<", '{"events": []}',
                                     gzip.compress(feed(entry("a", "A", ago(1))).encode())])

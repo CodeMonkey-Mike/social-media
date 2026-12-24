@@ -230,3 +230,19 @@ def test_an_account_s_error_stands_where_its_posts_would(radar: Radar) -> None:
     assert '<div class="feed-error">blocked</div>' in tab
     assert '<a class="creator-name" href="https://x.com/b&amp;c" target="_blank" rel="noopener">@b&amp;c</a>' in tab
     assert tab.count("No posts in the last 5 days") == 1
+
+
+# ── text the page didn't write itself ─────────────────────────────────────────────────────────────────────────────────
+def test_a_name_a_search_an_outcome_and_an_address_can_hold_an_ampersand(radar: Radar) -> None:
+    radar.outlet("a\t20260914\tBitcoin", name="Cash & Co")
+    radar.site(rss(item("A", "https://wire.test/a", TODAY)), name="Wire & Co")
+    radar.config("polymarket.json", {"queries": ["R&D"], "events_per_query": 1})
+    radar.answer(SEARCH + "R%26D", json.dumps({"events": [event("a", market("A", '["0.25"]', outcomes='["Over & out"]'))]}))
+    post = {"text": "A post", "timestamp": ago(1), "url": "https://x.com/a/status/1?s=20&t=x"}
+    radar.config("x-policy.json", {"fetched_at": ago(1), "accounts": [{"handle": "a", "posts": [post]}]})
+    built = radar.build()
+    assert built.rows("news")[0].meta == '<span class="outlet-pill">Cash &amp; Co</span> today'
+    assert built.rows("articles")[0].meta == '<span class="outlet-pill">Wire &amp; Co</span> 4h ago'
+    assert built.cards()[0].meta == '$0K volume &middot; matched "R&amp;D"'
+    assert built.cards()[0].odds == [("A", "25% Over &amp; out")]
+    assert built.rows("policy")[0].href == "https://x.com/a/status/1?s=20&amp;t=x"
