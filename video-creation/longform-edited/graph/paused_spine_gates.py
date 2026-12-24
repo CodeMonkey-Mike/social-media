@@ -1,4 +1,4 @@
-"""paused_spine_gates.py: judges a paused spine, the film with a silence wherever a video's voice pauses.
+"""paused_spine_gates.py: judges a paused spine, the final spine with its planned pauses in it.
 
 Each gate gives the halt when it refuses the film, else None. A spine without a pause goes through the speed gate only.
 

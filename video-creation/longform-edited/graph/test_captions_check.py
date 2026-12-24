@@ -107,6 +107,11 @@ def test_a_sidecar_that_ends_the_run(outside: Outside, changes: Mapping[str, Any
         G.captions(run_state(outside.project))
 
 
+def test_the_count_is_asked_before_the_windows_are_read(outside: Outside) -> None:
+    give_captions(outside, groups=4, windows=[["a", 2]])
+    assert refused(outside) == "captions file carries 3 groups, sidecar says 4"
+
+
 def test_the_settings_are_read_last(outside: Outside) -> None:
     """After the count and the windows. These ones end the run."""
     put(outside.project, "GRAPH-PROGRESS.json", '{"settings": ["no settings"]}')
@@ -157,6 +162,12 @@ def test_a_mixed_video(outside: Outside, t: str, ok: bool) -> None:
         assert accepted(outside)
     else:
         assert refused(outside) == on_a_screen_share(t)
+
+
+def test_a_group_on_a_screen_share_and_outside_every_window(outside: Outside) -> None:
+    settle(outside.project, {"face_mode": "mixed"})
+    give_captions(outside, text=at("65"), groups=1, screenshare_windows=[[60, 70]])
+    assert refused(outside) == outside_every_window("65")
 
 
 @pytest.mark.parametrize("mode", [None, "gated", "screenshare"])

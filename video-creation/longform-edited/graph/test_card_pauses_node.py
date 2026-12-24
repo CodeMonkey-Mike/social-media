@@ -158,6 +158,7 @@ def test_nothing_to_pause_at_another_speed(outside: Outside) -> None:
 
 @pytest.mark.parametrize(("spine", "scope", "paused"), [
     ("ALL.c.desilenced", "ALL", "ALL.d.paused"), ("ALL.e.enhanced", "ALL", "ALL.f.paused"), ("CH1-CH3.g.cut", "CH1-CH3", "CH1-CH3.h.paused"),
+    ("CH1+CH3.d.desilenced", "CH1+CH3", "CH1+CH3.e.paused"),
     ("ALL.~.desilenced", "ALL", "ALL.g.paused")])   # a spine without a letter of its own: g
 def test_the_paused_spine_has_the_next_letter(outside: Outside, spine: str, scope: str, paused: str) -> None:
     (outside.project / SPINE).rename(outside.project / f"spine/{spine}.mp4")
@@ -264,6 +265,7 @@ FITS: list[tuple[object, Mapping[str, Any], bool]] = [
     ([*OLD_BEATS, OLD_CLIPS[0], {**OLD_CLIPS[1], "label": "CLIP-3"}], {}, False),
     ([*OLD_BEATS, OLD_CLIPS[0], {**OLD_CLIPS[1], "label": None}], {}, False),
     ([*OLD_BEATS, *OLD_CLIPS, pause(20.0, 1.5, card="A CARD NOBODY ASKED FOR")], {}, True),
+    ([*OLD_BEATS, *OLD_CLIPS, {"at": 3.0, "dur": 1.0, "label": "NO CLIP"}], {}, True),
     ([*OLD_BEATS, *OLD_CLIPS], {"source": "D:/moved/ALL.d.desilenced.mp4"}, True),   # the name of the file is asked, not its folder
     ([*OLD_BEATS, *OLD_CLIPS], {"source": "spine/ALL.c.desilenced.mp4"}, False),
     ([*OLD_BEATS, *OLD_CLIPS], {"source": None}, False),
@@ -281,6 +283,22 @@ def test_what_fits(outside: Outside, pauses: object, more: Mapping[str, Any], fi
     G.card_pauses(run_state(outside.project))
     assert ("bake_card_pauses.py" not in outside.asked) == fits
     assert ("bake_clip_insert.py" not in outside.asked) == fits
+
+
+def test_the_length_of_a_beat_is_compared_at_two_decimals(outside: Outside) -> None:
+    give_beats(outside.project, "0:12.5 [BRAAM] spine pause 1.254 s\n")
+    settled(outside.project, [pause(12.4, 1.25, beat="BRAAM-1")], seconds=71.25)
+    assert step(G.card_pauses(run_state(outside.project)), NODE)[0] == "ran"
+    assert outside.asked == GATES
+
+
+def test_a_clip_without_an_id_is_never_there_from_before(outside: Outside) -> None:
+    """The plan calls it None, a sidecar has no name for it."""
+    give_clips(outside.project, [{"splice_at": 33.5}])
+    film(outside.project, "assets/clip-inserts/None.mp4", 4.0)
+    settled(outside.project, [pause(33.4, 4.0, clip="C:/a.mp4")], seconds=74.0)
+    assert step(G.card_pauses(run_state(outside.project)), NODE)[0] == "ran"
+    assert outside.asked == ["bake_clip_insert.py", *GATES]
 
 
 @pytest.mark.parametrize("sidecar", [None, "", "[]", "{"])

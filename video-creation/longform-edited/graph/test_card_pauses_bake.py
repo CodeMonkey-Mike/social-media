@@ -161,10 +161,19 @@ def test_a_cover_plan_that_ends_the_run(outside: Outside, plan: str, error: type
     assert outside.asked == []
 
 
+def test_the_cover_plan_is_read_before_the_edit_plan(outside: Outside) -> None:
+    """Each of these ends the run."""
+    put(outside.project, "COVER-PLAN.json", '{"clip_inserts": ["CLIP-1"]}')
+    (outside.project / "EDIT-PLAN.md").write_bytes(b"\xff")
+    with pytest.raises(AttributeError):
+        G.card_pauses(run_state(outside.project))
+
+
 # ── the beat pauses of the edit plan ────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize(("events", "entries"), [
     ("0:12.5 [BRAAM] spine pause 1 s\n", "12.5@1.0:BRAAM-1"),
     ("12:07.5\t[BRAAM] SPINE PAUSE  2.25s AT 730\n", "730.0@2.25:BRAAM-1"),
+    ("2:05.5 [BRAAM] spine pause 1 s\n", "125.5@1.0:BRAAM-1"),
     ("0:12.5 [BRAAM] spine pause 1 s, at 40\n", "12.5@1.0:BRAAM-1"),                       # not `at` its second: the row's own counts
     ("0:12.5 [BRAAM] spine pause 1 s at\n\t\n  40.5 s\n", "40.5@1.0:BRAAM-1"),            # it goes on after a line of blanks
     ("0:12.5 [BRAAM] a hit\nnot a row\n  spine pause 1 s\n", "12.5@1.0:BRAAM-1"),         # a line that is no row doesn't end one
