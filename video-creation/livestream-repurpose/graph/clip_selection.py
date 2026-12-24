@@ -2,20 +2,27 @@
 (cut from batch_graph.py, order D3-1).
 
 First its instructions. Then the plan it made: saved from the text it returned, and checked by the cutter itself. A plan
-that can't be used raises ClipPlanError with the message the graph's step fails with.
+that can't be used raises ClipPlanError with the message the graph's step fails with. select_clips is the graph's node,
+which takes the steps in their order.
 
 batch_graph.py keeps the names `clip_prompt_text` and `clip_prompt_template` (skills/clip-evals/clip_evals.py takes them
-from there), `_clip_prompt` and the `lane2_select` node, which starts the agent. It passes in every path: the checks set
+from there), `_clip_prompt` and `lane2_select`. It passes in every path and the call that starts the agent: the checks set
 fakes on batch_graph, and a copy in here would go past them (test_batch_graph_faked_names.py).
 """
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from agent_json import persist_agent_json
+from batch_state import BatchState
+from clip_build import Beat, SpawnAgent
 from intake_graph import read_json
+from livestream_types import BatchUpdate, MediaPaths
+from step_record import record_step
 
 
 class ClipPlanError(Exception):
@@ -73,3 +80,37 @@ def check_plan(plan: dict[str, Any], vertical: Path, scripts: Path) -> float:
         return validate_clip_plan(plan, str(vertical))
     except SystemExit as e:
         raise ClipPlanError(f"clip-plan.json INVALID: {e}") from e
+
+
+# ── the node ────────────────────────────────────────────────────────────────────────────────────────────────────────
+@dataclass(frozen=True)
+class SelectionTools:
+    """What the node uses from outside, for one call of it."""
+    plan: Path                                              # the batch's clip-plan.json
+    log: Path                                               # the strategist's log: each run of it is added at the end
+    scripts: Path                                           # the cutter's folder
+    prompt: Callable[[BatchState], str]                     # batch_graph._clip_prompt
+    media_paths: Callable[[BatchState], MediaPaths]         # where the batch's intake artifacts are, worked out now
+    stamp: Callable[[BatchState, float, Path, int], str]    # batch_graph._evals_selected
+    beat: Beat
+    spawn_agent: SpawnAgent
+
+
+def select_clips(state: BatchState, tools: SelectionTools) -> BatchUpdate:
+    node = "lane2_select"
+    cp = tools.plan
+    if state.get("stub"):
+        return {"steps": record_step(state, node, "stub")}
+    if is_selected(cp):
+        return {"steps": record_step(state, node, "skipped", "clip-plan.json on disk")}
+    tools.beat(state, node, "clip-strategist selecting clips")
+    log = tools.log
+    log_offset = log.stat().st_size if log.is_file() else 0
+    rc, out = tools.spawn_agent(state, node, "clip-strategist", tools.prompt(state), log.name)
+    try:
+        save_plan(rc, out, cp)
+        master_len = check_plan(read_json(cp, {}), tools.media_paths(state)["vertical"], tools.scripts)
+    except ClipPlanError as e:
+        return {"status": "failed", "error": str(e), "steps": record_step(state, node, "failed", str(e))}
+    note = tools.stamp(state, master_len, log, log_offset)
+    return {"steps": record_step(state, node, "ran", f"{len(read_json(cp, {})['clips'])} clips planned; {note}")}

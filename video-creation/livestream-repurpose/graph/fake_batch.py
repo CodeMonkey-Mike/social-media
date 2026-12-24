@@ -1,7 +1,8 @@
 """fake_batch.py: a made-up batch, and stand-ins for everything these steps of batch_graph.py start, wait for or ask:
-the batch's side of the build step, the publishing step, the final check, and lane 3 (its process beside the batch, and
-its own graph). For test_batch_build_fan.py, test_batch_publish.py, test_batch_verify.py, test_batch_lane3_process.py
-and test_batch_lane3_graph.py only (order D3-1): nothing else imports it.
+the segments of `run.py`, the batch's side of the build step, the publishing step, the final check, and lane 3 (its
+process beside the batch, and its own graph). For test_batch_build_fan.py, test_batch_publish.py, test_batch_verify.py,
+test_batch_lane3_process.py, test_batch_lane3_graph.py, test_batch_segments.py, test_batch_paths.py and
+test_batch_whole_run.py only (order D3-1): nothing else imports it.
 
 fake_batch() swaps the names on batch_graph for the length of a `with`: every path is in pytest's temp folder, and the
 headless agents, the `run.py <segment>` processes, the look for a running process, the clock, the date and the dashboard
@@ -160,6 +161,7 @@ def fake_batch(root: Path) -> Generator[FakeBatch]:
     batch = FakeBatch(root)
     swaps: dict[str, object] = {
         "REPO_ROOT": root, "BATCHES": batch.registry, "SHORTS": root / "shorts", "DATA": root / "data",
+        "MEDIA": root / "media", "TRANSCRIPTS": root / "transcripts",
         "LANE3_OUT": root / "lane3", "SHORTS_QUEUE": batch.queue, "LONGS_FILE": batch.longs,
         "date": SimpleNamespace(today=batch.today), "time": SimpleNamespace(sleep=batch.sleep), "_beat": batch.beat,
         "pid_alive": batch.pid_alive, "spawn_agent": batch.spawn_agent, "run_segment": batch.run_segment}
