@@ -22,7 +22,8 @@
 #
 # The stages that have left this file (order D3-1, one stage at a time): PRE-PRODUCTION, now preproduction.py; SPINE, now
 # spine_prep.py up to verify_spine and enhance_speech.py around [gate spine]; and PLAN up to [gate plan], now
-# as_recorded_doc.py, cover_plan.py, music_plan.py and plan_gate.py. After that gate, verify_assets is now verify_assets.py.
+# as_recorded_doc.py, cover_plan.py, music_plan.py and plan_gate.py. After that gate, the whiteboard lane of
+# the assets node is now whiteboard_lane.py, and verify_assets is now verify_assets.py.
 #
 # Wave A (built): init_project · research (data-researcher agent) · screenplay
 # (screenplay-strategist agent + the Convention-5 format lint, skills/doc-reference/lint_screenplay.py) ·
@@ -57,7 +58,7 @@ from docset_lint import run_lint_docset  # noqa: E402
 from enhance_speech import (  # noqa: E402  the nodes of the enhanced sound, with the last gate of the spine
     enhance_handoff as enhance_handoff, gate_spine as gate_spine, enhance_remux as enhance_remux)
 from longform_state import LongformState as LongformState, project_dir as _proj, redo_requested as _redo  # noqa: E402
-from media_probe import count_frames as _wb_frames, probe_duration as probe_duration  # noqa: E402
+from media_probe import count_frames, probe_duration as probe_duration  # noqa: E402
 from music_plan import music_plan as music_plan  # noqa: E402  the music plan's node (NODES finds it here)
 from plan_gate import gate_plan as gate_plan  # noqa: E402  the gate after it
 from plan_variety import (  # noqa: E402  the variety rule, for the transitions too, and the ledger stage_longform records in
@@ -75,10 +76,13 @@ from spine_prep import (  # noqa: E402  the spine stage's nodes, and video_pads 
     transcribe as transcribe, verify_spine as verify_spine, video_pads as video_pads)
 from title_card_pause import DEFAULT_CARD_PAUSE  # noqa: E402
 from verify_assets import verify_assets as verify_assets  # noqa: E402  the node after the assets (NODES finds it here)
-from whiteboard_beat import (  # noqa: E402  the assets stage builds the whiteboard beats by them
-    WB_CANVAS, WB_FPS, wb_window_frames as _wb_window_frames)
+from whiteboard_beat import wb_window_frames  # noqa: E402
+from whiteboard_lane import whiteboard_lane as _whiteboard_lane  # noqa: E402  the whiteboard beats, beside the assets node's builders
 sys.path.append(str(C.REPO_ROOT / "scripts"))
 from sibling_repos import chatgpt_image_dir, remotion_dir  # noqa: E402  the toolkit's chatgpt-image + the Remotion repo
+
+# by the names the whiteboard lane had for them while it was here: test_media_probe.py and test_verify_assets.py still use them
+_wb_frames, _wb_window_frames = count_frames, wb_window_frames
 
 
 # ── PLAN ─────────────────────────────────────────────────────────────────────
@@ -97,12 +101,6 @@ BUILDER_OF = {
     "chart": "chart-builder", "diagram": "chart-builder", "title": "slide-builder", "card": "slide-builder",
     "whiteboard": "whiteboard-builder",   # NOT in the parallel fan-out: the whiteboard lane (_whiteboard_lane) drives it
 }
-# the whiteboard lane's render (whiteboard-beat.md, clip row): the minimal public dir. Work dirs stay on C:, never D:
-# (D: is a removable drive, often unplugged; Mike, 2026-11-08)
-CHUNKED_RENDER = C.REPO_ROOT / "video-creation" / "skills" / "chunked-render" / "chunked_render.py"
-WB_PUBLIC_DIR = C.REPO_ROOT / "video-creation" / "whiteboard" / "demo" / "pub"
-WB_BEATS_DIR = remotion_dir() / "src" / "whiteboard" / "beats"
-ROOT_TSX = remotion_dir() / "src" / "Root.tsx"
 
 
 def _container_theme_prompt(proj: Path) -> str:
@@ -197,232 +195,6 @@ def mid_frame(video: Path, dest: Path) -> Optional[Path]:
     r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{d / 2:.3f}", "-i", str(video), "-frames:v", "1", str(dest)],
                        capture_output=True, text=True)
     return dest if r.returncode == 0 and dest.is_file() else None
-
-
-# ── the WHITEBOARD lane (video-creation/skills/whiteboard-beat/whiteboard-beat.md, procedure steps 2-4) ──────────────
-# Runs BESIDE the five-builder fan-out (its own thread) but its beats run ONE AT A TIME: every whiteboard-builder edits
-# the shared kit (remotion/src/whiteboard/*.tsx) and Root.tsx and bundles Remotion for its stills, so two at once would
-# collide. Per beat: the brief (written from COVER-PLAN `whiteboards[]`) -> whiteboard-builder (scene comp + still QA)
-# -> visual-qa on its stills (one rebuild round with the defects) -> chunked-render to assets/whiteboard/<id>.mp4 ->
-# verified from disk (frame count == the window, no audio). The common visual-qa pass then opens the clip's mid frame.
-
-def _ar_face_windows(proj: Path) -> list[tuple[float, float]]:
-    """FACE windows from AS-RECORDED.md (the same table the coverage node reads)."""
-    ar = C.doc(proj, "as_recorded")
-    if not ar.is_file():
-        return []
-    return [(float(m.group(1)), float(m.group(2))) for m in
-            re.finditer(r"^\|\s*\d+\s*\|\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*\|", ar.read_text(encoding="utf-8"), re.M)]
-
-
-def _wb_words(wj: Optional[Path], a: float, z: float) -> list[tuple[float, str]]:
-    """[(spine_s, word)] spoken inside [a, z] from the final spine's Whisper words JSON."""
-    try:
-        segs = json.loads(Path(wj).read_text(encoding="utf-8")).get("segments", []) if wj else []
-    except Exception:
-        return []
-    out = []
-    for s in segs:
-        for w in s.get("words") or []:
-            t = float(w.get("start", -1))
-            if a - 0.05 <= t <= z + 0.05:
-                out.append((t, str(w.get("word", w.get("text", ""))).strip()))
-    return out
-
-
-def _wb_registered(comp: str) -> bool:
-    try:
-        root = ROOT_TSX.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return False
-    return f'id="{comp}"' in root or f"id='{comp}'" in root or f"id={{'{comp}'}}" in root
-
-
-def _wb_sha(path: Path) -> Optional[str]:
-    import hashlib
-    return hashlib.sha256(path.read_bytes()).hexdigest()[:16] if path.is_file() else None
-
-
-def _wb_stills(qa_dir: Path) -> list[Path]:
-    return sorted(p for p in qa_dir.glob("*.png") if p.is_file()) if qa_dir.is_dir() else []
-
-
-def _wb_brief(proj: Path, row: dict[str, Any], wj: Optional[Path], plan: dict[str, Any]) -> Path:
-    """whiteboard-beat.md procedure step 2: the brief, beside the clip (regenerated from COVER-PLAN every run)."""
-    wid, a, z = str(row["id"]), float(row["tIn"]), float(row["tOut"])
-    dest = proj / "assets" / "whiteboard" / f"{wid}.brief.md"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    faces_in = [(fa, fz) for fa, fz in _ar_face_windows(proj) if fa < z and fz > a]
-    ch = str(row.get("chapter") or "")
-    theme = (plan.get("chapter_themes") or {}).get(ch) or {}
-    cues = row.get("cues") or []
-    L = [f"# {wid} whiteboard beat brief ({proj.name})", "",
-         "_Written by the longform graph's `assets` node from COVER-PLAN.json `whiteboards[]` (whiteboard-beat.md procedure step 2). "
-         "Regenerated on every run: change COVER-PLAN.json, never this file._", "",
-         f"- **Window on the FINAL spine:** in {a:.3f} s, out {z:.3f} s = {z - a:.3f} s = {_wb_window_frames(row)} frames at {WB_FPS} fps. "
-         f"LOCAL time 0 = {a:.3f} s on the spine; every cue is local seconds.",
-         f"- **Comp id:** `{row['comp']}` -> `{(WB_BEATS_DIR / (row['comp'] + '.tsx')).as_posix()}` (FPS {WB_FPS}, DUR "
-         f"{_wb_window_frames(row)}), registered in `Root.tsx` at {WB_CANVAS}, no audio.",
-         f"- **Pen:** `{row['pen']}` · **Canvas:** {WB_CANVAS} (longform-edited: the full frame).",
-         f"- **Chapter:** {ch or '?'}" + (f" · accent {theme.get('accent')} ({theme.get('accent_name', '')}) for the ONE highlight mark "
-                                         "of the beat; the pen is otherwise unchanged" if theme.get("accent") else ""),
-         f"- **Fact source:** `{C.doc(proj, 'data')}`. Numbers allowed on screen: "
-         + (", ".join(str(n) for n in row.get("numbers") or []) or "NONE (labels are words only)") + ".",
-         f"- **Do not draw:** {row.get('do_not_draw') or '(nothing named; still obey DATA.md do-not-air)'}",
-         "- **FACE interruptions inside the window:** "
-         + ("; ".join(f"{fa:.2f}-{fz:.2f} s (local {fa - a:.2f}-{fz - a:.2f}): the clip keeps running under Mike's face, so draw "
-                      "nothing new there; the cover returns on the next word" for fa, fz in faces_in) if faces_in else "none") + ".",
-         f"- **Screenplay line:** {row.get('screenplay') or '(see SCREENPLAY.md WHITEBOARD lines)'}", "",
-         "## The scene (what is drawn, in what order, the payoff)", "", str(row.get("scene", "")).strip(), ""]
-    if cues:
-        L.extend(["## Draw-on cues the plan proposes (re-derive every time from the word timings below)", ""])
-        for c in cues:
-            L.append(f"- {json.dumps(c, ensure_ascii=False) if isinstance(c, dict) else c}")
-        L.append("")
-    L.extend(["## The words in the window (verbatim)", "", f"> {str(row.get('words', '')).strip()}", "",
-              "| local s | spine s | word |", "|---|---|---|"])
-    for t, w in _wb_words(wj, a, z):
-        L.append(f"| {t - a:.2f} | {t:.2f} | {w} |")
-    dest.write_text("\n".join(L).replace("\u2014", ", ") + "\n", encoding="utf-8", newline="\n")
-    return dest
-
-
-def _wb_stills_qa(state: LongformState, node: str, proj: Path, row: dict[str, Any], stills: list[Path], qa_dir: Path, sha: Optional[str]) -> dict[str, Any]:
-    """visual-qa on the builder's stills BEFORE the render (cheap); the verdict is kept with the comp file's hash so an
-    unchanged comp is never re-judged and a changed one always is."""
-    wid = str(row["id"])
-    new_dest = qa_dir / "VISUAL-QA.new.json"
-    new_dest.unlink(missing_ok=True)
-    prompt = (f"Visual QA of whiteboard beat {wid} for the longform-edited project `{proj.name}` (folder `{proj}`): STILLS from its "
-              f"Remotion scene `{row['comp']}`, BEFORE the clip is rendered. The contract is `video-creation/skills/whiteboard-beat/"
-              "whiteboard-beat.md` (its Lessons section lists the defects a builder stops seeing) and `video-creation/whiteboard/"
-              f"whiteboard.md`. Pen `{row['pen']}` (paper-pastel = paper + pencil-pastel strokes; neon-ink = black + gold glow), canvas "
-              f"{WB_CANVAS}, the brief `{proj / 'assets' / 'whiteboard' / (wid + '.brief.md')}`. Open EVERY still and check: "
-              "every label fully inside the canvas with margin; nothing overlapping; two words never read as one (word gaps); "
-              "decimals legible; the ONLY numbers on screen are "
-              + (", ".join(str(n) for n in row.get("numbers") or []) or "none") +
-              " (from DATA.md); no em dash; each object reads as what it is; draw order sane (no shadow or label before its object); "
-              "the pen correct. Stills (the beat draws on, so early frames are partly drawn by design):\n"
-              + "\n".join(f"- `{s}`" for s in stills)
-              + f"\nReturn your JSON verdict ({{\"assets\": [{{\"path\", \"verdict\": \"PASS|FAIL\", \"defects\": [], \"fix\": \"\"}}]}}) "
-                f"AND save it to EXACTLY `{new_dest}` with Bash (a quoted heredoc). Every still listed must appear with PASS or FAIL.")
-    rc, out = C.spawn_agent(state, node, "visual-qa", prompt, f"agent-assets-wb-qa-{wid}-{proj.name}.log")
-    if not C.persist_agent_json(out, new_dest, want_key="assets"):
-        return {"comp_sha": sha, "pass": False, "defects": [f"visual-qa returned no usable verdict (rc {rc})"], "assets": []}
-    got = json.loads(new_dest.read_text(encoding="utf-8")).get("assets", [])
-    new_dest.unlink(missing_ok=True)
-    by = {Path(str(x.get("path", ""))).name: x for x in got}
-    defects = []
-    for s in stills:
-        v = by.get(s.name)
-        if v is None:
-            defects.append(f"{s.name}: never opened by visual-qa")
-        elif str(v.get("verdict", "")).upper() != "PASS":
-            defects.append(f"{s.name}: " + "; ".join(v.get("defects") or [])[:400] + f" -> FIX: {str(v.get('fix', ''))[:300]}")
-    verdict = {"comp_sha": sha, "pass": not defects, "defects": defects, "assets": got, "at": C.now_iso()}
-    C.write_json_atomic(qa_dir / "VISUAL-QA.json", verdict)
-    return verdict
-
-
-def _wb_builder_prompt(proj: Path, row: dict[str, Any], brief: Path, wj: Optional[Path], qa_dir: Path, feedback: str) -> str:
-    wid, comp = str(row["id"]), str(row["comp"])
-    return (f"Build whiteboard beat {wid} for the longform-edited project `{proj.name}` (folder `{proj}`), exactly per "
-            "`video-creation/skills/whiteboard-beat/whiteboard-beat.md` and your agent definition (read both first).\n"
-            f"Brief (the window, the scene, the numbers allowed, the do-not-draw, the words with their times): `{brief}`. Word timings "
-            f"(the FINAL spine's Whisper words JSON, the cue source): `{wj}`; the beat is {float(row['tIn']):.3f}-{float(row['tOut']):.3f} s "
-            f"on that spine (local 0 = {float(row['tIn']):.3f}). Fact source: `{C.doc(proj, 'data')}`.\n"
-            f"Comp id EXACTLY `{comp}`: write `{(WB_BEATS_DIR / (comp + '.tsx')).as_posix()}` (export the component, FPS = "
-            f"{WB_FPS}, DUR = {_wb_window_frames(row)}) and register it in `{ROOT_TSX.as_posix()}` as "
-            f"`<Composition id=\"{comp}\" ... width={{1920}} height={{1080}} />`. Pen `{row['pen']}`, canvas {WB_CANVAS} (the full frame).\n"
-            f"QA stills: at least 6 frames (`npx remotion still`, bundle / work dirs on C: (%TEMP%), NEVER D:, public dir "
-            f"`{WB_PUBLIC_DIR.as_posix()}`, NEVER the shared assets folder) "
-            f"written into `{qa_dir}` as `{wid}-f<frame>.png`, never into assets/. Write your CUES table (local s, spine s, the word, "
-            f"what draws) to `{proj / 'assets' / 'whiteboard' / (wid + '.cues.md')}` (the edit-plan author hangs the draw-on SFX on it).\n"
-            "Do NOT render the clip (the graph renders it through chunked-render once visual-qa clears your stills). Other whiteboard "
-            f"beats of this video may already exist in {WB_BEATS_DIR.as_posix()}/: reuse their kit objects, never edit their scene "
-            "files. Never touch the spine, the transcript or a project document. Return the report your agent definition specifies."
-            + feedback)
-
-
-def _whiteboard_lane(state: LongformState, node: str, proj: Path, todo: list[dict[str, Any]], prev: dict[str, Any], wj: Optional[Path], plan: dict[str, Any]) -> list[str]:
-    """Build, QA and render every whiteboard id in `todo`, one at a time. Returns the problems (empty = all rendered)."""
-    problems = []
-    redo = _redo(state, node)
-    env_extra = {}
-    for e in todo:
-        row, wid = e["row"], e["id"]
-        comp = str(row["comp"])
-        comp_file = WB_BEATS_DIR / f"{comp}.tsx"
-        qa_dir = proj / "_previews" / "qa" / "whiteboard" / wid
-        qa_dir.mkdir(parents=True, exist_ok=True)
-        out = proj / "assets" / "whiteboard" / f"{wid}.mp4"
-        brief = _wb_brief(proj, row, wj, plan)
-        feedback = qa_feedback(prev, [e])          # the rendered clip failed the common visual-qa pass and was moved aside
-        rebuild = redo or bool(feedback)
-        verdict = None
-        for rnd in (1, 2):
-            sha = _wb_sha(comp_file)
-            if not rebuild and sha and _wb_registered(comp):
-                try:
-                    v = json.loads((qa_dir / "VISUAL-QA.json").read_text(encoding="utf-8"))
-                    verdict = v if v.get("comp_sha") == sha else None
-                except Exception:
-                    verdict = None
-            if rebuild or not sha or not _wb_registered(comp) or not _wb_stills(qa_dir) or (verdict and not verdict.get("pass")):
-                if verdict and not verdict.get("pass"):
-                    feedback += ("\nYour previous build of this beat FAILED visual-qa on its stills; fix exactly these and re-shoot "
-                                 "the stills:\n" + "\n".join(f"- {d}" for d in verdict.get("defects") or []))
-                old = _wb_stills(qa_dir)
-                if old:
-                    aside = qa_dir / f"_old-{_wb_stamp()}"
-                    aside.mkdir(parents=True, exist_ok=True)
-                    for s in old:
-                        shutil.move(str(s), str(aside / s.name))
-                rc, _ = C.spawn_agent(state, node, "whiteboard-builder", _wb_builder_prompt(proj, row, brief, wj, qa_dir, feedback),
-                                        f"agent-assets-whiteboard-{wid}-{proj.name}.log")
-                print(f"[longform] {node}: whiteboard-builder {wid} exit {rc}", flush=True)
-                rebuild, verdict, feedback = False, None, ""
-                sha = _wb_sha(comp_file)
-                if not sha or not _wb_registered(comp):
-                    problems.append(f"{wid}: the builder left no registered comp {comp} ({comp_file.name} / Root.tsx)")
-                    break
-                if len(_wb_stills(qa_dir)) < 3:
-                    problems.append(f"{wid}: the builder wrote {len(_wb_stills(qa_dir))} QA still(s) into {qa_dir} (at least 3 needed)")
-                    break
-            if verdict is None:
-                print(f"[longform] {node}: visual-qa on {wid}'s {len(_wb_stills(qa_dir))} still(s)", flush=True)
-                verdict = _wb_stills_qa(state, node, proj, row, _wb_stills(qa_dir), qa_dir, sha)
-            if verdict.get("pass"):
-                break
-            if rnd == 2:
-                problems.append(f"{wid}: stills still FAIL visual-qa after one rebuild: " + " | ".join(verdict.get("defects") or [])[:500])
-        if not (verdict and verdict.get("pass")):
-            if not any(p.startswith(wid + ":") for p in problems):
-                problems.append(f"{wid}: no visual-qa PASS on its stills")
-            continue
-        want = _wb_window_frames(row)
-        args = [sys.executable, "-u", str(CHUNKED_RENDER), "--comp", comp, "--out", str(out), "--public-dir", str(WB_PUBLIC_DIR),
-                "--crf", "18", "--no-audio", "--label", f"{proj.name}-wb-{wid}"]
-        print(f"[longform] {node}: rendering {wid} ({comp}, {want} frames) -> {out}", flush=True)
-        rc, _ = C.run_streaming(args, state, node, env_extra=env_extra)
-        if rc != 0 or not out.is_file():
-            problems.append(f"{wid}: chunked-render failed (rc {rc}; a re-drive resumes its chunks)")
-            continue
-        got = _wb_frames(out)
-        if got is None or abs(got - want) > 1:
-            problems.append(f"{wid}: rendered {got} frames, the window is {want} ({comp}'s DUR must be round((out - in) * {WB_FPS}))")
-            rej = proj / "_previews" / "qa" / "rejected"
-            rej.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(out), str(rej / f"{out.stem}.frames{got}{out.suffix}"))
-            continue
-        C.write_json_atomic(qa_dir / "render.json", {"comp": comp, "comp_sha": _wb_sha(comp_file), "frames": got,
-                                                      "out": str(out), "at": C.now_iso()})
-    return problems
-
-
-def _wb_stamp() -> str:
-    from datetime import datetime
-    return datetime.now().strftime("%Y%m%d-%H%M%S")
 
 
 def assets(state: LongformState) -> C.NodeUpdate:
