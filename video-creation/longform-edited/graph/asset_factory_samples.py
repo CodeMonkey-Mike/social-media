@@ -13,6 +13,7 @@ from collections.abc import Callable, Mapping, Sequence, Set
 from pathlib import Path
 from typing import Any, NamedTuple
 
+import asset_factory
 import common as C
 import longform_graph as G
 import pytest
@@ -178,7 +179,7 @@ class Outside:
 # ── the node, run on them ───────────────────────────────────────────────────────────────────────────────────────────
 def use_lane(monkeypatch: pytest.MonkeyPatch, lane: Lane) -> None:
     """Puts a whiteboard lane where the assets node takes its own from. The one place that knows where that is."""
-    monkeypatch.setattr(G, "_whiteboard_lane", lane)
+    monkeypatch.setattr(asset_factory, "whiteboard_lane", lane)
 
 
 def stand_in(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Outside:

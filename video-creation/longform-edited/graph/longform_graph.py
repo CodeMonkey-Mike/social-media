@@ -22,8 +22,8 @@
 #
 # The stages that have left this file (order D3-1, one stage at a time): PRE-PRODUCTION, now preproduction.py; SPINE, now
 # spine_prep.py up to verify_spine and enhance_speech.py around [gate spine]; and PLAN up to [gate plan], now
-# as_recorded_doc.py, cover_plan.py, music_plan.py and plan_gate.py. After that gate, the whiteboard lane of
-# the assets node is now whiteboard_lane.py, and verify_assets is now verify_assets.py.
+# as_recorded_doc.py, cover_plan.py, music_plan.py and plan_gate.py. After that gate, assets is now asset_factory.py, with
+# its whiteboard lane in whiteboard_lane.py, and verify_assets is now verify_assets.py.
 #
 # Wave A (built): init_project · research (data-researcher agent) · screenplay
 # (screenplay-strategist agent + the Convention-5 format lint, skills/doc-reference/lint_screenplay.py) ·
@@ -47,18 +47,22 @@ import common as C  # noqa: E402
 import board_gate  # noqa: E402  the motion gate of a draft's board passages
 from as_recorded_doc import as_recorded as as_recorded  # noqa: E402  the as-recorded node (NODES finds it here)
 from asset_expectations import asset_expectations as asset_expectations  # noqa: E402  (vertical_graph reaches it through this module)
+from asset_factory import assets as assets  # noqa: E402  the assets node (NODES finds it here)
 from asset_files import (  # noqa: E402  (vertical_graph and short_graph reach them through this module)
     IMAGE_EXT as IMAGE_EXT, VIDEO_EXT as VIDEO_EXT, asset_files as asset_files)
 from asset_folders import ASSET_FOLDERS as ASSET_FOLDERS  # noqa: E402  (vertical_graph reaches it through this module)
+from builder_jobs import BUILDER_OF as BUILDER_OF  # noqa: E402  (vertical_graph reaches it through this module)
 from chapter_headers import card_titles as card_titles  # noqa: E402  (its test takes it here)
 from clips_to_watch import with_clips as _with_clips, write_clips_to_watch as write_clips_to_watch  # noqa: E402  (its test takes the second here)
 from comp_name import pascal as pascal  # noqa: E402  (short_graph and vertical_graph reach it through this module)
+from container_look import container_theme_prompt as _container_theme_prompt  # noqa: E402  for the comp-builder's prompt
 from cover_plan import coverage as coverage  # noqa: E402  the coverage node (NODES finds it here)
 from docset_lint import run_lint_docset  # noqa: E402
 from enhance_speech import (  # noqa: E402  the nodes of the enhanced sound, with the last gate of the spine
     enhance_handoff as enhance_handoff, gate_spine as gate_spine, enhance_remux as enhance_remux)
 from longform_state import LongformState as LongformState, project_dir as _proj, redo_requested as _redo  # noqa: E402
 from media_probe import count_frames, probe_duration as probe_duration  # noqa: E402
+from middle_frame import mid_frame as mid_frame  # noqa: E402  (vertical_graph and short_graph reach it through this module)
 from music_plan import music_plan as music_plan  # noqa: E402  the music plan's node (NODES finds it here)
 from plan_gate import gate_plan as gate_plan  # noqa: E402  the gate after it
 from plan_variety import (  # noqa: E402  the variety rule, for the transitions too, and the ledger stage_longform records in
@@ -77,248 +81,16 @@ from spine_prep import (  # noqa: E402  the spine stage's nodes, and video_pads 
 from title_card_pause import DEFAULT_CARD_PAUSE  # noqa: E402
 from verify_assets import verify_assets as verify_assets  # noqa: E402  the node after the assets (NODES finds it here)
 from whiteboard_beat import wb_window_frames  # noqa: E402
-from whiteboard_lane import whiteboard_lane as _whiteboard_lane  # noqa: E402  the whiteboard beats, beside the assets node's builders
+from whiteboard_lane import whiteboard_lane  # noqa: E402
 sys.path.append(str(C.REPO_ROOT / "scripts"))
-from sibling_repos import chatgpt_image_dir, remotion_dir  # noqa: E402  the toolkit's chatgpt-image + the Remotion repo
+from sibling_repos import remotion_dir  # noqa: E402  the Remotion repo
 
 # by the names the whiteboard lane had for them while it was here: test_media_probe.py and test_verify_assets.py still use them
 _wb_frames, _wb_window_frames = count_frames, wb_window_frames
+_whiteboard_lane = whiteboard_lane   # by the name the assets node had for it: whiteboard_samples.py runs the lane by it
 
 
 # ── PLAN ─────────────────────────────────────────────────────────────────────
-
-# ── Wave D node 1+2 (2026-09-28): the ASSET FACTORY fan-out + the reconcile gate ─────────────
-# The five builder agents (slide-builder · chart-builder · receipt-capturer · envato-sourcer ·
-# image-gen) run IN PARALLEL: each owns a different browser (headless Chromium ×3, the dedicated
-# envato-profile, the dedicated chatgpt-profile), so nothing collides. Every builder gets ONLY the
-# ids that are still missing on disk (idempotent re-drives; `--redo assets` rebuilds everything),
-# writes to the FIXED comp-build §10 folders, and the node verifies FROM DISK. Then `visual-qa`
-# opens every asset once and its JSON verdict is persisted; `verify_assets` is the pure-code
-# reconcile (zero orphans, no byte-duplicate b-roll, audio stripped, visual-qa clean).
-
-BUILDER_OF = {
-    "envato": "envato-sourcer", "chatgpt": "image-gen", "receipt": "receipt-capturer", "clip-insert": "receipt-capturer",
-    "chart": "chart-builder", "diagram": "chart-builder", "title": "slide-builder", "card": "slide-builder",
-    "whiteboard": "whiteboard-builder",   # NOT in the parallel fan-out: the whiteboard lane (_whiteboard_lane) drives it
-}
-
-
-def _container_theme_prompt(proj: Path) -> str:
-    """The per-video CONTAINER THEME clause for the builders and visual-qa (GRAPH-PROGRESS.json settings.container_theme)."""
-    if C.container_theme(proj) != "light":
-        return _container_accent_prompt(proj)   # a DARK video's accent (canton, solana) reaches the builders too (2026-12-13)
-    return ("CONTAINER THEME = LIGHT (Mike's per-video ruling, GRAPH-PROGRESS.json settings.container_theme; README section "
-            "'LIGHT THEME'): every CSS container, system-design diagram and animated-chart state is built on the locked "
-            "stylesheet PLUS `video-creation/longform-edited/skills/container-reference/container-canonical-light.css` loaded "
-            "right after it (warm off-white page, white cards with a hairline border, near-black text, the darkened accents, "
-            "glows become tinted rings, SVG glow filters dropped, grid/axis/wire tokens from that file). Same anatomy, type, "
-            "sizes and rules; only the palette. A white / off-white frame is the INTENDED look for this video, not a failed "
-            "capture; palette drift is judged against the LIGHT tokens. Receipts and real marks keep their real pixels.\n"
-            + _container_accent_prompt(proj))
-
-
-def _container_accent_prompt(proj: Path) -> str:
-    """The per-video ACCENT stylesheet clause (GRAPH-PROGRESS.json settings.container_accent): a third file loaded after the
-    theme file that re-maps only the accent / text / page tokens to a brand palette (Mike 2026-11-04, quant)."""
-    css = C.container_accent_css(proj)
-    if not css:
-        return ""
-    return (f"CONTAINER ACCENT = `{C.container_accent(proj)}` (Mike's per-video ruling, GRAPH-PROGRESS.json settings.container_accent): "
-            f"load `{css}` right after {'the light file' if C.container_theme(proj) == 'light' else 'container-canonical.css (dark)'}. It re-maps ONLY the page / card / text / accent tokens "
-            "(read the file: the page and the accent colours, the --acc-rgb ring tint, the chart accent); every other rule, the "
-            "anatomy, the type and the sizes stay the locked stylesheet's. Palette drift is judged against THAT file's tokens.\n")
-
-
-def _builder_prompt(builder: str, proj: Path, fs: Optional[Path], todo: list[dict[str, Any]], done: list[str], prev: Optional[dict[str, Any]] = None) -> str:
-    plan_p, broll_p = C.doc(proj, "cover_plan"), C.doc(proj, "broll_plan")
-    themes = {}
-    try:
-        themes = json.loads(plan_p.read_text(encoding="utf-8")).get("chapter_themes") or {}
-    except Exception:
-        themes = {}
-    common = (f"Project `{proj.name}`, folder `{proj}`. Worklists: `{broll_p}` (your table) and the source of truth "
-              f"`{plan_p}` (per-slot notes, spoken lines, bench). Numbers + phrasing guards: `{C.doc(proj, 'data')}`. "
-              f"As-built script with timecodes: `{C.doc(proj, 'as_recorded')}`. FINAL spine: `{fs}`.\n"
-              + (("CHAPTER THEMES (Mike, 2026-10-10: every chapter has its own visual differential, mirroring its music bed; "
-                  "COVER-PLAN.json `chapter_themes`, printed at the top of the BROLL-PLAN): " + json.dumps(themes, ensure_ascii=False)
-                  + ". A chart / slide / container built for a chapter uses THAT chapter's accent as its lit colour (the locked stylesheet "
-                  "otherwise unchanged; receipts and real marks keep their real pixels); a ChatGPT image built for a chapter uses THAT "
-                  "chapter's image_style ('house' = the persona look). Read the row's beat (CHn@...) to know its chapter.\n")
-                 if themes else "")
-              + _container_theme_prompt(proj)
-              + f"Build ONLY these ids (everything else on disk is done, leave it alone): "
-              + ", ".join(f"{e['id']} -> assets/{e['folder']}/" for e in todo)
-              + (f".\nAlready present, do NOT rebuild: {', '.join(done)}." if done else ".")
-              + "\nName every output `<id>.<ext>` or `<id>-<slug>.<ext>` (state variants `<id>-<state>.png`) INSIDE the folder "
-                "named for it; never another folder, never a separate render-assets/. No em dashes on screen. QA-open every "
-                "file before returning, then return the per-id report your agent definition specifies. The graph verifies the "
-                "files from disk and `visual-qa` opens every one.")
-    # Only the image-gen brief names the generator, so only it needs the toolkit (a missing toolkit must not stop
-    # the slide, chart, receipt or envato builders).
-    gen_batch = (chatgpt_image_dir() / "gen_batch.py").as_posix() if builder == "image-gen" else "gen_batch.py"
-    extra = {
-        "slide-builder": "\nTITLE SLIDES (`title-card-*` ids) -> assets/title-slides/, CARD SLIDES -> assets/card-slides/; HTML source "
-                         "for all frames in assets/slide-sources/containers.html; 1920x1080; the locked container-canonical.css.",
-        "chart-builder": "\nType 1 ANIMATED charts -> assets/charts/<id>.html + <id>-<state>.png (start/mid/payoff states = the design "
-                         "spec for the comp's real useCurrentFrame animation, plus the what-moves-when note); Type 2 SYSTEM-DESIGN "
-                         "diagrams -> assets/diagrams/<id>.html + <id>-<state>.png (one PNG per state, shared elements pixel-identical). "
-                         "Every number from DATA.md only.",
-        "receipt-capturer": "\nPlaywright Python, 1920 wide, device-scale 2, whole readable region (the comp does the push-in); "
-                            "open and LOOK at every capture; a bot wall / blank / paywall is a FLAG, never shipped. State the capture "
-                            "timestamp and every VERIFY answer.",
-        "envato-sourcer": "\nOne clip per slot via the canonical envato-broll tooling on the envato-profile only (one download at a time); "
-                          "trim to slot + ~1s handles, 1080p H.264, STRIP AUDIO (-an), no two slots alike, no watermark/text. A slot "
-                          "with no clean match is FLAGGED, not filled off-tone.",
-        "image-gen": "\nBrowser pipeline only (from the social-media root: python \"" + gen_batch
-                     + "\" --fresh on the chatgpt-profile, sequential, one attempt). House "
-                     "style from persona.json image_generation, UNLESS COVER-PLAN.json carries an `image_style` (a per-video ruling by Mike, "
-                     "printed at the top of the BROLL-PLAN ChatGPT table): then that style replaces the house look for every row. "
-                     "A row with a Reference path is generated FROM that reference image "
-                     "(the real mark, e.g. the Kaspa backwards-K in greenish cyan, never gold); a row with 'none exists (generic "
-                     "approved)' is generic. Every image unique.",
-    }
-    if builder == "receipt-capturer" and any(e["kind"] == "clip-insert" for e in todo):
-        extra["receipt-capturer"] += (
-            "\nCLIP INSERTS (the CLIP-<n> ids above -> assets/clip-inserts/; rule video-creation/longform-edited/skills/clip-inserts/"
-            "clip-inserts.md): a third-party clip that plays with its OWN VOICE while Mike's spine pauses. Capture each with the canonical tool, "
-            "never by hand: `python video-creation/longform-edited/skills/clip-inserts/capture_clip_insert.py --url <source> --start <M:SS.s> "
-            "--end <M:SS.s> --out <project>/assets/clip-inserts/<id>-<slug>.mp4 --caption \"<the plan's caption>\" --expect \"<the plan's expect "
-            "phrase>\"`. The AUDIO IS KEPT (a muted clip insert is a FAIL; the strip-audio rule is for screen recordings only), the caption is "
-            "burned on every frame, 1920x1080 at 30 fps, and Whisper must hear the expected words (the tool prints them: quote them in your "
-            "report). FLAG a clip whose heard words differ from the plan or whose source is gone; never trim a clip into a different meaning.")
-    return common + extra.get(builder, "") + qa_feedback(prev or {}, todo)
-
-
-def mid_frame(video: Path, dest: Path) -> Optional[Path]:
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    d = probe_duration(video) or 0.0
-    r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{d / 2:.3f}", "-i", str(video), "-frames:v", "1", str(dest)],
-                       capture_output=True, text=True)
-    return dest if r.returncode == 0 and dest.is_file() else None
-
-
-def assets(state: LongformState) -> C.NodeUpdate:
-    node = "assets"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    plan_p = C.doc(proj, "cover_plan")
-    if not plan_p.is_file():
-        return C.fail_node(state, node, "COVER-PLAN.json missing")
-    plan = json.loads(plan_p.read_text(encoding="utf-8"))
-    fs = C.final_spine(proj, scope)
-    exp = asset_expectations(plan)
-    if not exp:
-        return C.fail_node(state, node, "the cover plan commits to no renderable assets")
-    for sub in set(ASSET_FOLDERS.values()) | {"slide-sources"}:
-        (proj / "assets" / sub).mkdir(parents=True, exist_ok=True)
-    redo = _redo(state, node)
-    qa_dest = proj / "assets" / "VISUAL-QA.json"
-    prev = {}
-    if qa_dest.is_file() and not redo:
-        try:
-            prev = {Path(a.get("path", "")).name: a for a in json.loads(qa_dest.read_text(encoding="utf-8")).get("assets", [])}
-        except Exception:
-            prev = {}
-    jobs = {}
-    for e in exp:
-        have = asset_files(proj, e)
-        # a partially rejected id (a FAILED state/crop file moved aside for rebuild while a sibling file remains) rebuilds too
-        have_stems = {f.stem for f in have}
-        gone = any(str(a.get("verdict", "")).upper() != "PASS" and qa_names_id(qa_stem(a.get("path", "")), e["id"])
-                   and qa_stem(a.get("path", "")) not in have_stems for a in prev.values())
-        need = redo or not have or gone
-        b = BUILDER_OF[e["kind"]]
-        jobs.setdefault(b, {"todo": [], "done": []})
-        (jobs[b]["todo"] if need else jobs[b]["done"]).append(e if need else e["id"])
-    dispatch = {b: j for b, j in jobs.items() if j["todo"]}
-    # the WHITEBOARD lane runs beside the five builders (its own thread), its beats one at a time (_whiteboard_lane)
-    wb_job = dispatch.pop("whiteboard-builder", None)
-    wb_problems = []
-    if dispatch or wb_job:
-        specs = [(b, _builder_prompt(b, proj, fs, j["todo"], j["done"], prev), f"agent-assets-{b}-{proj.name}.log")
-                 for b, j in dispatch.items()]
-        print(f"[longform] {node}: dispatching {len(specs)} builder(s) in parallel: "
-              + ", ".join(f"{b} ({len(dispatch[b]['todo'])} id(s))" for b in dispatch)
-              + (f"{' + ' if specs else ''}the whiteboard lane ({len(wb_job['todo'])} beat(s), one at a time)" if wb_job else ""),
-              flush=True)
-        from concurrent.futures import ThreadPoolExecutor
-        with ThreadPoolExecutor(max_workers=2) as ex:
-            f_b = ex.submit(C.spawn_agents_parallel, state, node, specs) if specs else None
-            f_w = ex.submit(_whiteboard_lane, state, node, proj, wb_job["todo"], prev, C.words_json(proj, scope), plan) if wb_job else None
-            results = f_b.result() if f_b else {}
-            wb_problems = f_w.result() if f_w else []
-        for b, (rc, out) in results.items():
-            print(f"[longform] {node}: {b} exit {rc}", flush=True)
-        for p in wb_problems:
-            print(f"[longform] {node}: whiteboard lane: {p}", flush=True)
-        if wb_job:   # report the lane in the dispatch count below
-            dispatch["whiteboard-builder"] = wb_job
-    else:
-        print(f"[longform] {node}: every asset already on disk; skipping the builders", flush=True)
-    missing = [e for e in exp if not asset_files(proj, e)]
-    if missing:
-        by_b = {}
-        for e in missing:
-            by_b.setdefault(BUILDER_OF[e["kind"]], []).append(e["id"])
-        return C.fail_node(state, node, "assets still missing after the builders ran: "
-                       + "; ".join(f"{b}: {', '.join(ids)}" for b, ids in by_b.items())
-                       + (" | whiteboard lane: " + " | ".join(wb_problems)[:700] if wb_problems else "")
-                       + " (read graph/data/agent-assets-<builder>-<project>.log; a re-drive dispatches only the missing ids)")
-    # ── visual-qa: every file without a prior PASS (video slots contribute a mid frame); PASSes carry over ──
-    lines, carried, pairs = [], [], []
-    for e in exp:
-        for f in asset_files(proj, e):
-            shown = f
-            if f.suffix.lower() in VIDEO_EXT:
-                shown = mid_frame(f, proj / "_previews" / "qa" / "assets" / f"{f.stem}.mid.png") or f
-            pairs.append((f, shown))
-            pa = prev.get(shown.name)
-            if pa and str(pa.get("verdict", "")).upper() == "PASS":
-                carried.append(pa)
-            else:
-                lines.append(f"- `{shown}`  [{e['kind']} {e['id']}] spec: {e['spec']}")
-    if lines:
-        print(f"[longform] {node}: visual-qa on {len(lines)} file(s) ({len(carried)} prior PASS carried over)", flush=True)
-        new_dest = proj / "assets" / "VISUAL-QA.new.json"
-        new_dest.unlink(missing_ok=True)
-        prompt = (f"Visual QA for the longform-edited project `{proj.name}` (folder `{proj}`): open EVERY asset below and judge it "
-                  "against its spec and the house style per your checklist (containers/diagrams -> container-reference + "
-                  "container-canonical.css; charts -> charts.md; receipts -> the intended content, no blank/bot-wall/cookie banner; "
-                  "b-roll frames -> no watermark/text, dark grade; ChatGPT images -> the named asset with the real mark and colors, "
-                  "house style, no text). A `.mid.png` is the middle frame of the video slot it is named after. Check ONLY the "
-                  "files listed here (the others already carry a verdict); do not re-open the rest of the folder.\n"
-                  + _container_theme_prompt(proj)
-                  + "\n".join(lines)
-                  + f"\nReturn your JSON verdict AND save it to EXACTLY `{new_dest}` with Bash (a quoted heredoc). "
-                    "Every asset listed must appear in `assets` with PASS or FAIL.")
-        rc, out = C.spawn_agent(state, node, "visual-qa", prompt, f"agent-assets-visual-qa-{proj.name}.log")
-        if not C.persist_agent_json(out, new_dest, want_key="assets"):
-            return C.fail_node(state, node, f"visual-qa returned no usable verdict JSON (rc {rc})", out)
-        fresh = json.loads(new_dest.read_text(encoding="utf-8")).get("assets", [])
-        # one entry per file; a fresh verdict (the newest look, even on a file QA re-checked unasked) wins over a carried one
-        by_name = {Path(a.get("path", "")).name: a for a in carried}
-        by_name.update({Path(a.get("path", "")).name: a for a in fresh})
-        merged = list(by_name.values())
-        qa = {"assets": merged,
-              "summary": {"checked": len(merged), "passed": sum(1 for a in merged if str(a.get("verdict", "")).upper() == "PASS"),
-                          "failed": sum(1 for a in merged if str(a.get("verdict", "")).upper() != "PASS"),
-                          "carried_over": len(carried), "fresh": len(fresh)},
-              "must_fix": [a.get("path") for a in merged if str(a.get("verdict", "")).upper() != "PASS"]}
-        C.write_json_atomic(qa_dest, qa)
-        new_dest.unlink(missing_ok=True)
-    else:
-        print(f"[longform] {node}: every file already carries a visual-qa PASS", flush=True)
-    qa = json.loads(qa_dest.read_text(encoding="utf-8"))
-    current = {Path(s).name for _, s in pairs}   # a verdict on a file already moved aside is not this round's
-    fails = [a for a in qa.get("assets", []) if str(a.get("verdict", "")).upper() != "PASS" and Path(str(a.get("path", ""))).name in current]
-    if fails:
-        moved = reject_qa_fails(fails, pairs, proj / "_previews" / "qa" / "rejected")
-        return C.fail_node(state, node, f"visual-qa FAILED {len(fails)} asset(s): "
-                       + "; ".join(f"{Path(a.get('path', '?')).name}: {', '.join(a.get('defects') or [])[:140]}" for a in fails[:8])
-                       + f" (moved {len(moved)} failing file(s) to _previews/qa/rejected/: a re-drive rebuilds ONLY those, with these defects as feedback)")
-    return {"steps": C.record_step(state, node, "ran", f"{len(exp)} asset id(s) built ({len(dispatch)} builder(s) dispatched), visual-qa PASS on {len(qa.get('assets', []))} file(s)")}
-
 
 EP_SKILL = C.SKILLS / "edit-plan-and-cue-sheet"
 GEN_EDITPLAN = EP_SKILL / "gen_editplan.py"
