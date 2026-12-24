@@ -7,9 +7,9 @@ check and the tabs it opens read one answer per tab.
 
 cmd_tabs is imported and called among stand-ins: a made-up session, tab_target answering from a table, and find_chrome,
 shutil.which, check_tabs and subprocess.Popen faked. (Until order D3-1, ticket T25, 2026-12-24, it was lifted out of the
-script's source with ast, on the belief that importing the script needs python-docx. It doesn't: topics_doc.py imports it
-only when it builds a document.) A stand-in is put in every module that has the name, so it holds whichever of them a part
-of cmd_tabs lives in. Nothing opens Chrome or VS Code, nothing reads a session on disk.
+script's source with ast, on the belief that importing the script needs python-docx. It doesn't: only the document's writer,
+topics_docx_write.py, imports it, inside its functions.) A stand-in is put in every module that has the name, so it holds
+whichever of them a part of cmd_tabs lives in. Nothing opens Chrome or VS Code, nothing reads a session on disk.
 
 Run: python -m pytest -q -p no:cacheprovider video-creation/longform-discussion/scripts/test_discussion_tabs.py
 """
