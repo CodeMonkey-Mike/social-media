@@ -1,7 +1,8 @@
-"""spine_check.py: judges a spine file, the film each step of the longform graph's spine stage makes.
+"""spine_check.py: judges a spine file, a film made in the longform graph's spine stage.
 
-spine_check() gives the reason to refuse a file, or None. The spine stage asks it after every step that makes a film, and
-so does the step that puts Mike's enhanced sound back. What is known about a film comes from ffprobe (media_probe.py).
+spine_check() gives the reason to refuse a file, or None. The spine stage asks it about every film an agent makes (compress
+judges its own proxy), and so does the step that puts Mike's enhanced sound back. What is known about a film comes from
+ffprobe (media_probe.py).
 """
 from collections.abc import Sequence
 from pathlib import Path

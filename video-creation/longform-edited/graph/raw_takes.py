@@ -1,7 +1,7 @@
 """raw_takes.py: says which raw takes a spine's low-bitrate proxy is made of.
 
-Before there is a proxy they are chosen, from the masters in the project's raw/ folder. Once there is one, the list that
-to_low_bps.py leaves next to it (`<scope>.lowbps.takes.json`) names them.
+Before there is a proxy they are chosen, from the masters in the project's raw/ folder. Once several are joined into one, the
+list that to_low_bps.py leaves next to it (`<scope>.lowbps.takes.json`) names them; for a single take it writes none.
 """
 import json
 import re
