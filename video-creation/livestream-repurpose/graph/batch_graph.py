@@ -1,63 +1,11 @@
 # batch_graph.py — the BATCH ORCHESTRATOR: one invocation drives a livestream through ALL
 # THREE LANES and refuses to report DONE while any lane is still pending.
 #
-# Built 2026-09-10 after batch `kaspa`: the intake graph printed its LANE FRONTIER banner
-# ("Lane 3's ONLY precondition is its plan file. Do not hold it for Lane 2.") and the
-# human/Claude orchestrator still never invoked Lane 3. An advisory banner cannot stop a
-# lane from being forgotten; only a graph that OWNS the DAG can. This is the "full batch
-# orchestrator" the ORCHESTRATOR-PLAN's Phase 2 section deferred, built to the same rules
-# as every segment: wrap, verify from disk, halt on failure, zero retries, SQLite
-# checkpoints, stub mode, artifacts on disk are the contract.
-#
-# Topology (supervisor; peers never spawn peers):
-#
-#   START -> intake -> register -> launch_lane3 -> lane2_select -> lane2_cut
-#         -> gate_4b (HITL: interrupt unless approved) -> lane2_tighten_plan -> lane2_tighten
-#         -> gate_2nd (HITL) -> lane2_finish -> lane2_build =Send per short=> clip_build
-#         -> lane2_build_join -> lane2_publish -> join_lane3 -> verify_batch -> END
-#
-#   * clip_build    = a SUBGRAPH, one run per short (map-reduce with Send): plan -> images ->
-#                     image_check -> build, image_check looping back to images for a fix round.
-#                     See "the per-short build SUBGRAPH" in clip_build.py.
-#
-#   * intake        = the Wave 1 intake graph, run as a subprocess (`run.py --source`).
-#   * launch_lane3  = Lane 3 runs CONCURRENTLY as its own detached process
-#                     (`run.py lane3 --batch <b>` = drafter agent -> repurpose graph ->
-#                     visual-qa). It is fire-and-VERIFY: join_lane3 waits on it, re-launches
-#                     it if it died, and verify_batch refuses DONE until
-#                     batches.json pipelines.repurpose == "done". A lane can no longer be
-#                     forgotten, and Lane 3 never waits behind a Lane 2 gate.
-#   * Judgment steps spawn HEADLESS CLAUDE AGENTS (`claude -p --agent <name>`) the way
-#     nodes spawn ffmpeg, then verify the agent's ARTIFACT from disk (never its chat text):
-#     clip-strategist -> clip-plan.json · tighten-strategist -> tighten-plan.json ·
-#     lane3-drafter -> <batch>-lane3-plan.json · remotion-builder -> 7-built PASS ·
-#     publish-meta-author -> publish-meta.json · visual-qa -> report (non-fatal).
-#   * The ONLY human gates are Mike's 4b review and 2nd review. They are literal LangGraph
-#     interrupts: the run ends with exit code 2 and prints the resume command;
-#     `run.py batch --batch <b> --resume --approve 4b [--delete 2,5]` continues.
-#     Approvals are ALSO persisted in progress.json `gates`, so a fresh thread honours them.
-#   * `--until 4b|2nd|finish|build|publish` scopes a run (e.g. "up to clip generation only"):
-#     Lane 2 stops there, Lane 3 is still awaited, and the report says what was skipped.
-#   * Every node is redo-safe: it derives "already done" from disk (phase strings written by
-#     the segments themselves) and skips, so `--resume` and re-invocation are always safe.
-#
-# Known limitation: the dashboard heartbeat (lane_progress.json) is one file; while Lane 3
-# runs concurrently its segments overwrite the supervisor's heartbeat and vice versa. The
-# run LOG for each is authoritative (graph/data/batch-<b>.log, lane3-<b>.log).
-#
-# Cut out so far (order D3-1): batch_registry.py (a batch's entry in batches.json), batch_queues.py (look-ups in the
-# posting queues), lanes_report.py (the lanes status report), agent_json.py (saves the JSON an agent returned as text),
-# clip_selection.py (the clip-strategist's plan), tighten_plan.py (the tighten-strategist's plan), review_gates.py
-# (Mike's verdict at a gate), evals_record.py (writes into the evals record), batch_state.py (the graphs' state keys),
-# clip_build.py (builds one short; its own parts: short_build_prompts.py, broll_worklist.py, image_rounds.py,
-# build_slots.py, chatgpt_turns.py), batch_build.py (drives a batch's shorts through their builds), batch_publish.py
-# (stages the built shorts in the posting queue), batch_verdict.py (decides whether the batch is complete),
-# lane3_process.py (keeps lane 3 running beside a batch), lane3_graph.py (lane 3's own graph), step_routes.py (decides
-# where a graph goes after a node), step_record.py (records what a node did), short_row.py (what a short's row in
-# progress.json says), agent_run.py (runs a headless agent), image_generator.py (runs the image generator),
-# stage_lock_tool.py (takes or gives back a stage lock), process_alive.py (says whether a process is alive). The functions
-# here that call them pass this file's own paths, clock and helpers in, because the checks set fakes on THIS module
-# (test_batch_graph_faked_names.py).
+# Its story, its topology and its known limitation are told in batch_wiring.py, which wires the graph. HERE is what only
+# this module can hold: the names the checks set their fakes on, the names run.py, clip_evals.py and the tests take from
+# it, and for each node a thin function that calls the module with its work. What a node uses from outside (paths, clock,
+# agents, segments) goes with that call as a tools object, built from this file's names at that moment: a moved module
+# with a copy of its own would go past the fakes (test_batch_graph_faked_names.py).
 #
 # THE RUNNERS: agent_run.py, image_generator.py, stage_lock_tool.py, process_alive.py, lane3_process.start_process and
 # intake_graph.run_streaming start or look at REAL processes. Each is called by ONE function here (spawn_agent,
@@ -75,14 +23,14 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, List, Mapping, Optional
 
-from langgraph.graph import END, START, StateGraph
-
 import agent_run
 import batch_build
 import batch_publish
 import batch_queues
 import batch_registry
+import batch_segments
 import batch_verdict
+import batch_wiring
 import clip_build
 import clip_selection
 import evals_record
@@ -94,6 +42,7 @@ import lanes_report
 import process_alive
 import review_gates
 import stage_lock_tool
+import step_routes
 import tighten_plan
 from agent_json import persist_agent_json as persist_agent_json
 from batch_state import BatchState as BatchState, ClipBuildState as ClipBuildState, Lane3State
@@ -107,7 +56,6 @@ from intake_graph import (  # noqa: F401
 from livestream_types import BatchUpdate, ClipFiles, ClipUpdate, LanesStatus, MediaPaths, NodeUpdate
 from short_row import is_built as _built, is_deleted
 from step_record import record_step as _step
-from step_routes import after as _after
 
 HERE = Path(__file__).resolve().parent
 RUN_PY = HERE / "run.py"
@@ -319,27 +267,13 @@ def _gate(state: BatchState, gate: str, delete_key: str) -> BatchUpdate:
 
 # ── nodes ────────────────────────────────────────────────────────────────────
 
+def _segment_tools() -> batch_segments.SegmentTools:
+    """What the nodes that are one segment of run.py each use from this file, read at each call: see _clip_tools."""
+    return batch_segments.SegmentTools(intake_done=intake_done, progress=prog, beat=_beat, run_segment=run_segment)
+
+
 def intake(state: BatchState) -> BatchUpdate:
-    node = "intake"
-    _beat(state, node, "checking intake artifacts")
-    if state.get("stub"):
-        rc, out = run_segment(state, node, ["--source", "stub.mkv"])
-        return ({"steps": _step(state, node, "stub")} if rc == 0 else
-                {"status": "failed", "error": out, "steps": _step(state, node, "failed", out)})
-    if intake_done(state):
-        return {"steps": _step(state, node, "skipped", "artifacts on disk")}
-    if not (source := state.get("source")):
-        err = ("intake artifacts are missing and no --source was given; pass the recording "
-               "path to run the intake graph")
-        return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    args = ["--source", source, "--min-sil", str(state.get("min_sil", 0.5))]
-    if state.get("skip_longform"):
-        args.append("--skip-longform")
-    rc, out = run_segment(state, node, args)
-    if rc != 0 or not intake_done(state):
-        err = f"intake graph exit {rc} or artifacts still missing; tail:\n{out[-1200:]}"
-        return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    return {"steps": _step(state, node, "ran")}
+    return batch_segments.run_intake(state, _segment_tools())
 
 
 def register(state: BatchState) -> BatchUpdate:
@@ -427,19 +361,7 @@ def lane2_select(state: BatchState) -> BatchUpdate:
 
 
 def lane2_cut(state: BatchState) -> BatchUpdate:
-    node = "lane2_cut"
-    batch = state["batch"]
-    if state.get("stub"):
-        rc, out = run_segment(state, node, ["cut", "--batch", batch])
-        return ({"steps": _step(state, node, "stub")} if rc == 0 else
-                {"status": "failed", "error": out, "steps": _step(state, node, "failed", out)})
-    if prog(batch).get("clips"):
-        return {"steps": _step(state, node, "skipped", "progress.json past cut")}
-    rc, out = run_segment(state, node, ["cut", "--batch", batch])
-    if rc != 0 or not prog(batch).get("clips"):
-        err = f"cut graph exit {rc}; tail:\n{out[-1200:]}"
-        return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    return {"steps": _step(state, node, "ran", f"{len(prog(batch)['clips'])} clips cut")}
+    return batch_segments.run_cut(state, _segment_tools())
 
 
 def gate_4b(state: BatchState) -> BatchUpdate:
@@ -480,21 +402,7 @@ def lane2_tighten_plan(state: BatchState) -> BatchUpdate:
 
 
 def lane2_tighten(state: BatchState) -> BatchUpdate:
-    node = "lane2_tighten"
-    batch = state["batch"]
-    if state.get("stub"):
-        rc, out = run_segment(state, node, ["tighten", "--batch", batch])
-        return ({"steps": _step(state, node, "stub")} if rc == 0 else
-                {"status": "failed", "error": out, "steps": _step(state, node, "failed", out)})
-    if prog(batch).get("phase") in ("5B-desilenced", "6-transcribed") or \
-            any(str(c.get("phase", "")).startswith("7-") for c in prog(batch).get("clips", [])):
-        return {"steps": _step(state, node, "skipped", f"phase {prog(batch).get('phase')}")}
-    rc, out = run_segment(state, node, ["tighten", "--batch", batch, "--min-sil",
-                                        str(state.get("shorts_min_sil", 0.25))])
-    if rc != 0 or prog(batch).get("phase") != "5B-desilenced":
-        err = f"tighten graph exit {rc}; phase {prog(batch).get('phase')!r}; tail:\n{out[-1200:]}"
-        return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    return {"steps": _step(state, node, "ran", "5B-desilenced")}
+    return batch_segments.run_tighten(state, _segment_tools())
 
 
 def gate_2nd(state: BatchState) -> BatchUpdate:
@@ -502,20 +410,7 @@ def gate_2nd(state: BatchState) -> BatchUpdate:
 
 
 def lane2_finish(state: BatchState) -> BatchUpdate:
-    node = "lane2_finish"
-    batch = state["batch"]
-    if state.get("stub"):
-        rc, out = run_segment(state, node, ["finish", "--batch", batch])
-        return ({"steps": _step(state, node, "stub")} if rc == 0 else
-                {"status": "failed", "error": out, "steps": _step(state, node, "failed", out)})
-    if prog(batch).get("phase") == "6-transcribed" or \
-            any(str(c.get("phase", "")).startswith("7-") for c in prog(batch).get("clips", [])):
-        return {"steps": _step(state, node, "skipped", f"phase {prog(batch).get('phase')}")}
-    rc, out = run_segment(state, node, ["finish", "--batch", batch])
-    if rc != 0 or prog(batch).get("phase") != "6-transcribed":
-        err = f"finish graph exit {rc}; phase {prog(batch).get('phase')!r}; tail:\n{out[-1200:]}"
-        return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    return {"steps": _step(state, node, "ran", "6-transcribed, render-assets staged")}
+    return batch_segments.run_finish(state, _segment_tools())
 
 
 # ── the per-short build step ────────────────────────────────────────────────────
@@ -665,6 +560,8 @@ def verify_batch(state: BatchState) -> BatchUpdate:
 
 # ── routing ──────────────────────────────────────────────────────────────────
 
+_after = step_routes.after      # the graphs' modules take it from step_routes; test_batch_lane3_graph.py from here
+
 def _shorts_skipped(state: BatchState) -> bool:
     """--skip-shorts (Mike's "no clips at all", 2026-12-12). The flag, or the registry marker it leaves
     (pipelines.shorts == "skip"), so a later re-drive without the flag still skips Lane 2."""
@@ -673,42 +570,14 @@ def _shorts_skipped(state: BatchState) -> bool:
     return ((reg_entry(state["batch"]) or {}).get("pipelines") or {}).get("shorts") == "skip"
 
 
-def _after_launch_lane3(state: BatchState) -> str:
-    if state.get("status") == "failed":
-        return END
-    return "join_lane3" if _shorts_skipped(state) else "lane2_select"
-
-
 def build_batch_graph(checkpointer: Any = None) -> Any:
-    g = StateGraph(BatchState)
-    for name, fn in [("intake", intake), ("register", register),
-                     ("launch_lane3", launch_lane3), ("lane2_select", lane2_select),
-                     ("lane2_cut", lane2_cut), ("gate_4b", gate_4b),
-                     ("lane2_tighten_plan", lane2_tighten_plan), ("lane2_tighten", lane2_tighten),
-                     ("gate_2nd", gate_2nd), ("lane2_finish", lane2_finish),
-                     ("lane2_build", lane2_build), ("clip_build", build_clip_graph()),
-                     ("lane2_build_join", lane2_build_join), ("lane2_publish", lane2_publish),
-                     ("join_lane3", join_lane3), ("verify_batch", verify_batch)]:
-        g.add_node(name, fn)
-    g.add_edge(START, "intake")
-    g.add_conditional_edges("intake", _after("intake", "register"))
-    g.add_conditional_edges("register", _after("register", "launch_lane3"))
-    g.add_conditional_edges("launch_lane3", _after_launch_lane3)
-    g.add_conditional_edges("lane2_select", _after("lane2_select", "lane2_cut"))
-    g.add_conditional_edges("lane2_cut", _after("lane2_cut", "gate_4b", until_key="4b"))
-    g.add_conditional_edges("gate_4b", _after("gate_4b", "lane2_tighten_plan"))
-    g.add_conditional_edges("lane2_tighten_plan", _after("lane2_tighten_plan", "lane2_tighten"))
-    g.add_conditional_edges("lane2_tighten", _after("lane2_tighten", "gate_2nd", until_key="2nd"))
-    g.add_conditional_edges("gate_2nd", _after("gate_2nd", "lane2_finish"))
-    g.add_conditional_edges("lane2_finish", _after("lane2_finish", "lane2_build", until_key="finish"))
-    # the build step: fan out one clip_build subgraph run per short (Send), fan back in at the join
-    g.add_conditional_edges("lane2_build", _send_clips, ["clip_build", "lane2_build_join"])
-    g.add_edge("clip_build", "lane2_build_join")
-    g.add_conditional_edges("lane2_build_join", _after("lane2_build_join", "lane2_publish", until_key="build"))
-    g.add_conditional_edges("lane2_publish", _after("lane2_publish", "join_lane3"))
-    g.add_conditional_edges("join_lane3", _after("join_lane3", "verify_batch"))
-    g.add_edge("verify_batch", END)
-    return g.compile(checkpointer=checkpointer)
+    nodes: dict[str, Any] = {
+        "intake": intake, "register": register, "launch_lane3": launch_lane3, "lane2_select": lane2_select,
+        "lane2_cut": lane2_cut, "gate_4b": gate_4b, "lane2_tighten_plan": lane2_tighten_plan,
+        "lane2_tighten": lane2_tighten, "gate_2nd": gate_2nd, "lane2_finish": lane2_finish, "lane2_build": lane2_build,
+        "clip_build": build_clip_graph(), "lane2_build_join": lane2_build_join, "lane2_publish": lane2_publish,
+        "join_lane3": join_lane3, "verify_batch": verify_batch}
+    return batch_wiring.build_batch_graph(nodes, _send_clips, _shorts_skipped, checkpointer)
 
 
 # ── Lane 3 wrapper graph: draft (agent) -> repurpose (segment) -> visual-qa (agent) ─
