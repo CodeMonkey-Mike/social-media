@@ -15,6 +15,7 @@ import sys
 from collections.abc import Callable, Generator
 from functools import partial
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -233,7 +234,11 @@ def test_the_message_is_out_before_the_agent_starts(
     monkeypatch.setattr(sys, "stdout", printed)
     monkeypatch.setattr(sys, "argv", ["clip_evals.py", "replay", "--batch", "demo"])
     spawn = graph.spawn_agent
-    monkeypatch.setattr(graph, "spawn_agent", lambda *a: (seen.extend(out), spawn(*a))[1])
+
+    def look_first(*args: Any) -> tuple[int, str]:
+        seen.extend(out)
+        return spawn(*args)
+    monkeypatch.setattr(graph, "spawn_agent", look_first)
     assert ce.main() == 0
     assert seen == [f"[clip-evals] replaying demo under prompt {VERSION} -> demo--{VERSION}--r1.json\n"]
     assert not evals.watch.refused

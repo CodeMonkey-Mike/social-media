@@ -20,7 +20,7 @@ MADE_BY = {"prompt_version": "aaaaaaaaaaaa", "model": "fable/max"}
 PROPOSAL = {"notes": "strong", "segments": [{"start": 0, "end": 60, "why": "the hook"}, "no object", {"start": 1}]}
 
 
-def verdict(batch: str, cid: object, gate: str, said: str, at: str | None, **more: Any) -> Row:
+def verdict(batch: str, cid: object, gate: str, said: str, at: object, **more: Any) -> Row:
     return {"v": 1, "type": "verdict", "batch": batch, "clip_id": cid, "gate": gate, "verdict": said, "at": at, **more}
 
 
