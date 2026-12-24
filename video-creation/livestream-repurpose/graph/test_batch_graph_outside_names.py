@@ -35,7 +35,11 @@ OUTSIDE = ("video-creation/livestream-repurpose/graph/run.py",
            "video-creation/livestream-repurpose/graph/test_batch_publish.py",
            "video-creation/livestream-repurpose/graph/test_batch_verify.py",
            "video-creation/livestream-repurpose/graph/test_batch_lane3_process.py",
-           "video-creation/livestream-repurpose/graph/test_batch_lane3_graph.py")
+           "video-creation/livestream-repurpose/graph/test_batch_lane3_graph.py",
+           "video-creation/livestream-repurpose/graph/fake_processes.py",
+           "video-creation/livestream-repurpose/graph/test_batch_agent_run.py",
+           "video-creation/livestream-repurpose/graph/test_batch_image_generator.py",
+           "video-creation/livestream-repurpose/graph/test_batch_stage_lock_and_pid.py")
 
 
 def names_imported(tree: ast.Module) -> set[str]:

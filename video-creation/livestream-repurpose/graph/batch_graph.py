@@ -54,23 +54,30 @@
 # (stages the built shorts in the posting queue), batch_verdict.py (decides whether the batch is complete),
 # lane3_process.py (keeps lane 3 running beside a batch), lane3_graph.py (lane 3's own graph), step_routes.py (decides
 # where a graph goes after a node), step_record.py (records what a node did), short_row.py (what a short's row in
-# progress.json says). The functions here that call them pass this file's own paths, clock and helpers in, because the
-# checks set fakes on THIS module (test_batch_graph_faked_names.py).
+# progress.json says), agent_run.py (runs a headless agent), image_generator.py (runs the image generator),
+# stage_lock_tool.py (takes or gives back a stage lock), process_alive.py (says whether a process is alive). The functions
+# here that call them pass this file's own paths, clock and helpers in, because the checks set fakes on THIS module
+# (test_batch_graph_faked_names.py).
+#
+# THE RUNNERS: agent_run.py, image_generator.py, stage_lock_tool.py, process_alive.py, lane3_process.start_process and
+# intake_graph.run_streaming start or look at REAL processes. Each is called by ONE function here (spawn_agent,
+# _run_generator, _stage_lock, pid_alive, _launch_lane3_process, run_segment), whose name the checks fake. Never call
+# one from anywhere else: that call goes past the fake.
 
 from __future__ import annotations
 
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 from datetime import date, datetime
 from pathlib import Path
-from typing import IO, Any, List, Mapping, Optional, cast
+from typing import Any, List, Mapping, Optional
 
 from langgraph.graph import END, START, StateGraph
 
+import agent_run
 import batch_build
 import batch_publish
 import batch_queues
@@ -79,11 +86,14 @@ import batch_verdict
 import clip_build
 import clip_selection
 import evals_record
+import image_generator
 import intake_graph as ig
 import lane3_graph
 import lane3_process
 import lanes_report
+import process_alive
 import review_gates
+import stage_lock_tool
 import tighten_plan
 from agent_json import persist_agent_json as persist_agent_json
 from batch_state import BatchState as BatchState, ClipBuildState as ClipBuildState, Lane3State
@@ -115,9 +125,7 @@ if str(headless_agent_dir()) not in sys.path:
 # claude program + environment + retry rules (529: once more after a minute; Fable allowance out: once more on Opus).
 # This file, the longform graph's common.py and linkedin-automation's find_jobs.py each kept a copy until 2026-12-09.
 # FABLE_LIMIT_RE / FABLE_FALLBACK_MODEL stay readable as batch_graph.<name> (clip_evals.py reads them).
-from headless_agent import (  # noqa: E402,F401
-    FABLE_FALLBACK_MODEL, FABLE_LIMIT_RE, agent_cmd, claude_cmd, headless_env,
-    needs_one_line, one_line, run_with_fallbacks)
+from headless_agent import FABLE_FALLBACK_MODEL, FABLE_LIMIT_RE, claude_cmd, headless_env  # noqa: E402
 LANE3_OUT = REPO_ROOT / "repurpose" / "output"
 SHORTS_QUEUE = REPO_ROOT / "schedule-tweets" / "data" / "shorts.json"
 LANE_BATCH = 9          # supervisor lane number on the dashboard
@@ -219,16 +227,7 @@ def pipelines(batch: str) -> dict[str, Any]:
 
 
 def pid_alive(pid: Optional[int]) -> bool:
-    if not pid:
-        return False
-    if os.name == "nt":
-        r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True)
-        return str(pid) in r.stdout
-    try:
-        os.kill(pid, 0)
-        return True
-    except OSError:
-        return False
+    return process_alive.is_alive(pid)
 
 
 def shorts_queued(batch: str) -> int:
@@ -269,64 +268,13 @@ def run_segment(state: Mapping[str, object], node: str, args: List[str]):
 
 def spawn_agent(state: Mapping[str, object], node: str, agent: str, prompt: str, log_name: str,
                 marker: Optional[Path] = None) -> tuple[int, str]:
-    """Spawn a headless Claude agent (`claude -p --agent <name>`) like any other tool,
-    tee its output to graph/data/<log_name>, and return (rc, output). The CALLER verifies
-    the agent's artifact from disk; nothing here trusts the chat text. `marker` = a file
-    that holds the agent's pid while it runs (a resumed supervisor reads it to avoid
-    double-spawning the same work); removed on exit.
-
-    The toolkit's retry rules (headless_agent.run_with_fallbacks): API OVERLOAD (Mike, 2026-10-27, after batch
-    `best-time` clip 3's remotion-builder died 3 min in on "API Error: 529 Overloaded" and sat unbuilt for an hour)
-    = wait a minute and run once more on the same model; FABLE ALLOWANCE (Mike, 2026-08-09; in code 2026-09-14 after
-    both Lane 2 + 3 advisors of batch `perpspad` died in 6s) = run once more with --model opus (the CLI flag beats the
-    agent frontmatter; the definitions are never edited)."""
+    """Runs a headless Claude agent to its end: its exit code and all it said (agent_run.run_agent says how). `marker` is
+    a file that holds the agent's pid while it runs. Stub mode never starts anything."""
     if state.get("stub"):
         return (0 if state["stub"] == "ok" else 1), f"STUB agent {agent}"
-    def once(model: Optional[str]) -> tuple[int, str]:
-        return _spawn_agent_once(state, node, agent, prompt, log_name, marker, model=model)
-    def say(m: str) -> None:
-        print(f"[batch] {node}: {m}", flush=True)
-    return run_with_fallbacks(once, agent=agent, say=say)
-
-
-def _spawn_agent_once(state: Mapping[str, object], node: str, agent: str, prompt: str, log_name: str,
-                      marker: Optional[Path], model: Optional[str]):
-    base = claude_cmd()
-    if needs_one_line(base):
-        # Only the cmd.exe shim is available: it would cut the prompt at its first newline, so flatten it to one line.
-        prompt = one_line(prompt)
-    cmd = agent_cmd(base, agent, prompt, model=model)
-    print(f"[batch] {node}: spawning headless agent {agent}"
-          f"{f' (--model {model})' if model else ''} (log {log_name})", flush=True)
-    started = time.monotonic()
-    env = headless_env()
-    proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            text=True, encoding="utf-8", errors="replace", env=env, cwd=str(REPO_ROOT))
-    if marker is not None:
-        try:
-            marker.parent.mkdir(parents=True, exist_ok=True)
-            marker.write_text(f"{proc.pid} {now_iso()}", encoding="utf-8")
-        except Exception:
-            pass
-    lines = []
-    log = DATA / log_name
-    DATA.mkdir(parents=True, exist_ok=True)
-    with open(log, "a", encoding="utf-8") as lf:
-        lf.write(f"\n===== {agent} @ {now_iso()} =====\n")
-        for line in cast(IO[str], proc.stdout):   # stdout=PIPE, so never None
-            lines.append(line)
-            lf.write(line)
-            lf.flush()
-            _beat(state, node, f"{agent}: {line.strip()[:120]}")
-    proc.wait()
-    if marker is not None:
-        try:
-            marker.unlink()
-        except Exception:
-            pass
-    print(f"[batch] {node}: agent {agent} exit {proc.returncode} after "
-          f"{(time.monotonic() - started) / 60:.1f} min", flush=True)
-    return proc.returncode, "".join(lines)
+    return agent_run.run_agent(
+        agent, prompt, claude=claude_cmd, folder=REPO_ROOT, logs=DATA, log_name=log_name, marker=marker, node=node,
+        beat=lambda event: _beat(state, node, event), clock=time.monotonic)
 
 
 # ── gates (HITL) ─────────────────────────────────────────────────────────────
@@ -573,13 +521,6 @@ def lane2_finish(state: BatchState) -> BatchUpdate:
 # ── the per-short build step ────────────────────────────────────────────────────
 # clip_build.py builds one short, and says how it goes. Here is what it is given: the paths, the stage lock, the
 # generator and the other names of this file that the checks set fakes on.
-STAGE_LOCK = SHORTS / "_tooling" / "stage_lock.py"
-# The generator bounds itself (each image ~8 min of capture waits + one retry; an image cap is
-# waited out up to 3 h; another run holding the Chrome profile up to 30 min). This is only the
-# backstop for a wedged process: per image to make, plus the cap and profile allowances.
-GEN_MIN_PER_IMAGE = 20
-GEN_ALLOWANCE_MIN = 3 * 60 + 30
-
 
 def clip_dir(batch: str, slug: str) -> Path:
     return SHORTS / batch / slug
@@ -598,83 +539,21 @@ def broll_qa_path(batch: str, slug: str) -> Path:
 
 
 def _stage_lock(action: str, stage: str, owner: str) -> int:
-    """Acquire records THIS process as the holder: the slot is then broken only if the batch
-    process dies, never for its age (a clip waiting out a ChatGPT image cap holds it for hours).
-    Every clip's prep now waits on this one lock, so a waiter may queue behind several clips'
-    images: the wait timeout is 12 h, not the tool's 3 h default."""
-    extra = ["--holder-pid", str(os.getpid()), "--timeout-min", "720"] if action == "acquire" else []
-    r = subprocess.run([sys.executable, "-u", str(STAGE_LOCK), action, stage, "--owner", owner] + extra,
-                       cwd=str(REPO_ROOT), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                       text=True, encoding="utf-8", errors="replace")
-    if r.returncode != 0:
-        print(f"[batch] stage_lock {action} {stage} ({owner}) exit {r.returncode}: "
-              f"{(r.stdout or '').strip()[-300:]}", flush=True)
-    return r.returncode
+    return stage_lock_tool.ask_tool(action, stage, owner, folder=REPO_ROOT)
 
 
 CHATGPT_TURNS = ChatGPTTurns()
 
 
-def _kill_tree(pid: int) -> None:
-    if os.name == "nt":
-        subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
-    else:
-        try:
-            os.kill(pid, 9)
-        except OSError:
-            pass
-
-
 def _run_generator(state: ClipBuildState, node: str, c: dict[str, Any], n_missing: int,
                    marker: Optional[Path] = None) -> int:
-    """Step 2 in CODE: run gen_batch.py on the clip's worklist, caller holding the chatgpt lock.
-    No agent wraps it any more (2026-11-23): the image-gen agent ran it in a tool call that its
-    CLI cuts off at 10 min, so every clip's run died after one or two images, Chrome closed and
-    reopened, and the agent re-ran it (clip 2 of evaa-pieverse: 146 min). gen_batch skips files
-    that exist, rejects a captured reference or a duplicate sibling itself, and waits out
-    ChatGPT's image cap itself, so there is nothing here to decide."""
+    """Makes the images that are missing of a short's worklist, caller holding the chatgpt lock: the generator's exit
+    code (image_generator.run_generator says how)."""
     batch, slug, n = state["batch"], c["slug"], c["n"]
-    lst = broll_list_path(batch, slug)
-    log = DATA / f"gen-{batch}-{n}.log"
-    cmd = [sys.executable, "-u", str(chatgpt_image_dir() / "gen_batch.py"), "--list", str(lst), "--prefix", "broll",
-           "--batch", batch]
-    limit_s = (GEN_MIN_PER_IMAGE * max(1, n_missing) + GEN_ALLOWANCE_MIN) * 60
-    print(f"[batch] {node}: clip {n} generating {n_missing} image(s) (log {log.name})", flush=True)
-    env = dict(os.environ, PYTHONIOENCODING="utf-8")
-    t0 = time.monotonic()
-    with open(log, "a", encoding="utf-8") as fh:
-        fh.write(f"\n===== gen_batch @ {now_iso()} =====\n")
-        fh.flush()
-        proc = subprocess.Popen(cmd, cwd=str(REPO_ROOT), stdin=subprocess.DEVNULL, stdout=fh,
-                                stderr=subprocess.STDOUT, env=env)
-        if marker is not None:
-            try:
-                marker.parent.mkdir(parents=True, exist_ok=True)
-                marker.write_text(f"{proc.pid} {now_iso()}", encoding="utf-8")
-            except OSError:
-                pass
-        beat_at = 0.0
-        try:
-            while proc.poll() is None:
-                time.sleep(10)
-                el = time.monotonic() - t0
-                if el - beat_at >= 300:
-                    _beat(state, node, f"clip {n}: generating images ({int(el // 60)} min)")
-                    beat_at = el
-                if el > limit_s:
-                    print(f"[batch] {node}: clip {n} generator still running after {int(el // 60)} min "
-                          f"(backstop {limit_s // 60} min): stopping it", flush=True)
-                    _kill_tree(proc.pid)
-                    break
-        finally:
-            rc = proc.wait()
-            if marker is not None:
-                try:
-                    marker.unlink()
-                except OSError:
-                    pass
-    print(f"[batch] {node}: clip {n} generator exit {rc} after {(time.monotonic() - t0) / 60:.1f} min", flush=True)
-    return rc
+    return image_generator.run_generator(
+        broll_list_path(batch, slug), n_missing, program=chatgpt_image_dir() / "gen_batch.py", folder=REPO_ROOT,
+        batch=batch, n=n, log=DATA / f"gen-{batch}-{n}.log", marker=marker, node=node,
+        beat=lambda event: _beat(state, node, event), sleep=time.sleep, clock=time.monotonic)
 
 
 def build_marker(batch: str, slug: str) -> Path:
