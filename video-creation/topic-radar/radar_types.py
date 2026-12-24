@@ -89,6 +89,13 @@ class Config(TypedDict):
     x_policy: Json | None   # None before fetch-x-policy.py first runs
 
 
+class PageConfig(TypedDict):
+    """What render reads of the Config: a whole Config fits here too."""
+    ideas: list[Json]
+    x_accounts: list[Json]
+    x_policy: Json | None
+
+
 class XPost(TypedDict):
     """One post of a policy reporter's, as fetch-x-policy.py writes it to x-policy.json."""
     text: str

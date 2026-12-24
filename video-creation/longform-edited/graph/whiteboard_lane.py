@@ -43,12 +43,12 @@ class _Beat(NamedTuple):
     qa_dir: Path            # its stills, the verdict on them, and the record of its render
 
 
-def _open_beat(proj: Path, row: dict[str, Any], wid: str, wj: Optional[Path], plan: dict[str, Any]) -> _Beat:
+def _open_beat(proj: Path, row: dict[str, Any], wid: str, wj: Optional[Path], themes: Optional[dict[str, Any]]) -> _Beat:
     """Makes the beat's QA folder and writes its brief."""
     comp = str(row["comp"])
     qa_dir = proj / "_previews" / "qa" / "whiteboard" / wid
     qa_dir.mkdir(parents=True, exist_ok=True)
-    return _Beat(proj, row, wid, comp, write_brief(proj, row, wj, plan), wj, qa_dir)
+    return _Beat(proj, row, wid, comp, write_brief(proj, row, wj, themes), wj, qa_dir)
 
 
 # ── the steps of a round ────────────────────────────────────────────────────────────────────────────────────────────
@@ -56,9 +56,9 @@ def _failed(verdict: Optional[Verdict]) -> TypeGuard[Verdict]:
     return verdict is not None and not verdict.get("pass")
 
 
-def _needs_builder(beat: _Beat, sha: Optional[str], verdict: Optional[Verdict]) -> bool:
+def _needs_builder(comp: str, qa_dir: Path, sha: Optional[str], verdict: Optional[Verdict]) -> bool:
     """True without a scene in the Remotion repo, without a still of it, and when its stills failed."""
-    return not sha or not is_registered(beat.comp) or not stills_in(beat.qa_dir) or _failed(verdict)
+    return not sha or not is_registered(comp) or not stills_in(qa_dir) or _failed(verdict)
 
 
 def _start_builder(state: LongformState, node: str, beat: _Beat, feedback: str) -> None:
@@ -69,13 +69,12 @@ def _start_builder(state: LongformState, node: str, beat: _Beat, feedback: str) 
     print(f"[longform] {node}: whiteboard-builder {beat.wid} exit {rc}", flush=True)
 
 
-def _build_fault(beat: _Beat, sha: Optional[str]) -> Optional[str]:
+def _build_fault(wid: str, comp: str, qa_dir: Path, sha: Optional[str]) -> Optional[str]:
     """Why visual-qa can't judge what the builder left, or None."""
-    if not sha or not is_registered(beat.comp):
-        return f"{beat.wid}: the builder left no registered comp {beat.comp} ({scene_file(beat.comp).name} / Root.tsx)"
-    if len(stills_in(beat.qa_dir)) < MIN_STILLS:
-        return (f"{beat.wid}: the builder wrote {len(stills_in(beat.qa_dir))} QA still(s) into {beat.qa_dir} "
-                f"(at least {MIN_STILLS} needed)")
+    if not sha or not is_registered(comp):
+        return f"{wid}: the builder left no registered comp {comp} ({scene_file(comp).name} / Root.tsx)"
+    if len(stills_in(qa_dir)) < MIN_STILLS:
+        return f"{wid}: the builder wrote {len(stills_in(qa_dir))} QA still(s) into {qa_dir} (at least {MIN_STILLS} needed)"
     return None
 
 
@@ -102,11 +101,11 @@ def _clear_stills(state: LongformState, node: str, beat: _Beat, rebuild: bool, f
         sha = scene_hash(beat.comp)
         if not asked and sha and is_registered(beat.comp):
             verdict = kept_verdict(beat.qa_dir, sha)
-        if asked or _needs_builder(beat, sha, verdict):
+        if asked or _needs_builder(beat.comp, beat.qa_dir, sha, verdict):
             defects = rebuild_order(verdict.get("defects") or []) if _failed(verdict) else ""
             _start_builder(state, node, beat, told + defects)
             sha, verdict = scene_hash(beat.comp), None
-            if fault := _build_fault(beat, sha):
+            if fault := _build_fault(beat.wid, beat.comp, beat.qa_dir, sha):
                 return fault
         if verdict is None:
             verdict = _judge(state, node, beat, sha)
@@ -121,7 +120,7 @@ def whiteboard_lane(state: LongformState, node: str, proj: Path, todo: Sequence[
     problems: list[str] = []
     redo = _redo(state, node)
     for e in todo:
-        beat = _open_beat(proj, e["row"], e["id"], wj, plan)
+        beat = _open_beat(proj, e["row"], e["id"], wj, plan.get("chapter_themes"))
         feedback = qa_feedback(prev, [e])          # the rendered clip failed the common visual-qa pass and was moved aside
         problem = (_clear_stills(state, node, beat, redo or bool(feedback), feedback)
                    or render_clip(state, node, proj, beat.wid, beat.comp, wb_window_frames(beat.row), beat.qa_dir))

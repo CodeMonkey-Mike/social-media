@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topic Radar</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a1a;
+    }
+
+    header {
+      background: white;
+      border-bottom: 1px solid #e4e6ea;
+      padding: 14px 24px;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    header h1 { font-size: 17px; font-weight: 600; }
+    .generated { font-size: 12px; color: #aaa; }
+
+    .tabs {
+      background: white;
+      border-bottom: 1px solid #e4e6ea;
+      padding: 0 24px;
+      display: flex;
+      overflow-x: auto;
+    }
+    .tab {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      padding: 13px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #65676b;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s;
+    }
+    .tab:hover { color: #1a1a1a; }
+    .tab.active { color: #1877f2; border-bottom-color: #1877f2; }
+
+    .badge {
+      background: #e4e6ea;
+      color: #65676b;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 10px;
+      min-width: 20px;
+      text-align: center;
+    }
+    .tab.active .badge { background: #e7f0fd; color: #1877f2; }
+
+    .tab-content { display: none; padding: 24px; max-width: 860px; margin: 0 auto; }
+    .tab-content.active { display: block; }
+
+    /* ---- Sections / cards ---- */
+    .creator {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.07);
+    }
+    .creator-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .creator-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1a1a;
+      text-decoration: none;
+    }
+    .creator-name:hover { color: #1877f2; }
+
+    .video-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .video-row:hover { background: #f5f7fa; }
+    .video-thumb {
+      width: 128px;
+      height: 72px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #000;
+    }
+    .thumb-ph {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      background: #e9ecf2;
+    }
+    .video-info { min-width: 0; }
+    .video-title {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      margin-bottom: 3px;
+    }
+    .video-meta { font-size: 12px; color: #888; }
+
+    .outlet-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #e7f0fd;
+      color: #1877f2;
+      margin-right: 4px;
+    }
+
+    /* ---- Video-idea blocks (from video-ideas.json) ---- */
+    .idea {
+      background: #fffbea;
+      border: 1px solid #f5e6a8;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 4px 8px 12px;
+    }
+    .idea-head {
+      font-size: 12px;
+      font-weight: 700;
+      color: #8a6d1a;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    .idea-titles { margin-left: 20px; }
+    .idea-titles li {
+      font-size: 13.5px;
+      line-height: 1.45;
+      padding: 2px 0;
+      color: #333;
+    }
+
+    /* ---- Policy Radar ---- */
+    .odds-card {
+      display: block;
+      border: 1px solid #e4e6ea;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .odds-card:hover { background: #f5f7fa; }
+    .odds-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .odds-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      padding: 2px 0;
+    }
+    .odds-label { color: #555; min-width: 0; }
+    .odds-pct { font-weight: 700; color: #1a7f37; white-space: nowrap; }
+    .video-title.xpost { white-space: pre-wrap; font-weight: 400; }
+
+    .no-uploads, .feed-error {
+      font-size: 13px;
+      color: #aaa;
+      padding: 4px 8px;
+    }
+    .feed-error { color: #c0392b; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>&#128225; Topic Radar</h1>
+    <span class="generated">last 5 days &middot; generated Mon 14 Sept, 13:05 &middot; re-run build_dashboard.py to refresh</span>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="creators">Creator Watch List <span class="badge">3</span></button>
+    <button class="tab" data-tab="news">News Clips <span class="badge">5</span></button>
+    <button class="tab" data-tab="articles">Crypto Sites <span class="badge">4</span></button>
+    <button class="tab" data-tab="policy">Policy Radar <span class="badge">5</span></button>
+  </div>
+
+  <div class="tab-content active" id="tab-creators">
+<section class="creator"><div class="creator-head"><a class="creator-name" href="https://www.youtube.com/channel/UC-ana/videos" target="_blank" rel="noopener">Ana &amp; Co</a><span class="badge">3</span></div><a class="video-row" href="https://www.youtube.com/watch?v=ana-now" target="_blank" rel="noopener"><div class="video-thumb thumb-ph">&#128240;</div><div class="video-info"><div class="video-title">It&#39;s out</div><div class="video-meta">just now</div></div></a>
+<a class="video-row" href="https://www.youtube.com/watch?v=ana-new" target="_blank" rel="noopener"><img class="video-thumb" src="https://i.test/ana-new.jpg?x=1&amp;y=2" loading="lazy" alt=""><div class="video-info"><div class="video-title">Bitcoin &amp; &quot;friends&quot; &lt;live&gt;</div><div class="video-meta">3h ago &middot; 1.3K views</div></div></a>
+<a class="video-row" href="https://www.youtube.com/watch?v=ana-old" target="_blank" rel="noopener"><img class="video-thumb" src="https://i.test/ana-old.jpg" loading="lazy" alt=""><div class="video-info"><div class="video-title">Two days back</div><div class="video-meta">2d 2h ago &middot; 999 views</div></div></a></section>
+<section class="creator"><div class="creator-head"><a class="creator-name" href="https://www.youtube.com/channel/UC-quiet/videos" target="_blank" rel="noopener">Quiet Coin</a><span class="badge">0</span></div><div class="no-uploads">No uploads in the last 5 days</div></section>
+<section class="creator"><div class="creator-head"><a class="creator-name" href="https://www.youtube.com/channel/UC-broken/videos" target="_blank" rel="noopener">Broken Feed</a><span class="badge">0</span></div><div class="feed-error">Feed failed: HTTP 404</div></section>
+  </div>
+
+  <div class="tab-content" id="tab-news">
+<section class="creator"><div class="feed-error">Down &lt;News&gt; failed: Command failed: yt-dlp --no-update --flat-playlist --playlist-items 1:400 --extractor-args youtubetab:approximate_date --print %(id)s	%(upload_date)s	%(title)s https://www.youtube.com/channel/UC-down/</div><a class="video-row" href="https://www.youtube.com/watch?v=clip-etf" target="_blank" rel="noopener"><img class="video-thumb" src="https://i.ytimg.com/vi/clip-etf/mqdefault.jpg" loading="lazy" alt=""><div class="video-info"><div class="video-title">Bitcoin ETFs &lt;pull&gt; $1B</div><div class="video-meta"><span class="outlet-pill">Money TV</span> today</div></div></a><div class="idea"><div class="idea-head">&#127916; Video idea &middot; Money &amp; power</div><ol class="idea-titles"><li><strong>ETFs RIP (Here&#39;s Why)</strong> &#11088;</li><li>The &quot;second&quot; one</li></ol></div>
+<a class="video-row" href="https://www.youtube.com/watch?v=clip-coinbase" target="_blank" rel="noopener"><img class="video-thumb" src="https://i.ytimg.com/vi/clip-coinbase/mqdefault.jpg" loading="lazy" alt=""><div class="video-info"><div class="video-title">Coinbase&#39;s day</div><div class="video-meta"><span class="outlet-pill">World Desk</span> today</div></div></a>
+<a class="video-row" href="https://www.youtube.com/watch?v=clip-shared" target="_blank" rel="noopener"><img class="video-thumb" src="https://i.ytimg.com/vi/clip-shared/mqdefault.jpg" loading="lazy" alt=""><div class="video-info"><div class="video-title">Stablecoin bill	passes</div><div class="video-meta"><span class="outlet-pill">Money TV</span> yesterday</div></div></a><div class="idea"><div class="idea-head">&#127916; Video idea &middot; First for the bill</div><ol class="idea-titles"><li><strong>The Bill PASSES</strong> &#11088;</li></ol></div>
+<a class="video-row" href="https://www.youtube.com/watch?v=clip-shared" target="_blank" rel="noopener"><img class="video-thumb" src="https://i.ytimg.com/vi/clip-shared/mqdefault.jpg" loading="lazy" alt=""><div class="video-info"><div class="video-title">Stablecoin bill passes</div><div class="video-meta"><span class="outlet-pill">World Desk</span> yesterday</div></div></a><div class="idea"><div class="idea-head">&#127916; Video idea &middot; Second for the bill</div><ol class="idea-titles"><li><strong>The Bill, Again</strong> &#11088;</li></ol></div>
+<a class="video-row" href="https://www.youtube.com/watch?v=clip-xrp" target="_blank" rel="noopener"><img class="video-thumb" src="https://i.ytimg.com/vi/clip-xrp/mqdefault.jpg" loading="lazy" alt=""><div class="video-info"><div class="video-title">XRP in court</div><div class="video-meta"><span class="outlet-pill">World Desk</span> ~4d ago</div></div></a></section>
+  </div>
+
+  <div class="tab-content" id="tab-articles">
+<section class="creator"><div class="feed-error">Gone Site failed: &lt;urlopen error no route&gt;</div><a class="video-row" href="https://atom.test/votes" target="_blank" rel="noopener"><div class="video-thumb thumb-ph">&#128240;</div><div class="video-info"><div class="video-title">Senate votes</div><div class="video-meta"><span class="outlet-pill">Atom Post</span> 2h ago</div></div></a>
+<a class="video-row" href="https://wire.test/red?a=1&amp;b=2" target="_blank" rel="noopener"><img class="video-thumb" src="https://i.test/red.jpg" loading="lazy" alt=""><div class="video-info"><div class="video-title">Red &amp; green &lt;b&gt;candles&lt;/b&gt;</div><div class="video-meta"><span class="outlet-pill">Chain Wire</span> 4h ago</div></div></a><div class="idea"><div class="idea-head">&#127916; Video idea &middot; Candles</div><ol class="idea-titles"><li><strong>Red Candles</strong> &#11088;</li><li>Green Candles</li></ol></div>
+<a class="video-row" href="https://wire.test/cafe" target="_blank" rel="noopener"><div class="video-thumb thumb-ph">&#128240;</div><div class="video-info"><div class="video-title">Café “quotes”</div><div class="video-meta"><span class="outlet-pill">Chain Wire</span> 2d 0h ago</div></div></a>
+<a class="video-row" href="https://atom.test/same" target="_blank" rel="noopener"><div class="video-thumb thumb-ph">&#128240;</div><div class="video-info"><div class="video-title">Same minute</div><div class="video-meta"><span class="outlet-pill">Atom Post</span> 2d 0h ago</div></div></a></section>
+  </div>
+
+  <div class="tab-content" id="tab-policy">
+<section class="creator"><div class="creator-head"><span class="creator-name">Polymarket odds</span></div><div class="feed-error">Polymarket SEC&#39;s &quot;no&quot; (100%): HTTP 500</div><a class="odds-card" href="https://polymarket.com/event/event-act" target="_blank" rel="noopener"><div class="odds-title">Clarity Act signed &amp; sealed?</div><div class="odds-row"><span class="odds-label">Yes by &lt;July&gt;</span><span class="odds-pct">62% Yes</span></div><div class="odds-row"><span class="odds-label">Yes by June</span><span class="odds-pct">13% Yes</span></div><div class="video-meta">$1.3M volume &middot; matched "Clarity Act"</div></a>
+<a class="odds-card" href="https://polymarket.com/event/event-btc" target="_blank" rel="noopener"><div class="odds-title">Event btc</div><div class="odds-row"><span class="odds-label">$100k</span><span class="odds-pct">? Yes</span></div><div class="video-meta">$1K volume &middot; matched "crypto"</div></a>
+<a class="odds-card" href="https://polymarket.com/event/event-bare" target="_blank" rel="noopener"><div class="odds-title">No markets yet</div><div class="video-meta">$3K volume &middot; matched "crypto"</div></a></section><section class="creator"><div class="creator-head"><span class="creator-name">X policy reporters</span></div><div class="video-meta" style="margin-bottom:10px">X posts fetched 3h ago (refresh: python fetch-x-policy.py, then rebuild)</div><div class="creator-head" style="margin-top:14px"><a class="creator-name" href="https://x.com/reporter" target="_blank" rel="noopener">@reporter</a><span class="video-meta">Scoops &amp; votes</span></div><a class="video-row" href="https://x.com/reporter/status/1" target="_blank" rel="noopener"><div class="video-info"><div class="video-title xpost">It&#39;s done.
+
+“Signed” &lt;now&gt;</div><div class="video-meta">1d 2h ago &middot; 1.4K likes</div></div></a><a class="video-row" href="https://x.com/reporter/status/3" target="_blank" rel="noopener"><div class="video-info"><div class="video-title xpost">No likes yet</div><div class="video-meta">just now</div></div></a>
+<div class="creator-head" style="margin-top:14px"><a class="creator-name" href="https://x.com/locked" target="_blank" rel="noopener">@locked</a><span class="video-meta"></span></div><div class="feed-error">TimeoutError: &lt;no posts&gt;</div>
+<div class="creator-head" style="margin-top:14px"><a class="creator-name" href="https://x.com/quiet" target="_blank" rel="noopener">@quiet</a><span class="video-meta"></span></div><div class="no-uploads">No posts in the last 5 days</div></section>
+  </div>
+
+  <script>
+    document.querySelectorAll(".tab").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll(".tab").forEach(function (b) { b.classList.remove("active"); });
+        document.querySelectorAll(".tab-content").forEach(function (c) { c.classList.remove("active"); });
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>

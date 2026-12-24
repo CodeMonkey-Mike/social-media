@@ -1,4 +1,4 @@
-"""whiteboard_stills.py: finds the stills a whiteboard beat's builder shot of it, in the beat's QA folder."""
+"""whiteboard_stills.py: looks after the stills a whiteboard beat's builder shoots of it, in the beat's QA folder."""
 import shutil
 from datetime import datetime
 from pathlib import Path
