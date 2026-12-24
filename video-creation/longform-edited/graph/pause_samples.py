@@ -15,8 +15,8 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+import captions_off
 import common as C
-import longform_graph as G
 import pytest
 from blueprint_samples import LENGTH, put
 from test_music_plan_node import Process
@@ -170,7 +170,7 @@ def stand_in(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Outside:
     put(fake.remotion, "src/Root.tsx")
     put(tmp_path, "a-file")
     monkeypatch.setattr(C, "DATA", tmp_path / "a-file" / "data")
-    monkeypatch.setattr(G, "REMOTION", fake.remotion)
+    monkeypatch.setattr(captions_off, "REMOTION", fake.remotion)
     monkeypatch.setattr(subprocess, "run", fake.run)
     monkeypatch.setattr(subprocess, "Popen", fake.popen)
     _write_only_in(monkeypatch, tmp_path)
