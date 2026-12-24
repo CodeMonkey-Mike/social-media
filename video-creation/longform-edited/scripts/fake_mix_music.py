@@ -21,7 +21,7 @@ import pytest
 
 import mix_music
 
-FOLDERS = {"SFX_ROOT": "mix_music", "TR_ROOT": "mix_music", "LIB": "mix_music"}
+FOLDERS = {"SFX_ROOT": "sound_files", "TR_ROOT": "sound_files", "LIB": "mix_files"}
 REPO = Path(__file__).resolve().parents[3]
 OPTIONS = {"capture_output": True, "text": True}             # how every program is started
 Meter = tuple[str | None, str | None]                        # integrated loudness and peak, as ffmpeg prints them
