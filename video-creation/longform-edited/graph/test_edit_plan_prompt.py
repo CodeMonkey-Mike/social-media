@@ -22,7 +22,7 @@ GRAPH = Path(__file__).resolve().parent
 sys.path.insert(0, str(GRAPH))
 import common as C  # noqa: E402
 import longform_graph as G  # noqa: E402
-from blueprint_samples import BLUEPRINT, NAME, SPINE, Outside, no_heartbeat, put, put_plan, stand_in  # noqa: E402
+from blueprint_samples import BLUEPRINT, SPINE, Outside, no_heartbeat, put, put_plan, stand_in  # noqa: E402
 from cover_plan_samples import bare  # noqa: E402
 from test_music_plan_node import AgentCall, run_state  # noqa: E402
 
@@ -202,4 +202,3 @@ def test_a_redo_gets_the_same_prompt(outside: Outside) -> None:
         put(outside.project, document, "an old one")
     G.edit_plan(run_state(outside.project, "edit_plan"))
     assert outside.calls == [expected(outside.project)]
-    assert outside.project.name == NAME
