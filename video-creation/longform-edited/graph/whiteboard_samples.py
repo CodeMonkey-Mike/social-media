@@ -16,6 +16,8 @@ from typing import Any, NamedTuple
 import common as C
 import longform_graph as G
 import pytest
+import whiteboard_prompts
+import whiteboard_scene
 
 Row = dict[str, Any]   # one entry of COVER-PLAN.json's `whiteboards`
 Lane = Callable[["G.LongformState", str, Path, list[Row], Row, "Path | None", Row], list[str]]
@@ -185,8 +187,9 @@ def timeless(path: Path) -> Row:
 def use_remotion(monkeypatch: pytest.MonkeyPatch, outside: Outside) -> None:
     """Puts the made-up Remotion repo where the lane looks for its two paths, which are made on import. The one place that
     knows where they are."""
-    monkeypatch.setattr(G, "WB_BEATS_DIR", outside.beats)
-    monkeypatch.setattr(G, "ROOT_TSX", outside.root)
+    for module in (whiteboard_scene, whiteboard_prompts):
+        monkeypatch.setattr(module, "WB_BEATS_DIR", outside.beats)
+        monkeypatch.setattr(module, "ROOT_TSX", outside.root)
 
 
 def stand_in(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, name: str = "drawn-video") -> Outside:
