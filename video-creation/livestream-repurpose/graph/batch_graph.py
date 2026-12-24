@@ -46,8 +46,11 @@
 # run LOG for each is authoritative (graph/data/batch-<b>.log, lane3-<b>.log).
 #
 # Cut out so far (order D3-1): batch_registry.py (a batch's entry in batches.json), batch_queues.py (look-ups in the
-# posting queues), lanes_report.py (the lanes status report). The functions here that call them pass this file's own
-# paths, clock and helpers in, because the checks set fakes on THIS module (test_batch_graph_faked_names.py).
+# posting queues), lanes_report.py (the lanes status report), agent_json.py (saves the JSON an agent returned as text),
+# clip_selection.py (the clip-strategist's plan), tighten_plan.py (the tighten-strategist's plan), review_gates.py
+# (Mike's verdict at a gate), evals_record.py (writes into the evals record). The functions here that call them pass
+# this file's own paths, clock and helpers in, because the checks set fakes on THIS module
+# (test_batch_graph_faked_names.py).
 
 from __future__ import annotations
 
@@ -67,12 +70,18 @@ from pathlib import Path
 from typing import IO, Annotated, Any, List, Mapping, Optional, Required, TypedDict, cast
 
 from langgraph.graph import END, START, StateGraph
-from langgraph.types import Overwrite, Send, interrupt
+from langgraph.types import Overwrite, Send
 
 import batch_queues
 import batch_registry
+import clip_selection
+import evals_record
 import intake_graph as ig
 import lanes_report
+import review_gates
+import tighten_plan
+from agent_json import persist_agent_json as persist_agent_json
+from clip_selection import clip_prompt_template as clip_prompt_template, clip_prompt_text as clip_prompt_text
 from intake_graph import (  # noqa: F401
     DATA, LONGS_FILE, REPO_ROOT, TRANSCRIPTS, now_iso, read_json, write_json_atomic,
     write_progress,
@@ -83,6 +92,7 @@ HERE = Path(__file__).resolve().parent
 RUN_PY = HERE / "run.py"
 LSR = HERE.parent
 SCRIPTS = LSR / "scripts"
+CLIP_EVALS = LSR / "skills" / "clip-evals"
 MEDIA = LSR / "media"
 SHORTS = REPO_ROOT / "video-creation" / "shorts"
 BATCHES = REPO_ROOT / "batches.json"
@@ -353,111 +363,26 @@ def _spawn_agent_once(state: Mapping[str, object], node: str, agent: str, prompt
     return proc.returncode, "".join(lines)
 
 
-def persist_agent_json(out: str, dest: Path, want_key: Optional[str] = None) -> bool:
-    """Advisor contract: the agents' own definitions say "return the JSON, the orchestrator
-    persists it" (they carry no Write tool). Fable happened to write the file via Bash; Opus
-    (the Fable-limit fallback) returned it as chat text and batch `perpspad` failed on
-    "clip-plan.json missing" (2026-09-14). So: when the agent did not write `dest`, pull the
-    LAST JSON object out of its output (fenced or bare) and write it. Returns True if `dest`
-    now holds a JSON object (with `want_key`, when given)."""
-    def _ok(d: object) -> object:
-        return isinstance(d, (dict, list)) and (not want_key or (isinstance(d, dict) and d.get(want_key)))
-    if dest.is_file() and _ok(read_json(dest, None)):
-        return True
-    cands = re.findall(r"```(?:json)?\s*([\{\[].*?[\}\]])\s*```", out or "", flags=re.S)
-    if not cands:
-        m = re.search(r"[\{\[].*[\}\]]", out or "", flags=re.S)   # bare: first bracket to last
-        cands = [m.group(0)] if m else []
-    for txt in reversed(cands):
-        try:
-            data = json.loads(txt)
-        except Exception:
-            continue
-        if _ok(data):
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            write_json_atomic(dest, data)
-            print(f"[batch] persisted agent-returned JSON -> {dest}", flush=True)
-            return True
-    return False
-
-
 # ── gates (HITL) ─────────────────────────────────────────────────────────────
 
 def _apply_deletes(batch: str, gate: str, deletes: List[int]) -> List[int]:
     """4b/2nd verdicts: a deleted clip leaves clip-plan.json clips[] (numbers stay frozen;
     the tighten validator refuses a deleted clip in its plan)."""
-    applied = []
-    if deletes:
-        cp_path = clip_plan_path(batch)
-        cp = read_json(cp_path, None) or {}
-        keep, gone = [], []
-        for c in cp.get("clips", []):
-            (gone if int(c.get("clip_id", -1)) in deletes else keep).append(c)
-        if gone:
-            cp["clips"] = keep
-            # "clip" = the strategist's whole proposal: a kill used to keep only its id + slug, so the
-            # evals record could not say WHAT was rejected.
-            cp.setdefault("deleted_at_gate", []).extend(
-                {"gate": gate, "clip_id": c["clip_id"], "slug": c.get("slug"),
-                 "at": now_iso(), "clip": c} for c in gone)
-            write_json_atomic(cp_path, cp)
-            applied = [c["clip_id"] for c in gone]
-        p = prog(batch)
-        for c in p.get("clips", []):
-            if int(c.get("n", -1)) in deletes:
-                c["gate"] = f"deleted-{gate}"
-        if p:
-            prog_write(batch, p)
+    if not deletes:
+        return []
+    applied = review_gates.delete_from_plan(clip_plan_path(batch), gate, deletes)
+    p = prog(batch)
+    review_gates.mark_deleted(p, gate, deletes)
+    if p:
+        prog_write(batch, p)
     return applied
 
 
 def _record_gate(batch: str, gate: str, deletes: List[int], missed: Optional[str] = None) -> str:
     p = prog(batch)
-    p.setdefault("gates", {})[gate] = {"approved_at": now_iso(), "deleted": deletes}
-    if p:
-        prog_write(batch, p)
-    return _evals_gate(batch, gate, missed)
-
-
-# ── the eval score layer (skills/clip-evals) ─────────────────────────────────
-# Every keep / kill at a gate is appended to evals/clip-verdicts.jsonl (committed, never recycled), with the
-# prompt version that produced the plan. The record must never break a batch: a failure here is printed loudly
-# and shown in the gate's step detail, and `clip_evals.py record --batch <b> --gate <g>` repairs it afterwards.
-
-def _evals():
-    d = str(LSR / "skills" / "clip-evals")
-    if d not in sys.path:
-        sys.path.insert(0, d)
-    import clip_evals  # noqa: E402
-    return clip_evals
-
-
-def _evals_selected(state: BatchState, master_len: float, log: Path, log_offset: int) -> str:
-    batch = state["batch"]
-    try:
-        ce, mp = _evals(), media_paths(state)
-        brief = ((reg_entry(batch) or {}).get("briefs") or {}).get("clips")
-        fb = FABLE_FALLBACK_MODEL if ce.fell_back(log, log_offset, FABLE_LIMIT_RE) else None
-        ver = ce.stamp_selection(batch, clip_plan_path(batch), clip_prompt_template(), brief,
-                                 {"chunks": mp["chunks"], "plain": mp["plain"], "words": mp["words"]},
-                                 master_seconds=master_len, fallback_model=fb)
-        return f"evals: prompt {ver}"
-    except Exception as e:  # noqa: BLE001
-        print(f"[batch] EVALS WARNING: the prompt version / transcripts were NOT saved for {batch}: {e!r}", flush=True)
-        return f"evals: NOT STAMPED ({e!r})"
-
-
-def _evals_gate(batch: str, gate: str, missed: Optional[str]) -> str:
-    try:
-        c = _evals().record_gate(batch, gate, read_json(clip_plan_path(batch), {}) or {}, missed=missed)
-        return (f"evals: {c['kept']} kept, {c['killed']} killed"
-                + (f", {c['missed']} missed" if missed else "")
-                + (f" ({c['already']} already on record)" if c["already"] else ""))
-    except Exception as e:  # noqa: BLE001
-        print(f"[batch] EVALS WARNING: gate {gate} verdicts were NOT recorded for {batch}: {e!r}. Repair: "
-              f"python video-creation/livestream-repurpose/skills/clip-evals/clip_evals.py record "
-              f"--batch {batch} --gate {gate}", flush=True)
-        return f"evals: NOT RECORDED ({e!r})"
+    review_gates.approve(p, gate, deletes)
+    prog_write(batch, p)
+    return evals_record.record_gate(CLIP_EVALS, batch, gate, read_json(clip_plan_path(batch), {}) or {}, missed)
 
 
 def _gate(state: BatchState, gate: str, delete_key: str) -> BatchUpdate:
@@ -468,24 +393,14 @@ def _gate(state: BatchState, gate: str, delete_key: str) -> BatchUpdate:
     already = (prog(batch).get("gates") or {}).get(gate)
     if already:
         return {"steps": _step(state, node, "skipped", f"approved {already.get('approved_at')}")}
-    if gate in (state.get("approve") or []):
-        applied = _apply_deletes(batch, gate, state.get(delete_key) or [])
-        missed = state.get("missed") if state.get("missed_gate") == gate else None
-        note = _record_gate(batch, gate, applied, missed)
-        return {"steps": _step(state, node, "ran", f"approved via flag; deleted {applied}; {note}")}
-    _beat(state, node, f"WAITING on Mike's {gate} review")
-    # Literal LangGraph HITL: the run stops here (exit 2) and prints the resume command.
-    answer = interrupt({
-        "gate": gate, "batch": batch,
-        "dashboard": str(SHORTS / batch / "dashboard.html"),
-        "resume": f"python video-creation/livestream-repurpose/graph/run.py batch "
-                  f"--batch {batch} --resume --approve {gate} [--delete N,N] "
-                  f'[--missed "MM:SS-MM:SS what it should have found; ..." | --missed none]',
-    })
-    deletes = [int(x) for x in (answer or {}).get("delete", [])]
-    applied = _apply_deletes(batch, gate, deletes)
-    note = _record_gate(batch, gate, applied, (answer or {}).get("missed"))
-    return {"steps": _step(state, node, "ran", f"approved on resume; deleted {applied}; {note}")}
+    verdict = review_gates.flag_verdict(gate, state.get("approve") or [], state.get(delete_key) or [],
+                                        state.get("missed"), state.get("missed_gate"))
+    if verdict is None:
+        _beat(state, node, f"WAITING on Mike's {gate} review")
+        verdict = review_gates.ask_mike(batch, gate, str(SHORTS / batch / "dashboard.html"))
+    applied = _apply_deletes(batch, gate, verdict.deletes)
+    note = _record_gate(batch, gate, applied, verdict.missed)
+    return {"steps": _step(state, node, "ran", f"approved {verdict.how}; deleted {applied}; {note}")}
 
 
 # ── nodes ────────────────────────────────────────────────────────────────────
@@ -569,36 +484,6 @@ def launch_lane3(state: BatchState) -> BatchUpdate:
     return {"lane3_pid": pid, "steps": _step(state, node, "ran", f"pid {pid}")}
 
 
-def clip_prompt_text(batch: str, chunks: str | Path, plain: str | Path, words: str | Path, vertical: str | Path,
-                     out_path: str | Path, brief: str) -> str:
-    """The clip-strategist's instructions. ONE text for the live run (`_clip_prompt`) and for an evals replay
-    (skills/clip-evals/clip_evals.py replay), so a replay asks exactly what a real batch asks. Editing this
-    wording is a PROMPT CHANGE: it is part of the prompt version the evals record stores."""
-    return (
-        f"Select the vertical-shorts clip plan for livestream batch `{batch}` (Lane 2, Phase 3-4).\n\n"
-        f"SOURCE ARTIFACTS (glossary-adjudicated by the intake graph):\n"
-        f"- 90s chunk transcript (primary input): `{chunks}`\n"
-        f"- Plain transcript: `{plain}`\n- Word timings: `{words}`\n"
-        f"- Vertical master the timecodes index: `{vertical}`\n\n"
-        f"OUTPUT: write `{out_path}` in the canonical clip-plan schema consumed by "
-        f"`run.py cut --batch {batch}` (see `video-creation/livestream-repurpose/scripts/cut_topics.py` "
-        f"validate_plan; it MUST pass). Create the folder if needed.\n\n"
-        f"CONSTRAINTS: best 5 topics, no more than 8 clips total; a long clip AND a shorter impact "
-        f"clip of a very impactful section within it are allowed; scatter-gather (stitching the same "
-        f"topic from several points of the stream into one short) is allowed.\n"
-        f"MIKE'S PER-RUN BRIEF FOR CLIPS: {brief}\n\n"
-        f"SELECTION DOCTRINE: `video-creation/livestream-repurpose/skills/topic-finding/SKILL.md` and "
-        f"`persona/persona.json` (avoid_in_drafts). Lead with hype and conviction, not market "
-        f"narration; skip political/personal tangents, membership pitches, ElizaOS. Return the plan "
-        f"with timecodes, durations and rationale per clip."
-    )
-
-
-def clip_prompt_template() -> str:
-    """The instruction text with placeholders for everything that differs per batch (what gets versioned)."""
-    return clip_prompt_text("{batch}", "{chunks}", "{plain}", "{words}", "{vertical}", "{clip_plan}", "{brief}")
-
-
 def _clip_prompt(state: BatchState) -> str:
     batch = state["batch"]
     mp = media_paths(state)
@@ -608,29 +493,34 @@ def _clip_prompt(state: BatchState) -> str:
                             clip_plan_path(batch), brief)
 
 
+def _evals_selected(state: BatchState, master_len: float, log: Path, log_offset: int) -> str:
+    batch = state["batch"]
+    def read_inputs() -> evals_record.SelectionInputs:
+        mp = media_paths(state)
+        return ({"chunks": mp["chunks"], "plain": mp["plain"], "words": mp["words"]},
+                ((reg_entry(batch) or {}).get("briefs") or {}).get("clips"))
+    return evals_record.stamp_selection(
+        CLIP_EVALS, batch, clip_plan_path(batch), clip_prompt_template(), read_inputs, master_seconds=master_len,
+        log=log, log_offset=log_offset, limit_re=FABLE_LIMIT_RE, fallback_model=FABLE_FALLBACK_MODEL)
+
+
 def lane2_select(state: BatchState) -> BatchUpdate:
     node = "lane2_select"
     batch = state["batch"]
     cp = clip_plan_path(batch)
     if state.get("stub"):
         return {"steps": _step(state, node, "stub")}
-    if cp.is_file() and (read_json(cp, {}) or {}).get("clips"):
+    if clip_selection.is_selected(cp):
         return {"steps": _step(state, node, "skipped", "clip-plan.json on disk")}
     _beat(state, node, "clip-strategist selecting clips")
     log = DATA / f"agent-clip-strategist-{batch}.log"
     log_offset = log.stat().st_size if log.is_file() else 0
     rc, out = spawn_agent(state, node, "clip-strategist", _clip_prompt(state), log.name)
-    if not persist_agent_json(out, cp, want_key="clips"):
-        err = f"clip-strategist exit {rc}; clip-plan.json missing/empty. tail:\n{out[-1000:]}"
-        return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    # fail fast with the cutter's own validator (one source of truth)
-    sys.path.insert(0, str(SCRIPTS))
-    from cut_topics import validate_plan as validate_clip_plan  # noqa: E402
     try:
-        master_len = validate_clip_plan(read_json(cp, {}), str(media_paths(state)["vertical"]))
-    except SystemExit as e:
-        err = f"clip-plan.json INVALID: {e}"
-        return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
+        clip_selection.save_plan(rc, out, cp)
+        master_len = clip_selection.check_plan(read_json(cp, {}), media_paths(state)["vertical"], SCRIPTS)
+    except clip_selection.ClipPlanError as e:
+        return {"status": "failed", "error": str(e), "steps": _step(state, node, "failed", str(e))}
     note = _evals_selected(state, master_len, log, log_offset)
     return {"steps": _step(state, node, "ran", f"{len(read_json(cp, {})['clips'])} clips planned; {note}")}
 
@@ -658,27 +548,9 @@ def gate_4b(state: BatchState) -> BatchUpdate:
 def _tighten_prompt(state: BatchState, group: List[dict[str, Any]], part: Path) -> str:
     batch = state["batch"]
     mp = media_paths(state)
-    rows = "\n".join(f"{c['clip_id']}. `{c['slug']}` ({c.get('variant', 'full')})" for c in group)
-    return (
-        f"Author the Phase 5 tighten removal spans for batch `{batch}`, ONLY these clips:\n{rows}\n\n"
-        f"INPUTS: clip plan `{clip_plan_path(batch)}`; word timings `{mp['words']}`; words JSON "
-        f"`{mp['words_json']}`; master (all timecodes are MASTER timecodes) `{mp['vertical']}`; "
-        f"cut clips in `{SHORTS / batch}`.\n\n"
-        f"TARGET ~10% voiced-content removal per clip, HARD CEILING 15% (measured vs Whisper words by "
-        f"`video-creation/livestream-repurpose/scripts/tighten_clips.py` clip_measures). Remove false "
-        f"starts, restatements, self-corrections, rambling, filler tics; never substance, numbers, "
-        f"named opponents or the hard-out. Impact/short clips may need NO removals (an empty list is "
-        f"correct; never manufacture cuts).\n\n"
-        f"OUTPUT: WRITE the file `{part}` containing a JSON LIST, one object per clip:\n"
-        f'[{{"id":"<slug>","n":<clip_id int>,"removals":[{{"start":<master sec>,"end":<master sec>,'
-        f'"why":"<reason>"}}],"boundary_relock":[{{"segment_index":<int>,"new_start":<sec>,'
-        f'"new_end":<sec>}}]}}]\n'
-        f"In boundary_relock OMIT any key you are not changing; never write null (the tightener "
-        f"does float(value) on every present key). "
-        f"RULES: every removal inside one of that clip's segments; end > start; cut only in silence "
-        f"between words (use the word timings), never mid-word; omit boundary_relock when unneeded; "
-        f"no em dashes. Report the measured removal % per clip."
-    )
+    return tighten_plan.tighten_prompt_text(
+        batch, group, part, clip_plan=clip_plan_path(batch), words=mp["words"], words_json=mp["words_json"],
+        vertical=mp["vertical"], clips_dir=SHORTS / batch)
 
 
 def lane2_tighten_plan(state: BatchState) -> BatchUpdate:
@@ -689,44 +561,19 @@ def lane2_tighten_plan(state: BatchState) -> BatchUpdate:
         return {"steps": _step(state, node, "stub")}
     if tp.is_file():
         return {"steps": _step(state, node, "skipped", "tighten-plan.json on disk")}
-    clips = (read_json(clip_plan_path(batch), {}) or {}).get("clips", [])
-    if not clips:
-        err = "no surviving clips in clip-plan.json"
-        return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-    groups = [clips[i:i + 4] for i in range(0, len(clips), 4)]
-    parts = []
-    for k, group in enumerate(groups, 1):
-        part = SHORTS / batch / f"tighten-plan.part{k}.json"
-        if not part.is_file():
-            _beat(state, node, f"tighten-strategist group {k}/{len(groups)}")
-            rc, out = spawn_agent(state, node, "tighten-strategist",
-                                  _tighten_prompt(state, group, part),
-                                  f"agent-tighten-strategist-{batch}.log")
-            if not persist_agent_json(out, part):
-                err = f"tighten-strategist group {k} exit {rc}; {part.name} missing. tail:\n{out[-800:]}"
-                return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-        parts.append(part)
-    merged = []
-    for part in parts:
-        data = read_json(part, None)
-        if isinstance(data, dict) and "clips" in data:
-            data = data["clips"]
-        if not isinstance(data, list):
-            err = f"{part.name} is not a JSON list"
-            return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
-        merged.extend(data)
-    plan = {"batch": batch, "authored_by": f"tighten-strategist agents via batch orchestrator {date.today()}",
-            "clips": merged}
-    # fail fast with the tightener's own validator (one source of truth)
-    sys.path.insert(0, str(SCRIPTS))
-    from tighten_clips import dur as clip_dur, load_words, validate_tighten_plan  # noqa: E402
-    mp = media_paths(state)
+    def ask_strategist(group: List[dict[str, Any]], part: Path, which: str) -> tuple[int, str]:
+        _beat(state, node, f"tighten-strategist {which}")
+        return spawn_agent(state, node, "tighten-strategist", _tighten_prompt(state, group, part),
+                           f"agent-tighten-strategist-{batch}.log")
     try:
-        validate_tighten_plan(plan, read_json(clip_plan_path(batch), {}),
-                              clip_dur(str(mp["vertical"])), load_words(str(mp["words_json"])))
-    except SystemExit as e:
-        err = f"merged tighten plan INVALID: {e}"
-        return {"status": "failed", "error": err, "steps": _step(state, node, "failed", err)}
+        clips = tighten_plan.surviving_clips(read_json(clip_plan_path(batch), {}))
+        parts = tighten_plan.author_parts(tighten_plan.groups_of_four(clips), SHORTS / batch, ask_strategist)
+        merged = tighten_plan.merge_parts(parts)
+        plan = tighten_plan.whole_plan(batch, merged, str(date.today()))
+        mp = media_paths(state)
+        tighten_plan.check_plan(plan, read_json(clip_plan_path(batch), {}), mp["vertical"], mp["words_json"], SCRIPTS)
+    except tighten_plan.TightenPlanError as e:
+        return {"status": "failed", "error": str(e), "steps": _step(state, node, "failed", str(e))}
     write_json_atomic(tp, plan)
     return {"steps": _step(state, node, "ran", f"{len(merged)} clips planned from {len(parts)} part(s)")}
 
