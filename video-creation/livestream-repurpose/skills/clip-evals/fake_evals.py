@@ -23,6 +23,7 @@ from typing import Any
 import pytest
 
 import clip_evals as ce
+import strategist_version
 
 Row = dict[str, Any]
 REAL_EVALS = Path(__file__).resolve().parents[2] / "evals"
@@ -137,5 +138,5 @@ def clip(cid: int, slug: str, *segments: tuple[float, float]) -> Row:
 
 def set_prompt_files(monkeypatch: pytest.MonkeyPatch, agent: Path, files: dict[str, Path]) -> None:
     """The agent file whose frontmatter names the model, and the files the prompt version is made of."""
-    monkeypatch.setattr(ce, "AGENT", agent)
-    monkeypatch.setattr(ce, "PROMPT_FILES", files)
+    monkeypatch.setattr(strategist_version, "AGENT", agent)
+    monkeypatch.setattr(strategist_version, "PROMPT_FILES", files)
