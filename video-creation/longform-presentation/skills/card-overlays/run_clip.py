@@ -67,7 +67,7 @@ class Shown:
 # ── how a card is shown, by its kind: each puts its window's frames and returns the picture the next card goes over ──────
 def _play(clip: Path, window: CardWindow, before: Shown | None, encoder: RunEncoder) -> Any:
     """A clip from its first frame, easing in over the previous card."""
-    fade = min(IN_FRAMES, window.frames) if before is not None else 0
+    fade = min(IN_FRAMES, window.frames)
     raw = None
     for i, raw in enumerate(first_frames(clip, window.size, window.frames)):
         encoder.put(card_moves.blended(before.picture, raw, card_moves.eased(i, fade)) if before is not None and i < fade else raw)
