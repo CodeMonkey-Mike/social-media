@@ -24,3 +24,20 @@ def probe_duration(path: Path) -> Optional[float]:
         return float(v[0])
     except Exception:
         return None
+
+
+def carries_audio(video: Path) -> bool:
+    """Whether the file has an audio stream."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_type",
+                        "-of", "csv=p=0", str(video)], capture_output=True, text=True)
+    return "audio" in (r.stdout or "")
+
+
+def count_frames(video: Path) -> Optional[int]:
+    """How many pictures the film has, or None when ffprobe can't tell."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries",
+                        "stream=nb_read_packets", "-of", "csv=p=0", str(video)], capture_output=True, text=True)
+    try:
+        return int((r.stdout or "").strip().splitlines()[0])
+    except (ValueError, IndexError):
+        return None
