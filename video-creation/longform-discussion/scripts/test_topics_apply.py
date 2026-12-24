@@ -265,6 +265,14 @@ def test_a_long_removed_line_is_cut_at_90_characters(apply: Apply) -> None:
     assert "no_tab" not in s["topics"][2]      # nothing is left to say to camera
 
 
+def test_a_long_moved_line_is_cut_at_90_characters_too(apply: Apply) -> None:
+    s = crypto_session()
+    s["topics"][0]["tabs"][1]["prompts"] = ["Even the founder says it. " * 8]
+    paras = as_delivered(s)
+    put(paras, CHART, cut(paras, "Say: Even the founder"))
+    assert apply(s, paras) == (True, ["MOVED to 'Kaspa weekly chart' in topic 1: " + ("Say: " + "Even the founder says it. " * 8)[:90]])
+
+
 def test_moved_lines(apply: Apply) -> None:
     s, want = crypto_session(), approved()
     paras = as_delivered(s)
