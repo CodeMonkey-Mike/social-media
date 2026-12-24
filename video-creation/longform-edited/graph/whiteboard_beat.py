@@ -60,3 +60,8 @@ def wb_on_screen(plan: dict[str, Any]) -> dict[str, float]:
             wid = str(b.get("asset", ""))
             out[wid] = out.get(wid, 0.0) + float(b["tOut"]) - float(b["tIn"])
     return out
+
+
+def wb_window_frames(row: dict[str, Any]) -> int:
+    """How many frames the beat's window on the spine has: its clip is rendered at this length."""
+    return int(round((float(row["tOut"]) - float(row["tIn"])) * WB_FPS))
