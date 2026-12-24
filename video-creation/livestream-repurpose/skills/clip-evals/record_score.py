@@ -44,20 +44,20 @@ def _in_batches(clips: list[Clip], batches: Collection[Any]) -> list[Clip]:
 
 
 def _row(key: str, group: _Group, misses: dict[Any, list[dict[str, Any]]], bad_batches: set[Any]) -> RecordRow:
-    cl = [c for c in group.clips if c["batch"] not in bad_batches and "4b" in c["gates"]]
-    kept = _kept(cl, "4b")
-    second = [c for c in cl if "2nd" in c["gates"]]
+    judged = [c for c in group.clips if c["batch"] not in bad_batches and "4b" in c["gates"]]
+    kept = _kept(judged, "4b")
+    second = [c for c in judged if "2nd" in c["gates"]]
     final_kept = _kept(second, "2nd")
-    judged_reached = _in_batches(cl, _batches(second))
-    rb = sorted(b for b in _batches(group.clips) if b in misses and b not in bad_batches)
-    kept_rb = len(_in_batches(kept, rb))
-    n_missed = sum(len(misses[b]) for b in rb)
+    judged_reached = _in_batches(judged, _batches(second))          # of the batches that reached the 2nd gate
+    reviewed = sorted(b for b in _batches(group.clips) if b in misses and b not in bad_batches)
+    kept_reviewed = len(_in_batches(kept, reviewed))
+    n_missed = sum(len(misses[b]) for b in reviewed)
     return {
         "group": key, "prompt_version": group.prompt_version, "model": group.model,
-        "batches": len(_batches(cl)), "judged": len(cl), "kept_4b": len(kept),
-        "killed_4b": len(cl) - len(kept), "selection_precision": pct(len(kept), len(cl)),
+        "batches": len(_batches(judged)), "judged": len(judged), "kept_4b": len(kept),
+        "killed_4b": len(judged) - len(kept), "selection_precision": pct(len(kept), len(judged)),
         "killed_2nd": len(second) - len(final_kept), "final_precision": pct(len(final_kept), len(judged_reached)),
-        "recall_batches": len(rb), "missed": n_missed, "recall": pct(kept_rb, kept_rb + n_missed)}
+        "recall_batches": len(reviewed), "missed": n_missed, "recall": pct(kept_reviewed, kept_reviewed + n_missed)}
 
 
 def score_record(lines: list[dict[str, Any]], batch: Optional[str] = None) -> RecordScore:

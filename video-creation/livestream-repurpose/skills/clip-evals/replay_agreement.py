@@ -41,21 +41,32 @@ def pick_agreement(a: dict[str, Any], b: dict[str, Any]) -> Optional[float]:
 
 
 def _precision(scored: dict[str, Any]) -> Optional[float]:
+    """Of one run. None when every pick was new territory."""
     good = scored.get("hit", 0) + scored.get("found_miss", 0)
     return pct(good, good + scored.get("bad", 0))
 
 
-def _row(of: tuple[Any, Any, Any], runs: list[dict[str, Any]], by_file: dict[Any, dict[str, Any]]) -> NoiseRow:
-    batch, version, model = of
+def _agreement(runs: list[dict[str, Any]]) -> Optional[float]:
+    """The mean over every two runs that can be compared."""
     pairs = [pick_agreement(a, b) for i, a in enumerate(runs) for b in runs[i + 1:]]
     pairs = [x for x in pairs if x is not None]
-    precisions = [_precision(by_file.get(r.get("file")) or {}) for r in runs]
+    return round(sum(pairs) / len(pairs), 1) if pairs else None
+
+
+def _spread(precisions: list[Optional[float]]) -> Optional[float]:
     known = [x for x in precisions if x is not None]
+    return round(max(known) - min(known), 1) if len(known) >= 2 else None
+
+
+def _row(of: tuple[Any, Any, Any], runs: list[dict[str, Any]], by_file: dict[Any, dict[str, Any]]) -> NoiseRow:
+    """`of` is what the runs have in common: the batch, the prompt version and the model."""
+    batch, version, model = of
+    agreement = _agreement(runs)
+    precisions = [_precision(by_file.get(r.get("file")) or {}) for r in runs]
     return {
         "batch": batch, "prompt_version": version, "model": model, "runs": len(runs),
         "picks": [len((r.get("plan") or {}).get("clips") or []) for r in runs],
-        "agreement": round(sum(pairs) / len(pairs), 1) if pairs else None, "precisions": precisions,
-        "precision_spread": round(max(known) - min(known), 1) if len(known) >= 2 else None}
+        "agreement": agreement, "precisions": precisions, "precision_spread": _spread(precisions)}
 
 
 def noise_table(replays: list[dict[str, Any]], scored: list[dict[str, Any]]) -> list[NoiseRow]:
