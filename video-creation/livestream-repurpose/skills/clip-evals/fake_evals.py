@@ -1,5 +1,8 @@
-"""fake_evals.py: a made-up evals folder, and a watch over every file that is written. For the tests of clip_evals.py
-and of the modules cut from it only (order D3-1): nothing else imports it.
+"""fake_evals.py: a made-up evals folder with a clock of its own, and a watch over every file that is written. For the
+tests of clip_evals.py and of the modules cut from it only (order D3-1): nothing else imports it.
+
+fake_evals(monkeypatch, folder) sets clip_evals.EVALS and clip_evals.SHORTS to folders in pytest's temp folder and the
+clock to one that ticks a second each time it is read, for the length of a `with`, with the watch on.
 
 THE WATCH. evals/clip-verdicts.jsonl is Mike's record of the clips he kept and killed, and there is no second copy of
 its newest lines. only_written_in(folder) switches on an audit hook, which Python calls before it opens, moves or
@@ -13,9 +16,15 @@ import sys
 from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from itertools import count
 from pathlib import Path
 from typing import Any
 
+import pytest
+
+import clip_evals as ce
+
+Row = dict[str, Any]
 REAL_EVALS = Path(__file__).resolve().parents[2] / "evals"
 WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_TRUNC
 # The audit events that change a file or a folder without opening it, and how many of their arguments are paths.
@@ -84,3 +93,49 @@ def only_written_in(folder: Path) -> Generator[Watch]:
     finally:
         _running.remove(watch)
     assert watch.refused == []
+
+
+# ── the made-up evals ───────────────────────────────────────────────────────────────────────────────────────────────
+@dataclass(frozen=True)
+class FakeEvals:
+    """The folders of a test, and what it wrote in them."""
+    root: Path
+    watch: Watch
+
+    @property
+    def record(self) -> Path:
+        return self.root / "evals" / "clip-verdicts.jsonl"
+
+    def put(self, name: str, text: str) -> Path:
+        """A file that is there before the code under test runs, byte for byte as given."""
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode("utf-8"))
+        self.watch.files()
+        return path
+
+    def text(self, name: str) -> str:
+        """A file whole, with its line endings as they are."""
+        return (self.root / name).read_bytes().decode("utf-8")
+
+
+@contextmanager
+def fake_evals(monkeypatch: pytest.MonkeyPatch, root: Path) -> Generator[FakeEvals]:
+    ticks = count(1)
+    monkeypatch.setattr(ce, "EVALS", root / "evals")
+    monkeypatch.setattr(ce, "SHORTS", root / "shorts")
+    monkeypatch.setattr(ce, "now_iso", lambda: f"tick {next(ticks)}")
+    with only_written_in(root) as watch:
+        yield FakeEvals(root, watch)
+
+
+def clip(cid: int, slug: str, *segments: tuple[float, float]) -> Row:
+    """One clip as the strategist proposes it."""
+    return {"clip_id": cid, "slug": slug, "title": f"{slug} title", "variant": "full",
+            "segments": [{"start": a, "end": b, "why": "x"} for a, b in segments]}
+
+
+def set_prompt_files(monkeypatch: pytest.MonkeyPatch, agent: Path, files: dict[str, Path]) -> None:
+    """The agent file whose frontmatter names the model, and the files the prompt version is made of."""
+    monkeypatch.setattr(ce, "AGENT", agent)
+    monkeypatch.setattr(ce, "PROMPT_FILES", files)
