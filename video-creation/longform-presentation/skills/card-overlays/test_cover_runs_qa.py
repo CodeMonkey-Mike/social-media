@@ -85,6 +85,13 @@ def test_the_pictures(demo: Demo) -> None:
         "LEAK-CHECK PASS samples=7 min_psnr=99.0"]
 
 
+@pytest.mark.parametrize(("cards", "rows"), [(4, 1), (5, 1), (6, 2)])
+def test_a_row_of_the_sheet_holds_five_tiles(demo: Demo, cards: int, rows: int) -> None:
+    demo.cues(run_of("run-01", [5], *[seg(f"c{i}", 1.0 + i, 2.0 + i) for i in range(cards)]))
+    assert demo.main("--step", "qa") == 0
+    assert pictures(demo.root / "_qa")["demo-FINAL-v2-cover-cards-sheet.png"][:2] == (5 * 384, rows * 216)
+
+
 def test_the_face_proof_without_a_measured_crop_has_no_rectangle(demo: Demo) -> None:
     demo.cues(face_windows=[[20.0, 24.0]])
     words_drawn(demo.monkeypatch)

@@ -187,10 +187,15 @@ def test_a_spliced_clip_is_met_with_a_hard_cut(demo: Demo, inserts: list[tuple[f
     assert edges(demo) == expected
 
 
-def test_the_edges_are_named_in_the_order_the_rules_fire(demo: Demo) -> None:
-    """A clip after the run is looked at once the ends of the video and the face scenes have been."""
-    demo.cues(kpi_run(27.0, 30.0), inserts=[{"at": 24.0, "dur": 3.0}])
-    assert edges(demo) == [("fade_out", False), ("fade_in", False)]
+@pytest.mark.parametrize(("t_in", "t_out", "face_windows", "expected"), [
+    (27.0, 30.0, [], [("fade_out", False), ("fade_in", False)]),                 # the video's end, then the clips before the run
+    (5.0, 7.4, [[7.4, 9.0]], [("fade_out", False), ("fade_in", False)]),         # the face scene after it, then the clips
+])
+def test_the_edges_are_named_in_the_order_the_rules_fire(demo: Demo, t_in: float, t_out: float, face_windows: list[list[float]],
+                                                         expected: list[tuple[str, Any]]) -> None:
+    """The ends of the video are looked at first, then the face scenes, then the spliced clips."""
+    demo.cues(kpi_run(t_in, t_out), face_windows=face_windows, inserts=[{"at": t_in - 3.0, "dur": 3.0}])
+    assert edges(demo) == expected
 
 
 # ---------------------------------------------------------------- the face crop
