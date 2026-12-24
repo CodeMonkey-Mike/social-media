@@ -21,8 +21,8 @@
 #   any node        -> (failed) -> END                                   <- HALT route
 #
 # The stages that have left this file (order D3-1, one stage at a time): PRE-PRODUCTION, now preproduction.py; SPINE, now
-# spine_prep.py up to verify_spine and enhance_speech.py around [gate spine]; and the first two steps of PLAN, now
-# as_recorded_doc.py and cover_plan.py.
+# spine_prep.py up to verify_spine and enhance_speech.py around [gate spine]; and PLAN up to [gate plan], now
+# as_recorded_doc.py, cover_plan.py, music_plan.py and plan_gate.py.
 #
 # Wave A (built): init_project · research (data-researcher agent) · screenplay
 # (screenplay-strategist agent + the Convention-5 format lint, skills/doc-reference/lint_screenplay.py) ·
@@ -46,13 +46,19 @@ import common as C  # noqa: E402
 import board_gate  # noqa: E402  the motion gate of a draft's board passages
 from as_recorded_doc import as_recorded as as_recorded  # noqa: E402  the as-recorded node (NODES finds it here)
 from asset_folders import ASSET_FOLDERS as ASSET_FOLDERS  # noqa: E402  (vertical_graph reaches it through this module)
+from chapter_headers import card_titles as card_titles  # noqa: E402  (its test takes it here)
 from clips_to_watch import with_clips as _with_clips, write_clips_to_watch as write_clips_to_watch  # noqa: E402  (its test takes the second here)
 from comp_name import pascal as pascal  # noqa: E402  (short_graph and vertical_graph reach it through this module)
 from cover_plan import coverage as coverage  # noqa: E402  the coverage node (NODES finds it here)
+from docset_lint import run_lint_docset  # noqa: E402
 from enhance_speech import (  # noqa: E402  the nodes of the enhanced sound, with the last gate of the spine
     enhance_handoff as enhance_handoff, gate_spine as gate_spine, enhance_remux as enhance_remux)
 from longform_state import LongformState as LongformState, project_dir as _proj, redo_requested as _redo  # noqa: E402
 from media_probe import probe_duration as probe_duration  # noqa: E402
+from music_plan import music_plan as music_plan  # noqa: E402  the music plan's node (NODES finds it here)
+from plan_gate import gate_plan as gate_plan  # noqa: E402  the gate after it
+from plan_variety import (  # noqa: E402  the variety rule, for the transitions too, and the ledger stage_longform records in
+    USAGE_LEDGER, usage_check as _usage_check, usage_prompt as _usage_prompt)
 from preproduction import (  # noqa: E402  the first stage's nodes (NODES finds them here), and its lint for the test
     init_project as init_project, research as research, screenplay as screenplay, lint_screenplay as lint_screenplay,
     gate_screenplay as gate_screenplay, await_recording as await_recording)
@@ -68,237 +74,6 @@ from sibling_repos import chatgpt_image_dir, remotion_dir  # noqa: E402  the too
 
 
 # ── PLAN ─────────────────────────────────────────────────────────────────────
-
-LINT_DOCSET = C.SKILLS / "doc-reference" / "lint_docset.py"
-DOCSET_RE = re.compile(r"^DOCSET-LINT (PASS|FAIL) stage=(\w+) fails=(\d+) warns=(\d+)", re.M)
-
-
-def run_lint_docset(state: LongformState, node: str, stage: str):
-    proj = _proj(state)
-    rc, out = C.run_streaming([sys.executable, "-u", str(LINT_DOCSET), str(proj), "--stage", stage], state, node)
-    m = DOCSET_RE.search(out or "")
-    return (rc == 0 and bool(m) and m.group(1) == "PASS"), (int(m.group(4)) if m else 0), out
-
-
-
-MUSIC_LIB = C.REPO_ROOT / "video-creation" / "assets" / "music" / "library.json"
-# The VARIETY ledger (Mike, 2026-10-01): which music + transitions every delivered video used, so the next one
-# picks something else. report = what the strategists read; check = the gate here; record = stage_longform.
-USAGE_LEDGER = C.REPO_ROOT / "video-creation" / "skills" / "usage-ledger" / "usage_ledger.py"
-USAGE_LINT_RE = re.compile(r"^USAGE-LINT (PASS|FAIL) what=(\w+) fails=(\d+) warns=(\d+)", re.M)
-
-
-def _usage_prompt(proj: Path, what: str) -> str:
-    return (f"VARIETY RULE (the graph verifies it from disk with usage_ledger.py check): FIRST run "
-            f"`python video-creation/skills/usage-ledger/usage_ledger.py report --what {what} --exclude-project \"{proj.name}\"` "
-            "and pick against it. Anything it marks BLOCKED (the previous video used it) is off the table unless "
-            f"`{C.doc(proj, 'project_log')}` records Mike waiving it (then add a top-level `usage_waivers` object naming it). "
-            "Avoid what the last three videos used. Among the options that FIT the beat, prefer `fresh` (never used), then "
-            "the least recently used. Fit comes first: never pick a wrong-mood option only because it is unused.\n")
-
-
-def _usage_check(state: LongformState, node: str, proj: Path, what: str):
-    """usage_ledger.py check: FAIL when the plan repeats the previous video in a rotating pool / slot with no waiver."""
-    if not USAGE_LEDGER.is_file():
-        return True, "usage ledger tool missing (variety not checked)"
-    rc, out = C.run_streaming([sys.executable, "-u", str(USAGE_LEDGER), "check", "--project", str(proj), "--what", what], state, node)
-    m = USAGE_LINT_RE.search(out or "")
-    return bool(rc == 0 and m and m.group(1) == "PASS"), (f"variety {m.group(1)} ({m.group(3)} fails, {m.group(4)} warns)" if m else "no USAGE-LINT line")
-CH_HEADER_RE = re.compile(r"^###\s+(CH\s*\d+)\s*[-:]\s*([^(\n]+?)\s*\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)([^\n]*)", re.M)
-MAX_BREATH_S = 1.0     # house rule #10: a breath between beds, never a silent stretch
-LEVEL_RANGE = (-24.0, -12.0)   # music.md: ~16-22 dB under the VO; anything outside is a typo, not a call
-
-
-def _chapters(proj: Path) -> list[tuple[str, str, float, float, str]]:
-    """[(id, title, tIn, tOut, header_tail)] from AS-RECORDED's `### CHn - TITLE (tIn-tOut) ...` headers."""
-    ar = C.doc(proj, "as_recorded")
-    if not ar.is_file():
-        return []
-    return [(m.group(1).replace(" ", ""), m.group(2).strip(), float(m.group(3)), float(m.group(4)), m.group(5).strip())
-            for m in CH_HEADER_RE.finditer(ar.read_text(encoding="utf-8"))]
-
-
-def card_titles(proj: Path) -> tuple[list[tuple[float, str]], list[str]]:
-    """([(tIn, title)] for every chapter header with `card ON "TITLE"`, [ids of the `card ON` headers with no readable
-    title]). An empty title or one not in straight quotes is listed, so card_pauses fails naming the chapter instead
-    of crashing (empty, or a curly closing quote) or dropping the card (curly quotes on both sides)."""
-    cards: list[tuple[float, str]] = []
-    untitled: list[str] = []
-    for cid, _, ta, _, tail in _chapters(proj):
-        if re.search(r"card\s+ON\b", tail):
-            m = re.search(r'card\s+ON\s*"([^"]+)"', tail)
-            if m:
-                cards.append((ta, m.group(1)))
-            else:
-                untitled.append(cid)
-    return cards, untitled
-
-
-def _resolve_music(path_str: str) -> Optional[Path]:
-    p = Path(str(path_str))
-    for cand in ([p] if p.is_absolute() else [C.REPO_ROOT / p, C.REPO_ROOT / "video-creation" / "assets" / "music" / p]):
-        if cand.is_file():
-            return cand
-    return None
-
-
-def _music_plan_check(plan: dict[str, Any], chapters: list[tuple[str, str, float, float, str]], duration: float):
-    """MUSIC-PLAN.json verified from disk: schema, every chapter has a bed, beds cover the whole spine with
-    at most a breath between them, every source file exists, a bed shorter than its span loops (the bed-A
-    rule), levels sane, no em dashes. Returns a reason or None."""
-    for k in ("beds", "hard_hits", "energy_profile"):
-        if k not in plan:
-            return f"missing key {k}"
-    if "track" not in plan and "tracks" not in plan:
-        return "missing key track/tracks"
-    beds = plan["beds"]
-    if not isinstance(beds, list) or not beds:
-        return "beds is empty"
-    if "\u2014" in json.dumps(plan, ensure_ascii=False):
-        return "em dash in the plan text (persona rule)"
-    try:
-        rows: list[tuple[str, float, float, Any]] = sorted(((str(b["chapter"]).replace(" ", ""), float(b["span"][0]), float(b["span"][1]), b) for b in beds), key=lambda r: r[1])
-    except Exception as e:
-        return f"bed rows malformed: {e}"
-    have = {r[0] for r in rows}
-    for cid, title, a, z, _ in chapters:
-        if cid not in have:
-            return f"{cid} ({title}) has no bed (house rule #10: music covers EVERY chapter)"
-    cursor = 0.0
-    for cid, a, z, b in rows:
-        if z <= a:
-            return f"{cid} bed span {a}-{z} has no length"
-        if a - cursor > MAX_BREATH_S:
-            return f"{a - cursor:.2f}s of silence before the {cid} bed at {a:.2f}s (max breath {MAX_BREATH_S}s)"
-        cursor = max(cursor, z)
-        src = _resolve_music(b.get("source_file", ""))
-        if src is None:
-            return f"{cid} bed source_file not found: {b.get('source_file')}"
-        cover = str(b.get("cover", "")).lower()
-        if cover not in ("loop", "oneshot", "section"):
-            return f"{cid} bed cover must be loop|oneshot|section, got {b.get('cover')!r}"
-        file_len = probe_duration(src) or 0.0
-        avail = file_len - float(b.get("source_in") or 0.0)
-        if cover != "loop" and avail + 0.25 < (z - a):
-            return (f"{cid} bed: {src.name} has {avail:.1f}s from its in-point but the span is {z - a:.1f}s and cover is "
-                    f"'{cover}' (a bed shorter than its span MUST loop, music.md)")
-        if cover == "loop" and avail + 0.25 < (z - a):
-            # REMIX LOOP (Mike, 2026-10-06): a looping bed names a bar-aligned region; the mixer repeats it with aloop.
-            li, lo = b.get("loop_in_sec", b.get("loop_point_sec")), b.get("loop_out_sec")
-            try:
-                li, lo = float(li), float(lo)
-            except (TypeError, ValueError):
-                return (f"{cid} bed loops but names no loop region: give loop_in_sec and loop_out_sec on the beat grid, inside one "
-                        "steady section (music.md section LOOP, Mike 2026-10-06); a whole-file restart is not a loop")
-            if not (0.0 <= li < lo <= file_len + 0.05) or (lo - li) < 1.0:
-                return f"{cid} bed loop region {li:.3f}-{lo:.3f}s is not inside {src.name} ({file_len:.1f}s) or is under 1 s"
-        try:
-            lvl = float(b.get("level_db_under_vo"))
-        except Exception:
-            return f"{cid} bed level_db_under_vo missing"
-        if not (LEVEL_RANGE[0] <= lvl <= LEVEL_RANGE[1]):
-            return f"{cid} bed level_db_under_vo {lvl} outside {LEVEL_RANGE} (music.md: ~16-22 dB under the VO)"
-    if duration - cursor > MAX_BREATH_S:
-        return f"the last {duration - cursor:.2f}s of the spine have no bed"
-    return None
-
-
-NO_MUSIC_RE = re.compile(r"\bno\s+(?:background\s+)?(?:music|bed)\b", re.I)
-
-
-def _no_music_ruled(proj: Path) -> bool:
-    """True when the project's own PROJECT-LOG.md / CONSTRAINTS.md records Mike's "no music" ruling for this video."""
-    for name in ("project_log", "constraints"):
-        try:
-            p = C.doc(proj, name)
-        except Exception:
-            continue
-        if p.is_file() and NO_MUSIC_RE.search(p.read_text(encoding="utf-8", errors="replace")):
-            return True
-    return False
-
-
-def music_plan(state: LongformState) -> C.NodeUpdate:
-    """Wave C node 3 (2026-09-28): the music-placement-strategist (Fable/max, read-only) carves the beds
-    against the FINAL spine's chapter map + the catalog's waveform analysis; the node persists MUSIC-PLAN.json
-    and verifies it from disk (every chapter has a bed, beds cover the spine with at most a breath between,
-    every file exists, short beds loop, levels sane), then runs the plan-stage docset lint so the whole plan
-    stage is complete before GATE 3."""
-    node = "music_plan"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    dest = C.doc(proj, "music_plan")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    fs = C.final_spine(proj, scope)
-    if not fs:
-        return C.fail_node(state, node, "final spine missing")
-    duration = probe_duration(fs) or 0.0
-    chapters = _chapters(proj)
-    if not chapters:
-        return C.fail_node(state, node, "no `### CHn - TITLE (tIn-tOut)` chapter headers in AS-RECORDED.md")
-    if not MUSIC_LIB.is_file():
-        return C.fail_node(state, node, f"music catalog missing: {MUSIC_LIB}")
-    if not (dest.is_file() and not _redo(state, node)):
-        ch_lines = "\n".join(f"  - {cid} {title}: {a:.2f}-{z:.2f}s {tail}" for cid, title, a, z, tail in chapters)
-        prompt = (f"Author the MUSIC bed plan for the longform-edited project `{proj.name}` (folder `{proj}`).\n"
-                  f"FINAL spine: `{fs}` ({duration:.2f}s, 30 fps; every timecode in your plan is a FINAL-spine second, "
-                  "pre-card-pause; the comp routes them through sh()).\n"
-                  f"Chapter map (from AS-RECORDED.md `{C.doc(proj, 'as_recorded')}`, its FACE windows section tells you the face beats):\n{ch_lines}\n"
-                  f"Register / gear map + the MUSIC-MOOD-PLAN with the track shortlist: `{C.doc(proj, 'screenplay')}` "
-                  f"(section MUSIC-MOOD-PLAN); rulings: `{C.doc(proj, 'project_log')}`. Cover plan (the hard beats and marquee "
-                  f"reveals the music must respect): `{C.doc(proj, 'cover_plan')}`.\n"
-                  f"Catalog with the precomputed waveform analysis: `{MUSIC_LIB}` (files under video-creation/assets/music/<folder>/).\n"
-                  "Hard rules the graph verifies from disk: EVERY chapter above appears in `beds`; the beds cover the whole spine "
-                  f"0-{duration:.2f}s with at most a {MAX_BREATH_S}s breath between them (no silent stretch); every `source_file` "
-                  "is an existing file path (absolute, or relative to the repo root); a bed whose file is shorter than its span "
-                  "MUST have cover 'loop' with a REMIX loop region: `loop_in_sec` and `loop_out_sec` on the beat grid, a whole "
-                  "number of bars apart inside one steady section, never a whole-file restart (music.md section LOOP); "
-                  "`level_db_under_vo` between -24 and -12; no em dashes anywhere. "
-                  "Prefer the instrumental variant under VO. Right-align the final bed so its ending lands on the last spoken word "
-                  "when the screenplay asks for it, and state the exact source_in that achieves it.\n"
-                  + _usage_prompt(proj, "music") +
-                  "The screenplay's shortlist was written before this report existed: if a shortlisted track is BLOCKED or was "
-                  "used in the last three videos, replace it with a fresh track of the same role and say so in open_questions.\n"
-                  f"Return the JSON per your definition AND also save it to EXACTLY `{dest}` with Bash (a quoted heredoc).")
-        rc, out = C.spawn_agent(state, node, "music-placement-strategist", prompt, f"agent-music-{proj.name}.log")
-        if not C.persist_agent_json(out, dest, want_key="beds"):
-            return C.fail_node(state, node, f"music-placement-strategist returned no usable MUSIC-PLAN.json (rc {rc})", out)
-    try:
-        plan = json.loads(dest.read_text(encoding="utf-8"))
-    except Exception as e:
-        return C.fail_node(state, node, f"MUSIC-PLAN.json invalid JSON: {e}")
-    if plan.get("no_music") is True:
-        # A video Mike ruled NO MUSIC (pieverse, 2026-11-11): the strategist saves an explicit `no_music: true` plan with empty
-        # beds instead of inventing beds. Accepted ONLY when the ruling is on record in the project's own docs; an empty plan
-        # with no recorded ruling still fails (an empty `beds` otherwise means the strategist skipped the job).
-        if not _no_music_ruled(proj):
-            return C.fail_node(state, node, "MUSIC-PLAN.json says no_music but neither PROJECT-LOG.md nor CONSTRAINTS.md records Mike's "
-                                        "no-music ruling: record it there, or re-run with --redo music_plan to get beds")
-        ok, _, out = run_lint_docset(state, node, "plan")
-        if not ok:
-            return C.fail_node(state, node, "plan-stage document set incomplete (see FAIL lines above)", out)
-        return {"steps": C.record_step(state, node, "ran", f"MUSIC-PLAN.json = NO MUSIC (Mike's ruling is on record), no bed over "
-                                                     f"{len(chapters)} chapters, no ledger entry, plan-stage docset PASS")}
-    why = _music_plan_check(plan, chapters, duration)
-    if why:
-        return C.fail_node(state, node, f"MUSIC-PLAN.json failed verification: {why} (fix MUSIC-PLAN.json and re-drive; "
-                                    "--redo music_plan re-runs the strategist instead)")
-    v_ok, v_msg = _usage_check(state, node, proj, "music")
-    if not v_ok:
-        return C.fail_node(state, node, "MUSIC-PLAN.json repeats the previous video's music (see the USAGE FAIL lines above): pick other "
-                                    "tracks (--redo music_plan re-runs the strategist), or record Mike's waiver as `usage_waivers` in the plan")
-    ok, _, out = run_lint_docset(state, node, "plan")
-    if not ok:
-        return C.fail_node(state, node, "plan-stage document set incomplete (see FAIL lines above)", out)
-    n = len(plan["beds"])
-    return {"steps": C.record_step(state, node, "ran", f"MUSIC-PLAN.json ok ({n} beds over {len(chapters)} chapters), {v_msg}, plan-stage docset PASS")}
-
-
-def gate_plan(state: LongformState) -> C.NodeUpdate:
-    proj = _proj(state)
-    return C.gate(state, "plan", "the cover plan, the music plan and the BROLL-PLAN worklists",
-                  _with_clips(proj, [C.doc(proj, "cover_plan"), C.doc(proj, "music_plan"), C.doc(proj, "broll_plan")]))
-
 
 # ── Wave D node 1+2 (2026-09-28): the ASSET FACTORY fan-out + the reconcile gate ─────────────
 # The five builder agents (slide-builder · chart-builder · receipt-capturer · envato-sourcer ·
