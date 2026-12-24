@@ -56,6 +56,10 @@ class Runner(NamedTuple):
 # Beside each: the faked function of batch_graph.py that hands it this moment's names. A test below proves that the
 # list is complete.
 RUNNERS = {
+    "agent_run": Runner(),                                      # spawn_agent
+    "image_generator": Runner(),                                # _run_generator
+    "stage_lock_tool": Runner(),                                # _stage_lock
+    "process_alive": Runner(),                                  # pid_alive
     "lane3_process": Runner(frozenset({"start_process"})),      # _launch_lane3_process
     # run_segment. The graphs of run.py's segments call it too: each runs in a process of its own, was there before the
     # split, and no batch runs through it.
