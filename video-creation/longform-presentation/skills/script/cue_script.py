@@ -125,7 +125,7 @@ def build(script_path: str | Path, words_path: str | Path, spine: str | Path | N
     starts = line_windows.pinned(line_windows.first_starts(lines, spans, heard), lines, pins)
     starts, cut_after = line_windows.around_clips(starts, lines, clips)
     rows = cue_rows(lines, hits, spans, line_windows.windows(starts, lines, cut_after, dur), heard, pins)
-    live = [r for r in rows if r["status"] != "MISSING"]
+    live = [r for r in rows if r["status"] != "MISSING"]     # the lines that have a window
     mism = number_mismatches(live)
     problems = window_check.window_problems(live, cut_after) + ([] if allow_missing else window_check.missing_cover_problems(rows))
     runs = cue_runs.find_runs(live, parsed["cards"], cut_after)

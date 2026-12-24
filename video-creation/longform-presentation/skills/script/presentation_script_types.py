@@ -3,9 +3,9 @@ D1-8, ticket T1, 2026-12-21).
 
 Types only: importing this module runs nothing but definitions. script_common.py, cue_script.py and the
 modules it is cut into, lint_script.py and face_scenes.py import it for real. They are run as scripts from this folder, and
-every script that imports them (../card-overlays/cover_runs.py, ../clip-insert/clip_insert.py, ../desilence/desilence_preset.py) puts this folder on
-sys.path first, so this module is found the same way they are. Its name is unique in the repo on purpose:
-longform-edited has a `script_types` module of its own, and a process can load both folders.
+every script that imports them (../card-overlays/cover_runs.py, ../clip-insert/clip_insert.py,
+../desilence/desilence_preset.py) puts this folder on sys.path first, so this module is found the same way they are. Its name
+is unique in the repo on purpose: longform-edited has a `script_types` module of its own, and a process can load both folders.
 The records of ../clip-insert/clip_insert_types.py (ScriptLine, Insert, Word) are the same records, written the same way.
 """
 from pathlib import Path
