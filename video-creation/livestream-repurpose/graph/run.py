@@ -1433,6 +1433,7 @@ report_finish = with_lanes_footer(report_finish, "finish")
 report_publish = with_lanes_footer(report_publish, "publish")
 report_repurpose = with_lanes_footer(report_repurpose, "repurpose")
 
+# A subcommand with a module of its own (cut_command.py) is given its report here, with the footer.
 SEGMENTS = {"cut": partial(main_cut, report_cut), "tighten": partial(main_tighten, report_tighten),
             "finish": main_finish, "publish": main_publish,
             "repurpose": main_repurpose, "post": main_post,

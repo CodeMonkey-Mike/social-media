@@ -1,6 +1,6 @@
 """fake_segments.py: a made-up repo with the batch `kaspa` in it, and stand-ins for everything a subcommand of run.py
-reaches outside itself. For test_run_cut.py, test_run_tighten.py and test_run_checkpoint.py only (order D3-1): nothing
-else imports it.
+reaches outside itself. For test_run_cut.py, test_run_tighten.py, test_run_checkpoint.py and test_segment_run.py only
+(order D3-1): nothing else imports it.
 
 RUN.PY IS NEVER RUN, with any argument: a real run starts Mike's pipeline and takes the machine's turn. It is imported,
 and `call` calls a subcommand through its table, with sys.argv as its start block leaves it.
