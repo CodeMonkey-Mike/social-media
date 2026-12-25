@@ -9,16 +9,20 @@ temp folder and WRITES INTO THE REAL RECORD. So those five names stay in clip_ev
 the path, or the lines already read, as an argument when it is called.
 
 The first half reads source text with `ast` and runs nothing. The second half calls every function that writes, with
-EVALS in a temp folder and the watch of fake_evals.py on, which refuses a write anywhere else before it happens.
+EVALS in a temp folder and the watch of fake_evals.py on, which refuses a write anywhere else before it happens. A replay
+is one of them: a stand-in takes the place of batch_graph and its agent (fake_strategist.py).
 
 Run: python -m pytest -q -p no:cacheprovider \
          video-creation/livestream-repurpose/skills/clip-evals/test_clip_evals_record_folder.py
 """
 from __future__ import annotations
 
+import argparse
 import ast
 import json
 import re
+import subprocess
+import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import NamedTuple
@@ -27,7 +31,8 @@ import pytest
 
 import clip_evals as ce
 import fake_evals
-from fake_evals import only_written_in
+from fake_evals import only_written_in, set_prompt_files
+from fake_strategist import fake_strategist
 
 HERE = Path(__file__).resolve().parent
 OWNER = HERE / "clip_evals.py"
@@ -358,6 +363,17 @@ def stamp(folder: Path) -> object:
     return ce.stamp_selection("demo", plan, "the instruction", None, sources(folder))
 
 
+def replay(folder: Path) -> object:
+    """A whole replay: the transcript is kept, a made-up agent writes its plan, and the replay is saved."""
+    ce.save_transcripts("demo", sources(folder), 3600.0)
+    with pytest.MonkeyPatch.context() as patch:
+        set_prompt_files(patch, folder / "gone.md", {})
+        fake_strategist(patch, folder / "logs").writes = json.dumps(PLAN)
+        return ce.cmd_replay(argparse.Namespace(batch="demo", brief=None))
+
+
+# The number in the name is the prompt version: the first 12 of the sha1 of "template=<the sha1 of INSTRUCTION>".
+REPLAY = "evals/replays/demo--3cf89a5c40ad--r1.json"
 WRITERS: dict[str, tuple[Callable[[Path], object], set[str]]] = {
     "append_jsonl": (lambda _: ce.append_jsonl(ce.record_path(), [{"v": 1}]), RECORD),
     "record_gate": (lambda _: ce.record_gate("demo", "4b", PLAN, missed="1:00 the rant"), RECORD),
@@ -369,6 +385,7 @@ WRITERS: dict[str, tuple[Callable[[Path], object], set[str]]] = {
                                               "clip-plan.json.tmp"}),
     "save_score": (lambda _: ce.save_score({"rows": [], "unmatched": [], "left_out_batches": []},
                                            {"rows": [], "replays": []}), {"evals/scores.jsonl"}),
+    "cmd_replay": (replay, TRANSCRIPTS | {"chunks.txt", "plain.txt", "words.txt", REPLAY, REPLAY + ".tmp"}),
 }
 
 
@@ -385,7 +402,7 @@ def test_a_function_that_writes_goes_where_evals_points_at_that_moment(
         assert watch.files() == expected
 
 
-def test_the_watch_refuses_a_write_outside_its_folder_and_a_look_into_the_real_one(
+def test_the_watch_refuses_a_write_outside_its_folder_a_look_into_the_real_one_and_a_process(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert fake_evals.REAL_EVALS == ce.LSR / "evals" and (fake_evals.REAL_EVALS / "clip-verdicts.jsonl").is_file()
     inside, real = tmp_path / "in", tmp_path / "in" / "real"
@@ -399,6 +416,7 @@ def test_the_watch_refuses_a_write_outside_its_folder_and_a_look_into_the_real_o
         lambda: (tmp_path / "in-not").unlink(),
         lambda: ce.append_jsonl(real / "record.jsonl", [{"v": 1}]),
         lambda: ce.read_jsonl(real / "record.jsonl"),
+        lambda: subprocess.run([sys.executable, "-c", ""], check=False),
     ]
     for attempt in attempts:
         with pytest.raises(AssertionError), only_written_in(inside) as watch:
