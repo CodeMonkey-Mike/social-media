@@ -24,7 +24,8 @@
 # spine_prep.py up to verify_spine and enhance_speech.py around [gate spine]; and PLAN up to [gate plan], now
 # as_recorded_doc.py, cover_plan.py, music_plan.py and plan_gate.py. After that gate, assets is now asset_factory.py, with
 # its whiteboard lane in whiteboard_lane.py, verify_assets is now verify_assets.py, edit_plan is now edit_plan.py, transitions
-# is now transition_plan.py, and what follows it, up to [gate blueprint], is now blueprint_gate.py.
+# is now transition_plan.py, and what follows it, up to [gate blueprint], is now blueprint_gate.py. Of BUILD, card_pauses is now
+# card_pauses.py and captions is now caption_track.py.
 #
 # Wave A (built): init_project · research (data-researcher agent) · screenplay
 # (screenplay-strategist agent + the Convention-5 format lint, skills/doc-reference/lint_screenplay.py) ·
@@ -55,12 +56,16 @@ from asset_folders import ASSET_FOLDERS as ASSET_FOLDERS  # noqa: E402  (vertica
 from blueprint_gate import (  # noqa: E402  the last nodes before the build (NODES finds them here)
     reconcile_docs as reconcile_docs, lint_docset as lint_docset, gate_blueprint as gate_blueprint)
 from builder_jobs import BUILDER_OF as BUILDER_OF  # noqa: E402  (vertical_graph reaches it through this module)
+from caption_track import captions as captions  # noqa: E402  the captions' node (NODES finds it here)
+from card_pauses import card_pauses as card_pauses  # noqa: E402  the card pauses' node (NODES finds it here)
+from card_waivers import waived_cards  # noqa: E402
 from chapter_headers import card_titles as card_titles  # noqa: E402  (its test takes it here)
 from clips_to_watch import with_clips, write_clips_to_watch as write_clips_to_watch  # noqa: E402  (its test takes both here)
 from comp_name import pascal as pascal  # noqa: E402  (short_graph and vertical_graph reach it through this module)
 from container_look import container_theme_prompt as _container_theme_prompt  # noqa: E402  for the comp-builder's prompt
 from cover_plan import coverage as coverage  # noqa: E402  the coverage node (NODES finds it here)
 from edit_plan import edit_plan as edit_plan  # noqa: E402  the edit plan's node (NODES finds it here)
+from end_card_hold import end_hold_extra as end_hold_extra  # noqa: E402  (vertical_graph and short_graph reach it here too)
 from enhance_speech import (  # noqa: E402  the nodes of the enhanced sound, with the last gate of the spine
     enhance_handoff as enhance_handoff, gate_spine as gate_spine, enhance_remux as enhance_remux)
 from longform_state import LongformState as LongformState, project_dir as _proj, redo_requested as _redo  # noqa: E402
@@ -80,7 +85,6 @@ from spine_prep import (  # noqa: E402  the spine stage's nodes, and video_pads 
     compress as compress, defumble as defumble, cover_blackout as cover_blackout, desilence_coarse as desilence_coarse,
     gate_spine_review as gate_spine_review, burst_removal as burst_removal, desilence_final as desilence_final,
     transcribe as transcribe, verify_spine as verify_spine, video_pads as video_pads)
-from title_card_pause import DEFAULT_CARD_PAUSE  # noqa: E402
 from transition_plan import transitions as transitions  # noqa: E402  the transitions' node (NODES finds it here)
 from verify_assets import verify_assets as verify_assets  # noqa: E402  the node after the assets (NODES finds it here)
 from whiteboard_beat import wb_window_frames  # noqa: E402
@@ -98,278 +102,6 @@ mid_frame: Callable[[Path, Path], Optional[Path]] = _mid_frame
 
 
 # ── BUILD ────────────────────────────────────────────────────────────────────
-
-BAKE_CARD_PAUSES = C.SCRIPTS / "bake_card_pauses.py"
-BAKE_CLIP_INSERT = C.SCRIPTS / "bake_clip_insert.py"
-CHECK_CARD_WORDS = C.SCRIPTS / "check_card_words.py"   # no card splits a word (Mike 2026-10-11, retire-early "Kas|pa")   # clip inserts: freeze + THE CLIP'S AUDIO in the VO gap (2026-10-08)
-LINT_PAUSE_SILENCE = C.SKILLS / "comp-build" / "lint-pause-silence.py"
-CHECK_SPINE_FPS = C.SKILLS / "comp-build" / "check_spine_fps.py"
-
-
-def _plan_inserts(proj: Path) -> list[tuple[float, Optional[Path], str]]:
-    """[(splice_at, clip file or None, id)] for every COVER-PLAN clip insert, the file resolved in assets/clip-inserts/."""
-    plan_p = C.doc(proj, "cover_plan")
-    if not plan_p.is_file():
-        return []
-    try:
-        plan = json.loads(plan_p.read_text(encoding="utf-8"))
-    except Exception:
-        return []
-    out = []
-    for ci in plan.get("clip_inserts") or []:
-        e = {"id": str(ci.get("id")), "kind": "clip-insert", "folder": ASSET_FOLDERS["clip-insert"]}
-        files = asset_files(proj, e)
-        out.append((float(ci.get("splice_at") or 0), files[0] if files else None, e["id"]))
-    return sorted(out, key=lambda x: x[0])
-
-
-def end_hold_extra(proj: Path, scope: str) -> float:
-    """Seconds the comp legitimately runs PAST the paused spine: MUSIC-PLAN `end_card_hold.hold_until_sec` (a source-spine
-    second, Mike's plan-gate ruling, e.g. the closing chord ringing out on a held end card, tao-detailed 2026-10-16) minus
-    the source spine's own length. 0 when the plan holds nothing, or when `trim` is set (Mike 2026-10-22, kcc20: the video
-    ends after the last word; the hold only positions the end-pinned music, mix_music.py cuts it at the video's end)."""
-    try:
-        hold = json.loads(C.doc(proj, "music_plan").read_text(encoding="utf-8")).get("end_card_hold") or {}
-        until = 0.0 if hold.get("trim") else float(hold.get("hold_until_sec") or 0)
-    except Exception:
-        return 0.0
-    fs = C.final_spine(proj, scope)
-    return max(0.0, until - (probe_duration(fs) or until)) if (until and fs) else 0.0
-
-
-def _waived_cards(proj: Path) -> dict[float, tuple[str, str]]:
-    """Card cuts Mike waived (`card_cut_waivers` in GRAPH-PROGRESS.json settings): {round(at, 3): (label, why)}."""
-    return {round(float(w["at"]), 3): (lbl, w.get("why", "")) for lbl, w in (C.setting(proj, "card_cut_waivers", {}) or {}).items()}
-
-
-BEAT_PAUSE_RE = re.compile(r"spine pause\s+(\d+(?:\.\d+)?)\s*s(?:\s+at\s+(\d+(?:\.\d+)?))?", re.I)
-
-
-def _beat_pauses(proj: Path) -> list[tuple[float, float, str]]:
-    """BEAT PAUSES from the EDIT-PLAN event log: a `[BRAAM]` row that says `spine pause <dur> s [at <source s>]`
-    (Mike 2026-10-17, tao-detailed: a braam goes BETWEEN sentences, after the intense line, with the figures on screen,
-    and the voice stays silent until the braam ends; longform-edited.md section 7). [(planned source t, dur, label)]."""
-    ep = C.doc(proj, "edit_plan")
-    if not ep.is_file():
-        return []
-    blocks, cur = [], None
-    for ln in ep.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"^(\d+):(\d{2}\.\d)\s+", ln)
-        if m:
-            cur = [int(m.group(1)) * 60 + float(m.group(2)), ln]
-            blocks.append(cur)
-        elif cur is not None and ln.startswith(" ") and ln.strip():
-            cur[1] = f"{cur[1]} {ln.strip()}"
-    out = []
-    for t_row, text in blocks:
-        if "[BRAAM]" not in text:
-            continue
-        m = BEAT_PAUSE_RE.search(text.split("[BRAAM]", 1)[1])
-        if m:
-            out.append((float(m.group(2)) if m.group(2) else t_row, float(m.group(1)), f"BRAAM-{len(out) + 1}"))
-    return out
-
-
-def card_pauses(state: LongformState) -> C.NodeUpdate:
-    """Wave E node 1 (2026-09-28; clip inserts 2026-10-09): bake the title-card pauses AND the clip inserts into the
-    FINAL spine. Cards ON come from AS-RECORDED's chapter headers; bake_card_pauses.py SNAPS each to the silence
-    trough at the chapter boundary (RMS scan, the lint's method) and inserts freeze + silence (sync-safe
-    filter_complex). Clip inserts come from COVER-PLAN.json `clip_inserts` (skills/clip-inserts): bake_clip_insert.py
-    reuses the snapped cards, snaps each splice point and inserts freeze + THE CLIP'S OWN AUDIO for the clip's
-    length, so the spliced voice is in the VO track. lint-pause-silence.py then gates every SNAPPED point on the
-    SOURCE spine; check_spine_fps + duration (source + every pause's own dur) are verified on the output, which
-    becomes spine/<scope>.<next letter>.paused.mp4 (+ .json: pauses[].at/dur/clip, the comp's time map) and is
-    copied to assets/spine.mp4 (comp-build §10/§13a/§3d)."""
-    node = "card_pauses"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    fs = C.final_spine(proj, scope)   # the SOURCE spine (never the paused one)
-    cards, untitled = card_titles(proj)
-    if not fs or untitled:
-        return C.fail_node(state, node, "final spine missing" if not fs else f'card ON without a title in straight quotes (write card ON "THE TITLE") in AS-RECORDED.md: {", ".join(untitled)}')
-    source = fs
-    pause_s = float(state.get("card_pause") or DEFAULT_CARD_PAUSE)
-    inserts = _plan_inserts(proj)
-    beats = _beat_pauses(proj)   # braam pauses between sentences (EDIT-PLAN `[BRAAM] ... spine pause <dur> s`), baked like cards
-    if not cards and not inserts and not beats:
-        # NOTHING TO BAKE (growth-scale-up 2026-10-28, the first video with no card ON, no clip insert and no beat pause: one
-        # carved bed, so no title cards): the build spine IS the final spine. It is written as the next-letter paused spine with
-        # an empty-pauses sidecar and copied to assets/spine.mp4, so comp_build, verify_comp, mix_audio and verify_final keep
-        # their one contract. The old `--done card_pauses` advice left all four without a paused spine.
-        letter = re.search(rf"^{re.escape(scope)}\.([a-z])\.", fs.name)
-        paused = fs.with_name(f"{scope}.{chr(ord(letter.group(1)) + 1) if letter else 'g'}.paused.mp4")
-        if not paused.is_file() or paused.stat().st_size != fs.stat().st_size:
-            shutil.copyfile(fs, paused)
-        d = probe_duration(paused) or 0.0
-        C.write_json_atomic(paused.with_suffix(".json"), {
-            "pauses": [], "pause_s": pause_s, "source": str(fs), "output": str(paused), "output_duration_s": round(d, 3), "fps": 30.0,
-            "note": "no card ON, no clip insert, no beat pause: an identity copy of the final spine, so sh(t) = t"})
-        rc, out = C.run_streaming([sys.executable, "-u", str(CHECK_SPINE_FPS), str(paused), "30"], state, node)
-        if rc != 0:
-            return C.fail_node(state, node, "paused spine fps != 30 (check_spine_fps.py)", out)
-        dest = proj / "assets" / "spine.mp4"
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        if not dest.is_file() or dest.stat().st_size != paused.stat().st_size:
-            shutil.copyfile(paused, dest)
-        C.mark_manual(proj, node)
-        return {"steps": C.record_step(state, node, "ran", f"nothing to bake (no card ON, no clip insert, no beat pause): {paused.name} = "
-                                                     f"{fs.name} ({d:.2f}s), copied to assets/spine.mp4")}
-    missing = [cid for _, f, cid in inserts if f is None]
-    if missing:
-        return C.fail_node(state, node, f"clip insert file(s) missing in assets/clip-inserts/: {', '.join(missing)} "
-                                    "(the assets node captures them with capture_clip_insert.py; re-drive from assets)")
-    letter = re.search(rf"^{re.escape(scope)}\.([a-z])\.", fs.name)
-    nxt = chr(ord(letter.group(1)) + 1) if letter else "g"
-    cards_out = fs.with_name(f"{scope}.{nxt}.paused.mp4")                  # the cards-only bake
-    final_out = fs.with_name(f"{scope}.{chr(ord(nxt) + 1)}.paused.mp4") if (cards and inserts) else cards_out
-    # re-drive: reuse the latest paused spine only if it was baked from THIS source with exactly these inserts
-    existing = C.paused_spine(proj, scope)
-    reuse = False
-    if existing and existing.with_suffix(".json").is_file() and not _redo(state, node):
-        try:
-            em = json.loads(existing.with_suffix(".json").read_text(encoding="utf-8"))
-            have = sorted(str(p.get("label") or "") for p in em.get("pauses") or [] if p.get("clip"))
-            have_beats = sorted((round(float(p["dur"]), 2), str(p["beat"])) for p in em.get("pauses") or [] if p.get("beat"))
-            reuse = (have == sorted(cid for _, _, cid in inserts) and Path(str(em.get("source") or "")).name == fs.name
-                     and have_beats == sorted((round(d, 2), lbl) for _, d, lbl in beats))
-        except Exception:
-            reuse = False
-    if reuse:
-        assert existing   # reuse is only ever True inside `if existing and ...` above
-        paused = existing
-    else:
-        paused = final_out
-        cards_side = cards_out.with_suffix(".json")
-        if cards or beats:
-            waivers = C.setting(proj, "card_cut_waivers", {}) or {}
-            spec = ",".join([f"{waivers[lbl]['at']}!:{lbl}" if lbl in waivers else f"{t}:{lbl}" for t, lbl in cards]
-                            + [f"{t}@{d}:{lbl}" for t, d, lbl in beats])
-            args = [sys.executable, "-u", str(BAKE_CARD_PAUSES), str(source), "--cards", spec,
-                    "--pause", f"{pause_s}", "--out", str(cards_out), "--json", str(cards_side)]
-            rc, out = C.run_streaming(args, state, node)
-            if rc != 0:
-                return C.fail_node(state, node, "bake_card_pauses.py failed (a boundary with no silence trough: move that card per comp-build §5, as kaspa 30bps did)", out)
-        else:
-            cards_side = fs.with_name(f"{scope}.{nxt}.cards.json")   # no title cards: an empty card sidecar for the insert baker
-            C.write_json_atomic(cards_side, {"pauses": [], "pause_s": pause_s, "source": str(source),
-                                              "note": "no chapter card ON; written so bake_clip_insert.py can bake the clip inserts"})
-        if inserts:
-            args = [sys.executable, "-u", str(BAKE_CLIP_INSERT), str(source), "--cards-json", str(cards_side),
-                    "--out", str(final_out), "--json", str(final_out.with_suffix(".json"))]
-            for t, f, cid in inserts:
-                args += ["--insert", f"{t}:{f}:{cid}"]
-            rc, out = C.run_streaming(args, state, node)
-            if rc != 0:
-                return C.fail_node(state, node, "bake_clip_insert.py failed (a splice point with no silence trough, or a clip without its own "
-                                            "audio: see above; move splice_at in COVER-PLAN.json or recapture the clip, then re-drive)", out)
-    side = paused.with_suffix(".json")
-    meta = json.loads(side.read_text(encoding="utf-8"))
-    # a card Mike waived (`card_cut_waivers`: the boundary has no 30 ms trough, he accepted the exact cut) is the one point
-    # the silence gate does not judge; it is printed so the waiver is visible in every run (tao-detailed 2026-10-17)
-    waived = _waived_cards(proj)
-    for p in meta.get("pauses") or []:
-        if round(float(p["at"]), 3) in waived:
-            print(f"  WAIVED  card {waived[round(float(p['at']), 3)][0]} at {p['at']}: {waived[round(float(p['at']), 3)][1]}")
-    inserts = ",".join(f"{p['at']}:{p['dur']}" for p in meta.get("pauses") or [] if round(float(p["at"]), 3) not in waived)
-    src_for_gate = Path(meta.get("source") or (source or fs))
-    rc, out = C.run_streaming([sys.executable, "-u", str(LINT_PAUSE_SILENCE), "--inserts", inserts, str(src_for_gate)], state, node)
-    if rc != 0:
-        return C.fail_node(state, node, "lint-pause-silence.py FAILED on the snapped insert points (see above)", out)
-    rc, out = C.run_streaming([sys.executable, "-u", str(CHECK_SPINE_FPS), str(paused), "30"], state, node)
-    if rc != 0:
-        return C.fail_node(state, node, "paused spine fps != 30 (check_spine_fps.py)", out)
-    # every pause's own length: title cards = pause_s, a spliced clip insert = the clip's length (bake_clip_insert.py, 2026-10-08)
-    expect = (probe_duration(src_for_gate) or 0.0) + sum(float(pz.get("dur") or meta.get("pause_s") or pause_s) for pz in meta.get("pauses") or [])
-    got = probe_duration(paused) or 0.0
-    if abs(got - expect) > 0.15:
-        return C.fail_node(state, node, f"paused spine is {got:.3f}s, expected {expect:.3f}s")
-    # LISTEN, not just measure silence: a plosive closure inside a word is real silence and passes every silence gate.
-    # The first word heard after each card must start like the chapter's first word in AS-RECORDED.md.
-    rc, out = C.run_streaming([sys.executable, "-u", str(CHECK_CARD_WORDS), str(proj), "--paused", str(paused), "--sidecar", str(side)], state, node)
-    if rc != 0:
-        return C.fail_node(state, node, "a chapter card splits a word or sits after the voice (check_card_words.py): set that chapter's "
-                                    "AS-RECORDED header start to the first word's TRUE onset (RMS, not Whisper) and re-drive with "
-                                    "--redo card_pauses", out)
-    dest = proj / "assets" / "spine.mp4"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    if not dest.is_file() or dest.stat().st_size != paused.stat().st_size:
-        shutil.copyfile(paused, dest)
-    C.mark_manual(proj, node)  # the spine letter advanced; downstream nodes read assets/spine.mp4
-    n_ins = sum(1 for p in meta.get("pauses") or [] if p.get("clip"))
-    n_beat = sum(1 for p in meta.get("pauses") or [] if p.get("beat"))
-    return {"steps": C.record_step(state, node, "ran", f"{len(cards)} card pause(s) x {pause_s}s + {n_beat} beat pause(s) + {n_ins} clip insert(s) baked -> {paused.name} ({got:.2f}s), gate PASS, copied to assets/spine.mp4")}
-
-
-BUILD_CAPTIONS = C.SCRIPTS / "build_project_captions.py"
-CAPTIONS_RE = re.compile(r"^CAPTIONS-BUILT groups=(\d+) windows=(\d+) file=(.+)$", re.M)
-
-
-def captions(state: LongformState) -> C.NodeUpdate:
-    """Wave E node 2 (2026-09-28): pure code. build_project_captions.py runs the ONE caption tool
-    (skills/captions/build_captions.py, montserrat 2/4) on the FINAL word JSON, filters to the FACE holds
-    over 5 s (captions.md: never over a cover, never over short face punctuation), applies the project's
-    AS-RECORDED mishears, writes remotion/src/<Project>Captions.ts (SOURCE seconds + CAPTION_WINDOWS) and the
-    assets/captions.json sidecar. Verified from disk: sidecar, groups > 0, every t inside a window, no leftover
-    brand mishear, no em dash."""
-    node = "captions"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    side = proj / "assets" / "captions.json"
-    if not (side.is_file() and not _redo(state, node)):
-        args = [sys.executable, "-u", str(BUILD_CAPTIONS), str(proj), "--scope", scope]
-        if caption_windows := state.get("caption_windows"):
-            for w in str(caption_windows).split(","):
-                args += ["--window", w.strip()]
-        cscope = C.caption_scope(proj)
-        if "none" in cscope:
-            # CAPTIONS OFF for the whole video (Mike's per-video scope `none`, 2026-11-04 quant): an EMPTY captions module + sidecar so
-            # the comp's import resolves and renders nothing; the builder never runs.
-            ts_off = REMOTION / "src" / (pascal(proj.name) + "Captions.ts")
-            ts_off.write_text("// CAPTIONS OFF for this video (GRAPH-PROGRESS.json settings.caption_scope = none). Generated by the graph.\n"
-                              "export const ZCAPTIONS: { t: number; h: string }[] = [];\n"
-                              "export const CAPTION_WINDOWS: [number, number][] = [];\n", encoding="utf-8")
-            side.parent.mkdir(parents=True, exist_ok=True)
-            side.write_text(json.dumps({"file": str(ts_off), "windows": [], "groups": 0, "captions_none": True,
-                                        "note": "captions OFF (per-video scope none)"}, indent=1), encoding="utf-8")
-            return {"steps": C.record_step(state, node, "ran", f"captions OFF for this video (scope none) -> empty {ts_off.name}")}
-        if "all-faces" in cscope:
-            args.append("--all-faces")
-        if "envato" in cscope:
-            args.append("--over-envato")
-        rc, out = C.run_streaming(args, state, node)
-        if rc != 0:
-            return C.fail_node(state, node, "build_project_captions.py failed (no FACE hold over 5 s? pass --caption-windows a-b for a cold-open exception)", out)
-    meta = json.loads(side.read_text(encoding="utf-8"))
-    if meta.get("captions_none"):
-        return {"steps": C.record_step(state, node, "skipped", "captions OFF for this video (scope none)")}
-    ts = Path(meta.get("file", ""))
-    if not ts.is_file():
-        return C.fail_node(state, node, f"captions file missing: {ts}")
-    rows = re.findall(r"\{\s*t:\s*([\d.]+)\s*,\s*h:\s*'((?:[^'\\]|\\.)*)'", ts.read_text(encoding="utf-8"))
-    if not rows or int(meta.get("groups", 0)) != len(rows):
-        return C.fail_node(state, node, f"captions file carries {len(rows)} groups, sidecar says {meta.get('groups')}")
-    wins = [(float(a), float(b)) for a, b in meta.get("windows") or []]
-    ssw = None
-    if C.face_mode(proj) == "mixed":   # house rule #1c: never a caption on a screen share
-        if "screenshare_windows" not in meta:
-            return C.fail_node(state, node, "FACE MODE = mixed but assets/captions.json predates the mixed build (no screenshare_windows): "
-                                        "--redo captions")
-        ssw = [(float(a), float(b)) for a, b in meta["screenshare_windows"]]
-    for t, h in rows:
-        if not any(a - 0.05 <= float(t) <= b for a, b in wins):
-            return C.fail_node(state, node, f"caption group at {t}s lies outside every caption window")
-        if ssw and any(a + 0.05 < float(t) < b - 0.05 for a, b in ssw):
-            return C.fail_node(state, node, f"caption group at {t}s lands in a SCREENSHARE window (FACE MODE = mixed: captions on the gated "
-                                        "FACE windows only)")
-        if re.search(r"\bcasper\b|\u2014", h, re.I):
-            return C.fail_node(state, node, f"caption text still carries a brand mishear / em dash: {h!r}")
-    covers = meta.get("cover_windows") or []
-    return {"steps": C.record_step(state, node, "ran", f"{len(rows)} caption groups over {len(wins)} window(s)"
-                             + (" (every FACE hold" if meta.get("all_faces") else " (FACE holds > 5 s")
-                             + (f" + {len(covers)} Envato beat(s))" if covers else ")") + f" -> {ts.name}")}
-
 
 REMOTION = remotion_dir()     # its own repo since 2026-12-09 (was video-creation/remotion); short/vertical graphs read it
 COMP_GATES = C.SKILLS / "comp-build"
@@ -584,7 +316,7 @@ def verify_comp(state: LongformState) -> C.NodeUpdate:
         _, paused = paused_meta(proj, scope)
         meta = json.loads(paused.with_suffix(".json").read_text(encoding="utf-8")) if paused else {}
         # the SAME points the card_pauses node gated: the sidecar's pauses minus any card cut Mike waived (card_cut_waivers)
-        waived = _waived_cards(proj)
+        waived = waived_cards(proj)
         pts = [p for p in meta.get("pauses") or [] if round(float(p["at"]), 3) not in waived]
         for at, (lbl, why) in waived.items():
             print(f"  WAIVED  card {lbl} at {at}: {why}")
