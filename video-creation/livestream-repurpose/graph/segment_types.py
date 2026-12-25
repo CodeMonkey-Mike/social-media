@@ -109,6 +109,6 @@ class PostUpdate(SegmentUpdate, total=False):
 # ── run.py ───────────────────────────────────────────────────────────────────
 
 class SegmentReport(Protocol):
-    """A run.py report_<segment> function: prints a finished run's final state and gives the exit code. The final
-    state is what LangGraph's invoke returns, its own type dict[str, Any]: so Any."""
+    """A segment's report_<segment> function (run.py, cut_command.py, tighten_command.py): prints a finished run's final
+    state and gives the exit code. The final state is what LangGraph's invoke returns, its own type dict[str, Any]: so Any."""
     def __call__(self, final: Mapping[str, Any]) -> int: ...
