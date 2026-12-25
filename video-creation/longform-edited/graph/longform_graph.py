@@ -23,8 +23,9 @@
 # The stages that have left this file (order D3-1, one stage at a time): PRE-PRODUCTION, now preproduction.py; SPINE, now
 # spine_prep.py up to verify_spine and enhance_speech.py around [gate spine]; and PLAN up to [gate plan], now
 # as_recorded_doc.py, cover_plan.py, music_plan.py and plan_gate.py. After that gate, assets is now asset_factory.py, with
-# its whiteboard lane in whiteboard_lane.py, verify_assets is now verify_assets.py, edit_plan is now edit_plan.py, and what
-# follows transitions, up to [gate blueprint], is now blueprint_gate.py.
+# its whiteboard lane in whiteboard_lane.py, verify_assets is now verify_assets.py, edit_plan is now edit_plan.py, transitions
+# is now transition_plan.py, and what follows it, up to [gate blueprint], is now blueprint_gate.py. Of BUILD, card_pauses is now
+# card_pauses.py and captions is now caption_track.py.
 #
 # Wave A (built): init_project · research (data-researcher agent) · screenplay
 # (screenplay-strategist agent + the Convention-5 format lint, skills/doc-reference/lint_screenplay.py) ·
@@ -54,14 +55,17 @@ from asset_files import (  # noqa: E402  (vertical_graph and short_graph reach t
 from asset_folders import ASSET_FOLDERS as ASSET_FOLDERS  # noqa: E402  (vertical_graph reaches it through this module)
 from blueprint_gate import (  # noqa: E402  the last nodes before the build (NODES finds them here)
     reconcile_docs as reconcile_docs, lint_docset as lint_docset, gate_blueprint as gate_blueprint)
-from blueprint_lints import LINT_TRANSITIONS  # noqa: E402
 from builder_jobs import BUILDER_OF as BUILDER_OF  # noqa: E402  (vertical_graph reaches it through this module)
+from caption_track import captions as captions  # noqa: E402  the captions' node (NODES finds it here)
+from card_pauses import card_pauses as card_pauses  # noqa: E402  the card pauses' node (NODES finds it here)
+from card_waivers import waived_cards  # noqa: E402
 from chapter_headers import card_titles as card_titles  # noqa: E402  (its test takes it here)
 from clips_to_watch import with_clips, write_clips_to_watch as write_clips_to_watch  # noqa: E402  (its test takes both here)
 from comp_name import pascal as pascal  # noqa: E402  (short_graph and vertical_graph reach it through this module)
 from container_look import container_theme_prompt as _container_theme_prompt  # noqa: E402  for the comp-builder's prompt
 from cover_plan import coverage as coverage  # noqa: E402  the coverage node (NODES finds it here)
 from edit_plan import edit_plan as edit_plan  # noqa: E402  the edit plan's node (NODES finds it here)
+from end_card_hold import end_hold_extra as end_hold_extra  # noqa: E402  (vertical_graph and short_graph reach it here too)
 from enhance_speech import (  # noqa: E402  the nodes of the enhanced sound, with the last gate of the spine
     enhance_handoff as enhance_handoff, gate_spine as gate_spine, enhance_remux as enhance_remux)
 from longform_state import LongformState as LongformState, project_dir as _proj, redo_requested as _redo  # noqa: E402
@@ -69,8 +73,7 @@ from media_probe import count_frames, probe_duration as probe_duration  # noqa: 
 from middle_frame import mid_frame as _mid_frame  # noqa: E402
 from music_plan import music_plan as music_plan  # noqa: E402  the music plan's node (NODES finds it here)
 from plan_gate import gate_plan as gate_plan  # noqa: E402  the gate after it
-from plan_variety import (  # noqa: E402  the variety rule, for the transitions too, and the ledger stage_longform records in
-    USAGE_LEDGER, usage_check as _usage_check, usage_prompt as _usage_prompt)
+from plan_variety import USAGE_LEDGER  # noqa: E402  the ledger stage_longform records in
 from preproduction import (  # noqa: E402  the first stage's nodes (NODES finds them here), and its lint for the test
     init_project as init_project, research as research, screenplay as screenplay, lint_screenplay as lint_screenplay,
     gate_screenplay as gate_screenplay, await_recording as await_recording)
@@ -82,7 +85,7 @@ from spine_prep import (  # noqa: E402  the spine stage's nodes, and video_pads 
     compress as compress, defumble as defumble, cover_blackout as cover_blackout, desilence_coarse as desilence_coarse,
     gate_spine_review as gate_spine_review, burst_removal as burst_removal, desilence_final as desilence_final,
     transcribe as transcribe, verify_spine as verify_spine, video_pads as video_pads)
-from title_card_pause import DEFAULT_CARD_PAUSE  # noqa: E402
+from transition_plan import transitions as transitions  # noqa: E402  the transitions' node (NODES finds it here)
 from verify_assets import verify_assets as verify_assets  # noqa: E402  the node after the assets (NODES finds it here)
 from whiteboard_beat import wb_window_frames  # noqa: E402
 from whiteboard_lane import whiteboard_lane  # noqa: E402
@@ -98,513 +101,7 @@ _whiteboard_lane = whiteboard_lane   # by the name the assets node had for it: w
 mid_frame: Callable[[Path, Path], Optional[Path]] = _mid_frame
 
 
-# ── PLAN ─────────────────────────────────────────────────────────────────────
-
-TRANSITION_LIB = C.REPO_ROOT / "video-creation" / "assets" / "transitions" / "library.json"
-RENDER_TRANSITIONS = C.SKILLS / "comp-build" / "render_transitions.py"
-TR_LINT_RE = re.compile(r"^TRANSITIONS-LINT (PASS|FAIL) rows=(\d+) fails=(\d+) warns=(\d+)", re.M)
-
-
-def _lib_ids() -> set[str]:
-    raw = json.loads(TRANSITION_LIB.read_text(encoding="utf-8"))
-    rows = raw if isinstance(raw, list) else (raw.get("rows") or raw.get("transitions") or next(iter(raw.values())))
-    return {r["id"] for r in rows if isinstance(r, dict) and r.get("id")}
-
-
-def _normalize_transition_ids(plan: dict[str, Any]) -> dict[str, Any]:
-    """The strategist's schema carries `source` (lib|rmn|hand) beside a bare `id`; the doc convention is the
-    prefixed form (`lib:melt-rgb-3`). Prefix in place so every downstream reader sees one form."""
-    for r in plan.get("transitions") or []:
-        tid, src = str(r.get("id", "")), str(r.get("source", "")).strip().lower()
-        if tid and not re.match(r"^(rmn|lib|hand):", tid) and src in ("lib", "rmn", "hand"):
-            r["id"] = f"{src}:{tid}"
-    return plan
-
-
-def _transition_plan_check(plan: dict[str, Any], duration: float):
-    """TRANSITION-PLAN.json verified from disk: schema, one card pick (rmn:), one face pick, every lib: id
-    resolves in the library, every row source-tagged with a numeric tc on the spine, melt/spin rows duck
-    the SFX and justify TRANSFORM vs NEW FACET, the budget matches the rows, no em dashes."""
-    for k in ("card_pick", "face_glitch_pick", "transitions", "melt_spin_budget", "consistency_check"):
-        if k not in plan:
-            return f"missing key {k}"
-    if "\u2014" in json.dumps(plan, ensure_ascii=False):
-        return "em dash in the plan text (persona rule)"
-    ids = _lib_ids()
-    card = str((plan.get("card_pick") or {}).get("id", ""))
-    if not re.match(r"^(rmn|hand):[a-z0-9-]+$", card):
-        return f"card_pick.id must be rmn:<presentation> or hand:<name> (e.g. hand:cube-3d), got {card!r}"
-    face = str((plan.get("face_glitch_pick") or {}).get("id", ""))
-    fam_ok = face.startswith("lib:") and (face[4:] in ids or any(i.startswith(face[4:] + "-") for i in ids))
-    if not (face.startswith("hand:") or fam_ok):
-        return f"face_glitch_pick.id must be hand:<name>, a library id or a library family (lib:blocks-max), got {face!r}"
-    rows = plan.get("transitions") or []
-    if not rows:
-        return "transitions is empty"
-    melt = spin = 0
-    for r in rows:
-        try:
-            tc = float(r.get("tc"))
-        except (TypeError, ValueError):
-            return f"row without a numeric tc: {str(r)[:70]}"
-        if tc < 0 or tc > duration + 0.6:
-            return f"row at {tc}s is outside the spine ({duration:.2f}s)"
-        tid = str(r.get("id", ""))
-        if not re.match(r"^(rmn|lib|hand):", tid):
-            return f"row at {tc:.2f}s has no source prefix on its id: {tid!r}"
-        if tid.startswith("lib:") and tid[4:] not in ids:
-            return f"row at {tc:.2f}s: {tid} does not resolve in the transition library"
-        role = str(r.get("role", ""))
-        if role in ("MELT-transform", "SPIN-newfacet"):
-            melt += role == "MELT-transform"
-            spin += role == "SPIN-newfacet"
-            if not r.get("sfx_duck"):
-                return f"{role} at {tc:.2f}s must set sfx_duck true"
-            if not re.search(r"TRANSFORM|NEW.?FACET", str(r.get("why", "")), re.I):
-                return f"{role} at {tc:.2f}s: why must justify TRANSFORM vs NEW FACET"
-    bud = plan.get("melt_spin_budget") or {}
-    if int(bud.get("melt_used", -1)) != melt or int(bud.get("spin_used", -1)) != spin:
-        return f"melt_spin_budget says melt {bud.get('melt_used')} / spin {bud.get('spin_used')} but the rows carry {melt} / {spin}"
-    return None
-
-
-def _face_style_prompt(proj: Path) -> str:
-    """The FACE PUNCH POINTS paragraph of the transition-strategist prompt, per the video's face style
-    (common.FACE_STYLES; `run.py --face-style`, persisted in GRAPH-PROGRESS.json)."""
-    joins = (f"FACE PUNCH POINTS: `{proj / 'spine' / 'jumpcuts-final.json'}` lists every desilencer/defumbler join inside each FACE window "
-             "(`punch_candidates_s`). ")
-    if C.face_mode(proj) == "screenshare":
-        return (joins + "FACE MODE = SCREEN SHARE (house rule #1b, this video): a FACE window is Mike's OBS screen share played verbatim, "
-                "so there are NO punch rows of any kind (no `punch-leak`, no `punch-glitch`, nothing on a join inside a FACE window). The "
-                "cover->face CUT-IN and face->cover CUT-OUT rows are written as usual (the face pick); the deck-area body changes inside a "
-                "window are container entrances handled by the comp, not transition rows.\n")
-    mixed = ""
-    if C.face_mode(proj) == "mixed":
-        try:
-            ss = [w for w in C.visible_windows(proj) if w["kind"] == "screenshare"]
-        except C.WindowKindError:
-            ss = []
-        mixed = ("FACE MODE = MIXED (house rule #1c, this video): the SCREENSHARE windows "
-                 + (", ".join(f"F{w['n']} {w['a']:.2f}-{w['z']:.2f}" for w in ss) or "(none)")
-                 + " are Mike's OBS screen share played verbatim (the jumpcuts file lists NO punch candidate in them, `kind: "
-                 "screenshare`): NO punch row of any kind inside one; their cover->screenshare CUT-IN and CUT-OUT rows take the plain "
-                 "face pick (face_glitch_pick), never the face-style cut-in below; their deck-area body changes are container entrances "
-                 "the comp handles, not transition rows. Every other FACE window (`kind: face`) is the gated face and follows the rules "
-                 "below exactly.\n")
-    if C.face_style(proj) == "glitch":
-        return (joins + mixed + "FACE STYLE = glitch (Mike 2026-10-16, this video's setting; it overrides the light-leak default and the face-pick "
-                "rule for CUT-INS): (1) every cover->face CUT-IN `face-cut` row takes a RANDOM `lib:split-swinging-offset-*` id (long or short; "
-                "vary them, never the same id twice in a row); the face->cover CUT-OUT rows keep the face_glitch_pick. (2) At EVERY punch point "
-                "write one bucket `face` row with role `punch-glitch`, source `lib`, id a RANDOM `lib:glitchoffset-*` or `lib:blocks-*` id (mix "
-                "both families; vary, never the same id twice in a row), `duration_s` = that id's library durationSeconds, `why` naming the "
-                "join: the comp steps the ~15-20% punch-in and plays the glitch ACROSS the join (the continuous spine is both A and B). No "
-                "light leaks on face punch-ins in this video: no `punch-leak` rows, no synthetic light leak.\n")
-    optics = ""
-    if C.face_style(proj) == "optics":
-        optics = ("FACE STYLE = optics (Mike 2026-11-03, this video's setting; it overrides the face-pick rule for CUT-INS): every "
-                  "cover->face CUT-IN `face-cut` row takes a RANDOM id from " + ", ".join(f"`lib:{i}`" for i in C.OPTICS_FACE_IDS)
-                  + " (use all 6 before repeating one, never the same id twice in a row), its `duration_s` = that id's library "
-                  "durationSeconds, its `tc` = the face window's first frame. A face that opens the video has no cut-in. The face->cover "
-                  "CUT-OUT rows keep the face_glitch_pick. Punch-ins stay light leaks as below.\n")
-    return (joins + mixed + optics + "At EVERY punch point write one bucket `face` row with role `punch-leak`, source `lib`, id one of the "
-            "video's 3-4 chosen LIGHT LEAKS ids (`lib:lightleaks-*`, cycle them, the previous video's ids are BLOCKED), `why` naming the "
-            "join: the comp steps the ~15-20% punch-in and peaks the leak on that frame (overlays.md section 1, Mike 2026-10-07). "
-            "No other punch-in rows, no synthetic light leak.\n")
-
-
-def _face_style_check(plan: dict[str, Any], proj: Path):
-    """glitch face style (Mike 2026-10-16): the cut-ins are split swinging offsets, the punch rows are glitch
-    offset / glitch blocks, and no light leak rides a punch. optics face style (Mike 2026-11-03): every face
-    window's cut-in is one of the 6 ZOOM Optics ids, never the same id twice in a row."""
-    if C.face_mode(proj) == "screenshare":
-        bad = [r for r in plan.get("transitions") or [] if str(r.get("role")) in ("punch-leak", "punch-glitch")]
-        if bad:
-            return (f"face mode is screenshare (house rule #1b) but the plan carries {len(bad)} punch row(s) at "
-                    f"{[r.get('tc') for r in bad][:6]} (a screen share is never zoomed)")
-        return None
-    if C.face_mode(proj) == "mixed":   # house rule #1c: no punch row inside a SCREENSHARE window
-        try:
-            ss = C.windows_of(C.visible_windows(proj), "screenshare")
-        except C.WindowKindError as e:
-            return f"face mode is mixed but the window kinds cannot be read: {e}"
-        bad = [r for r in plan.get("transitions") or [] if str(r.get("role")) in ("punch-leak", "punch-glitch")
-               and any(a - 0.05 <= float(r.get("tc", -99)) <= z + 0.05 for a, z in ss)]
-        if bad:
-            return (f"face mode is mixed but {len(bad)} punch row(s) at {[r.get('tc') for r in bad][:6]} land in a SCREENSHARE window "
-                    f"{ss} (a screen share is never zoomed; punch rows go on the gated FACE windows only)")
-    if C.face_style(proj) == "optics":
-        return _optics_face_check(plan, proj)
-    if C.face_style(proj) != "glitch":
-        return None
-    rows = plan.get("transitions") or []
-    if any(str(r.get("role")) == "punch-leak" for r in rows):
-        return "face style is glitch (Mike 2026-10-16) but the plan carries punch-leak rows"
-    for r in rows:
-        tid = str(r.get("id", ""))
-        if str(r.get("role")) == "punch-glitch" and not re.match(r"^lib:(glitchoffset-|blocks-)", tid):
-            return f"punch-glitch at {r.get('tc')}s must be lib:glitchoffset-* or lib:blocks-*, got {tid!r}"
-    if not any(str(r.get("role")) == "face-cut" and str(r.get("id", "")).startswith("lib:split-swinging-offset-") for r in rows):
-        return "face style is glitch but no face-cut row uses a lib:split-swinging-offset-* id (every cover->face cut-in must)"
-    return None
-
-
-def _optics_face_check(plan: dict[str, Any], proj: Path):
-    """Every cover->face cut-in on the FINAL spine (spine/jumpcuts-final.json) has a face-cut row on an Optics id."""
-    allowed = {f"lib:{i}" for i in C.OPTICS_FACE_IDS}
-    rows = [r for r in plan.get("transitions") or [] if str(r.get("role")) == "face-cut"]
-    try:
-        windows = json.loads((proj / "spine" / "jumpcuts-final.json").read_text(encoding="utf-8")).get("face_windows") or []
-    except (OSError, ValueError) as e:
-        return f"face style is optics but spine/jumpcuts-final.json cannot be read ({e})"
-    picked = []
-    for w in windows:
-        start = float(w["window_s"][0])
-        if start <= 0.05:   # opens ON the face: no cut-in
-            continue
-        if w.get("kind") == "screenshare":   # FACE MODE = mixed: a screen share's cut-in is the plain face pick
-            continue
-        hit = [r for r in rows if abs(float(r.get("tc", -99)) - start) <= 0.5 and str(r.get("id", "")) in allowed]
-        if not hit:
-            return f"face style is optics but the cut-in of F{w.get('n')} at {start:.2f}s has no face-cut row on a ZOOM Optics id"
-        picked.append(str(hit[0].get("id")))
-    for a, b in zip(picked, picked[1:]):
-        if a == b:
-            return f"face style is optics but {a} is used on two cut-ins in a row"
-    return None
-
-
-def transitions(state: LongformState) -> C.NodeUpdate:
-    """Wave D node 4 (2026-09-28): the transition-strategist (Fable/max, read-only) assigns every scene change
-    in the cue sheet across the three buckets and reserves MELT/SPIN for the marquees; the node persists
-    TRANSITION-PLAN.json, verifies it from disk, renders TRANSITIONS.md (comp-build §14 skeleton) with
-    render_transitions.py and gates it with lint_transitions.py (sections, prefixes, library ids, one card
-    and one face pick, every card ON and FACE edge covered)."""
-    node = "transitions"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    dest, _ = C.doc(proj, "transition_plan"), C.doc(proj, "transitions")
-    fs = C.final_spine(proj, scope)
-    duration = (probe_duration(fs) or 0.0) if fs else 0.0
-    if not (dest.is_file() and not _redo(state, node)):
-        prompt = (f"Author the TRANSITION plan for the longform-edited project `{proj.name}` (folder `{proj}`).\n"
-                  f"FINAL spine: `{fs}` ({duration:.2f}s, 30 fps; every tc is a final-spine second, pre-card-pause).\n"
-                  f"Placement (every scene change to assign): `{C.doc(proj, 'cue_sheet')}` (layer-grouped; its TRANSITIONS section "
-                  f"lists the candidates) and `{C.doc(proj, 'edit_plan')}` (time-ordered event log; rows marked `→TRANSITIONS.md` are "
-                  f"yours to resolve). FACE windows + chapter cards: `{C.doc(proj, 'as_recorded')}`. Cover beats + marquee notes: "
-                  f"`{C.doc(proj, 'cover_plan')}`. Music hits: `{C.doc(proj, 'music_plan')}`. Rulings: `{C.doc(proj, 'project_log')}`.\n"
-                  f"Library meta: `{TRANSITION_LIB}` (ids must resolve exactly).\n"
-                  "Hard rules the graph verifies from disk: ONE rmn: card pick (fires at every chapter `card ON`); ONE face pick "
-                  "(hand:film-burn or a lib:blocks-max-* id) with a `face-cut` row at EVERY FACE cut-in and cut-out edge; a `card` row at "
-                  "every title card; every row source-tagged (rmn:/lib:/hand:) with a numeric tc on the spine; melt/spin rows set "
-                  "sfx_duck true and justify TRANSFORM vs NEW FACET; melt_spin_budget equals the rows; no em dashes anywhere.\n"
-                  + _usage_prompt(proj, "transitions") +
-                  "The gated slots are the card move, the melt look, the spin look and the FACE LIGHT-LEAK SET (ledger slot face_leak); the face "
-                  "pick and the AI-still glitch are reported for your judgment; fade / cross-fade / cross-warp stay the constant house style.\n"
-                  + _face_style_prompt(proj) +
-                  f"Return the JSON per your definition AND also save it to EXACTLY `{dest}` with Bash (a quoted heredoc).")
-        rc, out = C.spawn_agent(state, node, "transition-strategist", prompt, f"agent-transitions-{proj.name}.log")
-        if not C.persist_agent_json(out, dest, want_key="transitions"):
-            return C.fail_node(state, node, f"transition-strategist returned no usable TRANSITION-PLAN.json (rc {rc})", out)
-    try:
-        plan = json.loads(dest.read_text(encoding="utf-8"))
-    except Exception as e:
-        return C.fail_node(state, node, f"TRANSITION-PLAN.json invalid JSON: {e}")
-    before = json.dumps(plan, sort_keys=True)
-    plan = _normalize_transition_ids(plan)
-    if json.dumps(plan, sort_keys=True) != before:
-        C.write_json_atomic(dest, plan)
-    why = _transition_plan_check(plan, duration) or _face_style_check(plan, proj)
-    if why:
-        return C.fail_node(state, node, f"TRANSITION-PLAN.json failed verification: {why} (fix the plan and re-drive; --redo transitions re-runs the strategist)")
-    v_ok, v_msg = _usage_check(state, node, proj, "transitions")
-    if not v_ok:
-        return C.fail_node(state, node, "TRANSITION-PLAN.json repeats the previous video's card / melt / spin look (see the USAGE FAIL lines "
-                                    "above): pick another (--redo transitions), or record Mike's waiver as `usage_waivers` in the plan")
-    args = [sys.executable, "-u", str(RENDER_TRANSITIONS), str(proj)] + (["--force"] if _redo(state, node) else [])
-    rc, out = C.run_streaming(args, state, node)
-    if rc != 0:
-        return C.fail_node(state, node, "render_transitions.py failed", out)
-    rc, out = C.run_streaming([sys.executable, "-u", str(LINT_TRANSITIONS), str(proj)], state, node)
-    m = TR_LINT_RE.search(out or "")
-    if rc != 0 or not m or m.group(1) != "PASS":
-        return C.fail_node(state, node, "TRANSITIONS.md fails lint_transitions.py (see FAIL lines above)", out)
-    return {"steps": C.record_step(state, node, "ran", f"TRANSITION-PLAN.json ok ({m.group(2)} scene changes), {v_msg}, TRANSITIONS.md rendered, lint PASS")}
-
-
 # ── BUILD ────────────────────────────────────────────────────────────────────
-
-BAKE_CARD_PAUSES = C.SCRIPTS / "bake_card_pauses.py"
-BAKE_CLIP_INSERT = C.SCRIPTS / "bake_clip_insert.py"
-CHECK_CARD_WORDS = C.SCRIPTS / "check_card_words.py"   # no card splits a word (Mike 2026-10-11, retire-early "Kas|pa")   # clip inserts: freeze + THE CLIP'S AUDIO in the VO gap (2026-10-08)
-LINT_PAUSE_SILENCE = C.SKILLS / "comp-build" / "lint-pause-silence.py"
-CHECK_SPINE_FPS = C.SKILLS / "comp-build" / "check_spine_fps.py"
-
-
-def _plan_inserts(proj: Path) -> list[tuple[float, Optional[Path], str]]:
-    """[(splice_at, clip file or None, id)] for every COVER-PLAN clip insert, the file resolved in assets/clip-inserts/."""
-    plan_p = C.doc(proj, "cover_plan")
-    if not plan_p.is_file():
-        return []
-    try:
-        plan = json.loads(plan_p.read_text(encoding="utf-8"))
-    except Exception:
-        return []
-    out = []
-    for ci in plan.get("clip_inserts") or []:
-        e = {"id": str(ci.get("id")), "kind": "clip-insert", "folder": ASSET_FOLDERS["clip-insert"]}
-        files = asset_files(proj, e)
-        out.append((float(ci.get("splice_at") or 0), files[0] if files else None, e["id"]))
-    return sorted(out, key=lambda x: x[0])
-
-
-def end_hold_extra(proj: Path, scope: str) -> float:
-    """Seconds the comp legitimately runs PAST the paused spine: MUSIC-PLAN `end_card_hold.hold_until_sec` (a source-spine
-    second, Mike's plan-gate ruling, e.g. the closing chord ringing out on a held end card, tao-detailed 2026-10-16) minus
-    the source spine's own length. 0 when the plan holds nothing, or when `trim` is set (Mike 2026-10-22, kcc20: the video
-    ends after the last word; the hold only positions the end-pinned music, mix_music.py cuts it at the video's end)."""
-    try:
-        hold = json.loads(C.doc(proj, "music_plan").read_text(encoding="utf-8")).get("end_card_hold") or {}
-        until = 0.0 if hold.get("trim") else float(hold.get("hold_until_sec") or 0)
-    except Exception:
-        return 0.0
-    fs = C.final_spine(proj, scope)
-    return max(0.0, until - (probe_duration(fs) or until)) if (until and fs) else 0.0
-
-
-def _waived_cards(proj: Path) -> dict[float, tuple[str, str]]:
-    """Card cuts Mike waived (`card_cut_waivers` in GRAPH-PROGRESS.json settings): {round(at, 3): (label, why)}."""
-    return {round(float(w["at"]), 3): (lbl, w.get("why", "")) for lbl, w in (C.setting(proj, "card_cut_waivers", {}) or {}).items()}
-
-
-BEAT_PAUSE_RE = re.compile(r"spine pause\s+(\d+(?:\.\d+)?)\s*s(?:\s+at\s+(\d+(?:\.\d+)?))?", re.I)
-
-
-def _beat_pauses(proj: Path) -> list[tuple[float, float, str]]:
-    """BEAT PAUSES from the EDIT-PLAN event log: a `[BRAAM]` row that says `spine pause <dur> s [at <source s>]`
-    (Mike 2026-10-17, tao-detailed: a braam goes BETWEEN sentences, after the intense line, with the figures on screen,
-    and the voice stays silent until the braam ends; longform-edited.md section 7). [(planned source t, dur, label)]."""
-    ep = C.doc(proj, "edit_plan")
-    if not ep.is_file():
-        return []
-    blocks, cur = [], None
-    for ln in ep.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"^(\d+):(\d{2}\.\d)\s+", ln)
-        if m:
-            cur = [int(m.group(1)) * 60 + float(m.group(2)), ln]
-            blocks.append(cur)
-        elif cur is not None and ln.startswith(" ") and ln.strip():
-            cur[1] = f"{cur[1]} {ln.strip()}"
-    out = []
-    for t_row, text in blocks:
-        if "[BRAAM]" not in text:
-            continue
-        m = BEAT_PAUSE_RE.search(text.split("[BRAAM]", 1)[1])
-        if m:
-            out.append((float(m.group(2)) if m.group(2) else t_row, float(m.group(1)), f"BRAAM-{len(out) + 1}"))
-    return out
-
-
-def card_pauses(state: LongformState) -> C.NodeUpdate:
-    """Wave E node 1 (2026-09-28; clip inserts 2026-10-09): bake the title-card pauses AND the clip inserts into the
-    FINAL spine. Cards ON come from AS-RECORDED's chapter headers; bake_card_pauses.py SNAPS each to the silence
-    trough at the chapter boundary (RMS scan, the lint's method) and inserts freeze + silence (sync-safe
-    filter_complex). Clip inserts come from COVER-PLAN.json `clip_inserts` (skills/clip-inserts): bake_clip_insert.py
-    reuses the snapped cards, snaps each splice point and inserts freeze + THE CLIP'S OWN AUDIO for the clip's
-    length, so the spliced voice is in the VO track. lint-pause-silence.py then gates every SNAPPED point on the
-    SOURCE spine; check_spine_fps + duration (source + every pause's own dur) are verified on the output, which
-    becomes spine/<scope>.<next letter>.paused.mp4 (+ .json: pauses[].at/dur/clip, the comp's time map) and is
-    copied to assets/spine.mp4 (comp-build §10/§13a/§3d)."""
-    node = "card_pauses"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    fs = C.final_spine(proj, scope)   # the SOURCE spine (never the paused one)
-    cards, untitled = card_titles(proj)
-    if not fs or untitled:
-        return C.fail_node(state, node, "final spine missing" if not fs else f'card ON without a title in straight quotes (write card ON "THE TITLE") in AS-RECORDED.md: {", ".join(untitled)}')
-    source = fs
-    pause_s = float(state.get("card_pause") or DEFAULT_CARD_PAUSE)
-    inserts = _plan_inserts(proj)
-    beats = _beat_pauses(proj)   # braam pauses between sentences (EDIT-PLAN `[BRAAM] ... spine pause <dur> s`), baked like cards
-    if not cards and not inserts and not beats:
-        # NOTHING TO BAKE (growth-scale-up 2026-10-28, the first video with no card ON, no clip insert and no beat pause: one
-        # carved bed, so no title cards): the build spine IS the final spine. It is written as the next-letter paused spine with
-        # an empty-pauses sidecar and copied to assets/spine.mp4, so comp_build, verify_comp, mix_audio and verify_final keep
-        # their one contract. The old `--done card_pauses` advice left all four without a paused spine.
-        letter = re.search(rf"^{re.escape(scope)}\.([a-z])\.", fs.name)
-        paused = fs.with_name(f"{scope}.{chr(ord(letter.group(1)) + 1) if letter else 'g'}.paused.mp4")
-        if not paused.is_file() or paused.stat().st_size != fs.stat().st_size:
-            shutil.copyfile(fs, paused)
-        d = probe_duration(paused) or 0.0
-        C.write_json_atomic(paused.with_suffix(".json"), {
-            "pauses": [], "pause_s": pause_s, "source": str(fs), "output": str(paused), "output_duration_s": round(d, 3), "fps": 30.0,
-            "note": "no card ON, no clip insert, no beat pause: an identity copy of the final spine, so sh(t) = t"})
-        rc, out = C.run_streaming([sys.executable, "-u", str(CHECK_SPINE_FPS), str(paused), "30"], state, node)
-        if rc != 0:
-            return C.fail_node(state, node, "paused spine fps != 30 (check_spine_fps.py)", out)
-        dest = proj / "assets" / "spine.mp4"
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        if not dest.is_file() or dest.stat().st_size != paused.stat().st_size:
-            shutil.copyfile(paused, dest)
-        C.mark_manual(proj, node)
-        return {"steps": C.record_step(state, node, "ran", f"nothing to bake (no card ON, no clip insert, no beat pause): {paused.name} = "
-                                                     f"{fs.name} ({d:.2f}s), copied to assets/spine.mp4")}
-    missing = [cid for _, f, cid in inserts if f is None]
-    if missing:
-        return C.fail_node(state, node, f"clip insert file(s) missing in assets/clip-inserts/: {', '.join(missing)} "
-                                    "(the assets node captures them with capture_clip_insert.py; re-drive from assets)")
-    letter = re.search(rf"^{re.escape(scope)}\.([a-z])\.", fs.name)
-    nxt = chr(ord(letter.group(1)) + 1) if letter else "g"
-    cards_out = fs.with_name(f"{scope}.{nxt}.paused.mp4")                  # the cards-only bake
-    final_out = fs.with_name(f"{scope}.{chr(ord(nxt) + 1)}.paused.mp4") if (cards and inserts) else cards_out
-    # re-drive: reuse the latest paused spine only if it was baked from THIS source with exactly these inserts
-    existing = C.paused_spine(proj, scope)
-    reuse = False
-    if existing and existing.with_suffix(".json").is_file() and not _redo(state, node):
-        try:
-            em = json.loads(existing.with_suffix(".json").read_text(encoding="utf-8"))
-            have = sorted(str(p.get("label") or "") for p in em.get("pauses") or [] if p.get("clip"))
-            have_beats = sorted((round(float(p["dur"]), 2), str(p["beat"])) for p in em.get("pauses") or [] if p.get("beat"))
-            reuse = (have == sorted(cid for _, _, cid in inserts) and Path(str(em.get("source") or "")).name == fs.name
-                     and have_beats == sorted((round(d, 2), lbl) for _, d, lbl in beats))
-        except Exception:
-            reuse = False
-    if reuse:
-        assert existing   # reuse is only ever True inside `if existing and ...` above
-        paused = existing
-    else:
-        paused = final_out
-        cards_side = cards_out.with_suffix(".json")
-        if cards or beats:
-            waivers = C.setting(proj, "card_cut_waivers", {}) or {}
-            spec = ",".join([f"{waivers[lbl]['at']}!:{lbl}" if lbl in waivers else f"{t}:{lbl}" for t, lbl in cards]
-                            + [f"{t}@{d}:{lbl}" for t, d, lbl in beats])
-            args = [sys.executable, "-u", str(BAKE_CARD_PAUSES), str(source), "--cards", spec,
-                    "--pause", f"{pause_s}", "--out", str(cards_out), "--json", str(cards_side)]
-            rc, out = C.run_streaming(args, state, node)
-            if rc != 0:
-                return C.fail_node(state, node, "bake_card_pauses.py failed (a boundary with no silence trough: move that card per comp-build §5, as kaspa 30bps did)", out)
-        else:
-            cards_side = fs.with_name(f"{scope}.{nxt}.cards.json")   # no title cards: an empty card sidecar for the insert baker
-            C.write_json_atomic(cards_side, {"pauses": [], "pause_s": pause_s, "source": str(source),
-                                              "note": "no chapter card ON; written so bake_clip_insert.py can bake the clip inserts"})
-        if inserts:
-            args = [sys.executable, "-u", str(BAKE_CLIP_INSERT), str(source), "--cards-json", str(cards_side),
-                    "--out", str(final_out), "--json", str(final_out.with_suffix(".json"))]
-            for t, f, cid in inserts:
-                args += ["--insert", f"{t}:{f}:{cid}"]
-            rc, out = C.run_streaming(args, state, node)
-            if rc != 0:
-                return C.fail_node(state, node, "bake_clip_insert.py failed (a splice point with no silence trough, or a clip without its own "
-                                            "audio: see above; move splice_at in COVER-PLAN.json or recapture the clip, then re-drive)", out)
-    side = paused.with_suffix(".json")
-    meta = json.loads(side.read_text(encoding="utf-8"))
-    # a card Mike waived (`card_cut_waivers`: the boundary has no 30 ms trough, he accepted the exact cut) is the one point
-    # the silence gate does not judge; it is printed so the waiver is visible in every run (tao-detailed 2026-10-17)
-    waived = _waived_cards(proj)
-    for p in meta.get("pauses") or []:
-        if round(float(p["at"]), 3) in waived:
-            print(f"  WAIVED  card {waived[round(float(p['at']), 3)][0]} at {p['at']}: {waived[round(float(p['at']), 3)][1]}")
-    inserts = ",".join(f"{p['at']}:{p['dur']}" for p in meta.get("pauses") or [] if round(float(p["at"]), 3) not in waived)
-    src_for_gate = Path(meta.get("source") or (source or fs))
-    rc, out = C.run_streaming([sys.executable, "-u", str(LINT_PAUSE_SILENCE), "--inserts", inserts, str(src_for_gate)], state, node)
-    if rc != 0:
-        return C.fail_node(state, node, "lint-pause-silence.py FAILED on the snapped insert points (see above)", out)
-    rc, out = C.run_streaming([sys.executable, "-u", str(CHECK_SPINE_FPS), str(paused), "30"], state, node)
-    if rc != 0:
-        return C.fail_node(state, node, "paused spine fps != 30 (check_spine_fps.py)", out)
-    # every pause's own length: title cards = pause_s, a spliced clip insert = the clip's length (bake_clip_insert.py, 2026-10-08)
-    expect = (probe_duration(src_for_gate) or 0.0) + sum(float(pz.get("dur") or meta.get("pause_s") or pause_s) for pz in meta.get("pauses") or [])
-    got = probe_duration(paused) or 0.0
-    if abs(got - expect) > 0.15:
-        return C.fail_node(state, node, f"paused spine is {got:.3f}s, expected {expect:.3f}s")
-    # LISTEN, not just measure silence: a plosive closure inside a word is real silence and passes every silence gate.
-    # The first word heard after each card must start like the chapter's first word in AS-RECORDED.md.
-    rc, out = C.run_streaming([sys.executable, "-u", str(CHECK_CARD_WORDS), str(proj), "--paused", str(paused), "--sidecar", str(side)], state, node)
-    if rc != 0:
-        return C.fail_node(state, node, "a chapter card splits a word or sits after the voice (check_card_words.py): set that chapter's "
-                                    "AS-RECORDED header start to the first word's TRUE onset (RMS, not Whisper) and re-drive with "
-                                    "--redo card_pauses", out)
-    dest = proj / "assets" / "spine.mp4"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    if not dest.is_file() or dest.stat().st_size != paused.stat().st_size:
-        shutil.copyfile(paused, dest)
-    C.mark_manual(proj, node)  # the spine letter advanced; downstream nodes read assets/spine.mp4
-    n_ins = sum(1 for p in meta.get("pauses") or [] if p.get("clip"))
-    n_beat = sum(1 for p in meta.get("pauses") or [] if p.get("beat"))
-    return {"steps": C.record_step(state, node, "ran", f"{len(cards)} card pause(s) x {pause_s}s + {n_beat} beat pause(s) + {n_ins} clip insert(s) baked -> {paused.name} ({got:.2f}s), gate PASS, copied to assets/spine.mp4")}
-
-
-BUILD_CAPTIONS = C.SCRIPTS / "build_project_captions.py"
-CAPTIONS_RE = re.compile(r"^CAPTIONS-BUILT groups=(\d+) windows=(\d+) file=(.+)$", re.M)
-
-
-def captions(state: LongformState) -> C.NodeUpdate:
-    """Wave E node 2 (2026-09-28): pure code. build_project_captions.py runs the ONE caption tool
-    (skills/captions/build_captions.py, montserrat 2/4) on the FINAL word JSON, filters to the FACE holds
-    over 5 s (captions.md: never over a cover, never over short face punctuation), applies the project's
-    AS-RECORDED mishears, writes remotion/src/<Project>Captions.ts (SOURCE seconds + CAPTION_WINDOWS) and the
-    assets/captions.json sidecar. Verified from disk: sidecar, groups > 0, every t inside a window, no leftover
-    brand mishear, no em dash."""
-    node = "captions"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    side = proj / "assets" / "captions.json"
-    if not (side.is_file() and not _redo(state, node)):
-        args = [sys.executable, "-u", str(BUILD_CAPTIONS), str(proj), "--scope", scope]
-        if caption_windows := state.get("caption_windows"):
-            for w in str(caption_windows).split(","):
-                args += ["--window", w.strip()]
-        cscope = C.caption_scope(proj)
-        if "none" in cscope:
-            # CAPTIONS OFF for the whole video (Mike's per-video scope `none`, 2026-11-04 quant): an EMPTY captions module + sidecar so
-            # the comp's import resolves and renders nothing; the builder never runs.
-            ts_off = REMOTION / "src" / (pascal(proj.name) + "Captions.ts")
-            ts_off.write_text("// CAPTIONS OFF for this video (GRAPH-PROGRESS.json settings.caption_scope = none). Generated by the graph.\n"
-                              "export const ZCAPTIONS: { t: number; h: string }[] = [];\n"
-                              "export const CAPTION_WINDOWS: [number, number][] = [];\n", encoding="utf-8")
-            side.parent.mkdir(parents=True, exist_ok=True)
-            side.write_text(json.dumps({"file": str(ts_off), "windows": [], "groups": 0, "captions_none": True,
-                                        "note": "captions OFF (per-video scope none)"}, indent=1), encoding="utf-8")
-            return {"steps": C.record_step(state, node, "ran", f"captions OFF for this video (scope none) -> empty {ts_off.name}")}
-        if "all-faces" in cscope:
-            args.append("--all-faces")
-        if "envato" in cscope:
-            args.append("--over-envato")
-        rc, out = C.run_streaming(args, state, node)
-        if rc != 0:
-            return C.fail_node(state, node, "build_project_captions.py failed (no FACE hold over 5 s? pass --caption-windows a-b for a cold-open exception)", out)
-    meta = json.loads(side.read_text(encoding="utf-8"))
-    if meta.get("captions_none"):
-        return {"steps": C.record_step(state, node, "skipped", "captions OFF for this video (scope none)")}
-    ts = Path(meta.get("file", ""))
-    if not ts.is_file():
-        return C.fail_node(state, node, f"captions file missing: {ts}")
-    rows = re.findall(r"\{\s*t:\s*([\d.]+)\s*,\s*h:\s*'((?:[^'\\]|\\.)*)'", ts.read_text(encoding="utf-8"))
-    if not rows or int(meta.get("groups", 0)) != len(rows):
-        return C.fail_node(state, node, f"captions file carries {len(rows)} groups, sidecar says {meta.get('groups')}")
-    wins = [(float(a), float(b)) for a, b in meta.get("windows") or []]
-    ssw = None
-    if C.face_mode(proj) == "mixed":   # house rule #1c: never a caption on a screen share
-        if "screenshare_windows" not in meta:
-            return C.fail_node(state, node, "FACE MODE = mixed but assets/captions.json predates the mixed build (no screenshare_windows): "
-                                        "--redo captions")
-        ssw = [(float(a), float(b)) for a, b in meta["screenshare_windows"]]
-    for t, h in rows:
-        if not any(a - 0.05 <= float(t) <= b for a, b in wins):
-            return C.fail_node(state, node, f"caption group at {t}s lies outside every caption window")
-        if ssw and any(a + 0.05 < float(t) < b - 0.05 for a, b in ssw):
-            return C.fail_node(state, node, f"caption group at {t}s lands in a SCREENSHARE window (FACE MODE = mixed: captions on the gated "
-                                        "FACE windows only)")
-        if re.search(r"\bcasper\b|\u2014", h, re.I):
-            return C.fail_node(state, node, f"caption text still carries a brand mishear / em dash: {h!r}")
-    covers = meta.get("cover_windows") or []
-    return {"steps": C.record_step(state, node, "ran", f"{len(rows)} caption groups over {len(wins)} window(s)"
-                             + (" (every FACE hold" if meta.get("all_faces") else " (FACE holds > 5 s")
-                             + (f" + {len(covers)} Envato beat(s))" if covers else ")") + f" -> {ts.name}")}
-
 
 REMOTION = remotion_dir()     # its own repo since 2026-12-09 (was video-creation/remotion); short/vertical graphs read it
 COMP_GATES = C.SKILLS / "comp-build"
@@ -819,7 +316,7 @@ def verify_comp(state: LongformState) -> C.NodeUpdate:
         _, paused = paused_meta(proj, scope)
         meta = json.loads(paused.with_suffix(".json").read_text(encoding="utf-8")) if paused else {}
         # the SAME points the card_pauses node gated: the sidecar's pauses minus any card cut Mike waived (card_cut_waivers)
-        waived = _waived_cards(proj)
+        waived = waived_cards(proj)
         pts = [p for p in meta.get("pauses") or [] if round(float(p["at"]), 3) not in waived]
         for at, (lbl, why) in waived.items():
             print(f"  WAIVED  card {lbl} at {at}: {why}")
