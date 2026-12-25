@@ -64,7 +64,8 @@ RUNNERS = {
     # run_segment. The graphs of run.py's segments call it too: each runs in a process of its own, was there before the
     # split, and no batch runs through it.
     "intake_graph": Runner(frozenset({"run_streaming"}),
-                           frozenset({"intake_graph", "shorts_graph", "repurpose_graph", "posting_graph"})),
+                           frozenset({"intake_graph", "cut_graph", "tighten_graph", "shorts_graph", "repurpose_graph",
+                                      "posting_graph"})),
 }
 # What starts, ends or looks at a process. Not check_output: intake_graph.py asks ffprobe for a video's length with it.
 PROCESS_CALLS = {"subprocess": frozenset({"Popen", "run", "call", "check_call"}),
@@ -306,6 +307,14 @@ def test_only_batch_graph_reads_a_runner() -> None:
                 for f in find_runner_reads(path.name, read_source(path), RUNNERS)]
     assert not findings, "a fake set on batch_graph would not stop:\n" + "\n".join(
         f"  {f.file}:{f.line} {f.what}" for f in findings)
+
+
+def test_no_module_of_a_batch_is_an_older_reader() -> None:
+    """Who may read a runner beside batch_graph.py runs in a process of its own. Were one of them imported by
+    batch_graph.py, or by one of its modules, a batch would start real programs past the fakes, and no test above would
+    see it: the list lets it through."""
+    readers = frozenset[str]().union(*(runner.readers for runner in RUNNERS.values()))
+    assert readers.intersection(path.stem for path in cut_modules(GRAPH / "batch_graph.py")) == frozenset()
 
 
 def test_the_list_of_runners_is_complete() -> None:
