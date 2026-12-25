@@ -203,6 +203,7 @@ def picks(*segments: tuple[float, float]) -> Row:
     (picks((0, 60)), picks((0, 60)), 100.0), (picks((0, 60)), picks((100, 160)), 0.0),
     (picks((0, 60)), picks((30, 90)), 100.0),                        # half of the shorter one in common is enough
     (picks((0, 60)), picks(), None), ({}, picks((0, 60)), None), (picks((5, 5)), picks((0, 60)), None),
+    ({"plan": None}, picks((0, 60)), None),
     (picks((100, 180)), picks((102, 178), (130, 150)), 66.7),        # a pick is paired once
     (picks((0, 100), (0, 40)), picks((0, 50), (0, 90)), 100.0),      # the closest pair first, not the first pair
     (picks((0, 60), (100, 160)), picks((5, 58), (300, 360), (5, 5)), 50.0),    # one without a segment is no pick
