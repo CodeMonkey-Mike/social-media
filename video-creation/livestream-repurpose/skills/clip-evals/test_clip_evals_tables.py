@@ -187,6 +187,13 @@ def test_the_first_version_and_model_of_a_batch_and_a_kill_counted_once(run: Run
         " not asked       gone       0")
 
 
+def test_a_batch_without_a_prompt_version_says_so(run: Run, evals: FakeEvals) -> None:
+    put_record(evals, [verdict("b", 1, "4b", "kept", None)])
+    assert run("list")[1].splitlines()[2] == (
+        "  b                          not recorded   unknown                             1/0               -         -"
+        " not asked       gone       0")
+
+
 @pytest.mark.parametrize(("bad", "error", "printed"), [
     (verdict("c", 1, "4b", "kept", None, prompt_version=5), ValueError, 3),      # the rows before it are printed
     (verdict("c", 1, "4b", "kept", None, model=5), TypeError, 3),

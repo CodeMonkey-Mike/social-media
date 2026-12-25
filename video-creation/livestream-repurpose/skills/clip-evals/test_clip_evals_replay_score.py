@@ -93,6 +93,11 @@ def test_ten_seconds_of_a_killed_clip_are_flagged_whatever_the_pick_is(
     assert result["reuses_killed"] == int("reuses" in text) and result[kind] == 1
 
 
+def test_the_seconds_of_a_killed_clip_have_one_decimal() -> None:
+    result = score(replay("b", "v", clip(1, "x", (100, 112.36), (900, 960))), JUDGED)
+    assert result["detail"][0]["reuses_killed"] == [{"clip_id": 2, "seconds": 12.4}]
+
+
 SPOT, STRETCHES = missed("b", start=1000.0, note="spot"), missed("b", spans=[[2000, 2100], [3000, 3010]], note="long")
 
 
@@ -157,6 +162,11 @@ def test_the_replays_are_summed_per_prompt_version_and_model(evals: FakeEvals) -
     assert no_picks is None
 
 
+def test_the_sums_are_sorted_and_not_in_the_order_of_the_files(evals: FakeEvals) -> None:
+    put_replays(evals, {"1.json": replay("b", "v2"), "2.json": replay("b", "v3"), "3.json": replay("b", "v1")})
+    assert [g["group"] for g in ce.score_replays([])["rows"]] == ["v1 | fable/max", "v2 | fable/max", "v3 | fable/max"]
+
+
 def test_clips_found_again_are_sorted_lists_in_the_sum_of_all_replays(evals: FakeEvals) -> None:
     lines = [verdict("b", n, "4b", "kept" if n % 2 else "killed", None, segments=[[n * 100, n * 100 + 60]])
              for n in range(1, 8)]
@@ -191,6 +201,7 @@ def picks(*segments: tuple[float, float]) -> Row:
 
 @pytest.mark.parametrize(("a", "b", "agreement"), [
     (picks((0, 60)), picks((0, 60)), 100.0), (picks((0, 60)), picks((100, 160)), 0.0),
+    (picks((0, 60)), picks((30, 90)), 100.0),                        # half of the shorter one in common is enough
     (picks((0, 60)), picks(), None), ({}, picks((0, 60)), None), (picks((5, 5)), picks((0, 60)), None),
     (picks((100, 180)), picks((102, 178), (130, 150)), 66.7),        # a pick is paired once
     (picks((0, 100), (0, 40)), picks((0, 50), (0, 90)), 100.0),      # the closest pair first, not the first pair

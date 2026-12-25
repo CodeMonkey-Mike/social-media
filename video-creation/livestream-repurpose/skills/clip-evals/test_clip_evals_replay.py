@@ -21,7 +21,7 @@ import pytest
 
 import clip_evals as ce
 from fake_evals import FakeEvals, clip, command, fake_evals, set_prompt_files
-from fake_record import RECORD, put_record
+from fake_record import RECORD, put_record, verdict
 from fake_strategist import FakeGraph, fake_strategist
 
 PARTS = {          # what `git hash-object` gives for the made-up agent file below, and the sha1 of INSTRUCTION
@@ -101,6 +101,31 @@ def test_the_plan_the_agent_only_said_is_saved_too(run: Run, evals: FakeEvals, g
     assert (code, said) == (0, "") and "2 picks" in printed
     assert graph.calls[1] == ("persist", json.dumps(PLAN), f"demo--{VERSION}--r1.json", "clips")
     assert json.loads(evals.text(saved(evals)))["plan"] == PLAN
+
+
+def test_a_replay_is_dated_when_its_agent_is_done(
+        run: Run, evals: FakeEvals, graph: FakeGraph, monkeypatch: pytest.MonkeyPatch) -> None:
+    spawn = graph.spawn_agent
+
+    def take_a_second(*args: Any) -> tuple[int, str]:
+        ce.now_iso()
+        return spawn(*args)
+    monkeypatch.setattr(graph, "spawn_agent", take_a_second)
+    assert run("demo")[0] == 0
+    assert json.loads(evals.text(saved(evals)))["replayed_at"] == "tick 2"
+
+
+def test_a_gate_approved_while_the_agent_runs_counts(
+        run: Run, evals: FakeEvals, graph: FakeGraph, monkeypatch: pytest.MonkeyPatch) -> None:
+    spawn = graph.spawn_agent
+    graph.writes = json.dumps({"clips": [clip(1, "new", (1500, 1560))]})
+
+    def approve_meanwhile(*args: Any) -> tuple[int, str]:
+        put_record(evals, [*RECORD, verdict("demo", 9, "4b", "kept", None, slug="meanwhile", segments=[[1500, 1560]])])
+        return spawn(*args)
+    monkeypatch.setattr(graph, "spawn_agent", approve_meanwhile)
+    assert run("demo")[1].splitlines()[3] == (
+        "    60.0s  new                                            matches kept clip 9 (meanwhile)")
 
 
 def test_a_pick_with_a_long_name_and_one_without_any(run: Run, graph: FakeGraph) -> None:
