@@ -22,8 +22,8 @@ def _new_batch(x: Row) -> Row:
             "source": x.get("source"), "first_at": x.get("at"), "gates": {}, "clips": {}}
 
 
-def _new_clip(x: Row) -> Row:
-    return {"clip_id": x.get("clip_id"), "slug": None, "title": None, "variant": None, "seconds": None,
+def _new_clip(clip_id: Any) -> Row:
+    return {"clip_id": clip_id, "slug": None, "title": None, "variant": None, "seconds": None,
             "segments": None, "verdicts": {}, "matched": True, "notes": None, "why": []}
 
 
@@ -55,7 +55,7 @@ def _by_batch(lines: list[Row]) -> dict[Any, Row]:
             continue
         b = batches.setdefault(x["batch"], _new_batch(x))
         _add_to_batch(b, x)
-        _add_to_clip(b["clips"].setdefault(x.get("clip_id"), _new_clip(x)), x)
+        _add_to_clip(b["clips"].setdefault(x.get("clip_id"), _new_clip(x.get("clip_id"))), x)
     return batches
 
 

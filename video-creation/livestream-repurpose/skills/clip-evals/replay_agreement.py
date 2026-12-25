@@ -28,8 +28,7 @@ def pick_agreement(a: dict[str, Any], b: dict[str, Any]) -> Optional[float]:
     first, and a pair must pass the usual match rule), then: 2 x pairs / all picks of both runs. One to one
     matters: a run that adds a short impact clip beside the same long clip has made one more pick, and a looser
     pairing would hide that by letting the impact clip ride on the long one."""
-    sa = [segs for _, segs in picks_of(a)]
-    sb = [segs for _, segs in picks_of(b)]
+    sa, sb = ([segs for _, segs in picks_of((rep.get("plan") or {}).get("clips"))] for rep in (a, b))
     if not sa or not sb:
         return None
     used_a, used_b = set[int](), set[int]()

@@ -18,9 +18,9 @@ Clips = dict[tuple[Any, Any], dict[str, Any]]          # clip_table's rows
 Misses = dict[Any, list[dict[str, Any]]]               # miss_table's misses, per batch
 
 
-def picks_of(rep: dict[str, Any]) -> Iterator[tuple[dict[str, Any], list[list[float]]]]:
-    """A replay's picks with their segments. One without a segment is no pick."""
-    for p in (rep.get("plan") or {}).get("clips") or []:
+def picks_of(plan_clips: Optional[list[dict[str, Any]]]) -> Iterator[tuple[dict[str, Any], list[list[float]]]]:
+    """The picks among the clips of a replay's plan, with their segments. A clip without a segment is no pick."""
+    for p in plan_clips or []:
         segs = segs_of(p)
         if segs:
             yield p, segs
@@ -95,7 +95,8 @@ def score_replay(rep: dict[str, Any], clips: Clips, misses: Misses) -> dict[str,
     CHOICE of clip, while a 2nd-gate kill may judge the edit."""
     batch = rep.get("batch")
     judged = _judged(clips, batch)
-    detail = [_scored_pick(p, segs, batch, judged, misses) for p, segs in picks_of(rep)]
+    detail = [_scored_pick(p, segs, batch, judged, misses)
+              for p, segs in picks_of((rep.get("plan") or {}).get("clips"))]
     kinds = [d["kind"] for d in detail]
     return {"file": rep.get("file"), "batch": batch, "prompt_version": rep.get("prompt_version"),
             "model": rep.get("model"), "picks": len(detail), "hit": kinds.count("hit"), "bad": kinds.count("bad"),
