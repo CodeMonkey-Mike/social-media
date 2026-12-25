@@ -62,7 +62,7 @@ def run(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> 
     return partial(command, monkeypatch, capsys, "replay", "--batch")
 
 
-def saved(evals: FakeEvals, n: int = 1) -> str:
+def saved(n: int = 1) -> str:
     return f"evals/replays/demo--{VERSION}--r{n}.json"
 
 
@@ -89,10 +89,10 @@ def test_a_replay_asks_saves_and_scores(run: Run, evals: FakeEvals, graph: FakeG
          "agent-clip-strategist-replay-demo.log"),
         ("persist", "", name, "clips")]
     info = {"prompt_version": VERSION, "prompt_parts": PARTS, "model": "fable/max"}
-    assert evals.text(saved(evals)) == json.dumps(
+    assert evals.text(saved()) == json.dumps(
         {"v": 1, "batch": "demo", **info, "brief": "3 clips", "replayed_at": "tick 1", "plan": PLAN},
         indent=2, ensure_ascii=False)
-    assert evals.watch.files() == {saved(evals), saved(evals) + ".tmp"}
+    assert evals.watch.files() == {saved(), saved() + ".tmp"}
 
 
 def test_the_plan_the_agent_only_said_is_saved_too(run: Run, evals: FakeEvals, graph: FakeGraph) -> None:
@@ -100,7 +100,7 @@ def test_the_plan_the_agent_only_said_is_saved_too(run: Run, evals: FakeEvals, g
     code, printed, said = run("demo")
     assert (code, said) == (0, "") and "2 picks" in printed
     assert graph.calls[1] == ("persist", json.dumps(PLAN), f"demo--{VERSION}--r1.json", "clips")
-    assert json.loads(evals.text(saved(evals)))["plan"] == PLAN
+    assert json.loads(evals.text(saved()))["plan"] == PLAN
 
 
 def test_a_replay_is_dated_when_its_agent_is_done(
@@ -112,7 +112,7 @@ def test_a_replay_is_dated_when_its_agent_is_done(
         return spawn(*args)
     monkeypatch.setattr(graph, "spawn_agent", take_a_second)
     assert run("demo")[0] == 0
-    assert json.loads(evals.text(saved(evals)))["replayed_at"] == "tick 2"
+    assert json.loads(evals.text(saved()))["replayed_at"] == "tick 2"
 
 
 def test_a_gate_approved_while_the_agent_runs_counts(
@@ -153,7 +153,7 @@ def test_the_brief_is_the_batchs_own_unless_another_is_given(
     evals.put("evals/transcripts/demo/meta.json", json.dumps({**META, "brief": meta}))
     assert run("demo", *args)[0] == 0
     assert f", BRIEF {asked}\n\nREPLAY FOR EVALUATION" in prompt_sent(graph)
-    assert json.loads(evals.text(saved(evals)))["brief"] == kept
+    assert json.loads(evals.text(saved()))["brief"] == kept
 
 
 ENDS = clip(9, "ends", (0, 2130.5))
@@ -192,7 +192,7 @@ def test_a_run_that_fell_back_is_saved_under_the_other_model(
         evals.put("logs/agent-clip-strategist-replay-demo.log", before)
     graph.logs = added
     assert run("demo")[0] == 0
-    assert json.loads(evals.text(saved(evals)))["model"] == model
+    assert json.loads(evals.text(saved()))["model"] == model
 
 
 # ── a replay that does not ──────────────────────────────────────────────────────────────────────────────────────────
@@ -220,7 +220,7 @@ def test_a_plan_that_cannot_be_used_is_kept_aside_and_not_scored(run: Run, evals
         f"replay plan INVALID (clip 'x' has a missing or bad segment); kept as demo--{VERSION}--r1.invalid.json, "
         "not scored\n")
     aside = f"evals/replays/demo--{VERSION}--r1.invalid.json"
-    assert evals.text(aside) == graph.writes and not (evals.root / saved(evals)).exists()
+    assert evals.text(aside) == graph.writes and not (evals.root / saved()).exists()
     assert f"-> demo--{VERSION}--r2.json\n" in run("demo")[1], "a plan kept aside takes up its number"
 
 
@@ -253,7 +253,7 @@ def test_a_record_that_cannot_be_scored_breaks_after_the_replay_was_saved(run: R
     evals.put("evals/clip-verdicts.jsonl", '{"type": "verdict"}\n')
     with pytest.raises(KeyError, match="batch"):
         run("demo")
-    assert json.loads(evals.text(saved(evals)))["replayed_at"] == "tick 1"
+    assert json.loads(evals.text(saved()))["replayed_at"] == "tick 1"
 
 
 # ── where batch_graph comes in ──────────────────────────────────────────────────────────────────────────────────────
