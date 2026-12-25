@@ -149,7 +149,7 @@ print("STAGE-DONE finalize")"""
 
 @pytest.mark.parametrize(("stage", "stub", "script"), [
     ("tighten", "ok", STUB_TIGHTEN), ("finalize", "ok", STUB_FINALIZE), ("tighten", "fail", STUB_FAILS),
-    ("finalize", "fail", STUB_FAILS)])
+    ("finalize", "fail", STUB_FAILS), ("tighten", "any other word", STUB_TIGHTEN)])
 def test_a_stub_starts_a_script_of_its_own(world: FakeShorts, stage: str, stub: str, script: str) -> None:
     call(stage, tighten_state(world, stub=stub))
     assert world.starts == [Start([sys.executable, "-c", script], 3, stage, stub)]
