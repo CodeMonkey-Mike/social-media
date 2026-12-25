@@ -33,6 +33,7 @@ import argparse
 import io
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, NoReturn
 
@@ -126,9 +127,9 @@ def project_clock(proj: Path, scope: str) -> PausedClock:
     return clock_of(mix_files.sidecar(path))
 
 
-def the_voice(vo: str | None, proj: Path, video: Path, hold: dict[str, Any], total: float) -> Voice:
+def the_voice(vo: str | None, proj: Path, video: Path, held_until: Callable[[], object], total: float) -> Voice:
     named = Path(vo).resolve() if vo else None
-    voice = choose(named, proj / "assets" / "spine.mp4", video, hold, total)
+    voice = choose(named, proj / "assets" / "spine.mp4", video, held_until, total)
     if voice is None:
         refuse(2, f"--vo {named} missing or not the video's length")
     return voice
@@ -170,7 +171,7 @@ def main() -> None:
     clock = PausedClock() if a.plan_preview else project_clock(proj, a.scope)
     total = duration(video)
     hold = mix_files.end_card_hold(plan)
-    voice = the_voice(a.vo, proj, video, hold, total)
+    voice = the_voice(a.vo, proj, video, lambda: hold.get("hold_until_sec"), total)
     mtotal = music_end(total, hold, clock)
     beds = resolve_beds(mix_files.music_beds(plan), clock, mtotal)
     duck_beds(beds, clock.inserts())
