@@ -23,8 +23,8 @@
 # The stages that have left this file (order D3-1, one stage at a time): PRE-PRODUCTION, now preproduction.py; SPINE, now
 # spine_prep.py up to verify_spine and enhance_speech.py around [gate spine]; and PLAN up to [gate plan], now
 # as_recorded_doc.py, cover_plan.py, music_plan.py and plan_gate.py. After that gate, assets is now asset_factory.py, with
-# its whiteboard lane in whiteboard_lane.py, verify_assets is now verify_assets.py, edit_plan is now edit_plan.py, and what
-# follows transitions, up to [gate blueprint], is now blueprint_gate.py.
+# its whiteboard lane in whiteboard_lane.py, verify_assets is now verify_assets.py, edit_plan is now edit_plan.py, transitions
+# is now transition_plan.py, and what follows it, up to [gate blueprint], is now blueprint_gate.py.
 #
 # Wave A (built): init_project · research (data-researcher agent) · screenplay
 # (screenplay-strategist agent + the Convention-5 format lint, skills/doc-reference/lint_screenplay.py) ·
@@ -54,7 +54,6 @@ from asset_files import (  # noqa: E402  (vertical_graph and short_graph reach t
 from asset_folders import ASSET_FOLDERS as ASSET_FOLDERS  # noqa: E402  (vertical_graph reaches it through this module)
 from blueprint_gate import (  # noqa: E402  the last nodes before the build (NODES finds them here)
     reconcile_docs as reconcile_docs, lint_docset as lint_docset, gate_blueprint as gate_blueprint)
-from blueprint_lints import LINT_TRANSITIONS  # noqa: E402
 from builder_jobs import BUILDER_OF as BUILDER_OF  # noqa: E402  (vertical_graph reaches it through this module)
 from chapter_headers import card_titles as card_titles  # noqa: E402  (its test takes it here)
 from clips_to_watch import with_clips, write_clips_to_watch as write_clips_to_watch  # noqa: E402  (its test takes both here)
@@ -69,8 +68,7 @@ from media_probe import count_frames, probe_duration as probe_duration  # noqa: 
 from middle_frame import mid_frame as _mid_frame  # noqa: E402
 from music_plan import music_plan as music_plan  # noqa: E402  the music plan's node (NODES finds it here)
 from plan_gate import gate_plan as gate_plan  # noqa: E402  the gate after it
-from plan_variety import (  # noqa: E402  the variety rule, for the transitions too, and the ledger stage_longform records in
-    USAGE_LEDGER, usage_check as _usage_check, usage_prompt as _usage_prompt)
+from plan_variety import USAGE_LEDGER  # noqa: E402  the ledger stage_longform records in
 from preproduction import (  # noqa: E402  the first stage's nodes (NODES finds them here), and its lint for the test
     init_project as init_project, research as research, screenplay as screenplay, lint_screenplay as lint_screenplay,
     gate_screenplay as gate_screenplay, await_recording as await_recording)
@@ -83,6 +81,7 @@ from spine_prep import (  # noqa: E402  the spine stage's nodes, and video_pads 
     gate_spine_review as gate_spine_review, burst_removal as burst_removal, desilence_final as desilence_final,
     transcribe as transcribe, verify_spine as verify_spine, video_pads as video_pads)
 from title_card_pause import DEFAULT_CARD_PAUSE  # noqa: E402
+from transition_plan import transitions as transitions  # noqa: E402  the transitions' node (NODES finds it here)
 from verify_assets import verify_assets as verify_assets  # noqa: E402  the node after the assets (NODES finds it here)
 from whiteboard_beat import wb_window_frames  # noqa: E402
 from whiteboard_lane import whiteboard_lane  # noqa: E402
@@ -96,240 +95,6 @@ _whiteboard_lane = whiteboard_lane   # by the name the assets node had for it: w
 # vertical_graph and short_graph reach it through this module. It has its type here, and not only its import, because
 # test_asset_qa_retry.py puts a lambda in its place, and the type checker reads what that lambda is from this line.
 mid_frame: Callable[[Path, Path], Optional[Path]] = _mid_frame
-
-
-# ── PLAN ─────────────────────────────────────────────────────────────────────
-
-TRANSITION_LIB = C.REPO_ROOT / "video-creation" / "assets" / "transitions" / "library.json"
-RENDER_TRANSITIONS = C.SKILLS / "comp-build" / "render_transitions.py"
-TR_LINT_RE = re.compile(r"^TRANSITIONS-LINT (PASS|FAIL) rows=(\d+) fails=(\d+) warns=(\d+)", re.M)
-
-
-def _lib_ids() -> set[str]:
-    raw = json.loads(TRANSITION_LIB.read_text(encoding="utf-8"))
-    rows = raw if isinstance(raw, list) else (raw.get("rows") or raw.get("transitions") or next(iter(raw.values())))
-    return {r["id"] for r in rows if isinstance(r, dict) and r.get("id")}
-
-
-def _normalize_transition_ids(plan: dict[str, Any]) -> dict[str, Any]:
-    """The strategist's schema carries `source` (lib|rmn|hand) beside a bare `id`; the doc convention is the
-    prefixed form (`lib:melt-rgb-3`). Prefix in place so every downstream reader sees one form."""
-    for r in plan.get("transitions") or []:
-        tid, src = str(r.get("id", "")), str(r.get("source", "")).strip().lower()
-        if tid and not re.match(r"^(rmn|lib|hand):", tid) and src in ("lib", "rmn", "hand"):
-            r["id"] = f"{src}:{tid}"
-    return plan
-
-
-def _transition_plan_check(plan: dict[str, Any], duration: float):
-    """TRANSITION-PLAN.json verified from disk: schema, one card pick (rmn:), one face pick, every lib: id
-    resolves in the library, every row source-tagged with a numeric tc on the spine, melt/spin rows duck
-    the SFX and justify TRANSFORM vs NEW FACET, the budget matches the rows, no em dashes."""
-    for k in ("card_pick", "face_glitch_pick", "transitions", "melt_spin_budget", "consistency_check"):
-        if k not in plan:
-            return f"missing key {k}"
-    if "\u2014" in json.dumps(plan, ensure_ascii=False):
-        return "em dash in the plan text (persona rule)"
-    ids = _lib_ids()
-    card = str((plan.get("card_pick") or {}).get("id", ""))
-    if not re.match(r"^(rmn|hand):[a-z0-9-]+$", card):
-        return f"card_pick.id must be rmn:<presentation> or hand:<name> (e.g. hand:cube-3d), got {card!r}"
-    face = str((plan.get("face_glitch_pick") or {}).get("id", ""))
-    fam_ok = face.startswith("lib:") and (face[4:] in ids or any(i.startswith(face[4:] + "-") for i in ids))
-    if not (face.startswith("hand:") or fam_ok):
-        return f"face_glitch_pick.id must be hand:<name>, a library id or a library family (lib:blocks-max), got {face!r}"
-    rows = plan.get("transitions") or []
-    if not rows:
-        return "transitions is empty"
-    melt = spin = 0
-    for r in rows:
-        try:
-            tc = float(r.get("tc"))
-        except (TypeError, ValueError):
-            return f"row without a numeric tc: {str(r)[:70]}"
-        if tc < 0 or tc > duration + 0.6:
-            return f"row at {tc}s is outside the spine ({duration:.2f}s)"
-        tid = str(r.get("id", ""))
-        if not re.match(r"^(rmn|lib|hand):", tid):
-            return f"row at {tc:.2f}s has no source prefix on its id: {tid!r}"
-        if tid.startswith("lib:") and tid[4:] not in ids:
-            return f"row at {tc:.2f}s: {tid} does not resolve in the transition library"
-        role = str(r.get("role", ""))
-        if role in ("MELT-transform", "SPIN-newfacet"):
-            melt += role == "MELT-transform"
-            spin += role == "SPIN-newfacet"
-            if not r.get("sfx_duck"):
-                return f"{role} at {tc:.2f}s must set sfx_duck true"
-            if not re.search(r"TRANSFORM|NEW.?FACET", str(r.get("why", "")), re.I):
-                return f"{role} at {tc:.2f}s: why must justify TRANSFORM vs NEW FACET"
-    bud = plan.get("melt_spin_budget") or {}
-    if int(bud.get("melt_used", -1)) != melt or int(bud.get("spin_used", -1)) != spin:
-        return f"melt_spin_budget says melt {bud.get('melt_used')} / spin {bud.get('spin_used')} but the rows carry {melt} / {spin}"
-    return None
-
-
-def _face_style_prompt(proj: Path) -> str:
-    """The FACE PUNCH POINTS paragraph of the transition-strategist prompt, per the video's face style
-    (common.FACE_STYLES; `run.py --face-style`, persisted in GRAPH-PROGRESS.json)."""
-    joins = (f"FACE PUNCH POINTS: `{proj / 'spine' / 'jumpcuts-final.json'}` lists every desilencer/defumbler join inside each FACE window "
-             "(`punch_candidates_s`). ")
-    if C.face_mode(proj) == "screenshare":
-        return (joins + "FACE MODE = SCREEN SHARE (house rule #1b, this video): a FACE window is Mike's OBS screen share played verbatim, "
-                "so there are NO punch rows of any kind (no `punch-leak`, no `punch-glitch`, nothing on a join inside a FACE window). The "
-                "cover->face CUT-IN and face->cover CUT-OUT rows are written as usual (the face pick); the deck-area body changes inside a "
-                "window are container entrances handled by the comp, not transition rows.\n")
-    mixed = ""
-    if C.face_mode(proj) == "mixed":
-        try:
-            ss = [w for w in C.visible_windows(proj) if w["kind"] == "screenshare"]
-        except C.WindowKindError:
-            ss = []
-        mixed = ("FACE MODE = MIXED (house rule #1c, this video): the SCREENSHARE windows "
-                 + (", ".join(f"F{w['n']} {w['a']:.2f}-{w['z']:.2f}" for w in ss) or "(none)")
-                 + " are Mike's OBS screen share played verbatim (the jumpcuts file lists NO punch candidate in them, `kind: "
-                 "screenshare`): NO punch row of any kind inside one; their cover->screenshare CUT-IN and CUT-OUT rows take the plain "
-                 "face pick (face_glitch_pick), never the face-style cut-in below; their deck-area body changes are container entrances "
-                 "the comp handles, not transition rows. Every other FACE window (`kind: face`) is the gated face and follows the rules "
-                 "below exactly.\n")
-    if C.face_style(proj) == "glitch":
-        return (joins + mixed + "FACE STYLE = glitch (Mike 2026-10-16, this video's setting; it overrides the light-leak default and the face-pick "
-                "rule for CUT-INS): (1) every cover->face CUT-IN `face-cut` row takes a RANDOM `lib:split-swinging-offset-*` id (long or short; "
-                "vary them, never the same id twice in a row); the face->cover CUT-OUT rows keep the face_glitch_pick. (2) At EVERY punch point "
-                "write one bucket `face` row with role `punch-glitch`, source `lib`, id a RANDOM `lib:glitchoffset-*` or `lib:blocks-*` id (mix "
-                "both families; vary, never the same id twice in a row), `duration_s` = that id's library durationSeconds, `why` naming the "
-                "join: the comp steps the ~15-20% punch-in and plays the glitch ACROSS the join (the continuous spine is both A and B). No "
-                "light leaks on face punch-ins in this video: no `punch-leak` rows, no synthetic light leak.\n")
-    optics = ""
-    if C.face_style(proj) == "optics":
-        optics = ("FACE STYLE = optics (Mike 2026-11-03, this video's setting; it overrides the face-pick rule for CUT-INS): every "
-                  "cover->face CUT-IN `face-cut` row takes a RANDOM id from " + ", ".join(f"`lib:{i}`" for i in C.OPTICS_FACE_IDS)
-                  + " (use all 6 before repeating one, never the same id twice in a row), its `duration_s` = that id's library "
-                  "durationSeconds, its `tc` = the face window's first frame. A face that opens the video has no cut-in. The face->cover "
-                  "CUT-OUT rows keep the face_glitch_pick. Punch-ins stay light leaks as below.\n")
-    return (joins + mixed + optics + "At EVERY punch point write one bucket `face` row with role `punch-leak`, source `lib`, id one of the "
-            "video's 3-4 chosen LIGHT LEAKS ids (`lib:lightleaks-*`, cycle them, the previous video's ids are BLOCKED), `why` naming the "
-            "join: the comp steps the ~15-20% punch-in and peaks the leak on that frame (overlays.md section 1, Mike 2026-10-07). "
-            "No other punch-in rows, no synthetic light leak.\n")
-
-
-def _face_style_check(plan: dict[str, Any], proj: Path):
-    """glitch face style (Mike 2026-10-16): the cut-ins are split swinging offsets, the punch rows are glitch
-    offset / glitch blocks, and no light leak rides a punch. optics face style (Mike 2026-11-03): every face
-    window's cut-in is one of the 6 ZOOM Optics ids, never the same id twice in a row."""
-    if C.face_mode(proj) == "screenshare":
-        bad = [r for r in plan.get("transitions") or [] if str(r.get("role")) in ("punch-leak", "punch-glitch")]
-        if bad:
-            return (f"face mode is screenshare (house rule #1b) but the plan carries {len(bad)} punch row(s) at "
-                    f"{[r.get('tc') for r in bad][:6]} (a screen share is never zoomed)")
-        return None
-    if C.face_mode(proj) == "mixed":   # house rule #1c: no punch row inside a SCREENSHARE window
-        try:
-            ss = C.windows_of(C.visible_windows(proj), "screenshare")
-        except C.WindowKindError as e:
-            return f"face mode is mixed but the window kinds cannot be read: {e}"
-        bad = [r for r in plan.get("transitions") or [] if str(r.get("role")) in ("punch-leak", "punch-glitch")
-               and any(a - 0.05 <= float(r.get("tc", -99)) <= z + 0.05 for a, z in ss)]
-        if bad:
-            return (f"face mode is mixed but {len(bad)} punch row(s) at {[r.get('tc') for r in bad][:6]} land in a SCREENSHARE window "
-                    f"{ss} (a screen share is never zoomed; punch rows go on the gated FACE windows only)")
-    if C.face_style(proj) == "optics":
-        return _optics_face_check(plan, proj)
-    if C.face_style(proj) != "glitch":
-        return None
-    rows = plan.get("transitions") or []
-    if any(str(r.get("role")) == "punch-leak" for r in rows):
-        return "face style is glitch (Mike 2026-10-16) but the plan carries punch-leak rows"
-    for r in rows:
-        tid = str(r.get("id", ""))
-        if str(r.get("role")) == "punch-glitch" and not re.match(r"^lib:(glitchoffset-|blocks-)", tid):
-            return f"punch-glitch at {r.get('tc')}s must be lib:glitchoffset-* or lib:blocks-*, got {tid!r}"
-    if not any(str(r.get("role")) == "face-cut" and str(r.get("id", "")).startswith("lib:split-swinging-offset-") for r in rows):
-        return "face style is glitch but no face-cut row uses a lib:split-swinging-offset-* id (every cover->face cut-in must)"
-    return None
-
-
-def _optics_face_check(plan: dict[str, Any], proj: Path):
-    """Every cover->face cut-in on the FINAL spine (spine/jumpcuts-final.json) has a face-cut row on an Optics id."""
-    allowed = {f"lib:{i}" for i in C.OPTICS_FACE_IDS}
-    rows = [r for r in plan.get("transitions") or [] if str(r.get("role")) == "face-cut"]
-    try:
-        windows = json.loads((proj / "spine" / "jumpcuts-final.json").read_text(encoding="utf-8")).get("face_windows") or []
-    except (OSError, ValueError) as e:
-        return f"face style is optics but spine/jumpcuts-final.json cannot be read ({e})"
-    picked = []
-    for w in windows:
-        start = float(w["window_s"][0])
-        if start <= 0.05:   # opens ON the face: no cut-in
-            continue
-        if w.get("kind") == "screenshare":   # FACE MODE = mixed: a screen share's cut-in is the plain face pick
-            continue
-        hit = [r for r in rows if abs(float(r.get("tc", -99)) - start) <= 0.5 and str(r.get("id", "")) in allowed]
-        if not hit:
-            return f"face style is optics but the cut-in of F{w.get('n')} at {start:.2f}s has no face-cut row on a ZOOM Optics id"
-        picked.append(str(hit[0].get("id")))
-    for a, b in zip(picked, picked[1:]):
-        if a == b:
-            return f"face style is optics but {a} is used on two cut-ins in a row"
-    return None
-
-
-def transitions(state: LongformState) -> C.NodeUpdate:
-    """Wave D node 4 (2026-09-28): the transition-strategist (Fable/max, read-only) assigns every scene change
-    in the cue sheet across the three buckets and reserves MELT/SPIN for the marquees; the node persists
-    TRANSITION-PLAN.json, verifies it from disk, renders TRANSITIONS.md (comp-build §14 skeleton) with
-    render_transitions.py and gates it with lint_transitions.py (sections, prefixes, library ids, one card
-    and one face pick, every card ON and FACE edge covered)."""
-    node = "transitions"
-    proj, scope = _proj(state), state.get("scope", "ALL")
-    if state.get("stub"):
-        return {"steps": C.record_step(state, node, "stub")}
-    dest, _ = C.doc(proj, "transition_plan"), C.doc(proj, "transitions")
-    fs = C.final_spine(proj, scope)
-    duration = (probe_duration(fs) or 0.0) if fs else 0.0
-    if not (dest.is_file() and not _redo(state, node)):
-        prompt = (f"Author the TRANSITION plan for the longform-edited project `{proj.name}` (folder `{proj}`).\n"
-                  f"FINAL spine: `{fs}` ({duration:.2f}s, 30 fps; every tc is a final-spine second, pre-card-pause).\n"
-                  f"Placement (every scene change to assign): `{C.doc(proj, 'cue_sheet')}` (layer-grouped; its TRANSITIONS section "
-                  f"lists the candidates) and `{C.doc(proj, 'edit_plan')}` (time-ordered event log; rows marked `→TRANSITIONS.md` are "
-                  f"yours to resolve). FACE windows + chapter cards: `{C.doc(proj, 'as_recorded')}`. Cover beats + marquee notes: "
-                  f"`{C.doc(proj, 'cover_plan')}`. Music hits: `{C.doc(proj, 'music_plan')}`. Rulings: `{C.doc(proj, 'project_log')}`.\n"
-                  f"Library meta: `{TRANSITION_LIB}` (ids must resolve exactly).\n"
-                  "Hard rules the graph verifies from disk: ONE rmn: card pick (fires at every chapter `card ON`); ONE face pick "
-                  "(hand:film-burn or a lib:blocks-max-* id) with a `face-cut` row at EVERY FACE cut-in and cut-out edge; a `card` row at "
-                  "every title card; every row source-tagged (rmn:/lib:/hand:) with a numeric tc on the spine; melt/spin rows set "
-                  "sfx_duck true and justify TRANSFORM vs NEW FACET; melt_spin_budget equals the rows; no em dashes anywhere.\n"
-                  + _usage_prompt(proj, "transitions") +
-                  "The gated slots are the card move, the melt look, the spin look and the FACE LIGHT-LEAK SET (ledger slot face_leak); the face "
-                  "pick and the AI-still glitch are reported for your judgment; fade / cross-fade / cross-warp stay the constant house style.\n"
-                  + _face_style_prompt(proj) +
-                  f"Return the JSON per your definition AND also save it to EXACTLY `{dest}` with Bash (a quoted heredoc).")
-        rc, out = C.spawn_agent(state, node, "transition-strategist", prompt, f"agent-transitions-{proj.name}.log")
-        if not C.persist_agent_json(out, dest, want_key="transitions"):
-            return C.fail_node(state, node, f"transition-strategist returned no usable TRANSITION-PLAN.json (rc {rc})", out)
-    try:
-        plan = json.loads(dest.read_text(encoding="utf-8"))
-    except Exception as e:
-        return C.fail_node(state, node, f"TRANSITION-PLAN.json invalid JSON: {e}")
-    before = json.dumps(plan, sort_keys=True)
-    plan = _normalize_transition_ids(plan)
-    if json.dumps(plan, sort_keys=True) != before:
-        C.write_json_atomic(dest, plan)
-    why = _transition_plan_check(plan, duration) or _face_style_check(plan, proj)
-    if why:
-        return C.fail_node(state, node, f"TRANSITION-PLAN.json failed verification: {why} (fix the plan and re-drive; --redo transitions re-runs the strategist)")
-    v_ok, v_msg = _usage_check(state, node, proj, "transitions")
-    if not v_ok:
-        return C.fail_node(state, node, "TRANSITION-PLAN.json repeats the previous video's card / melt / spin look (see the USAGE FAIL lines "
-                                    "above): pick another (--redo transitions), or record Mike's waiver as `usage_waivers` in the plan")
-    args = [sys.executable, "-u", str(RENDER_TRANSITIONS), str(proj)] + (["--force"] if _redo(state, node) else [])
-    rc, out = C.run_streaming(args, state, node)
-    if rc != 0:
-        return C.fail_node(state, node, "render_transitions.py failed", out)
-    rc, out = C.run_streaming([sys.executable, "-u", str(LINT_TRANSITIONS), str(proj)], state, node)
-    m = TR_LINT_RE.search(out or "")
-    if rc != 0 or not m or m.group(1) != "PASS":
-        return C.fail_node(state, node, "TRANSITIONS.md fails lint_transitions.py (see FAIL lines above)", out)
-    return {"steps": C.record_step(state, node, "ran", f"TRANSITION-PLAN.json ok ({m.group(2)} scene changes), {v_msg}, TRANSITIONS.md rendered, lint PASS")}
 
 
 # ── BUILD ────────────────────────────────────────────────────────────────────
