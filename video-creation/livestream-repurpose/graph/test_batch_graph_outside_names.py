@@ -1,10 +1,10 @@
 """Guards the split of batch_graph.py (Mike's order D3-1, roadmap D3): every name the outside takes from batch_graph is
 still there.
 
-The files of OUTSIDE use batch_graph from outside: run.py, strategist_replay.py, two checks and the tests. Some take their
-names inside a function (strategist_replay.py's replay), where a missing one shows only when that function runs. This
-reads each file with `ast`, collects the names it takes, and looks each one up on the imported module. Importing
-batch_graph runs nothing, and nothing on it is called here.
+The files of OUTSIDE use batch_graph from outside: run.py, lanes_footer.py, strategist_replay.py, two checks and the
+tests. Some take their names inside a function (strategist_replay.py's replay), where a missing one shows only when that
+function runs. This reads each file with `ast`, collects the names it takes, and looks each one up on the imported
+module. Importing batch_graph runs nothing, and nothing on it is called here.
 
 Run: python -m pytest -q -p no:cacheprovider video-creation/livestream-repurpose/graph/test_batch_graph_outside_names.py
 """
@@ -17,6 +17,7 @@ import batch_graph
 
 ROOT = Path(__file__).resolve().parents[3]
 OUTSIDE = ("video-creation/livestream-repurpose/graph/run.py",
+           "video-creation/livestream-repurpose/graph/lanes_footer.py",
            "scripts/check-lane2-build.py",
            "scripts/check-fable-fallback.py",
            "video-creation/livestream-repurpose/skills/clip-evals/test_clip_evals.py",
