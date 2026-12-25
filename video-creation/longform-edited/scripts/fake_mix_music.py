@@ -71,7 +71,8 @@ class Outside:
         self.loud: dict[str, Meter] = {}                     # file name -> (loudness, peak)
         self.windows: dict[str, str | None] = {}             # "10.000-14.000" or "the rest" -> loudness
         self.filter = ""                                     # the filter text the last mix was given
-        self.code, self.error = 0, ""
+        self.code = 0                                        # how the mix ends, and what ffmpeg says then
+        self.error: str | None = ""                          # None = Python could not decode it
 
     def run(self, cmd: list[str], **options: Any) -> subprocess.CompletedProcess[str]:
         self.commands.append(cmd)

@@ -189,7 +189,7 @@ def main() -> None:
     fc = filter_text(layers, voice.pad, volume, total, mtotal, a.peak_ceiling)
     failed = render(video, voice.path, layers, fc, out)
     if failed is not None:
-        refuse(1, "ffmpeg failed\n" + failed[-1500:])
+        refuse(1, "ffmpeg failed\n" + failed)
     li, _ = lufs_and_peak(voice.path)
     lo, po = lufs_and_peak(out)
     side = side_path(a.plan_preview, proj, out)

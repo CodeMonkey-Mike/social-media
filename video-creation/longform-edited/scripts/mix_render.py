@@ -9,7 +9,8 @@ from mix_layers import Layer
 
 
 def render(video: Path, vo: Path, layers: Sequence[Layer], fc: str, out: Path) -> str | None:
-    """Run the filter text `fc` over the video, the voice and the layers into `out` -> None, or what ffmpeg said when it failed."""
+    """Run the filter text `fc` over the video, the voice and the layers into `out` -> None, or the last 1,500 letters of
+    what ffmpeg said when it failed."""
     inputs = ["-i", str(video), "-i", str(vo)]          # 0 = picture, 1 = the VO (the spine's audio, or the video's own)
     for layer in layers:
         inputs += layer.inputs
@@ -21,4 +22,6 @@ def render(video: Path, vo: Path, layers: Sequence[Layer], fc: str, out: Path) -
            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     fc_file.unlink(missing_ok=True)
-    return r.stderr if r.returncode != 0 else None
+    # Python gives None for a message it can't decode (a curly quote in a file's name). The cut raises on it, as it must: a None
+    # returned from here says that the mix worked
+    return r.stderr[-1500:] if r.returncode != 0 else None

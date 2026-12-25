@@ -74,6 +74,23 @@ def test_ffmpeg_fails(demo: Demo) -> None:
     assert left(demo) == set()
 
 
+@pytest.mark.parametrize("code", [1, -1])
+def test_ffmpeg_fails_without_a_word(demo: Demo, code: int) -> None:
+    demo.outside.code = code
+    assert demo.main() == 1
+    assert (demo.complained, demo.asked, left(demo)) == ("FATAL: ffmpeg failed\n\n", ASKED, set())
+
+
+def test_ffmpeg_fails_with_words_python_cant_decode(demo: Demo) -> None:
+    """subprocess gives None for them (ffmpeg names a file with a curly quote in its path). It is a failure all the same, and an
+    older mix is not taken for the new one: nothing more is asked, and there is no mix-audio.json."""
+    demo.a_file(demo.out, "60.0\n")
+    demo.outside.code, demo.outside.error = 1, None
+    assert stopped(demo, TypeError) == ASKED
+    assert demo.lines[-1].startswith("clip match 40.00-45.00")
+    assert left(demo) == {demo.out.name}
+
+
 def test_a_mix_that_runs(demo: Demo) -> None:
     assert demo.main() == 0
     assert demo.asked == [*ASKED, "loudness spine.mp4", "loudness demo-draft-v1-mix.mp4", "length demo-draft-v1-mix.mp4"]
@@ -128,6 +145,16 @@ def test_a_hold_it_cant_read(demo: Demo) -> None:
     assert demo.main("--dry-run") == 0
     demo.plan(bed(0.0, 55.0), end_card_hold={"hold_until_sec": "later", "trim": True})
     assert stopped(demo, ValueError) == [DRAFT, SPINE, SPINE]
+
+
+def test_a_hold_that_is_no_object(demo: Demo) -> None:
+    """A --vo that isn't there is refused before the hold is read."""
+    demo.plan(bed(0.0, 55.0), end_card_hold=["62.0"])
+    other = demo.root / "other.mp4"
+    assert demo.main("--vo", str(other)) == 2
+    assert demo.asked == [DRAFT]
+    demo.a_file(other, "60.0\n")
+    assert stopped(demo, AttributeError, "--vo", str(other)) == [DRAFT]
 
 
 def test_a_loop_region_with_no_length(demo: Demo) -> None:
