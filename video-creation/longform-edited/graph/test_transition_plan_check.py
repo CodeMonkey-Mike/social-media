@@ -65,6 +65,11 @@ def test_the_first_missing_key_is_named(outside: Outside) -> None:
     assert halted(G.transitions(run_state(outside.project)), "transitions") == REFUSED.format("missing key card_pick")
 
 
+@pytest.mark.parametrize("first", [1, 2, 3])
+def test_the_order_of_the_missing_keys(outside: Outside, first: int) -> None:
+    assert refused(outside, {key: GONE for key in KEYS[first:]}) == f"missing key {KEYS[first]}"
+
+
 @pytest.mark.parametrize("path", ["consistency_check", "transitions/4/change", "a note", "card_pick/why"])
 def test_an_em_dash_anywhere(outside: Outside, path: str) -> None:
     """Before the library is read."""
@@ -91,9 +96,15 @@ def test_no_card_pick(outside: Outside, pick: object) -> None:
 
 @pytest.mark.parametrize(("pick", "said"), [
     ("blocks-max", "'blocks-max'"), ("rmn:cube", "'rmn:cube'"), ("lib:", "'lib:'"), ("lib:blocks-ma", "'lib:blocks-ma'"),
-    ("lib:blocks-max-", "'lib:blocks-max-'"), ("lib:max", "'lib:max'"), (None, "'None'"), ("", "''")])
+    ("lib:blocks-max-", "'lib:blocks-max-'"), ("lib:max", "'lib:max'"), (None, "'None'"), ("", "''"),
+    ("rmn:blocks-max-1", "'rmn:blocks-max-1'")])   # the library has it, but by lib:
 def test_a_face_pick(outside: Outside, pick: object, said: str) -> None:
     assert refused(outside, {"face_glitch_pick/id": pick}) == FACE + said
+
+
+@pytest.mark.parametrize("pick", [None, {}, "", 0, [], {"why": "it tears"}])
+def test_no_face_pick(outside: Outside, pick: object) -> None:
+    assert refused(outside, {"face_glitch_pick": pick}) == FACE + "''"
 
 
 @pytest.mark.parametrize("changes", [
@@ -152,6 +163,7 @@ def test_rows_that_pass(outside: Outside, changes: Changes) -> None:
     ({"transitions/7/id": "lib:a", "transitions/7/sfx_duck": 0}, "row at 62.00s: lib:a does not resolve in the transition library"),
     ({"transitions/7/why": "", "transitions/7/sfx_duck": 0}, "MELT-transform at 62.00s must set sfx_duck true"),
     ({"face_glitch_pick": {}, "card_pick": {}}, CARD + "''"), ({"face_glitch_pick": {}, "transitions": []}, FACE + "''"),
+    ({"face_glitch_pick": ["lib:blocks-max"], "card_pick": {}}, CARD + "''"),   # a list crashes the node once it is read: it isn't
     ({"transitions/9/tc": None, "melt_spin_budget": None}, "row without a numeric tc: {'tc': None, 'role': 'broll', 'id': 'hand:fade'}")])
 def test_the_first_of_two_faults_is_named(outside: Outside, changes: Changes, why: str) -> None:
     assert refused(outside, changes) == why
@@ -183,6 +195,15 @@ def test_a_video_without_its_final_spine(outside: Outside) -> None:
     ({"melt_used": "3", "spin_used": "x"}, "melt 3 / spin x")])   # the second is only read when the first is right
 def test_a_budget(outside: Outside, budget: object, said: str) -> None:
     assert refused(outside, {"melt_spin_budget": budget}) == f"melt_spin_budget says {said} but the rows carry 1 / 1"
+
+
+@pytest.mark.parametrize(("budget", "said"), [
+    ({}, "melt None / spin None"), (None, "melt None / spin None"), ({"melt_used": 0}, "melt 0 / spin None"),
+    ({"spin_used": 0}, "melt None / spin 0")])
+def test_the_budget_of_a_plan_without_melts_and_spins(outside: Outside, budget: object, said: str) -> None:
+    """It has to say 0 and 0: a number that isn't there is no 0."""
+    changes: Changes = {"transitions": [{"tc": 1, "id": "hand:fade"}], "melt_spin_budget": budget}
+    assert refused(outside, changes) == f"melt_spin_budget says {said} but the rows carry 0 / 0"
 
 
 def test_the_budget_is_counted_from_the_rows(outside: Outside) -> None:

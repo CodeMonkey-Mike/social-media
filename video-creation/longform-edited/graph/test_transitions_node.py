@@ -14,6 +14,7 @@ import json
 import sys
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -32,6 +33,9 @@ NO_PLAN = "transition-strategist returned no usable TRANSITION-PLAN.json (rc {})
 REPEATS = ("TRANSITION-PLAN.json repeats the previous video's card / melt / spin look (see the USAGE FAIL lines above): pick another "
            "(--redo transitions), or record Mike's waiver as `usage_waivers` in the plan")
 FAILS_ITS_LINT = "TRANSITIONS.md fails lint_transitions.py (see FAIL lines above)"
+LINT_IN_FULL = ("\nlint_transitions — blueprint-video\n" + "-" * 64 + "\n"   # all it prints: its title, its remarks, its result
+                "  warn  lib:blocks-max is a FAMILY shorthand in prose (fine); the per-cut rows must carry exact ids\n" + "-" * 64 + "\n"
+                "TRANSITIONS-LINT PASS rows=11 fails=0 warns=1\n")
 
 
 @pytest.fixture
@@ -146,6 +150,22 @@ def test_a_plan_that_is_no_utf8(outside: Outside) -> None:
         "TRANSITION-PLAN.json invalid JSON: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte")
 
 
+def test_a_plan_another_program_has_locked(outside: Outside, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The file is there, and Windows lets nobody read it."""
+    put_transitions(outside.project, clean())
+    plan, really_read = outside.project / PLAN, Path.read_text
+
+    def read_text(path: Path, *args: Any, **options: Any) -> str:
+        if path == plan:
+            raise PermissionError(13, "Permission denied", str(path))
+        return really_read(path, *args, **options)
+
+    monkeypatch.setattr(Path, "read_text", read_text)
+    assert halted(G.transitions(run_state(outside.project)), "transitions") == (
+        f"TRANSITION-PLAN.json invalid JSON: [Errno 13] Permission denied: {str(plan)!r}")
+    assert outside.asked == [MEASURED]
+
+
 # ── the ids that get their prefix ───────────────────────────────────────────────────────────────────────────────────
 BARE: Changes = {"transitions/0/id": "cube", "transitions/0/source": "rmn", "transitions/2/id": "blocks-max-2",
                  "transitions/2/source": " LIB ", "transitions/9/id": "fade", "transitions/9/source": "hand"}
@@ -160,7 +180,9 @@ def test_a_bare_id_gets_its_source_and_the_file_is_written_again(outside: Outsid
 
 @pytest.mark.parametrize("changes", [
     {}, {"transitions/0/source": "lib"}, {"transitions/9/id": "rmn:fade", "transitions/9/source": "hand"},   # it has one: the row's id counts
-    {"card_pick/source": "rmn", "a note": "→ é"}])
+    {"card_pick/source": "rmn", "a note": "→ é"},
+    {"transitions/2/id": "lib:blocks-max-2", "transitions/2/source": "lib"},   # the strategist gives both, as its schema has it
+    {"transitions/9/id": "hand:fade", "transitions/9/source": "hand"}])
 def test_a_plan_whose_ids_have_theirs_is_left_alone(outside: Outside, changes: Changes) -> None:
     text = json.dumps(changed(clean(), changes))
     put(outside.project, PLAN, text)
@@ -197,7 +219,7 @@ def test_a_plan_that_repeats_the_video_before(outside: Outside, answer: tuple[in
     assert outside.asked == [MEASURED, *CHECKED[:2]]
 
 
-@pytest.mark.parametrize("answer", [(2, "FATAL: no chapters\n"), (1, "")])
+@pytest.mark.parametrize("answer", [(2, "FATAL: no chapters\n"), (1, ""), (-15, "PROGRESS 40%\n")])   # the last was stopped
 def test_a_document_that_isnt_written(outside: Outside, answer: tuple[int, str]) -> None:
     outside.says["render_transitions.py"] = answer
     said = f"\n{answer[1]}" if answer[1] else ""
@@ -208,13 +230,19 @@ def test_a_document_that_isnt_written(outside: Outside, answer: tuple[int, str])
 @pytest.mark.parametrize("answer", [
     (1, "  FAIL  no card row\nTRANSITIONS-LINT FAIL rows=11 fails=1 warns=0\n"), (0, "TRANSITIONS-LINT FAIL rows=11 fails=1 warns=0\n"),
     (1, SAYS["lint_transitions.py"][1]), (0, "nothing to say\n"), (0, ""), (0, " TRANSITIONS-LINT PASS rows=11 fails=0 warns=0\n"),
-    (0, "TRANSITIONS-LINT PASS\n")])
+    (0, "TRANSITIONS-LINT PASS\n"), (-15, SAYS["lint_transitions.py"][1])])
 def test_a_document_that_fails_its_lint(outside: Outside, answer: tuple[int, str]) -> None:
     """Exit code 0 without the result line fails it too."""
     outside.says["lint_transitions.py"] = answer
     said = f"\n{answer[1]}" if answer[1] else ""
     assert halted(run(outside, clean()), "transitions") == FAILS_ITS_LINT + said
     assert outside.asked == [MEASURED, *CHECKED]
+
+
+def test_a_document_that_passes_its_lint(outside: Outside) -> None:
+    """The result is not the first line the lint prints."""
+    outside.says["lint_transitions.py"] = (0, LINT_IN_FULL)
+    assert step(run(outside, clean()), "transitions") == WRITTEN
 
 
 def test_what_the_programs_say_goes_into_the_step(outside: Outside) -> None:
