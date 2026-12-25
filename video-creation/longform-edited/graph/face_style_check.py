@@ -70,7 +70,7 @@ def _cut_ins(windows: Iterable[Any]) -> Iterator[tuple[object, float]]:
 
 
 def _optics_id(rows: Rows, start: float) -> Optional[str]:
-    """The Optics id of the first face-cut row at this second."""
+    """The first Optics id among the face-cut rows at this second: a row there with another id is passed over."""
     allowed = {f"lib:{i}" for i in C.OPTICS_FACE_IDS}
     ids = (str(r.get("id", "")) for r in rows if str(r.get("role")) == "face-cut" and abs(float(r.get("tc", -99)) - start) <= 0.5)
     return next((tid for tid in ids if tid in allowed), None)

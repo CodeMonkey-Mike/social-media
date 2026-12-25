@@ -23,7 +23,8 @@ sys.path.insert(0, str(GRAPH))
 from blueprint_samples import Outside, halted, no_heartbeat, put, step  # noqa: E402
 from cover_plan_samples import GONE, Changes, changed  # noqa: E402
 from transition_samples import (  # noqa: E402
-    JUMPCUTS, LIBRARY_READ, MEASURED, PROGRAMS, PUNCH, WRITTEN, as_recorded, clean, put_windows, run, settle, stand_in)
+    IDS, JUMPCUTS, LIBRARY_READ, MEASURED, PROGRAMS, PUNCH, WRITTEN, as_recorded, clean, library_of, put_windows, run, settle,
+    stand_in)
 
 REFUSED = "TRANSITION-PLAN.json failed verification: {} (fix the plan and re-drive; --redo transitions re-runs the strategist)"
 STYLES, MODES = ("leak", "glitch", "optics"), ("gated", "mixed", "screenshare")
@@ -43,6 +44,10 @@ def outside(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Outside
 def video(outside: Outside, style: str, mode: str) -> None:
     settle(outside.project, face_style=style, face_mode=mode)
     put_windows(outside.project, mode)
+
+
+def add_to_library(outside: Outside, tid: str) -> None:
+    library_of(outside).write_text(json.dumps([{"id": i} for i in (*IDS, tid)]), encoding="utf-8")
 
 
 def refused(outside: Outside, plan: object) -> str:
@@ -91,6 +96,14 @@ def test_the_first_six_punch_rows_are_named(outside: Outside) -> None:
     assert refused(outside, changed(clean(), rows)) == (
         "face mode is screenshare (house rule #1b) but the plan carries 8 punch row(s) at [10.0, 20.0, 26.0, 23.5, 44.0, 48.5] (a "
         "screen share is never zoomed)")
+
+
+@pytest.mark.parametrize("mode", ["mixed", "screenshare"])
+def test_a_punch_in_row_in_a_screen_share(outside: Outside, mode: str) -> None:
+    """As it is today: it is no punch row, the two roles above are."""
+    video(outside, "leak", mode)
+    punch_in = {"tc": 45.0, "role": "punch-in", "id": "hand:fade"}
+    assert step(run(outside, changed(clean("leak", mode), {"transitions/+": punch_in})), "transitions") == WRITTEN
 
 
 def test_a_video_that_is_all_screen_share_has_no_face_style(outside: Outside) -> None:
@@ -169,6 +182,14 @@ def test_the_glitch_style(outside: Outside, changes: Changes, why: str) -> None:
     assert refused(outside, changed(clean("glitch"), changes)) == why
 
 
+def test_glitch_cut_ins_of_another_split_family(outside: Outside) -> None:
+    """The library has it, and it splits the picture too."""
+    video(outside, "glitch", "gated")
+    add_to_library(outside, "split-ease-diagonal-1")
+    cut_ins = {f"transitions/{n}/id": "lib:split-ease-diagonal-1" for n in (1, 4, 6)}
+    assert refused(outside, changed(clean("glitch"), cut_ins)) == NO_SWING
+
+
 @pytest.mark.parametrize("changes", [
     {"transitions/3/id": "lib:blocks-max-1"}, {"transitions/3": GONE},
     {f"transitions/{n}/id": "lib:blocks-max-1" for n in (4, 6)}])   # one cut-in is enough
@@ -194,10 +215,25 @@ def test_the_optics_style(outside: Outside, changes: Changes, why: str) -> None:
 
 @pytest.mark.parametrize("changes", [
     {"transitions/1/tc": 19.5}, {"transitions/1/tc": "20.5"}, {"transitions/3": GONE},
-    {"transitions/+": {"tc": 44.2, "role": "face-cut", "id": OUT}}])
+    {"transitions/+": {"tc": 44.2, "role": "face-cut", "id": OUT}},
+    {"transitions/3": {"tc": 43.9, "role": "face-cut", "id": "lib:blocks-max-1"}}])   # above the Optics row of the same cut-in
 def test_optics_plans_that_pass(outside: Outside, changes: Changes) -> None:
     video(outside, "optics", "gated")
     assert step(run(outside, changed(clean("optics"), changes)), "transitions") == WRITTEN
+
+
+@pytest.mark.parametrize(("tid", "passes"), [
+    ("zoom-optics-in-impact", True), ("zoom-optics-in-out-1", True), ("zoom-optics-in-out-2", True), ("zoom-optics-in-out-3", True),
+    ("zoom-optics-short-in", False), ("zoom-optics-spin-in-cw", False)])
+def test_the_optics_ids_of_a_cut_in(outside: Outside, tid: str, passes: bool) -> None:
+    """Six of the library's Optics: these four, and the two of the clean plan."""
+    video(outside, "optics", "gated")
+    add_to_library(outside, tid)
+    plan = changed(clean("optics"), {"transitions/4/id": f"lib:{tid}"})
+    if passes:
+        assert step(run(outside, plan), "transitions") == WRITTEN
+    else:
+        assert refused(outside, plan) == NO_OPTICS.format(3, "44.00")
 
 
 @pytest.mark.parametrize(("window", "why"), [

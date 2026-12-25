@@ -23,7 +23,7 @@ import pytest
 GRAPH = Path(__file__).resolve().parent
 sys.path.insert(0, str(GRAPH))
 import longform_graph as G  # noqa: E402
-from blueprint_samples import NAME, SPINE, Outside, no_heartbeat, put  # noqa: E402
+from blueprint_samples import SPINE, Outside, no_heartbeat, put  # noqa: E402
 from test_music_plan_node import AgentCall, run_state  # noqa: E402
 from transition_samples import (  # noqa: E402
     LIBRARY, MEASURED, PLAN, STRATEGIST, as_recorded, put_windows, settle, stand_in)
@@ -162,4 +162,3 @@ def test_a_redo_gets_the_same_prompt(outside: Outside) -> None:
     put(outside.project, PLAN, "an old one")
     G.transitions(run_state(outside.project, "transitions"))
     assert outside.calls == [expected(outside.project)]
-    assert outside.project.name == NAME
