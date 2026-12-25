@@ -50,7 +50,8 @@ from mix_record import MixLevels, MixPaths, MixRows, rerun_command, write_record
 from mix_render import render
 from mix_types import EventSound, TransitionSound
 from paused_clock import PausedClock, clock_of
-from transition_sounds import card_turn, gain_of_each, transition_sounds
+from sound_times import card_turn
+from transition_sounds import gain_of_each, transition_sounds
 from voice_gain import match_clips, volume_expr
 from voice_track import Voice, choose
 

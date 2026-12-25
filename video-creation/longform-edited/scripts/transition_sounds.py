@@ -12,17 +12,6 @@ from mix_types import TransitionSound
 from paused_clock import PausedClock
 from sound_files import find_transition_sfx
 
-CARD_TURN = 0.37                     # seconds, when the plan gives no card's
-
-
-def card_turn(rows: Sequence[Any]) -> float:
-    """How long a title card takes to turn, by the plan's last card row that has a length."""
-    turn = CARD_TURN
-    for r in rows:
-        if str(r.get("role")) == "card" and r.get("duration_s"):
-            turn = float(r["duration_s"])
-    return turn
-
 
 class PeakGain:
     """The gain that puts a sound's PEAK at `peak_db`: the library's sounds are mastered quietly. Each file is measured once."""
