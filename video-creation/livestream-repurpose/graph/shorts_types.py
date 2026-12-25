@@ -1,5 +1,5 @@
 """shorts_types.py: the types the four Lane 2 segment graphs use beside their state classes (order D1-7, 2026-12-20).
-cut_graph.py and tighten_graph.py have the first two graphs, shorts_graph.py the other two.
+Each of the four has a module of its own: cut_graph.py, tighten_graph.py, finish_graph.py and publish_graph.py.
 
 Each graph (cut, tighten, finish, publish) has, here:
   - `<Segment>Expected`: one clip of the `expected` list run.py derives from the plan before the run;

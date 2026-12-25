@@ -61,11 +61,11 @@ RUNNERS = {
     "stage_lock_tool": Runner(),                                # _stage_lock
     "process_alive": Runner(),                                  # pid_alive
     "lane3_process": Runner(frozenset({"start_process"})),      # _launch_lane3_process
-    # run_segment. The graphs of run.py's segments call it too: each runs in a process of its own, was there before the
-    # split, and no batch runs through it.
+    # run_segment. The graphs of run.py's segments call it too, each by name: a segment runs in a process of its own, and
+    # no batch runs through it. The four of Lane 2 were cut from shorts_graph.py, none from batch_graph.py.
     "intake_graph": Runner(frozenset({"run_streaming"}),
-                           frozenset({"intake_graph", "cut_graph", "tighten_graph", "shorts_graph", "repurpose_graph",
-                                      "posting_graph"})),
+                           frozenset({"intake_graph", "cut_graph", "tighten_graph", "finish_graph", "publish_graph",
+                                      "repurpose_graph", "posting_graph"})),
 }
 # What starts, ends or looks at a process. Not check_output: intake_graph.py asks ffprobe for a video's length with it.
 PROCESS_CALLS = {"subprocess": frozenset({"Popen", "run", "call", "check_call"}),
