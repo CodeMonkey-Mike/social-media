@@ -20,11 +20,9 @@ def file_fault(slug: str, words: Path, spine: Path) -> str | None:
     return None
 
 
-def text_fault(slug: str, spoken: object) -> str | None:
-    """Of what the file holds. `spoken`: its JSON, None when it can't be read."""
-    if not isinstance(spoken, dict):
-        return f"{slug}: whisper-words.json unparseable"
-    if word_count(segments_in(spoken)) == 0:
+def text_fault(slug: str, segments: Segments) -> str | None:
+    """Of the text Whisper wrote down: its `segments`, as the file holds them."""
+    if word_count(segments) == 0:
         return f"{slug}: whisper-words.json has no words"
     return None
 
@@ -35,11 +33,6 @@ def end_fault(slug: str, last_end: float, d: float) -> str | None:
         return (f"{slug}: last word at {last_end:.1f}s but the spine is "
                 f"{d:.1f}s — transcribed the wrong file?")
     return None
-
-
-def segments_in(spoken: Any) -> Segments:
-    """`spoken`: what a file holds that is an object."""
-    return spoken.get("segments", [])
 
 
 def word_count(segments: Segments) -> int:

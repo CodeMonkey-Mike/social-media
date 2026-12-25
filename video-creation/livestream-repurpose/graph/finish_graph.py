@@ -12,7 +12,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, Optional, Required, TypedDict
 
-from caption_source import end_fault, file_fault, last_word_end, segments_in, text_fault, word_count
+from caption_source import end_fault, file_fault, last_word_end, text_fault, word_count
 from clip_log import log_fault, slugs_in
 from dashboard_page import Mark, chip_mark, dashboard_fault, status_mark
 from final_spine import final_length_fault
@@ -182,9 +182,11 @@ def verify_transcribe_finish(state: FinishState) -> FinishUpdate:
         if fault := file_fault(slug, ww, final):
             return {"status": "failed", "error": fault}
         spoken = read_json(ww, None)
-        if fault := text_fault(slug, spoken):
+        if not isinstance(spoken, dict):
+            return {"status": "failed", "error": f"{slug}: whisper-words.json unparseable"}
+        segments = spoken.get("segments", [])
+        if fault := text_fault(slug, segments):
             return {"status": "failed", "error": fault}
-        segments = segments_in(spoken)
         d = ffprobe_duration(final) or 0
         if fault := end_fault(slug, last_word_end(segments), d):
             return {"status": "failed", "error": fault}
