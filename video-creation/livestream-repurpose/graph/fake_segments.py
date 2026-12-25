@@ -1,18 +1,20 @@
 """fake_segments.py: a made-up repo with the batch `kaspa` in it, and stand-ins for everything a subcommand of run.py
-reaches outside itself. For test_run_cut.py, test_run_tighten.py, test_run_checkpoint.py and test_segment_run.py only
-(order D3-1): nothing else imports it.
+reaches outside itself. For the tests of run.py only (test_run_*.py and test_segment_run.py, order D3-1): nothing else
+imports it.
 
 RUN.PY IS NEVER RUN, with any argument: a real run starts Mike's pipeline and takes the machine's turn. It is imported,
 and `call` calls a subcommand through its table, with sys.argv as its start block leaves it.
 
 fake_segments() swaps the names for the length of a `with`: the repo's root, the folder with the checkpoints, the run
-records and the heartbeat, the builder of each graph, ffprobe, the clock and the date, and the run queue's files. The
-paths the BATCH LANES footer reads are fake_batch.py's, which also refuses every start of a process. Each stand-in
-prints one <line>, so what a subcommand prints and what it sets off come out as one text, in the order it happened.
+records and the heartbeat, the builder of each graph, ffprobe, the clock and the date, the Remotion repo, and the run
+queue's files. The paths the BATCH LANES footer reads are fake_batch.py's, which also refuses every start of a process.
+Each stand-in prints one <line>, so what a subcommand prints and what it sets off come out as one text, in the order it
+happened.
 """
 from __future__ import annotations
 
 import json
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -33,11 +35,13 @@ import run
 from fake_batch import NAME, FakeBatch, fake_batch
 
 GRAPH = Path(__file__).resolve().parent
+REAL_REPO = GRAPH.parents[2]
 START = datetime(2026, 12, 24, 9, 30, 0)
 RUN_SECONDS = 90.26                             # how long the made-up graph takes
 GOOD_SIZE, GOOD_LENGTH = b"1080,1920,1:1\r\n", b"2700.4\r\n"    # what ffprobe says of the vertical master
 # Each subcommand's builder: a subcommand that isn't here would get its real graph.
-BUILDERS = {"cut": "build_cut_graph", "tighten": "build_tighten_graph"}
+BUILDERS = {"cut": "build_cut_graph", "tighten": "build_tighten_graph", "finish": "build_finish_graph",
+            "publish": "build_publish_graph"}
 # Their names have stand-ins of their own: intake_graph's below, batch_graph's in fake_batch.py.
 ON_THEIR_OWN = {"intake_graph", "batch_graph"}
 Builder = Callable[..., Any]                    # LangGraph's compiled graph has no type a caller can use
@@ -102,6 +106,8 @@ class FakeSegments:
     final: dict[str, Any] | BaseException = field(default_factory=dict[str, Any])   # how the next graph ends
     size: bytes | Exception = GOOD_SIZE         # ffprobe's two answers
     length: bytes | Exception = GOOD_LENGTH
+    lengths: dict[str, bytes | Exception] = field(default_factory=dict[str, bytes | Exception])   # of a file by its name
+    no_remotion: Exception | None = None        # what the look for the Remotion repo raises
     now: datetime = START
     invoked: list[Invoked] = field(default_factory=list[Invoked])
     builders: dict[str, Builder] = field(default_factory=dict[str, Builder])    # a graph of a test's own
@@ -114,6 +120,7 @@ class FakeSegments:
         self.master = self.repo / "media" / "kaspa VERTICAL.mp4"
         self.data = self.root / "graph-data"                    # not there: a run makes it
         self.checkpoints = self.data / "graph_checkpoints.sqlite"
+        self.renders = self.root / "remotion" / "out" / NAME    # not there: a test makes it
         self.here.mkdir()
         self.put_file(self.master, "no real video")
 
@@ -121,6 +128,16 @@ class FakeSegments:
     def put_file(self, path: Path, data: object) -> Path:
         self.batch.put(path, data)
         return path
+
+    def copy_real(self, *files: str) -> None:
+        """Copies of this repo's own files at the same place in the made-up one: what run.py loads from there by its path."""
+        for file in files:
+            (self.repo / file).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REAL_REPO / file, self.repo / file)
+
+    def contents(self) -> dict[str, bytes]:
+        """Every file under the root, and what is in it."""
+        return {p.relative_to(self.root).as_posix(): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
 
     def records(self) -> list[dict[str, Any]]:
         """lane_runs.json."""
@@ -155,11 +172,17 @@ class FakeSegments:
     def clock(self) -> datetime:
         return self.now
 
+    def remotion_dir(self) -> Path:
+        print("<the Remotion repo is asked for>")
+        if self.no_remotion:
+            raise self.no_remotion
+        return self.renders.parents[1]
+
     def ffprobe(self, cmd: list[str], **_: object) -> bytes:
         assert cmd[0] == "ffprobe", f"no process was planned: {cmd}"
         asks_size = any("width" in word for word in cmd)
         print(f"<ffprobe: the {'size' if asks_size else 'length'} of {Path(cmd[-1]).name}>")
-        answer = self.size if asks_size else self.length
+        answer = self.size if asks_size else self.lengths.get(Path(cmd[-1]).name, self.length)
         if isinstance(answer, Exception):
             raise answer
         return answer
@@ -212,6 +235,7 @@ def fake_segments(root: Path) -> Generator[FakeSegments]:
                 "REPO_ROOT": world.repo, "DATA": world.data, "CHECKPOINT_DB": world.checkpoints,
                 "date": SimpleNamespace(today=world.today), "datetime": SimpleNamespace(now=world.clock),
                 "time": SimpleNamespace(monotonic=world.monotonic), "set_current_batch": world.set_current_batch,
+                "remotion_dir": world.remotion_dir,
                 **{name: world.builder(segment) for segment, name in BUILDERS.items()}}.items():
             put(patch, name, stand_in)
         for name, stand_in in {

@@ -27,7 +27,7 @@ class FinalizeOut(TypedDict, total=False):
 # ── cut ──────────────────────────────────────────────────────────────────────
 
 class CutExpected(TypedDict):
-    """One planned clip of the cut segment (run.py main_cut, from clip-plan.json)."""
+    """One planned clip of the cut segment (cut_command.py, from clip-plan.json)."""
     n: int
     slug: str
     sum_s: float                       # the clip's plan segments, summed
@@ -60,7 +60,7 @@ class CutUpdate(SegmentUpdate, total=False):
 # ── tighten ──────────────────────────────────────────────────────────────────
 
 class TightenExpected(TypedDict):
-    """One planned clip of the tighten segment (run.py main_tighten, measured from tighten-plan.json)."""
+    """One planned clip of the tighten segment (tighten_command.py, measured from tighten-plan.json)."""
     n: int
     slug: str
     tight_s: float                     # the keep spans, summed
@@ -96,7 +96,7 @@ class TightenUpdate(SegmentUpdate, total=False):
 # ── finish ───────────────────────────────────────────────────────────────────
 
 class FinishExpected(TypedDict):
-    """One surviving clip of the finish segment (run.py main_finish, measured by finish_batch's validator)."""
+    """One surviving clip of the finish segment (finish_command.py, measured by finish_batch's validator)."""
     n: int | None                      # progress.json's clip number, read with .get
     slug: str
     base_s: float
@@ -156,7 +156,7 @@ class FinishUpdate(SegmentUpdate, total=False):
 # ── publish ──────────────────────────────────────────────────────────────────
 
 class PublishExpected(TypedDict):
-    """One ready clip of the publish segment (run.py main_publish: 7-built with a PASS gate, render on disk)."""
+    """One ready clip of the publish segment (shorts_to_stage.py: 7-built with a PASS gate, render on disk)."""
     n: int | None                      # progress.json's clip number, read with .get
     slug: str
     id: str                            # the shorts.json id: <prefix>-<date>-<slug>
