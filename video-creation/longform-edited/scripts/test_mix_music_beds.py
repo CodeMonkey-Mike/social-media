@@ -155,15 +155,14 @@ def test_each_row_is_held_against_the_row_before_it(demo: Demo) -> None:
     assert demo.mixed()["beds"][0]["align_end"] is False
 
 
-@pytest.mark.parametrize(("gain", "step"), [(-20.0, None), (-20.04, None), (-19.96, None), (-19.94, 0.06), (-26.0, -6.0)])
+@pytest.mark.parametrize(("gain", "step"), [(-20.0, None), (-20.04, None), (-19.96, None), (-19.94, -19.94 + 20.0), (-26.0, -6.0)])
 def test_a_row_that_goes_on_at_another_level(demo: Demo, gain: float, step: float | None) -> None:
     """A step in the automation, to one second past its end, counted from the bed's rounded start."""
     demo.plan(bed(0.0, 3.0), bed(4.0014, 12.0, source_file="b.mp3", source_in=1.0), bed(12.0, 21.0, source_file="b.mp3", source_in=9.0, remotion_gain_db=gain),
               bed(30.0, 50.0))
     row = demo.mixed()["beds"][1]
     assert (row["gain_db"], row["t_start"]) == (-20.0, 4.001)
-    assert row["automation"] == ([] if step is None else [{"start": 12.0 - 4.001, "end": 22.5 - 4.001 + 1.0, "rel_db": gain + 20.0, "ramp": 0.5}])
-    assert step is None or round(gain + 20.0, 2) == step
+    assert row["automation"] == ([] if step is None else [{"start": 12.0 - 4.001, "end": 22.5 - 4.001 + 1.0, "rel_db": step, "ramp": 0.5}])
 
 
 # ---------------------------------------------------------------- the automation
