@@ -81,10 +81,10 @@ def _from_before(state: LongformState, node: str, spine: Path, planned: PlannedP
     return None
 
 
-def _summary(n_cards: int, pause_s: float, sidecar: Any, film: str, seconds: float) -> str:
-    """What the node says of a paused spine that passed. The cards are counted in the plan, the rest in the sidecar."""
-    n_ins = sum(1 for p in sidecar.get("pauses") or [] if p.get("clip"))
-    n_beat = sum(1 for p in sidecar.get("pauses") or [] if p.get("beat"))
+def _summary(n_cards: int, pause_s: float, pauses: Sequence[Any], film: str, seconds: float) -> str:
+    """What the node says of a paused spine that passed. The cards are counted in the plan, the rest in `pauses`, its sidecar's rows."""
+    n_ins = sum(1 for p in pauses if p.get("clip"))
+    n_beat = sum(1 for p in pauses if p.get("beat"))
     return (f"{n_cards} card pause(s) x {pause_s}s + {n_beat} beat pause(s) + {n_ins} clip insert(s) baked -> {film} ({seconds:.2f}s), "
             "gate PASS, copied to assets/spine.mp4")
 
@@ -127,4 +127,5 @@ def card_pauses(state: LongformState) -> C.NodeUpdate:
     if verdict.halt:
         return verdict.halt
     _give_to_build(proj, node, paused)
-    return {"steps": C.record_step(state, node, "ran", _summary(len(cards), pause_s, sidecar, paused.name, verdict.seconds))}
+    said = _summary(len(cards), pause_s, sidecar.get("pauses") or [], paused.name, verdict.seconds)
+    return {"steps": C.record_step(state, node, "ran", said)}
