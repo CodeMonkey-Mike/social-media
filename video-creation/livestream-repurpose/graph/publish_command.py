@@ -97,8 +97,8 @@ def _stub_start(stub: str, run_date: str, thread: str | None) -> SegmentStart:
 
 
 def _real_start(args: argparse.Namespace, publish_shorts: ModuleType) -> SegmentStart:
-    """From every option but --stub and --resume, or a refusal. `publish_shorts`: its load_meta prints refusals of its
-    own."""
+    """From every option but --stub and --resume, or a refusal. `publish_shorts`: the script, whose load_meta refuses in
+    words of its own."""
     batch = required_batch(args.batch)
     run_date: str = args.date
     sandbox: str = args.test_sandbox

@@ -8,13 +8,17 @@ Run: python -m pytest -q -p no:cacheprovider video-creation/livestream-repurpose
 """
 from __future__ import annotations
 
+import importlib
+import importlib.util
+import sys
 from collections.abc import Generator
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from fake_segments import FakeSegments, one_state
+import run
+from fake_segments import GRAPH, FakeSegments, one_state
 from test_run_publish import ASKED, ETF, GOOD_RUN, HALVING, HELD_BACK, META, PROGRESS, RATES, WORDS, batch_to_publish
 
 FOLDER = "<root>/repo/video-creation/shorts/kaspa"
@@ -222,6 +226,18 @@ def test_the_script_is_loaded_before_it_reads_its_options(repo: FakeSegments, op
     (repo.repo / "scripts" / "publish-shorts.py").unlink()
     call = repo.call("publish", *options)
     assert (call.said, type(call.crash)) == ("", FileNotFoundError)
+
+
+def test_run_py_comes_without_the_script(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`run.py status` never loads it: run.py and every module beside it, loaded anew, doesn't."""
+    def load(name: str, *_: object) -> None:
+        raise AssertionError(f"{name} is loaded by its path")
+    monkeypatch.setattr(importlib.util, "spec_from_file_location", load)
+    monkeypatch.setattr(sys, "path", [*sys.path])
+    for name, module in [*sys.modules.items()]:
+        if Path(vars(module).get("__file__") or "").parent == GRAPH:
+            monkeypatch.delitem(sys.modules, name)
+    assert importlib.import_module("run") is not run
 
 
 def test_the_meta_the_prefix_and_the_number_are_the_scripts_own(repo: FakeSegments) -> None:

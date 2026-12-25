@@ -12,11 +12,11 @@ from shorts_types import PublishExpected
 
 def shorts_to_stage(ready: list[dict[str, Any]], *, renders: str, id_start: str, described: Container[str],
                     number: Pattern[str]) -> list[PublishExpected]:
-    """One for each ready clip, or a refusal for the first that can't be staged. `ready`: their rows in progress.json: a
-    held-back clip is not staged or verified. `renders`: the batch's folder with them. `id_start`: <prefix>-<date>.
-    `described`: the slugs publish-meta.json has the judgment fields of. `number`: what a slug may have in front."""
+    """Or a refusal for the first clip that can't be staged. `ready`: their rows in progress.json. `renders`: the batch's
+    folder with them. `id_start`: <prefix>-<date>. `described`: the slugs publish-meta.json has the judgment fields of.
+    `number`: what a slug may have in front."""
     expected: list[PublishExpected] = []
-    for c in ready:
+    for c in ready:          # ready clips only: a held-back clip is not staged or verified
         slug = number.sub("", c["slug"])
         render = os.path.join(renders, f"{c.get('n')}-{slug}.mp4")
         require_file(render, f"render missing for clip {c.get('n')} ({slug}): {render}")
