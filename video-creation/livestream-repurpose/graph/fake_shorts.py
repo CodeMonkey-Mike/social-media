@@ -1,22 +1,27 @@
-"""fake_shorts.py: a made-up batch folder, and stand-ins for the two things the Lane 2 segment graphs reach outside
-themselves: the start of a script (`run_streaming`) and ffprobe. For the tests of those graphs only (test_cut_graph.py,
-test_tighten_graph.py, test_shorts_graph_shape.py, order D3-1): nothing else imports it.
+"""fake_shorts.py: a made-up batch folder, and stand-ins for the three things the Lane 2 segment graphs reach outside
+themselves: the start of a script (`run_streaming`), ffprobe, and setup_render_assets.py's `verify_gop`, which starts
+ffprobe itself. For the tests of those graphs only (test_cut_graph.py, test_tighten_graph.py, test_finish_graph.py,
+test_finish_checks.py, test_publish_graph.py, test_publish_checks.py, test_shorts_graph_shape.py and what they share,
+fake_finish.py and fake_publish.py; order D3-1): nothing else imports it.
 
 NO SCRIPT IS EVER STARTED. fake_shorts() swaps the names for the length of a `with`, in every module of this folder that
 has them, so a graph finds the stand-in wherever its code lives. subprocess.Popen refuses, and the `with` fails at its
 end when anything asked it: ffprobe's helpers in intake_graph.py swallow every error.
 
-A test says how each script ends (`says`), which files it leaves (`leaves`), and how long and how big each clip is
-(`lengths`, `sizes`). What the graph started and asked is in `starts` and `asked`, in the order it happened.
+A test says how each script ends (`says`), which files it leaves (`leaves`), how long and how big each clip is
+(`lengths`, `sizes`), and what verify_gop has against a staged spine (`gops`). What the graph started and asked is in
+`starts` and `asked`, in the order it happened.
 """
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from collections.abc import Callable, Generator, Mapping
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from dataclasses import dataclass, field
+from io import StringIO
 from pathlib import Path
 from types import ModuleType
 from typing import Any, NamedTuple
@@ -50,6 +55,12 @@ class Broken(NamedTuple):
     sizes: Mapping[str, tuple[int, int, str] | None] = {}
     state: Mapping[str, object] = {}
     asked: list[str] | None = None              # what ffprobe was asked, where a test says it
+    gops: Mapping[str, str | None] = {}
+
+
+def by_error(broken: Broken) -> str:
+    """The name of a parametrized test."""
+    return broken.error[:60]
 
 
 @dataclass
@@ -60,6 +71,7 @@ class FakeShorts:
     leaves: dict[str, Mapping[str, object]] = field(default_factory=dict[str, Mapping[str, object]])   # node -> files
     lengths: dict[str, float | None] = field(default_factory=dict[str, float | None])    # by the path in the folder
     sizes: dict[str, tuple[int, int, str] | None] = field(default_factory=dict[str, tuple[int, int, str] | None])
+    gops: dict[str, str | None] = field(default_factory=dict[str, str | None])
     starts: list[Start] = field(default_factory=list[Start])
     asked: list[str] = field(default_factory=list[str])
     refused: list[object] = field(default_factory=list[object])
@@ -75,10 +87,15 @@ class FakeShorts:
             else:
                 path.write_text(holds if isinstance(holds, str) else json.dumps(holds), encoding="utf-8")
 
+    def date(self, name: str, seconds: float) -> None:
+        """When a file was last written."""
+        os.utime(self.folder / name, (seconds, seconds))
+
     def break_it(self, broken: Broken) -> None:
         self.put(broken.files)
         self.lengths.update(broken.lengths)
         self.sizes.update(broken.sizes)
+        self.gops.update(broken.gops)
 
     def tidied(self, text: str) -> str:
         return text.replace(str(self.folder), "<folder>").replace("\\", "/")
@@ -97,6 +114,9 @@ class FakeShorts:
 
     def ffprobe_geometry(self, path: Path) -> tuple[int, int, str] | None:
         return self.sizes.get(self._asks("size", path))
+
+    def verify_gop(self, path: Path) -> str | None:
+        return self.gops.get(self._asks("gop", path))
 
     def _asks(self, what: str, path: Path) -> str:
         name = path.relative_to(self.folder).as_posix()
@@ -117,8 +137,17 @@ def fake_shorts(root: Path) -> Generator[FakeShorts]:
         for name in ("run_streaming", "ffprobe_duration", "ffprobe_geometry"):
             put(patch, name, getattr(world, name))
         patch.setattr(subprocess, "Popen", world.refuse)
+        patch.setattr(sys, "path", [*sys.path])         # verify_assets puts the scripts' folder in front of it
+        patch.setitem(sys.modules, "setup_render_assets", module_with(world.verify_gop))
         yield world
     assert world.refused == []
+
+
+def module_with(verify_gop: Callable[[Path], str | None]) -> ModuleType:
+    """A setup_render_assets.py with nothing else in it. A node imports it when it runs."""
+    module = ModuleType("setup_render_assets")
+    vars(module)["verify_gop"] = verify_gop
+    return module
 
 
 def put(patch: pytest.MonkeyPatch, name: str, stand_in: object) -> None:
@@ -161,3 +190,21 @@ def as_text(value: object) -> str:
 
 def without(given: Mapping[str, Any], *keys: str) -> dict[str, Any]:
     return {key: value for key, value in given.items() if key not in keys}
+
+
+class Printed(NamedTuple):
+    """What a script printed on each stream, and its exit code: None when it just came to its end."""
+    out: str
+    err: str
+    code: object
+
+
+def run_here(start: Start) -> Printed:
+    """The script of a stub (`python -c <script>`), run inside this process."""
+    out, err, code = StringIO(), StringIO(), None
+    with redirect_stdout(out), redirect_stderr(err):
+        try:
+            exec(start.cmd[-1], {})
+        except SystemExit as stop:
+            code = stop.code
+    return Printed(out.getvalue(), err.getvalue(), code)
