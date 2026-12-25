@@ -56,6 +56,7 @@ def test_a_real_run_needs_a_batch(repo: FakeSegments, options: list[str]) -> Non
     ("progress.json", '{"clips": ', "! progress.json unparseable: Expecting value: line 1 column 11 (char 10)\n"),
     ("progress.json", None, f"! progress.json missing/empty: {FOLDER}/progress.json\n"),
     ("progress.json", "[]", f"! progress.json missing/empty: {FOLDER}/progress.json\n"),
+    ("progress.json", "[7]", f"! progress.json missing/empty: {FOLDER}/progress.json\n"),
     ("progress.json", {}, f"! progress.json missing/empty: {FOLDER}/progress.json\n"),
     ("progress.json", {"clips": []}, f"! progress.json missing/empty: {FOLDER}/progress.json\n"),
     ("progress.json", {"clips": [RATES, {**HALVING, "gate": "BLOCKED"}]},

@@ -392,7 +392,7 @@ def test_a_batch_that_is_partly_staged_goes_on_under_the_same_date(repo: FakeSeg
     staged = repo.repo / "schedule-tweets" / "shorts"
     repo.put_file(staged / "kaspa-2026-12-24" / "1-halving.mp4", "no real video")
     repo.put_file(staged / "kaspa-2026-12-01", "a file, no folder")
-    (staged / "nvidia-2026-12-01").mkdir()
+    (staged / "kaspax-2026-12-01").mkdir()                  # another batch's
     call = repo.call("publish", "--batch", "kaspa")
     assert (call.said, call.code) == (GOOD_RUN, 0)
     assert one_state(repo) == real_state(repo)
@@ -454,9 +454,10 @@ def test_a_place_of_its_own_wins_in_a_sandbox_too(repo: FakeSegments) -> None:
 
 def test_a_sandbox_keeps_the_queue_it_has(repo: FakeSegments) -> None:
     queue = repo.put_file(put_sandbox(repo) / "shorts.json", "as it was")
-    repo.put_file(repo.here / "box" / "shorts-dest" / "kaspa-2026-12-24" / "a.mp4", "as it was")
-    assert repo.call("publish", "--batch", "kaspa", "--test-sandbox", "box").code == 0
-    assert queue.read_text(encoding="utf-8") == "as it was"
+    for _ in ("its shorts-dest is made", "and then it is there"):
+        assert repo.call("publish", "--batch", "kaspa", "--test-sandbox", "box").code == 0
+        assert (repo.here / "box" / "shorts-dest").is_dir()
+        assert queue.read_text(encoding="utf-8") == "as it was"
 
 
 def test_a_new_sandbox_is_made_before_its_meta_is_missed(repo: FakeSegments) -> None:

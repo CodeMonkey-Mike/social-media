@@ -1,4 +1,4 @@
-"""publish_places.py: says which files and folders a publish run works with (cut from run.py, order D3-1)."""
+"""publish_places.py: says where on disk a publish run works (cut from run.py, order D3-1)."""
 from __future__ import annotations
 
 import os
