@@ -19,11 +19,16 @@ def _rows_with_seconds(as_recorded: str) -> list[tuple[float, float]]:
             re.finditer(r"^\|\s*\d+\s*\|\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*\|", as_recorded, re.M)]
 
 
+def windows_in_table(proj: Path) -> list[tuple[float, float]]:
+    """FACE windows from AS-RECORDED.md's table, whatever the video's face mode. Empty without the document."""
+    ar = C.doc(proj, "as_recorded")
+    return _rows_with_seconds(ar.read_text(encoding="utf-8")) if ar.is_file() else []
+
+
 def read_face_windows(proj: Path, scope: str) -> FaceWindows:
     """Raises C.WindowKindError when a mixed video's kinds can't be read."""
     if C.face_mode(proj) == "mixed":   # house rule #1c: each visible window's kind, from the ONE source (scripts/window_kinds.py)
         wins = C.visible_windows(proj, scope)
         return FaceWindows([(w["a"], w["z"]) for w in wins], wins)
     # face windows from AS-RECORDED (measured from the picture there); fallback: none
-    ar = C.doc(proj, "as_recorded")
-    return FaceWindows(_rows_with_seconds(ar.read_text(encoding="utf-8")) if ar.is_file() else [], None)
+    return FaceWindows(windows_in_table(proj), None)
