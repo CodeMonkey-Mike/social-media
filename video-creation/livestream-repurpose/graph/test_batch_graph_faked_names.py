@@ -308,6 +308,14 @@ def test_only_batch_graph_reads_a_runner() -> None:
         f"  {f.file}:{f.line} {f.what}" for f in findings)
 
 
+def test_no_module_of_a_batch_is_an_older_reader() -> None:
+    """Who may read a runner beside batch_graph.py runs in a process of its own. Were one of them imported by
+    batch_graph.py, or by one of its modules, a batch would start real programs past the fakes, and no test above would
+    see it: the list lets it through."""
+    readers = frozenset[str]().union(*(runner.readers for runner in RUNNERS.values()))
+    assert readers.intersection(path.stem for path in cut_modules(GRAPH / "batch_graph.py")) == frozenset()
+
+
 def test_the_list_of_runners_is_complete() -> None:
     """Every module batch_graph.py imports that starts a process is on it, with each function that does."""
     used = [*cut_modules(GRAPH / "batch_graph.py"), *(GRAPH / f"{name}.py" for name in EXEMPT)]
