@@ -272,6 +272,12 @@ def test_a_good_finalize(world: FakeShorts) -> None:
         clip_durations={"a": 40.812, "etf": 21.0, "b": 40.812}), "status": "done"})
 
 
+def test_only_the_mode_cut_is_a_filler_cut(world: FakeShorts) -> None:
+    said = [{**FILLERS[0], "mode": mode} for mode in ("cut", "passthrough", "recut", "Cut", None)]
+    update = call("verify_finalize", after_the_scripts(world, fillers_out={"fillers": said}))
+    assert update["finish"]["filler_cuts"] == 1
+
+
 NO_PAGE = "dashboard missing/empty: <folder>/dashboard.html"
 NO_PROGRESS = "progress.json missing/unparseable in <folder>"
 NOTHING: dict[str, object] = {"progress.json": GONE}
