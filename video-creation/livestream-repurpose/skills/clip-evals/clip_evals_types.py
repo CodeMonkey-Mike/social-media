@@ -1,6 +1,7 @@
-"""clip_evals_types.py: the fixed-shape results clip_evals.py builds (order D1-7, 2026-12-20).
+"""clip_evals_types.py: the fixed-shape results clip_evals.py and the modules cut from it build (order D1-7,
+2026-12-20).
 
-Types only: nothing here runs. clip_evals.py imports it for real, never under TYPE_CHECKING. Every importer of
+Types only: nothing here runs. They import it for real, never under TYPE_CHECKING. Every importer of
 clip_evals (seed_verdicts.py, test_clip_evals.py, batch_graph.py, serve_dashboard.py, and the script run by hand) puts
 this folder on sys.path first, so it resolves the same way clip_evals does. It imports nothing from clip_evals.
 
