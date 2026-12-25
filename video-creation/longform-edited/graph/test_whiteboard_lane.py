@@ -12,7 +12,9 @@ Run: python -m pytest -q -p no:cacheprovider video-creation/longform-edited/grap
 from __future__ import annotations
 
 import hashlib
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -21,7 +23,7 @@ import pytest
 GRAPH = Path(__file__).resolve().parent
 sys.path.insert(0, str(GRAPH))
 from whiteboard_samples import (  # noqa: E402
-    CHUNKED, PUBLIC, SCENE, Built, Judged, Outside, Rendered, Row, entry, row, run_lane, stand_in, timeless)
+    CHUNKED, PUBLIC, SCENE, Built, Judged, Outside, Process, Rendered, Row, entry, row, run_lane, stand_in, timeless)
 
 BUILD, JUDGE = "whiteboard-builder WB1, 0 still(s) there", "visual-qa WB1, 3 still(s) there"
 RENDER = ["render WB1.mp4", "frames of WB1.mp4"]
@@ -171,6 +173,17 @@ def test_a_folder_named_like_a_still_is_none(outside: Outside) -> None:
     assert folder.is_dir()
 
 
+def test_an_answer_of_an_earlier_run_isnt_taken_for_a_new_one(outside: Outside) -> None:
+    """That run stopped once visual-qa had said PASS, before the lane made a verdict of it. This time visual-qa gives no answer
+    that can be used, and the old one is cleared before it starts."""
+    outside.leave(Built())
+    (outside.qa_dir() / "VISUAL-QA.new.json").write_text(json.dumps({"assets": passed()["assets"]}), encoding="utf-8")
+    outside.verdicts = [UNUSABLE, UNUSABLE]
+    assert run_lane(outside, row()) == [STILL_FAIL + "visual-qa returned no usable verdict (rc 1)"]
+    assert outside.asked == [JUDGE, JUDGE]
+    assert files_in(outside.qa_dir()) == STILLS
+
+
 # ── a build that is asked for ───────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("why", ["the clip failed the common visual-qa", "--redo"])
 def test_a_build_that_is_asked_for(outside: Outside, why: str) -> None:
@@ -299,6 +312,19 @@ def test_a_render_that_fails(outside: Outside, rendered: Rendered) -> None:
         f"WB1: chunked-render failed (rc {rendered.returncode}; a re-drive resumes its chunks)"]
     assert outside.asked == [BUILD, JUDGE, RENDER[0]]
     assert clip(outside).exists() == rendered.clip and not (outside.qa_dir() / "render.json").exists()
+
+
+def test_a_scene_that_changes_during_its_render(outside: Outside, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The record of the render has the scene as it is afterwards, and the verdict stays the one on the scene as it was."""
+    def popen(cmd: list[str], **options: object) -> Process:
+        outside.scene().write_text("mended", encoding="utf-8")
+        return outside.popen(cmd, **options)
+
+    monkeypatch.setattr(subprocess, "Popen", popen)
+    assert run_lane(outside, row()) == []
+    assert outside.asked == [BUILD, JUDGE, *RENDER]
+    assert timeless(outside.qa_dir() / "render.json")["comp_sha"] == hash_of("mended")
+    assert outside.verdict() == passed()
 
 
 @pytest.mark.parametrize("frames", ["599\n", "601\n"])

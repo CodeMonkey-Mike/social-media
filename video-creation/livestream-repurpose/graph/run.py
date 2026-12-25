@@ -111,6 +111,7 @@ import sqlite3
 import sys
 import time
 from datetime import date, datetime
+from functools import partial
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -122,19 +123,20 @@ if isinstance(sys.stderr, io.TextIOWrapper):
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from intake_graph import (  # noqa: E402
     CHECKPOINT_DB, DATA, LONGS_FILE, STAGED_ROOT, TRANSCRIPTS,
-    ffprobe_geometry, build_intake_graph, finish_progress, record_run,
+    build_intake_graph, finish_progress, record_run,
     set_current_batch,
 )
-from segment_types import ExpectedImage, SegmentReport
+from segment_types import ExpectedImage
 from shorts_types import FinishExpected
-from shorts_graph import (  # noqa: E402
-    build_cut_graph, build_finish_graph, build_publish_graph, build_tighten_graph,
-)
+from shorts_graph import build_finish_graph, build_publish_graph  # noqa: E402
 from repurpose_graph import RepurposeState, build_repurpose_graph  # noqa: E402
 from batch_graph import (  # noqa: E402  (the batch orchestrator, 2026-09-10)
     GATE_EXIT_CODE, BatchState, build_batch_graph, build_lane3_graph, lanes_status,
     print_lanes_footer, reg_entry as batch_reg_entry, reg_write as batch_reg_write,
 )
+from cut_command import main_cut, report_cut  # noqa: E402
+from lanes_footer import with_lanes_footer  # noqa: E402
+from tighten_command import main_tighten, report_tighten  # noqa: E402
 from langgraph.types import Command  # noqa: E402
 
 from langgraph.checkpoint.sqlite import SqliteSaver  # noqa: E402
@@ -253,368 +255,6 @@ def report_intake(final: Mapping[str, Any]) -> int:
     print("  Lane 3's ONLY precondition is its plan file. Do not hold it for Lane 2.")
     print("  " + "-" * 68)
     return 0
-
-
-def report_cut(final: Mapping[str, Any]) -> int:
-    status = final.get("status", "?")
-    print(f"GRAPH {status.upper()}")
-    if status != "done":
-        print(f"  {final.get('error', 'no error detail')}")
-        return 1
-    s = final["cut"]
-    if s.get("sandbox"):
-        print("  ** TEST SANDBOX RUN — nothing was written to production paths **")
-    if s.get("stub"):
-        print(f"  batch: {s.get('batch')} (stub) · {s.get('clips')} clips")
-        return 0
-    print(f"  batch: {s['batch']} · {s['clips']} clips · "
-          f"{s.get('total_s') or '?'}s total")
-    for slug, d in (s.get("clip_durations") or {}).items():
-        print(f"    - {slug}: {d:.1f}s")
-    print(f"  dashboard:  {s.get('dashboard')}")
-    print(f"  registered: {'yes (active)' if s.get('registered') else 'SKIPPED (--no-register)'}"
-          " · progress.json at the 4b gate")
-    print("  next: Mike's Phase 4b review on the dashboard (delete calls by clip number); "
-          "then tighten-strategists per survivor -> `run.py tighten --batch <b> --min-sil N`.")
-    return 0
-
-
-def main_cut():
-    sys.path.insert(0, str(LSR_SCRIPTS))
-    from cut_topics import validate_plan  # noqa: E402  (one source of truth)
-
-    ap = argparse.ArgumentParser(prog="run.py cut",
-                                 description="Run the Lane 2 CUT segment (Phase 4 exec) "
-                                             "through LangGraph.")
-    ap.add_argument("--batch")
-    ap.add_argument("--plan", default=None)
-    ap.add_argument("--master", default=None)
-    ap.add_argument("--out-base", default=None)
-    ap.add_argument("--registry-root", default=None)
-    ap.add_argument("--date", default=str(date.today()))
-    ap.add_argument("--note", default=None)
-    ap.add_argument("--no-register", action="store_true")
-    ap.add_argument("--force", action="store_true",
-                    help="let finalize overwrite a progress.json already past the cut phase")
-    ap.add_argument("--thread", default=None)
-    ap.add_argument("--resume", action="store_true")
-    ap.add_argument("--stub", choices=["ok", "fail"], default="")
-    ap.add_argument("--test-sandbox", default="")
-    args = ap.parse_args()
-
-    if args.stub:
-        init = {
-            "batch": "stub-batch", "plan_path": "stub-plan.json", "master": "stub.mp4",
-            "out_base": "stub-out", "registry_root": "stub-root",
-            "run_date": args.date, "note": None, "no_register": False, "force": False,
-            "test_sandbox": "", "stub": args.stub,
-            "expected": [{"n": 1, "slug": "stub-clip", "sum_s": 42.0},
-                         {"n": 2, "slug": "stub-clip-b", "sum_s": 21.0}],
-            "master_geometry": "1080x1920", "status": "running",
-        }
-        thread = args.thread or f"cut-stub-{datetime.now():%Y%m%d-%H%M%S}"
-        banner = f"Cut graph | STUB MODE: {args.stub}"
-    else:
-        if not args.batch:
-            print("--batch is required for a real run.", file=sys.stderr)
-            sys.exit(1)
-        if args.test_sandbox:
-            sandbox = os.path.abspath(args.test_sandbox)
-            out_base = os.path.join(sandbox, "shorts", args.batch)
-            registry_root = sandbox
-            os.makedirs(out_base, exist_ok=True)
-            reg_file = os.path.join(registry_root, "batches.json")
-            if not os.path.isfile(reg_file):
-                with open(reg_file, "w", encoding="utf-8") as f:
-                    json.dump({"$note": "TEST SANDBOX batches.json — not production",
-                               "batches": []}, f, indent=2)
-        else:
-            out_base = args.out_base or str(REPO_ROOT / "video-creation" / "shorts" / args.batch)
-            registry_root = args.registry_root or str(REPO_ROOT)
-
-        plan_path = os.path.abspath(args.plan) if args.plan else os.path.join(
-            out_base, "clip-plan.json")
-        if not os.path.isfile(plan_path):
-            print(f"clip-plan.json not found: {plan_path}\n"
-                  "The clip-strategist's plan must land on disk BEFORE the cut segment "
-                  "runs (the agent-handoff gate: the plan IS the gate artifact).", file=sys.stderr)
-            sys.exit(1)
-        try:
-            with open(plan_path, encoding="utf-8") as f:
-                plan = json.load(f)
-        except Exception as e:
-            print(f"clip-plan.json is not valid JSON: {e}", file=sys.stderr)
-            sys.exit(1)
-
-        if args.master:
-            master = os.path.abspath(args.master)
-        else:
-            sv = plan.get("source_vertical")
-            if not sv:
-                print("clip-plan.json has no source_vertical and no --master given.", file=sys.stderr)
-                sys.exit(1)
-            master = sv if os.path.isabs(sv) else str(REPO_ROOT / sv)
-        if not os.path.isfile(master):
-            print(f"vertical master not found: {master}", file=sys.stderr)
-            sys.exit(1)
-
-        validate_plan(plan, master)          # fail fast, same checks the cutter runs
-        geo = ffprobe_geometry(master)
-        if geo is None:
-            print(f"cannot probe the master: {master}", file=sys.stderr)
-            sys.exit(1)
-        master_geometry = f"{geo[0]}x{geo[1]}"
-        if not args.test_sandbox and master_geometry != "1080x1920":
-            print(f"WARNING: master geometry {master_geometry} != 1080x1920 — a real "
-                  "batch master should be the verified VERTICAL.", file=sys.stderr)
-
-        expected = [{"n": c["clip_id"], "slug": c["slug"],
-                     "sum_s": round(sum(float(s["end"]) - float(s["start"])
-                                        for s in c["segments"]), 3)}
-                    for c in plan["clips"]]
-        init = {
-            "batch": args.batch, "plan_path": plan_path, "master": master,
-            "out_base": out_base, "registry_root": registry_root,
-            "run_date": args.date, "note": args.note,
-            "no_register": args.no_register, "force": args.force,
-            "test_sandbox": args.test_sandbox, "stub": "",
-            "expected": expected, "master_geometry": master_geometry,
-            "status": "running",
-        }
-        thread = args.thread or f"cut-{args.batch}-{date.today():%Y%m%d}"
-        set_current_batch(args.batch)
-        banner = (f"Cut graph | {args.batch} | {len(expected)} clips | master {master_geometry}"
-                  + (f" | TEST SANDBOX {args.test_sandbox}" if args.test_sandbox else ""))
-
-    DATA.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(CHECKPOINT_DB), check_same_thread=False)
-    app = build_cut_graph(checkpointer=SqliteSaver(conn))
-
-    print(banner)
-    print(f"thread: {thread} | checkpoints: {CHECKPOINT_DB.name}"
-          + (" | RESUME" if args.resume else ""))
-    print("-" * 60)
-
-    started_at, t0 = datetime.now().isoformat(timespec="seconds"), time.monotonic()
-    try:
-        final = app.invoke(None if args.resume else init,
-                           config={"configurable": {"thread_id": thread}})
-    except BaseException as e:
-        finish_progress("crashed", f"{type(e).__name__}: {e}")
-        if args.resume:
-            print("\n(--resume needs a thread that already has a checkpoint; run without "
-                  "--resume for a fresh batch.)", file=sys.stderr)
-        raise
-    print("-" * 60)
-
-    record_run(lane=2, thread=thread, final=final, started_at=started_at,
-               ended_at=datetime.now().isoformat(timespec="seconds"),
-               duration_s=time.monotonic() - t0, stub=args.stub,
-               requested=init.get("batch") if not args.stub else "stub")
-    finish_progress(final.get("status", "unknown"), final.get("error"))
-
-    sys.exit(report_cut(final))
-
-
-def report_tighten(final: Mapping[str, Any]) -> int:
-    status = final.get("status", "?")
-    print(f"GRAPH {status.upper()}")
-    if status != "done":
-        print(f"  {final.get('error', 'no error detail')}")
-        return 1
-    s = final["tighten"]
-    if s.get("sandbox"):
-        print("  ** TEST SANDBOX RUN — nothing was written to production paths **")
-    if s.get("stub"):
-        print(f"  batch: {s.get('batch')} (stub) · {s.get('clips')} clips")
-        return 0
-    print(f"  batch: {s['batch']} · {s['clips']} clips tightened+desilenced "
-          f"(min-sil {s.get('min_sil')}s) · {s.get('total_s') or '?'}s total")
-    for slug, d in (s.get("clip_durations") or {}).items():
-        print(f"    - {slug}: {d:.1f}s")
-    print(f"  dashboard: {s.get('dashboard')} · progress at the 2nd-review gate")
-    print("  next: Mike's 2nd review of the tightened clips on the dashboard; then "
-          "5C (optional) -> captions (6) -> remotion-builder (7) -> publish (8).")
-    return 0
-
-
-def main_tighten():
-    sys.path.insert(0, str(LSR_SCRIPTS))
-    from tighten_clips import (  # noqa: E402  (one source of truth)
-        dur as clip_dur, load_words, validate_tighten_plan,
-    )
-
-    ap = argparse.ArgumentParser(prog="run.py tighten",
-                                 description="Run the Lane 2 TIGHTEN segment (Phase 5 exec "
-                                             "+ 5B desilence) through LangGraph.")
-    ap.add_argument("--batch")
-    ap.add_argument("--min-sil", type=float, default=None,
-                    help="5B min-silence seconds. Omit for the CANONICAL shorts default "
-                         "0.25 (the 250 ms in video-creation/SKILL.md §5B). Any other "
-                         "value is a per-batch DEVIATION that must be Mike's call "
-                         "(tutorial ran 0.95 once, for a captions-only batch)")
-    ap.add_argument("--plan", default=None, help="tighten-plan.json")
-    ap.add_argument("--clip-plan", default=None)
-    ap.add_argument("--master", default=None)
-    ap.add_argument("--transcript", default=None)
-    ap.add_argument("--out-base", default=None)
-    ap.add_argument("--title", default=None)
-    ap.add_argument("--subtitle", default=None)
-    ap.add_argument("--force", action="store_true",
-                    help="let finalize reset progress entries already past 5B")
-    ap.add_argument("--thread", default=None)
-    ap.add_argument("--resume", action="store_true")
-    ap.add_argument("--stub", choices=["ok", "fail"], default="")
-    ap.add_argument("--test-sandbox", default="")
-    args = ap.parse_args()
-
-    if args.stub:
-        init = {
-            "batch": "stub-batch", "plan_path": "stub-tighten-plan.json",
-            "clip_plan_path": "stub-clip-plan.json", "master": "stub.mp4",
-            "transcript": "stub-words.json", "out_base": "stub-out",
-            "min_sil": 0.25, "title": None, "subtitle": None, "force": False,
-            "test_sandbox": "", "stub": args.stub,
-            "expected": [{"n": 1, "slug": "stub-clip", "tight_s": 42.0,
-                          "kept_voiced_s": 30.0},
-                         {"n": 2, "slug": "stub-clip-b", "tight_s": 21.0,
-                          "kept_voiced_s": 15.0}],
-            "master_geometry": "1080x1920", "status": "running",
-        }
-        thread = args.thread or f"tighten-stub-{datetime.now():%Y%m%d-%H%M%S}"
-        banner = f"Tighten graph | STUB MODE: {args.stub}"
-    else:
-        if not args.batch:
-            print("--batch is required for a real run.", file=sys.stderr)
-            sys.exit(1)
-        # The canonical shorts 5B default is IN CODE, not prose (Mike, 2026-08-11,
-        # after a session anchored on the tutorial batch's one-off 0.95 instead of
-        # the documented 250 ms and shipped under-cut clips): video-creation/
-        # SKILL.md §Phase 5B — "min-silence 250 ms (default; it's the one knob)".
-        # Omitting --min-sil uses it; passing any other value is a per-batch
-        # DEVIATION that must be Mike's call, and the banner below is its record.
-        if args.min_sil is None:
-            args.min_sil = 0.25
-            print("min-sil not given -> canonical shorts 5B default 0.25s (250 ms, "
-                  "video-creation/SKILL.md §Phase 5B). Pass --min-sil to deviate.")
-        elif abs(args.min_sil - 0.25) > 1e-9:
-            print(f"min-sil DEVIATION: {args.min_sil}s (canonical shorts default is "
-                  "0.25s). A deviation is Mike's explicit per-batch call; this "
-                  "banner is its record (e.g. tutorial ran 0.95 for a captions-only "
-                  "batch, 2026-08-09).")
-        if not (0.15 <= args.min_sil <= 2.0):
-            print(f"--min-sil {args.min_sil}s is outside the sane 0.15-2.0s range.",
-                  file=sys.stderr)
-            sys.exit(1)
-        if args.test_sandbox:
-            sandbox = os.path.abspath(args.test_sandbox)
-            out_base = os.path.join(sandbox, "shorts", args.batch)
-            os.makedirs(out_base, exist_ok=True)
-        else:
-            out_base = args.out_base or str(REPO_ROOT / "video-creation" / "shorts" / args.batch)
-
-        plan_path = os.path.abspath(args.plan) if args.plan else os.path.join(
-            out_base, "tighten-plan.json")
-        cplan_path = os.path.abspath(args.clip_plan) if args.clip_plan else os.path.join(
-            out_base, "clip-plan.json")
-        if not os.path.isfile(plan_path):
-            print(f"tighten-plan.json not found: {plan_path}\n"
-                  "The tighten-strategists' plan must land on disk BEFORE the tighten "
-                  "segment runs (the agent-handoff gate: the plan IS the gate artifact).", file=sys.stderr)
-            sys.exit(1)
-        if not os.path.isfile(cplan_path):
-            print(f"clip-plan.json not found: {cplan_path}", file=sys.stderr)
-            sys.exit(1)
-        try:
-            with open(plan_path, encoding="utf-8") as f:
-                tighten_plan = json.load(f)
-            with open(cplan_path, encoding="utf-8") as f:
-                clip_plan = json.load(f)
-        except Exception as e:
-            print(f"plan file is not valid JSON: {e}", file=sys.stderr)
-            sys.exit(1)
-
-        if args.master:
-            master = os.path.abspath(args.master)
-        else:
-            sv = clip_plan.get("source_vertical")
-            if not sv:
-                print("clip-plan.json has no source_vertical and no --master given.", file=sys.stderr)
-                sys.exit(1)
-            master = sv if os.path.isabs(sv) else str(REPO_ROOT / sv)
-        if not os.path.isfile(master):
-            print(f"vertical master not found: {master}", file=sys.stderr)
-            sys.exit(1)
-
-        stem = Path(master).stem
-        transcript = os.path.abspath(args.transcript) if args.transcript else str(
-            REPO_ROOT / "video-creation" / "livestream-repurpose" / "transcripts"
-            / stem / f"{stem}.json")
-        if not os.path.isfile(transcript):
-            print(f"whisper transcript not found: {transcript}", file=sys.stderr)
-            sys.exit(1)
-
-        # fail fast, same checks + measures the tightener runs (one source of truth)
-        words = load_words(transcript)
-        if not words:
-            print(f"transcript has no word timestamps: {transcript}", file=sys.stderr)
-            sys.exit(1)
-        measures = validate_tighten_plan(tighten_plan, clip_plan, clip_dur(master), words)
-        geo = ffprobe_geometry(master)
-        if geo is None:
-            print(f"cannot probe the master: {master}", file=sys.stderr)
-            sys.exit(1)
-        master_geometry = f"{geo[0]}x{geo[1]}"
-        if not args.test_sandbox and master_geometry != "1080x1920":
-            print(f"WARNING: master geometry {master_geometry} != 1080x1920 — a real "
-                  "batch master should be the verified VERTICAL.", file=sys.stderr)
-
-        expected = [{"n": t["n"], "slug": t["id"],
-                     "tight_s": round(measures[t["id"]]["tight_s"], 3),
-                     "kept_voiced_s": round(measures[t["id"]]["kept_voiced_s"], 3)}
-                    for t in tighten_plan["clips"]]
-        init = {
-            "batch": args.batch, "plan_path": plan_path, "clip_plan_path": cplan_path,
-            "master": master, "transcript": transcript, "out_base": out_base,
-            "min_sil": args.min_sil, "title": args.title, "subtitle": args.subtitle,
-            "force": args.force, "test_sandbox": args.test_sandbox, "stub": "",
-            "expected": expected, "master_geometry": master_geometry,
-            "status": "running",
-        }
-        thread = args.thread or f"tighten-{args.batch}-{date.today():%Y%m%d}"
-        set_current_batch(args.batch)
-        banner = (f"Tighten graph | {args.batch} | {len(expected)} clips | "
-                  f"min-sil {args.min_sil}s | master {master_geometry}"
-                  + (f" | TEST SANDBOX {args.test_sandbox}" if args.test_sandbox else ""))
-
-    DATA.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(CHECKPOINT_DB), check_same_thread=False)
-    app = build_tighten_graph(checkpointer=SqliteSaver(conn))
-
-    print(banner)
-    print(f"thread: {thread} | checkpoints: {CHECKPOINT_DB.name}"
-          + (" | RESUME" if args.resume else ""))
-    print("-" * 60)
-
-    started_at, t0 = datetime.now().isoformat(timespec="seconds"), time.monotonic()
-    try:
-        final = app.invoke(None if args.resume else init,
-                           config={"configurable": {"thread_id": thread}})
-    except BaseException as e:
-        finish_progress("crashed", f"{type(e).__name__}: {e}")
-        if args.resume:
-            print("\n(--resume needs a thread that already has a checkpoint; run without "
-                  "--resume for a fresh batch.)", file=sys.stderr)
-        raise
-    print("-" * 60)
-
-    record_run(lane=3, thread=thread, final=final, started_at=started_at,
-               ended_at=datetime.now().isoformat(timespec="seconds"),
-               duration_s=time.monotonic() - t0, stub=args.stub,
-               requested=init.get("batch") if not args.stub else "stub")
-    finish_progress(final.get("status", "unknown"), final.get("error"))
-
-    sys.exit(report_tighten(final))
 
 
 def report_finish(final: Mapping[str, Any]) -> int:
@@ -1786,31 +1426,15 @@ def main_status():
     sys.exit(1 if lanes_status(args.batch)["pending"] else 0)
 
 
-def _with_lanes_footer(fn: SegmentReport, key: str, batch_field: str = "batch") -> SegmentReport:
-    """Every segment report now ends with the BATCH LANES footer, so a pending lane is
-    visible at the end of EVERY invocation, not only in the intake's frontier banner."""
-    def wrapped(final: Mapping[str, Any]) -> int:
-        rc = fn(final)
-        try:
-            s = final.get(key) if isinstance(final, dict) else None
-            b = (s or {}).get(batch_field)
-            if b and not (s or {}).get("stub") and not (s or {}).get("sandbox") \
-                    and batch_reg_entry(b):
-                print_lanes_footer(b)
-        except Exception:
-            pass
-        return rc
-    return wrapped
+report_intake = with_lanes_footer(report_intake, "intake", "slug")
+report_cut = with_lanes_footer(report_cut, "cut")
+report_tighten = with_lanes_footer(report_tighten, "tighten")
+report_finish = with_lanes_footer(report_finish, "finish")
+report_publish = with_lanes_footer(report_publish, "publish")
+report_repurpose = with_lanes_footer(report_repurpose, "repurpose")
 
-
-report_intake = _with_lanes_footer(report_intake, "intake", "slug")
-report_cut = _with_lanes_footer(report_cut, "cut")
-report_tighten = _with_lanes_footer(report_tighten, "tighten")
-report_finish = _with_lanes_footer(report_finish, "finish")
-report_publish = _with_lanes_footer(report_publish, "publish")
-report_repurpose = _with_lanes_footer(report_repurpose, "repurpose")
-
-SEGMENTS = {"cut": main_cut, "tighten": main_tighten,
+# A subcommand with a module of its own (cut_command.py) is given its report here, with the footer.
+SEGMENTS = {"cut": partial(main_cut, report_cut), "tighten": partial(main_tighten, report_tighten),
             "finish": main_finish, "publish": main_publish,
             "repurpose": main_repurpose, "post": main_post,
             "batch": main_batch, "lane3": main_lane3, "status": main_status}

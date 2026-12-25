@@ -1,9 +1,10 @@
 """discussion_types.py: the shapes discussion.py and topics_doc.py build (order D1-8, ticket T3, 2026-12-21).
 
 Types only: importing this module runs nothing but definitions, and all_set() is the one function in it.
-discussion.py and topics_doc.py import it for real. discussion.py is run as a script, so its own folder (this one) is
-first on sys.path when it loads, and topics_doc.py is imported only by discussion.py, after that. Line and Section are
-topics_doc.py's own dataclasses, so they are imported here for the type checker only, never at run time.
+discussion.py, topics_doc.py and the modules cut out of discussion.py import it for real. discussion.py is run as a
+script, so its own folder (this one) is first on sys.path when it loads, and all of them load after that. Line lives in
+topics_layout.py and Section in topics_ruling.py, and topics_doc.py passes both on. They are imported here for the type
+checker only, never at run time.
 
 The dataset (circumstances.json) and a session (TOPICS.json), with every topic, tab and fact in them, are parsed JSON
 whose keys are the files' own, so both scripts keep them as Json. Every other shape here is built by the scripts.

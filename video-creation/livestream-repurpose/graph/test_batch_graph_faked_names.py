@@ -8,6 +8,10 @@ import, a definition, a way back into batch_graph) goes past the fake, and the c
 image generation in Mike's ChatGPT. So those names stay in batch_graph.py, and moved code gets them passed in when it
 runs: as arguments, or as an object of values that batch_graph.py builds at call time.
 
+The code behind some of those names is cut out too: the RUNNERS, which really start or look at a process. batch_graph.py
+keeps a thin function under each faked name, and that function alone calls the runner. A module that reads a runner by
+itself goes past the fake all the same, so only batch_graph.py may import one.
+
 Everything here reads source text with `ast`. batch_graph is never imported, and no check is run.
 
 Run: python -m pytest -q -p no:cacheprovider video-creation/livestream-repurpose/graph/test_batch_graph_faked_names.py
@@ -15,7 +19,7 @@ Run: python -m pytest -q -p no:cacheprovider video-creation/livestream-repurpose
 from __future__ import annotations
 
 import ast
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import NamedTuple
 
@@ -27,13 +31,44 @@ ROOT = Path(__file__).resolve().parents[3]
 # The names the checks replace with a fake on the batch_graph module. The first test proves the list is still right.
 FAKED = frozenset({"SHORTS", "DATA", "spawn_agent", "_run_generator", "_stage_lock", "_beat", "pid_alive",
                    "CHATGPT_TURNS", "time", "claude_cmd", "write_progress", "REPO_ROOT", "BATCHES", "MEDIA",
-                   "TRANSCRIPTS", "LANE3_OUT", "SHORTS_QUEUE", "LONGS_FILE", "date"})
+                   "TRANSCRIPTS", "LANE3_OUT", "SHORTS_QUEUE", "LONGS_FILE", "date", "run_segment",
+                   "_launch_lane3_process", "chatgpt_image_dir"})
 FAKERS = ("scripts/check-lane2-build.py", "scripts/check-fable-fallback.py",
           "video-creation/livestream-repurpose/skills/clip-evals/test_clip_evals.py",
           "video-creation/livestream-repurpose/graph/test_clip_images.py",
-          "video-creation/livestream-repurpose/graph/test_batch_registry_and_lanes.py")
+          "video-creation/livestream-repurpose/graph/test_batch_registry_and_lanes.py",
+          "video-creation/livestream-repurpose/graph/test_batch_agent_prompts.py",
+          "video-creation/livestream-repurpose/graph/test_batch_select_gates_tighten.py",
+          "video-creation/livestream-repurpose/graph/fake_clip_build.py",
+          "video-creation/livestream-repurpose/graph/fake_batch.py",
+          "video-creation/livestream-repurpose/graph/test_batch_lane3_process.py",
+          "video-creation/livestream-repurpose/graph/fake_processes.py")
 # There before the split, so not cut from batch_graph.py (intake_graph has a DATA and a write_progress of its own).
 EXEMPT = frozenset({"intake_graph", "livestream_types"})
+
+
+class Runner(NamedTuple):
+    """What in a module really starts, ends or looks at a process."""
+    names: frozenset[str] = frozenset()     # the functions that do; none named: the whole module is the runner
+    readers: frozenset[str] = frozenset()   # the modules that may read it beside batch_graph.py
+
+
+# Beside each: the faked function of batch_graph.py that hands it this moment's names. A test below proves that the
+# list is complete.
+RUNNERS = {
+    "agent_run": Runner(),                                      # spawn_agent
+    "image_generator": Runner(),                                # _run_generator
+    "stage_lock_tool": Runner(),                                # _stage_lock
+    "process_alive": Runner(),                                  # pid_alive
+    "lane3_process": Runner(frozenset({"start_process"})),      # _launch_lane3_process
+    # run_segment. The graphs of run.py's segments call it too: each runs in a process of its own, was there before the
+    # split, and no batch runs through it.
+    "intake_graph": Runner(frozenset({"run_streaming"}),
+                           frozenset({"intake_graph", "shorts_graph", "repurpose_graph", "posting_graph"})),
+}
+# What starts, ends or looks at a process. Not check_output: intake_graph.py asks ffprobe for a video's length with it.
+PROCESS_CALLS = {"subprocess": frozenset({"Popen", "run", "call", "check_call"}),
+                 "os": frozenset({"kill", "startfile", "system", "popen"})}
 # A body with names of its own: what it binds is not bound at module level.
 OWN_SCOPE = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda,
              ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
@@ -180,6 +215,75 @@ def find_violations(file: str, source: str) -> list[Finding]:
     return sorted(Finding(file, line, what) for rule in rules for line, what in rule(tree))
 
 
+# ── who may read a runner ───────────────────────────────────────────────────────────────────────────────────────────
+def is_exempt(module: str) -> bool:
+    """batch_graph.py hands the runners their names. A test, or a stand-in made for one, never runs in a batch."""
+    return module == "batch_graph" or module.startswith(("test_", "fake_"))
+
+
+def imports_runner(tree: ast.Module, barred: frozenset[str], homes: frozenset[str]) -> Iterator[tuple[int, str]]:
+    """An import that names something barred anywhere, `import x.runner` and `from . import runner` too, or that takes
+    `*` out of a module of `homes`, where a barred function is."""
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        source = (node.module or "").split(".") if isinstance(node, ast.ImportFrom) else []
+        for a in node.names:
+            path = [*source, *a.name.split(".")]
+            yield from ((a.lineno, f"imports {name}") for name in path if name in barred)
+            if a.name == "*":
+                yield from ((a.lineno, f"imports all of {name}") for name in source if name in homes)
+
+
+def reads_runner_off_an_import(tree: ast.Module, barred: frozenset[str]) -> Iterator[tuple[int, str]]:
+    """`lp.start_process` after `import lane3_process as lp`, and `bg.agent_run` after `import batch_graph as bg`, at any
+    depth (`bg.lane3_process.start_process`). `tools.start_process` is fine when `tools` is a parameter."""
+    imported = {i.bound for i in imports(tree)}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and node.attr in barred:
+            root = node.value
+            while isinstance(root, ast.Attribute):
+                root = root.value
+            if isinstance(root, ast.Name) and root.id in imported:
+                yield node.lineno, f"reads {node.attr}"
+
+
+def reads_its_own_runner(tree: ast.Module, own: frozenset[str]) -> Iterator[tuple[int, str]]:
+    """lane3_process.py's own nodes get `start_process` handed in as well: a plain read of the name goes past the fake."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in own:
+            yield node.lineno, f"reads {node.id}"
+
+
+def find_runner_reads(file: str, source: str, runners: Mapping[str, Runner]) -> list[Finding]:
+    """Every place in a module of the graph folder that reaches a runner without batch_graph.py, by line."""
+    module = Path(file).stem
+    if is_exempt(module):
+        return []
+    others = {name: runner for name, runner in runners.items() if module not in runner.readers}
+    homes = frozenset(name for name, runner in others.items() if runner.names)
+    barred = frozenset(others).difference(homes).union(*(runner.names for runner in others.values()))
+    own = others[module].names if module in others else frozenset[str]()
+    tree = ast.parse(source, file)
+    found = [*imports_runner(tree, barred, homes), *reads_runner_off_an_import(tree, barred),
+             *reads_its_own_runner(tree, own)]
+    return sorted(Finding(file, line, what) for line, what in found)
+
+
+def process_starters(source: str) -> set[str]:
+    """The functions of a module that make one of PROCESS_CALLS themselves, "" for code outside a function."""
+    tree = ast.parse(source)
+    aliases = {module: aliases_of(tree, module) for module in PROCESS_CALLS}
+    taken = {i.bound for i in imports(tree) if i.taken in PROCESS_CALLS.get(i.top, ())}
+
+    def starts(node: ast.AST) -> bool:
+        if isinstance(node, ast.Name):
+            return node.id in taken
+        return isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and any(
+            node.value.id in aliases[module] and node.attr in calls for module, calls in PROCESS_CALLS.items())
+    return {getattr(part, "name", "") for part in tree.body if any(starts(node) for node in ast.walk(part))}
+
+
 # ── the real files ──────────────────────────────────────────────────────────────────────────────────────────────────
 def test_the_pinned_names_are_the_ones_the_checks_fake() -> None:
     faked: dict[str, set[str]] = {}
@@ -195,6 +299,22 @@ def test_no_module_cut_from_batch_graph_has_a_faked_name_of_its_own() -> None:
                 for f in find_violations(path.name, read_source(path))]
     assert not findings, "a fake set on batch_graph would not reach:\n" + "\n".join(
         f"  {f.file}:{f.line} {f.what}" for f in findings)
+
+
+def test_only_batch_graph_reads_a_runner() -> None:
+    findings = [f for path in sorted(GRAPH.glob("*.py"))
+                for f in find_runner_reads(path.name, read_source(path), RUNNERS)]
+    assert not findings, "a fake set on batch_graph would not stop:\n" + "\n".join(
+        f"  {f.file}:{f.line} {f.what}" for f in findings)
+
+
+def test_the_list_of_runners_is_complete() -> None:
+    """Every module batch_graph.py imports that starts a process is on it, with each function that does."""
+    used = [*cut_modules(GRAPH / "batch_graph.py"), *(GRAPH / f"{name}.py" for name in EXEMPT)]
+    starters = {path.stem: found for path in used if (found := process_starters(read_source(path)))}
+    assert starters.keys() == RUNNERS.keys()
+    assert {name: found - RUNNERS[name].names for name, found in starters.items()
+            if RUNNERS[name].names and not found <= RUNNERS[name].names} == {}
 
 
 # ── the checker itself, on made-up sources ──────────────────────────────────────────────────────────────────────────
@@ -287,3 +407,72 @@ def run(world):
     assert names_set_on_batch_graph(source) == {"SHORTS", "DATA", "_beat"}
     swaps = "swaps: dict[str, object] = {'time': 1, 'DATA': 2}\nswaps = {'_beat': 3}\nother = {'SHORTS': 4}\n"
     assert swaps_keys(swaps) == {"time", "DATA", "_beat"}
+
+
+MADE_UP = {"runner": Runner(), "half": Runner(frozenset({"start"}), frozenset({"older"}))}
+
+
+@pytest.mark.parametrize(("source", "line", "what"), [
+    ("import json\nimport runner\n", 2, "imports runner"),
+    ("import runner as r\n\nr.go()\n", 1, "imports runner"),
+    ("import graph.runner\n", 1, "imports runner"),
+    ("import json\nfrom runner import go\n", 2, "imports runner"),
+    ("from runner import go as run_it\n", 1, "imports runner"),
+    ("from runner import *\n", 1, "imports runner"),
+    ("from graph.runner import go\n", 1, "imports runner"),
+    ("from . import runner\n", 1, "imports runner"),
+    ("def f():\n    import runner\n    runner.go()\n", 2, "imports runner"),
+    ("def f():\n    from runner import (\n        go as g,\n    )\n", 3, "imports runner"),
+    ("from batch_graph import runner as r\n", 1, "imports runner"),
+    ("import batch_graph as bg\n\nbg.runner.go()\n", 3, "reads runner"),
+    ("from half import node, start\n", 1, "imports start"),
+    ("def f():\n    from half import start as s\n    return s\n", 2, "imports start"),
+    ("from half import *\n", 1, "imports all of half"),
+    ("import half\n\nhalf.start()\n", 3, "reads start"),
+    ("import half as h\n\ndef f(launch=h.start):\n    return launch\n", 3, "reads start"),
+    ("def f():\n    import half as h\n    return h.start\n", 3, "reads start"),
+    ("import batch_graph\n\nbatch_graph.half.start()\n", 3, "reads start"),
+])
+def test_a_runner_read_outside_batch_graph_is_found_on_its_line(source: str, line: int, what: str) -> None:
+    assert find_runner_reads("cut.py", source, MADE_UP) == [Finding("cut.py", line, what)]
+    for left_alone in ("batch_graph.py", "test_cut.py", "fake_cut.py"):
+        assert find_runner_reads(left_alone, source, MADE_UP) == []
+
+
+def test_a_module_that_starts_a_process_and_has_nodes_may_not_start_it_in_a_node() -> None:
+    source = "def start():\n    return 1\n\n\ndef node(tools):\n    tools.launch()\n    return start()\n"
+    assert find_runner_reads("half.py", source, MADE_UP) == [Finding("half.py", 7, "reads start")]
+
+
+def test_what_is_handed_in_and_an_older_reader_are_clean() -> None:
+    handed_in = "import half\n\ndef node(tools):\n    tools.start()\n    tools.runner.go()\n    return half.node\n"
+    assert find_runner_reads("cut.py", handed_in, MADE_UP) == []
+    assert find_runner_reads("older.py", "from half import start\n\nstart()\n", MADE_UP) == []
+    assert find_runner_reads("older.py", "import runner\n", MADE_UP) == [Finding("older.py", 1, "imports runner")]
+
+
+def test_the_functions_that_start_a_process_are_found_in_every_form() -> None:
+    source = '''
+import os
+import subprocess
+import subprocess as sp
+from os import startfile
+from subprocess import PIPE, Popen as P
+
+QUIET = subprocess.DEVNULL
+
+def by_attribute(): return subprocess.run(["x"])
+def by_alias(): return sp.Popen(["x"], stdout=PIPE)
+def by_name(): P(["x"])
+def handed_on(): return helper(start=startfile)
+def by_signal(pid): os.kill(pid, 0)
+def outer():
+    def inner(): os.system("x")
+    return inner
+def clean(os_like): return os.getpid(), subprocess.check_output(["ffprobe"]), os_like.kill(1)
+
+class Tool:
+    def go(self): subprocess.call(["x"])
+'''
+    assert process_starters(source) == {"by_attribute", "by_alias", "by_name", "handed_on", "by_signal", "outer", "Tool"}
+    assert process_starters("import os\nos.startfile('x')\n") == {""}

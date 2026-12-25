@@ -1,7 +1,7 @@
 """whiteboard_brief.py: writes the brief of a whiteboard beat, the page its builder works from.
 
-The page is made of the beat's row in the cover plan, the face windows that fall in it, and the words Mike says in it. Each
-part of the page is a function of values; write_brief() does the reading and the writing.
+The page is made of the beat's row in the cover plan, the accent colour the plan gives its chapter, the face windows that fall in
+it, and the words Mike says in it. Each part of the page is a function of values; write_brief() does the reading and the writing.
 """
 import json
 from collections.abc import Iterable, Sequence
@@ -64,8 +64,8 @@ def _facts(proj: Path, row: Row, a: float, z: float, theme: dict[str, Any], face
             f"- **Screenplay line:** {row.get('screenplay') or '(see SCREENPLAY.md WHITEBOARD lines)'}", ""]
 
 
-def _scene(row: Row) -> list[str]:
-    return ["## The scene (what is drawn, in what order, the payoff)", "", str(row.get("scene", "")).strip(), ""]
+def _scene(scene: str) -> list[str]:
+    return ["## The scene (what is drawn, in what order, the payoff)", "", scene.strip(), ""]
 
 
 def _cues(cues: Iterable[object]) -> list[str]:
@@ -83,14 +83,16 @@ def _words(verbatim: str, words: Sequence[Word], a: float) -> list[str]:
 
 
 # ── the page ────────────────────────────────────────────────────────────────────────────────────────────────────────
-def write_brief(proj: Path, row: Row, wj: Optional[Path], plan: dict[str, Any]) -> Path:
-    """whiteboard-beat.md procedure step 2: the brief, beside the clip (regenerated from COVER-PLAN every run)."""
+def write_brief(proj: Path, row: Row, wj: Optional[Path], themes: Optional[dict[str, Any]]) -> Path:
+    """whiteboard-beat.md procedure step 2: the brief, beside the clip (regenerated from COVER-PLAN every run).
+
+    `themes` has the look the plan gives each chapter: {chapter: {accent, accent_name, ...}}."""
     wid, a, z = str(row["id"]), float(row["tIn"]), float(row["tOut"])
     dest = proj / "assets" / "whiteboard" / f"{wid}.brief.md"
     dest.parent.mkdir(parents=True, exist_ok=True)
     faces_in = [(fa, fz) for fa, fz in windows_in_table(proj) if fa < z and fz > a]
-    theme = (plan.get("chapter_themes") or {}).get(str(row.get("chapter") or "")) or {}
-    lines = [*_facts(proj, row, a, z, theme, faces_in), *_scene(row), *_cues(row.get("cues") or []),
+    theme = (themes or {}).get(str(row.get("chapter") or "")) or {}
+    lines = [*_facts(proj, row, a, z, theme, faces_in), *_scene(str(row.get("scene", ""))), *_cues(row.get("cues") or []),
              *_words(str(row.get("words", "")), _words_between(wj, a, z), a)]
     dest.write_text("\n".join(lines).replace("\u2014", ", ") + "\n", encoding="utf-8", newline="\n")
     return dest
