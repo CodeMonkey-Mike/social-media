@@ -32,15 +32,13 @@ def _em_dash(plan: dict[str, Any]) -> Optional[str]:
 
 
 # ── the two picks ───────────────────────────────────────────────────────────────────────────────────────────────────
-def _bad_card_pick(pick: Any) -> Optional[str]:
-    card = str((pick or {}).get("id", ""))
+def _bad_card_pick(card: str) -> Optional[str]:
     if not re.match(r"^(rmn|hand):[a-z0-9-]+$", card):
         return f"card_pick.id must be rmn:<presentation> or hand:<name> (e.g. hand:cube-3d), got {card!r}"
     return None
 
 
-def _bad_face_pick(pick: Any, ids: Set[str]) -> Optional[str]:
-    face = str((pick or {}).get("id", ""))
+def _bad_face_pick(face: str, ids: Set[str]) -> Optional[str]:
     fam_ok = face.startswith("lib:") and (face[4:] in ids or any(i.startswith(face[4:] + "-") for i in ids))
     if not (face.startswith("hand:") or fam_ok):
         return f"face_glitch_pick.id must be hand:<name>, a library id or a library family (lib:blocks-max), got {face!r}"
@@ -106,7 +104,7 @@ def transition_plan_check(plan: dict[str, Any], duration: float) -> Optional[str
         return why
     ids = library_ids()   # only now: a plan refused before never gets there
     rows = plan.get("transitions") or []
-    return (_bad_card_pick(plan.get("card_pick"))
-            or _bad_face_pick(plan.get("face_glitch_pick"), ids)
+    return (_bad_card_pick(str((plan.get("card_pick") or {}).get("id", "")))
+            or _bad_face_pick(str((plan.get("face_glitch_pick") or {}).get("id", "")), ids)   # only read when the card pick has passed
             or _bad_rows(rows, duration, ids)
             or _bad_budget(plan.get("melt_spin_budget"), rows))
