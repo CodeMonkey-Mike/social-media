@@ -64,7 +64,8 @@ RUNNERS = {
     # run_segment. The graphs of run.py's segments call it too: each runs in a process of its own, was there before the
     # split, and no batch runs through it.
     "intake_graph": Runner(frozenset({"run_streaming"}),
-                           frozenset({"intake_graph", "shorts_graph", "repurpose_graph", "posting_graph"})),
+                           frozenset({"intake_graph", "cut_graph", "tighten_graph", "shorts_graph", "repurpose_graph",
+                                      "posting_graph"})),
 }
 # What starts, ends or looks at a process. Not check_output: intake_graph.py asks ffprobe for a video's length with it.
 PROCESS_CALLS = {"subprocess": frozenset({"Popen", "run", "call", "check_call"}),

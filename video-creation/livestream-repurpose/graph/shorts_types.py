@@ -1,13 +1,14 @@
-"""shorts_types.py: the types shorts_graph.py uses beside its four state classes (order D1-7, 2026-12-20).
+"""shorts_types.py: the types the four Lane 2 segment graphs use beside their state classes (order D1-7, 2026-12-20).
+cut_graph.py and tighten_graph.py have the first two graphs, shorts_graph.py the other two.
 
-The four Lane 2 segment graphs (cut, tighten, finish, publish) each have, here:
+Each graph (cut, tighten, finish, publish) has, here:
   - `<Segment>Expected`: one clip of the `expected` list run.py derives from the plan before the run;
   - the `*_out` dicts a work node parses from its script's output and its verify node reads back, with the rows
     parsed from the script's lines (`CutRow`, ...);
   - `<Segment>Update`: what a node of that graph returns. The state classes mark the keys every run carries as
     Required, so a node's partial return is typed with its update class (built on intake_types.SegmentUpdate).
 
-shorts_graph.py imports this module for real, never under TYPE_CHECKING: LangGraph reads each node's type hints when it
+They all import this module for real, never under TYPE_CHECKING: LangGraph reads each node's type hints when it
 builds a graph, and a name it can't resolve there makes it skip the node's input schema. So this module imports nothing
 from the graphs.
 """
