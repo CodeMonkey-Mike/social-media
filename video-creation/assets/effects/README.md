@@ -42,6 +42,14 @@ Themes:
   clips (clear background), `_source/` his 7 After Effects templates and the two source passages, `CUE-SHEET.md` both time maps
   and how the clips were rendered. Zaps: `../sfx/lightning/`. Music: `lights-out`. No shared engine yet.
 
+- `explainer-2026` ("Explainer", 2026-12-26): the real page of a piece of software on one calm board, captured from the
+  `trade-assister` video (crypto channel, 2:06, the whole video one world with no cut). 16 devices: 9 on the page (the real
+  page, the large pointer, the window, typing, pasting, a row landing, the one blue frame, a number that runs, a value that
+  steps), 5 beside it (the price line, the trade dots, the calendar page, dot and row together, the coin tags) and 2 for the
+  camera (the calm camera on the shared engine `src/board/camera.tsx`, the last view). Silent, no music.
+  `themes/explainer-2026/CUE-SHEET.md` is the video's camera plan; `_source/trade-assister/` holds the finished video
+  (git-ignored).
+
 `_demo/`: one demo clip per device (`kt-*.mp4`, `hw-*.mp4`, with sound) + `gallery.html`; `_demo/pub/` is the minimal
 public dir the demos render with (it mirrors these theme paths, the sfx folders, the shake track data and the demo photos).
 

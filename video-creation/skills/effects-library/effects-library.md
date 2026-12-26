@@ -24,8 +24,10 @@ they are just effects, regardless of sound or not."_
   that never cuts, a whole passage at a time (its rules are `../../longform-edited/skills/board-camera/board-camera.md`,
   the theme row only catalogs the moves and plays the examples); **`electricity-2026` ("Electricity") for a serious
   "here is what actually happened" chapter told through documents**: a lightning hit on each big moment, a slow shake
-  under each document, one droning bed. One theme per video or per chapter, never two themes
-  mixed inside one chapter. Each theme row's `rule` says how it is used whole.
+  under each document, one droning bed; **`explainer-2026` ("Explainer") for a short walk-through, 1 to 2 minutes, of
+  how to USE a piece of software or a web page**: the real page on one calm board, a large pointer that clicks and
+  types, a chart and a calendar only where his words need a price or a date. One theme per video or per chapter, never
+  two themes mixed inside one chapter. Each theme row's `rule` says how it is used whole.
 - **The catalog of record is `video-creation/assets/effects/library.json`**: `devices` (keyed by id, the motion numbers at
   1920x1080, the sound ids and offsets, the asset paths, the source-video cues) + `themes` (keyed by id: source, look,
   cue sheet, textures, graphics, the device list, the rule for when to pick it). Theme files live beside it:
@@ -126,6 +128,37 @@ adding a device, a `browse_cues` window or a demo render (it skips excerpts alre
    folder under `assets/sfx/` (`sfx-library.md` section 3).
 3. A NEW ENGINE: `remotion/src/effects/<theme>/<Device>.tsx`, parametric (every number from the row is a prop with the
    row's value as default), plus a row in the theme's demo comp; set `engine` on the device row; `check` must PASS.
+
+## 5f. State (2026-12-26)
+
+- **NEW THEME `explainer-2026` (label "Explainer", Mike's word), captured 2026-12-26** from the `trade-assister` video
+  (crypto channel, a scripted standard presentation video, 2:06) on the day it was delivered. Mike: "can you add a new
+  effect sections here ... called explainer. It would show and describe examples from this video." What it is: the REAL
+  page of a piece of software on one calm board, with a large pointer that clicks and types. What the library holds for
+  it: **16 devices** and **37 source excerpts**. No music and no sound: the video has neither.
+  - On the page (9): `ex-real-page` (the site's own HTML and CSS in saved states, never redrawn), `ex-pointer-click`
+    (a pointer 3 times normal size, a dip and a ring on each click), `ex-window-opens` (the window grows out of the
+    click and fades where it stands), `ex-type-in` (a key on each syllable of the number), `ex-paste-in` (a copied
+    value lands whole), `ex-row-lands` (a new row is laid on, the oldest lifts off), `ex-blue-frame` (ONE frame that
+    glides to what he names), `ex-number-runs` (the price runs and the gap lands on its word), `ex-value-steps` (a cell
+    shows again each value it had).
+  - Beside the page (5): `ex-price-line` (the coin's real daily prices, drawn as he tells it), `ex-trade-dot` (red for
+    a sell, green for a buy), `ex-calendar-page` (a date lands part by part), `ex-dot-and-row` (the chart beside the
+    table, each trade landing in both at once), `ex-coin-tag` (a count the page does not show, hung on its edge).
+  - The camera (2): `ex-calm-camera`, the ONE device with an engine, the board camera's `src/board/camera.tsx` at a
+    calm pace (33 keys in 126.3 s, a move 0.85 to 2.05 s long, a rest while he types), and `ex-last-view` (the slow
+    pull back and the small closing line).
+  - Every number on the rows is READ from the video's own cue and part files, or measured on its render with
+    `motion_read.py`: 36 moves, 28 zooms, no cut, a move every 3.51 s, longest rest 8.33 s. The gate passed.
+  - It shares its camera and its order of work with `board-camera-2026`
+    (`video-creation/longform-edited/skills/board-camera/board-camera.md`), but it is a theme of its own: calm where
+    that one is quick, a real page where that one draws its parts, clicks and keys where that one has stamps and routes.
+  - Files: `themes/explainer-2026/CUE-SHEET.md` (the video's camera plan, 51 rows, and which rows show which device)
+    and `themes/explainer-2026/_source/trade-assister/trade-assister-FINAL-v1.mp4` (the finished video, git-ignored,
+    the only copy once the project folder is deleted). Browse page: `browse/explainer/gallery.html`.
+  - Not done: Mike had not ruled on FINAL-v1 when the examples were cut (re-cut with `--theme explainer-2026 --force`
+    if a later version replaces it). The page capture tools and the page, window and pointer parts are still the
+    trade-assister project's own files, not shared kit.
 
 ## 5e. State (2026-12-23)
 

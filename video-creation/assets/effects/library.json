@@ -498,6 +498,57 @@
      }
     ]
    }
+  },
+  "explainer-2026": {
+   "name": "The explainer ('trade-assister', crypto channel, 2026-12-26): the REAL page of a piece of software on one calm board, a large pointer that clicks and types, a price chart and a calendar beside it",
+   "label": "Explainer",
+   "label_note": "Mike's word, 2026-12-26: 'can you add a new effect sections here ... called explainer. It would show and describe examples from this video.' The id explainer-2026 is the stable key every doc names; the label is what the browse dashboard, the reports and new scripts say.",
+   "source": "the 'trade-assister' video (longform-presentation, standard format, SCRIPTED; delivered 2026-12-26 as FINAL-v1; 1920x1080 @ 30 fps, 2:06.3 = 126.3 s). The WHOLE video is one board passage: 17 spoken lines, 33 camera keys, no cut, no intro, no music and no sound effect. The recording itself is never seen: the board covers it from the first frame to the last. It is the first of a series (Mike: 'many videos like these'): each explains a piece of his members' software on a real coin's prices, is played inside a livestream, and doubles as a tutorial. FINAL-v1 is the file as delivered: Mike had not ruled on it yet when the examples were cut, so re-cut them (effects_gallery.py --theme explainer-2026 --force) if a later version replaces it.",
+   "cue_sheet": "themes/explainer-2026/CUE-SHEET.md",
+   "skill": "video-creation/longform-edited/skills/board-camera/board-camera.md = the ORDER OF WORK for any board (the look approved as parts, the camera plan in words, a motion test Mike approves before the build, the gate on our own render). video-creation/longform-presentation/skills/script/script.md = how a SCRIPTED standard video carries a board: as ONE whiteboard card that covers every line. This row is the catalog entry and the playable examples; it does not restate either.",
+   "gate": "python video-creation/longform-edited/skills/board-camera/motion_read.py <render> --start 0 --end 126.3 --gate board. The floor holds on a calm board too: a camera move at least every 4 s on average, at least half of them a zoom, no rest over 15 s, no hard cut. If calm and the gate ever disagree, calm wins (Mike's instruction) and the numbers are reported.",
+   "measured_2026": {
+    "$note": "motion_read.py on the board's own render (the same picture as the finished video, with a time stamp)",
+    "whole_video": "36 moves, 28 zooms, 4 pans, 0 cuts, a move every 3.51 s, longest rest 8.33 s (while the market cap is pasted and 500 is typed): BOARD-MOTION PASS",
+    "motion_test": "the first 21.2 s, which Mike approved on 2026-12-26 ('I think that is great'): 6 moves, 5 zooms, a move every 3.53 s, longest rest 7.33 s",
+    "by_keys": "33 camera keys = 32 moves, each 0.85 to 2.05 s long"
+   },
+   "camera_2026": "the board camera's own engine (BoardCamera, src/board/camera.tsx in the Remotion repo) at a calm pace. A move takes 0.85 to 2.05 s (the kitchen video's median is 0.56 s); there are one or two a spoken line; the camera RESTS while the pointer types and while a number is read. At rest the view drifts in 0.15 to 0.8 percent of its width a second, 0.3 typical (the kitchen's default is 1.2). Every move still lands on the start of a word, measured in the recording's own audio (the transcript's word times were up to 0.25 s off).",
+   "look_2026": "the page and its Add Transaction window are the site's OWN HTML and CSS in saved states (a white sheet, the site's blue #1890ff, its blue columns #e6f7ff, its green #3f8600 and red #cf1322, Inter): nothing is redrawn. The wall is the site's dark #0e0c15 with one soft pool of light, no texture and no grain. Beside the page hang a dark chart panel (1280 x 720) with the coin's real daily prices as one blue line, and one calendar (200 x 232). What the video adds: a pointer 3 times normal size, a click ring, one blue frame, red and green trade dots, red and green coin tags, one small closing line. A later video keeps the method and brings its own page.",
+   "sfx_folder": "none: the source has no sound effect and no music, only his voice",
+   "textures": {},
+   "graphics": {},
+   "assets_note": "nothing extracted: every object is HTML or SVG. The page states are captured from the site's own code by the project's own capture tools (in its assets/board/parts folder) and put on the wall by the project's Remotion files (TradeAssisterB1*.tsx). They are that project's and are NOT shared kit yet; the shared part is the camera.",
+   "devices": [
+    "ex-real-page",
+    "ex-calm-camera",
+    "ex-pointer-click",
+    "ex-window-opens",
+    "ex-type-in",
+    "ex-paste-in",
+    "ex-row-lands",
+    "ex-blue-frame",
+    "ex-number-runs",
+    "ex-value-steps",
+    "ex-price-line",
+    "ex-trade-dot",
+    "ex-calendar-page",
+    "ex-dot-and-row",
+    "ex-coin-tag",
+    "ex-last-view"
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26): the whole video"
+   ],
+   "rule": "pick it for a SHORT walk-through, 1 to 2 minutes, of how to USE a piece of software or a web page: what he clicks, what he types, and what the page then tells him. The viewer sees the real page, never a redrawn one, and a chart or a calendar only where his words need a price or a date. Calm on purpose (Mike, 2026-12-25: 'the movement doesn't need to be rapid because this is more explanatory than something that's going to keep the viewer sitting there watching for a long time in excitement'): one or two camera moves a spoken line, and a rest while the pointer types. No intro, no closing pitch, no music unless he asks for it. It is a whole-video look, one world and no cut. It shares its camera with board-camera-2026 and follows the same order of work, but it is not that theme played slower: its world is a real page, and its events are clicks, keys, rows and numbers. For how a system works inside, pick board-camera-2026.",
+   "sources": {
+    "trade": {
+     "video": "video-creation/assets/effects/themes/explainer-2026/_source/trade-assister/trade-assister-FINAL-v1.mp4",
+     "duration_sec": 126.3,
+     "project": "longform-presentation/media/standard/trade-assister (TradeAssisterB1*.tsx in the Remotion repo; its CAMERA-PLAN.md is copied to this theme's CUE-SHEET.md)",
+     "note": "the finished 16:9 file with his voice, copied here 2026-12-26 (git-ignored) so the examples can be re-cut after the project folder is deleted. Seconds in every browse cue are this file's, which are also the recording's: the video has no pause."
+    }
+   }
   }
  },
  "devices": {
@@ -3675,6 +3726,708 @@
    ],
    "confidence": "measured on the 046 passage on 2026-12-22",
    "decoded": "2026-12-22"
+  },
+  "ex-real-page": {
+   "name": "THE REAL PAGE: the software's own page on the wall, in saved states, never redrawn",
+   "trigger": "THE SOFTWARE is named for the first time ('Now I add to the software'), and from then on every time the page changes",
+   "motion": {
+    "lands": "the page is a white sheet, 1280 x 880 px on the wall, laid on from the front in 0.40 s: there in 0.10 s, falling 16 px and settling from 1.045 times its size. It is laid on 'Now' (10.96) while the camera is still on the chart, so the camera travels TOWARD it and never across a second of bare wall",
+    "states": "what the page holds is the site's own HTML under the site's own CSS, saved once for each state it passes through: 12 states of the page and 19 of its window in this video. A change between two states is shown the way the site shows it; no number is written by hand",
+    "site_rewrites": "the site rewrites what was typed when a field is left, and the board shows that too: 2.78 becomes 2.7800000000, $49.6M becomes 49.60m, 500 becomes 500.00",
+    "rule": "a viewer who opens the real page must see the same thing (Mike: 'show almost exactly what the web page would look like'). The chart is NOT part of the software, so it hangs as a separate dark panel beside the page"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:10.96 'Now I add to the software': the page is laid on the wall, out of the frame",
+    "0:13.9 'I click': the camera is in on the page, its head, the coin's card and the empty table",
+    "1:03.4 'When I sold': the page with its 2 rows, every cell the site's own"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 10.4,
+     "t1": 14.4,
+     "label": "laid on the wall on 'Now'; the camera travels to it and goes in"
+    },
+    {
+     "src": "trade",
+     "t0": 62.4,
+     "t1": 66.0,
+     "label": "the same page with 2 rows: every cell is the site's own"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: the page states are captured by the project's own tools (one writes the site's HTML for each state, one turns the states into TradeAssisterB1SiteData.ts, one redraws the approved pictures to prove nothing moved) and put on the wall by TradeAssisterB1Page.tsx and TradeAssisterB1Table.ts",
+   "confidence": "READ from the project's part code and its saved states",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-calm-camera": {
+   "name": "THE CALM CAMERA: slow moves, one or two a spoken line, a rest while he types",
+   "trigger": "EVERY spoken line: the camera lands on the thing the line is about, on the word that names it, and then rests",
+   "motion": {
+    "pace": "33 keys in 126.3 s = 32 moves, each 0.85 to 2.05 s long (the kitchen video's take 0.34 to 1.7 s). One or two a spoken line. The longest rest is 8.3 s, while the market cap is pasted and 500 is typed",
+    "drift": "at rest the view keeps pushing in, 0.15 to 0.8 percent of its width a second, 0.3 typical: a quarter of the kitchen's default, so a field being typed in stays steady",
+    "travel": "a long travel (chart to page, page to chart) takes 1.5 to 2.05 s, and the thing it travels to is on the wall before it starts",
+    "follow": "one move FOLLOWS the price line down as it crashes: it leaves on 'crashed' (105.5) and lands with the line on 'fifty' (106.5)",
+    "rule": "if calm and the motion gate disagree, calm wins (Mike, 2026-12-25). Here the floor held: a move every 3.51 s on the render, 28 of 36 a zoom, no cut"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:10.6-0:13.9 'Now I add to the software. I click': back and right from the sell to the page (2.05 s), then in on the page (0.95 s)",
+    "0:22.9-0:31.1 the longest rest, 8.3 s on the window's fields",
+    "1:42.4-1:48.6 'EVAA went to over 20 dollars, and then it crashed to under 50 cents. Now my average': left to the line's top, down with it, right to the table"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 8.6,
+     "t1": 14.6,
+     "label": "from the sell on the chart, back and right to the page, then in: two moves, 2.05 s and 0.95 s"
+    },
+    {
+     "src": "trade",
+     "t0": 21.8,
+     "t1": 32.4,
+     "label": "the longest rest: 8.3 s on the fields while the cap is pasted and 500 is typed"
+    },
+    {
+     "src": "trade",
+     "t0": 102.4,
+     "t1": 110.0,
+     "label": "left to the line's top, down with the crash, right to the table: three moves in 7 s"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "engine": "../board/camera.tsx",
+   "engine_note": "the shared travelling camera in the Remotion repo, src/board/camera.tsx (the path is written from src/effects/, where the check looks): BoardCamera + CamKey {land, dur, view, rho, roll, drift, pan}, cameraAt, checkKeys. The same engine as the board-camera-2026 moves; only the keys' numbers are calmer",
+   "confidence": "READ from the camera keys (KEYS in TradeAssisterB1World.tsx); the pace MEASURED on the render with motion_read.py",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-pointer-click": {
+   "name": "THE LARGE POINTER: it glides to what he clicks, dips, and leaves a ring",
+   "trigger": "he says he CLICKS or PICKS something ('I click Add Transaction', 'I pick sold'), or starts to fill in a field",
+   "motion": {
+    "pointer": "an arrow 3 times a normal pointer's size. It fades in over 0.12 s on the page's white, on its way to a button; it glides from spot to spot in 0.2 to 0.9 s with a soft start and stop; it stops BESIDE what he reads, never on it",
+    "click": "on the word, the arrow shrinks 10 percent toward its tip and back in 0.20 s, and a ring opens round the tip from 9 to 27 px in 0.18 s and is gone by 0.34 s. The ring is blue with a thin white edge, so it shows on white and on a blue button",
+    "button": "a pressed button takes the site's darker blue for 0.16 s",
+    "leaves": "it goes with the window, fading over 0.25 s. It is on the wall only for the three visits to the window",
+    "quick": "a form the viewer has already seen twice is filled fast: December's five clicks take 0.9 s (glides of 0.13 s), and only the amount is typed on its words"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:13.80 'I CLICK Add Transaction': the press on the page's button",
+    "0:15.60 'and I pick' the list opens, 0:16.08 'SOLD' the pick",
+    "1:54.70-1:55.62 December: list, Bought, price, market cap, amount, five clicks in 0.9 s"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 13.2,
+     "t1": 17.0,
+     "label": "it comes in, presses Add First Transaction, opens the list and picks Sold, each on its word"
+    },
+    {
+     "src": "trade",
+     "t0": 113.4,
+     "t1": 117.2,
+     "label": "the quick visit: five clicks in 0.9 s, then 10000 on 'ten thousand'"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: drawn by the video's own TradeAssisterB1Pointer.tsx; every click, key and glide is a row of TradeAssisterB1FormCues.ts beside the word it lands on",
+   "confidence": "READ from TradeAssisterB1Pointer.tsx and TradeAssisterB1FormCues.ts",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-window-opens": {
+   "name": "THE WINDOW: it opens out of the click and closes where it stands",
+   "trigger": "a form or dialog of the software OPENS ('I click Add Transaction') and is SENT ('and I click Add Transaction')",
+   "motion": {
+    "opens": "0.16 to 0.33 s after the press, the window grows out of the spot that was clicked, from 0.72 times its size to 1 in 0.28 s, where the site opens it (600 x 479 px on the page). The site's grey shade comes over the page in 0.26 s",
+    "list": "a list in it drops open in 0.16 s on a click (from 0.82 of its height) and is gone the moment a choice is clicked; the grey row is the one the pointer is on",
+    "closes": "0.16 s after the blue button is pressed the window fades in 0.20 s where it stands, shrinking to 0.86 of its size, and the shade and the pointer go with it",
+    "rule": "the window is the site's own HTML in saved states (open, list open, picked, typing, pasted, filled); what a field holds is read out of the saved state"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:14.13 'ADD transaction': the window opens for July's sell",
+    "0:31.87 'and I CLICK Add Transaction': the press; the window is closing from 0:32.03",
+    "0:54.13 the window opens for September's buy, 0:56.27 'THIS time' its list drops open"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 53.6,
+     "t1": 58.4,
+     "label": "September: it opens out of the click on Add Transaction; the list drops open on 'this time'; Bought"
+    },
+    {
+     "src": "trade",
+     "t0": 31.2,
+     "t1": 33.4,
+     "label": "the blue button is pressed and the window fades where it stands"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: drawn by the video's own TradeAssisterB1Window.tsx from the window's saved states; the times are rows of TradeAssisterB1FormCues.ts",
+   "confidence": "READ from TradeAssisterB1Window.tsx, TradeAssisterB1Page.tsx (the shade) and TradeAssisterB1FormCues.ts",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-type-in": {
+   "name": "TYPED IN: a number goes into a field one key at a time, on the syllables he says",
+   "trigger": "he says a NUMBER HE TYPES ('I type in the price I sold at, 2.78'; 'let's say 500')",
+   "motion": {
+    "keys": "a click in the field, then one character a key, each key on a syllable of the number: 2 on 'two' (19.15), the point and 7 on 'seventy' (20.10 and 20.18), 8 on 'eight' (20.86); then 5, 0, 0 on 'five', 'hun', 'dred'",
+    "caret": "the site's text cursor stands after what is typed: lit for 0.5 s after a key, then blinking every 0.53 s",
+    "camera": "the camera is already in on the fields and RESTS, drifting 0.15 to 0.3 percent a second: nothing moves but the key and the cursor",
+    "quick": "a value he does not spell out goes in at an even 0.10 s a key (September's 0.4544), or all at once (December's price)"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:17.49 'the PRICE' the click in Price; 0:19.15, 0:20.10, 0:20.18, 0:20.86 the four keys of 2.78",
+    "0:27.91 'HOW much' the click in Amount; 0:30.57, 0:30.84, 0:31.04 the three keys of 500",
+    "0:59.11-0:59.61 September: 0.4544, six keys 0.10 s apart under 'the new price'"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 17.2,
+     "t1": 21.6,
+     "label": "2.78: a key on 'two', 'seventy' and 'eight'"
+    },
+    {
+     "src": "trade",
+     "t0": 27.6,
+     "t1": 31.6,
+     "label": "500: a key on 'five', 'hun' and 'dred'"
+    },
+    {
+     "src": "trade",
+     "t0": 58.4,
+     "t1": 62.8,
+     "label": "September, a price he does not spell out: 0.4544 at an even 0.10 s a key"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: TradeAssisterB1Window.tsx shows the first N characters of the value the saved state holds, N = the keys pressed so far (TradeAssisterB1FormCues.ts); the cursor is drawn after an unseen copy of the typed text, so it stands where the site's would",
+   "confidence": "READ from TradeAssisterB1Window.tsx and TradeAssisterB1FormCues.ts",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-paste-in": {
+   "name": "PASTED IN: a copied value lands whole, in one frame",
+   "trigger": "he says he COPIES AND PASTES a value ('Then I copy and paste the market cap at the moment')",
+   "motion": {
+    "paste": "a click in the field on the field's name ('the market cap', 22.77), a wait while he finishes the sentence, then the whole value is there in ONE frame on its first word: $49.6M on 'forty-nine' (25.44). Never typed key by key (Mike, 2026-12-25: 'better to say, then i copy and paste')",
+    "rewrite": "when he clicks the next field the site rewrites the value its own way: $49.6M becomes 49.60m. The price above it, typed as 2.78, already reads 2.7800000000",
+    "camera": "the camera moved down the window on the field's name (1.1 s) and rests through the paste"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:22.77 'the MARKET cap': the click in the field",
+    "0:25.44 'FORTY-nine point six million': $49.6M is there, whole",
+    "0:27.91 the click in Amount: the site rewrites it as 49.60m",
+    "1:00.01 September: $8.1M in one frame on 'market cap'"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 22.2,
+     "t1": 28.6,
+     "label": "the market cap: clicked on its name, pasted whole on 'forty-nine point six million', rewritten 49.60m when he leaves the field"
+    },
+    {
+     "src": "trade",
+     "t0": 59.4,
+     "t1": 61.4,
+     "label": "September: $8.1M in one frame on 'market cap'"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: TradeAssisterB1Window.tsx swaps in the value of the saved state 'pasting-cap' at the paste's second (TradeAssisterB1FormCues.ts, `paste`)",
+   "confidence": "READ from TradeAssisterB1Window.tsx and TradeAssisterB1FormCues.ts",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-row-lands": {
+   "name": "A ROW LANDS: the new transaction drops into the table, and the oldest one lifts off",
+   "trigger": "something he just did SHOWS UP on the page ('Now it's in the table'; 'I sold 10% of my bag at 2 dollars')",
+   "motion": {
+    "lands": "the row is laid on from the front in 0.42 s (the look's approved lift, eased out) and is fully there in 2 frames, so it is read on its word: 'table' (34.41), then the price of each sell",
+    "leaves": "the site keeps 2 groups of trades. When the oldest goes, its row lifts 6 px, grows 5 percent and fades in 0.20 s, and 0.06 s later the rows under it close the 49 px gap in 0.34 s",
+    "first_row": "the first row comes with its whole table: the empty block ('No transactions yet') is gone in 2 frames as the row comes down",
+    "wait": "the table may stay empty after the click: here about 2 s, because the row lands on 'table', not on the click"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:34.41 'Now it's in the TABLE': the first row lands",
+    "1:21.01 'at TWO dollars': the first November row lands and the July row lifts off",
+    "1:57.16 the December buy lands under the six sells; the September row leaves"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 33.4,
+     "t1": 36.6,
+     "label": "the first row lands on 'table'"
+    },
+    {
+     "src": "trade",
+     "t0": 80.2,
+     "t1": 82.6,
+     "label": "the 2 dollar sell lands; the July row lifts off and the rows close up"
+    },
+    {
+     "src": "trade",
+     "t0": 116.4,
+     "t1": 118.6,
+     "label": "December's buy lands under the six sells; the September row leaves"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: TradeAssisterB1Table.ts returns the page's HTML at second t (the new state with its last row lifted, the old state shown only inside the leaving row's box), and TradeAssisterB1Page.tsx puts it on the sheet",
+   "confidence": "READ from TradeAssisterB1Table.ts (LAND 0.42, SLIDE 0.34, WAIT 0.06, LEAVE 0.20) and TradeAssisterB1Page.tsx",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-blue-frame": {
+   "name": "THE ONE BLUE FRAME: it goes round the cell, column or row he is naming",
+   "trigger": "he NAMES a part of the page ('my average sell price, the current price, and the gap between them'; 'when I sold'; 'this time')",
+   "motion": {
+    "frame": "ONE frame in the site's blue. It lands 7 percent large and settles in 0.30 s, GLIDES from box to box in 0.32 s with a soft start and stop, and fades in 0.25 s when he moves on. Never two at once",
+    "typed_cells": "the first time the three blue cells are named, their text is typed in, 0.40 s each, as the frame arrives: Average Cost on 'average' (37.67), Current Price on 'current' (39.17), Deviation on 'gap' (40.57). The site fills all three at once",
+    "boxes": "a whole column (its header and its rows), one cell, one row, or a run of rows (the six sells on 'those six sells')",
+    "rule": "the frame is the video's mark, not the site's: besides the pointer and the tags it is the only thing drawn on the page"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:37.67, 0:39.17, 0:40.57 'my AVERAGE sell price, the CURRENT price, and the GAP between them': the frame on each column in turn",
+    "1:03.41 'When I SOLD' the sold row, 1:07.71 'THIS time' the bought row",
+    "1:35.54 'those SIX sells' the six sold rows, 1:38.64 'my AVERAGE sell price' the Average Cost cell"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 37.2,
+     "t1": 41.8,
+     "label": "Average Cost, Current Price, Deviation: the frame glides and each cell types in on its word"
+    },
+    {
+     "src": "trade",
+     "t0": 63.0,
+     "t1": 68.8,
+     "label": "the sold row on 'When I sold', the bought row on 'this time'"
+    },
+    {
+     "src": "trade",
+     "t0": 95.2,
+     "t1": 99.6,
+     "label": "the six sold rows on 'those six sells', then the Average Cost cell"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: the Hot part of TradeAssisterB1Page.tsx, fed by the HOT list of TradeAssisterB1Cues.ts (a second and the box to go round; the boxes are measured on the saved page states)",
+   "confidence": "READ from TradeAssisterB1Page.tsx, TradeAssisterB1Table.ts (TYPE 0.40) and TradeAssisterB1Cues.ts",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-number-runs": {
+   "name": "A NUMBER RUNS: the price runs to its new value and the gap lands on the word",
+   "trigger": "a value on the page CHANGES because time passed ('EVAA was down around 45 cents. The software told me that I sold over 500% higher than that price')",
+   "motion": {
+    "runs": "Current Price runs from the old price to the new one over 1.2 to 1.7 s, along a logarithmic path with a soft start and stop, all 10 decimals turning: 2.7800000000 to 0.4543569210 from 48.0 to 49.67",
+    "gap": "Deviation is worked out again in every frame the way the site does it, (average - current) / current. It turns from the site's red 'below' to its green 'above' as the price passes the average",
+    "lands": "both land on the word: 511.85% above current price on 'five hundred' (49.67), 1841.53% on 'eighteen hundred' (109.71). The blue frame comes round the gap as it lands, and the camera has pushed in on it",
+    "rule": "the two ends are saved states of the real page; only the frames between them are worked out"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:48.0-0:49.67 'The software told me that I sold over FIVE HUNDRED percent higher': the run, landing on 511.85%",
+    "1:48.5-1:49.71 'over EIGHTEEN hundred percent higher': from 16 dollars to 0.4635519951, landing on 1841.53%"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 47.2,
+     "t1": 51.8,
+     "label": "down to 0.4543569210; the gap lands on 511.85% as he says 'over 500%'"
+    },
+    {
+     "src": "trade",
+     "t0": 107.8,
+     "t1": 112.2,
+     "label": "December: from 16 dollars to 0.4635519951; the gap turns green and lands on 1841.53%"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: `counted` in TradeAssisterB1Table.ts rewrites the last row's three blue cells between two saved states; the windows are the COUNTS list of TradeAssisterB1Cues.ts",
+   "confidence": "READ from TradeAssisterB1Table.ts and TradeAssisterB1Cues.ts",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-value-steps": {
+   "name": "A VALUE STEPS: a cell shows again each value it had, on his words",
+   "trigger": "he says a value went FROM one number TO another over several events ('my average sell price went up, from 2 dollars all the way to 9')",
+   "motion": {
+    "steps": "the cell shows what the page showed after each of the 6 sells, one value every 0.25 s: 2 on 'two' (100.61), then 3, 4, 5 and 6.6666666667, and 9 on 'nine' (101.87)",
+    "with_it": "Current Price and Deviation step with it, so every frame is a state the page really had",
+    "jump": "the blue frame gives a small jump with each new number: 3.5 percent larger and back in 0.26 s",
+    "rule": "it is a replay: all 6 rows are already in the table. Before it the cell rests on its final value while he says the sentence"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "1:40.61-1:41.87 'from TWO dollars all the way to NINE': 2, 3, 4, 5, 6.6666666667, 9"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 98.2,
+     "t1": 102.6,
+     "label": "'from 2 dollars all the way to 9': 2, 3, 4, 5, 6.67, 9"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: the REPLAY list of TradeAssisterB1Cues.ts names a saved page state for each step, and TradeAssisterB1Table.ts shows that state's blue cells in the last row",
+   "confidence": "READ from TradeAssisterB1Cues.ts (REPLAY), TradeAssisterB1Table.ts and TradeAssisterB1Page.tsx",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-price-line": {
+   "name": "THE PRICE LINE: the coin's real daily prices, drawn as he tells the story",
+   "trigger": "he tells what the PRICE did ('it ran at 2.78', 'EVAA was down around 45 cents', 'it started to run again', 'it crashed')",
+   "motion": {
+    "draws": "one blue line on a dark panel of its own (1280 x 720 px, price levels from 0.50 to 20 dollars, the months under it). It is drawn up to a date by the second he says the word, straight between two cues: it shoots up on 'ran' (3.72), is at September 17 on 'forty-five' (45.47), tops out on 'twenty' (103.77) and falls in two steps on 'crashed' (105.47 to 106.44)",
+    "first_frame": "the video has no intro, so the first frame already carries a chart to read: its name, its price levels, its months and the line through June 18",
+    "pulse": "a blue ring opens at the line's end when it gets to a price he says (to 34 px in 0.6 s), and a quieter one after it",
+    "camera": "the camera goes in on the stretch he is talking about (the chart is SVG, so it stays sharp at 4 times) and follows the line down on the crash",
+    "rule": "real prices only, the days' closes and highs from the research file; the line never runs ahead of his words"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:00.0-0:04.03 'it RAN at 2.78': the line through June 18 in the first frame, up through July 8 on 'ran'",
+    "0:42.9-0:45.47 'EVAA was down around forty-five cents': down from July to September 17",
+    "1:12.35-1:21.0 'it started to RUN again ... and it kept running': across October, then up",
+    "1:43.45-1:46.44 'over TWENTY dollars, and then it CRASHED to under fifty cents'"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 0.0,
+     "t1": 5.0,
+     "label": "the first frame already has a line; it shoots up on 'ran'"
+    },
+    {
+     "src": "trade",
+     "t0": 42.6,
+     "t1": 47.2,
+     "label": "down and down to September 17, there on 'forty-five cents'"
+    },
+    {
+     "src": "trade",
+     "t0": 72.0,
+     "t1": 79.6,
+     "label": "across October, up on 'run', closer on 'it kept running'"
+    },
+    {
+     "src": "trade",
+     "t0": 102.6,
+     "t1": 107.6,
+     "label": "over 20 dollars on 'twenty', then the crash: the camera follows the line down"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: the Chart part of TradeAssisterB1Parts.tsx draws the line as far as the LINE list of TradeAssisterB1Cues.ts says at second t; the points are the coin's daily prices, built into the project's site data by its own chart tool",
+   "confidence": "READ from TradeAssisterB1Parts.tsx and TradeAssisterB1Cues.ts (LINE, LINE_PULSE)",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-trade-dot": {
+   "name": "THE TRADE DOT: a red dot for a sell, a green one for a buy, on the price he says",
+   "trigger": "he says he SOLD or BOUGHT at a price ('it ran at 2.78 ... I sold it', 'so I bought back in')",
+   "motion": {
+    "lands": "the dot (8.5 px radius; red for a sell, green for a buy) lands the moment the line reaches it: from 1.9 times its size to 1 in 0.24 s, with a ring opening from 8.5 to 34 px in 0.55 s",
+    "breathes": "while it is the one hot thing on the chart, a quiet ring opens from it every 1.5 s (to 24 px, half as strong)",
+    "again": "named again, it jumps: half as large again and back in 0.42 s, with a ring to 40 px. The July dot on 'sold', all six red dots on 'You sell HIGH', the green one on 'you buy back in LOW'",
+    "label": "+800% lands beside the dot on 'eight hundred': it rises 10 px and settles from 1.18 times its size in 0.30 s"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:04.03 'TWO seventy-eight': the red dot of the July sell",
+    "0:08.53 'I SOLD': it jumps; 0:09.82 'EIGHT HUNDRED percent': +800% beside it",
+    "0:52.74 and 1:53.27 'so I BOUGHT back in': the green dots",
+    "2:02.01 'You sell HIGH' the six red dots jump, 2:03.57 'you buy back in LOW' the green one"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 3.4,
+     "t1": 10.6,
+     "label": "it lands on '2.78', breathes, jumps on 'sold'; +800% on its words"
+    },
+    {
+     "src": "trade",
+     "t0": 112.6,
+     "t1": 114.6,
+     "label": "the green dot lands on 'bought'"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: the Dot and Ring parts of TradeAssisterB1Parts.tsx, fed by the DOTS list of TradeAssisterB1Cues.ts (which dot, the second it lands, the seconds it jumps again, how long it breathes)",
+   "confidence": "READ from TradeAssisterB1Parts.tsx and TradeAssisterB1Cues.ts (DOTS)",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-calendar-page": {
+   "name": "THE CALENDAR PAGE: a date lands part by part, each part on its own word",
+   "trigger": "he says a DATE ('on July 8th, 2026', 'On September 17th', 'Then on November 14th')",
+   "motion": {
+    "page": "one calendar (200 x 232 px) hangs on the chart, where the line never crosses. A page with its month lands on the month's word in 0.34 s, from 14 px above and 1.12 times its size",
+    "day": "the day pops in on the day's word (from 1.3 times its size, 0.24 s), and the first time the year rises 6 px on its own words",
+    "next": "the next date's page lands ON the old one, which is gone 0.12 s later: one calendar whose page changes, not three calendars",
+    "rule": "Mike asked for 'a mix of an EVAA chart and some dates/calenders' (2026-12-25). A second version drawn for him, a flag planted on the line at the date, was not built"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:05.74 'JULY' the page, 0:06.28 'EIGHTH' the day, 0:07.09 'TWENTY twenty-six' the year",
+    "0:41.91 'SEPTEMBER' the page lands on July's, 0:42.37 'SEVENTEENTH' the day",
+    "1:11.41 'NOVEMBER', 1:12.07 'FOURTEENTH'"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 5.4,
+     "t1": 8.2,
+     "label": "JUL on 'July', 8 on 'eighth', 2026 on its own words"
+    },
+    {
+     "src": "trade",
+     "t0": 41.4,
+     "t1": 43.6,
+     "label": "SEP 17 lands on JUL 8 as the camera comes back to the chart"
+    },
+    {
+     "src": "trade",
+     "t0": 70.8,
+     "t1": 73.2,
+     "label": "NOV 14, the same way"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: the Calendar part of TradeAssisterB1Parts.tsx, fed by the CALENDAR list of TradeAssisterB1Cues.ts (month, day, and the second each part lands)",
+   "confidence": "READ from TradeAssisterB1Parts.tsx and TradeAssisterB1Cues.ts (CALENDAR)",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-dot-and-row": {
+   "name": "DOT AND ROW TOGETHER: the chart beside the table, each trade landing in both at once",
+   "trigger": "a RUN of trades told one after another ('I did the same at 6, and again at 8. Then I sold 20% at 10 dollars, and the same again at 16')",
+   "motion": {
+    "view": "the camera sits back so the line's end and the table's first 4 columns share the frame (the chart hangs left of the page, 80 px of wall between them), and it stays there for the run",
+    "each": "for each trade the line reaches the price, a red dot lands on it, and its row lands in the table in the same frame, on the price he says: 2 (81.01), 4 (84.74), 6 (86.71), 8 (87.91), 10 (90.27), 16 (92.97)",
+    "wider": "one small move inside the run: back a little on 'and again at eight' (1.1 s), to make room for the line's top and for all the rows",
+    "rule": "six events in 12 s on two views: the things land, and the camera does not chase them"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "1:21.01 'at TWO dollars', 1:24.74 'of FOUR dollars', 1:26.71 'at SIX', 1:27.91 'at EIGHT'",
+    "1:30.27 'at TEN dollars', 1:32.97 'at SIXTEEN'"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 80.4,
+     "t1": 88.4,
+     "label": "sells at 2, 4, 6 and 8: a dot and a row on each price"
+    },
+    {
+     "src": "trade",
+     "t0": 88.4,
+     "t1": 94.4,
+     "label": "10 and 16, after the camera has moved back a little"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: the SELLS list of TradeAssisterB1Cues.ts gives one second to the line's step, the dot and the page state, so the three always land together; the two views are sellsA and sellsB in TradeAssisterB1World.tsx",
+   "confidence": "READ from TradeAssisterB1Cues.ts (SELLS, LINE, DOTS, PAGE_STEPS) and the camera keys",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-coin-tag": {
+   "name": "THE COIN TAG: a count the page does not show, hung beside the rows it counts",
+   "trigger": "he says a number that is NOT on the page but follows from it ('500 dollars was only 180 coins. This time, it got me around 1,100 coins')",
+   "motion": {
+    "tag": "a bracket opens from its middle beside the row or rows it counts (from 0.3 of its height), and a label slides 22 px out of the page's edge, settling from 1.12 times its size: both in 0.34 s, on the word",
+    "colour": "red for sold, green for bought, the site's own two colours; the number bold, the words after it regular",
+    "pair": "tags come in pairs, a sold one against a bought one, so the two counts are read against each other: 180 against 1,100, then 4,320 sold against 21,570 bought",
+    "rule": "a tag hangs OUTSIDE the page, over its edge: it is the video's note, not the software's. Every count is worked out in the research file"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "1:06.24 'only ONE-EIGHTY coins', 1:09.51 'around ELEVEN hundred coins'",
+    "1:58.51 'around FIVE times as many coins': 21,570 coins bought; 2:00.27 'as I SOLD on the way up': 4,320 coins sold"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 65.8,
+     "t1": 71.0,
+     "label": "180 coins beside the sold row, 1,100 coins beside the bought row"
+    },
+    {
+     "src": "trade",
+     "t0": 117.8,
+     "t1": 121.6,
+     "label": "21,570 coins bought on 'five times', 4,320 coins sold on 'sold'"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: the Tag part of TradeAssisterB1Page.tsx, fed by the TAGS list of TradeAssisterB1Cues.ts (sold or bought, the count, the rows it spans, the second it lands)",
+   "confidence": "READ from TradeAssisterB1Page.tsx and TradeAssisterB1Cues.ts (TAGS)",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "ex-last-view": {
+   "name": "THE LAST VIEW: a slow pull back to the chart and the whole page, and one small line",
+   "trigger": "THE CLOSE: the one sentence that sums it up ('You sell high, you buy back in low, and that's how you build your bag')",
+   "motion": {
+    "pull_back": "a long, slow pull back (1.6 s) that lands just before 'high' (122.0): the chart from November on beside the whole page and its tags. The whole chart is left out on purpose: with it in the frame the table could not be read",
+    "on_words": "the six red dots jump on 'high' (122.01) and the green one on 'low' (123.57); the line slowly draws its last days, so the view never stands still",
+    "closing_line": "one small line rises 12 px into place under the page in 0.40 s on 'build' (125.24): 'Real prices, example amounts. Not financial advice.'",
+    "rule": "no closing pitch and no call to action (Mike cut the line that had one). The video ends on his last word"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the video has no sound effect and no music, only his voice. A script may pair a catalog sound by id on the [SHOW] line"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "2:00.4-2:02.0 the pull back to the last view",
+    "2:02.01 'You sell HIGH', 2:03.57 'you buy back in LOW', 2:05.24 'that's how you BUILD your bag'"
+   ],
+   "browse_cues": [
+    {
+     "src": "trade",
+     "t0": 120.8,
+     "t1": 126.2,
+     "label": "the pull back; the red dots on 'high', the green dot on 'low', the closing line on 'build'"
+    }
+   ],
+   "used_in": [
+    "trade-assister (crypto channel, 2026-12-26)"
+   ],
+   "build": "no shared engine: the last camera key (the view `last` in TradeAssisterB1World.tsx) and the Closing part of TradeAssisterB1Parts.tsx",
+   "confidence": "READ from the camera keys, TradeAssisterB1Parts.tsx and TradeAssisterB1Cues.ts (CLOSING)",
+   "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
   }
  }
 }
