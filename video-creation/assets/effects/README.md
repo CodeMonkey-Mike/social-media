@@ -61,3 +61,7 @@ public dir the demos render with (it mirrors these theme paths, the sfx folders,
 - `kinetic-text-2023` ("Energetic") has TWO sources since 2026-10-31: 004 "Growth Marketer vs Growth Hacker" and 007 "Skills of a Growth
   Engineer" (its devices: the caption line, the typewriter card, the stacked list, the statement, the text wall, the sparkle, the push
   slide + variants); `themes/kinetic-text-2023/CUE-SHEET.md` carries both time maps, `graphics/_source/` the AE templates (reference only).
+
+- `robot-lab-2026` ("Robot lab", 2026-12-27): the robotics lab behind Mike (three lights of one picture; "bluish" is
+  `lab-amber-blue.png`), full screen or in the webcam panel, and his face in a circle over a chart. 3 devices, from kitchen,
+  quantum and chatgpt-recommends. A background: it goes under any other theme.

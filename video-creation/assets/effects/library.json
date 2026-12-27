@@ -549,6 +549,54 @@
      "note": "the finished 16:9 file with his voice, copied here 2026-12-26 (git-ignored) so the examples can be re-cut after the project folder is deleted. Seconds in every browse cue are this file's, which are also the recording's: the video has no pause."
     }
    }
+  },
+  "robot-lab-2026": {
+   "name": "The robot lab behind Mike, and his face in a circle (kitchen 2026-12-20, quantum 2026-12-23, chatgpt-recommends 2026-12-27)",
+   "label": "Robot lab",
+   "label_note": "Mike, 2026-12-27: 'I seem to be asking for that background a lot. Maybe we should add it to an effect.' The id robot-lab-2026 is the stable key every doc names.",
+   "source": "Three videos. kitchen (AI Engineering Simplified): seven face scenes in the amber light. quantum (crypto channel): eight face scenes and one circle in the bluish light. chatgpt-recommends (AI Engineering Simplified): one screen-share panel and the last face scene in the bluish light.",
+   "cue_sheet": "themes/robot-lab-2026/CUE-SHEET.md",
+   "skill": "video-creation/longform-edited/skills/comp-build/face-bg-swap.reference.md, 'The wall route' = how it is made and which checks every frame gets",
+   "look_2026": "One picture of a robotics lab at night: a white humanoid robot standing on the left, lit shelves with a robot arm, robot hands and small rovers, a desk lamp on the right. THREE LIGHTS of the same picture: amber_blue (BLUISH, the one Mike asks for: blue from the left, one white shelf strip, one amber), blue_white (all cool) and amber (the kitchen video's). The picture is always blurred, so it sits behind him as a room.",
+   "sfx_folder": null,
+   "textures": {},
+   "graphics": {
+    "amber_blue": "themes/robot-lab-2026/graphics/lab-amber-blue.png",
+    "blue_white": "themes/robot-lab-2026/graphics/lab-blue-white.png",
+    "amber": "themes/robot-lab-2026/graphics/lab-amber.png"
+   },
+   "assets_note": "graphics/ holds the three pictures (1920 wide, git-ignored). _source/ (git-ignored) holds the example cuts, the finished circle clip, and recipe/robot-lab-recipe.zip = the working scripts of quantum and chatgpt-recommends. A render never reads this shared folder: copy the picture a video uses into its own assets.",
+   "devices": [
+    "rl-lab-behind-him",
+    "rl-lab-in-the-panel",
+    "rl-face-circle"
+   ],
+   "used_in": [
+    "kitchen (2026-12-20)",
+    "quantum (2026-12-23)",
+    "chatgpt-recommends (2026-12-27)"
+   ],
+   "rule": "pick it when he is on camera in front of a plain wall and the scene should look like a place. It is a BACKGROUND, not a chapter look: it sits under any other theme. His real frames only: nothing about his face is generated. A blurry camera is repaired first (see rl-lab-behind-him). Never mix two lights inside one video.",
+   "sources": {
+    "quantum": {
+     "video": "video-creation/assets/effects/themes/robot-lab-2026/_source/quantum-lab-scenes.mp4",
+     "duration_sec": 34.9,
+     "project": "longform-edited/media/quantum",
+     "note": "three pieces of the finished video: 0:00 to 0:13.9, 1:01.7 to 1:05.7, 21:10 to 21:27"
+    },
+    "kitchen": {
+     "video": "video-creation/assets/effects/themes/robot-lab-2026/_source/kitchen-lab-scenes.mp4",
+     "duration_sec": 32.0,
+     "project": "longform-edited/media/kitchen",
+     "note": "the first 32 s of the finished video"
+    },
+    "chatgpt": {
+     "video": "video-creation/assets/effects/themes/robot-lab-2026/_source/chatgpt-lab-scenes.mp4",
+     "duration_sec": 21.1,
+     "project": "longform-presentation/media/standard/chatgpt-recommends",
+     "note": "two pieces of FINAL-v2: 0:08.3 to 0:15.8, then 2:19.7 to the end"
+    }
+   }
   }
  },
  "devices": {
@@ -4428,6 +4476,139 @@
    "build": "no shared engine: the last camera key (the view `last` in TradeAssisterB1World.tsx) and the Closing part of TradeAssisterB1Parts.tsx",
    "confidence": "READ from the camera keys, TradeAssisterB1Parts.tsx and TradeAssisterB1Cues.ts (CLOSING)",
    "decoded": "2026-12-26 from the trade-assister composition's own code (TradeAssisterB1Cues.ts, TradeAssisterB1FormCues.ts, the Parts, Page, Window, Pointer and Table files, src/board/camera.tsx) and from motion_read.py on the board's render; times are the finished video's seconds"
+  },
+  "rl-lab-behind-him": {
+   "name": "THE LAB BEHIND HIM, full screen: his real picture cut out and laid over the lab",
+   "trigger": "a full-screen face scene filmed against a plain wall",
+   "motion": {
+    "what": "no motion of its own. The lab stands still; if the frame follows his head to keep him centred, the lab moves about a third as far, slowly",
+    "picture": "the lab blurred about 5 px at 1080p. His face on the horizontal centre, eye line about 40 percent down",
+    "light": "the lamp's orange and the wall's colour come off his skin, hair edge and hands, then the night grade. A soft glow of the lab on his outline, one grain and one vignette over both",
+    "blurry_camera": "Topaz iris-3 on Higgsfield (topaz_video), fed the raw frames at 480 px high: about 10 credits for 14 s. It sharpens, it does not redraw. At 360 px and under it invents stubble. His colour is mixed back from the camera (40 to 65 percent)",
+    "rule": "check EVERY frame: wall colour left on the jaw, flashing pixels, lips against the spine. A hand in fast motion keeps a soft edge: normal"
+   },
+   "assets": {
+    "amber_blue": "themes/robot-lab-2026/graphics/lab-amber-blue.png",
+    "blue_white": "themes/robot-lab-2026/graphics/lab-blue-white.png",
+    "amber": "themes/robot-lab-2026/graphics/lab-amber.png"
+   },
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: only his voice and the bed"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "kitchen 0:00-0:31 (F1 to F4)",
+    "quantum 0:00-0:13.9 (F1), 1:01.7 (F2)",
+    "chatgpt-recommends 2:19.7-2:33 (the last scene)"
+   ],
+   "browse_cues": [
+    {
+     "src": "quantum",
+     "t0": 0.0,
+     "t1": 13.8,
+     "label": "quantum: the BLUISH light"
+    },
+    {
+     "src": "kitchen",
+     "t0": 7.1,
+     "t1": 11.9,
+     "label": "kitchen: the AMBER light"
+    },
+    {
+     "src": "kitchen",
+     "t0": 25.3,
+     "t1": 31.4,
+     "label": "kitchen: the AMBER light, with captions"
+    },
+    {
+     "src": "chatgpt",
+     "t0": 7.6,
+     "t1": 21.0,
+     "label": "chatgpt-recommends: a blurry camera repaired, bluish light, centred"
+    }
+   ],
+   "used_in": [
+    "kitchen",
+    "quantum",
+    "chatgpt-recommends"
+   ],
+   "confidence": "built here: the numbers are read from the scripts in the recipe zip",
+   "decoded": "2026-12-27"
+  },
+  "rl-lab-in-the-panel": {
+   "name": "THE LAB IN THE WEBCAM PANEL: a screen share where the webcam corner shows him in the lab",
+   "trigger": "a screen-share scene: slide on the left, his webcam in the lower right",
+   "motion": {
+    "what": "no motion of its own: only the panel's picture changes, the slide and the layout stay as filmed",
+    "panel": "550 x 680 px at x 1370, y 400 (the standard OBS layout). The lab is cropped closer than full screen (860 px of its 1920) so the robot's head and the lit shelves stay readable beside him",
+    "rule": "the crop never looks past the edge of the camera's own picture, or a straight cut shows in his shoulder"
+   },
+   "assets": {
+    "amber_blue": "themes/robot-lab-2026/graphics/lab-amber-blue.png",
+    "blue_white": "themes/robot-lab-2026/graphics/lab-blue-white.png",
+    "amber": "themes/robot-lab-2026/graphics/lab-amber.png"
+   },
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: only his voice and the bed"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "chatgpt-recommends 0:08.3-0:15.8"
+   ],
+   "browse_cues": [
+    {
+     "src": "chatgpt",
+     "t0": 0.0,
+     "t1": 7.5,
+     "label": "chatgpt-recommends: the first screen share"
+    }
+   ],
+   "used_in": [
+    "chatgpt-recommends"
+   ],
+   "confidence": "built here",
+   "decoded": "2026-12-27"
+  },
+  "rl-face-circle": {
+   "name": "HIS FACE IN A CIRCLE: he talks from a round window in the corner, over a chart",
+   "trigger": "a chart or slide fills the screen while he talks freely, and his face should stay. ON RECORD for the next time (Mike, 2026-12-27: 'just so we can save that on record')",
+   "motion": {
+    "pop": "0.4 s: from 0.4 of its size to 1.05 to 1.0, fading in with it. It leaves with the chart, pushed out by the chapter card",
+    "place": "440 px across, 56 px from the right edge and 56 px from the bottom",
+    "ring": "a 5 px white border; shadow 0 18px 60px, black at 60 percent",
+    "inside": "a 740 x 740 clip that follows his head, the lab blurred 7 px behind him: the robot's head on one side, the lit shelves on the other",
+    "rule": "keep the lower right corner of the chart empty for it. No captions over it"
+   },
+   "assets": {
+    "plate": "themes/robot-lab-2026/graphics/lab-amber-blue.png",
+    "finished_clip": "themes/robot-lab-2026/_source/circle-face-office.mp4"
+   },
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: only his voice and the bed"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "quantum 21:15-21:25"
+   ],
+   "browse_cues": [
+    {
+     "src": "quantum",
+     "t0": 21.9,
+     "t1": 33.8,
+     "label": "quantum: the circle over the last chart of chapter 7"
+    }
+   ],
+   "used_in": [
+    "quantum"
+   ],
+   "confidence": "read from the quantum composition",
+   "decoded": "2026-12-27"
   }
  }
 }

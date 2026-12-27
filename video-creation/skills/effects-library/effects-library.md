@@ -26,7 +26,8 @@ they are just effects, regardless of sound or not."_
   "here is what actually happened" chapter told through documents**: a lightning hit on each big moment, a slow shake
   under each document, one droning bed; **`explainer-2026` ("Explainer") for a short walk-through, 1 to 2 minutes, of
   how to USE a piece of software or a web page**: the real page on one calm board, a large pointer that clicks and
-  types, a chart and a calendar only where his words need a price or a date. One theme per video or per chapter, never
+  types, a chart and a calendar only where his words need a price or a date; **`robot-lab-2026` ("Robot lab") is only a
+  BACKGROUND**, the lab behind him or his face in a circle, and sits under any other theme. One theme per video or per chapter, never
   two themes mixed inside one chapter. Each theme row's `rule` says how it is used whole.
 - **The catalog of record is `video-creation/assets/effects/library.json`**: `devices` (keyed by id, the motion numbers at
   1920x1080, the sound ids and offsets, the asset paths, the source-video cues) + `themes` (keyed by id: source, look,
@@ -128,6 +129,18 @@ adding a device, a `browse_cues` window or a demo render (it skips excerpts alre
    folder under `assets/sfx/` (`sfx-library.md` section 3).
 3. A NEW ENGINE: `remotion/src/effects/<theme>/<Device>.tsx`, parametric (every number from the row is a prop with the
    row's value as default), plus a row in the theme's demo comp; set `engine` on the device row; `check` must PASS.
+
+## 5g. State (2026-12-27)
+
+- **NEW THEME `robot-lab-2026` (label "Robot lab"), captured 2026-12-27.** Mike: "I seem to be asking for that background a
+  lot. Maybe we should add it to an effect", and the circle "just so we can save that on record". It is a BACKGROUND, so it
+  sits under any other theme. **3 devices, 3 lights of one picture, no sound, no engine.**
+  - `rl-lab-behind-him` (full screen), `rl-lab-in-the-panel` (the webcam corner of a screen share), `rl-face-circle` (his
+    face in a round window over a chart).
+  - "Bluish" = `lab-amber-blue.png`, the light Mike asks for.
+  - Files: `themes/robot-lab-2026/CUE-SHEET.md`, the pictures in `graphics/`, the examples and the recipe zip in `_source/`
+    (both git-ignored). Browse page: `browse/robot-lab/gallery.html`.
+  - Not done: the scripts are still two projects' own, kept in the zip, not one shared tool.
 
 ## 5f. State (2026-12-26)
 

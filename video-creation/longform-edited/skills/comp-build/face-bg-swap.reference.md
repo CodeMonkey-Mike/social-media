@@ -93,9 +93,14 @@ Nano Banana Pro backdrop reference: a few credits. A 502 from the CLI still bill
 - Returned audio is the model's own speech: throw it away, re-time the picture to the real voice, keep the spine audio.
 
 ## The wall route (a webcam take against a plain wall, no green screen)
-_Approved in motion on quantum (2026-12-22, F1 to F7, F9 and a circle). His real frames, nothing generated, no credits. The scripts
-are still that project's own (`media/quantum/_previews/face-background/work/`, scene names and outlines written in): move them into
-a shared tool before that folder is recycled, or before the next video needs this._
+_Approved in motion on quantum (2026-12-22, F1 to F7, F9 and a circle); used again on chatgpt-recommends (2026-12-27). His real
+frames, nothing generated, no credits. The lab pictures, the examples and the scripts of both videos are kept in the effects library,
+theme `robot-lab-2026` (`video-creation/assets/effects/themes/robot-lab-2026/`, scripts in `_source/recipe/robot-lab-recipe.zip`). The
+scripts still have each video's times and outlines written in: copy them into the new video's work folder and change those._
+
+**A blurry camera is repaired first:** Topaz iris-3 on Higgsfield (`topaz_video`), fed the raw frames at 480 px high, about 10 credits
+for 14 s (360 px and under invents stubble). Then outline the repaired frames, and mix his colour back from the camera.
+**A spine with gaps in its timestamps:** number frames by COUNT, never by time x 30, or the last frames of the video are missed.
 1. **Frames from the RAW recording, matched to the final spine one for one.** The spine is re-encoded and cut, so find each spine
    frame's own raw frame by picture, and prove it: the difference stays level over the whole window, no spike.
 2. **Outline:** `birefnet-portrait` (ONNX, fp16, on the GPU). Everything inside the outline is forced solid, so no pixel of his face
