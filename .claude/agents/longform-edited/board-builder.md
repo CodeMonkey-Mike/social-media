@@ -150,10 +150,13 @@ whole job is motion that follows his words, with nothing on screen early and not
    sessions edit other files there at the same time).
 2. Bundle once per code change from your own entry, then stills from the bundle (Git Bash, in the Remotion repo):
    ```bash
-   B="$LOCALAPPDATA/Temp/<passage>-bundle"; rm -rf "$B"
+   B="$LOCALAPPDATA/Temp/<passage>-bundle-$(date +%H%M%S)"; echo "$B"
    npx remotion bundle src/<Project><Passage>Entry.tsx --out-dir "$B" --public-dir "<project>/_previews/board/public"
    npx remotion still "$B" <Project><Passage>Review "<project>/_previews/board/qa/<passage>/f<frame>.jpg" --frame <frame> --image-format jpeg --jpeg-quality 82
    ```
+   Every code change gets a NEW bundle folder, and a later command names it by the path printed here. Never delete a
+   folder with `rm -rf`, least of all through a variable: it can stop on a permission question while Mike is away
+   (2026-12-27: two of these commands sat about 20 minutes each). Old bundles in `%LOCALAPPDATA%\Temp` may stay.
    Frame = (spine second - T0) x 30. `<project>` is the absolute path. QA pictures go in that `qa/<passage>/` folder
    and nowhere else.
 3. Put the stills on contact sheets with Pillow (six per sheet at 960x540 is readable) and LOOK at them with the Read
