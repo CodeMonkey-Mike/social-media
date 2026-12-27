@@ -98,8 +98,10 @@ frames, nothing generated, no credits. The lab pictures, the examples and the sc
 theme `robot-lab-2026` (`video-creation/assets/effects/themes/robot-lab-2026/`, scripts in `_source/recipe/robot-lab-recipe.zip`). The
 scripts still have each video's times and outlines written in: copy them into the new video's work folder and change those._
 
-**A blurry camera is repaired first:** Topaz iris-3 on Higgsfield (`topaz_video`), fed the raw frames at 480 px high, about 10 credits
-for 14 s (360 px and under invents stubble). Then outline the repaired frames, and mix his colour back from the camera.
+**A blurry camera can not be saved for full screen.** Topaz iris-3 on Higgsfield (`topaz_video`, the raw frames at 480 px high) was
+tried on chatgpt-recommends and Mike rejected the full-screen scene (2026-12-27, "a blurred overlay over my eyes"): the enhancer
+guesses the eyes, differently from frame to frame. Re-record the scene or cover it. It is for small sizes only (the webcam panel, the
+circle), and the eyes are looked at up close, on many frames, before it is delivered.
 **A spine with gaps in its timestamps:** number frames by COUNT, never by time x 30, or the last frames of the video are missed.
 1. **Frames from the RAW recording, matched to the final spine one for one.** The spine is re-encoded and cut, so find each spine
    frame's own raw frame by picture, and prove it: the difference stays level over the whole window, no spike.
