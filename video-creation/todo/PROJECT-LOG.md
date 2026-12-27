@@ -15,6 +15,7 @@ code) stay in `demos/`, which is gitignored. Here they are only summarized.
 | Area | Read | Public? |
 |---|---|---|
 | AI Engineering Simplified: topic backlog, engineering gaps, video ideas | `aiEngineeringSimplified.md` | yes |
+| Documentary-style video ideas for the crypto channel (six, none picked; 2026-12-27) | `DOCUMENTARY-VIDEOS.md` | yes |
 | Ideas from work demo recordings (19 ideas, top three marked; 18 is Mike's pick of 2026-11-18) | `demos/ideas.md`, `demos/README.md` | **no**, gitignored |
 | What each work demo showed | `demos/demo-notes.md` | **no** |
 | Demo recordings kept on purpose (meeting D, 2026-11-18) | `demos/recordings/` | **no** |
@@ -352,6 +353,11 @@ which needs nothing built: start a run and leave (every run detaches; the run qu
 gate, a failure or the end), open a NEW session after the screenplay is approved and for each gate (resuming the old
 one re-reads all of it), and pre-approve gates with `--approve`. Mike: "My own actions can cause the biggest savings
 of tokens." The file is in git history (`git log --all -- video-creation/todo/SHRINK-MY-SHARE.md`).
+
+**2026-12-27: documentary-style video ideas for the crypto channel (`DOCUMENTARY-VIDEOS.md`).** Mike wants to try a
+documentary-style video, maybe with a new type of editing. Ripple vs. the SEC felt too old to him. Six ideas are
+saved for later: Telegram, Tether, Tornado Cash, Operation Chokepoint 2.0, money before Bitcoin, and Robinhood (his
+own). None picked yet.
 
 ## Open (where we left off)
 
