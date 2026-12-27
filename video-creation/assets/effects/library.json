@@ -554,7 +554,7 @@
    "name": "The robot lab behind Mike, and his face in a circle (kitchen 2026-12-20, quantum 2026-12-23, chatgpt-recommends 2026-12-27)",
    "label": "Robot lab",
    "label_note": "Mike, 2026-12-27: 'I seem to be asking for that background a lot. Maybe we should add it to an effect.' The id robot-lab-2026 is the stable key every doc names.",
-   "source": "Three videos. kitchen (AI Engineering Simplified): seven face scenes in the amber light. quantum (crypto channel): eight face scenes and one circle in the bluish light. chatgpt-recommends (AI Engineering Simplified): one screen-share panel and the last face scene in the bluish light.",
+   "source": "Three videos. kitchen (AI Engineering Simplified): seven face scenes in the amber light. quantum (crypto channel): eight face scenes and one circle in the bluish light. chatgpt-recommends (AI Engineering Simplified): one screen-share panel in the bluish light.",
    "cue_sheet": "themes/robot-lab-2026/CUE-SHEET.md",
    "skill": "video-creation/longform-edited/skills/comp-build/face-bg-swap.reference.md, 'The wall route' = how it is made and which checks every frame gets",
    "look_2026": "One picture of a robotics lab at night: a white humanoid robot standing on the left, lit shelves with a robot arm, robot hands and small rovers, a desk lamp on the right. THREE LIGHTS of the same picture: amber_blue (BLUISH, the one Mike asks for: blue from the left, one white shelf strip, one amber), blue_white (all cool) and amber (the kitchen video's). The picture is always blurred, so it sits behind him as a room.",
@@ -576,7 +576,7 @@
     "quantum (2026-12-23)",
     "chatgpt-recommends (2026-12-27)"
    ],
-   "rule": "pick it when he is on camera in front of a plain wall and the scene should look like a place. It is a BACKGROUND, not a chapter look: it sits under any other theme. His real frames only: nothing about his face is generated. A blurry camera is repaired first (see rl-lab-behind-him). Never mix two lights inside one video.",
+   "rule": "pick it when he is on camera in front of a plain wall and the scene should look like a place. It is a BACKGROUND, not a chapter look: it sits under any other theme. His real frames only: nothing about his face is generated. A full-screen scene needs a camera in focus: a blurry one is re-recorded or covered (see rl-lab-behind-him). Never mix two lights inside one video.",
    "sources": {
     "quantum": {
      "video": "video-creation/assets/effects/themes/robot-lab-2026/_source/quantum-lab-scenes.mp4",
@@ -594,7 +594,7 @@
      "video": "video-creation/assets/effects/themes/robot-lab-2026/_source/chatgpt-lab-scenes.mp4",
      "duration_sec": 21.1,
      "project": "longform-presentation/media/standard/chatgpt-recommends",
-     "note": "two pieces of FINAL-v2: 0:08.3 to 0:15.8, then 2:19.7 to the end"
+     "note": "FINAL-v3 0:08.3 to 0:15.8 (its first 7.5 s are the example; the rest is the rejected v2 close, never show it)"
     }
    }
   }
@@ -4484,7 +4484,7 @@
     "what": "no motion of its own. The lab stands still; if the frame follows his head to keep him centred, the lab moves about a third as far, slowly",
     "picture": "the lab blurred about 5 px at 1080p. His face on the horizontal centre, eye line about 40 percent down",
     "light": "the lamp's orange and the wall's colour come off his skin, hair edge and hands, then the night grade. A soft glow of the lab on his outline, one grain and one vignette over both",
-    "blurry_camera": "Topaz iris-3 on Higgsfield (topaz_video), fed the raw frames at 480 px high: about 10 credits for 14 s. It sharpens, it does not redraw. At 360 px and under it invents stubble. His colour is mixed back from the camera (40 to 65 percent)",
+    "blurry_camera": "A camera that is out of focus can NOT be saved for full screen: Mike rejected it on chatgpt-recommends (2026-12-27, 'a blurred overlay over my eyes'), because the enhancer guesses the eyes frame by frame. Re-record the scene or cover it. Topaz iris-3 (raw frames at 480 px high) is for small sizes only: the webcam panel or the circle",
     "rule": "check EVERY frame: wall colour left on the jaw, flashing pixels, lips against the spine. A hand in fast motion keeps a soft edge: normal"
    },
    "assets": {
@@ -4500,8 +4500,7 @@
    ],
    "reference_cues_main_sequence": [
     "kitchen 0:00-0:31 (F1 to F4)",
-    "quantum 0:00-0:13.9 (F1), 1:01.7 (F2)",
-    "chatgpt-recommends 2:19.7-2:33 (the last scene)"
+    "quantum 0:00-0:13.9 (F1), 1:01.7 (F2)"
    ],
    "browse_cues": [
     {
@@ -4521,18 +4520,11 @@
      "t0": 25.3,
      "t1": 31.4,
      "label": "kitchen: the AMBER light, with captions"
-    },
-    {
-     "src": "chatgpt",
-     "t0": 7.6,
-     "t1": 21.0,
-     "label": "chatgpt-recommends: a blurry camera repaired, bluish light, centred"
     }
    ],
    "used_in": [
     "kitchen",
-    "quantum",
-    "chatgpt-recommends"
+    "quantum"
    ],
    "confidence": "built here: the numbers are read from the scripts in the recipe zip",
    "decoded": "2026-12-27"

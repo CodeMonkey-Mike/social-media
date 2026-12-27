@@ -9,7 +9,9 @@ clocks. How it is made: `video-creation/longform-edited/skills/comp-build/face-b
 | quantum | 0:00-0:13.9, 1:01.7-1:05.7 | bluish | full-screen face, the hook | `rl-lab-behind-him` |
 | quantum | 21:15-21:25 | bluish | the circle, lower right, over the "When does the machine arrive?" chart | `rl-face-circle` |
 | chatgpt-recommends | 0:08.3-0:15.8 | bluish | slide on the left, his webcam panel lower right | `rl-lab-in-the-panel` |
-| chatgpt-recommends | 2:19.7-2:33 | bluish | full-screen face, the last scene, from a blurry camera | `rl-lab-behind-him` |
+
+A full-screen scene from a blurry camera was tried on chatgpt-recommends and rejected by Mike (2026-12-27): the repaired eyes
+looked wrong. It was covered instead.
 
 kitchen and quantum have more face scenes later on; these are the ones kept as examples.
 
