@@ -21,6 +21,7 @@ table or the track docs that reference them).
 | `defumbler/` | `defumbler.md` | `/defumbler` | Remove false starts/retakes WITHOUT clipping words (silence-segmented chunk-map; cut only in silence). Track-agnostic. |
 | `filler-removal/` | `filler-removal.md` | — | **Phase 5C**: strip `um`/`uh`/`you know`/discourse-`like` from a FINISHED clip. Whisper de-disfluences and whole-clip alignment lies, so detection uses **windowed** decoding (10s/3s) + a per-splice clipped-neighbour gate. Ceiling 8%. |
 | `desilencer/` | `desilencer.md` | — | Remove silence / tighten pacing (dual-threshold −57/−52 RMS + declick; min-silence duration is the only knob). The ONE silence tool; all tracks use it. |
+| `loudness/` | `loudness.md` | — | Every finished longform / presentation video leaves at YouTube's level (-14 LUFS): `loudness/youtube_level.py raise \| check`. The graphs and the presentation tools run it by themselves (2026-12-28). |
 | `elevenlabs-lipsync/` | `SKILL.md` | — | ElevenLabs lip-sync (UI-only; driven via Playwright). |
 | `envato-broll/` | `SKILL.md` | — | Source stock video b-roll from Envato Elements. |
 | `gaze/` | `SKILL.md` | — | Camera-look / gaze detection (mandatory refine step). |

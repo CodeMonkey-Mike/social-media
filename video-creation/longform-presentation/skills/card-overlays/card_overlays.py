@@ -35,6 +35,9 @@ from typing import Any
 
 from card_overlays_types import Layout, Rect
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "skills" / "loudness"))
+from youtube_level import level_or_stop  # noqa: E402
+
 IN_FRAMES, OUT_S = 11, 0.3
 FULL = {'x': 0, 'y': 0, 'w': 1920, 'h': 1080}
 
@@ -276,6 +279,7 @@ def render(spec: dict[str, Any], fps: int) -> None:
     n_spine = ffprobe(spec['spine'], 'stream=nb_frames')[0]
     n_out = ffprobe(spec['out'], 'stream=nb_frames')[0]
     print(f'frames: spine {n_spine}  out {n_out}', 'OK' if n_spine == n_out else 'MISMATCH (timing drifted, do not deliver)')
+    level_or_stop(Path(spec['out']))
 
 
 def qa(spec: dict[str, Any]) -> None:

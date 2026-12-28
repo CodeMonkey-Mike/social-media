@@ -21,7 +21,7 @@ import argparse, glob, json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from spot_common import load_resolved, timeline, audio_format, middle_audio_graph, describe  # noqa: E402
+from spot_common import load_resolved, timeline, audio_format, middle_audio_graph, describe, encode_final  # noqa: E402
 
 
 def probe(p: str) -> tuple[int, int, float, int]:
@@ -98,13 +98,7 @@ def main() -> None:
            "-c:v", "libx264", "-crf", str(args.crf), "-preset", "medium", "-pix_fmt", "yuv420p", "-r", str(fps),
            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", args.out]
     print("encoding ->", args.out, flush=True)
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    try:
-        os.remove(fc_path)
-    except OSError:
-        pass
-    if r.returncode != 0:
-        print("FFMPEG FAIL:\n", r.stderr[-2500:]); sys.exit(1)
+    encode_final(cmd, fc_path, args.out)
 
     vd, ad = stream_dur(args.out, "v"), stream_dur(args.out, "a")
     expect = edit_total + tl["pause_total"]  # the EDIT plus the inserted pauses (the middle replaces, never shortens)

@@ -36,6 +36,8 @@ from scipy.io import wavfile
 # Types: the checker's environment has no numpy or scipy, so an audio array is typed Any.
 
 VC = Path(__file__).resolve().parents[3]  # video-creation/
+sys.path.insert(0, str(VC / "skills" / "loudness"))
+from youtube_level import level_or_stop  # noqa: E402
 LIBRARY = VC / "assets/music/library.json"
 SR = 48000
 XF = 4.0            # s, equal-power crossfade at every loop join (a drone hides it)
@@ -145,6 +147,7 @@ def main() -> None:
                                        "stream=nb_read_packets", "-of", "csv=p=0", str(p)], capture_output=True, text=True).stdout.strip()
     fi, fo = frames(video), frames(out)
     ok = fi == fo and abs(duration(out) - vlen) < 0.1
+    level_or_stop(out)
     print(f"bed peak {peak:.1f} dBFS; {out}")
     print(f"DRONE-BED {'PASS' if ok else 'FAIL'} track={track['id']} voice={voice:.1f} bed={voice - a.under:.1f} under={a.under:.0f} "
           f"frames={fo} (master {fi})")
