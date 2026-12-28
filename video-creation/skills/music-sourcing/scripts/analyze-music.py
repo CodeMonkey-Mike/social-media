@@ -46,14 +46,14 @@ from pathlib import Path
 from typing import Any  # a numpy audio array: the type checker's environment has no numpy
 
 import numpy as np
-from music_sourcing_types import FileAnalysis, Segment
+from music_segments import ENV_WIN_SEC, segment_runs
+from music_sourcing_types import FileAnalysis, Section
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 VC_ROOT = SCRIPT_DIR.parent.parent.parent          # .../video-creation
 LIBRARY = VC_ROOT / "assets" / "music" / "library.json"
 
 SR = 22050
-ENV_WIN_SEC = 2
 AUDIO_EXTS = {".wav", ".mp3"}
 EPS = 1e-12
 
@@ -144,60 +144,6 @@ def aggression_score(mean_db: float, onsets_per_sec: float) -> int:
 
 # ---------- shape classification ----------
 
-LEVEL_RANK = {"low": 0, "mid": 1, "high": 2}
-
-
-def level_of(digit: int) -> str:
-    return "low" if digit <= 3 else ("mid" if digit <= 6 else "high")
-
-
-def segment_runs(digits: list[int]) -> list[Segment]:
-    n = len(digits)
-    if n == 0:
-        return []
-    min_run = min(3, max(1, n // 3))
-    runs = []                                              # [level, start_win, end_win)
-    for i, d in enumerate(digits):
-        lv = level_of(d)
-        if runs and runs[-1][0] == lv:
-            runs[-1][2] = i + 1
-        else:
-            runs.append([lv, i, i + 1])
-    merged = []
-    for r in runs:                                         # absorb short runs into the previous
-        if merged and (r[2] - r[1]) < min_run:
-            merged[-1][2] = r[2]
-        else:
-            merged.append(r)
-    if len(merged) >= 2 and (merged[0][2] - merged[0][1]) < min_run:
-        merged[1][1] = merged[0][1]                        # short FIRST run folds forward
-        merged.pop(0)
-    dedup = []                                             # re-merge same-level neighbors
-    for r in merged:
-        if dedup and dedup[-1][0] == r[0]:
-            dedup[-1][2] = r[2]
-        else:
-            dedup.append(r)
-    segs: list[Segment] = []
-    for i, (lv, a, b) in enumerate(dedup):
-        last = i == len(dedup) - 1
-        if last and i > 0 and LEVEL_RANK[lv] < LEVEL_RANK[dedup[i - 1][0]]:
-            kind = "outro"                                 # only a distinct final drop-off
-        elif lv == "high":
-            kind = "peak"
-        elif lv == "mid":
-            kind = "build" if (not last and dedup[i + 1][0] == "high") else "bed"
-        else:  # low
-            if i == 0 and not last:
-                kind = "intro"
-            elif not last and dedup[i + 1][0] in ("mid", "high"):
-                kind = "build"
-            else:
-                kind = "breakdown"
-        segs.append({"t": [a * ENV_WIN_SEC, b * ENV_WIN_SEC], "level": lv, "kind": kind})
-    return segs
-
-
 def classify_opening(digits: list[int], x: Any, track_mean_db: float,
                      aggression: int) -> str:
     if digits and digits[0] >= 7 and aggression >= 60:
@@ -270,8 +216,26 @@ def parse_role(name: str, dur: int, primary_dur: int | None) -> str | None:
     return None
 
 
+def roles_of_file(tag: str, a: dict[str, Any], mix: str | None) -> set[str]:
+    """What one analyzed file can be used for; tag is "primary" for the master, a section cut's file name otherwise."""
+    roles: set[str] = set()
+    if a["aggression"] >= 60:
+        roles.add("hype_peak")
+        if a["opening"] != "ambient":
+            roles.add("intro_hype")
+    if a["aggression"] <= 45 and mix == "instrumental":
+        roles.add("explainer_bed")
+    segs = a.get("segments") or []
+    # a section cut's hard_stop is a chop artifact, not a musical ending; only a real
+    # hit+ring-out (epic_hit) counts on cuts, hard_stop only on the master itself
+    ends_big = a["ending"] == "epic_hit" or (tag == "primary" and a["ending"] == "hard_stop")
+    if ends_big and segs and segs[-1]["level"] == "high":
+        roles.add("epic_outro")
+    return roles
+
+
 def derive_roles(track: dict[str, Any]) -> list[str]:
-    roles = set()
+    roles: set[str] = set()
     files = [("primary", track.get("analysis"), parse_mix(track.get("primary_file", "")))]
     for s in track.get("sections", []):
         if isinstance(s, dict):
@@ -279,77 +243,104 @@ def derive_roles(track: dict[str, Any]) -> list[str]:
     for tag, a, mix in files:
         if not a:
             continue
-        if a["aggression"] >= 60:
-            roles.add("hype_peak")
-            if a["opening"] != "ambient":
-                roles.add("intro_hype")
-        if a["aggression"] <= 45 and mix == "instrumental":
-            roles.add("explainer_bed")
-        segs = a.get("segments") or []
-        # a section cut's hard_stop is a chop artifact, not a musical ending; only a real
-        # hit+ring-out (epic_hit) counts on cuts, hard_stop only on the master itself
-        ends_big = a["ending"] == "epic_hit" or (tag == "primary" and a["ending"] == "hard_stop")
-        if ends_big and segs and segs[-1]["level"] == "high":
-            roles.add("epic_outro")
+        roles |= roles_of_file(tag, a, mix)
     return sorted(roles)
 
 
-def analyze_track(track: dict[str, Any], dry: bool) -> None:
-    folder_rel = track.get("folder")
-    primary = track.get("primary_file")
-    if not folder_rel and "/" in (track.get("file") or ""):
-        # legacy entry shape ({file: "<Folder>/<name>"}): normalize in place
+def normalize_legacy_entry(track: dict[str, Any]) -> None:
+    """Give an entry of the legacy shape ({file: "<Folder>/<name>"}) its folder and primary_file, in place."""
+    if not track.get("folder") and "/" in (track.get("file") or ""):
         d, _, base = track["file"].rpartition("/")
-        folder_rel = "assets/music/" + d
-        primary = primary or base
-        track["folder"] = folder_rel
-        track["primary_file"] = primary
+        track["folder"] = "assets/music/" + d
+        track["primary_file"] = track.get("primary_file") or base
         print(f"  (normalized legacy entry -> folder + primary_file)")
-    if not folder_rel:
-        raise RuntimeError("entry has no folder / primary_file / file keys")
-    folder = VC_ROOT / folder_rel
+
+
+def audio_files(folder: Path) -> list[Path]:
+    """The sounds of a track folder, sorted; an empty list, and a line that says why, when there is nothing to measure."""
     if not folder.is_dir():
         print(f"  !! folder missing: {folder}")
-        return
+        return []
     audio = sorted(p for p in folder.iterdir()
                    if p.is_file() and p.suffix.lower() in AUDIO_EXTS)
     if not audio:
         print(f"  !! no audio files in {folder}")
-        return
-    results = {}
+    return audio
+
+
+def measure_files(audio: list[Path]) -> dict[str, FileAnalysis]:
+    results: dict[str, FileAnalysis] = {}
     for p in audio:
         print(f"  measuring {p.name} ...", flush=True)
         results[p.name] = analyze_file(p)
+    return results
 
-    primary_dur = results.get(primary, {}).get("duration_sec")
+
+def pick_section_files(names: list[str], primary: str | None) -> list[str]:
+    """The section cuts among a track's measured files."""
+    section_files = [n for n in names if n != primary]
+    # drop an mp3 twin when the same take exists as wav (or IS the primary, e.g. a
+    # duplicate-encode master like corporate's .wav + .mp3 pair)
+    twins = {n[: n.rfind(".")] for n in section_files if n.lower().endswith(".wav")}
+    if primary and "." in primary:
+        twins.add(primary[: primary.rfind(".")])
+    return [n for n in section_files
+            if (n.lower().endswith(".wav") or n[: n.rfind(".")] not in twins)
+            and n[: n.rfind(".")] != (primary[: primary.rfind(".")] if primary else "")]
+
+
+def section_blocks(section_files: list[str], results: dict[str, FileAnalysis], primary_dur: int | None) -> list[Section]:
+    """The `sections` objects of a track."""
+    return [{
+        "file": n,
+        "mix": parse_mix(n),
+        "role": parse_role(n, results[n]["duration_sec"], primary_dur),
+        "len_sec": results[n]["duration_sec"],
+        "analysis": results[n],
+    } for n in section_files]
+
+
+def warn_sections_gone(old_sections: Any, section_files: list[str], primary: str | None) -> None:
+    """Say which files of an old-style `sections` list (plain file names) are not in the folder."""
+    if isinstance(old_sections, list) and old_sections and isinstance(old_sections[0], str):
+        on_disk = set(section_files)
+        missing = [s for s in old_sections if s not in on_disk and s != primary]
+        if missing:
+            print(f"  !! sections listed in catalog but not on disk top-level: {missing}")
+
+
+def print_summary(names: list[str], results: dict[str, FileAnalysis], roles: list[str]) -> None:
+    """A track's closing lines: one for each file, then its roles."""
+    for name in names:
+        a = results[name]
+        print(f"    {name}: {a['duration_sec']}s mean {a['mean_db']} dB aggr {a['aggression']} "
+              f"open {a['opening']} end {a['ending']} env {a['env']}")
+    print(f"  roles: {roles}")
+
+
+def analyze_track(track: dict[str, Any], dry: bool) -> None:
+    """Measure a track's files and write what they say into its entry."""
+    normalize_legacy_entry(track)
+    folder_rel = track.get("folder")
+    primary = track.get("primary_file")
+    if not folder_rel:
+        raise RuntimeError("entry has no folder / primary_file / file keys")
+    audio = audio_files(VC_ROOT / folder_rel)
+    if not audio:
+        return
+    results = measure_files(audio)
+
+    primary_dur = results[primary]["duration_sec"] if primary in results else None
     if primary in results:
         track["analysis"] = results[primary]
     else:
         print(f"  !! primary_file {primary} not found on disk; skipping track-level analysis")
 
     old_sections = track.get("sections")
-    section_files = [n for n in results if n != primary]
-    # drop an mp3 twin when the same take exists as wav (or IS the primary, e.g. a
-    # duplicate-encode master like corporate's .wav + .mp3 pair)
-    twins = {n[: n.rfind(".")] for n in section_files if n.lower().endswith(".wav")}
-    if primary and "." in primary:
-        twins.add(primary[: primary.rfind(".")])
-    section_files = [n for n in section_files
-                     if (n.lower().endswith(".wav") or n[: n.rfind(".")] not in twins)
-                     and n[: n.rfind(".")] != (primary[: primary.rfind(".")] if primary else "")]
+    section_files = pick_section_files(list(results), primary)
     if section_files:
-        track["sections"] = [{
-            "file": n,
-            "mix": parse_mix(n),
-            "role": parse_role(n, results[n]["duration_sec"], primary_dur),
-            "len_sec": results[n]["duration_sec"],
-            "analysis": results[n],
-        } for n in section_files]
-    if isinstance(old_sections, list) and old_sections and isinstance(old_sections[0], str):
-        on_disk = set(section_files)
-        missing = [s for s in old_sections if s not in on_disk and s != primary]
-        if missing:
-            print(f"  !! sections listed in catalog but not on disk top-level: {missing}")
+        track["sections"] = section_blocks(section_files, results, primary_dur)
+    warn_sections_gone(old_sections, section_files, primary)
 
     if "energy_measured" in track:
         print("  (removing superseded hand-made energy_measured block)")
@@ -360,50 +351,48 @@ def analyze_track(track: dict[str, Any], dry: bool) -> None:
         track["analysis_complete"] = True
         track["analyzed_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
-    for name in ([primary] if primary in results else []) + section_files:
-        a = results[name]
-        print(f"    {name}: {a['duration_sec']}s mean {a['mean_db']} dB aggr {a['aggression']} "
-              f"open {a['opening']} end {a['ending']} env {a['env']}")
-    print(f"  roles: {track['roles']}")
+    print_summary(([primary] if primary in results else []) + section_files, results, track["roles"])
 
 
 # ---------- main ----------
 
-def main() -> None:
-    argv = sys.argv[1:]
-    limit = None
-    if "--limit" in argv:
-        i = argv.index("--limit")
-        limit = int(argv[i + 1])
-        del argv[i:i + 2]
-    dry = "--dry-run" in argv
-    force = "--force" in argv
-    args = [a for a in argv if not a.startswith("--")]
-    do_all = "--all" in argv
-    if "--file" in argv:
-        if not args:
-            sys.exit("usage: analyze-music.py --file <path> [...]")
-        out = {}
-        for p in args:
-            path = Path(p)
-            if not path.is_file():
-                sys.exit(f"not a file: {p}")
-            out[path.name] = analyze_file(path)
-        print(json.dumps(out, indent=1))
-        return
-    if not do_all and not args:
-        sys.exit("usage: analyze-music.py <track-id> [--dry-run] | --all [--force] [--dry-run] "
-                 "| --file <path> [...]")
+def take_limit(argv: list[str]) -> int | None:
+    """Take `--limit N` out of the arguments -> N, or None when it isn't there."""
+    if "--limit" not in argv:
+        return None
+    i = argv.index("--limit")
+    limit = int(argv[i + 1])
+    del argv[i:i + 2]
+    return limit
 
-    lib = json.loads(LIBRARY.read_text(encoding="utf-8"))
-    targets = lib["tracks"] if do_all else [t for t in lib["tracks"] if t["id"] in args]
+
+def print_analyses(args: list[str]) -> None:
+    """--file: the analysis of each path as JSON, and nothing written."""
+    if not args:
+        sys.exit("usage: analyze-music.py --file <path> [...]")
+    out: dict[str, FileAnalysis] = {}
+    for p in args:
+        path = Path(p)
+        if not path.is_file():
+            sys.exit(f"not a file: {p}")
+        out[path.name] = analyze_file(path)
+    print(json.dumps(out, indent=1))
+
+
+def pick_tracks(tracks: list[dict[str, Any]], do_all: bool, args: list[str]) -> list[dict[str, Any]]:
+    """Every track of the library, or those whose id is in args; it ends the run when there are none."""
+    targets = tracks if do_all else [t for t in tracks if t["id"] in args]
     if not targets:
         sys.exit(f"no track with id {args!r} in {LIBRARY}")
+    return targets
 
+
+def analyze_tracks(targets: list[dict[str, Any]], skip_complete: bool, limit: int | None, dry: bool) -> list[str]:
+    """Analyze one track after another, at most `limit` of them -> the ids of those that failed."""
     done = 0
-    failed = []
+    failed: list[str] = []
     for track in targets:
-        if do_all and not force and track.get("analysis_complete"):
+        if skip_complete and track.get("analysis_complete"):
             continue
         if limit is not None and done >= limit:
             break
@@ -414,12 +403,12 @@ def main() -> None:
             print(f"  !! FAILED {track['id']}: {e}")
             failed.append(track["id"])
         done += 1
+    return failed
 
-    if dry:
-        print("(dry-run: library.json NOT written)")
-        return
 
-    out = {}
+def with_analysis_note(lib: dict[str, Any]) -> dict[str, Any]:
+    """The library with ANALYSIS_NOTE in it: where it stands already, else after $schema_note, else first."""
+    out: dict[str, Any] = {}
     for k, v in lib.items():                     # keep $analysis_note near the top
         out[k] = v
         if k == "$schema_note":
@@ -431,8 +420,32 @@ def main() -> None:
         if lib_note is not None:
             out = lib
             out["$analysis_note"] = ANALYSIS_NOTE
+    return out
 
-    text = json.dumps(out, ensure_ascii=False, indent=1)
+
+def main() -> None:
+    argv = sys.argv[1:]
+    limit = take_limit(argv)
+    dry = "--dry-run" in argv
+    force = "--force" in argv
+    args = [a for a in argv if not a.startswith("--")]
+    do_all = "--all" in argv
+    if "--file" in argv:
+        print_analyses(args)
+        return
+    if not do_all and not args:
+        sys.exit("usage: analyze-music.py <track-id> [--dry-run] | --all [--force] [--dry-run] "
+                 "| --file <path> [...]")
+
+    lib = json.loads(LIBRARY.read_text(encoding="utf-8"))
+    targets = pick_tracks(lib["tracks"], do_all, args)
+    failed = analyze_tracks(targets, do_all and not force, limit, dry)
+
+    if dry:
+        print("(dry-run: library.json NOT written)")
+        return
+
+    text = json.dumps(with_analysis_note(lib), ensure_ascii=False, indent=1)
     LIBRARY.write_bytes(text.encode("utf-8"))    # LF, no trailing newline: matches existing file
     print(f"wrote {LIBRARY}")
     if failed:

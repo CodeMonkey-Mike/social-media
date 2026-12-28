@@ -92,3 +92,12 @@ class FileAnalysis(TypedDict):
     segments: list[Segment]
     opening: str
     ending: str
+
+
+class Section(TypedDict):
+    """One section cut in the `sections` analyze-music.py writes for a track."""
+    file: str
+    mix: str | None
+    role: str | None
+    len_sec: int
+    analysis: FileAnalysis
