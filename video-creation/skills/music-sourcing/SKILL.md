@@ -207,6 +207,7 @@ video-creation/skills/music-sourcing/
     soundstripe.py     <- the skill (search + download)
     analyze-music.py   <- waveform analyzer (env sparkline / aggression / segments -> library.json, §2c)
     music_segments.py  <- the env sparkline merged into segments (level + kind), for analyze-music.py
+    music_sourcing_types.py <- the shapes of the data that five of these scripts build or read (types only)
     algolia_key.py     <- reads the public search key (env SOUNDSTRIPE_ALGOLIA_KEY, else ../.algolia-key)
     download_ss_sfx.py <- one Soundstripe SOUND EFFECT + its metadata sidecar
     _playlist_enum.py, _playlist_download.py, _register_playlist.py <- the playlist flow (§2b)
