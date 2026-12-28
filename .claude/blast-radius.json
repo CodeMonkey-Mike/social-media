@@ -6,14 +6,15 @@
      "why": "A force push rewrites history that others built on, so push a new commit instead."},
 
     {"name": "own-branches-only", "size": "deny", "builtin": "delete-remote-branch",
-     "allow": ["kitchen/*", "orders/*"],
-     "why": "Only the kitchen's own remote branches (kitchen/*, orders/*) are deleted, because any other branch is Mike's or a session's work."},
+     "allow": ["kitchen/*", "orders/*", "task/*"],
+     "why": "Only the kitchen's own remote branches (kitchen/*, orders/*, task/*) are deleted, because any other branch is Mike's or a session's work."},
 
     {"name": "no-push-to-master", "size": "kitchen", "builtin": "push-to-default-branch",
      "why": "Code reaches master through a pull request that CI checks and claude[bot] reviews, and only a session pushes pipeline output straight to master (CLAUDE.md), so push your own branch instead."},
 
     {"name": "kitchen-branches-only", "size": "kitchen", "builtin": "push-outside-kitchen-branches",
-     "why": "The kitchen pushes only its own kitchen/* branches, because every other branch is Mike's or a session's."},
+     "allow": ["feat/*", "fix/*", "task/*", "kitchen/*"],
+     "why": "The kitchen pushes only its order's branch (feat/*, fix/*) and its tickets' (task/*), because every other branch is Mike's or a session's."},
 
     {"name": "no-skipped-hooks", "size": "kitchen", "builtin": "no-verify",
      "why": "The commit hook runs the repo's checks, so fix what it reports instead of skipping it."},
