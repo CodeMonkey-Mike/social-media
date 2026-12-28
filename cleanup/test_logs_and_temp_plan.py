@@ -101,20 +101,59 @@ def test_exactly_30_days_is_not_yet_too_old(repo: FakeRepo) -> None:
 
 
 def test_what_comes_before_what(repo: FakeRepo, git: FakeGit) -> None:
-    """Tracked, then in progress, then the age. Git's list is compared in any case."""
-    git.tracks = [f"{LIVE}/Agent-LIVE.log", f"{POSTS_TMP}/KEPT.txt"]
-    repo.write_all(f"{POSTS_TMP}/kept.txt", f"{LIVE}/agent-live.log", f"{LIVE}/open-proj.log", days=90)
+    """Tracked, then in progress, then the age. Git's list is compared in any case, and it alone keeps an old log of
+    nothing in progress."""
+    git.tracks = [f"{LIVE}/Agent-LIVE.log", f"{LIVE}/Agent-DONE.log", f"{POSTS_TMP}/KEPT.txt"]
+    repo.write_all(f"{POSTS_TMP}/kept.txt", f"{LIVE}/agent-done.log", f"{LIVE}/agent-live.log", f"{LIVE}/open-proj.log",
+                   days=90)
     repo.write(f"{LIVE}/new-live.log")
     plan = T.plan(repo.root)
     assert plan["recycle"] == []
     assert repo.shown(plan["skipped"]) == [
-        (f"{POSTS_TMP}/kept.txt", TRACKED), (f"{LIVE}/agent-live.log", TRACKED),
+        (f"{POSTS_TMP}/kept.txt", TRACKED), (f"{LIVE}/agent-done.log", TRACKED), (f"{LIVE}/agent-live.log", TRACKED),
         (f"{LIVE}/new-live.log", "run log of live, still in progress"),
         (f"{LIVE}/open-proj.log", "run log of open-proj, still in progress")]
 
 
+def test_an_old_log_of_anything_in_progress_stays(repo: FakeRepo) -> None:
+    """Its name holds the batch's or the project's as a whole word: at either end, or between any two of - _ . @ and a
+    space, in any case. Any batch that isn't completed is in progress, a number counts as its text, and a sign in a name
+    is only that sign."""
+    repo.batches({"batch": "live", "status": "active"}, {"batch": 2049, "status": "archived"},
+                 {"batch": "kas+tao", "status": "paused"}, {"batch": "done", "status": "completed"})
+    owners = {"LIVE.log": "live", "a-live-b.log": "live", "a_live_b.log": "live", "a.live.b.log": "live",
+              "a@live@b.log": "live", "a live b.log": "live", "a-2049.log.err": "2049", "a-kas+tao.log.exit": "kas+tao",
+              "a-open-proj.log.watcher": "open-proj"}
+    repo.write_all(*(f"{LIVE}/{name}" for name in owners), f"{LIVE}/a-done.log", f"{LIVE}/alive.log", days=90)
+    plan = T.plan(repo.root)
+    assert repo.shown(plan["recycle"]) == [(f"{LIVE}/a-done.log", OLD_LOG), (f"{LIVE}/alive.log", OLD_LOG)]
+    assert dict(repo.shown(plan["skipped"])) == {
+        f"{LIVE}/{name}": f"run log of {owner}, still in progress" for name, owner in owners.items()}
+
+
+def test_a_project_that_cannot_be_read_counts_as_in_progress(repo: FakeRepo, monkeypatch: pytest.MonkeyPatch) -> None:
+    def states(cfg: object) -> list[tuple[Path, str]]:
+        return [(Path("shut"), "unreadable: access denied"), (Path("bare"), "empty"), (Path("ready"), "complete")]
+    monkeypatch.setattr(T.cache_cleanup, "project_states", states)
+    repo.write_all(*(f"{LIVE}/a-{name}.log" for name in ("bare", "ready", "shut")), days=90)
+    plan = T.plan(repo.root)
+    assert repo.shown(plan["recycle"]) == [(f"{LIVE}/a-bare.log", OLD_LOG), (f"{LIVE}/a-ready.log", OLD_LOG)]
+    assert repo.shown(plan["skipped"]) == [(f"{LIVE}/a-shut.log", "run log of shut, still in progress")]
+
+
+def test_only_the_temp_folder_the_rules_name_is_swept(repo: FakeRepo) -> None:
+    """Not video-creation's cache/, nor a tmp/ in it; and no tmp/ of a folder that is no area, or deeper in one."""
+    for folder in ("video-creation/cache", "video-creation/tmp", "elsewhere/tmp", "schedule-tweets/data/tmp", "tmp"):
+        repo.write(f"{folder}/a.png", days=90)
+    plan = T.plan(repo.root)
+    assert (plan["recycle"], plan["skipped"], plan["prune_roots"]) == ([], [], [])
+
+
 def test_only_a_log_file_directly_in_a_log_folder_is_listed(repo: FakeRepo) -> None:
-    repo.write_all(f"{LIVE}/lane_runs.json", f"{LIVE}/deep/a.log", f"{LIVE}/b.log/c.txt", f"{LIVE}/d.LOG.err", days=90)
+    """Every other file and folder stays, however old: also one whose name only looks like a log's."""
+    repo.write_all(f"{LIVE}/lane_runs.json", f"{LIVE}/deep/a.log", f"{LIVE}/b.log/c.txt", f"{LIVE}/d.LOG.err",
+                   f"{LIVE}/e.log.txt", f"{LIVE}/catalog", days=90)
+    repo.age_all(f"{LIVE}/deep", f"{LIVE}/b.log", days=90)
     repo.link(f"{LIVE}/linked.log", f"{LIVE}/deep")
     plan = T.plan(repo.root)
     assert repo.shown(plan["recycle"]) == [(f"{LIVE}/d.LOG.err", OLD_LOG)]
@@ -136,10 +175,19 @@ def test_when_git_cannot_list_nothing_is_planned(repo: FakeRepo, git: FakeGit, c
     assert (said.out, said.err) == ("", NO_GIT)
 
 
+@pytest.mark.parametrize("text", ["{ not json", '{"batches": 7}', None, "the projects"])
 def test_when_the_names_in_progress_cannot_be_read_only_temp_files_are_planned(
-        repo: FakeRepo, capsys: pytest.CaptureFixture[str]) -> None:
-    """No log is listed, not even as kept, and the temp folders are still pruned."""
-    repo.write("batches.json", text="{ not json")
+        repo: FakeRepo, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, text: str | None) -> None:
+    """batches.json is broken, has another shape or isn't there, or a folder that holds the projects can't be listed. No
+    log is listed, not even as kept, and the temp folders are still pruned."""
+    def shut(cfg: object) -> list[tuple[Path, str]]:
+        raise PermissionError("access denied")
+    if text == "the projects":
+        monkeypatch.setattr(T.cache_cleanup, "project_states", shut)
+    elif text is None:
+        Path(repo.path("batches.json")).unlink()
+    else:
+        repo.write("batches.json", text=text)
     repo.write_all(f"{POSTS_TMP}/a.png", f"{LIVE}/a.log", days=90)
     repo.write_all(f"{POSTS_TMP}/b.png", f"{LIVE}/b.log")
     plan = T.plan(repo.root)

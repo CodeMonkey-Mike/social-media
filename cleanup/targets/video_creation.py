@@ -328,7 +328,7 @@ def plan(repo_root: str, age_days_max: int = 30) -> Plan:
     plan_shorts_folders(shorts_dir, shorts_batch_by_dir, keep, bin_)
     sweep_clip_artifacts(shorts_dir, shorts_batch_by_dir, bin_)
 
-    out = os.path.abspath(os.path.join(str(remotion_dir()), "out"))   # normalised: compared with active_out_dirs below
+    out = os.path.abspath(os.path.join(str(remotion_dir()), "out"))   # normalised: plan_render_folders compares it with active_out_dirs
     plan_render_folders(out, active_batch_dirs(batches, repo_root), keep, bin_)
     remotion = os.path.abspath(str(remotion_dir()))
     sweep_remotion_root(remotion, bin_)

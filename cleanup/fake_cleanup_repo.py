@@ -42,7 +42,8 @@ class FakeRepo:
         os.mkdir(self.root)
         stop_the_clock(patch)
         hide_the_real_remotion(patch, tmp_path)
-        remotion = tmp_path / "remotion"
+        # Not in its shortest form, on purpose: a plan that compares it with a batch's folders has to shorten it first.
+        remotion = tmp_path / "repo" / ".." / "remotion"
         for module in (sibling_repos, video_creation):
             patch.setattr(module, "remotion_dir", lambda: remotion)
 
@@ -66,6 +67,15 @@ class FakeRepo:
     def age(self, rel: str, days: float) -> None:
         when = (NOW - round(days * DAY)) * 10**9
         os.utime(self.path(rel), ns=(when, when))
+
+    def age_all(self, *rels: str, days: float) -> None:
+        """Each of these with everything in it, last written `days` days ago. A folder a rule keeps gets this after its
+        last file is written: only an old one shows that it is the rule that keeps it, and not its age."""
+        for rel in rels:
+            self.age(rel, days)
+            for folder, folders, files in os.walk(self.path(rel)):
+                for name in folders + files:
+                    self.age(os.path.join(folder, name), days)
 
     def link(self, rel: str, to: str) -> None:
         """A junction (a folder link Windows makes without asking for rights) at `rel`."""

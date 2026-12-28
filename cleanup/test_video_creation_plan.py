@@ -14,6 +14,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fake_cleanup_repo import SECOND, FakeRepo, hide_the_real_remotion  # noqa: E402
 from targets import video_creation as T  # noqa: E402
+import sibling_repos  # noqa: E402
+
+EARLY_LOOK_UP = sibling_repos.remotion_dir          # taken before any test puts its stand-in there
 
 LSR = "video-creation/livestream-repurpose"
 SHORTS = "video-creation/shorts"
@@ -129,14 +132,25 @@ def test_nothing_there_plans_nothing(repo: FakeRepo) -> None:
 @pytest.mark.parametrize("text", ["{ not json", '["a list"]', '{"batches": 7}', '{"batches": {"done": 1}}',
                                   '{"batches": ["done", null]}'])
 def test_a_registry_that_cannot_be_read_names_no_batch(repo: FakeRepo, text: str) -> None:
+    """The project assets, the transcripts and the projects then all stay, however old they are."""
     write_the_shared_side(repo)
     write_the_projects(repo)
+    repo.age_all("video-creation", days=900)
     repo.write("batches.json", text=text)
     plan = T.plan(repo.root)
     assert not [e for e in plan["recycle"] + plan["skipped"] if " batch (" in e["reason"]]
     assert (f"{OUT}/live", "render folder — not an active batch") in repo.shown(plan["recycle"])
-    assert (f"{EDITED}/edit-live", "longform-edited project — not in batch registry (left alone)") in repo.shown(
-        plan["skipped"])
+    projects = [("longform-presentation/deck-lecture", f"{PRES}/deck-lecture/lecture"),
+                ("longform-presentation/standard", f"{PRES}/standard/pres"), ("longform-edited", f"{EDITED}/edit-done"),
+                ("longform-edited", f"{EDITED}/edit-live"), ("vertical-ai-persona", f"{PERSONA}/face-done"),
+                ("vertical-ai-persona", f"{PERSONA}/face-new"), ("yuli-y-ana", f"{YULI}/kitchen")]
+    assert repo.shown(plan["skipped"]) == [
+        ("video-creation/assets/projects/done/chart.png", 'project asset — batch "done" not in registry'),
+        ("video-creation/assets/projects/live/chart.png", 'project asset — batch "live" not in registry'),
+        ("video-creation/assets/STYLE-GUIDE.md", SHARED),
+        (f"{LSR}/transcripts/done LOW BPS", "transcript folder — not in batch registry"),
+        (f"{LSR}/transcripts/live LOW BPS", "transcript folder — not in batch registry"),
+        *((path, f"{track} project — not in batch registry (left alone)") for track, path in projects)]
 
 
 def test_the_age_is_30_days_unless_the_engine_says_another(repo: FakeRepo) -> None:
@@ -157,3 +171,9 @@ def test_a_test_that_names_no_remotion_folder_fails(tmp_path: Path) -> None:
     """The stand-in's own guard: without a FakeRepo the plan stops before it lists anything of Remotion's."""
     with pytest.raises(AssertionError, match="names no Remotion folder"):
         T.plan(str(tmp_path))
+
+
+def test_a_look_up_taken_before_the_guard_finds_no_remotion_folder(tmp_path: Path) -> None:
+    """The stand-in's second guard, for code that holds the real function: Mike's Remotion repo is never the answer."""
+    assert EARLY_LOOK_UP().parent == tmp_path.resolve()
+    assert not EARLY_LOOK_UP().exists()

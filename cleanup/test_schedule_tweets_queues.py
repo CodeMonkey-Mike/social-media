@@ -64,7 +64,8 @@ QUEUES = [("x-tweets.json", "tweets", one_picture), ("x-threads.json", "threads"
 @pytest.mark.parametrize(("name", "key", "items"), QUEUES, ids=[name for name, _, _ in QUEUES])
 def test_each_queue_names_its_pictures_in_its_own_way(repo: FakeRepo, name: str, key: str,
                                                       items: Callable[..., list[Item]]) -> None:
-    repo.write_all(*(f"{IMAGES}/{image}.png" for image in ("both", "pending", "posted-1", "posted-2", "unread")))
+    repo.write_all(f"{IMAGES}/both.png", f"{IMAGES}/pending.png", days=90)
+    repo.write_all(*(f"{IMAGES}/{image}.png" for image in ("posted-1", "posted-2", "unread")))
     repo.json(f"{DATA}/{name}", {
         key: ["no object", *items("posted", f"{IMAGES}/posted-1.png", f"{IMAGES}/posted-2.png", f"{IMAGES}/both.png"),
               *items("pending", f"{IMAGES}/both.png", f"{IMAGES}/pending.png")],
@@ -78,45 +79,56 @@ def test_only_the_word_posted_is_posted(repo: FakeRepo) -> None:
     rows: list[Item] = [{"status": status, "image_path": f"{IMAGES}/{n}.png"} for n, status in enumerate(statuses)]
     rows.append({"image_path": f"{IMAGES}/{len(rows)}.png"})
     repo.json(f"{DATA}/x-tweets.json", {"tweets": rows})
-    repo.write_all(*(f"{IMAGES}/{n}.png" for n in range(len(rows))))
+    repo.write(f"{IMAGES}/0.png")
+    repo.write_all(*(f"{IMAGES}/{n}.png" for n in range(1, len(rows))), days=90)
     assert recycled(repo) == [(f"{IMAGES}/0.png", POSTED)]
     assert kept(repo) == [(f"{IMAGES}/{n}.png", NEEDED) for n in range(1, len(rows))]
 
 
 def test_a_picture_is_kept_when_another_queue_still_needs_it(repo: FakeRepo) -> None:
-    repo.write_all(f"{IMAGES}/a.png", f"{IMAGES}/b.png")
-    repo.json(f"{DATA}/x-tweets.json", {"tweets": one_picture("posted", f"{IMAGES}/a.png", f"{IMAGES}/b.png")})
-    repo.json(f"{DATA}/yt-text-polls.json", {"polls": one_picture("pending", f"{IMAGES}/a.png")})
+    """However old it is, and whichever of the two queues is read first."""
+    repo.write(f"{IMAGES}/b.png")
+    repo.write_all(f"{IMAGES}/a.png", f"{IMAGES}/c.png", days=90)
+    repo.json(f"{DATA}/x-tweets.json", {"tweets": [*one_picture("posted", f"{IMAGES}/a.png", f"{IMAGES}/b.png"),
+                                                   *one_picture("pending", f"{IMAGES}/c.png")]})
+    repo.json(f"{DATA}/yt-text-polls.json", {"polls": [*one_picture("pending", f"{IMAGES}/a.png"),
+                                                       *one_picture("posted", f"{IMAGES}/c.png")]})
     assert recycled(repo) == [(f"{IMAGES}/b.png", POSTED)]
-    assert kept(repo) == [(f"{IMAGES}/a.png", NEEDED)]
+    assert kept(repo) == [(f"{IMAGES}/a.png", NEEDED), (f"{IMAGES}/c.png", NEEDED)]
 
 
-def test_how_a_queue_may_write_a_path(repo: FakeRepo) -> None:
-    """From the repo's root or from schedule-tweets/, in any case, with .. in it. One with backslashes from the repo's
-    root, a number and an empty text name no picture."""
-    names = ["a", "b", "c", "d", "e"]
-    repo.write_all(*(f"{IMAGES}/x/{name}.png" for name in names))
+@pytest.mark.parametrize(("status", "days"), [("posted", 0), ("pending", 90)])
+def test_how_a_queue_may_write_a_path(repo: FakeRepo, status: str, days: float) -> None:
+    """From the repo's root or from schedule-tweets/, in any case, with .. in it: the picture goes when it is posted and
+    stays while it is pending. One with backslashes from the repo's root, a number and an empty text name no picture."""
+    names = ["a", "b", "c", "d"]
+    repo.write_all(*(f"{IMAGES}/x/{name}.png" for name in names), days=days)
+    repo.write(f"{IMAGES}/x/e.png")
     paths = [f"{IMAGES}/x/a.png", "images/x/b.png", f"{IMAGES}/X/C.PNG", f"{IMAGES}/y/../x/d.png",
              f"{IMAGES}/x/e.png".replace("/", "\\"), 7, "", None]
-    repo.json(f"{DATA}/x-tweets.json", {"tweets": [{"status": "posted", "image_path": path} for path in paths]})
-    assert recycled(repo) == [(f"{IMAGES}/x/{name}.png", POSTED) for name in names[:4]]
-    assert kept(repo) == [(f"{IMAGES}/x/e.png", ORPHAN)]
+    repo.json(f"{DATA}/x-tweets.json", {"tweets": [{"status": status, "image_path": path} for path in paths]})
+    named, orphan = [f"{IMAGES}/x/{name}.png" for name in names], (f"{IMAGES}/x/e.png", ORPHAN)
+    posted = status == "posted"
+    assert recycled(repo) == ([(path, POSTED) for path in named] if posted else [])
+    assert kept(repo) == ([orphan] if posted else [*((path, NEEDED) for path in named), orphan])
 
 
 # ── the staged videos, with a status per platform ───────────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize(("name", "key"), [("shorts.json", "shorts"), ("longs.json", "longs")])
 def test_a_staged_video_is_posted_when_every_platform_is_done(repo: FakeRepo, name: str, key: str) -> None:
+    """A platform that failed is not done: the video and its thumbnail stay for the next try, however old they are."""
     done: list[object] = [{"x": {"status": status}} for status in ("posted", "posted_unverified", "skip", "skipped")]
     done.append({"x": {"status": "posted"}, "fb": {"status": "skip"}})
     not_done: list[object] = [
-        {"x": {"status": "posted"}, "fb": {"status": "pending"}}, {"x": {"status": "Posted"}}, {"x": {}},
+        {"x": {"status": "posted"}, "fb": {"status": "pending"}}, {"x": {"status": "posted"}, "fb": {"status": "failed"}},
+        {"x": {"status": "failed"}}, {"x": {"status": "Posted"}}, {"x": {}},
         {"x": {"status": ["posted"]}}, {"x": {"status": None}}, {"x": {"status": "posted"}, "fb": "posted"}, {},
         ["posted"], "posted", None]
     rows: list[Item] = [{"platforms": platforms, "video_path": f"schedule-tweets/shorts/new/{n:02}.mp4",
                          "thumbnail_path": f"{IMAGES}/{n:02}.jpg"} for n, platforms in enumerate(done + not_done)]
     for n in range(len(rows)):
-        repo.write_all(f"schedule-tweets/shorts/new/{n:02}.mp4", f"{IMAGES}/{n:02}.jpg")
+        repo.write_all(f"schedule-tweets/shorts/new/{n:02}.mp4", f"{IMAGES}/{n:02}.jpg", days=0 if n < len(done) else 90)
     repo.json(f"{DATA}/{name}", {key: rows, "another": []})
     first, last = range(len(done)), range(len(done), len(rows))
     assert recycled(repo) == [(f"{IMAGES}/{n:02}.jpg", POSTED) for n in first] + [
@@ -131,8 +143,8 @@ def test_a_reply_picture_is_known_by_its_file_name(repo: FakeRepo) -> None:
     """The reply queues write whole Windows paths, so only the last part counts, in any case and at any depth; a number
     counts as its text. A pending reply wins over a posted one, whatever its status says."""
     pictures = f"{REPLIES}/reply-images"
-    repo.write_all(*(f"{pictures}/{name}" for name in (
-        "7", "both.png", "failed.png", "nobody.png", "Pending.png", "sent.png", "set/deep.png", "unsure.png")))
+    repo.write_all(*(f"{pictures}/{name}" for name in ("7", "both.png", "Pending.png")), days=90)
+    repo.write_all(*(f"{pictures}/{name}" for name in ("failed.png", "nobody.png", "sent.png", "set/deep.png", "unsure.png")))
     repo.json(f"{REPLIES}/replies_to_post.json", [
         {"image_path": "D:\\elsewhere\\PENDING.png", "status": "failed"}, {"image_path": "both.png"}, {"image_path": None},
         {"text": "no picture"}, "no object", {"image_path": "/"}, {"image_path": 7}])

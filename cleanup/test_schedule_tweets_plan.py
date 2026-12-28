@@ -109,39 +109,46 @@ def test_the_reference_pictures_are_not_walked(repo: FakeRepo) -> None:
 @pytest.mark.parametrize("sub", ["longform", "shorts"])
 def test_a_finished_batchs_folder_goes_whole(repo: FakeRepo, sub: str) -> None:
     """Completed or archived, whatever is in it and however new. The folder's name is the batch's, in any case, with or
-    without a date after it; a batch with the date in its own name comes first."""
+    without a date after it; a batch with the date in its own name comes first, and of two rows with one name the last
+    counts. Any other folder is judged file by file, however old the folder is."""
     repo.batches({"batch": "Done", "status": "completed"}, {"batch": "old", "status": "archived"},
                  {"batch": "twin", "status": "completed"}, {"batch": "twin-2026-06-17", "status": "active"},
-                 {"batch": 2049, "status": "completed"}, {"status": "completed"})
+                 {"batch": 2049, "status": "completed"}, {"status": "completed"},
+                 {"batch": "again", "status": "active"}, {"batch": "again", "status": "completed"},
+                 {"batch": "twice", "status": "completed"}, {"batch": "twice", "status": "active"})
     folder = f"{BASE}/{sub}"
+    stays = ["none", "old-2026-06-17-v2", "old-2026-6-17", "twice", "twin-2026-06-17"]
     repo.write_all(*(f"{folder}/{name}/thumb.jpg" for name in (
-        "2049", "done", "DONE-2026-06-17", "none", "old-2026-06-17", "old-2026-6-17", "old-2026-06-17-v2", "twin",
-        "twin-2026-06-17")), f"{folder}/done/metadata.json", days=1)
+        "2049", "again", "done", "DONE-2026-06-17", "old-2026-06-17", "twin", *stays)), f"{folder}/done/metadata.json", days=1)
+    for name in stays:
+        repo.age(f"{folder}/{name}", 90)
     assert recycled(repo) == [(f"{folder}/2049", f"{sub} project — completed batch (2049)"),
+                              (f"{folder}/again", f"{sub} project — completed batch (again)"),
                               (f"{folder}/done", f"{sub} project — completed batch (done)"),
                               (f"{folder}/DONE-2026-06-17", f"{sub} project — completed batch (done)"),
                               (f"{folder}/old-2026-06-17", f"{sub} project — archived batch (old)"),
                               (f"{folder}/twin", f"{sub} project — completed batch (twin)")]
-    assert kept(repo) == [(f"{folder}/{name}/thumb.jpg", f"{sub} orphan (<14d — may be unstaged)") for name in (
-        "none", "old-2026-06-17-v2", "old-2026-6-17", "twin-2026-06-17")]
+    assert kept(repo) == [(f"{folder}/{name}/thumb.jpg", f"{sub} orphan (<14d — may be unstaged)") for name in stays]
 
 
 @pytest.mark.parametrize("sub", ["longform", "shorts"])
 def test_any_other_folder_is_judged_file_by_file(repo: FakeRepo, sub: str) -> None:
     """An active batch's, one of a batch with another status, and one of no batch: a file still needed or posted by its
-    queue, an orphan by its age, and metadata.json always kept, at any depth, in any case and posted too."""
+    queue, an orphan by its age, and metadata.json always kept, at any depth, in any case and posted too. A file that one
+    row posted and another still has to post is needed."""
     names = ["live", "none", "waiting"]
     repo.batches({"batch": "live", "status": "active"}, {"batch": "waiting", "status": "paused"},
                  {"batch": "odd", "status": ["completed"]})
     folder = f"{BASE}/{sub}"
     for name in names:
-        repo.write_all(f"{folder}/{name}/deep/MetaData.json", f"{folder}/{name}/needed.mp4", f"{folder}/{name}/old.jpg",
-                       f"{folder}/{name}/posted.mp4", days=90)
-        repo.write(f"{folder}/{name}/recent.jpg")
+        repo.write_all(f"{folder}/{name}/deep/MetaData.json", f"{folder}/{name}/needed.mp4", f"{folder}/{name}/old.jpg", days=90)
+        repo.write_all(f"{folder}/{name}/posted.mp4", f"{folder}/{name}/recent.jpg")
+        repo.age(f"{folder}/{name}", 90)
     repo.write(f"{folder}/odd/new.jpg")
     repo.json(f"{BASE}/data/shorts.json", {"shorts": [
         {"platforms": {"x": {"status": status}}, "video_path": f"{folder}/{name}/{file}"} for name in names
-        for status, file in (("pending", "needed.mp4"), ("posted", "posted.mp4"), ("posted", "deep/MetaData.json"))]})
+        for status, file in (("posted", "needed.mp4"), ("pending", "needed.mp4"), ("posted", "needed.mp4"),
+                             ("posted", "posted.mp4"), ("posted", "deep/MetaData.json"))]})
     assert recycled(repo) == [entry for name in names for entry in (
         (f"{folder}/{name}/old.jpg", f"{sub} orphan (no queue ref, >=14d old)"),
         (f"{folder}/{name}/posted.mp4", f"{sub} — posted, no active link"))]
@@ -177,7 +184,8 @@ def test_a_log_or_screenshot_at_the_top_goes_after_a_day(repo: FakeRepo) -> None
         repo.write(f"{BASE}/{name}", days=1)
         repo.write(f"{BASE}/new-{name}", days=1 - SECOND)
     repo.write_all(f"{BASE}/dashboard.html", f"{BASE}/e.log.txt", f"{BASE}/f.gif", f"{BASE}/g.log/inside.log",
-                   f"{BASE}/scripts/h.log", f"{BASE}/ipng", days=90)
+                   f"{BASE}/scripts/h.log", f"{BASE}/ipng", f"{BASE}/j.png.txt", f"{BASE}/k.jpg.json", days=90)
+    repo.age_all(f"{BASE}/g.log", f"{BASE}/scripts", days=90)
     repo.folder("elsewhere")
     repo.link(f"{BASE}/gone.log", "elsewhere")
     os.rmdir(repo.path("elsewhere"))
