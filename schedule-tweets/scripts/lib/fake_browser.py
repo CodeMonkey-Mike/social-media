@@ -13,12 +13,37 @@ through it, never at the top of the file:
 
 To run its `main` and compare all it did, build on ScriptRun (fake_run.py), as test_post_x_short.py does.
 
-A poster in another folder, with HERE the folder of its test file: `fake_browser(tmp_path, scripts=HERE)`, after
-`sys.path.insert(0, str(HERE.parents[1] / "schedule-tweets/scripts/lib"))` at the top of the file.
+A SCRIPT IN ANOTHER FOLDER (x-reply-guy/scripts). The strict type check doesn't know the fake_ modules there. So each one
+is typed Any, what the fixture gives is too, and a Run holds a ScriptRun instead of building on it. A whole test file:
 
-While it is in force `playwright` and `requests` are made-up modules (GitHub's check has neither). A connection, a
-listening port, a new process, a changed file outside the test's folder and an opened queue of schedule-tweets/data/ or
-x-reply-guy/data/ are refused; the top of fake_world.py says how far that reaches. `Refused` is not an Exception: the
+    import importlib
+    import sys
+    from collections.abc import Generator
+    from pathlib import Path
+    from typing import Any
+
+    import pytest
+
+    HERE = Path(__file__).resolve().parent
+    sys.path.insert(0, str(HERE.parents[1] / "schedule-tweets/scripts/lib"))
+    fakes: Any = importlib.import_module("fake_browser")
+    runs: Any = importlib.import_module("fake_run")
+
+    class Run:
+        def __init__(self, browser: Any) -> None:
+            self.script: Any = runs.ScriptRun(browser, "post_replies")      # with its main, did and poster
+
+    @pytest.fixture(name="browser", autouse=True)
+    def stand_in(tmp_path: Path) -> Generator[Any]:
+        with fakes.fake_browser(tmp_path, scripts=HERE) as browser:
+            yield browser
+
+    def test_nothing_happens_while_it_is_imported(browser: Any) -> None:
+        Run(browser).script.did([])
+
+While the stand-in is in force `playwright` and `requests` are made-up modules (GitHub's check has neither). A connection,
+a listening port, a new process, a changed file outside the test's folder and an opened queue of schedule-tweets/data/
+or x-reply-guy/data/ are refused; the top of fake_world.py says how far that reaches. `Refused` is not an Exception: the
 posters catch Exception around almost every step and go on.
 
 THE FIXTURE TAKES NO `monkeypatch`. That one is undone after the `with`, and what it puts back then is the stand-in's
@@ -41,10 +66,11 @@ between the prints, the pauses random.randint picks and the files Path.write_tex
     write replies_to_post.json (bytes)
     unlink auto_reply_pending.json
 
-All that was written is in `browser.written["shorts.json"]`, a text or the bytes for each time. A test lays its own files
-with write_bytes, and deletes one with unlink: from a test_ file these two leave no line. Other ways to change a file
-(open(..., "w"), os.remove, shutil.copyfile) and sys.stdout.write leave none either, also from the poster: the test looks
-at the file itself, or at what `capsys` caught.
+A file is named by its place in the test's folder, however the poster wrote its path. All that was written is in
+`browser.written["shorts.json"]`, a text or the bytes for each time. A test lays its own files with write_bytes, and
+deletes one with unlink: from a test_ file these two leave no line. Other ways to change a file (open(..., "w"),
+os.remove, shutil.copyfile) and sys.stdout.write leave none either, also from the poster: the test looks at the file
+itself, or at what `capsys` caught.
 
 Making a locator does nothing in a browser, so it writes nothing: the line of the call that uses it holds the whole way
 to it (`page.locator('video').first.count()`). The first page is `page`, the next one `page2`.
@@ -79,7 +105,7 @@ a loop that waits for time.time to pass (reply_verify.py) never ends while that 
     def middle(a: float, b: float) -> float:
         return (a + b) / 2
 
-    with fake_browser(tmp_path, scripts=HERE) as browser, pytest.MonkeyPatch.context() as patch:
+    with fakes.fake_browser(tmp_path, scripts=HERE) as browser, pytest.MonkeyPatch.context() as patch:
         patch.setattr(random, "uniform", middle)
         patch.setattr(time, "time", lambda: browser.now)
         yield browser
