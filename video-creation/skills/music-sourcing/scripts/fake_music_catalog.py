@@ -10,8 +10,8 @@ real sound is read, and no file outside the test's folder is changed, the real c
   here (`backwards`, `Backwards`), so a script that forgot to sort it is never right by luck.
 - `watch` fails a test that is about to change a file outside its own folder, or to start a program, which could change any. It
   goes by what Python tells of each call before it does it, so it doesn't matter which module, constant or call it comes from. It
-  is in force from the moment a test makes its `Music` to the end of that test. It isn't told what compiled code does by itself
-  (ctypes, sqlite3), nor what is written to a file that was opened before.
+  is in force from the moment a test makes its `Music` to the end of that test. It isn't told what a compiled library does that
+  is called through ctypes, nor what is written to a file that was opened before.
 - `Outside` answers ffprobe and ffmpeg on the `subprocess` module itself, so it still answers after the code that asks has moved.
 - `steps`, `levels` and `hits` make the sounds, with numpy: a file in a track folder holds a few made-up bytes, and its samples
   are what `Outside` answers for it.
@@ -136,7 +136,8 @@ class Clock(datetime):
 OPENED_TO_CHANGE = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | getattr(os, "O_TEMPORARY", 0)
 # Python's own names for the other ways, each for every file it names: what is written to a link is in the file it links to.
 CHANGES = {"os.remove", "os.rename", "os.truncate", "os.link", "os.chmod", "os.utime"}
-PROGRAMS = {"subprocess.Popen", "os.system", "os.startfile", "os.spawn", "os.exec"}
+# How a program starts. Of one that multiprocessing starts, Python tells only by the first name.
+PROGRAMS = {"_winapi.CreateProcess", "subprocess.Popen", "os.system", "os.startfile", "os.spawn", "os.exec"}
 own_folder: Path | None = None                               # the folder of the test that runs
 
 

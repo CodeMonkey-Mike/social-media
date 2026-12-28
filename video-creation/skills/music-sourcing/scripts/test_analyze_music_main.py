@@ -6,6 +6,7 @@ Run: python -m pytest -q -p no:cacheprovider video-creation/skills/music-sourcin
 """
 from __future__ import annotations
 
+import _winapi
 import hashlib
 import json
 import os
@@ -19,7 +20,7 @@ from typing import Any
 
 import pytest
 
-from fake_music_catalog import PROGRAMS, Music, analyze_music, channels_command, levels, steps
+from fake_music_catalog import Music, analyze_music, channels_command, levels, steps
 
 USAGE = "usage: analyze-music.py <track-id> [--dry-run] | --all [--force] [--dry-run] | --file <path> [...]"
 NOTE = analyze_music.ANALYSIS_NOTE
@@ -296,6 +297,8 @@ WAYS: dict[str, Callable[[Path, Path], object]] = {
     "open, to empty": lambda there, own: os.close(os.open(there, os.O_TRUNC)),
     "open, and gone when closed": lambda there, own: os.close(os.open(there, getattr(os, "O_TEMPORARY", os.O_RDWR))),
     "a path that begins in the test's folder": lambda there, own: Path(own.parent, os.path.relpath(there, own.parent)).write_bytes(b"new"),
+    "a link in the test's folder": lambda there, own: (
+        _winapi.CreateJunction(str(there.parent), str(own.with_name("link"))), Path(own.with_name("link"), there.name).write_bytes(b"new")),
     "a path in bytes": lambda there, own: open(os.fsencode(there), "wb").close(),
     "replace": lambda there, own: own.replace(there),
     "rename": lambda there, own: there.rename(own.with_name("taken.json")),
@@ -344,7 +347,7 @@ def test_what_is_only_read_may_be_anywhere(elsewhere: Path, music: Music) -> Non
     assert (music.library.read_bytes(), seen(elsewhere)) == (elsewhere.read_bytes(), before)
 
 
-@pytest.mark.parametrize("event", sorted(PROGRAMS))
+@pytest.mark.parametrize("event", ["_winapi.CreateProcess", "os.exec", "os.spawn", "os.startfile", "os.system", "subprocess.Popen"])
 @pytest.mark.usefixtures("music")
 def test_no_program_starts(event: str) -> None:
     """One could change any file. Python tells of it by this name, just before."""
