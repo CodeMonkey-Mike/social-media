@@ -141,15 +141,23 @@ def test_a_project_that_cannot_be_read_counts_as_in_progress(repo: FakeRepo, mon
     assert repo.shown(plan["skipped"]) == [(f"{LIVE}/a-shut.log", "run log of shut, still in progress")]
 
 
+def test_only_the_temp_folder_the_rules_name_is_swept(repo: FakeRepo) -> None:
+    """Not video-creation's cache/, nor a tmp/ in it; and no tmp/ of a folder that is no area, or deeper in one."""
+    for folder in ("video-creation/cache", "video-creation/tmp", "elsewhere/tmp", "schedule-tweets/data/tmp", "tmp"):
+        repo.write(f"{folder}/a.png", days=90)
+    plan = T.plan(repo.root)
+    assert (plan["recycle"], plan["skipped"], plan["prune_roots"]) == ([], [], [])
+
+
 @pytest.mark.parametrize(("rules", "swept"), [
-    ({"temp": {"folder": "tmp", "per_area": {"video-creation": "cache"}}}, [REPLY_TMP]), ({"temp": {"folder": ""}}, []),
+    ({"temp": {"folder": "tmp", "per_area": {"video-creation": "cache"}}}, [POSTS_TMP]), ({"temp": {"folder": ""}}, []),
     ({}, [])])
-def test_only_the_temp_folder_the_rules_name_is_swept(repo: FakeRepo, rules: dict[str, object], swept: list[str]) -> None:
-    """Not video-creation's cache/, nor a tmp/ in it; and no tmp/ of a folder that is no area, or deeper in one. Rules
-    with an empty name, or with none, sweep nothing at all: not the areas themselves, and no tmp/ either."""
+def test_rules_without_a_temp_folder_name_sweep_nothing(repo: FakeRepo, rules: dict[str, object], swept: list[str]) -> None:
+    """With a name in the rules an area's own tmp/ is swept, and the deeper one beside it stays. With an empty name, or
+    with none, nothing is swept: neither the areas themselves nor any tmp/."""
     repo.json(".claude/file-placement.json", {**rules, "areas": AREAS})
     for folder in ("video-creation/cache", "video-creation/tmp", "elsewhere/tmp", "schedule-tweets/data/tmp", "tmp",
-                   REPLY_TMP):
+                   POSTS_TMP):
         repo.write(f"{folder}/a.png", days=90)
     plan = T.plan(repo.root)
     assert repo.shown(plan["recycle"]) == [(f"{folder}/a.png", OLD_TEMP) for folder in swept]
