@@ -115,12 +115,14 @@ def test_a_project_asset_follows_its_batch(repo: FakeRepo) -> None:
 
 def test_a_recording_follows_the_batch_whose_source_it_is(repo: FakeRepo) -> None:
     """source_media names the folder, a file in it or a loose file, with either slash and in any case. A name that only
-    starts the same is another recording. The first batch that names it counts. An active batch's stays however old it is."""
+    starts the same is another recording. The first batch that names it counts, whatever a later one's status is. An active
+    batch's stays however old it is."""
     repo.batches({"batch": "whole", "status": "active", "source_media": f"{MEDIA}/a-folder"},
                  {"batch": "inside", "status": "archived", "source_media": f"{MEDIA}/B-file/raw/B.mkv"},
                  {"batch": "loose", "status": "completed", "source_media": f"{MEDIA}/c.mkv".replace("/", "\\")},
                  {"batch": "slash", "status": "completed", "source_media": f"{MEDIA.upper()}/d-folder/"},
                  {"batch": "second", "status": "completed", "source_media": f"{MEDIA}/a-folder/a.mkv"},
+                 {"batch": "third", "status": "active", "source_media": f"{MEDIA}/d-folder/d.mkv"},
                  {"batch": "longer", "status": "completed", "source_media": f"{MEDIA}/e-2/e.mkv"},
                  {"batch": "a file", "status": "active", "source_media": f"{MEDIA}/F.mkv"},
                  {"batch": "no text", "status": "completed", "source_media": ["e"]})

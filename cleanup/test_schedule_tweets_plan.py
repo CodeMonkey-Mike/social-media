@@ -108,9 +108,9 @@ def test_the_reference_pictures_are_not_walked(repo: FakeRepo) -> None:
 
 @pytest.mark.parametrize("sub", ["longform", "shorts"])
 def test_a_finished_batchs_folder_goes_whole(repo: FakeRepo, sub: str) -> None:
-    """Completed or archived, whatever is in it and however new. The folder's name is the batch's, in any case, with or
-    without a date after it; a batch with the date in its own name comes first, and of two rows with one name the last
-    counts. Any other folder is judged file by file, however old the folder is."""
+    """Completed or archived, whatever is in it and however new, a file that a pending row still names too. The folder's
+    name is the batch's, in any case, with or without a date after it; a batch with the date in its own name comes first,
+    and of two rows with one name the last counts. Any other folder is judged file by file, however old the folder is."""
     repo.batches({"batch": "Done", "status": "completed"}, {"batch": "old", "status": "archived"},
                  {"batch": "twin", "status": "completed"}, {"batch": "twin-2026-06-17", "status": "active"},
                  {"batch": 2049, "status": "completed"}, {"status": "completed"},
@@ -120,6 +120,8 @@ def test_a_finished_batchs_folder_goes_whole(repo: FakeRepo, sub: str) -> None:
     stays = ["none", "old-2026-06-17-v2", "old-2026-6-17", "twice", "twin-2026-06-17"]
     repo.write_all(*(f"{folder}/{name}/thumb.jpg" for name in (
         "2049", "again", "done", "DONE-2026-06-17", "old-2026-06-17", "twin", *stays)), f"{folder}/done/metadata.json", days=1)
+    repo.json(f"{BASE}/data/shorts.json", {"shorts": [
+        {"platforms": {"x": {"status": "pending"}}, "video_path": f"{folder}/done/thumb.jpg"}]})
     for name in stays:
         repo.age(f"{folder}/{name}", 90)
     assert recycled(repo) == [(f"{folder}/2049", f"{sub} project — completed batch (2049)"),
@@ -141,7 +143,8 @@ def test_any_other_folder_is_judged_file_by_file(repo: FakeRepo, sub: str) -> No
                  {"batch": "odd", "status": ["completed"]})
     folder = f"{BASE}/{sub}"
     for name in names:
-        repo.write_all(f"{folder}/{name}/deep/MetaData.json", f"{folder}/{name}/needed.mp4", f"{folder}/{name}/old.jpg", days=90)
+        repo.write_all(f"{folder}/{name}/deep/MetaData.json", f"{folder}/{name}/needed.mp4", f"{folder}/{name}/old.jpg",
+                       days=90)
         repo.write_all(f"{folder}/{name}/posted.mp4", f"{folder}/{name}/recent.jpg")
         repo.age(f"{folder}/{name}", 90)
     repo.write(f"{folder}/odd/new.jpg")

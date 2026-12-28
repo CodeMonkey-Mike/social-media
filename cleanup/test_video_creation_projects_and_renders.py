@@ -166,7 +166,8 @@ def test_a_project_folder_follows_the_batch_whose_source_is_in_it(repo: FakeRepo
                  {"batch": "e", "status": "completed", "source_media": f"{folder}/e-new-2/e.mkv"},
                  {"batch": "f", "status": "completed", "source_media": f"{folder}/loose.mkv"},
                  {"batch": "g", "status": "completed", "source_media": f"{folder}/linked/g.mkv"},
-                 {"batch": "h", "status": "completed", "source_media": f"{folder}/a-live/raw/x.mkv"})
+                 {"batch": "h", "status": "completed", "source_media": f"{folder}/a-live/raw/x.mkv"},
+                 {"batch": "i", "status": "active", "source_media": f"{folder}/b-done/raw/x.mkv"})
     repo.write_all(*(f"{folder}/{name}/raw/x.mkv" for name in ("a-live", "b-done", "c-old", "d-paused", "e-new")))
     repo.age_all(f"{folder}/a-live", f"{folder}/e-new", days=900)
     repo.write(f"{folder}/loose.mkv", days=900)
