@@ -187,7 +187,7 @@ def load_titles(progress_json: Path) -> dict[str, str]:
         return {}
 
 
-def main():
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Move a finalized shorts batch into the publishing queue.")
     ap.add_argument("batch", help="batch name, e.g. meme-coins (matches <the Remotion repo>/out/<batch>/)")
     ap.add_argument("--date", default=dt.date.today().isoformat(), help="YYYY-MM-DD (default: today)")
@@ -207,7 +207,109 @@ def main():
                          "be sitting right next to a good one), so the caller passes the set that "
                          "is actually 7-built with a PASS gate. Omit to stage every mp4 present.")
     ap.add_argument("--dry-run", action="store_true", help="print what would happen; write nothing")
-    args = ap.parse_args()
+    return ap
+
+
+def default_progress_json(batch: str) -> Path:
+    """Where the batch's titles are when --progress-json names no file."""
+    # Canonical location is shorts/<batch>/progress.json (video-creation/CLAUDE.md: "each batch lives
+    # in its own folder shorts/<batch>/ and keeps its progress JSON at shorts/<batch>/progress.json").
+    # The old flat shorts/<batch>-progress.json is still accepted for legacy batches. Getting this
+    # wrong is SILENT: load_titles() returns {} and every short publishes with a BLANK title.
+    nested = REPO_ROOT / "video-creation" / "shorts" / batch / "progress.json"
+    flat = REPO_ROOT / "video-creation" / "shorts" / f"{batch}-progress.json"
+    return nested if nested.is_file() else flat
+
+
+def find_renders(src_dir: Path) -> list[Path]:
+    """Every finished render in the folder, in the order they are staged, or a refusal when there is none."""
+    if not src_dir.is_dir():
+        raise SystemExit(f"ERROR: render folder not found: {src_dir}")
+    # skip _* files: builders park draft proxies (_draft-*.mp4) in the render folder,
+    # and a draft that reaches the queue is a publish hazard (2026-08-05 october-bottom)
+    mp4s = sorted((p for p in src_dir.glob("*.mp4") if not p.name.startswith("_")),
+                  key=sort_key)
+    if not mp4s:
+        raise SystemExit(f"ERROR: no .mp4 files in {src_dir}")
+    return mp4s
+
+
+def parse_slugs(only_slugs: str) -> set[str]:
+    """What --only-slugs names."""
+    return {x.strip() for x in only_slugs.split(",") if x.strip()}
+
+
+def pick_requested(mp4s: list[Path], wanted: set[str]) -> list[Path]:
+    """The renders of the wanted slugs, in the order they came."""
+    return [p for p in mp4s if slug_from_filename(p.stem) in wanted]
+
+
+def print_left_out(mp4s: list[Path], wanted: set[str]) -> None:
+    """What --only-slugs leaves out: wanted slugs without a render, and renders nobody asked for. `mp4s`: every render."""
+    held_back = [p.name for p in mp4s if slug_from_filename(p.stem) not in wanted]
+    missing = sorted(wanted - {slug_from_filename(p.stem) for p in mp4s})
+    if missing:
+        print(f"  NOTE   : {len(missing)} requested slug(s) have no render yet: "
+              f"{', '.join(missing)}")
+    if held_back:
+        print(f"  HELD   : {len(held_back)} render(s) present but NOT staged "
+              f"(not in --only-slugs): {', '.join(held_back)}")
+
+
+def print_header(*, batch: str, date: str, prefix: str, src_dir: Path, dest_dir: Path, shorts_json: Path,
+                 has_titles: bool, meta_path: Path, has_meta: bool, found: int) -> None:
+    print(f"Batch '{batch}'  date {date}  prefix '{prefix}'")
+    print(f"  source : {src_dir}")
+    print(f"  dest   : {dest_dir}")
+    print(f"  queue  : {shorts_json}")
+    print(f"  titles : {'progress JSON' if has_titles else 'none found — title will be blank'}")
+    print(f"  meta   : {meta_path.name if has_meta else 'none — hook/caption/tags left blank'}")
+    print(f"  found  : {found} mp4(s)\n")
+
+
+def copy_render(mp4: Path, dest_file: Path, video_path: str, *, dry_run: bool) -> bool:
+    """The MP4 into the queue folder, unless one is there. True when it was copied. `video_path`: the queue's name for it."""
+    if dest_file.exists():
+        print(f"  copy SKIP (exists): {mp4.name}")
+    elif dry_run:
+        print(f"  copy [dry-run]    : {mp4.name} -> {video_path}")
+    else:
+        shutil.copy2(mp4, dest_file)
+        print(f"  copied            : {mp4.name} -> {video_path}")
+        return True
+    return False
+
+
+def add_entry(entry: OrderedDict[str, Any], shorts: list[OrderedDict[str, Any]], existing_ids: set[str], *,
+              dry_run: bool) -> None:
+    """The entry into the queue's list and its id into the ids. A dry run only says what it would add."""
+    id_, dur = entry["id"], entry["duration_seconds"]
+    if dry_run:
+        print(f"  entry [dry-run]   : {id_}  (title={entry['title']!r}, dur={dur})\n")
+    else:
+        shorts.append(entry)
+        existing_ids.add(id_)
+        print(f"  entry ADDED       : {id_}  (title={entry['title']!r}, dur={dur})\n")
+
+
+def print_summary(*, added: int, skipped: int, copied: int, queued: int, has_meta: bool, dry_run: bool) -> None:
+    """The closing lines: what was done, and what Mike does next when there are new entries."""
+    verb = "would add" if dry_run else "added"
+    print(f"Done. {verb} {added}, skipped {skipped} existing, copied {copied} file(s). "
+          f"shorts.json has {queued} entries.")
+    if added and not dry_run:
+        if has_meta:
+            print("\nNEXT: entries were filled from publish-meta.json; run "
+                  "`python scripts/persona-lint.py` before posting.")
+        else:
+            print("\nNEXT: fill in hook / caption / tags for the new stub entries in shorts.json")
+            print("  -> Write them in Mike's PERSONA VOICE: read persona/persona.json first")
+            print("     (no em dashes, cashtags, hashtags on their own line, etc.).")
+            print("  -> Then run `python scripts/persona-lint.py` to catch any AI-tells before posting.")
+
+
+def main():
+    args = build_parser().parse_args()
 
     batch = args.batch
     date = args.date
@@ -218,41 +320,18 @@ def main():
     src_dir = Path(args.out_root) / batch
     dest_dir = Path(args.dest_root) / f"{batch}-{date}"
     shorts_json = Path(args.shorts_json)
-    # Canonical location is shorts/<batch>/progress.json (video-creation/CLAUDE.md: "each batch lives
-    # in its own folder shorts/<batch>/ and keeps its progress JSON at shorts/<batch>/progress.json").
-    # The old flat shorts/<batch>-progress.json is still accepted for legacy batches. Getting this
-    # wrong is SILENT: load_titles() returns {} and every short publishes with a BLANK title.
-    if args.progress_json:
-        progress_json = Path(args.progress_json)
-    else:
-        nested = REPO_ROOT / "video-creation" / "shorts" / batch / "progress.json"
-        flat = REPO_ROOT / "video-creation" / "shorts" / f"{batch}-progress.json"
-        progress_json = nested if nested.is_file() else flat
+    progress_json = Path(args.progress_json) if args.progress_json else default_progress_json(batch)
 
-    if not src_dir.is_dir():
-        raise SystemExit(f"ERROR: render folder not found: {src_dir}")
-    # skip _* files: builders park draft proxies (_draft-*.mp4) in the render folder,
-    # and a draft that reaches the queue is a publish hazard (2026-08-05 october-bottom)
-    mp4s = sorted((p for p in src_dir.glob("*.mp4") if not p.name.startswith("_")),
-                  key=sort_key)
-    if not mp4s:
-        raise SystemExit(f"ERROR: no .mp4 files in {src_dir}")
-
+    mp4s = find_renders(src_dir)
     if args.only_slugs:
-        wanted = {x.strip() for x in args.only_slugs.split(",") if x.strip()}
-        held_back = [p.name for p in mp4s if slug_from_filename(p.stem) not in wanted]
-        mp4s = [p for p in mp4s if slug_from_filename(p.stem) in wanted]
-        if not mp4s:
+        wanted = parse_slugs(args.only_slugs)
+        requested = pick_requested(mp4s, wanted)
+        if not requested:
             raise SystemExit(
                 f"ERROR: --only-slugs matched no render in {src_dir}; "
                 f"wanted: {sorted(wanted)}")
-        missing = sorted(wanted - {slug_from_filename(p.stem) for p in mp4s})
-        if missing:
-            print(f"  NOTE   : {len(missing)} requested slug(s) have no render yet: "
-                  f"{', '.join(missing)}")
-        if held_back:
-            print(f"  HELD   : {len(held_back)} render(s) present but NOT staged "
-                  f"(not in --only-slugs): {', '.join(held_back)}")
+        print_left_out(mp4s, wanted)
+        mp4s = requested
 
     titles = load_titles(progress_json)
     meta_path = Path(args.meta) if args.meta else (
@@ -262,13 +341,8 @@ def main():
     data = json.loads(shorts_json.read_text(encoding="utf-8"), object_pairs_hook=OrderedDict)
     existing_ids = {s["id"] for s in data["shorts"]}
 
-    print(f"Batch '{batch}'  date {date}  prefix '{prefix}'")
-    print(f"  source : {src_dir}")
-    print(f"  dest   : {dest_dir}")
-    print(f"  queue  : {shorts_json}")
-    print(f"  titles : {'progress JSON' if titles else 'none found — title will be blank'}")
-    print(f"  meta   : {meta_path.name if meta else 'none — hook/caption/tags left blank'}")
-    print(f"  found  : {len(mp4s)} mp4(s)\n")
+    print_header(batch=batch, date=date, prefix=prefix, src_dir=src_dir, dest_dir=dest_dir, shorts_json=shorts_json,
+                 has_titles=bool(titles), meta_path=meta_path, has_meta=bool(meta), found=len(mp4s))
 
     if not args.dry_run:
         dest_dir.mkdir(parents=True, exist_ok=True)
@@ -280,17 +354,9 @@ def main():
         slug = slug_from_filename(mp4.stem)
         id_ = f"{prefix}-{date_compact}-{slug}"
         video_path = f"shorts/{batch}-{date}/{mp4.name}"
-        dest_file = dest_dir / mp4.name
 
         # 1. copy the MP4 into the queue folder
-        if dest_file.exists():
-            print(f"  copy SKIP (exists): {mp4.name}")
-        elif args.dry_run:
-            print(f"  copy [dry-run]    : {mp4.name} -> {video_path}")
-        else:
-            shutil.copy2(mp4, dest_file)
-            copied += 1
-            print(f"  copied            : {mp4.name} -> {video_path}")
+        copied += copy_render(mp4, dest_dir / mp4.name, video_path, dry_run=args.dry_run)
 
         # 2. append the stub entry
         if id_ in existing_ids:
@@ -303,29 +369,14 @@ def main():
             video_path=video_path, duration=dur, width=w, height=h,
             title=titles.get(slug, ""), meta=meta.get(slug),
         )
-        if args.dry_run:
-            print(f"  entry [dry-run]   : {id_}  (title={entry['title']!r}, dur={dur})\n")
-        else:
-            data["shorts"].append(entry)
-            existing_ids.add(id_)
-            print(f"  entry ADDED       : {id_}  (title={entry['title']!r}, dur={dur})\n")
+        add_entry(entry, data["shorts"], existing_ids, dry_run=args.dry_run)
         added += 1
 
     if not args.dry_run and added:
         shorts_json.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    verb = "would add" if args.dry_run else "added"
-    print(f"Done. {verb} {added}, skipped {skipped} existing, copied {copied} file(s). "
-          f"shorts.json has {len(data['shorts'])} entries.")
-    if added and not args.dry_run:
-        if meta:
-            print("\nNEXT: entries were filled from publish-meta.json; run "
-                  "`python scripts/persona-lint.py` before posting.")
-        else:
-            print("\nNEXT: fill in hook / caption / tags for the new stub entries in shorts.json")
-            print("  -> Write them in Mike's PERSONA VOICE: read persona/persona.json first")
-            print("     (no em dashes, cashtags, hashtags on their own line, etc.).")
-            print("  -> Then run `python scripts/persona-lint.py` to catch any AI-tells before posting.")
+    print_summary(added=added, skipped=skipped, copied=copied, queued=len(data["shorts"]), has_meta=bool(meta),
+                  dry_run=args.dry_run)
 
 
 if __name__ == "__main__":
