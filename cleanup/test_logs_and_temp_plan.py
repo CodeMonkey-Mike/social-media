@@ -1,0 +1,158 @@
+"""What test_logs_and_temp.py leaves open about the logs-and-temp cleanup target's plan: the order of its entries, every
+reason's text, both sides of the 30 days, what comes before what, and the two warnings with the plan that follows each.
+
+Every test runs on a made-up repo (fake_cleanup_repo.py), with git's answer made up too: no process starts, no real log
+is listed, and nothing moves.
+
+Run: python -m pytest -q -p no:cacheprovider cleanup/test_logs_and_temp_plan.py
+"""
+import subprocess
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fake_cleanup_repo import SECOND, FakeRepo  # noqa: E402
+from targets import logs_and_temp as T  # noqa: E402
+
+LIVE = "video-creation/livestream-repurpose/graph/data"
+LONG = "video-creation/longform-edited/graph/data"
+BOARD = "video-creation/Whiteboard/graph/data"
+POSTS_TMP, REPLY_TMP = "schedule-tweets/tmp", "x-reply-guy/tmp"
+TRACKED = "git tracks it"
+OLD_TEMP, NEW_TEMP = "temp file, older than 30 days", "temp file, newer than 30 days"
+OLD_LOG, NEW_LOG = "run log, older than 30 days, nothing in progress", "run log, newer than 30 days"
+NO_GIT = "  WARNING: git could not list its tracked files, so logs-and-temp recycles nothing.\n"
+NO_NAMES = ("  WARNING: the batches and projects in progress could not be read (batches.json, or a folder that holds the "
+            "projects), so no run log is recycled.\n")
+
+
+class FakeGit:
+    """Stands in for subprocess.run: it takes only `git ls-files`, and answers with the files a test says git tracks."""
+
+    def __init__(self) -> None:
+        self.asked: list[list[str]] = []
+        self.tracks: list[str] = []
+        self.code = 0
+        self.fails: Exception | None = None
+
+    def run(self, cmd: Sequence[str], *, capture_output: bool, timeout: float) -> subprocess.CompletedProcess[bytes]:
+        assert cmd[0] == "git" and capture_output and timeout == 120, cmd
+        self.asked.append(list(cmd))
+        if self.fails:
+            raise self.fails
+        return subprocess.CompletedProcess(list(cmd), self.code, "\0".join(self.tracks).encode(), b"")
+
+
+@pytest.fixture(name="git")
+def made_up_git(monkeypatch: pytest.MonkeyPatch) -> FakeGit:
+    git = FakeGit()
+    monkeypatch.setattr(subprocess, "run", git.run)
+    return git
+
+
+@pytest.fixture(name="repo")
+def made_up_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git: FakeGit) -> FakeRepo:
+    """One batch and one project in progress, and three areas with a temp folder."""
+    repo = FakeRepo(tmp_path, monkeypatch)
+    repo.json(".claude/file-placement.json", {
+        "temp": {"folder": "tmp", "per_area": {"video-creation": "cache"}},
+        "areas": {"list": {"x-reply-guy": [], "schedule-tweets": [], "video-creation": []}}})
+    repo.batches({"batch": "live", "status": "active"}, {"batch": "done", "status": "completed"})
+    repo.write("video-creation/longform-edited/media/open-proj/PROJECT-LOG.md")
+    return repo
+
+
+def test_every_entry_in_its_order(repo: FakeRepo, git: FakeGit) -> None:
+    """The temp folders by their area, then the log folders by their path (a capital first), each in the order the file
+    system lists it. --age-days changes nothing."""
+    for folder in (REPLY_TMP, POSTS_TMP):
+        repo.write(f"{folder}/deep/a.png", days=40)
+        repo.write_all(f"{folder}/b-new.png", f"{folder}/C-new.png")
+    for folder in (LONG, LIVE, BOARD):
+        repo.write_all(f"{folder}/agent-done.log", f"{folder}/batch-live.log", days=40)
+        repo.write_all(f"{folder}/b-new.log", f"{folder}/C-new.log")
+    git.tracks = [f"{POSTS_TMP}/b-new.png"]
+    plan = T.plan(repo.root, 90)
+    assert repo.shown(plan["recycle"]) == [
+        (f"{POSTS_TMP}/deep/a.png", OLD_TEMP), (f"{REPLY_TMP}/deep/a.png", OLD_TEMP), (f"{BOARD}/agent-done.log", OLD_LOG),
+        (f"{LIVE}/agent-done.log", OLD_LOG), (f"{LONG}/agent-done.log", OLD_LOG)]
+    assert repo.shown(plan["skipped"]) == [
+        (f"{POSTS_TMP}/b-new.png", TRACKED), (f"{POSTS_TMP}/C-new.png", NEW_TEMP), (f"{REPLY_TMP}/b-new.png", NEW_TEMP),
+        (f"{REPLY_TMP}/C-new.png", NEW_TEMP),
+        *((f"{folder}/{name}", reason) for folder in (BOARD, LIVE, LONG) for name, reason in (
+            ("b-new.log", NEW_LOG), ("batch-live.log", "run log of live, still in progress"), ("C-new.log", NEW_LOG)))]
+    assert plan["name"] == "logs-and-temp"
+    assert plan["prune_roots"] == [repo.path(POSTS_TMP), repo.path(REPLY_TMP)]
+    assert plan["prune_skip_dirs"] == []
+    assert [cmd[:6] for cmd in git.asked] == [["git", "-C", repo.root, "ls-files", "-z", "--"]]
+    assert [repo.shown_path(repo.path(rel)) for rel in git.asked[0][6:]] == [POSTS_TMP, REPLY_TMP, BOARD, LIVE, LONG]
+
+
+def test_exactly_30_days_is_not_yet_too_old(repo: FakeRepo) -> None:
+    for name in (f"{POSTS_TMP}/a.png", f"{LIVE}/a.log"):
+        repo.write(name, days=30)
+        repo.write(name.replace("/a.", "/b."), days=30 + SECOND)
+    plan = T.plan(repo.root)
+    assert repo.shown(plan["recycle"]) == [(f"{POSTS_TMP}/b.png", OLD_TEMP), (f"{LIVE}/b.log", OLD_LOG)]
+    assert repo.shown(plan["skipped"]) == [(f"{POSTS_TMP}/a.png", NEW_TEMP), (f"{LIVE}/a.log", NEW_LOG)]
+
+
+def test_what_comes_before_what(repo: FakeRepo, git: FakeGit) -> None:
+    """Tracked, then in progress, then the age. Git's list is compared in any case."""
+    git.tracks = [f"{LIVE}/Agent-LIVE.log", f"{POSTS_TMP}/KEPT.txt"]
+    repo.write_all(f"{POSTS_TMP}/kept.txt", f"{LIVE}/agent-live.log", f"{LIVE}/open-proj.log", days=90)
+    repo.write(f"{LIVE}/new-live.log")
+    plan = T.plan(repo.root)
+    assert plan["recycle"] == []
+    assert repo.shown(plan["skipped"]) == [
+        (f"{POSTS_TMP}/kept.txt", TRACKED), (f"{LIVE}/agent-live.log", TRACKED),
+        (f"{LIVE}/new-live.log", "run log of live, still in progress"),
+        (f"{LIVE}/open-proj.log", "run log of open-proj, still in progress")]
+
+
+def test_only_a_log_file_directly_in_a_log_folder_is_listed(repo: FakeRepo) -> None:
+    repo.write_all(f"{LIVE}/lane_runs.json", f"{LIVE}/deep/a.log", f"{LIVE}/b.log/c.txt", f"{LIVE}/d.LOG.err", days=90)
+    repo.link(f"{LIVE}/linked.log", f"{LIVE}/deep")
+    plan = T.plan(repo.root)
+    assert repo.shown(plan["recycle"]) == [(f"{LIVE}/d.LOG.err", OLD_LOG)]
+    assert plan["skipped"] == []
+
+
+@pytest.mark.parametrize(("code", "fails"), [(128, None), (0, FileNotFoundError("git")),
+                                             (0, subprocess.TimeoutExpired("git", 120))])
+def test_when_git_cannot_list_nothing_is_planned(repo: FakeRepo, git: FakeGit, capsys: pytest.CaptureFixture[str],
+                                                 code: int, fails: Exception | None) -> None:
+    """Nothing recycled, nothing listed as kept and no folder to prune. That is all it says: what is in progress isn't
+    read any more."""
+    git.code, git.fails = code, fails
+    repo.write("batches.json", text="{ not json")
+    repo.write_all(f"{POSTS_TMP}/a.png", f"{LIVE}/a.log", days=90)
+    assert T.plan(repo.root) == {"name": "logs-and-temp", "recycle": [], "skipped": [], "prune_roots": [],
+                                 "prune_skip_dirs": []}
+    said = capsys.readouterr()
+    assert (said.out, said.err) == ("", NO_GIT)
+
+
+def test_when_the_names_in_progress_cannot_be_read_only_temp_files_are_planned(
+        repo: FakeRepo, capsys: pytest.CaptureFixture[str]) -> None:
+    """No log is listed, not even as kept, and the temp folders are still pruned."""
+    repo.write("batches.json", text="{ not json")
+    repo.write_all(f"{POSTS_TMP}/a.png", f"{LIVE}/a.log", days=90)
+    repo.write_all(f"{POSTS_TMP}/b.png", f"{LIVE}/b.log")
+    plan = T.plan(repo.root)
+    assert repo.shown(plan["recycle"]) == [(f"{POSTS_TMP}/a.png", OLD_TEMP)]
+    assert repo.shown(plan["skipped"]) == [(f"{POSTS_TMP}/b.png", NEW_TEMP)]
+    assert (plan["name"], plan["prune_roots"], plan["prune_skip_dirs"]) == ("logs-and-temp", [repo.path(POSTS_TMP)], [])
+    said = capsys.readouterr()
+    assert (said.out, said.err) == ("", NO_NAMES)
+
+
+def test_with_no_folder_to_sweep_git_is_not_asked(repo: FakeRepo, git: FakeGit, capsys: pytest.CaptureFixture[str]) -> None:
+    repo.write(".claude/file-placement.json", text="{ not json")
+    assert T.plan(repo.root) == {"name": "logs-and-temp", "recycle": [], "skipped": [], "prune_roots": [],
+                                 "prune_skip_dirs": []}
+    assert git.asked == []
+    assert capsys.readouterr().err == ""
