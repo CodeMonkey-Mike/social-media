@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Generator
+from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -33,6 +34,7 @@ NO_PROGRAM = [sys.executable, "-c", ""]
 LOCAL = ("127.0.0.1", 9)
 FILES = ("outside.txt", "made-up/schedule-tweets/data/shorts.json", "made-up/x-reply-guy/data/replies_to_post.json")
 QUEUES = FILES[1:]
+DELETES: int = getattr(os, "O_TEMPORARY", os.O_RDWR)        # Windows only: the file is gone when it is closed
 
 
 @pytest.fixture(name="outside")
@@ -92,6 +94,14 @@ def test_each_way_to_change_a_file_is_refused_outside(browser: FakeBrowser, outs
     sys.audit(event, inside, inside, -1)
 
 
+@pytest.mark.parametrize("flag", [os.O_WRONLY, os.O_RDWR, os.O_CREAT, os.O_TRUNC, DELETES])
+def test_each_way_to_open_a_file_for_a_change_is_refused_outside(browser: FakeBrowser, outside: Path, flag: int) -> None:
+    sys.audit("open", str(outside / "a"), None, os.O_RDONLY)
+    sys.audit("open", str(browser.folder / "a"), None, flag)
+    with refusal(browser, "outside the test's folder: open("):
+        sys.audit("open", str(outside / "a"), None, flag)
+
+
 # ── the guard, for real ─────────────────────────────────────────────────────────────────────────────────────────────
 def a_process_of_its_own() -> None:
     process = multiprocessing.Process(target=int)
@@ -108,7 +118,7 @@ REACH_OUT: dict[str, Callable[[], object]] = {
     "gethostbyaddr": lambda: socket.gethostbyaddr(LOCAL[0]), "getnameinfo": lambda: socket.getnameinfo(LOCAL, 0),
     "run": lambda: subprocess.run(NO_PROGRAM, check=False), "Popen": lambda: subprocess.Popen(NO_PROGRAM),
     "Popen by another name": lambda: POPEN(NO_PROGRAM), "check_call": lambda: subprocess.check_call(NO_PROGRAM),
-    "multiprocessing": a_process_of_its_own}
+    "multiprocessing": a_process_of_its_own, "a pool": lambda: ProcessPoolExecutor(1).submit(int)}
 
 
 @pytest.mark.parametrize("reach_out", REACH_OUT.values(), ids=REACH_OUT)
@@ -124,6 +134,7 @@ CHANGE: dict[str, Callable[[Path, Path], object]] = {
     "open r+": lambda out, _: open(out, "r+").close(), "a bytes path": lambda out, _: open(os.fsencode(out), "w").close(),
     "an upper-case path": lambda out, _: open(str(out).upper(), "w").close(),
     "a new file": lambda out, _: os.close(os.open(out.with_name("new"), os.O_CREAT)),
+    "deleted when it is closed": lambda out, _: os.close(os.open(out, DELETES)),
     "a new folder": lambda out, _: out.with_name("new").mkdir(), "remove": lambda out, _: REMOVE(out),
     "unlink": lambda out, _: out.unlink(), "truncate": lambda out, _: os.truncate(out, 0),
     "chmod": lambda out, _: os.chmod(out, 0o400), "utime": lambda out, _: os.utime(out, (1, 1)),
@@ -195,6 +206,14 @@ def test_a_link_to_the_folder_of_the_queues_is_no_way_in(outside: Path, name: st
     alias = another_name_for((outside / name).parent)
     with fake_browser(outside / "empty") as browser, refusal(browser, "a real queue", Path(name).name):
         open(alias / Path(name).name)
+
+
+def test_the_tests_folder_may_be_reached_through_a_link(folder: Path) -> None:
+    alias = another_name_for(folder)
+    with fake_browser(alias) as browser:
+        (alias / "in.txt").write_text("changed", encoding="utf-8")
+        assert browser.journal == ["write in.txt (utf-8)"]
+    assert (folder / "in.txt").read_bytes() == b"changed"
 
 
 @pytest.mark.parametrize("folder", ["schedule-tweets/data", "x-reply-guy/data"])

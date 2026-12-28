@@ -71,10 +71,10 @@ click behind that line came too late: a real browser waits in vain for its file 
 
 THE CLOCK. time.sleep and wait_for_timeout take no time and move time.monotonic. The wall clock (datetime.now and
 time.time) stands still at MOMENT, on a PC whose own time is 7 hours ahead of UTC, wherever the test runs:
-datetime.fromtimestamp counts with that too. datetime.utcnow, date.today, time.strftime and time.localtime are still the
-real ones. random.randint gives the middle of its two limits, so a pause is neither of them. Two things of x-reply-guy's
-scripts need a line of their own in the test's fixture: random.uniform is still the real one, and a loop that waits for
-time.time to pass (reply_verify.py) never ends while that stands still:
+datetime.fromtimestamp counts with that too. Not replaced, because no script here uses them: datetime.utcnow, date.today,
+time.strftime and time.localtime. random.randint gives the middle of its two limits, so a pause is neither of them. Two
+things of x-reply-guy's scripts need a line of their own in the test's fixture: random.uniform is still the real one, and
+a loop that waits for time.time to pass (reply_verify.py) never ends while that stands still:
 
     def middle(a: float, b: float) -> float:
         return (a + b) / 2

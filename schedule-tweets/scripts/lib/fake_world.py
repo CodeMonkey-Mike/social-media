@@ -39,7 +39,9 @@ CHANGES = {"os.mkdir", "os.remove", "os.rename", "os.rmdir", "os.link", "os.syml
            "os.chown", "os.utime", "shutil.rmtree", "shutil.move", "sqlite3.connect", "_winapi.CreateFile",
            "_winapi.CreateJunction"}
 COPIES = {"_winapi.CopyFile2"}      # shutil.copy2: it only reads the first. (shutil.copy opens both, as any script does.)
-OPENED_TO_CHANGE = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC
+# How a file is opened to change it. With the last one Windows deletes it as soon as it is closed.
+OPENED_TO_CHANGE = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | getattr(os, "O_TEMPORARY", 0)
+A_DEVICE = "\\\\.\\"             # a pipe between two processes is one. To ask for its real name would use it up.
 # Where the real queues are, in any checkout: a file in one of these is not even read.
 QUEUE_FOLDERS = {("schedule-tweets", "data"), ("x-reply-guy", "data")}
 
@@ -60,7 +62,8 @@ MOMENT = FakeDatetime(2026, 1, 2, 3, 4, 5, 678000, tzinfo=datetime.timezone.utc)
 
 def really(path: str | bytes | os.PathLike[Any]) -> Path:
     """The file a path leads to, whichever way it is written: as bytes, with a short name, through a link."""
-    return Path(os.path.realpath(os.fsdecode(path)))
+    name = os.fsdecode(path)
+    return Path(name if name.startswith(A_DEVICE) else os.path.realpath(name))
 
 
 def paths_in(args: tuple[Any, ...]) -> list[Path]:
