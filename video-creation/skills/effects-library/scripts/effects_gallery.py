@@ -16,6 +16,7 @@ A theme that names music (`music.tracks`, ids of the music catalog assets/music/
 its page, "Music for this look": each bed as an audio player on the catalog's own file (no copy), started where the video used it,
 with what the bed did there. First theme with music: board-camera-2026 (Mike, 2026-12-20). `music.options` are beds the source
 video did NOT use, picked from the catalog as close to one of its beds (`like`): they get their own card, "Other beds that fit".
+A device may carry a `group` ("Charts"): it is listed under that heading, after the ungrouped devices (2026-12-28).
 The pages embed only their own folder's clips (plus the shared _demo renders by relative path), so no page loads the whole library.
 Every mp4 is gitignored (video-creation/.gitignore *.mp4); the gallery.html pages are tracked, like the transitions browser.
 Hard rule carried: a halloween-2022 excerpt never crosses 110 s of Bear Markets (theme.sources.hw.duration_sec).
@@ -81,6 +82,7 @@ header p{margin:8px 0 0;color:var(--muted);max-width:1100px;font-size:14px}
 .player .cap b{color:var(--text);font-weight:600}
 .player audio{display:block;width:100%}
 .player .why{font-size:12px;color:var(--muted);margin-top:2px}
+.group{margin:14px 0 -6px;font-size:22px;border-bottom:1px solid var(--line);padding-bottom:8px}
 .empty{color:var(--muted);font-size:13px;font-style:italic;margin-top:10px}
 code{font-size:12px;color:var(--muted)}
 """
@@ -307,6 +309,35 @@ def music_badge(theme: dict[str, Any]) -> str:
     return f'<span class="badge mus">{n} music bed(s){more}</span>' if n else ""
 
 
+def by_group(ids: list[str], devices: dict[str, dict[str, Any]]) -> list[tuple[str, list[str]]]:
+    """A theme's devices under their `group` headings: the ungrouped ones first (heading ''), then each group as it first appears."""
+    groups: dict[str, list[str]] = {"": []}
+    for did in ids:
+        if did in devices:
+            groups.setdefault(devices[did].get("group") or "", []).append(did)
+    return [(name, members) for name, members in groups.items() if members]
+
+
+def device_cards(did: str, row: dict[str, Any], theme: dict[str, Any], tslug: str, srcs: dict[str, dict[str, Any]], force: bool,
+                 stats: dict[str, int]) -> list[str]:
+    """A device's own card, then one for each sub-variant that has its own cues."""
+    variants = [(k, v) for k, v in row.items() if isinstance(v, dict) and v.get("browse_cues")]
+    return [device_card(did, row, theme, tslug, srcs, force, stats=stats)] + [
+        device_card(did, v, theme, tslug, srcs, force, variant=k, stats=stats) for k, v in variants]
+
+
+def theme_cards(theme: dict[str, Any], tslug: str, devices: dict[str, dict[str, Any]], srcs: dict[str, dict[str, Any]], force: bool,
+                stats: dict[str, int]) -> list[str]:
+    """Every device card of a theme's page, each group under its heading."""
+    cards: list[str] = []
+    for group, members in by_group(theme.get("devices", []), devices):
+        if group:
+            cards.append(f'<h2 class="group">{esc(group)}</h2>')
+        for did in members:
+            cards += device_cards(did, devices[did], theme, tslug, srcs, force, stats)
+    return cards
+
+
 def build(force: bool, only_theme: str | None):
     lib = json.loads(LIB.read_text(encoding="utf-8"))
     devices = {k: v for k, v in lib["devices"].items() if not k.startswith("$")}
@@ -328,15 +359,7 @@ def build(force: bool, only_theme: str | None):
             root_cards.append((label, tid, tslug, t, n_eng))
             continue
         stats = {"cuts": 0}
-        cards = []
-        for did in t.get("devices", []):
-            row = devices.get(did)
-            if not row:
-                continue
-            cards.append(device_card(did, row, t, tslug, srcs, force, stats=stats))
-            for vk, vv in row.items():
-                if isinstance(vv, dict) and vv.get("browse_cues"):
-                    cards.append(device_card(did, vv, t, tslug, srcs, force, variant=vk, stats=stats))
+        cards = theme_cards(t, tslug, devices, srcs, force, stats)
         cards += music_cards(t, catalog)
         src_list = " · ".join(f"<b>{esc(k)}</b> = {esc(Path(s['video']).name)} ({esc(s.get('short'))}, {s.get('duration_sec', '?')} s)" for k, s in srcs.items())
         intro = (f"<p>{esc(t.get('rule', ''))}</p><p>Players: <b>demo</b> = the engine's reference render from _demo/ (approved by Mike), "

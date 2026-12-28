@@ -106,3 +106,12 @@ def test_every_bed_of_the_real_library_has_a_file_name_in_the_real_music_catalog
             row = catalog.get(str(track.get("id")))
             assert row is not None, f"{tid}: {track.get('id')}"
             assert row.get("folder") and row.get("primary_file"), f"{tid}: {track.get('id')}"
+
+
+def test_grouped_devices_come_under_their_heading_after_the_others():
+    devices: dict[str, dict[str, Any]] = {"a": {}, "chart-1": {"group": "Charts"}, "b": {}, "chart-2": {"group": "Charts"}}
+    assert G.by_group(["chart-1", "a", "missing", "chart-2", "b"], devices) == [("", ["a", "b"]), ("Charts", ["chart-1", "chart-2"])]
+
+
+def test_a_theme_without_groups_has_no_heading():
+    assert G.by_group(["a", "b"], {"a": {}, "b": {}}) == [("", ["a", "b"])]

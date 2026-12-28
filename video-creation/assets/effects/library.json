@@ -1,6 +1,6 @@
 {
  "$doc": "THE EFFECTS LIBRARY (Mike, 2026-10-25: 'they are just effects, regardless of sound or not'). An EFFECT = a DEVICE = one MOTION recipe + the SOUND(s) that fire with it + the GRAPHICS it needs (texture, icon, button), grabbed as a unit; never the motion silent, never the sound on a static card, one sound per event. Devices are grouped into THEMES: a theme is the set of devices + palette + textures + sounds that belong to one look, and a VIDEO (or a CHAPTER of a longer video) picks ONE theme and declares which of its devices it uses in the SCREENPLAY [SHOW] lines (device id + sound id). Icons and similar flourishes are a per-video choice inside the theme, never added to every video by default. The SOUND FILES stay in the SFX catalog (video-creation/assets/sfx/, one row per file, picked by id); this library references them by id. The MOTION engines are Remotion code in video-creation/remotion/src/effects/<theme>/ (shared infra, import-whitelisted like ./transitions/*); the longform-edited placement rules (layer order, captions off under a pop, overlay vs transition) are video-creation/longform-edited/skills/overlays/overlays.md section 2. Skill + check tool: video-creation/skills/effects-library/effects-library.md (effects_catalog.py check = every device's sounds exist in the SFX catalog, every graphic exists on disk, every engine file exists). Themes live in themes/<theme>/ (CUE-SHEET.md = the time-ordered map of the source video, textures/, graphics/).",
- "$schema_note": "`devices` keyed by device id (kt-* = the 2023 kinetic-text theme). Row: name - trigger (the on-screen EVENT, the field to pick by) - motion {sub-steps with 1080p px / percent-of-frame / seconds / easing} - text_look_2023 or look_2023 (the SOURCE look; a house video keeps motion + sound and uses the house font + chapter accent) - assets {role: path under this folder} - sound [{id (an SFX catalog id), when (offset to the motion)}] or sound_by_meaning - reference_cues_main_sequence (seconds in the theme's source video) - used_in (frozen history; live usage = the usage ledger). `themes` keyed by theme id: source - look - devices (the ids) - sfx_folder. ADDED 2026-10-31: a theme carries `label` (Mike's name for the look, shown by the browse dashboard and the reports; the id is the stable key) and `sources` (keyed source videos with their duration + project); a device carries `browse_cues` [{src, t0, t1, label}] = the windows of the source video the dashboard cuts as its playable excerpt (sound included), and `reference_cues_skills` for the 007 source; sub-variants (chip, zoom_drop, image_sticker, bar) sit on their parent device row like `punch` and `text_swap`. The browse dashboard: python video-creation/skills/effects-library/scripts/effects_gallery.py -> assets/effects/browse/gallery.html.",
+ "$schema_note": "`devices` keyed by device id (kt-* = the 2023 kinetic-text theme). Row: name - trigger (the on-screen EVENT, the field to pick by) - motion {sub-steps with 1080p px / percent-of-frame / seconds / easing} - text_look_2023 or look_2023 (the SOURCE look; a house video keeps motion + sound and uses the house font + chapter accent) - assets {role: path under this folder} - sound [{id (an SFX catalog id), when (offset to the motion)}] or sound_by_meaning - reference_cues_main_sequence (seconds in the theme's source video) - used_in (frozen history; live usage = the usage ledger). `themes` keyed by theme id: source - look - devices (the ids) - sfx_folder. ADDED 2026-10-31: a theme carries `label` (Mike's name for the look, shown by the browse dashboard and the reports; the id is the stable key) and `sources` (keyed source videos with their duration + project); a device carries `browse_cues` [{src, t0, t1, label}] = the windows of the source video the dashboard cuts as its playable excerpt (sound included), and `reference_cues_skills` for the 007 source; sub-variants (chip, zoom_drop, image_sticker, bar) sit on their parent device row like `punch` and `text_swap`. The browse dashboard: python video-creation/skills/effects-library/scripts/effects_gallery.py -> assets/effects/browse/gallery.html. ADDED 2026-12-28: a device may carry `group` (a heading on its theme's browse page; ungrouped devices come first).",
  "themes": {
   "kinetic-text-2023": {
    "name": "The 2023 head-to-head look (GrowthMarketingMike 004, Growth Marketer vs Growth Hacker)",
@@ -295,10 +295,16 @@
     "bc-rest-drift",
     "bc-arrive-on-word",
     "bc-marks",
-    "bc-process-runs"
+    "bc-process-runs",
+    "bc-chart-line",
+    "bc-chart-marks",
+    "bc-chart-loops",
+    "bc-chart-candles",
+    "bc-chart-bracket"
    ],
    "used_in": [
-    "kitchen (AI Engineering Simplified, 2026-12-20): Chapter 2, rules 1, 2, 4 and 6, hands and eyes, the correction"
+    "kitchen (AI Engineering Simplified, 2026-12-20): Chapter 2, rules 1, 2, 4 and 6, hands and eyes, the correction",
+    "strange-bitcoin (crypto channel, 2026-12-28): the whole video; the source of the Charts group"
    ],
    "rule": "pick it for an ANIMATION-FIRST explainer of how a system works: parts that hand work to one another, a process that runs, one thing that becomes many. The viewer is walked through ONE place and never shown a new slide. It is a whole-passage look, 15 seconds or more: never one move dropped on a page, never mixed with another theme inside a passage. Not for a list of unrelated facts (a page or a card does that better) and not over Mike's face. Building it follows board-camera.md step by step: the look approved as PARTS (never as screens), the camera plan written in words first, a 10 to 15 s motion test Mike approves before the rest is built, then the gate on our own render. Reference move (d) of board-camera.md, a detail that flies out of an item to fill the frame and goes back, has no example in the kitchen video.",
    "sources": {
@@ -307,6 +313,12 @@
      "duration_sec": 747.33,
      "project": "longform-edited/media/kitchen (composition Kitchen.tsx + Kitchen*World*.tsx in the Remotion repo; CAMERA-PLAN.md copied to this theme's CUE-SHEET.md)",
      "note": "the finished 16:9 file with its mix, copied here 2026-12-20 (git-ignored) so the examples can be re-cut after the project folder is deleted. Seconds in every browse cue are this file's."
+    },
+    "strange-bitcoin": {
+     "video": "video-creation/assets/effects/themes/board-camera-2026/_source/strange-bitcoin/strange-bitcoin-FINAL-v2.mp4",
+     "duration_sec": 523.56,
+     "project": "longform-presentation/media/standard/strange-bitcoin (StrangeBitcoin*.tsx in the Remotion repo)",
+     "note": "the finished 16:9 file with its mix, kept here 2026-12-28 (git-ignored) so the chart samples can be re-cut after the project folder is deleted. Only the bc-chart-* devices use it."
     }
    },
    "music": {
@@ -431,7 +443,8 @@
       "caution": "As punchy as Slide (aggression 87 against 84): for an opening, not for a quiet chapter."
      }
     ]
-   }
+   },
+   "charts_2026": "the 5 bc-chart-* devices (`group`: Charts) are the chart style Mike wants kept from video to video (2026-12-28). The rules and the numbers: board-camera.md, 'Charts on a board'."
   },
   "electricity-2026": {
    "name": "Electricity (Mike's CodeMonkey 046 'best used car to buy', then chapter 6 of the quantum video, 2026-12-23): lightning on the big moments, a slow shake under every document, one droning bed",
@@ -5061,6 +5074,211 @@
    ],
    "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
    "decoded": "2026-12-27"
+  },
+  "bc-chart-line": {
+   "name": "THE PRICE LINE THAT DRAWS ITSELF: a lit wire, green on the way up, red on the way down, the camera riding along",
+   "group": "Charts",
+   "trigger": "he tells what a price or a number DID over time: 'went all the way up', 'bear market', 'the average over the last 200 days'",
+   "motion": {
+    "line": "the line is a glowing wire. It runs, or takes its colour, from the word that says so; the live end stays in the frame because the camera rides beside it",
+    "colour": "gold = not told yet, green = up, red = down, ice blue = an average",
+    "rest": "a stretch he has finished keeps its colour and loses its glow"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the voice and the music bed carry it"
+    }
+   ],
+   "browse_cues": [
+    {
+     "src": "strange-bitcoin",
+     "t0": 177.4,
+     "t1": 181.6,
+     "label": "green climb: the colour runs up the wire and the camera follows it to the top"
+    },
+    {
+     "src": "strange-bitcoin",
+     "t0": 204.4,
+     "t1": 207.6,
+     "label": "red fall down to the June 2026 low"
+    },
+    {
+     "src": "strange-bitcoin",
+     "t0": 32.2,
+     "t1": 36.9,
+     "label": "an average (ice blue) runs out of its own name plate and through the price"
+    }
+   ],
+   "used_in": [
+    "strange-bitcoin (crypto channel, longform-presentation, FINAL-v2 approved by Mike 2026-12-28)"
+   ],
+   "build": "no shared engine: each video draws it in its own look. The code to read: video-creation/longform-edited/skills/board-camera/reference/charts/StrangeBitcoinB1PriceLine.tsx, StrangeBitcoinB1TallyLegs.tsx",
+   "rules": "video-creation/longform-edited/skills/board-camera/board-camera.md, 'Charts on a board'",
+   "confidence": "READ from the video's own part code",
+   "decoded": "2026-12-28; times are the finished video's seconds"
+  },
+  "bc-chart-marks": {
+   "name": "HIGHS AND LOWS MARKED ON THE LINE: a ring on the day, a steel rod, a plate with the date",
+   "group": "Charts",
+   "trigger": "he names a DATED point on the line: 'it bottomed in April of 2025', 'topped in December of 2024'",
+   "motion": {
+    "order": "the ring lands on the day on the verb ('bottomed'), the rod and plate on the month, and the second line is cut into the plate on the year",
+    "place": "a low hangs its plate under the line, a top flies it like a flag over the line"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the voice and the music bed carry it"
+    }
+   ],
+   "browse_cues": [
+    {
+     "src": "strange-bitcoin",
+     "t0": 192.0,
+     "t1": 197.9,
+     "label": "the April 2025 low, then the October 2025 top"
+    },
+    {
+     "src": "strange-bitcoin",
+     "t0": 208.0,
+     "t1": 210.0,
+     "label": "the September 2026 top, on its own words"
+    }
+   ],
+   "used_in": [
+    "strange-bitcoin (crypto channel, longform-presentation, FINAL-v2 approved by Mike 2026-12-28)"
+   ],
+   "build": "no shared engine: each video draws it in its own look. The code to read: video-creation/longform-edited/skills/board-camera/reference/charts/StrangeBitcoinB1PriceKit.tsx (Ring, Eye, Rod), StrangeBitcoinVaultTheme.tsx (Plate, its `cut`)",
+   "rules": "video-creation/longform-edited/skills/board-camera/board-camera.md, 'Charts on a board'",
+   "confidence": "READ from the video's own part code",
+   "decoded": "2026-12-28; times are the finished video's seconds"
+  },
+  "bc-chart-loops": {
+   "name": "CYCLES CIRCLED AND NUMBERED: a loop drawn round each stretch, out of its number",
+   "group": "Charts",
+   "trigger": "he COUNTS stretches of a chart: 'so that would be one cycle', 'a second cycle'",
+   "motion": {
+    "loop": "the camera pulls back to the whole stretch, the number lands on its word and a bone-white loop runs out of it, all the way round in 0.30 s",
+    "off": "a cycle that does not count goes dark; it is not erased"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the voice and the music bed carry it"
+    }
+   ],
+   "browse_cues": [
+    {
+     "src": "strange-bitcoin",
+     "t0": 181.6,
+     "t1": 184.0,
+     "label": "the first cycle"
+    },
+    {
+     "src": "strange-bitcoin",
+     "t0": 198.4,
+     "t1": 200.8,
+     "label": "the second cycle, beside the first"
+    }
+   ],
+   "used_in": [
+    "strange-bitcoin (crypto channel, longform-presentation, FINAL-v2 approved by Mike 2026-12-28)"
+   ],
+   "build": "no shared engine: each video draws it in its own look. The code to read: video-creation/longform-edited/skills/board-camera/reference/charts/StrangeBitcoinB1TallyLegs.tsx (Loops)",
+   "rules": "video-creation/longform-edited/skills/board-camera/board-camera.md, 'Charts on a board'",
+   "confidence": "READ from the video's own part code",
+   "decoded": "2026-12-28; times are the finished video's seconds"
+  },
+  "bc-chart-candles": {
+   "name": "CANDLES WITH NUMBERED ARROWS: real daily candles, an arrow on each event, the names in a row underneath",
+   "group": "Charts",
+   "trigger": "he explains a move by EVENTS on their days: 'the first arrow is October 29th', 'all of these movements can be explained'",
+   "motion": {
+    "candles": "real daily candles run in from left to right in groups, each group on its sentence",
+    "arrow": "a gold arrow with its number on a steel disc drops 70 px onto its own day and slams in 0.16 s; that day's candle flares",
+    "names": "each arrow's name joins the row under the time scale, and lights again with its arrow when he sums up"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the voice and the music bed carry it"
+    }
+   ],
+   "browse_cues": [
+    {
+     "src": "strange-bitcoin",
+     "t0": 239.0,
+     "t1": 246.6,
+     "label": "the candles run in, with the bull market's green tube under them"
+    },
+    {
+     "src": "strange-bitcoin",
+     "t0": 272.4,
+     "t1": 275.2,
+     "label": "the first arrow lands and its day flares"
+    },
+    {
+     "src": "strange-bitcoin",
+     "t0": 325.4,
+     "t1": 327.2,
+     "label": "the whole chart: the arrow and its name land together"
+    },
+    {
+     "src": "strange-bitcoin",
+     "t0": 350.9,
+     "t1": 353.3,
+     "label": "the summing up: the arrows and their names light in turn"
+    }
+   ],
+   "used_in": [
+    "strange-bitcoin (crypto channel, longform-presentation, FINAL-v2 approved by Mike 2026-12-28)"
+   ],
+   "build": "no shared engine: each video draws it in its own look. The code to read: video-creation/longform-edited/skills/board-camera/reference/charts/StrangeBitcoinB1ArrowsChart.tsx, StrangeBitcoinB1ArrowsMarks.tsx, StrangeBitcoinB1ArrowsKit.tsx",
+   "rules": "video-creation/longform-edited/skills/board-camera/board-camera.md, 'Charts on a board'",
+   "confidence": "READ from the video's own part code",
+   "decoded": "2026-12-28; times are the finished video's seconds"
+  },
+  "bc-chart-bracket": {
+   "name": "A BRACKET THAT JOINS TWO DATES: a line runs between two marks and closes on a plate",
+   "group": "Charts",
+   "trigger": "two points belong together, or the DISTANCE between them is the point: 'from one top to the next, it took only 10 months'",
+   "motion": {
+    "line": "it grows out of both marks at once (or from the first to the second, with the camera) and closes on the plate that names it",
+    "clear": "it runs over or beside everything between the two dates, never through a label"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "SILENT in the source: the voice and the music bed carry it"
+    }
+   ],
+   "browse_cues": [
+    {
+     "src": "strange-bitcoin",
+     "t0": 332.9,
+     "t1": 334.7,
+     "label": "two rate hikes are one event: RATE HIKES"
+    },
+    {
+     "src": "strange-bitcoin",
+     "t0": 200.9,
+     "t1": 203.9,
+     "label": "from one top to the next: 10 MONTHS"
+    }
+   ],
+   "used_in": [
+    "strange-bitcoin (crypto channel, longform-presentation, FINAL-v2 approved by Mike 2026-12-28)"
+   ],
+   "build": "no shared engine: each video draws it in its own look. The code to read: video-creation/longform-edited/skills/board-camera/reference/charts/StrangeBitcoinB1ArrowsMarks.tsx (RateHikes)",
+   "rules": "video-creation/longform-edited/skills/board-camera/board-camera.md, 'Charts on a board'",
+   "confidence": "READ from the video's own part code",
+   "decoded": "2026-12-28; times are the finished video's seconds"
   }
  }
 }

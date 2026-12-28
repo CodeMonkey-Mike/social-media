@@ -235,6 +235,8 @@ adding a device, a `browse_cues` window or a demo render (it skips excerpts alre
   - Files: `themes/board-camera-2026/CUE-SHEET.md` (the kitchen's camera plan, every beat of the seven worlds) and
     `themes/board-camera-2026/_source/kitchen/kitchen-FINAL.mp4` (the finished video, git-ignored, the ONLY copy once
     the project folder is deleted). Browse page: `browse/board-camera/gallery.html`.
+  - **The Charts group (2026-12-28, Mike):** 5 devices `bc-chart-*` from `strange-bitcoin`, under their own heading on the page (a
+    device's `group` field). Rules: "Charts on a board" in the skill below.
   - The RULES of the look are not in this library: `video-creation/longform-edited/skills/board-camera/board-camera.md`
     (the look approved as parts, the camera plan in words, the motion test before the build, the gate). Not done: the two
     looks' stylesheets (order tickets, night kitchen) still live in the kitchen project's Remotion files and are not
