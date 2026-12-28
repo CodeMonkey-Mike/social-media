@@ -31,7 +31,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from .cleanup_types import Plan
+from .cleanup_types import Entry, Plan
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))   # cleanup/, for lib
@@ -108,17 +108,8 @@ def held_by(log_name: str, names: set[str]) -> str | None:
     return None
 
 
-def plan(repo_root: str, age_days_max: int = 30) -> Plan:
-    """-> {"name", "recycle", "skipped", "prune_roots", "prune_skip_dirs"}. age_days_max is not used (see the top)."""
-    empty: Plan = {"name": NAME, "recycle": [], "skipped": [], "prune_roots": [], "prune_skip_dirs": []}
-    temps = temp_folders(repo_root)
-    logs = sorted(p for p in glob.glob(os.path.join(glob.escape(repo_root), LOG_FOLDERS)) if os.path.isdir(p))
-    git = tracked(repo_root, temps + logs)
-    if git is None:
-        print("  WARNING: git could not list its tracked files, so logs-and-temp recycles nothing.", file=sys.stderr)
-        return empty
-
-    recycle, skipped = [], []
+def plan_temp_files(temps: list[str], git: set[str], recycle: list[Entry], skipped: list[Entry]) -> None:
+    """Every file under the temp folders goes into one of the two lists. `git`: the files it tracks (see tracked)."""
     for root in temps:
         for f in walk_files(root):
             if f.lower() in git:
@@ -128,11 +119,10 @@ def plan(repo_root: str, age_days_max: int = 30) -> Plan:
             else:
                 skipped.append({"path": f, "reason": f"temp file, newer than {KEEP_DAYS} days"})
 
-    names = in_progress(repo_root)
-    if names is None:
-        print("  WARNING: the batches and projects in progress could not be read (batches.json, or a folder that holds the projects), so no run log is recycled.", file=sys.stderr)
-    for folder in logs if names is not None else []:
-        assert names is not None                    # it is: the loop runs only then
+
+def plan_run_logs(logs: list[str], git: set[str], names: set[str], recycle: list[Entry], skipped: list[Entry]) -> None:
+    """Every run log directly in a log folder goes into one of the two lists. `names`: what is in progress."""
+    for folder in logs:
         for entry in scan(folder):
             f = os.path.join(folder, entry.name)
             if entry_kind(entry) != "file" or not LOG_RE.search(entry.name):
@@ -146,6 +136,27 @@ def plan(repo_root: str, age_days_max: int = 30) -> Plan:
                 recycle.append({"path": f, "reason": f"run log, older than {KEEP_DAYS} days, nothing in progress"})
             else:
                 skipped.append({"path": f, "reason": f"run log, newer than {KEEP_DAYS} days"})
+
+
+def plan(repo_root: str, age_days_max: int = 30) -> Plan:
+    """-> {"name", "recycle", "skipped", "prune_roots", "prune_skip_dirs"}. age_days_max is not used (see the top)."""
+    empty: Plan = {"name": NAME, "recycle": [], "skipped": [], "prune_roots": [], "prune_skip_dirs": []}
+    temps = temp_folders(repo_root)
+    logs = sorted(p for p in glob.glob(os.path.join(glob.escape(repo_root), LOG_FOLDERS)) if os.path.isdir(p))
+    git = tracked(repo_root, temps + logs)
+    if git is None:
+        print("  WARNING: git could not list its tracked files, so logs-and-temp recycles nothing.", file=sys.stderr)
+        return empty
+
+    recycle: list[Entry] = []
+    skipped: list[Entry] = []
+    plan_temp_files(temps, git, recycle, skipped)
+
+    names = in_progress(repo_root)
+    if names is None:
+        print("  WARNING: the batches and projects in progress could not be read (batches.json, or a folder that holds the projects), so no run log is recycled.", file=sys.stderr)
+    else:
+        plan_run_logs(logs, git, names, recycle, skipped)
 
     # tmp/ subfolders emptied by the sweep go too; the tmp/ folders themselves stay (a prune root is never removed)
     return {"name": NAME, "recycle": recycle, "skipped": skipped, "prune_roots": temps, "prune_skip_dirs": []}

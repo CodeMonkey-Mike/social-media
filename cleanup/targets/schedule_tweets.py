@@ -19,7 +19,7 @@ import re
 import stat
 import sys
 from collections.abc import Callable
-from .cleanup_types import Entry, Plan
+from .cleanup_types import AddEntry, Entry, Plan
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # cleanup/, for lib
 from lib import age_days, entry_kind, read_json, scan, walk_files  # noqa: E402
@@ -62,11 +62,10 @@ def load_batch_status(repo_root: str) -> dict[str, object]:
             for b in _rows(read_json(os.path.join(repo_root, "batches.json")), "batches") if b.get("batch")}
 
 
-def plan(repo_root: str, age_days_max: int = 30) -> Plan:
-    base = os.path.join(repo_root, "schedule-tweets")
-    images_dir = os.path.join(base, "images")
+def queued_files(base: str) -> tuple[set[str], set[str]]:
+    """The files the post queues link, as lowercased absolute paths: those of a posted item, and those of an item not
+    posted yet. A file both link is in both."""
     data_dir = os.path.join(base, "data")
-    reference_dir = os.path.join(images_dir, "reference")
 
     def resolve(img_path: object) -> str | None:
         """A queue's path ("schedule-tweets/images/x/foo.png", relative to the repo root) -> absolute."""
@@ -113,16 +112,11 @@ def plan(repo_root: str, age_days_max: int = 30) -> Plan:
 
     scan_staged("shorts.json", "shorts")
     scan_staged("longs.json", "longs")
+    return posted_paths, active_paths
 
-    recycle: list[Entry] = []
-    skipped: list[Entry] = []
 
-    def keep(path: str, reason: str) -> None:
-        skipped.append({"path": path, "reason": reason})
-
-    def bin_(path: str, reason: str) -> None:
-        recycle.append({"path": path, "reason": reason})
-
+def plan_images(images_dir: str, posted_paths: set[str], active_paths: set[str], keep: AddEntry, bin_: AddEntry) -> None:
+    reference_dir = os.path.join(images_dir, "reference")
     for img in walk_files(images_dir, skip_dirs={reference_dir.lower()}):
         key = img.lower()
         if key in active_paths:
@@ -134,18 +128,19 @@ def plan(repo_root: str, age_days_max: int = 30) -> Plan:
         else:
             keep(img, f"orphan (no queue ref, <{ORPHAN_AGE_DAYS}d — may be unqueued)")
 
-    # Staged video folders (longform/ + shorts/). Each immediate subfolder is one batch's staged deliverables.
-    # The unit of cleanup is the WHOLE folder, keyed on batch status, so a finished batch's folder is removed
-    # outright: leftover cover thumbnails (recent orphans the per-file rule would otherwise keep) never strand
-    # an inactive folder:
-    #   * batch completed/archived -> recycle the entire <batch>/ folder (thumbnails included).
-    #   * batch active             -> KEEP the folder; clean only its individually posted files
-    #                                 (per-platform status), so an in-flight batch is preserved.
-    #   * folder maps to no batch  -> fall back to the per-file reference-counted + orphan-by-age policy
-    #                                 (the folder cannot be classified safely, so it is not removed whole).
-    # metadata.json directly under longform/ or shorts/ is the live staging manifest: always kept.
-    batch_status = load_batch_status(repo_root)
 
+# Staged video folders (longform/ + shorts/). Each immediate subfolder is one batch's staged deliverables.
+# The unit of cleanup is the WHOLE folder, keyed on batch status, so a finished batch's folder is removed
+# outright: leftover cover thumbnails (recent orphans the per-file rule would otherwise keep) never strand
+# an inactive folder:
+#   * batch completed/archived -> recycle the entire <batch>/ folder (thumbnails included).
+#   * batch active             -> KEEP the folder; clean only its individually posted files
+#                                 (per-platform status), so an in-flight batch is preserved.
+#   * folder maps to no batch  -> fall back to the per-file reference-counted + orphan-by-age policy
+#                                 (the folder cannot be classified safely, so it is not removed whole).
+# metadata.json directly under longform/ or shorts/ is the live staging manifest: always kept.
+def plan_staged_videos(base: str, batch_status: dict[str, object], posted_paths: set[str], active_paths: set[str],
+                       keep: AddEntry, bin_: AddEntry) -> None:
     def batch_of_folder(name: str) -> str | None:
         """A folder name may carry a trailing -YYYY-MM-DD (best-coin-to-buy-2026-06-17): strip it to match."""
         lc = name.lower()
@@ -186,19 +181,9 @@ def plan(repo_root: str, age_days_max: int = 30) -> Plan:
             for f in walk_files(full):
                 classify_staged_file(f, sub)
 
-    # Reply-guy image replies (x-reply-guy/data/reply-images/). Reference-counted like images/ above, but
-    # against the REPLY queues and keyed by FILE NAME: the reply queues store image_path as an ABSOLUTE
-    # Windows path, not a repo-relative one.
-    #   * KEEP    : a PENDING entry in replies_to_post.json links it (the reply is not sent yet).
-    #   * RECYCLE : posted_replies.json archived it as posted_image | uncertain_image (both mean the reply
-    #               went out; under the reply-guy never-retry rule it is not fired again) and no pending
-    #               entry links it, so the local file is spent (already uploaded to X).
-    #   * ORPHAN  : generated but referenced by neither queue -> recycled once >= ORPHAN_AGE_DAYS old
-    #               (a freshly generated image that is not posted yet survives a normal review cycle).
-    # Only image replies carry an image_path; text / emoji / GIF entries contribute nothing here.
-    reply_images_dir = os.path.join(repo_root, "x-reply-guy", "data", "reply-images")
-    rg_data = os.path.join(repo_root, "x-reply-guy", "data")
 
+def queued_reply_images(rg_data: str) -> tuple[set[str], set[str]]:
+    """The file names the reply queues link: those of a reply that went out, and those a pending reply still needs."""
     def base_name(p: object) -> str | None:
         return os.path.basename(str(p).rstrip("/\\")).lower() if p else None
 
@@ -217,6 +202,21 @@ def plan(repo_root: str, age_days_max: int = 30) -> Plan:
         result = e.get("result")
         if n and isinstance(result, str) and result in POSTED_IMG_RESULTS:
             reply_posted.add(n)
+    return reply_posted, reply_active
+
+
+# Reply-guy image replies (x-reply-guy/data/reply-images/). Reference-counted like images/ above, but
+# against the REPLY queues and keyed by FILE NAME: the reply queues store image_path as an ABSOLUTE
+# Windows path, not a repo-relative one.
+#   * KEEP    : a PENDING entry in replies_to_post.json links it (the reply is not sent yet).
+#   * RECYCLE : posted_replies.json archived it as posted_image | uncertain_image (both mean the reply
+#               went out; under the reply-guy never-retry rule it is not fired again) and no pending
+#               entry links it, so the local file is spent (already uploaded to X).
+#   * ORPHAN  : generated but referenced by neither queue -> recycled once >= ORPHAN_AGE_DAYS old
+#               (a freshly generated image that is not posted yet survives a normal review cycle).
+# Only image replies carry an image_path; text / emoji / GIF entries contribute nothing here.
+def plan_reply_images(reply_images_dir: str, reply_posted: set[str], reply_active: set[str], keep: AddEntry,
+                      bin_: AddEntry) -> None:
     for img in walk_files(reply_images_dir):
         n = os.path.basename(img).lower()
         if n in reply_active:
@@ -228,13 +228,15 @@ def plan(repo_root: str, age_days_max: int = 30) -> Plan:
         else:
             keep(img, f"reply image orphan (no queue ref, <{ORPHAN_AGE_DAYS}d — may be ungenerated/unqueued)")
 
-    # Loose top-level artifacts in schedule-tweets/: recycled once >= 24 h old, so the current posting session
-    # is preserved. Top level only, so the Chrome bot-profile logs deeper in the tree, and the real post images
-    # under images/, are never touched.
-    #   * run logs (post-step* / workflow-step*.log)
-    #   * debug screenshots (*.png / *.jpg): the posting and diagnostic scripts dump these at the root
-    #     (diag-poll-*, debug-after-*, dashboard_check*, replies_tab_*, ...); they are throwaway captures,
-    #     never queue assets (those live under images/).
+
+# Loose top-level artifacts in schedule-tweets/: recycled once >= 24 h old, so the current posting session
+# is preserved. Top level only, so the Chrome bot-profile logs deeper in the tree, and the real post images
+# under images/, are never touched.
+#   * run logs (post-step* / workflow-step*.log)
+#   * debug screenshots (*.png / *.jpg): the posting and diagnostic scripts dump these at the root
+#     (diag-poll-*, debug-after-*, dashboard_check*, replies_tab_*, ...); they are throwaway captures,
+#     never queue assets (those live under images/).
+def plan_loose_files(base: str, keep: AddEntry, bin_: AddEntry) -> None:
     if os.path.isdir(base):
         for name in os.listdir(base):
             full = os.path.join(base, name)
@@ -254,6 +256,29 @@ def plan(repo_root: str, age_days_max: int = 30) -> Plan:
                     bin_(full, "debug screenshot (>=24h old)")
                 else:
                     keep(full, "debug screenshot (<24h, current session)")
+
+
+def plan(repo_root: str, age_days_max: int = 30) -> Plan:
+    base = os.path.join(repo_root, "schedule-tweets")
+    posted_paths, active_paths = queued_files(base)
+
+    recycle: list[Entry] = []
+    skipped: list[Entry] = []
+
+    def keep(path: str, reason: str) -> None:
+        skipped.append({"path": path, "reason": reason})
+
+    def bin_(path: str, reason: str) -> None:
+        recycle.append({"path": path, "reason": reason})
+
+    plan_images(os.path.join(base, "images"), posted_paths, active_paths, keep, bin_)
+    plan_staged_videos(base, load_batch_status(repo_root), posted_paths, active_paths, keep, bin_)
+
+    rg_data = os.path.join(repo_root, "x-reply-guy", "data")
+    reply_posted, reply_active = queued_reply_images(rg_data)
+    plan_reply_images(os.path.join(rg_data, "reply-images"), reply_posted, reply_active, keep, bin_)
+
+    plan_loose_files(base, keep, bin_)
 
     # Empty <batch>/ folders under longform/ and shorts/ are pruned by the engine once their files are
     # recycled, so a finished batch never leaves an empty folder behind.

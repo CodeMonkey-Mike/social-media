@@ -15,6 +15,10 @@ class Entry(TypedDict):
     reason: str
 
 
+# How a target writes one Entry into its plan: called with the path, then the reason.
+AddEntry = Callable[[str, str], None]
+
+
 class Plan(TypedDict):
     """What a target's plan(repo_root, age_days) returns; cleanup.py reports it and does the move."""
     name: str
