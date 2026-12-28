@@ -142,14 +142,14 @@ def test_a_project_that_cannot_be_read_counts_as_in_progress(repo: FakeRepo, mon
 
 
 @pytest.mark.parametrize(("rules", "swept"), [
-    ({"temp": {"folder": "tmp", "per_area": {"video-creation": "cache"}}}, [POSTS_TMP]), ({"temp": {"folder": ""}}, []),
+    ({"temp": {"folder": "tmp", "per_area": {"video-creation": "cache"}}}, [REPLY_TMP]), ({"temp": {"folder": ""}}, []),
     ({}, [])])
 def test_only_the_temp_folder_the_rules_name_is_swept(repo: FakeRepo, rules: dict[str, object], swept: list[str]) -> None:
     """Not video-creation's cache/, nor a tmp/ in it; and no tmp/ of a folder that is no area, or deeper in one. Rules
     with an empty name, or with none, sweep nothing at all: not the areas themselves, and no tmp/ either."""
     repo.json(".claude/file-placement.json", {**rules, "areas": AREAS})
     for folder in ("video-creation/cache", "video-creation/tmp", "elsewhere/tmp", "schedule-tweets/data/tmp", "tmp",
-                   POSTS_TMP):
+                   REPLY_TMP):
         repo.write(f"{folder}/a.png", days=90)
     plan = T.plan(repo.root)
     assert repo.shown(plan["recycle"]) == [(f"{folder}/a.png", OLD_TEMP) for folder in swept]
