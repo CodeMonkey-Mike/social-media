@@ -26,7 +26,9 @@ they are just effects, regardless of sound or not."_
   "here is what actually happened" chapter told through documents**: a lightning hit on each big moment, a slow shake
   under each document, one droning bed; **`explainer-2026` ("Explainer") for a short walk-through, 1 to 2 minutes, of
   how to USE a piece of software or a web page**: the real page on one calm board, a large pointer that clicks and
-  types, a chart and a calendar only where his words need a price or a date; **`robot-lab-2026` ("Robot lab") is only a
+  types, a chart and a calendar only where his words need a price or a date; **`documentary-2026` ("Documentary")
+  for a true story about people, a company or a fight, told in scenes by a narrator who is never on screen**: cut-outs with
+  real depth, one slow camera, one colour per side, one huge number on one huge hit; **`robot-lab-2026` ("Robot lab") is only a
   BACKGROUND**, the lab behind him or his face in a circle, and sits under any other theme. One theme per video or per chapter, never
   two themes mixed inside one chapter. Each theme row's `rule` says how it is used whole.
 - **The catalog of record is `video-creation/assets/effects/library.json`**: `devices` (keyed by id, the motion numbers at
@@ -129,6 +131,22 @@ adding a device, a `browse_cues` window or a demo render (it skips excerpts alre
    folder under `assets/sfx/` (`sfx-library.md` section 3).
 3. A NEW ENGINE: `remotion/src/effects/<theme>/<Device>.tsx`, parametric (every number from the row is a prop with the
    row's value as default), plus a row in the theme's demo comp; set `engine` on the device row; `check` must PASS.
+
+## 5h. State (2026-12-27)
+
+- **NEW THEME `documentary-2026` (label "Documentary"), captured 2026-12-27** from the 27 s style test for the Robinhood
+  documentary, on the day Mike approved it ("I think it's amazing"). The style was measured from MagnatesMedia's PayPal
+  documentary, which he named as the reference. **10 devices, 1 music bed + 5 options, 12 excerpts.**
+  - The base: `dc-depth-stage` (every shot) and `dc-type-in-the-scene`. The ways from one shot to the next:
+    `dc-sink-through-the-floor`, `dc-into-the-light`, `dc-colour-turn`, `dc-through-the-zero`. The set pieces:
+    `dc-screen-wakes-up`, `dc-who-stands-between`, `dc-number-hit`, `dc-clock-runs`.
+  - **Music: `tesseract`** (Cody Martin), the exact track Mike had in mind. The scene is timed backwards from its hit.
+  - Engine: `src/effects/documentary/` in the Remotion repo (`DepthStage.tsx`, `parts.tsx`; `demo.tsx` is the whole test
+    scene). Two devices (`dc-screen-wakes-up`, `dc-clock-runs`) have no engine: their parts are drawn in the demo, to copy.
+  - Files: `themes/documentary-2026/CUE-SHEET.md` and `_source/robinhood-511/` (git-ignored: the clip, the layers, the recipe).
+    Browse page: `browse/documentary/gallery.html`.
+  - Not known yet: how loud the music sits under a voice (the test had none), and how real photos and footage are treated
+    (it had none, and the reference is full of them). Both come from the first full video.
 
 ## 5g. State (2026-12-27)
 

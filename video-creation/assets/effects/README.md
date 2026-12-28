@@ -65,3 +65,8 @@ public dir the demos render with (it mirrors these theme paths, the sfx folders,
 - `robot-lab-2026` ("Robot lab", 2026-12-27): the robotics lab behind Mike (three lights of one picture; "bluish" is
   `lab-amber-blue.png`), full screen or in the webcam panel, and his face in a circle over a chart. 3 devices, from kitchen,
   quantum and chatgpt-recommends. A background: it goes under any other theme.
+
+- `documentary-2026` ("Documentary", 2026-12-27): a true story told in scenes by a narrator who is never on screen. Cut-outs at
+  different depths, one slow camera, one colour per side, huge type inside the scene, one number on one huge hit. 10 devices from
+  the 27 s Robinhood style test. Music: `tesseract`, Mike's own pick for it, and 5 options. Engine: `src/effects/documentary/` in
+  the Remotion repo; its demo's public folder is `themes/documentary-2026/_source/robinhood-511/pub/` (git-ignored).
