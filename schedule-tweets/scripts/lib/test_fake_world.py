@@ -89,9 +89,16 @@ def test_each_way_to_reach_out_is_refused(browser: FakeBrowser, event: str) -> N
 def test_each_way_to_change_a_file_is_refused_outside(browser: FakeBrowser, outside: Path, event: str) -> None:
     inside = str(browser.folder / "in.txt")
     for paths in ([str(outside / "a")], [str(outside / "a"), inside], [inside, str(outside / "a")]):
-        with refusal(browser, f"outside the test's folder: {event}("):
+        with refusal(browser, f"outside the test's folder: {event}(", repr(str(outside / "a"))):
             sys.audit(event, *paths, -1)
     sys.audit(event, inside, inside, -1)
+
+
+def test_a_copy_is_refused_outside_and_only_there(browser: FakeBrowser, outside: Path) -> None:
+    inside, out = str(browser.folder / "in.txt"), str(outside / "a")
+    with refusal(browser, "outside the test's folder: _winapi.CopyFile2(", repr(out)):
+        sys.audit("_winapi.CopyFile2", inside, out, -1)
+    sys.audit("_winapi.CopyFile2", out, inside, -1)
 
 
 @pytest.mark.parametrize("flag", [os.O_WRONLY, os.O_RDWR, os.O_CREAT, os.O_TRUNC, DELETES])
@@ -231,10 +238,16 @@ def test_a_file_outside_that_is_no_queue_can_be_read_and_copied(browser: FakeBro
 
 
 # ── what the journal says of files ──────────────────────────────────────────────────────────────────────────────────
-CHANGES_ITS_FILES = """
+CHANGES_ITS_FILES = """import os, shutil, sys
 def text(path): return path.write_text("a ✓\\n", encoding="utf-8")
 def bytes_(path): return path.write_bytes("b ✓\\n".encode())
 def unlink(path, **options): return path.unlink(**options)
+def other_ways(folder):
+    with open(folder / "queue.json", "w", encoding="utf-8") as file:
+        file.write("x")
+    shutil.copyfile(folder / "queue.json", folder / "backup.json")
+    os.remove(folder / "queue.json")
+    sys.stdout.write("\\r  uploaded 1 MB")
 """          # only what the poster does has a line, so this is a file of its own
 
 
@@ -276,15 +289,49 @@ def test_a_test_lays_its_files_without_a_line(browser: FakeBrowser) -> None:
     assert (browser.journal, browser.written) == (["write queue.json (utf-8)"], {"queue.json": ["[]"]})
 
 
-def test_the_ways_without_a_line_the_how_to_names(browser: FakeBrowser, capsys: pytest.CaptureFixture[str]) -> None:
-    with open(browser.folder / "queue.json", "w", encoding="utf-8") as file:
+def test_a_file_has_its_line_however_its_path_is_written(changer: tuple[FakeBrowser, Any],
+                                                        monkeypatch: pytest.MonkeyPatch) -> None:
+    browser, poster = changer
+    queue = browser.folder / "data/Queue.json"
+    queue.parent.mkdir()
+    monkeypatch.chdir(browser.folder)
+    ways = [queue, Path("data/Queue.json"), Path("../test/data/Queue.json"), another_name_for(queue.parent) / "Queue.json",
+            Path(os.path.normcase(queue))]          # on Windows that is the same file, in lower case
+    for path in ways:
+        queue.write_bytes(b"")
+        poster.text(path)
+        poster.bytes_(path)
+        poster.unlink(path)
+        assert not queue.exists()
+    lines = ["write data/Queue.json (utf-8)", "write data/Queue.json (bytes)", "unlink data/Queue.json"]
+    assert browser.journal == lines * len(ways)
+    assert browser.written == {"data/Queue.json": ["a ✓\n", "b ✓\n".encode()] * len(ways)}
+
+
+def other_ways(folder: Path) -> None:
+    """What the made-up poster does under this name, from a test file."""
+    with open(folder / "queue.json", "w", encoding="utf-8") as file:
         file.write("x")
-    shutil.copyfile(browser.folder / "queue.json", browser.folder / "backup.json")
-    os.remove(browser.folder / "queue.json")
+    shutil.copyfile(folder / "queue.json", folder / "backup.json")
+    os.remove(folder / "queue.json")
     sys.stdout.write("\r  uploaded 1 MB")
-    assert (browser.journal, browser.written) == ([], {})
-    assert (browser.folder / "backup.json").read_text(encoding="utf-8") == "x"
-    assert capsys.readouterr().out == "\r  uploaded 1 MB"
+
+
+def test_the_ways_without_a_line_the_how_to_names(changer: tuple[FakeBrowser, Any],
+                                                  capsys: pytest.CaptureFixture[str]) -> None:
+    browser, poster = changer
+    for change in (poster.other_ways, other_ways):
+        change(browser.folder)
+        assert (browser.journal, browser.written) == ([], {})
+        assert (browser.folder / "backup.json").read_bytes() == b"x"
+        assert capsys.readouterr().out == "\r  uploaded 1 MB"
+        (browser.folder / "backup.json").unlink()
+
+
+def test_a_program_that_is_run_has_its_line_and_its_answer(browser: FakeBrowser) -> None:
+    browser.answer("subprocess.run(['ffprobe', 'a.mp4'])", subprocess.CompletedProcess(["ffprobe"], 0, "12.5"))
+    assert subprocess.run(["ffprobe", "a.mp4"], check=False, text=True).stdout == "12.5"
+    assert browser.journal == ["subprocess.run(['ffprobe', 'a.mp4'], check=False, text=True)"]
 
 
 # ── the clock ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -298,6 +345,7 @@ def test_waiting_takes_no_time_and_moves_the_clock(browser: FakeBrowser) -> None
 
 
 def test_the_wall_clock_stands_still_in_a_time_zone_of_its_own(browser: FakeBrowser) -> None:
+    time.sleep(3600)
     clock: type[datetime] = importlib.import_module("datetime").datetime
     utc = importlib.import_module("datetime").timezone.utc
     assert browser.now == time.monotonic()

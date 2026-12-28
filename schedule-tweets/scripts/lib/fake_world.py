@@ -80,8 +80,7 @@ class Guard:
     """What the outside world is replaced with, for one test. `folder` is the only place it may change files in."""
 
     def __init__(self, scenario: Scenario, folder: Path) -> None:
-        self.scenario, self.folder = scenario, folder
-        self._real_folder = really(folder)
+        self.scenario, self._real_folder = scenario, really(folder)
         self._mkdir, self._print = os.mkdir, print
 
     def watch(self, event: str, args: tuple[Any, ...]) -> None:
@@ -115,7 +114,7 @@ class Guard:
             (subprocess, "Popen", fake_popen(self.scenario)),
             (socket, "create_connection", self.create_connection),
             (socket.socket, "connect", staticmethod(partial(self.scenario.question, "socket.connect"))),
-            *((Path, name, stand_in) for name, stand_in in fake_changes(self.scenario, self.folder).items())]
+            *((Path, name, stand_in) for name, stand_in in fake_changes(self.scenario, self._real_folder).items())]
 
     def sleep(self, seconds: float) -> None:
         self.scenario.step("time.sleep", seconds)
@@ -149,13 +148,13 @@ def the_test_calls() -> bool:
     return frame is not None and Path(frame.f_code.co_filename).name.startswith("test_")
 
 
-def fake_changes(scenario: Scenario, folder: Path) -> dict[str, Callable[..., object]]:
+def fake_changes(scenario: Scenario, real_folder: Path) -> dict[str, Callable[..., object]]:
     """What a script changes a file with, by its name on Path, with a line in the journal when it worked. Functions and
     not methods: each needs the path it is called on. A test lays its files with write_bytes and unlink: no line."""
     writes_text, writes_bytes, unlinks = Path.write_text, Path.write_bytes, Path.unlink
 
     def wrote(path: Path, data: str | bytes, how: str | None) -> None:
-        name = path.relative_to(folder).as_posix()
+        name = really(path).relative_to(real_folder).as_posix()
         scenario.journal.append(f"write {name} ({how})")
         scenario.written.setdefault(name, []).append(data)
 
@@ -171,9 +170,10 @@ def fake_changes(scenario: Scenario, folder: Path) -> dict[str, Callable[..., ob
         return count
 
     def unlink(path: Path, missing_ok: bool = False) -> None:
+        file = really(path)         # before it is gone: after that Windows no longer tells how its name is written
         unlinks(path, missing_ok=missing_ok)
         if not the_test_calls():
-            scenario.journal.append(f"unlink {path.relative_to(folder).as_posix()}")
+            scenario.journal.append(f"unlink {file.relative_to(real_folder).as_posix()}")
     return {"write_text": write_text, "write_bytes": write_bytes, "unlink": unlink}
 
 
