@@ -90,7 +90,7 @@ WHERE THE REST IS. Each module has one job, and imports only the ones above it:
     fake_playwright.py   the page, the locators, Chrome; Error, Timeout, PageResponse
     fake_requests.py     requests; HttpResponse
     fake_patch.py        puts the stand-ins in place, and notices a patch of the test that stays too long
-    fake_world.py        what is refused, and what the clock, print and a program are replaced with; MOMENT
+    fake_world.py        what is refused, and what the clock, print, a write and a program are replaced with; MOMENT
     fake_console.py      pytest's own stdout, under a script that wraps it anew
     fake_imports.py      an import that is new in each test
     fake_browser.py      this one
