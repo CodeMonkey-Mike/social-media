@@ -12,7 +12,8 @@ Enforces:
   2. BEAT TABLES: every `### CH<n>` section carries a `| TC | as recorded | vs screenplay |` table whose
      rows are marked KEPT / CHANGED / AD-LIB / DROPPED
   3. TIMECODES: every leading table timecode is a number at or below the spine duration (--duration)
-  4. FACE WINDOWS: at least one row, `start-end` seconds; with --face-max N, at most N rows
+  4. FACE WINDOWS: at least one row, `start-end` seconds; with --face-max N, at most N rows. --face-max 0 = a narrator-only
+     video (every scene a cover): no row at all
   5. NO EM DASHES (persona)
   6. --face-mode mixed (house rule #1c): every FACE-windows row names exactly ONE kind, `[FACE]` or `[SCREENSHARE]`
      (scripts/window_kinds.py row_kind, the one parser); a row naming both is two beats merged into one window
@@ -91,7 +92,7 @@ def lint(text: str, duration: float | None = None, face_max: int | None = None) 
         fails.append(f"{ch}: no beat table rows")
     elif ch and verdicts < rows:
         fails.append(f"{ch}: {rows - verdicts} beat row(s) without a verdict")
-    if faces == 0:
+    if faces == 0 and face_max != 0:
         fails.append("no FACE window rows (| # | start-end | ... |)")
     if face_max is not None and faces > face_max:
         fails.append(f"{faces} FACE windows; this video allows at most {face_max}")
