@@ -240,6 +240,32 @@ first.
 with "How it ended"); the ledgers `.claude/kitchen/ledger-*.md` (local, git-ignored: "Found along the way"); PRs #33
 to #107.
 
+## 10. The scorecard: does the agents' work hold up?
+
+**What it is:** a script that reads what the kitchen and GitHub already record, in nine repos, and writes one page a
+month (roadmap K16, built 2026-12-28). It asks two things of every merge: was it right the first time, and did a later
+pull request have to fix it?
+
+**Numbers for December, as of 2026-12-28** (re-count before scripting):
+- Right the first time: 202 of 266 kitchen tickets (76%). The taster sent back nearly all of the rest.
+- Caused a later fix: 6 of 265 of the kitchen's merges (2%), 11 of 262 of the sessions' own (4%).
+- With more tickets worked on at once in a repo, fewer were right the first time: 86% with one or two, 75% with three
+  or four, 67% with five or more. The fixes needed later did not rise: 5, 1 and 0. Say on screen what that doesn't
+  prove: the big batches were also other work (clean-up), and most are too young to judge.
+
+**Moments worth showing:**
+- A script can't give the fix rate. It found 174 suspects, by asking git who wrote the lines a fix changed. Each was
+  read. Only 9 were really caused by the merge the script pointed at; most of the rest were bugs that were there
+  before, or no fix at all. Another 18 were found only by reading.
+- So the raw number would have blamed the clean-up: whoever last touched a line looks guilty.
+- The scorecard got its own review: a fresh agent recomputed all the tickets and found two that were counted as
+  clean after five failed tastings between them, because the work had moved to another order.
+- The merges with the most later fixes are the tools around the agents (the kitchen, the review template, the
+  blast-radius hook), not the products.
+
+**Where the facts are:** `monkeystack/plugins/scorecard/` (README), roadmap K16, and the month's page and log in
+`workflow-enhancements/scorecard/` (private: they name tickets of private repos, so show counts, not rows).
+
 ## Open for Mike
 
 - Which track for each: a video he records over the screen (longform-presentation), or the AI voice-over explainer
@@ -251,3 +277,4 @@ to #107.
   sentence to a rule that fails, for code instead of actions.
   Idea 9 (types find bugs) fits after the kitchen (2) or before checks (8): the strict type check is one of those
   checks, and the bugs it found are the payoff.
+  Idea 10 (the scorecard) closes the series: after all of that, does it work?

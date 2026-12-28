@@ -151,3 +151,6 @@ logs have no clip numbers. The old prompt versions could not be recovered, so al
 19. **Types find bugs** (added 2026-12-22, roadmap D1 and S21, built that day; not ranked yet). Typing 10,698
     errors of old code, types only, turned up real bugs, among them a poster that would have posted the word "None";
     then each was fixed with a test that fails first. Same file.
+20. **The scorecard: does the agents' work hold up?** (added 2026-12-28, roadmap K16, built that day; not ranked yet).
+    One page a month: how much was right the first time, how much needed a later fix, and what happens when more
+    agents run at once. And why a script alone would have blamed the wrong merges. Same file.
