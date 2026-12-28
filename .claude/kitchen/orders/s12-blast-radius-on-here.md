@@ -41,7 +41,7 @@ One ticket: this repo's rules, the name, and the switch.
   Then add, at `kitchen` size, each line of `.claude/kitchen.md`'s "One-way doors" list that a hook can check and
   isn't above. Where a hook can't tell (for example "a project or batch folder's files" without a clear pattern), say
   so and leave it to the list. Record each with `decision`. Every rule's `why` is one plain sentence.
-- `.claude/settings.json`: `"blast-radius@mike-tools": true` beside the others.
+- `.claude/settings.json`: `"blast-radius@monkeystack": true` beside the others.
 - **The name:** `.claude/kitchen.md`'s "One-way doors" section becomes **"Blast radius: nobody in the kitchen does
   these"**, with one line saying:
   - the blast-radius plugin enforces part of it;
@@ -137,4 +137,4 @@ refused naming `no-posting`. Found, not fixed:
   spelling (no past kitchen call used it);
 - monkeystack's own `.claude/blast-radius.json` rule `no-higgsfield-voice` names only three of the voice scripts;
 - the blast-radius README says the hook runs from the installed copy and needs `claude plugin update` after a change,
-  but every mike-tools plugin runs from its monkeystack source folder.
+  but every monkeystack plugin runs from its monkeystack source folder.

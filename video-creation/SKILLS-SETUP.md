@@ -11,10 +11,10 @@ Skills that several projects use are NOT in this repo. They live in the toolkit 
 
 1. Clone it beside this repo, with that folder name.
 2. `claude plugin marketplace add "C:\Users\mnede\Documents\Claude\monkeystack"`
-3. `claude plugin install <name>@mike-tools` for `watch`, `excalidraw-diagram`, `chatgpt-image`, `harness-check` and
+3. `claude plugin install <name>@monkeystack` for `watch`, `excalidraw-diagram`, `chatgpt-image`, `harness-check` and
    `higgsfield`
 4. `watch` is switched on for every project in `~/.claude/settings.json`
-   (`"enabledPlugins": {"watch@mike-tools": true}`). `excalidraw-diagram`, `chatgpt-image`, `harness-check` and
+   (`"enabledPlugins": {"watch@monkeystack": true}`). `excalidraw-diagram`, `chatgpt-image`, `harness-check` and
    `higgsfield` are switched on for this repo by `.claude/settings.json`, which is committed.
    `harness-check` has no skill: it is a hook plus the check that `.githooks/pre-commit` runs through
    `scripts/check-harness.py` (agent descriptions of 200 characters at most, CLAUDE.md size; this repo's limits are
