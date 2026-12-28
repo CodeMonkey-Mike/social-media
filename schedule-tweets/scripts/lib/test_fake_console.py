@@ -91,3 +91,12 @@ def test_a_poster_that_asks_what_kind_of_stream_it_has_is_told_the_same(tmp_path
     with fake_browser(tmp_path) as browser:
         browser.load("post_x_short")        # if isinstance(sys.stdout, io.TextIOWrapper): it sets it to UTF-8
     assert [(stream.encoding, stream.errors) for stream in (console.out, console.err)] == [("utf-8", "replace")] * 2
+
+
+def test_a_stream_that_was_closed_before_is_thrown_away_quietly(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    complaints: list[object] = []
+    monkeypatch.setattr(sys, "unraisablehook", complaints.append)       # an error in a __del__ goes there, and no further
+    with fake_browser(tmp_path):
+        io.TextIOWrapper(io.BytesIO()).close()
+        gc.collect()
+    assert complaints == []

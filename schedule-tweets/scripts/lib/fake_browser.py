@@ -11,8 +11,10 @@ through it, never at the top of the file:
 
     poster = browser.load("post_x_short")
 
-A poster in another folder than schedule-tweets/scripts: `fake_browser(tmp_path, scripts=<its folder>)`. To run a `main`
-and compare all it did, build on ScriptRun (fake_run.py), as test_post_x_short.py does.
+To run its `main` and compare all it did, build on ScriptRun (fake_run.py), as test_post_x_short.py does.
+
+A poster in another folder, with HERE the folder of its test file: `fake_browser(tmp_path, scripts=HERE)`, after
+`sys.path.insert(0, str(HERE.parents[1] / "schedule-tweets/scripts/lib"))` at the top of the file.
 
 While it is in force `playwright` and `requests` are made-up modules (GitHub's check has neither). A connection, a
 listening port, a process, a changed file outside the test's folder and an opened queue of schedule-tweets/data/ or
@@ -53,12 +55,15 @@ and a loop that waits for time.time to pass (reply_verify.py) never ends while t
         patch.setattr(time, "time", lambda: browser.now)
         yield browser
 
+Not with a `monkeypatch` fixture that is undone after the `with`: it would put the stand-in's own clock back, for every
+later test.
+
 WHERE THE REST IS. Each module has one job, and imports only the ones above it:
 
-    fake_scenario.py     the journal, the answers, the clock's hand; Refused
+    fake_scenario.py     the journal, the answers, how far the clock is; Refused
     fake_playwright.py   the page, the locators, Chrome; Error, Timeout, PageResponse
     fake_requests.py     requests; HttpResponse
-    fake_world.py        what is refused, and what the clock, the console and a program are replaced with; MOMENT
+    fake_world.py        what is refused, and what the clock, print and a program are replaced with; MOMENT
     fake_console.py      pytest's own stdout, under a script that wraps it anew
     fake_imports.py      an import that is new in each test
     fake_browser.py      this one

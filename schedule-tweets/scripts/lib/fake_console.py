@@ -21,7 +21,7 @@ import pytest
 
 
 class AnyTextWrapper(ABCMeta):
-    """The scripts ask isinstance(sys.stdout, io.TextIOWrapper) too: true for pytest's own stream, as without a test."""
+    """The scripts ask isinstance(sys.stdout, io.TextIOWrapper) too. Pytest's own stream is one, and stays one."""
 
     def __instancecheck__(cls, instance: object) -> bool:
         return isinstance(instance, TextIOWrapper)
