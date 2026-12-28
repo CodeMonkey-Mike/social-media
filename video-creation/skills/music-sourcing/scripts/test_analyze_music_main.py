@@ -290,7 +290,7 @@ def instead_of_ffprobe(monkeypatch: pytest.MonkeyPatch, change: Callable[[], obj
 WAYS: dict[str, Callable[[Path, Path], object]] = {
     "write_bytes": lambda there, own: there.write_bytes(b"new"),
     "open, to write": lambda there, own: open(there, "wb").close(),
-    "open, to add": lambda there, own: open(there, "ab").close(),
+    "open, to add": lambda there, own: os.close(os.open(there, os.O_WRONLY | os.O_APPEND)),
     "open, to change": lambda there, own: open(there, "r+b").close(),
     "open, to make": lambda there, own: os.close(os.open(there.with_name("new.json"), os.O_CREAT)),
     "open, to empty": lambda there, own: os.close(os.open(there, os.O_TRUNC)),
