@@ -1,8 +1,9 @@
 """music_sourcing_types.py: the shapes the music-sourcing scripts build (order D1-8, ticket T5, 2026-12-21).
 
 Types only: importing this module runs nothing but definitions. soundstripe.py, _license_capture.py,
-download_ss_sfx.py and analyze-music.py import it for real; each is run as a script from this folder (the
-soundstripe.py helpers are imported by the other scripts here), so this folder is first on sys.path when it loads.
+download_ss_sfx.py, analyze-music.py and music_segments.py import it for real; each is run as a script from this
+folder or imported by one that is (music_segments.py, the soundstripe.py helpers), so this folder is first on
+sys.path when it loads.
 A value read from an API answer or a JSON file is typed Any: it has no known type until the code looks at it.
 """
 from pathlib import Path
