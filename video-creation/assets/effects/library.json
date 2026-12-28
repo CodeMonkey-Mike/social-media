@@ -597,6 +597,89 @@
      "note": "FINAL-v3 0:08.3 to 0:15.8 (its first 7.5 s are the example; the rest is the rejected v2 close, never show it)"
     }
    }
+  },
+  "documentary-2026": {
+   "name": "Documentary ('5:11 AM', the Robinhood style test, crypto channel, 2026-12-27): layered cut-outs with real depth, one slow camera, huge type inside the scene",
+   "label": "Documentary",
+   "label_note": "Mike, 2026-12-27: 'it's not going to be called board camera. What do we call it, like a documentary effect?' The id documentary-2026 is the stable key every doc names.",
+   "source": "A 27 s test scene for the Robinhood documentary (1920x1080 at 30 fps, no voice yet), five shots. Mike: 'I think it's amazing.' The style was measured from the video he named, MagnatesMedia's 'The Dark Truth About PayPal' (youtu.be/DwTK_VT54OY, 57:34).",
+   "cue_sheet": "themes/documentary-2026/CUE-SHEET.md",
+   "measured_2026": {
+    "$note": "motion_read.py: a camera move every N s",
+    "the_test_scene": "every 4.49 s, longest rest 7.63 s (the last shot, a slow push)",
+    "the_reference": "every 5.29 s in its first 3 minutes, 4.62 s at 34:00 to 36:00",
+    "the_reference_voice": "one narrator, about 182 words a minute"
+   },
+   "look_2026": "Dark, with ONE colour per side for the whole video: in the test blue (#1f78d6 to #020817) is the night and Robinhood, red (#ff2b22 to #080103) is the demand. Black-and-white cut-outs with a thin coloured glow. White type: a heavy condensed face for the big word (Anton), a light wide-spaced one for the small line (Oswald). Smoke, dust, grain, vignette on every shot. No cards, no bullet lists, no slides.",
+   "sfx_folder": null,
+   "textures": {},
+   "graphics": {},
+   "assets_note": "_source/robinhood-511/ (git-ignored) holds the clip, `pub/` (the 24 layers and the sound the demo renders with, grain.png among them) and recipe.zip = the picture prompts, the pictures as made, the script that cuts them into layers and the sound script. A render never reads this shared folder: copy what a video uses into its own assets.",
+   "devices": [
+    "dc-depth-stage",
+    "dc-type-in-the-scene",
+    "dc-sink-through-the-floor",
+    "dc-screen-wakes-up",
+    "dc-into-the-light",
+    "dc-who-stands-between",
+    "dc-colour-turn",
+    "dc-number-hit",
+    "dc-through-the-zero",
+    "dc-clock-runs"
+   ],
+   "used_in": [
+    "robinhood style test (2026-12-27)"
+   ],
+   "rule": "pick it for a STORY about real people, a company or a fight, told in scenes by a narrator who is never on screen (a documentary). Not for explaining how a system works: that is board-camera-2026. It differs from the board camera in three ways: every scene is its own place instead of one shared world, the camera is slower (a move about every 5 s, not 2 to 3), and depth and light carry the picture. Shots hand over through the picture (dc-sink-through-the-floor, dc-into-the-light, dc-colour-turn, dc-through-the-zero); a hard cut is for a shock. Every GENERATED person is invented or a silhouette; a real person is only ever a real photo or real footage. The test scene has no real pictures, and the reference is full of them: a full video needs them.",
+   "sources": {
+    "robinhood": {
+     "video": "video-creation/assets/effects/themes/documentary-2026/_source/robinhood-511/robinhood-511.mp4",
+     "duration_sec": 27.0,
+     "project": "longform-edited/media/robinhood",
+     "note": "the whole test scene; sound effects and music, no voice"
+    }
+   },
+   "music": {
+    "rule": "a dark, slow build with ONE huge hit, and the scene is timed BACKWARDS from that hit so it lands on the biggest number. Quiet under the set-up, almost silent for the last 0.2 s before the hit, full on it, then lower under what follows. No voice was in the test, so the level under a narrator is NOT set yet.",
+    "source_plan": "the test scene's sound script (in recipe.zip), 2026-12-27",
+    "tracks": [
+     {
+      "id": "tesseract",
+      "bed": "A",
+      "role": "the whole test scene; the lead track of this look",
+      "play_from_sec": 6.82,
+      "seat": "no voice in the test: level not set yet",
+      "why": "Mike, 2026-12-27: 'you chose the background track to be the exact one that I had been thinking this whole time that I would like to use.' It opens almost silent, builds for 23 seconds and hits once, hard, at 23.72 s of the file; that hit is the 3 billion dollars at 0:16.9 of the scene."
+     }
+    ],
+    "options": [
+     {
+      "id": "a-most-unusual-discovery",
+      "like": "tesseract",
+      "why": "the closest shape: stays low for about 28 s, then builds. Dark and sad, for a story going wrong"
+     },
+     {
+      "id": "continuum",
+      "like": "tesseract",
+      "why": "the same slow pace (75 bpm) and a nearly silent start; a long, even climb with no big hit, for a chapter that explains"
+     },
+     {
+      "id": "hallowed-halls",
+      "like": "tesseract",
+      "why": "dark, 90 bpm, up to full in about 10 s: for institutions, courts, Congress"
+     },
+     {
+      "id": "leatherface",
+      "like": "tesseract",
+      "why": "dark, very slow (68 bpm) and low for its first half minute: under a quiet, serious passage"
+     },
+     {
+      "id": "mighty-hand",
+      "like": "tesseract",
+      "why": "the same slow build (85 bpm), but hopeful: for the comeback"
+     }
+    ]
+   }
   }
  },
  "devices": {
@@ -4600,6 +4683,383 @@
     "quantum"
    ],
    "confidence": "read from the quantum composition",
+   "decoded": "2026-12-27"
+  },
+  "dc-depth-stage": {
+   "name": "THE DEPTH STAGE: flat cut-outs at different depths in front of one slow camera",
+   "trigger": "EVERY shot of this look. A place, a person or a thing he describes becomes a small stage: something near, something in the middle, something far, air in between",
+   "motion": {
+    "depth": "a layer at depth z is drawn at scale 1 / (z - camera z). Far picture 1.9 to 2.7, the subject 1.0 to 1.5, a person or smoke in front 0.8 to 0.96",
+    "camera": "rests are never still: a slow hand-held drift of up to 7 px across and 6 px down. One big move about every 4.5 s (the reference: 5.1 s), 0.8 to 3.4 s long",
+    "focus": "one depth is sharp and the rest goes soft (aperture 12 to 14, never more than 26 px). The focus travels to the thing he names",
+    "air": "1 or 2 layers of drifting smoke, 46 specks of dust at many depths, film grain at 12 percent, a vignette at 70 percent",
+    "rule": "3 to 6 layers with real gaps between them. One flat picture that is only zoomed is not this look"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": null,
+     "when": "the camera itself is silent: a move has a sound only when it changes the place"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:00-0:06 the clock, the date and time, the window, the city",
+    "0:07-0:09 the man, the screen, the office"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 0.0,
+     "t1": 6.2,
+     "label": "four depths: the clock, the big time, the window, the city"
+    },
+    {
+     "src": "robinhood",
+     "t0": 6.9,
+     "t1": 9.3,
+     "label": "a man in front, the screen, the office behind"
+    }
+   ],
+   "used_in": [
+    "robinhood style test (2026-12-27)"
+   ],
+   "engine": "documentary/DepthStage.tsx",
+   "engine_note": "Stage, At (anything at a depth), Pic (a picture at a depth), Dust, Finish, camAt (the camera from a list of stops). The demo scene: src/effects/documentary/demo.tsx",
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-27"
+  },
+  "dc-type-in-the-scene": {
+   "name": "HUGE TYPE STANDS INSIDE THE SCENE, behind the thing in front",
+   "trigger": "a time, a name or a number the viewer must keep: '5:11 in the morning', 'the clearinghouse'. One per shot",
+   "motion": {
+    "place": "the words stand at their own depth between the background and the subject, so the clock or the man covers part of them",
+    "in": "letter by letter: each comes up 22 percent of its size, out of a blur, in 0.42 s, 0.02 to 0.06 s apart",
+    "size": "520 px for the time, 150 px for a name, 560 px for the number (at distance 1); a small wide-spaced line above it, 54 px",
+    "rule": "never cover a letter the word needs. White with a glow in the colour of the side it belongs to"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "soundjay-impact-main-01-short",
+     "when": "optional, soft (-15 dB): a figure and its label arrive (11.0 and 11.3)"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:01.75 '5:11 AM'",
+    "0:09.86 'THE CLEARINGHOUSE'"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 1.4,
+     "t1": 5.2,
+     "label": "the time stands between the clock and the window"
+    },
+    {
+     "src": "robinhood",
+     "t0": 9.7,
+     "t1": 11.2,
+     "label": "a name over the building"
+    }
+   ],
+   "used_in": [
+    "robinhood style test (2026-12-27)"
+   ],
+   "engine": "documentary/parts.tsx",
+   "engine_note": "Letters. The font is the video's own display face (the test: Anton for the big words, Oswald for the small line)",
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-27"
+  },
+  "dc-sink-through-the-floor": {
+   "name": "THE CAMERA SINKS through the table into the next place",
+   "trigger": "from one place to another at the same moment: 'then, at Robinhood...'",
+   "motion": {
+    "out": "0.9 s: the camera drops 1,500 px, slowly then fast, past the front edge of the table into its dark face",
+    "in": "the next place is already coming down from above: 1.0 s, fast then slow, the two cross in the dark for 0.3 s"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "cinematic-whoosh-06",
+     "when": "its peak on the crossing (6.45), -5 dB"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:05.75-0:07.15"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 5.3,
+     "t1": 7.6,
+     "label": "from the bedroom to the office"
+    }
+   ],
+   "used_in": [
+    "robinhood style test (2026-12-27)"
+   ],
+   "engine": "documentary/DepthStage.tsx",
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-27"
+  },
+  "dc-screen-wakes-up": {
+   "name": "A SCREEN WAKES UP in a dark room and the news lands on it",
+   "trigger": "a message, a notice, a headline or an email arrives",
+   "motion": {
+    "wake": "at 7.20 the screen flashes on (70 percent), drops (15 percent), then rises in 0.25 s; the desk, the room and the edge of the man take its light",
+    "card": "at 7.62 a plain card rises 120 px with a small overshoot, 0.42 s; one red dot beats on it",
+    "rule": "a DRAWING of a notice: sender, receiver, time. Never made to look like the real document. If the real one exists, show the real one"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "ea-glitch-21",
+     "when": "the screen flickers on (7.2), -20 dB"
+    },
+    {
+     "id": "ding-093",
+     "when": "the card lands (7.64), -9 dB"
+    },
+    {
+     "id": "accent-scifi-mystery-02-a",
+     "when": "under the ding (7.66), -19 dB"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:07.2-0:09.2 'an automated notice comes in'"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 6.9,
+     "t1": 9.4,
+     "label": "the notice arrives"
+    }
+   ],
+   "used_in": [
+    "robinhood style test (2026-12-27)"
+   ],
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-27"
+  },
+  "dc-into-the-light": {
+   "name": "INTO THE LIGHT: the camera flies into a bright thing and the next picture comes out of the white",
+   "trigger": "'it's from...': the answer is a new place or a new player",
+   "motion": {
+    "in": "0.75 s, slow then fast, into the screen until it is all white (9.2 to 9.5)",
+    "out": "the picture is swapped under the white, which clears in 0.42 s while the new shot comes out of a 26 px blur in 0.6 s"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "cinematic-whoosh-02",
+     "when": "its peak on the white (9.5), -4 dB"
+    },
+    {
+     "id": "impact-3",
+     "when": "the new place stands there (9.95), -11 dB"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:08.85-0:10.1"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 8.6,
+     "t1": 10.6,
+     "label": "out of the notice, to who sent it"
+    }
+   ],
+   "used_in": [
+    "robinhood style test (2026-12-27)"
+   ],
+   "engine": "documentary/DepthStage.tsx",
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-27"
+  },
+  "dc-who-stands-between": {
+   "name": "WHO STANDS BETWEEN: an institution as a building, the two sides as people, the money passing through",
+   "trigger": "explaining a middleman: a clearinghouse, a bank, a broker, a regulator",
+   "motion": {
+    "building": "stands alone first, for 1.5 s",
+    "people": "the first slides in from the left at 10.95, the second from the right at 11.25: 420 px in 0.55 s, each with its label",
+    "money": "15 notes cross from one to the other in front of the building, one every 0.19 s, 1.5 s each, on an arc",
+    "rule": "black-and-white cut-outs with a thin glow. The people are INVENTED. A real person is only ever a real photo"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "soundjay-impact-main-01-short",
+     "when": "each person lands (11.0, 11.3), -15 dB"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:09.9-0:13.6"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 9.9,
+     "t1": 13.6,
+     "label": "a buyer, a seller, and the company in the middle"
+    }
+   ],
+   "used_in": [
+    "robinhood style test (2026-12-27)"
+   ],
+   "engine": "documentary/DepthStage.tsx",
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-27"
+  },
+  "dc-colour-turn": {
+   "name": "THE COLOUR TURNS: the same scene goes from one side's colour to the other's",
+   "trigger": "the story turns against someone. Each side has ONE colour for the whole video",
+   "motion": {
+    "turn": "0.7 s: the light, the smoke and the glow round the people change from blue to red (13.5 to 14.2) while the building goes 20 percent darker",
+    "then": "the camera dives at the building (13.7 to 14.65) and the next shot opens in the new colour"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "cinematic-whoosh-06",
+     "when": "its peak on the dive (14.45), -5 dB"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:13.5-0:14.6"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 12.9,
+     "t1": 15.0,
+     "label": "blue to red, and in"
+    }
+   ],
+   "used_in": [
+    "robinhood style test (2026-12-27)"
+   ],
+   "engine": "documentary/DepthStage.tsx",
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-27"
+  },
+  "dc-number-hit": {
+   "name": "THE NUMBER HIT: a number climbs behind a small man, the sound stops, and it lands",
+   "trigger": "the biggest number of the video. ONCE a video, twice at most",
+   "motion": {
+    "climb": "2.05 s, from nothing, slow then very fast; behind a man seen from the back who fills the frame",
+    "breath": "the music drops to almost nothing for the last 0.2 s before the hit",
+    "hit": "on the frame it lands: the number swells 7 percent, the picture shakes (26 px, gone in half a second), a warm flash at 40 percent",
+    "after": "the camera has pulled back (0.8 s), so the man is now small under it; 26 bank notes fall at many depths; the small line comes in above"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "rising-dramatic-riser",
+     "when": "ends 0.2 s before the hit, -9 dB"
+    },
+    {
+     "id": "impact-hit-01-2",
+     "when": "on the hit (16.9), -3 dB"
+    },
+    {
+     "id": "braam-horn-stinger-02-a",
+     "when": "on the hit, -9 dB"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:14.85-0:18.3 'And Robinhood is short, by three billion dollars.'"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 14.6,
+     "t1": 18.4,
+     "label": "3,000,000,000, on the hit of the music"
+    }
+   ],
+   "used_in": [
+    "robinhood style test (2026-12-27)"
+   ],
+   "engine": "documentary/DepthStage.tsx",
+   "music_note": "the hit of `tesseract` (second 23.72 of the file) lands on this frame: the scene is timed backwards from it",
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-27"
+  },
+  "dc-through-the-zero": {
+   "name": "THROUGH THE ZERO: the camera flies through the hole of a 0 into the next scene",
+   "trigger": "straight after the number hit: what that number means for the clock, the company, the people",
+   "motion": {
+    "fly": "0.95 s, slow then very fast, at one 0 of the number",
+    "hole": "the next scene shows inside the 0 from the start; the 0's own stroke hides the edge and melts as the camera goes through",
+    "rule": "ONCE a video. Any letter or shape with a hole works: an O, a ring, a coin"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "woosh9",
+     "when": "its peak as the camera goes through (19.15), -5 dB"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:18.35-0:19.3"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 18.0,
+     "t1": 20.2,
+     "label": "through a 0 into the street"
+    }
+   ],
+   "used_in": [
+    "robinhood style test (2026-12-27)"
+   ],
+   "engine": "documentary/parts.tsx",
+   "engine_note": "throughHole (the masks)",
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-27"
+  },
+  "dc-clock-runs": {
+   "name": "THE CLOCK RUNS to the deadline, then counts down",
+   "trigger": "a deadline: how long somebody has",
+   "motion": {
+    "run": "2.3 s: the hands run from 5:11 to 9:30 and the hours in between fill red",
+    "words": "'4 HOURS 19 MINUTES' comes in at 21.0; at 23.1 it is stamped over by the countdown, 04:19:00",
+    "push": "a slow push for the last 3.8 s",
+    "out": "a hard cut to black (26.4), everything stops, one last tick alone"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "impact-2",
+     "when": "the words land (21.05), -13 dB"
+    },
+    {
+     "id": "kick-impact-01",
+     "when": "the countdown is stamped (23.12), -6 dB"
+    },
+    {
+     "id": null,
+     "when": "the ticks are drawn by the sound script (a short tone, no file): quick ones while the hands run, then one a second"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:19.3-0:26.4 'The stock market opens in 4 hours and 19 minutes.'"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 19.3,
+     "t1": 26.9,
+     "label": "5:11 to 9:30, the countdown, black"
+    }
+   ],
+   "used_in": [
+    "robinhood style test (2026-12-27)"
+   ],
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
    "decoded": "2026-12-27"
   }
  }
