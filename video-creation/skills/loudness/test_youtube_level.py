@@ -1,4 +1,5 @@
 """A quiet video is brought to YouTube's level with its picture untouched, and a quiet one never passes the check."""
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -8,6 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from youtube_level import level_fault, level_filter_to_match, level_for_youtube, measure, raise_to_target  # noqa: E402
 
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="makes a real video; GitHub's check machine has no ffmpeg")
 SCRIPT = Path(__file__).resolve().parent / "youtube_level.py"
 
 
@@ -24,6 +26,7 @@ def picture(path: Path) -> str:
                           capture_output=True, text=True, check=True).stdout
 
 
+@needs_ffmpeg
 def test_a_quiet_video_is_raised_and_its_picture_is_untouched(tmp_path: Path):
     f = video(tmp_path / "quiet.mp4", -8)
     before = picture(f)
@@ -36,6 +39,7 @@ def test_a_quiet_video_is_raised_and_its_picture_is_untouched(tmp_path: Path):
     assert list(tmp_path.iterdir()) == [f]
 
 
+@needs_ffmpeg
 def test_a_video_at_the_target_is_left_alone(tmp_path: Path):
     f = video(tmp_path / "v.mp4", -8)
     raise_to_target(f)
@@ -50,12 +54,14 @@ def test_what_passes(lufs: float | None, ok: bool):
     assert (level_fault(lufs) is None) is ok
 
 
+@needs_ffmpeg
 def test_the_command_fails_on_a_quiet_file(tmp_path: Path):
     f = video(tmp_path / "quiet.mp4", -8)
     r = subprocess.run([sys.executable, str(SCRIPT), "check", str(f)], capture_output=True, text=True)
     assert r.returncode == 1 and "LOUDNESS FAIL" in r.stdout
 
 
+@needs_ffmpeg
 def test_sound_from_the_quiet_recording_matches_its_leveled_video(tmp_path: Path):
     quiet, final = video(tmp_path / "edit.mp4", -8), video(tmp_path / "final.mp4", -8)
     assert level_for_youtube(final) is None
