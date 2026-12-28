@@ -23,8 +23,6 @@
  },
  "function_lines": {
   "cleanup/remotion_comps.py::make_plan": 82,
-  "cleanup/targets/schedule_tweets.py::plan": 197,
-  "cleanup/targets/video_creation.py::plan": 250,
   "repurpose/scripts/lane3_batch.py::stage_generate": 103,
   "repurpose/scripts/queue_writer.py::validate_lane3_plan": 178,
   "schedule-tweets/scripts/post_bitchute_short.py::main": 503,
@@ -114,9 +112,6 @@
   "cleanup/remotion_comps.py::main": 22,
   "cleanup/remotion_comps.py::make_plan": 57,
   "cleanup/remotion_comps.py::parse_root": 23,
-  "cleanup/targets/logs_and_temp.py::plan": 17,
-  "cleanup/targets/schedule_tweets.py::plan": 31,
-  "cleanup/targets/video_creation.py::plan": 48,
   "repurpose/scripts/lane3_batch.py::compute_held": 15,
   "repurpose/scripts/lane3_batch.py::reduced_plan": 24,
   "repurpose/scripts/lane3_batch.py::stage_finalize": 15,
