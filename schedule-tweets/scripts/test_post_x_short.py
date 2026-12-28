@@ -417,6 +417,18 @@ def test_ctrl_c_closes_the_browser_and_leaves_the_short_at_posting(run: Run, pre
     run.wrote(POSTING)
 
 
+@pytest.mark.parametrize(("clicked", "row"), [
+    (True, {**MARKED, "url": POSTED_URL}), (False, {"status": "failed", "error": "Post button not found or disabled."})])
+def test_ctrl_c_while_the_browser_closes_comes_through_and_the_queue_keeps_what_it_said(run: Run, clicked: bool,
+                                                                                       row: dict[str, Any]) -> None:
+    run.browser.answer(CLICK_POST, clicked)
+    run.browser.answer("context.close()", KeyboardInterrupt())
+    with pytest.raises(KeyboardInterrupt):
+        run.main()
+    assert run.browser.journal[-2:] == CLOSED
+    run.wrote(POSTING, row)
+
+
 # ── how long a caption may be, the settings, and how it is started ──────────────────────────────────────────────────
 @pytest.mark.parametrize(("chars", "warning"), [
     (280, []), (281, ["stderr: Warning: caption is 281 chars (> 280). X may truncate or reject."])])
