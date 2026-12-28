@@ -24,7 +24,9 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "lib"))
-from fake_browser import Error, FakeBrowser, Timeout, fake_browser  # noqa: E402
+from fake_browser import FakeBrowser, fake_browser  # noqa: E402
+from fake_playwright import Error, Timeout  # noqa: E402
+from fake_run import ScriptRun  # noqa: E402
 
 # ── the page ────────────────────────────────────────────────────────────────────────────────────────────────────────
 GOTO = "page.goto('https://x.com/home')"
@@ -136,14 +138,13 @@ def posted(url: str | None = POSTED_URL) -> list[str]:
             f"stdout: POST OK platform=x url={url or ''}", *CLOSED]
 
 
-class Run:
+class Run(ScriptRun):
     """The script, on the stand-in browser, with its queue, its video and its debug folder in the test's folder. Every
     answer of a run that posts is scripted; a test changes the one it is about."""
 
     def __init__(self, browser: FakeBrowser) -> None:
-        self.browser, self.folder = browser, browser.folder
+        super().__init__(browser, "post_x_short")
         self.queue, self.video = self.folder / "shorts.json", self.folder / "shorts/clip.mp4"
-        self.poster = browser.load("post_x_short")
         self.poster.SHORTS_JSON, self.poster.WORKSPACE_ROOT = self.queue, str(self.folder)
         self.poster.DEBUG_DIR = self.folder / "tmp/x-short-debug"
         self.video.parent.mkdir()
@@ -178,17 +179,6 @@ class Run:
     def failed(self, error: str, reason: str | None = None) -> list[str]:
         return [*self.evidence("failed"), "write shorts.json (utf-8)", f"stderr: \nFailed: {error}",
                 f"stdout: POST FAIL platform=x reason={reason or error}", *CLOSED]
-
-    def main(self) -> object:
-        """Runs it: "returned", or the exit code."""
-        try:
-            assert self.poster.main() is None
-        except SystemExit as stop:
-            return stop.code
-        return "returned"
-
-    def did(self, *stages: list[str]) -> None:
-        assert self.browser.journal == [line for stage in stages for line in stage]
 
     def wrote(self, *rows: dict[str, Any]) -> None:
         """Every text the queue was given, whole, and what it holds at the end."""

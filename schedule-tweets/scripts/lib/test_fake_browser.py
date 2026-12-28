@@ -25,8 +25,11 @@ from typing import Any
 
 import pytest
 
-from fake_browser import (CHANGES_A_FOLDER, REACHES_OUT, SCRIPTS, Chromium, Context, Error, FakeBrowser, HttpResponse,
-                          Locator, Page, PageResponse, Part, Refused, Timeout, fake_browser)
+from fake_browser import SCRIPTS, FakeBrowser, fake_browser
+from fake_playwright import Chromium, Context, Error, Locator, Page, PageResponse, Part, Timeout
+from fake_requests import HttpResponse
+from fake_scenario import Refused
+from fake_world import CHANGES_A_FOLDER, REACHES_OUT
 
 POPEN: type[subprocess.Popen[bytes]] = subprocess.Popen     # the real one, under a name no guard can change
 REMOVE = os.remove
@@ -85,6 +88,12 @@ def test_no_file_is_changed_outside_the_tests_folder(browser: FakeBrowser, tmp_p
 def test_a_real_queue_is_not_even_read(browser: FakeBrowser, mode: str) -> None:
     with refusal(browser, "a real queue", "shorts.json"):
         open(SCRIPTS.parent / "data" / "shorts.json", mode)
+
+
+@pytest.mark.parametrize("queue", ["schedule-tweets/data/longs.json", "x-reply-guy/data/replies_to_post.json"])
+def test_every_folder_with_real_queues_is_shut(browser: FakeBrowser, queue: str) -> None:
+    with refusal(browser, "a real queue", Path(queue).name):
+        open(SCRIPTS.parents[1] / queue)
 
 
 def test_a_refusal_the_poster_swallows_fails_the_test_all_the_same(tmp_path: Path) -> None:
@@ -349,3 +358,24 @@ def test_a_poster_and_its_helpers_are_new_in_each_test(tmp_path: Path) -> None:
             assert poster.requests.get.args == ("requests.get",)
             assert poster.requests.get.func.__self__ is browser
     assert loaded[0][0] is not loaded[1][0] and loaded[0][1] is not loaded[1][1]
+
+
+REPLY_GUY = SCRIPTS.parents[1] / "x-reply-guy/scripts"
+REPLIERS = ["auto_reply_post", "auto_reply_scan", "post_image_reply", "post_replies", "scrape_feed"]
+
+
+@pytest.mark.parametrize("name", REPLIERS)
+def test_a_poster_of_another_folder_can_be_imported_and_does_nothing_yet(tmp_path: Path, name: str) -> None:
+    with fake_browser(tmp_path, scripts=REPLY_GUY) as browser:
+        assert browser.load(name).__file__ == str(REPLY_GUY / f"{name}.py")
+        assert browser.journal == []
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_poster_of_another_folder_and_its_helpers_are_new_in_each_test_too(tmp_path: Path) -> None:
+    loaded: list[tuple[object, object]] = []
+    for _ in range(2):
+        with fake_browser(tmp_path, scripts=REPLY_GUY) as browser:
+            loaded.append((browser.load("auto_reply_post"), sys.modules["post_replies"]))
+    assert loaded[0][0] is not loaded[1][0] and loaded[0][1] is not loaded[1][1]
+    assert not {"auto_reply_post", "post_replies"} & set(sys.modules)
