@@ -58,7 +58,68 @@ def parse_count(text: str) -> int:
     return int(num)
 
 
-# Types: the type checker's environment has no Playwright, so a Playwright page is typed Any.
+# Types: the type checker's environment has no Playwright, so a Playwright page or locator is typed Any.
+
+
+def is_repost(art: Any) -> bool:
+    sc = art.locator("[data-testid='socialContext']")
+    return sc.count() > 0 and "reposted" in sc.inner_text().lower()
+
+
+def read_text_and_time(art: Any) -> tuple[str, str]:
+    """What the post says and when, as X writes it. Either is empty when the post has none."""
+    text_el = art.locator("[data-testid='tweetText']")
+    if text_el.count() == 0:
+        return "", ""
+    text = text_el.first.inner_text(timeout=2000).strip()
+    time_el = art.locator("time").first
+    ts = time_el.get_attribute("datetime") or ""
+    return text, ts
+
+
+def read_post(art: Any, text: str, ts: str) -> XPost:
+    """The post with this text and time, its link and its likes read from the article."""
+    link_el = art.locator("a:has(time)").first
+    href = link_el.get_attribute("href") or ""
+    likes_el = art.locator("[data-testid='like']")
+    likes = parse_count(likes_el.first.get_attribute("aria-label") or "") if likes_el.count() else 0
+    return {
+        "text": text,
+        "timestamp": ts,
+        "likes": likes,
+        "url": ("https://x.com" + href) if href.startswith("/") else href,
+    }
+
+
+def read_screen(articles: Any, cutoff: datetime, seen: set[tuple[str, str]]) -> tuple[list[XPost], datetime | None]:
+    """The posts on the screen that are in the window and not in `seen` yet (it adds them to it), and the oldest time it
+    read, also from a post it then dropped."""
+    posts: list[XPost] = []
+    oldest_on_screen = None
+    for i in range(articles.count()):
+        try:
+            art = articles.nth(i)
+            # Skip reposts — we want the reporter's own signal.
+            if is_repost(art):
+                continue
+            text, ts = read_text_and_time(art)
+            if not text or not ts or (text, ts) in seen:
+                continue
+            dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+            oldest_on_screen = dt if oldest_on_screen is None else min(oldest_on_screen, dt)
+            if dt < cutoff:
+                continue  # pinned or old post
+
+            post = read_post(art, text, ts)
+            seen.add((text, ts))
+            posts.append(post)
+        except Exception:
+            continue
+    return posts, oldest_on_screen
+
+
+def is_past_the_window(oldest_on_screen: datetime | None, cutoff: datetime) -> bool:
+    return oldest_on_screen is not None and oldest_on_screen < cutoff
 
 
 def scrape_account(page: Any, handle: str) -> list[XPost]:
@@ -69,44 +130,11 @@ def scrape_account(page: Any, handle: str) -> list[XPost]:
 
     for _ in range(MAX_SCROLLS):
         articles = page.locator("article[data-testid='tweet']")
-        oldest_on_screen = None
-        for i in range(articles.count()):
-            try:
-                art = articles.nth(i)
-                # Skip reposts — we want the reporter's own signal.
-                sc = art.locator("[data-testid='socialContext']")
-                if sc.count() > 0 and "reposted" in sc.inner_text().lower():
-                    continue
-                text_el = art.locator("[data-testid='tweetText']")
-                if text_el.count() == 0:
-                    continue
-                text = text_el.first.inner_text(timeout=2000).strip()
-                time_el = art.locator("time").first
-                ts = time_el.get_attribute("datetime") or ""
-                if not text or not ts or (text, ts) in seen:
-                    continue
-                dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
-                oldest_on_screen = dt if oldest_on_screen is None else min(oldest_on_screen, dt)
-                if dt < CUTOFF:
-                    continue  # pinned or old post
-
-                link_el = art.locator("a:has(time)").first
-                href = link_el.get_attribute("href") or ""
-                likes_el = art.locator("[data-testid='like']")
-                likes = parse_count(likes_el.first.get_attribute("aria-label") or "") if likes_el.count() else 0
-
-                seen.add((text, ts))
-                posts.append({
-                    "text": text,
-                    "timestamp": ts,
-                    "likes": likes,
-                    "url": ("https://x.com" + href) if href.startswith("/") else href,
-                })
-            except Exception:
-                continue
+        new_posts, oldest_on_screen = read_screen(articles, CUTOFF, seen)
+        posts += new_posts
 
         # Everything visible is already older than the window -> stop early.
-        if oldest_on_screen is not None and oldest_on_screen < CUTOFF:
+        if is_past_the_window(oldest_on_screen, CUTOFF):
             break
         page.keyboard.press("End")
         page.wait_for_timeout(SCROLL_PAUSE)

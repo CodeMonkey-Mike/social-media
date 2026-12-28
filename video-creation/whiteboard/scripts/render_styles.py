@@ -147,6 +147,61 @@ def vocab_card(v: dict[str, Any]) -> str:
   </section>"""
 
 
+# the picker page's own CSS
+PAGE_STYLE = """\
+  :root { color-scheme: dark; }
+  body { margin:0; background:#111317; color:#e6e6e6; font:15px/1.45 system-ui, Segoe UI, sans-serif; }
+  header { padding:22px 28px 10px; border-bottom:1px solid #2a2d33; display:flex; gap:18px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:22px; }
+  header p { margin:0; color:#9aa0a6; max-width:1200px; }
+  header button { margin-left:auto; background:#2b6cb0; color:#fff; border:0; padding:8px 14px; border-radius:6px; cursor:pointer; font-size:14px; }
+  h1.sec { font-size:20px; margin:26px 28px 0; }
+  p.sec { margin:6px 28px 0; color:#9aa0a6; max-width:1200px; }
+  main { display:grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap:22px; padding:18px 28px 10px; }
+  .card { background:#191c22; border:1px solid #2a2d33; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .card.fav { border-color:#f5c542; box-shadow:0 0 0 1px #f5c542 inset; }
+  .card img { width:100%; aspect-ratio:16/9; display:block; background:#000; }
+  .lbl { font-size:12px; color:#7f858c; padding:4px 16px 8px; }
+  .meta { padding:10px 16px 16px; display:flex; flex-direction:column; gap:10px; }
+  .head { display:flex; align-items:center; gap:10px; }
+  h2 { margin:0; font-size:18px; flex:1; }
+  h2 code { font-size:12px; color:#9aa0a6; margin-left:8px; }
+  .fav { background:none; border:1px solid #444; color:#f5c542; font-size:20px; width:38px; height:38px; border-radius:8px; cursor:pointer; }
+  .card.fav .fav { background:#f5c542; color:#111; }
+  .blurb { margin:0; color:#c9cdd2; }
+  .sw { display:flex; gap:6px; }
+  .sw i { width:26px; height:26px; border-radius:6px; display:inline-block; }
+  table { border-collapse:collapse; font-size:13px; color:#b8bcc2; }
+  td { padding:2px 10px 2px 0; }
+  td:nth-child(odd) { color:#7f858c; }
+  textarea { width:100%; min-height:64px; background:#0f1115; color:#e6e6e6; border:1px solid #2a2d33; border-radius:8px; padding:8px; font:14px system-ui; box-sizing:border-box; }
+  .badge { font-size:11px; background:#f5c542; color:#111; border-radius:6px; padding:2px 7px; margin-left:10px; vertical-align:middle; font-weight:600; }
+  .badge.note { background:#2a2d33; color:#9aa0a6; font-weight:400; }
+  p.gone { color:#6f7680; font-size:13px; }
+  pre#export { display:none; margin:0 28px 28px; padding:14px; background:#0f1115; border:1px solid #2a2d33; border-radius:8px; white-space:pre-wrap; }"""
+
+# the picker page's own JavaScript: favorites and notes kept in localStorage, and the Export button
+PAGE_SCRIPT = """\
+const KEY = 'whiteboard-style-picks-v2';
+const state = JSON.parse(localStorage.getItem(KEY) || '{}');
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+document.querySelectorAll('.card').forEach(card => {
+  const id = card.dataset.id;
+  const s = state[id] = state[id] || { fav: false, notes: '' };
+  const btn = card.querySelector('.fav'), ta = card.querySelector('.notes');
+  const paint = () => { card.classList.toggle('fav', s.fav); btn.textContent = s.fav ? '★' : '☆'; };
+  ta.value = s.notes; paint();
+  btn.onclick = () => { s.fav = !s.fav; paint(); save(); };
+  ta.oninput = () => { s.notes = ta.value; save(); };
+});
+document.getElementById('exp').onclick = async () => {
+  const picks = Object.entries(state).filter(([,v]) => v.fav || v.notes.trim()).map(([id, v]) => ({ id, favorite: v.fav, notes: v.notes.trim() }));
+  const txt = JSON.stringify({ picks }, null, 2);
+  const pre = document.getElementById('export'); pre.style.display = 'block'; pre.textContent = txt;
+  try { await navigator.clipboard.writeText(txt); pre.textContent = '(copied to clipboard)\\n' + txt; } catch (e) {}
+};"""
+
+
 def build_dashboard(styles: list[dict[str, Any]], vocabs: list[dict[str, Any]]) -> None:
     vocab_cards = [vocab_card(v) for v in vocabs if active(v) and (SAMPLES / f"vocabulary-{v['id']}.png").exists()]
     pen_cards = [pen_card(s) for s in styles if active(s)]
@@ -159,36 +214,7 @@ def build_dashboard(styles: list[dict[str, Any]], vocabs: list[dict[str, Any]]) 
 <html lang="en"><head><meta charset="utf-8">
 <title>Whiteboard style picker</title>
 <style>
-  :root {{ color-scheme: dark; }}
-  body {{ margin:0; background:#111317; color:#e6e6e6; font:15px/1.45 system-ui, Segoe UI, sans-serif; }}
-  header {{ padding:22px 28px 10px; border-bottom:1px solid #2a2d33; display:flex; gap:18px; align-items:baseline; flex-wrap:wrap; }}
-  header h1 {{ margin:0; font-size:22px; }}
-  header p {{ margin:0; color:#9aa0a6; max-width:1200px; }}
-  header button {{ margin-left:auto; background:#2b6cb0; color:#fff; border:0; padding:8px 14px; border-radius:6px; cursor:pointer; font-size:14px; }}
-  h1.sec {{ font-size:20px; margin:26px 28px 0; }}
-  p.sec {{ margin:6px 28px 0; color:#9aa0a6; max-width:1200px; }}
-  main {{ display:grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap:22px; padding:18px 28px 10px; }}
-  .card {{ background:#191c22; border:1px solid #2a2d33; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }}
-  .card.fav {{ border-color:#f5c542; box-shadow:0 0 0 1px #f5c542 inset; }}
-  .card img {{ width:100%; aspect-ratio:16/9; display:block; background:#000; }}
-  .lbl {{ font-size:12px; color:#7f858c; padding:4px 16px 8px; }}
-  .meta {{ padding:10px 16px 16px; display:flex; flex-direction:column; gap:10px; }}
-  .head {{ display:flex; align-items:center; gap:10px; }}
-  h2 {{ margin:0; font-size:18px; flex:1; }}
-  h2 code {{ font-size:12px; color:#9aa0a6; margin-left:8px; }}
-  .fav {{ background:none; border:1px solid #444; color:#f5c542; font-size:20px; width:38px; height:38px; border-radius:8px; cursor:pointer; }}
-  .card.fav .fav {{ background:#f5c542; color:#111; }}
-  .blurb {{ margin:0; color:#c9cdd2; }}
-  .sw {{ display:flex; gap:6px; }}
-  .sw i {{ width:26px; height:26px; border-radius:6px; display:inline-block; }}
-  table {{ border-collapse:collapse; font-size:13px; color:#b8bcc2; }}
-  td {{ padding:2px 10px 2px 0; }}
-  td:nth-child(odd) {{ color:#7f858c; }}
-  textarea {{ width:100%; min-height:64px; background:#0f1115; color:#e6e6e6; border:1px solid #2a2d33; border-radius:8px; padding:8px; font:14px system-ui; box-sizing:border-box; }}
-  .badge {{ font-size:11px; background:#f5c542; color:#111; border-radius:6px; padding:2px 7px; margin-left:10px; vertical-align:middle; font-weight:600; }}
-  .badge.note {{ background:#2a2d33; color:#9aa0a6; font-weight:400; }}
-  p.gone {{ color:#6f7680; font-size:13px; }}
-  pre#export {{ display:none; margin:0 28px 28px; padding:14px; background:#0f1115; border:1px solid #2a2d33; border-radius:8px; white-space:pre-wrap; }}
+{PAGE_STYLE}
 </style></head>
 <body>
 <header>
@@ -208,24 +234,7 @@ def build_dashboard(styles: list[dict[str, Any]], vocabs: list[dict[str, Any]]) 
 </main>
 <pre id="export"></pre>
 <script>
-const KEY = 'whiteboard-style-picks-v2';
-const state = JSON.parse(localStorage.getItem(KEY) || '{{}}');
-function save() {{ localStorage.setItem(KEY, JSON.stringify(state)); }}
-document.querySelectorAll('.card').forEach(card => {{
-  const id = card.dataset.id;
-  const s = state[id] = state[id] || {{ fav: false, notes: '' }};
-  const btn = card.querySelector('.fav'), ta = card.querySelector('.notes');
-  const paint = () => {{ card.classList.toggle('fav', s.fav); btn.textContent = s.fav ? '★' : '☆'; }};
-  ta.value = s.notes; paint();
-  btn.onclick = () => {{ s.fav = !s.fav; paint(); save(); }};
-  ta.oninput = () => {{ s.notes = ta.value; save(); }};
-}});
-document.getElementById('exp').onclick = async () => {{
-  const picks = Object.entries(state).filter(([,v]) => v.fav || v.notes.trim()).map(([id, v]) => ({{ id, favorite: v.fav, notes: v.notes.trim() }}));
-  const txt = JSON.stringify({{ picks }}, null, 2);
-  const pre = document.getElementById('export'); pre.style.display = 'block'; pre.textContent = txt;
-  try {{ await navigator.clipboard.writeText(txt); pre.textContent = '(copied to clipboard)\\n' + txt; }} catch (e) {{}}
-}};
+{PAGE_SCRIPT}
 </script>
 </body></html>
 """
