@@ -28,9 +28,10 @@ they are just effects, regardless of sound or not."_
   how to USE a piece of software or a web page**: the real page on one calm board, a large pointer that clicks and
   types, a chart and a calendar only where his words need a price or a date; **`documentary-2026` ("Documentary")
   for a true story about people, a company or a fight, told in scenes by a narrator who is never on screen**: cut-outs with
-  real depth, one slow camera, one colour per side, one huge number on one huge hit; **`robot-lab-2026` ("Robot lab") is only a
+  real depth, one slow camera, one colour per side, one huge number on one huge hit; **`bright-bands-2026` ("Bright bands")
+  for the part of such a story that explains how something works**: bright layers of paper, thick buttons, one thing that travels; **`robot-lab-2026` ("Robot lab") is only a
   BACKGROUND**, the lab behind him or his face in a circle, and sits under any other theme. One theme per video or per chapter, never
-  two themes mixed inside one chapter. Each theme row's `rule` says how it is used whole.
+  two themes mixed inside one chapter (the one exception: bright bands inside a documentary chapter, through its paper tear). Each theme row's `rule` says how it is used whole.
 - **The catalog of record is `video-creation/assets/effects/library.json`**: `devices` (keyed by id, the motion numbers at
   1920x1080, the sound ids and offsets, the asset paths, the source-video cues) + `themes` (keyed by id: source, look,
   cue sheet, textures, graphics, the device list, the rule for when to pick it). Theme files live beside it:
@@ -134,6 +135,11 @@ adding a device, a `browse_cues` window or a demo render (it skips excerpts alre
 
 ## 5h. State (2026-12-27)
 
+- **NEW THEME `bright-bands-2026` (label "Bright bands"), captured 2026-12-28** from the 18 s test for the Robinhood documentary's
+  chapter "Free", the day Mike approved it ("I like what you did"). It is the documentary's SECOND look, for the part that
+  explains how something works; Mike wants a long documentary to trade looks from chapter to chapter. **7 devices, 1 music
+  bed, 10 excerpts.** Engine: `bands.tsx` in `src/effects/documentary/` of the Remotion repo; three devices are drawn in
+  `bandsDemo.tsx`, to copy. Files: `themes/bright-bands-2026/CUE-SHEET.md` and `_source/robinhood-free/` (git-ignored).
 - **NEW THEME `documentary-2026` (label "Documentary"), captured 2026-12-27** from the 27 s style test for the Robinhood
   documentary, on the day Mike approved it ("I think it's amazing"). The style was measured from MagnatesMedia's PayPal
   documentary, which he named as the reference. **10 devices, 1 music bed + 5 options, 12 excerpts.**

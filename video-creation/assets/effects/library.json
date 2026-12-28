@@ -693,6 +693,53 @@
      }
     ]
    }
+  },
+  "bright-bands-2026": {
+   "name": "Bright bands ('Free', the second look of the Robinhood documentary, crypto channel, 2026-12-28): flat bright colour in layers of paper, thick buttons, one thing that travels",
+   "label": "Bright bands",
+   "label_note": "Claude's name for it, used with Mike since the test; he has not named it. The id bright-bands-2026 is the stable key.",
+   "source": "An 18.2 s test scene for the Robinhood documentary (1920x1080 at 30 fps, Mike's own voice). Mike, 2026-12-28: 'I like what you did.' The way it moves was measured from the chapter 'PayPal versus eBay' of MagnatesMedia's 'The Dark Truth About PayPal' (youtu.be/DwTK_VT54OY, 30:22 to 31:16), the chapter Mike named; the colours, the buttons and the drawings are our own.",
+   "cue_sheet": "themes/bright-bands-2026/CUE-SHEET.md",
+   "look_2026": "Bright and flat, the opposite of the dark look: green, blue and gold in wavy layers of paper over each other, a dark blue sheet across the bottom, thick buttons and thick letters with light running over them, specks of paper in the air. The big word in Anton, the small line in Oswald, the same two faces as the dark look, so both belong to one video.",
+   "sfx_folder": null,
+   "textures": {},
+   "graphics": {},
+   "assets_note": "_source/robinhood-free/ (git-ignored) holds the clip, `pub/` (the pictures and the sound the demo renders with) and recipe.zip = the sound script and the render script. A render never reads this shared folder: copy what a video uses into its own assets.",
+   "devices": [
+    "bb-tear-open",
+    "bb-band-drop",
+    "bb-thick-button",
+    "bb-one-thing-travels",
+    "bb-crossed-out",
+    "bb-thick-letters",
+    "bb-what-is-left"
+   ],
+   "used_in": [
+    "robinhood bright bands test (2026-12-28)"
+   ],
+   "rule": "pick it inside a documentary for the part that explains HOW SOMETHING WORKS (how an order makes money), 15 to 60 s, then go back to the dark look when the story turns serious: the return means something. It exists because a long documentary trades looks from chapter to chapter (Mike, 2026-12-28). It is the one look that may share a chapter with another theme (documentary-2026), and only through bb-tear-open. Never for a death, a loss or a victim. Not a board: every band is its own step and the camera only goes down.",
+   "sources": {
+    "robinhood": {
+     "video": "video-creation/assets/effects/themes/bright-bands-2026/_source/robinhood-free/robinhood-free.mp4",
+     "duration_sec": 18.2,
+     "project": "longform-edited/media/robinhood",
+     "note": "the whole test scene, with Mike's voice, music and sound effects; the first 3 s are the dark look"
+    }
+   },
+   "music": {
+    "rule": "light, moving and hopeful, 17 dB under the voice. The sounds carry the energy: one per move, and every sound that lands while he says a name is 8 to 10 dB lower than the rest, because at the first level they hid the words 'trading firm called'.",
+    "source_plan": "the test scene's sound script (in recipe.zip), 2026-12-28",
+    "tracks": [
+     {
+      "id": "slow-rise",
+      "bed": "A",
+      "role": "the whole test scene",
+      "play_from_sec": 60.0,
+      "seat": "17 dB under the voice, RMS against RMS",
+      "why": "picked from the catalog for the test: hopeful and building, against the dark `tesseract` of the chapters round it. Mike approved the scene with it; he did not comment on the track."
+     }
+    ]
+   }
   }
  },
  "devices": {
@@ -5279,6 +5326,271 @@
    "rules": "video-creation/longform-edited/skills/board-camera/board-camera.md, 'Charts on a board'",
    "confidence": "READ from the video's own part code",
    "decoded": "2026-12-28; times are the finished video's seconds"
+  },
+  "bb-tear-open": {
+   "name": "THE PAPER TEARS OPEN: the dark picture rips across the middle and the bright look comes through",
+   "trigger": "the way INTO this look from a dark one, on the first word of the explanation ('You tap...')",
+   "motion": {
+    "tear": "0.62 s, slow, fast, slow: a hair-thin crack across the middle opens up and down past the frame, with a rim of white torn paper about 15 px wide",
+    "rule": "it opens ON the word, and the first thing of the bright look is already popping in while it opens (0.2 s after the start)"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "cinematic-whoosh-02",
+     "when": "its peak a third of the way into the tear (3.16), -13 dB"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:02.98-0:03.6 'You tap'"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 2.0,
+     "t1": 4.4,
+     "label": "the dark street tears open on 'You'"
+    }
+   ],
+   "used_in": [
+    "robinhood bright bands test (2026-12-28)"
+   ],
+   "engine": "documentary/bands.tsx",
+   "engine_note": "Tear, given how far it is open (0 to 1)",
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-28"
+  },
+  "bb-band-drop": {
+   "name": "THE CAMERA DROPS from one band of colour to the next",
+   "trigger": "every new step of the explanation: 'but...', 'they send it to...', 'that firm...'",
+   "motion": {
+    "drop": "0.72 s, slow, fast, slow, 880 px down; the picture smears up and down with the speed of the drop, and is sharp again when it lands",
+    "bands": "flat colour in layers of paper with wavy edges that never stop rippling; each lies on the one before and throws a shadow on it. Green, blue, gold, green",
+    "front": "one dark blue sheet always lies across the bottom of the frame, nearest to the lens, and never drops",
+    "rest": "between two drops the camera pushes in 1.2 percent a second and everything sways 2 to 3 degrees: nothing is ever still",
+    "rule": "one step of the story per band, 2.5 to 6 s each. Draw a band, then what stands on it, then the next band: the next one covers the feet"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "fast-swoosh",
+     "when": "its peak in the middle of the drop, -15 dB"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:05.62 'but'",
+    "0:08.1 'Robinhood sends it'",
+    "0:11.62 'That firm'"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 5.3,
+     "t1": 7.0,
+     "label": "green to blue, the ticket travels with the camera"
+    },
+    {
+     "src": "robinhood",
+     "t0": 7.8,
+     "t1": 9.6,
+     "label": "blue to gold"
+    }
+   ],
+   "used_in": [
+    "robinhood bright bands test (2026-12-28)"
+   ],
+   "engine": "documentary/bands.tsx",
+   "engine_note": "Band, FrontSheet, Flecks, Put. The drop itself is in bandsDemo.tsx (`Bright`)",
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-28"
+  },
+  "bb-thick-button": {
+   "name": "A THICK BUTTON pops in, its label types itself, and a pixel hand clicks it",
+   "trigger": "something the viewer does, or a price: 'you tap the buy button', 'buys at one price'",
+   "motion": {
+    "in": "0.36 s, with a small overshoot; the label types right after, a letter every 0.05 s; half a second later a band of light runs over it",
+    "press": "it goes 15 px down into its own thickness and is back in 0.22 s; a white ring opens round the finger",
+    "hand": "a pixel hand comes up from below in 0.5 s and leaves in 0.4 s",
+    "rule": "our own shapes and colours, never a copy of the real app's button. A made-up number says so on screen ('PRICES ARE AN EXAMPLE')"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "pop-1",
+     "when": "it pops in, -17 dB"
+    },
+    {
+     "id": "mouse-click",
+     "when": "the click, -9 dB"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:03.2-0:04.5 'You tap the buy button'",
+    "0:12.3 'buys at one price'",
+    "0:14.24 'sells a tiny bit higher'"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 3.2,
+     "t1": 5.4,
+     "label": "BUY, and the click"
+    },
+    {
+     "src": "robinhood",
+     "t0": 12.1,
+     "t1": 15.6,
+     "label": "two prices"
+    }
+   ],
+   "used_in": [
+    "robinhood bright bands test (2026-12-28)"
+   ],
+   "engine": "documentary/bands.tsx",
+   "engine_note": "Button, Hand",
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-28"
+  },
+  "bb-one-thing-travels": {
+   "name": "ONE THING TRAVELS THROUGH THE WHOLE EXPLANATION",
+   "trigger": "how something is passed on: an order, a payment, a message",
+   "motion": {
+    "born": "the ticket pops out of the button (0.4 s)",
+    "carried": "at each drop it goes down with the camera, so the eye never loses it",
+    "turned_away": "it goes at the exchange, is refused, and slides back",
+    "swallowed": "it flies in a curve into the next player and shrinks into it; that player swells a little as it lands",
+    "rule": "the same object from the first step to the last. It is what makes the bands one story instead of four slides"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "swoosh-1",
+     "when": "it is born, -20 dB"
+    },
+    {
+     "id": "knock-pop",
+     "when": "it is swallowed, -23 dB: he is talking, so it stays low"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:04.62-0:10.3"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 4.5,
+     "t1": 8.0,
+     "label": "born, carried down, refused"
+    },
+    {
+     "src": "robinhood",
+     "t0": 8.1,
+     "t1": 10.8,
+     "label": "into the market maker"
+    }
+   ],
+   "used_in": [
+    "robinhood bright bands test (2026-12-28)"
+   ],
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-28"
+  },
+  "bb-crossed-out": {
+   "name": "CROSSED OUT: a thick red X slams onto the thing that does NOT happen",
+   "trigger": "'your order doesn't go through the stock exchange'",
+   "motion": {
+    "in": "0.17 s, from more than twice its size; the thing under it shakes 13 px for 0.4 s",
+    "rule": "the drawing is there and named before the X lands, or the viewer doesn't know what was refused"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "kick-impact-01",
+     "when": "the slam, -11 dB"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:07.06 'doesn't go through'"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 5.9,
+     "t1": 8.0,
+     "label": "the stock exchange"
+    }
+   ],
+   "used_in": [
+    "robinhood bright bands test (2026-12-28)"
+   ],
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-28"
+  },
+  "bb-thick-letters": {
+   "name": "THICK LETTERS slide in, and the light keeps moving across them",
+   "trigger": "the name of a player or a new word: 'the market maker'",
+   "motion": {
+    "in": "0.42 to 0.55 s from the side they stand on, fast then slow",
+    "letters": "7 to 13 px thick, dark at the left and bright at the right, and the bright part keeps drifting",
+    "size": "250 px for the name, 104 px for the line above it"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "swoosh-2",
+     "when": "the name arrives, -27 dB, under his voice"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:09.62 'a big trading firm'",
+    "0:10.72 'the market maker'"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 9.4,
+     "t1": 11.6,
+     "label": "A BIG TRADING FIRM, MARKET MAKER"
+    }
+   ],
+   "used_in": [
+    "robinhood bright bands test (2026-12-28)"
+   ],
+   "engine": "documentary/bands.tsx",
+   "engine_note": "Thick",
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-28"
+  },
+  "bb-what-is-left": {
+   "name": "WHAT IS LEFT OVER pops out between the two numbers",
+   "trigger": "the answer: 'and keeps the difference'",
+   "motion": {
+    "apart": "0.5 s: the two prices move aside and get 20 percent smaller",
+    "coin": "0.3 s later a coin comes up between them with an overshoot, 14 sparks fly off, and it beats once more on the last word"
+   },
+   "assets": {},
+   "sound": [
+    {
+     "id": "cash-register-ching",
+     "when": "the coin, -13 dB"
+    }
+   ],
+   "reference_cues_main_sequence": [
+    "0:16.0-0:17.4 'keeps the difference'"
+   ],
+   "browse_cues": [
+    {
+     "src": "robinhood",
+     "t0": 15.6,
+     "t1": 17.8,
+     "label": "one cent"
+    }
+   ],
+   "used_in": [
+    "robinhood bright bands test (2026-12-28)"
+   ],
+   "confidence": "READ from the test scene's own code and sound script; times are the clip's seconds",
+   "decoded": "2026-12-28"
   }
  }
 }

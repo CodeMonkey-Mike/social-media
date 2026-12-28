@@ -70,3 +70,7 @@ public dir the demos render with (it mirrors these theme paths, the sfx folders,
   different depths, one slow camera, one colour per side, huge type inside the scene, one number on one huge hit. 10 devices from
   the 27 s Robinhood style test. Music: `tesseract`, Mike's own pick for it, and 5 options. Engine: `src/effects/documentary/` in
   the Remotion repo; its demo's public folder is `themes/documentary-2026/_source/robinhood-511/pub/` (git-ignored).
+
+- `bright-bands-2026` ("Bright bands", 2026-12-28): the documentary's second look, for the part that explains how something works.
+  Bright layers of paper, a camera that drops from one to the next, thick buttons, one thing that travels. 7 devices from the 18 s
+  Robinhood test. Engine: `bands.tsx` in `src/effects/documentary/`; its demo's public folder is `_source/robinhood-free/pub/`.
