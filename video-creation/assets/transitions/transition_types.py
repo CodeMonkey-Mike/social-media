@@ -6,12 +6,20 @@ _gen_galleries.py import it for real; each is run as a script from this folder, 
 when it loads. A row of library.json as json.loads gives it is parsed JSON, so it stays Any (ParsedRow); a row a
 builder makes itself is a BuiltRow, the shape the builders write (CLAUDE.md, "LIBRARY SCHEMA").
 """
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, NotRequired, TypedDict
+from typing import Any, NoReturn, NotRequired, Protocol, TypedDict
 
 ParsedRow = dict[str, Any]  # a row of library.json as json.loads gives it (parsed JSON)
 Galleries = dict[str, dict[str, list[ParsedRow]]]  # category -> variant -> rows, in the order the pages list them
 Luma = tuple[float, float, float, float, float]  # one plate frame's (YMIN, YLOW, YAVG, YHIGH, YMAX), signalstats
+Corners = dict[str, list[list[float]]]  # ul / ur / ll / lr -> its keys, [t, x, y] each, x and y in frame fractions
+Die = Callable[[str], NoReturn]  # a builder's stop: it prints the message and ends the script
+
+
+class RunCommand(Protocol):
+    """A builder's run: starts a program and returns what it said, as bytes when `binary`, else as text."""
+    def __call__(self, cmd: list[str], binary: bool = False) -> str | bytes: ...
 
 
 class RunText(TypedDict, total=False):
@@ -125,6 +133,14 @@ class ShakeMeasure(TypedDict):
     scale: float
     edge_margin: float
     edge_t: float | None
+
+
+class ShakeMotion(TypedDict):
+    """How far one 60 s master moves the picture: side to side and up and down in px, roll in degrees, and its mean scale."""
+    tx: float
+    ty: float
+    rot: float
+    scale: float
 
 
 class PumpkinMeasure(TypedDict):
