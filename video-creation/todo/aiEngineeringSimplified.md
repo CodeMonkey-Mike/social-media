@@ -154,3 +154,7 @@ logs have no clip numbers. The old prompt versions could not be recovered, so al
 20. **The scorecard: does the agents' work hold up?** (added 2026-12-28, roadmap K16, built that day; not ranked yet).
     One page a month: how much was right the first time, how much needed a later fix, and what happens when more
     agents run at once. And why a script alone would have blamed the wrong merges. Same file.
+21. **One order, one merge into master** (added 2026-12-28, Mike's idea, not ranked yet; film after the first real order).
+    The kitchen works like a company team: a feature branch per order, a task branch and a reviewed pull request per
+    task, and one pull request into master. Checks run only on that last one, after they ate the month's free minutes.
+    Same file.

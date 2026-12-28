@@ -266,6 +266,59 @@ pull request have to fix it?
 **Where the facts are:** `monkeystack/plugins/scorecard/` (README), roadmap K16, and the month's page and log in
 `workflow-enhancements/scorecard/` (private: they name tickets of private repos, so show counts, not rows).
 
+## 11. One order, one merge into master: feature branch, task branches
+
+**What it is:** the kitchen now works the way a company team does (Mike's idea and his old company's workflow,
+2026-12-28; kitchen 0.3.0, the task pull requests in the version after it). An order is a story, its tickets are tasks:
+
+```
+master
+  └─ feat/<order>                one per order
+       ├─ task/<order>-T1  →  pull request into feat/<order>, reviewed, merged there
+       ├─ task/<order>-T2  →  pull request into feat/<order>, reviewed, merged there
+       └─ the order is done  →  ONE pull request into master: all checks, one last review, one merge
+```
+
+**The word to teach:** the **base branch**, the branch a pull request merges into. A task's base is the feature branch,
+and the feature branch's base is `master`. It isn't "rebase", which moves commits onto a newer version.
+
+**Why we changed (the hook):** the checks ran on every pull request, and again after every merge. In December the
+private repos used about 2,960 minutes of GitHub's machines, and the month's free allowance ran out on the 28th, in the
+middle of the first release of a new site. Agents ship so many pull requests that the checks became the bill.
+
+**What each step runs:**
+
+| | Claude's review | Checks on GitHub or CircleCI |
+|---|---|---|
+| Task pull request, into the feature branch | yes | no: the cook and the taster ran them on the PC |
+| Feature pull request, into `master` | yes | yes, all of them |
+| A release | | only when Mike says so |
+
+**Moments worth showing:**
+- Fewer checks doesn't have to mean fewer pull requests. The first version did both: tasks stayed on the PC and an order
+  was one pull request. Mike turned that down: he wants every task reviewed on its own, and the "1,000 PRs a month" count
+  stays real.
+- The session built that first version from "one pull request per order", taken too literally. Mike asked "can you
+  confirm this?", and the answer was no. Reading back what you think you agreed on is the cheapest check there is.
+- A guard stopped a mistake nobody had seen: the blast-radius rules let a kitchen push only `kitchen/*` branches, so
+  the first version would have been refused at its first push. The trial in an empty test repo had passed, because the
+  guard wasn't on there.
+- Tasks that each pass can still break each other. So the taster checks the whole feature branch once before the last
+  pull request.
+- Two tasks that change the same line: the second one conflicts, and a cook brings the feature branch into the task's
+  branch and keeps both changes.
+- CircleCI starts on every push, also without a pull request, and each merged task is a push to the feature branch. So
+  it needs its own setting: only build branches that have a pull request, and never task branches.
+
+**The angle:** nothing here is new to a developer on a team, and that is the point. Agents work better in the workflow
+teams already have than in one invented for them.
+
+**Before filming:** wait for the first real order that ran this way, then show its pull requests on GitHub and compare its
+minutes with an order from before. Say minutes, not the account's bill.
+
+**Where the facts are:** `monkeystack/plugins/kitchen/README.md` ("One order, one pull request") and `agents/chef.md`;
+monkeystack PR #110 (the first version) and the one after it; roadmap K12; the minutes per repo in Mike's private notes.
+
 ## Open for Mike
 
 - Which track for each: a video he records over the screen (longform-presentation), or the AI voice-over explainer
@@ -278,3 +331,4 @@ pull request have to fix it?
   Idea 9 (types find bugs) fits after the kitchen (2) or before checks (8): the strict type check is one of those
   checks, and the bugs it found are the payoff.
   Idea 10 (the scorecard) closes the series: after all of that, does it work?
+  Idea 11 (feature and task branches) follows the kitchen (2): it is how the same crew works since 2026-12-28.
