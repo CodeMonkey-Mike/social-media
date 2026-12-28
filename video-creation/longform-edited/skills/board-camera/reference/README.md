@@ -40,3 +40,18 @@ view shows a sliver of the repo box at its left edge (the rule: no neighbour cut
 
 The smallest world that does compile and run on the shared kit alone is `src/board/demo.tsx` in the Remotion repo.
 The rules: `../board-camera.md`. Who builds a world: the `board-builder` agent (`.claude/agents/longform-edited/board-builder.md`).
+
+## charts/: the chart code of a second video
+
+Copied on 2026-12-28 (only comments that named scripts of the project were reworded) from `strange-bitcoin` (crypto channel), the video whose charts Mike asked to keep as the standard. The
+rules it follows: `../board-camera.md`, "Charts on a board". Same terms as above: to READ, never to import, and some imports point at files of that
+video that are not here (its cues, its data, its word times). The prices, dates and seconds in it are that video's.
+
+| File | What it shows |
+|---|---|
+| `StrangeBitcoinB1PriceLine.tsx` | a line that draws itself, stretches that take their colour, the time scale |
+| `StrangeBitcoinB1PriceKit.tsx` | cutting a line at a point, the ring, the eye and rod of a marked day, a calendar page |
+| `StrangeBitcoinB1TallyLegs.tsx` | coloured stretches over an older line, and the numbered loops (its helper `drawn(p)`, not copied, sets `pathLength` to 1 and `strokeDasharray` to p and 1) |
+| `StrangeBitcoinB1ArrowsChart.tsx` | the candles, how they run in and flare, the row of names |
+| `StrangeBitcoinB1ArrowsMarks.tsx`, `StrangeBitcoinB1ArrowsKit.tsx` | the numbered arrows, the bracket between two dates, the arrow's drawing |
+| `StrangeBitcoinVaultTheme.tsx`, `StrangeBitcoinVaultSystem.ts` | that look's kit: `Wire` (the lit line) and `Plate`, and the stylesheet they are painted with |

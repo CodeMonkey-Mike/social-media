@@ -107,5 +107,5 @@ def test_the_board_camera_theme_names_six_beds_and_ten_devices_that_exist():
     board = lib["themes"]["board-camera-2026"]
     assert len(C.music_rows(board, "tracks")) == 6
     assert len(C.music_rows(board, "options")) == 10
-    assert len(board["devices"]) == 10
+    assert len(board["devices"]) == 15
     assert all(d in lib["devices"] for d in board["devices"])

@@ -206,6 +206,35 @@ the one Mike approved, "i like the video. keep going"):
 A sentence of his written on the wall (a CAPTION MOMENT, for a line he re-recorded) has its own rule:
 `../overlays/overlays.md` section 3.
 
+### Charts on a board (Mike, 2026-12-28: "I like the way they looked, and it will be nice to be consistent the next time we make charts")
+
+Every price or number chart on a board follows this, in whatever look the wall has. The samples to watch: the "Charts" group
+of the "Board camera" page (`video-creation/assets/effects/browse/board-camera/gallery.html`, devices `bc-chart-*`). The
+code to read: `reference/charts/`. All of it is from `strange-bitcoin`, whose look is "a vault at night". What stays the
+same in every video is the behaviour and the proportions; another look may change the material and the hues, never what a
+colour means.
+
+| Part | The rule | As built (world pixels) |
+|---|---|---|
+| **The line** | a lit wire, not a flat stroke: shadow, glow, dark edge, colour, white-hot middle, all on one path | 12 px dark edge, 8.5 colour, 3.6 middle, 20 glow; a long line at 0.85 of that |
+| **The colours** | one meaning each: up, down, not told yet (and what he is naming), an average, everything that takes no side | green `#2bd982`, red `#ff3b4a`, gold `#ffb52e`, ice blue `#74baff`, bone `#e8dfcc` |
+| **Drawing** | a stretch takes its colour from the word that names it, and the camera rides with the live end. A finished stretch keeps its colour and loses its glow: one lit thing at a time | 0.5 to 1.3 s a stretch; never faster than the camera |
+| **An average** | runs out of its own name plate; a second one is dashed, so the two never look alike | solid = 200-day, one dash a week = 50-week |
+| **A high or a low** | ring on the day, steel rod, plate. The small word is the month, the large one the year with TOP or LOW. A low hangs under the line, a top flies over it | ring, rod 9 px; the plate's small word 0.25 and large word 0.47 of its height |
+| **A counted stretch** | a loop runs out of its number, round the whole stretch | bone, 10 px with a 3 px middle, 0.30 s; disc 104 px |
+| **Candles** | real daily data, drawn as short pieces of the same wire; they run in by sentence, not all at once; a named day flares | body 1.15 and wick 0.25 of the line's width; a body is never under 4 px |
+| **An event arrow** | gold, its number on a steel disc, its tip just over the day's high; its name joins a row under the time scale | gap 12, head 56 x 62, disc 92; drops 70 px, lands in 0.16 s |
+| **Two dates joined** | a line out of both marks that closes on a plate; it never crosses a label | 0.6 of the line's width |
+| **The time scale** | a steel rule under the chart, a tick a month, the year only where it starts; a month or year jumps on its word | months 54 px, 76 when the whole chart is shown |
+| **The type** | names and numbers heavy and condensed, small print plain | Saira Condensed 700 / 800, Saira 600 |
+
+- **The data is real and comes from the project's research file**, turned into points by a script. Never a drawn-by-hand shape.
+- **Nothing is on the chart before he names it,** except the line he is talking over.
+- **Check the words at the size they are seen.** A plate that reads in a close-up can be too small when the whole chart is
+  in the frame: draw it larger, or show the whole chart only when nothing on it has to be read.
+- **What flares must agree with what he says.** In the source, a rate hike's arrow stood on a green day and lit it green, as if the
+  hike had sent the price up. The day that fell is the one to light.
+
 ### 4. THE MOTION TEST, before the board is built
 
 10 to 15 seconds, the hardest stretch of the first passage, rendered with his voice, plus that passage's whole camera plan
@@ -378,3 +407,6 @@ The longform graph does not spawn this agent: the session dispatches it. (Open, 
   brass, violet heist, amber clockwork), each built by its own `board-builder`, side by side once the first motion test
   was approved. Mike approved all four looks at once from the look sheets, then the draft with one note, and called the
   video excellent. The lessons of its first motion test are in step 3.
+- **2026-12-28, strange-bitcoin approved.** The first video that is ONE board world from end to end, webcam scenes included, and
+  the first with price charts on the wall. Mike asked for the charts to be kept as the standard: "Charts on a board" above, the
+  Charts group in the effects library, and `reference/charts/`.

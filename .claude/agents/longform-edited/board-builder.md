@@ -45,7 +45,7 @@ whole job is motion that follows his words, with nothing on screen early and not
    first video's own files; its README says what each one is for a new world. You import the shared kit (`./board/camera`,
    `./board/ease`, `./board/review`) and your project's own look kit, and nothing of another project.
 4. **The catalog of moves:** `python video-creation/skills/effects-library/scripts/effects_catalog.py report --theme
-   board-camera-2026` (ten devices: what each move is for, with numbers read from the kitchen's camera keys).
+   board-camera-2026` (what each move is for, with numbers read from the kitchen's camera keys, plus the 5 `bc-chart-*` devices: any chart on the wall follows them and the skill's "Charts on a board", code in `reference/charts/`).
 5. **What the caller names** (next section). If one of them is missing, stop and say which: never guess a window, a
    look or a fact.
 
