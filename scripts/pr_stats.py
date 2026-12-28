@@ -75,20 +75,31 @@ def is_bot(item: dict[str, Any]) -> bool:
     return (item.get("author") or {}).get("login") in BOT_LOGINS
 
 
-def verdicts(pr: dict[str, Any]) -> list[tuple[datetime, str]]:
-    """The second reviewer's verdicts on one PR, oldest first: (time, "approved" or "changes"). Its inline comments
-    arrive as reviews in the COMMENTED state: those are findings, not verdicts."""
+def review_verdicts(reviews: list[dict[str, Any]]) -> list[tuple[datetime, str]]:
+    """The bot's reviews that are a verdict, in the order they come."""
     out = []
-    for r in pr.get("reviews") or []:
-        kind = VERDICT_STATES.get(r.get("state"))
+    for r in reviews:
+        kind = VERDICT_STATES.get(r.get("state", ""))
         if kind and is_bot(r) and r.get("submittedAt"):
             out.append((when(r["submittedAt"]), kind))
-    for c in pr.get("comments") or []:
+    return out
+
+
+def comment_verdicts(comments: list[dict[str, Any]]) -> list[tuple[datetime, str]]:
+    """The bot's comments that start as a verdict does, in the order they come."""
+    out = []
+    for c in comments:
         body = (c.get("body") or "").lstrip()
         for start, kind in VERDICT_COMMENTS:
             if is_bot(c) and body.startswith(start) and c.get("createdAt"):
                 out.append((when(c["createdAt"]), kind))
-    return sorted(out)
+    return out
+
+
+def verdicts(pr: dict[str, Any]) -> list[tuple[datetime, str]]:
+    """The second reviewer's verdicts on one PR, oldest first: (time, "approved" or "changes"). Its inline comments
+    arrive as reviews in the COMMENTED state: those are findings, not verdicts."""
+    return sorted(review_verdicts(pr.get("reviews") or []) + comment_verdicts(pr.get("comments") or []))
 
 
 def pr_facts(pr: dict[str, Any]) -> PrFacts:
@@ -109,8 +120,8 @@ def pr_facts(pr: dict[str, Any]) -> PrFacts:
     }
 
 
-def summarize(prs: list[dict[str, Any]]) -> Summary:
-    facts = [pr_facts(p) for p in prs]
+def count_by_month(facts: list[PrFacts]) -> dict[str | None, dict[str, int]]:
+    """One count per COLUMNS name for each month in which a PR was opened, merged or closed."""
     months: dict[str | None, dict[str, int]] = defaultdict(lambda: dict.fromkeys(COLUMNS, 0))
     for f in facts:
         months[f["opened"]]["opened"] += 1
@@ -124,6 +135,12 @@ def summarize(prs: list[dict[str, Any]]) -> Summary:
             row["first_pass"] += f["first_pass"]
             row["changes"] += f["changes"]
             row["fixed"] += f["fixed"]
+    return months
+
+
+def summarize(prs: list[dict[str, Any]]) -> Summary:
+    facts = [pr_facts(p) for p in prs]
+    months = count_by_month(facts)
     return {
         "months": dict(sorted(months.items())),
         "total": {k: sum(m[k] for m in months.values()) for k in COLUMNS},
