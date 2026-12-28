@@ -193,6 +193,139 @@ def wait_for_home_or_login(page: Any, timeout_ms: int = 30000) -> str:
         page.wait_for_timeout(250)
 
 
+def launch_chrome(p: Any) -> Any:
+    browser = p.chromium.launch_persistent_context(
+        CHROME_PROFILE,
+        channel="chrome",
+        headless=False,
+        slow_mo=50,
+        ignore_default_args=["--enable-automation"],
+        args=["--disable-blink-features=AutomationControlled"],
+        no_viewport=True,
+    )
+    browser.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+    return browser
+
+
+def load_home_feed(page: Any) -> None:
+    page.goto("https://x.com/home")
+    page.wait_for_load_state("load")
+
+    state = wait_for_home_or_login(page, 30000)
+
+    if state != "home":
+        raise RuntimeError(f"X home feed not loaded (state: {state}). Check xbot-profile.")
+    print("Home feed loaded.")
+
+
+def open_composer(page: Any) -> None:
+    compose_btn = page.locator('[data-testid="SideNav_NewTweet_Button"]')
+    mouse_click(page, compose_btn)
+    # The MODAL's textarea, not any textarea: the inline home composer satisfies an
+    # unscoped wait even when the modal never opened.
+    try:
+        page.wait_for_selector(MODAL_TEXTAREA, timeout=10000)
+    except Exception:
+        raise RuntimeError("Compose modal did not open (no dialog textarea after the compose click).")
+    action_pause(page, "composer open")
+
+
+def wait_for_processing(page: Any) -> None:
+    # Wait for X to process the video (progress bar appears then disappears)
+    # X shows [data-testid="progressBar"] while processing
+    try:
+        page.wait_for_selector('[data-testid="progressBar"], [role="progressbar"]', timeout=15000)
+        print("  Processing started...")
+        page.wait_for_function(
+            """() => {
+  const bar = document.querySelector('[data-testid="progressBar"], [role="progressbar"]');
+  return !bar || bar.getAttribute('aria-valuenow') === '100' ||
+         getComputedStyle(bar).display === 'none';
+}""",
+            timeout=5 * 60 * 1000)
+        print("  Video processed \u2713")
+    except Exception:
+        # Progress bar may not appear for small files — check for thumbnail instead
+        try:
+            page.wait_for_selector(
+                f'{DIALOG} [data-testid="attachments"] video, {DIALOG} [data-testid="attachments"] [role="img"]',
+                timeout=30000)
+            print("  Video attached (thumbnail visible) \u2713")
+        except Exception:
+            print("  Warning: could not confirm video processing \u2014 continuing")
+
+
+def attach_video(page: Any, video_path: Path) -> None:
+    print("Attaching video...")
+    file_input = page.locator(f'{DIALOG} input[data-testid="fileInput"]').first
+    if file_input.count() == 0:
+        raise RuntimeError("fileInput not found in the compose modal.")
+    file_input.set_input_files(str(video_path))
+    print("  Video set \u2014 waiting for processing...")
+    wait_for_processing(page)
+    action_pause(page, "after video attach")
+
+
+def focus_caption_box(page: Any, textarea: Any) -> None:
+    try:
+        textarea.click(timeout=5000)
+    except Exception as e:
+        print(f"  caption click blocked ({e.__class__.__name__}); what is on top:", flush=True)
+        print(page.evaluate(BLOCKER_JS), flush=True)
+        save_error_evidence(page, "caption-click-blocked")
+        print("  using JS focus + click", flush=True)
+        textarea.evaluate("el => { el.focus(); el.click(); }")
+
+
+def type_caption(page: Any, caption: str) -> None:
+    textarea = page.locator(MODAL_TEXTAREA).first
+    focus_caption_box(page, textarea)
+    page.keyboard.press("Control+Home")
+    page.wait_for_timeout(500)
+
+    print(f"Typing caption ({len(caption)} chars)...")
+    type_human(page, caption)
+    page.wait_for_timeout(1000)
+
+    got = textarea.evaluate("el => el.innerText")
+    if not same_text(got, caption):
+        raise RuntimeError(
+            "Caption verification failed (pre-Post, nothing published).\n"
+            f"Expected: {json.dumps(caption, ensure_ascii=False)}\n"
+            f"Got:      {json.dumps(got, ensure_ascii=False)}")
+    print("Caption typed + verified \u2713")
+    action_pause(page, "after caption")
+
+
+def click_post(page: Any) -> None:
+    clicked = page.evaluate("""() => {
+  const btns = [...document.querySelectorAll('[data-testid="tweetButton"]')];
+  const btn  = btns.find(b => b.offsetParent !== null &&
+                              b.getBoundingClientRect().width > 0 && !b.disabled);
+  if (btn) { btn.click(); return true; }
+  return false;
+}""")
+    if not clicked:
+        raise RuntimeError("Post button not found or disabled.")
+    print("Post clicked. Waiting for confirmation...")
+
+
+def url_from_toast(page: Any) -> str | None:
+    toast = page.locator('[data-testid="toast"]')
+    toast.wait_for(timeout=30000)
+
+    url = toast.evaluate("""el => {
+  const a = el.querySelector('a[href*="/status/"]');
+  return a ? 'https://x.com' + a.getAttribute('href') : null;
+}""")
+
+    if url:
+        print(f"\nPosted: {url}")
+    else:
+        print("\nPosted \u2014 URL not captured from toast.")
+    return url
+
+
 def main() -> None:
     # --- Pick next pending short for X ---
     data = json.loads(SHORTS_JSON.read_text(encoding="utf-8"))
@@ -227,132 +360,27 @@ def main() -> None:
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
-        browser = p.chromium.launch_persistent_context(
-            CHROME_PROFILE,
-            channel="chrome",
-            headless=False,
-            slow_mo=50,
-            ignore_default_args=["--enable-automation"],
-            args=["--disable-blink-features=AutomationControlled"],
-            no_viewport=True,
-        )
-        browser.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined})")
+        browser = launch_chrome(p)
 
         page = browser.pages[0] if browser.pages else browser.new_page()
 
         try:
-            # --- Load home feed ---
-            page.goto("https://x.com/home")
-            page.wait_for_load_state("load")
-
-            state = wait_for_home_or_login(page, 30000)
-
-            if state != "home":
-                raise RuntimeError(f"X home feed not loaded (state: {state}). Check xbot-profile.")
-            print("Home feed loaded.")
+            load_home_feed(page)
 
             # --- Pre-compose wait ---
             print("Pre-compose wait (60\u2013180s)...")
             long_wait(page, PRE_COMPOSE_MIN, PRE_COMPOSE_MAX, "before composer")
 
-            # --- Open composer ---
-            compose_btn = page.locator('[data-testid="SideNav_NewTweet_Button"]')
-            mouse_click(page, compose_btn)
-            # The MODAL's textarea, not any textarea: the inline home composer satisfies an
-            # unscoped wait even when the modal never opened.
-            try:
-                page.wait_for_selector(MODAL_TEXTAREA, timeout=10000)
-            except Exception:
-                raise RuntimeError("Compose modal did not open (no dialog textarea after the compose click).")
-            action_pause(page, "composer open")
-
-            # --- Attach video ---
-            print("Attaching video...")
-            file_input = page.locator(f'{DIALOG} input[data-testid="fileInput"]').first
-            if file_input.count() == 0:
-                raise RuntimeError("fileInput not found in the compose modal.")
-            file_input.set_input_files(str(video_path))
-            print("  Video set \u2014 waiting for processing...")
-
-            # Wait for X to process the video (progress bar appears then disappears)
-            # X shows [data-testid="progressBar"] while processing
-            try:
-                page.wait_for_selector('[data-testid="progressBar"], [role="progressbar"]', timeout=15000)
-                print("  Processing started...")
-                page.wait_for_function(
-                    """() => {
-  const bar = document.querySelector('[data-testid="progressBar"], [role="progressbar"]');
-  return !bar || bar.getAttribute('aria-valuenow') === '100' ||
-         getComputedStyle(bar).display === 'none';
-}""",
-                    timeout=5 * 60 * 1000)
-                print("  Video processed \u2713")
-            except Exception:
-                # Progress bar may not appear for small files — check for thumbnail instead
-                try:
-                    page.wait_for_selector(
-                        f'{DIALOG} [data-testid="attachments"] video, {DIALOG} [data-testid="attachments"] [role="img"]',
-                        timeout=30000)
-                    print("  Video attached (thumbnail visible) \u2713")
-                except Exception:
-                    print("  Warning: could not confirm video processing \u2014 continuing")
-            action_pause(page, "after video attach")
-
-            # --- Type caption ---
-            textarea = page.locator(MODAL_TEXTAREA).first
-            try:
-                textarea.click(timeout=5000)
-            except Exception as e:
-                print(f"  caption click blocked ({e.__class__.__name__}); what is on top:", flush=True)
-                print(page.evaluate(BLOCKER_JS), flush=True)
-                save_error_evidence(page, "caption-click-blocked")
-                print("  using JS focus + click", flush=True)
-                textarea.evaluate("el => { el.focus(); el.click(); }")
-            page.keyboard.press("Control+Home")
-            page.wait_for_timeout(500)
-
-            print(f"Typing caption ({len(caption)} chars)...")
-            type_human(page, caption)
-            page.wait_for_timeout(1000)
-
-            got = textarea.evaluate("el => el.innerText")
-            if not same_text(got, caption):
-                raise RuntimeError(
-                    "Caption verification failed (pre-Post, nothing published).\n"
-                    f"Expected: {json.dumps(caption, ensure_ascii=False)}\n"
-                    f"Got:      {json.dumps(got, ensure_ascii=False)}")
-            print("Caption typed + verified \u2713")
-            action_pause(page, "after caption")
+            open_composer(page)
+            attach_video(page, video_path)
+            type_caption(page, caption)
 
             # --- Pre-post wait ---
             print("Pre-post wait...")
             long_wait(page, PRE_COMPOSE_MIN, PRE_COMPOSE_MAX, "before Post")
 
-            # --- Post ---
-            clicked = page.evaluate("""() => {
-  const btns = [...document.querySelectorAll('[data-testid="tweetButton"]')];
-  const btn  = btns.find(b => b.offsetParent !== null &&
-                              b.getBoundingClientRect().width > 0 && !b.disabled);
-  if (btn) { btn.click(); return true; }
-  return false;
-}""")
-            if not clicked:
-                raise RuntimeError("Post button not found or disabled.")
-            print("Post clicked. Waiting for confirmation...")
-
-            # --- Grab URL from toast ---
-            toast = page.locator('[data-testid="toast"]')
-            toast.wait_for(timeout=30000)
-
-            url = toast.evaluate("""el => {
-  const a = el.querySelector('a[href*="/status/"]');
-  return a ? 'https://x.com' + a.getAttribute('href') : null;
-}""")
-
-            if url:
-                print(f"\nPosted: {url}")
-            else:
-                print("\nPosted \u2014 URL not captured from toast.")
+            click_post(page)
+            url = url_from_toast(page)
 
             # --- Update JSON ---
             short["platforms"][PLATFORM]["status"] = "posted"
