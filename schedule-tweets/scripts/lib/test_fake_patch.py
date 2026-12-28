@@ -1,5 +1,6 @@
-"""A patch of the test that outlives the stand-in's `with` fails that test, and doesn't reach the later ones (fake_patch.py;
-order D3-2, 2026-12-28).
+"""A patch of the test that outlives the stand-in's `with` fails that test, with what to do about it (fake_patch.py; order
+D3-2, 2026-12-28). It reaches the later tests all the same: undone after the `with`, it puts the stand-in's own version
+back for them.
 
 Run: python -m pytest -q -p no:cacheprovider schedule-tweets/scripts/lib/test_fake_patch.py
 """
@@ -16,6 +17,7 @@ import sys
 import time
 from collections.abc import Generator
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import pytest
@@ -49,21 +51,36 @@ def patch_that_is_undone_later() -> Generator[pytest.MonkeyPatch]:
     sys.modules.update(modules)
 
 
-def test_every_replaced_name_is_tried_here(tmp_path: Path) -> None:
-    before = {name: vars(owner).get(what) for name, (owner, what) in REPLACED.items()}
+def every_module_and_class() -> list[tuple[Any, dict[str, object]]]:
+    """Each one that is loaded, with all its names and what they stand for now."""
+    loaded: list[object] = [*sys.modules.values()]              # None stands there for one that may not be imported
+    modules = [module for module in loaded if isinstance(module, ModuleType)]
+    classes = {value for module in modules for value in vars(module).values() if isinstance(value, type)}
+    return [(owner, dict(vars(owner))) for owner in (*modules, *classes)]
+
+
+def test_every_replaced_name_is_tried_here_and_no_other(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, "dont_write_bytecode", False)      # `python -B` sets it for the whole run
+    before = every_module_and_class()
     with fake_browser(tmp_path):
-        assert [name for name, (owner, what) in REPLACED.items() if vars(owner).get(what) is before[name]
-                and what != "dont_write_bytecode"] == []
+        assert {f"{owner.__name__}.{name}" for owner, names in before for name, value in vars(owner).items()
+                if name not in names or value is not names[name]} == set(REPLACED)
+
+
+def what_they_stand_for() -> list[object]:
+    return [vars(owner).get(what) for owner, what in REPLACED.values()]
 
 
 @pytest.mark.parametrize("name", REPLACED)
 def test_a_patch_that_is_still_there_at_the_end_fails_with_what_to_do(tmp_path: Path, later: pytest.MonkeyPatch,
                                                                       name: str) -> None:
     owner, what = REPLACED[name]
+    before = what_they_stand_for()
     says = rf"{re.escape(name)} is still patched .+ fixture around the `with` takes no monkeypatch: patch in pytest\.Monkey"
     with pytest.raises(AssertionError, match=says):
         with fake_browser(tmp_path):
             later.setattr(owner, what, [*sys.path] if what == "path" else None)
+    assert what_they_stand_for() == before
 
 
 @pytest.mark.parametrize("name", MADE_UP)

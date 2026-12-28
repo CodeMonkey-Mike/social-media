@@ -123,20 +123,22 @@ def test_an_answer_is_the_same_every_time_or_one_of_several_in_turn(browser: Fak
 
 
 def test_an_exception_is_raised_and_a_function_is_called(browser: FakeBrowser) -> None:
-    def runs(script: str, arg: int) -> str:
-        return f"{script} {arg}"
+    def runs(script: str, arg: int, **options: object) -> str:
+        return f"{script} {arg} {options}"
     browser.answer("page.locator('a').wait_for()", None, Timeout("Timeout 5000ms exceeded."))
     browser.answer("page.evaluate('a => a', 7)", runs)
+    browser.answer("page.locator('a').evaluate('a => a', 7)", runs)
     browser.page.locator("a").wait_for(state="visible")
     with pytest.raises(Error, match="5000ms") as stop:
         browser.page.locator("a").wait_for(state="visible")
     assert type(stop.value).__name__ == "TimeoutError"
-    assert browser.page.evaluate("a => a", 7) == "a => a 7"
+    assert browser.page.evaluate("a => a", 7) == "a => a 7 {}"
+    assert browser.page.locator("a").evaluate("a => a", 7, timeout=500) == "a => a 7 {'timeout': 500}"
     browser.answer("page.goto('https://x.com')", Error("net::ERR_FAILED"))
     with pytest.raises(Error, match="ERR_FAILED"):
         browser.page.goto("https://x.com")
     assert browser.journal == [*["page.locator('a').wait_for(state='visible')"] * 2, "page.evaluate('a => a', 7)",
-                               "page.goto('https://x.com')"]
+                               "page.locator('a').evaluate('a => a', 7, timeout=500)", "page.goto('https://x.com')"]
     with pytest.raises(AssertionError, match="not its class"):
         browser.answer("page.url", Timeout)
 
@@ -172,7 +174,7 @@ def everything_with_calls(browser: FakeBrowser) -> dict[str, Any]:
     page, context = browser.page, browser.context
     with importlib.import_module("playwright.sync_api").sync_playwright() as p:
         parts = [page, page.locator("a"), page.keyboard, page.mouse, context, context.request, browser.file_chooser,
-                 context.new_cdp_session(page), p.chromium, p.chromium.connect_over_cdp("http://127.0.0.1:9222")]
+                 context.new_cdp_session(page), p, p.chromium, p.chromium.connect_over_cdp("http://127.0.0.1:9222")]
     return {repr(part): part for part in parts}
 
 
