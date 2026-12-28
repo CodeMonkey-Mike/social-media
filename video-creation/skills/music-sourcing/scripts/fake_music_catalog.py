@@ -212,15 +212,21 @@ class Music:
         return 0
 
     def main(self, *argv: str) -> object:
-        """`analyze-music.py <argv>` -> how it ends: 0, or the text sys.exit prints on stderr with exit code 1."""
+        """`analyze-music.py <argv>` -> how it ends: 0, or the text sys.exit prints on stderr with exit code 1. A `main` that has
+        moved to a module with a LIBRARY of its own is stopped first: the made-up one doesn't reach it there."""
+        found = analyze_music.main.__globals__["LIBRARY"]
+        assert found == self.library, f"it would work on {found}"
         self.monkeypatch.setattr("sys.argv", ["analyze-music.py", *argv])
         return self.captured(analyze_music.main)
 
     def by_path(self, *argv: str) -> object:
-        """The same as Python runs it by its path: a copy of it, in the made-up folder, so the catalog it finds is the made-up one."""
+        """The same as Python runs it by its path: a copy of it, in the made-up folder, so the catalog it finds is the made-up one.
+        That is checked first, on the copy loaded without its `main()`: a copy that finds another catalog would rewrite it."""
         folder = self.root / "skills" / "music-sourcing" / "scripts"
         folder.mkdir(parents=True, exist_ok=True)
         copied = shutil.copy(HERE / "analyze-music.py", folder)
+        found = runpy.run_path(str(copied))["LIBRARY"]
+        assert found == self.library, f"it would work on {found}"
         self.monkeypatch.setattr("sys.argv", [str(copied), *argv])
         return self.captured(lambda: runpy.run_path(str(copied), run_name="__main__"))
 
