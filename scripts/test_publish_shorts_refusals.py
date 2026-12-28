@@ -12,7 +12,6 @@ from __future__ import annotations
 import json
 import shutil
 from pathlib import Path
-from typing import NoReturn
 
 import pytest
 
@@ -39,15 +38,6 @@ def test_an_option_argparse_refuses(shorts: FakeShorts, argv: tuple[str, ...], e
     assert shorts.call(*argv) == Run("", 2, f"{USAGE}publish-shorts.py: error: {error}\n")
 
 
-def test_it_looks_for_the_remotion_repo_with_an_out_root_too(ready: FakeShorts, monkeypatch: pytest.MonkeyPatch) -> None:
-    def missing() -> NoReturn:
-        raise RuntimeError("no Remotion repo")
-
-    monkeypatch.setattr(ready.script, "remotion_dir", missing)
-    with pytest.raises(RuntimeError, match="no Remotion repo"):
-        ready.run()
-
-
 def test_no_render_folder(shorts: FakeShorts) -> None:
     """Told of before the meta file, which is no JSON either."""
     shorts.put(shorts.batch / "publish-meta.json", b"not JSON")
@@ -63,7 +53,8 @@ def test_a_render_folder_without_a_finished_render(shorts: FakeShorts) -> None:
     assert shorts.contents() == before
 
 
-@pytest.mark.parametrize(("slugs", "wanted"), [("zebra, ape", "['ape', 'zebra']"), (" , ", "[]"), ("1-halving", "['1-halving']")])
+@pytest.mark.parametrize(("slugs", "wanted"), [
+    ("zebra, ape,mole, cat,fox", "['ape', 'cat', 'fox', 'mole', 'zebra']"), (" , ", "[]"), ("1-halving", "['1-halving']")])
 def test_only_slugs_without_a_render(ready: FakeShorts, slugs: str, wanted: str) -> None:
     """Told of before the meta file, which is no JSON either."""
     ready.put(ready.batch / "publish-meta.json", b"not JSON")

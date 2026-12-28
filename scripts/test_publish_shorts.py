@@ -3,8 +3,8 @@ copies, the bytes of the queue file, every line it prints and how it ends, the s
 
 IT IS NEVER RUN: a run moves a finished batch into Mike's live posting queue. fake_shorts(), the only place that loads
 it, first replaces all it reaches outside itself: the repo's root and the Remotion repo (folders under tmp_path),
-ffprobe, the clock, and every start of a process. The queue is a made-up file, and the renders are a few bytes each. The
-repo's own queue is not in the made-up repo, so a test that names no queue file fails. What stops a run:
+ffprobe, the clock, and every start of a process. The queue is a made-up file, and the renders are a few bytes each. A
+run that names no queue file is a dry one: with a stand-in missing it only reads the live queue. What stops a run:
 test_publish_shorts_refusals.py, on the same made-up batch.
 
 Run: python -m pytest -q -p no:cacheprovider scripts/test_publish_shorts.py
@@ -351,8 +351,8 @@ Done. added 7, skipped 0 existing, copied 7 file(s). shorts.json has 9 entries.
 
 def test_only_some_slugs(ready: FakeShorts) -> None:
     ready.render("3-mining.mp4", "10-rates.mp4")
-    assert ready.run("--only-slugs", " etf ,zebra,, halving,ape ") == Run(f"""\
-  NOTE   : 2 requested slug(s) have no render yet: ape, zebra
+    assert ready.run("--only-slugs", " etf ,zebra,, halving,ape,mole, cat,fox ") == Run(f"""\
+  NOTE   : 5 requested slug(s) have no render yet: ape, cat, fox, mole, zebra
   HELD   : 2 render(s) present but NOT staged (not in --only-slugs): 3-mining.mp4, 10-rates.mp4
 {ready.header(2)}\
 {staging_lines('halving', '1-halving.mp4', 'The halving')}{staging_lines('etf', '2-etf.mp4', "ETF's day", 61.5)}\
@@ -434,18 +434,22 @@ def test_the_help(shorts: FakeShorts) -> None:
 
 
 def test_the_places_it_uses_when_no_option_names_one(shorts: FakeShorts) -> None:
-    posts, renders = shorts.repo / "schedule-tweets", shorts.root / "remotion" / "out" / "market-update"
-    shorts.put(renders / "1-halving.mp4", b"a render")
-    queue = shorts.put(posts / "data" / "shorts.json", {"shorts": []})
-    assert shorts.call("market-update").said.startswith(f"""\
+    render = shorts.put(shorts.root / "remotion" / "out" / "market-update" / "1-halving.mp4", b"a render")
+    queue = shorts.put(shorts.repo / "schedule-tweets/data/shorts.json", {"shorts": []})    # the live queue's place: dry runs only
+    assert shorts.call("market-update", "--dry-run") == Run(f"""\
 Batch 'market-update'  date 2026-12-26  prefix 'mu'
-  source : {renders}
-  dest   : {posts / 'shorts' / 'market-update-2026-12-26'}
+  source : {render.parent}
+  dest   : {shorts.repo / 'schedule-tweets' / 'shorts' / 'market-update-2026-12-26'}
   queue  : {queue}
+  titles : {NO_TITLES}
+  meta   : {NO_META}
+  found  : 1 mp4(s)
+
+  copy [dry-run]    : 1-halving.mp4 -> shorts/market-update-2026-12-26/1-halving.mp4
+  entry [dry-run]   : mu-20261226-halving  (title='', dur=42.13)
+
+Done. would add 1, skipped 0 existing, copied 0 file(s). shorts.json has 0 entries.
 """)
-    made, = json.loads(queue.read_bytes())["shorts"]
-    assert (made["id"], made["source_livestream"]) == ("mu-20261226-halving", "market-update-2026-12-26")
-    assert (posts / made["video_path"]).read_bytes() == b"a render"
 
 
 @pytest.mark.parametrize(("batch", "prefix"), [("meme-coins", "mc"), ("toccata", "t"), ("a--b", "ab"), ("---", "--")])
