@@ -47,6 +47,15 @@ TC_ROW = re.compile(r"^\|\s*(\d+(?:\.\d+)?)\s*\|")
 FACE_ROW = re.compile(r"^\|\s*\d+\s*\|\s*(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*\|")
 
 
+def face_count_fails(faces: int, face_max: int | None) -> list[str]:
+    """What is wrong with the number of FACE windows. A narrator-only video (face_max 0) has none; every other has at least one."""
+    if faces == 0 and face_max != 0:
+        return ["no FACE window rows (| # | start-end | ... |)"]
+    if face_max is not None and faces > face_max:
+        return [f"{faces} FACE windows; this video allows at most {face_max}"]
+    return []
+
+
 def lint(text: str, duration: float | None = None, face_max: int | None = None) -> tuple[list[str], int]:
     fails: list[str] = []
     lines = text.splitlines()
@@ -92,11 +101,7 @@ def lint(text: str, duration: float | None = None, face_max: int | None = None) 
         fails.append(f"{ch}: no beat table rows")
     elif ch and verdicts < rows:
         fails.append(f"{ch}: {rows - verdicts} beat row(s) without a verdict")
-    if faces == 0 and face_max != 0:
-        fails.append("no FACE window rows (| # | start-end | ... |)")
-    if face_max is not None and faces > face_max:
-        fails.append(f"{faces} FACE windows; this video allows at most {face_max}")
-    return fails, faces
+    return fails + face_count_fails(faces, face_max), faces
 
 
 def lint_kinds(text: str) -> list[str]:
