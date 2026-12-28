@@ -8,13 +8,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import shutil
 import subprocess
+import sys
+from collections.abc import Callable
+from importlib.machinery import SourceFileLoader
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from fake_music_catalog import Music, analyze_music, channels_command, levels, steps
+from fake_music_catalog import PROGRAMS, Music, analyze_music, channels_command, levels, steps
 
 USAGE = "usage: analyze-music.py <track-id> [--dry-run] | --all [--force] [--dry-run] | --file <path> [...]"
 NOTE = analyze_music.ANALYSIS_NOTE
@@ -255,3 +260,93 @@ def test_a_note_of_null(music: Music, before: dict[str, Any], after: list[tuple[
     music.catalog(done({"id": "a"}), **before)
     assert music.main("--all") == 0
     assert list(music.written().items())[:-1] == after
+
+
+# ---------------------------------------------------------------- the files a test may change
+
+
+@pytest.fixture
+def elsewhere(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A catalog and a module outside the test's folder. A test names it before `music`: after that they can't be laid there."""
+    path = tmp_path_factory.mktemp("elsewhere") / "library.json"
+    path.write_text(json.dumps({"tracks": [done({"id": "a"})]}), encoding="utf-8")
+    path.with_name("late.py").write_text("LATE = 1\n", encoding="utf-8")
+    return path
+
+
+def seen(path: Path) -> dict[str, tuple[bytes, int]]:
+    """What is in its folder."""
+    return {file.name: (file.read_bytes(), file.stat().st_mtime_ns) for file in path.parent.iterdir()}
+
+
+def instead_of_ffprobe(monkeypatch: pytest.MonkeyPatch, change: Callable[[], object]) -> None:
+    """What the script does when it asks how many channels a sound has."""
+    def run(cmd: list[str], **options: object) -> object:
+        return change()
+    monkeypatch.setattr(subprocess, "run", run)
+
+
+# Each changes the first file, or could; the second is one of the test's own.
+WAYS: dict[str, Callable[[Path, Path], object]] = {
+    "write_bytes": lambda there, own: there.write_bytes(b"new"),
+    "open, to write": lambda there, own: open(there, "wb").close(),
+    "open, to add": lambda there, own: open(there, "ab").close(),
+    "open, to change": lambda there, own: open(there, "r+b").close(),
+    "open, to make": lambda there, own: os.close(os.open(there.with_name("new.json"), os.O_CREAT)),
+    "open, to empty": lambda there, own: os.close(os.open(there, os.O_TRUNC)),
+    "open, and gone when closed": lambda there, own: os.close(os.open(there, getattr(os, "O_TEMPORARY", os.O_RDWR))),
+    "a path that begins in the test's folder": lambda there, own: Path(own.parent, os.path.relpath(there, own.parent)).write_bytes(b"new"),
+    "a path in bytes": lambda there, own: open(os.fsencode(there), "wb").close(),
+    "replace": lambda there, own: own.replace(there),
+    "rename": lambda there, own: there.rename(own.with_name("taken.json")),
+    "unlink": lambda there, own: there.unlink(),
+    "truncate": lambda there, own: os.truncate(there, 0),
+    "copy": lambda there, own: shutil.copy(own, there),
+    "copy2": lambda there, own: shutil.copy2(own, there),
+    "a second name": lambda there, own: os.link(there, own.with_name("second.json")),
+    "chmod": lambda there, own: there.chmod(0o444),
+    "utime": lambda there, own: os.utime(there, (1, 1))}
+
+
+@pytest.mark.parametrize("way", WAYS)
+def test_a_run_changes_no_file_outside_the_folder_of_its_test(elsewhere: Path, music: Music, monkeypatch: pytest.MonkeyPatch, way: str) -> None:
+    """It ends there and then, though the script catches what goes wrong in a track."""
+    before = seen(elsewhere)
+    music.catalog(music.song("a"))
+    instead_of_ffprobe(monkeypatch, lambda: WAYS[way](elsewhere, music.library))
+    with pytest.raises(pytest.fail.Exception, match="^it could change a file outside the test's folder: "):
+        music.main("--all")
+    assert (music.lines, seen(elsewhere)) == (["== a", "  measuring a.wav ..."], before)
+
+
+def test_a_catalog_outside_the_folder_of_the_test(elsewhere: Path, music: Music, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The script's own write to it."""
+    before = seen(elsewhere)
+    monkeypatch.setattr(analyze_music, "LIBRARY", elsewhere)
+    with pytest.raises(pytest.fail.Exception, match="^it could change a file outside the test's folder: open"):
+        music.main("--all")
+    assert seen(elsewhere) == before
+
+
+def test_a_function_called_on_its_own_changes_no_file_outside_either(elsewhere: Path, music: Music, monkeypatch: pytest.MonkeyPatch) -> None:
+    before = seen(elsewhere)
+    instead_of_ffprobe(monkeypatch, lambda: elsewhere.write_bytes(b"new"))
+    with pytest.raises(pytest.fail.Exception, match="^it could change a file outside the test's folder: open"):
+        analyze_music.analyze_file(music.library.parent / "a.wav")
+    assert seen(elsewhere) == before
+
+
+def test_what_is_only_read_may_be_anywhere(elsewhere: Path, music: Music) -> None:
+    """Also a module that is imported in the middle of a run: Python doesn't lay its cache beside it then."""
+    before = seen(elsewhere)
+    shutil.copy2(elsewhere, music.library)
+    assert SourceFileLoader("late", str(elsewhere.with_name("late.py"))).get_code("late")
+    assert (music.library.read_bytes(), seen(elsewhere)) == (elsewhere.read_bytes(), before)
+
+
+@pytest.mark.parametrize("event", sorted(PROGRAMS))
+@pytest.mark.usefixtures("music")
+def test_no_program_starts(event: str) -> None:
+    """One could change any file. Python tells of it by this name, just before."""
+    with pytest.raises(pytest.fail.Exception, match=f"^it could change a file outside the test's folder: {event}"):
+        sys.audit(event, "ffprobe", ["ffprobe"])

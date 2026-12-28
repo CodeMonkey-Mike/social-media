@@ -1,6 +1,6 @@
 """Stand-ins for the tests that pin analyze-music.py (Mike's order D3-2, roadmap D3): a made-up video-creation folder with a
 music catalog and track folders in a temp folder, and everything the script asks outside itself. No ffprobe or ffmpeg runs, no
-real sound is read, and the real catalog is never opened.
+real sound is read, and no file outside the test's folder is changed, the real catalog among them.
 
 - `analyze_music` is the script, loaded from its path: its name has a hyphen, so `import` can't name it. Once it is loaded its
   two folders point at nothing and it can start no program, so a test that forgets to use `Music` fails instead of reaching the
@@ -8,6 +8,10 @@ real sound is read, and the real catalog is never opened.
 - `Music` is the made-up folder: it writes the catalog and the sound files, and runs the script's `main()` the way the command
   line does, or its `analyze_track` on one track. What has no order of its own, or gets one from Windows, comes from the back
   here (`backwards`, `Backwards`), so a script that forgot to sort it is never right by luck.
+- `watch` fails a test that is about to change a file outside its own folder, or to start a program, which could change any. It
+  goes by what Python tells of each call before it does it, so it doesn't matter which module, constant or call it comes from. It
+  is in force from the moment a test makes its `Music` to the end of that test. It isn't told what compiled code does by itself
+  (ctypes, sqlite3), nor what is written to a file that was opened before.
 - `Outside` answers ffprobe and ffmpeg on the `subprocess` module itself, so it still answers after the code that asks has moved.
 - `steps`, `levels` and `hits` make the sounds, with numpy: a file in a track folder holds a few made-up bytes, and its samples
   are what `Outside` answers for it.
@@ -18,6 +22,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import runpy
 import shutil
 import subprocess
@@ -115,10 +120,6 @@ class Outside:
         return subprocess.CompletedProcess(cmd, 0, channels if cmd[0] == "ffprobe" else samples, "")
 
 
-def no_program(cmd: object, **options: object) -> None:
-    raise AssertionError(f"analyze-music.py started a program on its own: {cmd}")
-
-
 class Clock(datetime):
     """Nine tenths past 14:36:09 on 2026-07-22, for whoever asks for UTC."""
 
@@ -126,6 +127,39 @@ class Clock(datetime):
     def now(cls, tz: tzinfo | None = None) -> Clock:
         assert tz is timezone.utc
         return cls(2026, 7, 22, 14, 36, 9, 900000, tzinfo=tz)
+
+
+# ---------------------------------------------------------------- the files it may change
+
+
+# How a file is opened to change it. With the last one Windows deletes it as soon as it is closed.
+OPENED_TO_CHANGE = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | getattr(os, "O_TEMPORARY", 0)
+# Python's own names for the other ways, each for every file it names: what is written to a link is in the file it links to.
+CHANGES = {"os.remove", "os.rename", "os.truncate", "os.link", "os.chmod", "os.utime"}
+PROGRAMS = {"subprocess.Popen", "os.system", "os.startfile", "os.spawn", "os.exec"}
+own_folder: Path | None = None                               # the folder of the test that runs
+
+
+def is_outside(path: Any, folder: Path) -> bool:
+    """However the path is written. A number is no path: it stands for a file that is open already."""
+    return isinstance(path, (str, bytes, os.PathLike)) and not Path(os.path.realpath(os.fsdecode(path))).is_relative_to(folder)
+
+
+def watch(event: str, args: tuple[Any, ...]) -> None:
+    """Python calls this with each thing it is about to do. What pytest.fail raises is no Exception, so the script's own
+    `except Exception` doesn't catch it."""
+    if own_folder is None:
+        return
+    changed = args if event in CHANGES else ()
+    if event == "open" and args[2] & OPENED_TO_CHANGE:
+        changed = args[:1]
+    elif event == "_winapi.CopyFile2":                       # shutil.copy2: it only reads the first
+        changed = args[1:]
+    if event in PROGRAMS or any(is_outside(path, own_folder) for path in changed):
+        pytest.fail(f"it could change a file outside the test's folder: {event}{args[:2]}")
+
+
+sys.addaudithook(watch)                                      # it can't be taken off again: between two tests it does nothing
 
 
 # ---------------------------------------------------------------- what comes from the back, and what is on the screen
@@ -159,6 +193,8 @@ class Music:
 
     def __init__(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         self.monkeypatch = monkeypatch
+        monkeypatch.setattr(sys.modules[__name__], "own_folder", Path(os.path.realpath(tmp_path)))
+        monkeypatch.setattr(sys, "dont_write_bytecode", True)     # Python's own cache of a module imported in the middle of a test
         self.root = tmp_path / "video-creation"
         self.library = self.root / "assets" / "music" / "library.json"
         self.library.parent.mkdir(parents=True)
@@ -166,7 +202,6 @@ class Music:
         self.screen = Screen()                               # what this run prints
         self.outside = Outside()
         monkeypatch.setattr(subprocess, "run", self.outside.run)
-        monkeypatch.setattr(subprocess, "Popen", no_program)
         monkeypatch.setattr(analyze_music, "VC_ROOT", self.root)
         monkeypatch.setattr(analyze_music, "LIBRARY", self.library)
         monkeypatch.setattr(analyze_music, "datetime", Clock)
@@ -212,21 +247,15 @@ class Music:
         return 0
 
     def main(self, *argv: str) -> object:
-        """`analyze-music.py <argv>` -> how it ends: 0, or the text sys.exit prints on stderr with exit code 1. A `main` that has
-        moved to a module with a LIBRARY of its own is stopped first: the made-up one doesn't reach it there."""
-        found = analyze_music.main.__globals__["LIBRARY"]
-        assert found == self.library, f"it would work on {found}"
+        """`analyze-music.py <argv>` -> how it ends: 0, or the text sys.exit prints on stderr with exit code 1."""
         self.monkeypatch.setattr("sys.argv", ["analyze-music.py", *argv])
         return self.captured(analyze_music.main)
 
     def by_path(self, *argv: str) -> object:
-        """The same as Python runs it by its path: a copy of it, in the made-up folder, so the catalog it finds is the made-up one.
-        That is checked first, on the copy loaded without its `main()`: a copy that finds another catalog would rewrite it."""
+        """The same as Python runs it by its path: a copy of it, in the made-up folder, so the catalog it finds is the made-up one."""
         folder = self.root / "skills" / "music-sourcing" / "scripts"
         folder.mkdir(parents=True, exist_ok=True)
         copied = shutil.copy(HERE / "analyze-music.py", folder)
-        found = runpy.run_path(str(copied))["LIBRARY"]
-        assert found == self.library, f"it would work on {found}"
         self.monkeypatch.setattr("sys.argv", [str(copied), *argv])
         return self.captured(lambda: runpy.run_path(str(copied), run_name="__main__"))
 
