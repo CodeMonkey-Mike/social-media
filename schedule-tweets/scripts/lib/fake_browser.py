@@ -17,17 +17,34 @@ A poster in another folder, with HERE the folder of its test file: `fake_browser
 `sys.path.insert(0, str(HERE.parents[1] / "schedule-tweets/scripts/lib"))` at the top of the file.
 
 While it is in force `playwright` and `requests` are made-up modules (GitHub's check has neither). A connection, a
-listening port, a process, a changed file outside the test's folder and an opened queue of schedule-tweets/data/ or
-x-reply-guy/data/ are refused. `Refused` is not an Exception: the posters catch Exception around almost every step and
-go on.
+listening port, a new process, a changed file outside the test's folder and an opened queue of schedule-tweets/data/ or
+x-reply-guy/data/ are refused; the top of fake_world.py says how far that reaches. `Refused` is not an Exception: the
+posters catch Exception around almost every step and go on.
+
+THE FIXTURE TAKES NO `monkeypatch`. That one is undone after the `with`, and what it puts back then is the stand-in's
+own time.sleep, or print, for every later test. What the fixture has to patch goes in the `with` itself:
+
+        with fake_browser(tmp_path) as browser, pytest.MonkeyPatch.context() as patch:
+            patch.delenv("XS_ACTION_MIN", raising=False)
+            yield browser
+
+A test may take `monkeypatch`: it is undone before the fixture ends. The `with` fails when something it replaced is still
+patched at its end.
 
 THE JOURNAL. `browser.journal` holds every call in order, written the way the poster wrote it, with all its arguments,
-between the prints, the pauses random.randint picks and the files written:
+between the prints, the pauses random.randint picks and the files Path.write_text, write_bytes and unlink change:
 
     page.locator('[data-testid="toast"]').wait_for(timeout=30000)
     random.randint(4000, 7000)
     stdout: Posted.
     write shorts.json (utf-8)
+    write replies_to_post.json (bytes)
+    unlink auto_reply_pending.json
+
+All that was written is in `browser.written["shorts.json"]`, a text or the bytes for each time. A test lays its own files
+with write_bytes, and deletes one with unlink: from a test_ file these two leave no line. Other ways to change a file
+(open(..., "w"), os.remove, shutil.copyfile) and sys.stdout.write leave none either, also from the poster: the test looks
+at the file itself, or at what `capsys` caught.
 
 Making a locator does nothing in a browser, so it writes nothing: the line of the call that uses it holds the whole way
 to it (`page.locator('video').first.count()`). The first page is `page`, the next one `page2`.
@@ -38,31 +55,41 @@ appear) has to be answered by the test, or the test fails:
     browser.answer("page.locator('video').first.count()", 0, 1)            # first 0, then 1, then no more
     browser.answer("page.wait_for_selector('video')", None)                # one answer: the same every time
     browser.answer("page.wait_for_selector('video')", Timeout("..."))      # an exception is raised
-    browser.answer("page.evaluate('() => 1')", lambda *args: ...)          # a function is called with the arguments
+    browser.answer("page.evaluate('() => 1')", what_it_gives)              # a function is called with the arguments
 
 The call is its line in the journal, with or without its keyword arguments; an answer with them goes first. A step takes
 an answer too: an exception, or what page.goto gives back (a PageResponse). expect_page and expect_popup are answered
 with browser.another_page(), expect_file_chooser with browser.file_chooser, a program that may start with None. A call
-the stand-in doesn't have is refused; a test that needs one sets it on the part itself: `browser.page.on = ...`.
+the stand-in doesn't have is refused; a test that needs one sets it on the part itself: `setattr(browser.page, "on", ...)`.
+
+What the poster does in the `with` of an expect_ call stands between two lines, and the answer comes after the second. A
+click behind that line came too late: a real browser waits in vain for its file chooser.
+
+    page.expect_file_chooser(timeout=5000)
+    page.locator('#upload').click()
+    page.expect_file_chooser: the block ends
 
 THE CLOCK. time.sleep and wait_for_timeout take no time and move time.monotonic. The wall clock (datetime.now and
-time.time) stands still at MOMENT. random.randint gives the middle of its two limits, so a pause is neither of them.
-Two things of x-reply-guy's scripts need a line of their own in the test's fixture: random.uniform is still the real one,
-and a loop that waits for time.time to pass (reply_verify.py) never ends while that stands still:
+time.time) stands still at MOMENT, on a PC whose own time is 7 hours ahead of UTC, wherever the test runs:
+datetime.fromtimestamp counts with that too. datetime.utcnow, date.today, time.strftime and time.localtime are still the
+real ones. random.randint gives the middle of its two limits, so a pause is neither of them. Two things of x-reply-guy's
+scripts need a line of their own in the test's fixture: random.uniform is still the real one, and a loop that waits for
+time.time to pass (reply_verify.py) never ends while that stands still:
+
+    def middle(a: float, b: float) -> float:
+        return (a + b) / 2
 
     with fake_browser(tmp_path, scripts=HERE) as browser, pytest.MonkeyPatch.context() as patch:
-        patch.setattr(random, "uniform", lambda a, b: (a + b) / 2)
+        patch.setattr(random, "uniform", middle)
         patch.setattr(time, "time", lambda: browser.now)
         yield browser
-
-Not with a `monkeypatch` fixture that is undone after the `with`: it would put the stand-in's own clock back, for every
-later test.
 
 WHERE THE REST IS. Each module has one job, and imports only the ones above it:
 
     fake_scenario.py     the journal, the answers, how far the clock is; Refused
     fake_playwright.py   the page, the locators, Chrome; Error, Timeout, PageResponse
     fake_requests.py     requests; HttpResponse
+    fake_patch.py        puts the stand-ins in place, and notices a patch of the test that stays too long
     fake_world.py        what is refused, and what the clock, print and a program are replaced with; MOMENT
     fake_console.py      pytest's own stdout, under a script that wraps it anew
     fake_imports.py      an import that is new in each test

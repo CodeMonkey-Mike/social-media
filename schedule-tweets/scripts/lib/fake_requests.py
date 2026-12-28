@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from functools import partial
 from types import ModuleType
-from typing import Any
+from typing import Any, NoReturn
 
 from fake_scenario import Scenario
 
@@ -23,7 +23,12 @@ class HttpResponse:
 
 def requests_modules(scenario: Scenario) -> dict[str, ModuleType]:
     """`requests`. It is no package, so nothing else of the real one can be imported either."""
+    def missing(name: str) -> NoReturn:
+        """Python asks a module for a name it doesn't have here. A plain AttributeError would be swallowed."""
+        if name.startswith("__"):
+            raise AttributeError(name)
+        scenario.refuse(f"the stand-in has no such call: requests.{name}")
     fakes = {"requests": ModuleType("requests")}
     vars(fakes["requests"]).update({name: partial(scenario.question, f"requests.{name}")
-                                    for name in ("get", "post", "put", "head")})
+                                    for name in ("get", "post", "put", "head")}, __getattr__=missing)
     return fakes

@@ -1,24 +1,19 @@
-"""The stand-in browser of the posters' tests keeps its promises (fake_browser.py; order D3-2, 2026-12-27): nothing
-reaches out while its guard is in force, the journal holds every call the way the poster wrote it, and a question the
-test did not answer fails the test. The posters post for real, so what is refused here is tried for real.
+"""The stand-in browser of the posters' tests keeps its promises (fake_browser.py; order D3-2, 2026-12-27): the journal
+holds every call the way the poster wrote it, a question the test did not answer fails the test, and a poster is new in
+each test. What the guard keeps out is in test_fake_world.py, a patch that stays too long in test_fake_patch.py.
 
 Run: python -m pytest -q -p no:cacheprovider schedule-tweets/scripts/lib/test_fake_browser.py
 """
 from __future__ import annotations
 
 import importlib
-import os
 import random
 import re
-import shutil
 import socket
 import subprocess
 import sys
-import time
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
-from datetime import datetime
-from functools import partial
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -26,15 +21,11 @@ from typing import Any
 import pytest
 
 from fake_browser import SCRIPTS, FakeBrowser, fake_browser
-from fake_playwright import Chromium, Context, Error, Locator, Page, PageResponse, Part, Timeout
+from fake_playwright import Chromium, Context, Error, Page, PageResponse, Timeout
 from fake_requests import HttpResponse
 from fake_scenario import Refused
-from fake_world import CHANGES_A_FOLDER, REACHES_OUT
 
-POPEN: type[subprocess.Popen[bytes]] = subprocess.Popen     # the real one, under a name no guard can change
-REMOVE = os.remove
 NO_PROGRAM = [sys.executable, "-c", ""]
-LOCAL = ("127.0.0.1", 9)
 
 
 @pytest.fixture(name="browser")
@@ -57,45 +48,7 @@ def refusal(browser: FakeBrowser, *says: str) -> Generator[None]:
     browser.refused.clear()             # this one was meant to be
 
 
-# ── the guard ───────────────────────────────────────────────────────────────────────────────────────────────────────
-@pytest.mark.parametrize("reach_out", [
-    lambda: socket.socket().connect(LOCAL), lambda: socket.socket().connect_ex(LOCAL),
-    lambda: socket.create_connection(LOCAL, timeout=0.6), lambda: socket.socket().bind(("127.0.0.1", 0)),
-    lambda: subprocess.run(NO_PROGRAM, check=False), lambda: subprocess.Popen(NO_PROGRAM), lambda: POPEN(NO_PROGRAM),
-    lambda: subprocess.check_call(NO_PROGRAM), *(partial(sys.audit, event, None) for event in sorted(REACHES_OUT))],
-    ids=["connect", "connect_ex", "create_connection", "listen", "run", "Popen", "Popen by another name", "check_call",
-         *sorted(REACHES_OUT)])
-def test_no_connection_and_no_process(browser: FakeBrowser, reach_out: Callable[[], object]) -> None:
-    with refusal(browser):
-        reach_out()
-
-
-def test_no_file_is_changed_outside_the_tests_folder(browser: FakeBrowser, tmp_path: Path) -> None:
-    outside = tmp_path / "outside.txt"
-    changes: list[Callable[[], object]] = [
-        lambda: outside.write_text("x", encoding="utf-8"), lambda: open(outside, "a", encoding="utf-8"),
-        lambda: (tmp_path / "new").mkdir(), lambda: REMOVE(outside), lambda: outside.rename(browser.folder / "moved"),
-        lambda: shutil.copy(browser.folder / "in.txt", outside),
-        *(partial(sys.audit, event, str(outside)) for event in CHANGES_A_FOLDER)]
-    (browser.folder / "in.txt").write_text("x", encoding="utf-8")
-    for change in changes:
-        with refusal(browser, str(tmp_path)[-20:]):
-            change()
-    assert [path.name for path in tmp_path.iterdir()] == ["test"]
-
-
-@pytest.mark.parametrize("mode", ["r", "w"])
-def test_a_real_queue_is_not_even_read(browser: FakeBrowser, mode: str) -> None:
-    with refusal(browser, "a real queue", "shorts.json"):
-        open(SCRIPTS.parent / "data" / "shorts.json", mode)
-
-
-@pytest.mark.parametrize("queue", ["schedule-tweets/data/longs.json", "x-reply-guy/data/replies_to_post.json"])
-def test_every_folder_with_real_queues_is_shut(browser: FakeBrowser, queue: str) -> None:
-    with refusal(browser, "a real queue", Path(queue).name):
-        open(SCRIPTS.parents[1] / queue)
-
-
+# ── a refusal, and the made-up modules ─────────────────────────────────────────────────────────────────────────────────
 def test_a_refusal_the_poster_swallows_fails_the_test_all_the_same(tmp_path: Path) -> None:
     with pytest.raises(AssertionError, match="subprocess"):
         with fake_browser(tmp_path):
@@ -113,27 +66,13 @@ def test_only_the_made_up_playwright_can_be_imported(tmp_path: Path, monkeypatch
     with fake_browser(tmp_path) as browser:
         with importlib.import_module("playwright.sync_api").sync_playwright() as p:
             assert isinstance(p.chromium, Chromium)
+        given = importlib.import_module("playwright.sync_api")
+        assert (given.Error, given.TimeoutError) == (Error, Timeout) and issubclass(Timeout, Error)
         with pytest.raises(ModuleNotFoundError):
             importlib.import_module("playwright.async_api")
         browser.answer("requests.get('https://x.com')", HttpResponse(404))
         assert importlib.import_module("requests").get("https://x.com", timeout=10).status_code == 404
     assert {name: sys.modules[name] for name in real} == real
-
-
-def test_the_world_is_put_back_afterwards(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    def world() -> list[object]:
-        return [subprocess.run, subprocess.Popen, socket.create_connection, vars(socket.socket).get("connect"),
-                time.sleep, time.time, time.monotonic, random.randint, os.mkdir, Path.write_text, print, list(sys.path),
-                sys.dont_write_bytecode, importlib.import_module("datetime").datetime, set(sys.modules)]
-    monkeypatch.setattr(sys, "dont_write_bytecode", False)      # `python -B` sets it for the whole run
-    before = world()
-    (tmp_path / "test").mkdir()
-    with fake_browser(tmp_path / "test") as browser:
-        browser.load("strip_hashtags")
-        assert [now for now, then in zip(world(), before, strict=True) if now == then] == []
-    assert world() == before
-    (tmp_path / "outside.txt").write_text("and the guard is off", encoding="utf-8")
-    assert POPEN(NO_PROGRAM).wait() == 0
 
 
 # ── the journal ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -172,20 +111,6 @@ def test_prints_pauses_and_writes_stand_in_between(browser: FakeBrowser, capsys:
     assert capsys.readouterr() == ("\nPosted: 3\n", "Failed\n")
 
 
-def test_waiting_takes_no_time_and_moves_the_clock(browser: FakeBrowser) -> None:
-    started, real = time.monotonic(), time.perf_counter()
-    time.sleep(3600)
-    browser.page.wait_for_timeout(250)
-    assert time.monotonic() - started == 3600.25
-    assert time.perf_counter() - real < 60
-    assert browser.journal == ["time.sleep(3600)", "page.wait_for_timeout(250)"]
-    clock: type[datetime] = importlib.import_module("datetime").datetime
-    utc = clock.now(importlib.import_module("datetime").timezone.utc)
-    assert utc.isoformat() == "2026-01-02T03:04:05.678000+00:00"
-    assert clock.now().isoformat() == "2026-01-02T10:04:05.678000"
-    assert time.time() == utc.timestamp()
-
-
 # ── the answers ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_an_answer_is_the_same_every_time_or_one_of_several_in_turn(browser: FakeBrowser) -> None:
     browser.answer("page.locator('a').count()", 3)
@@ -207,6 +132,11 @@ def test_an_exception_is_raised_and_a_function_is_called(browser: FakeBrowser) -
         browser.page.locator("a").wait_for(state="visible")
     assert type(stop.value).__name__ == "TimeoutError"
     assert browser.page.evaluate("a => a", 7) == "a => a 7"
+    browser.answer("page.goto('https://x.com')", Error("net::ERR_FAILED"))
+    with pytest.raises(Error, match="ERR_FAILED"):
+        browser.page.goto("https://x.com")
+    assert browser.journal == [*["page.locator('a').wait_for(state='visible')"] * 2, "page.evaluate('a => a', 7)",
+                               "page.goto('https://x.com')"]
     with pytest.raises(AssertionError, match="not its class"):
         browser.answer("page.url", Timeout)
 
@@ -219,31 +149,77 @@ def test_an_answer_for_the_whole_call_goes_before_one_without_its_keywords(brows
         browser.page.locator("a").wait_for(state="hidden")
 
 
-QUESTIONS = [(kind, name, takes) for kind in (Page, Locator) for name, takes in kind.questions.items()]
+# Every call that must not go by without an answer, with how many arguments it takes by position. They are written out
+# here once more: one that is moved to the steps must show, and so must a new one that isn't tried here.
+MUST_BE_ANSWERED = {
+    "page": {
+        "wait_for_selector": 1, "wait_for_url": 1, "evaluate": 2, "eval_on_selector": 3, "eval_on_selector_all": 3,
+        "title": 0, "content": 0, "is_visible": 1, "is_checked": 1, "is_closed": 0, "get_attribute": 2, "inner_text": 1,
+        "input_value": 1},
+    "page.locator('a')": {
+        "wait_for": 0, "evaluate": 2, "evaluate_all": 2, "count": 0, "bounding_box": 0, "is_visible": 0, "is_hidden": 0,
+        "is_checked": 0, "is_enabled": 0, "is_disabled": 0, "get_attribute": 1, "inner_text": 0, "text_content": 0,
+        "input_value": 0, "inner_html": 0, "all_text_contents": 0, "all_inner_texts": 0},
+    "context.request": {"get": 1, "post": 1, "put": 1, "head": 1},
+    "cdp": {"send": 2}}
+ARRIVALS = {"page": {"expect_file_chooser": 1, "expect_popup": 1}, "context": {"expect_page": 1}}
+REQUESTS = {"get": 1, "post": 1, "put": 1, "head": 1}
+ASKED = {**MUST_BE_ANSWERED, "requests": REQUESTS}
 
 
-@pytest.mark.parametrize(("kind", "name", "takes"), [
-    *QUESTIONS, (Page, "wait_for_function", 1)], ids=lambda value: getattr(value, "__name__", str(value)))
-def test_a_question_without_an_answer_is_refused(browser: FakeBrowser, kind: type[Part], name: str, takes: int) -> None:
-    part = browser.page if kind is Page else browser.page.locator("a")
-    with refusal(browser, "no answer", f".{name}("):
+def everything_with_calls(browser: FakeBrowser) -> dict[str, Any]:
+    """Each part a poster can get hold of, by the name the journal gives it."""
+    page, context = browser.page, browser.context
+    with importlib.import_module("playwright.sync_api").sync_playwright() as p:
+        parts = [page, page.locator("a"), page.keyboard, page.mouse, context, context.request, browser.file_chooser,
+                 context.new_cdp_session(page), p.chromium, p.chromium.connect_over_cdp("http://127.0.0.1:9222")]
+    return {repr(part): part for part in parts}
+
+
+def test_no_table_holds_a_question_that_isnt_tried_here(browser: FakeBrowser) -> None:
+    parts = everything_with_calls(browser)
+    assert {path: part.questions for path, part in parts.items() if part.questions} == MUST_BE_ANSWERED
+    assert {path: part.arrivals for path, part in parts.items() if part.arrivals} == ARRIVALS
+    requests = vars(importlib.import_module("requests"))
+    assert {name for name in requests if not name.startswith("__")} == set(REQUESTS)
+
+
+@pytest.mark.parametrize(("path", "name", "takes"), [
+    ("page", "wait_for_function", 1), *((path, name, takes) for path in ASKED for name, takes in ASKED[path].items())])
+def test_a_question_without_an_answer_is_refused(browser: FakeBrowser, path: str, name: str, takes: int) -> None:
+    part = {**everything_with_calls(browser), "requests": importlib.import_module("requests")}[path]
+    with refusal(browser, "no answer", f"{path}.{name}("):
         getattr(part, name)(*["x"] * takes, timeout=1)
+
+
+@pytest.mark.parametrize(("path", "name"), [(path, name) for path in ARRIVALS for name in ARRIVALS[path]])
+def test_what_should_open_and_has_no_answer_is_refused(browser: FakeBrowser, path: str, name: str) -> None:
+    part = everything_with_calls(browser)[path]
+    with refusal(browser, "no answer", f"{path}.{name}("), getattr(part, name)(timeout=1):
+        browser.page.locator("a").click()
 
 
 def test_nothing_else_is_answered_by_luck_either(browser: FakeBrowser) -> None:
     page = browser.page
     looks: list[Callable[[], object]] = [
-        lambda: page.url, lambda: bool(page.goto("https://x.com")), lambda: page.goto("https://x.com").status,
-        lambda: page.context.request.get("u"), lambda: page.context.new_cdp_session(page).send("DOM.getDocument"),
-        lambda: importlib.import_module("requests").get("https://x.com")]
+        lambda: page.url, lambda: bool(page.goto("https://x.com")), lambda: page.goto("https://x.com").status]
     for look in looks:
         with refusal(browser):
             look()
 
 
-def test_a_call_playwright_doesnt_have_is_refused(browser: FakeBrowser) -> None:
+def test_a_call_the_stand_in_doesnt_have_is_refused_until_the_test_sets_it(browser: FakeBrowser) -> None:
+    requests: Any = importlib.import_module("requests")
     with refusal(browser, "page.clik"):
         browser.page.clik("a")
+    with refusal(browser, "requests.delete"):
+        requests.delete("https://x.com")
+    with importlib.import_module("playwright.sync_api").sync_playwright() as p, refusal(browser, "playwright.firefox"):
+        p.firefox.launch()
+    heard: list[object] = []
+    setattr(browser.page, "on", heard.append)
+    browser.page.on("dialog")
+    assert heard == ["dialog"]
     with refusal(browser, "0 arguments by position"):
         browser.page.locator("a").click(5000)
     with pytest.raises(TypeError):          # its arg is a keyword there too (post_yt_poll.py, 2026-08-30)
@@ -261,7 +237,8 @@ def test_chrome_opens_with_a_profile(browser: FakeBrowser) -> None:
         context.add_init_script("1")
         assert pages_of(context) is browser.page
         context.pages.clear()
-        assert repr(pages_of(context)) == "page2"
+        opened = pages_of(context)
+        assert repr(opened) == "page2" and context.pages == [opened]
     assert browser.journal == ["playwright starts",
                                "chromium.launch_persistent_context('C:/profile', channel='chrome', args=['--x'])",
                                "context.add_init_script('1')", "context.new_page()", "playwright stops"]
@@ -296,21 +273,43 @@ def test_a_poster_starts_chrome_by_itself_and_attaches_to_it(browser: FakeBrowse
         "cdp.send('DOM.getDocument')", "cdp.detach()", "browser.close()", "playwright stops", "process.kill()"]
 
 
-def test_a_popup_and_a_file_chooser_come_after_the_click(browser: FakeBrowser) -> None:
-    browser.answer("context.expect_page()", browser.another_page())
-    browser.answer("page.expect_file_chooser()", browser.file_chooser, Timeout("no chooser"))
-    with browser.page.context.expect_page(timeout=15000) as opened:
-        browser.page.locator("a").click()
+def test_a_popup_and_a_file_chooser_come_when_the_block_ends(browser: FakeBrowser) -> None:
+    page, before_the_answer = browser.page, list[list[str]]()
+
+    def opens(**_: object) -> Page:
+        before_the_answer.append(browser.journal[-3:])
+        return browser.another_page()
+    browser.answer("context.expect_page()", opens)
+    browser.answer("page.expect_popup()", opens)
+    browser.answer("page.expect_file_chooser()", browser.file_chooser)
+    with page.context.expect_page(timeout=15000) as opened:
+        page.locator("a").click()
+        assert not hasattr(opened, "value")
+    with page.expect_popup() as popup:
+        page.locator("b").click()
+    assert [repr(info.value) for info in (opened, popup)] == ["page2", "page3"]
     opened.value.wait_for_load_state("domcontentloaded")
-    with browser.page.expect_file_chooser(timeout=5000) as chooser:
-        browser.page.locator("b").click()
+    with page.expect_file_chooser(timeout=5000) as chooser:
+        page.locator("c").click()
     chooser.value.set_files("clip.mp4")
+    first = ["context.expect_page(timeout=15000)", "page.locator('a').click()", "context.expect_page: the block ends"]
+    second = ["page.expect_popup()", "page.locator('b').click()", "page.expect_popup: the block ends"]
+    assert before_the_answer == [first, second]
     assert browser.journal == [
-        "context.expect_page(timeout=15000)", "page.locator('a').click()",
-        "page2.wait_for_load_state('domcontentloaded')",
-        "page.expect_file_chooser(timeout=5000)", "page.locator('b').click()", "file_chooser.set_files('clip.mp4')"]
+        *first, *second, "page2.wait_for_load_state('domcontentloaded')", "page.expect_file_chooser(timeout=5000)",
+        "page.locator('c').click()", "page.expect_file_chooser: the block ends", "file_chooser.set_files('clip.mp4')"]
+
+
+def test_a_popup_that_doesnt_come_and_a_click_that_fails(browser: FakeBrowser) -> None:
+    browser.answer("page.expect_file_chooser()", Timeout("no chooser"))
+    browser.answer("page.locator('b').click()", Error("covered"))
     with pytest.raises(Timeout, match="no chooser"), browser.page.expect_file_chooser():
+        browser.page.locator("a").click()
+    with pytest.raises(Error, match="covered"), browser.page.expect_file_chooser():
         browser.page.locator("b").click()
+    assert browser.journal == ["page.expect_file_chooser()", "page.locator('a').click()",
+                               "page.expect_file_chooser: the block ends",
+                               "page.expect_file_chooser()", "page.locator('b').click()"]
 
 
 def test_what_a_page_a_request_and_a_function_give_back(browser: FakeBrowser) -> None:
@@ -347,6 +346,15 @@ def test_a_debug_folder_made_during_the_import_is_only_written_down(browser: Fak
     del sys.modules["made_up_poster"]
     assert browser.journal[1:] == [f"mkdir {real}: not made"]
     assert not real.exists()
+
+
+def test_only_the_import_itself_is_let_off(browser: FakeBrowser, tmp_path: Path) -> None:
+    browser.load("strip_hashtags")
+    with refusal(browser, "outside the test's folder: os.mkdir("):
+        (tmp_path / "debug").mkdir()
+    with pytest.raises(ModuleNotFoundError):
+        browser.load("no_such_poster")
+    assert not browser.importing
 
 
 def test_a_poster_and_its_helpers_are_new_in_each_test(tmp_path: Path) -> None:

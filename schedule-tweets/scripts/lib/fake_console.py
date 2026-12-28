@@ -19,6 +19,8 @@ from io import TextIOWrapper
 
 import pytest
 
+from fake_patch import in_place
+
 
 class AnyTextWrapper(ABCMeta):
     """The scripts ask isinstance(sys.stdout, io.TextIOWrapper) too. Pytest's own stream is one, and stays one."""
@@ -38,8 +40,7 @@ class TextWrapper(TextIOWrapper, metaclass=AnyTextWrapper):
 @contextmanager
 def console_left_open() -> Generator[None]:
     """sys.stdout and sys.stderr are the script's to replace, for the length of a `with`."""
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(io, "TextIOWrapper", TextWrapper)
+    with in_place((io, "TextIOWrapper", TextWrapper)), pytest.MonkeyPatch.context() as patch:
         for name in ("stdout", "stderr"):
             patch.setattr(sys, name, getattr(sys, name))        # nothing changes now: it is put back at the end
         yield

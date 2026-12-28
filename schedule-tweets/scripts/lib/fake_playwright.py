@@ -157,10 +157,10 @@ class Chromium(Part):
 def playwright_modules(scenario: Scenario, context: Context) -> dict[str, ModuleType]:
     """`playwright`. It is no package, so nothing else of the real one can be imported either."""
     @contextmanager
-    def sync_playwright() -> Generator[SimpleNamespace]:
+    def sync_playwright() -> Generator[Part]:
         scenario.journal.append("playwright starts")
         try:
-            yield SimpleNamespace(chromium=Chromium(scenario, "chromium", context))
+            yield Part(scenario, "playwright", chromium=Chromium(scenario, "chromium", context))
         finally:
             scenario.journal.append("playwright stops")
     fakes = {name: ModuleType(name) for name in ("playwright", "playwright.sync_api")}

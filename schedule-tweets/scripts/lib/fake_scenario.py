@@ -60,7 +60,7 @@ class Scenario:
     def __init__(self) -> None:
         self.journal: list[str] = []
         self.refused: list[str] = []                # every refusal, also one the poster swallowed
-        self.written: dict[str, list[str]] = {}     # the whole text of each write, by the file's path in the folder
+        self.written: dict[str, list[str | bytes]] = {}     # all of each write, by the file's path in the folder
         self.now = 5000.0                           # time.monotonic; it doesn't start at 0
         self.importing = False                      # the poster is only being imported: its `main` doesn't run yet
         self._answers: dict[str, Iterator[object]] = {}
@@ -94,10 +94,11 @@ class Scenario:
 
     @contextmanager
     def arrival(self, name: str, /, *args: Any, **options: Any) -> Generator[SimpleNamespace]:
-        """`with page.expect_popup() as info:` the answer is looked up after the step inside."""
+        """`with page.expect_popup() as info:` the answer is looked up when the block ends, which has its own line."""
         self.journal.append(str(Call(name, args, options)))
         info = SimpleNamespace()
         yield info
+        self.journal.append(f"{name}: the block ends")
         info.value = self._answer_to(Call(name, args, options))
 
     def _answer_to(self, call: Call) -> Any:

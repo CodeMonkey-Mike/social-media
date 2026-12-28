@@ -188,10 +188,10 @@ class Run(ScriptRun):
 
 
 @pytest.fixture(name="run", autouse=True)
-def stand_in(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[Run]:
-    for name in ("XS_ACTION_MIN", "XS_ACTION_MAX", "XS_PRE_COMPOSE_MIN", "XS_PRE_COMPOSE_MAX"):
-        monkeypatch.delenv(name, raising=False)
-    with fake_browser(tmp_path) as browser:
+def stand_in(tmp_path: Path) -> Generator[Run]:
+    with fake_browser(tmp_path) as browser, pytest.MonkeyPatch.context() as patch:
+        for name in ("XS_ACTION_MIN", "XS_ACTION_MAX", "XS_PRE_COMPOSE_MIN", "XS_PRE_COMPOSE_MAX"):
+            patch.delenv(name, raising=False)
         yield Run(browser)
 
 

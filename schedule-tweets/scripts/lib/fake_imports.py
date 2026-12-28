@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from types import ModuleType
 
-import pytest
+from fake_patch import in_place, must_be_ours
 
 
 def of_this_test(name: str, module: ModuleType, scripts: Path, made_up: Container[str]) -> bool:
@@ -28,13 +28,13 @@ def imported_anew(scripts: Path, made_up: Mapping[str, ModuleType]) -> Generator
     def forget() -> None:
         for name in [name for name, module in sys.modules.items() if of_this_test(name, module, scripts, made_up)]:
             del sys.modules[name]
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(sys, "path", [str(scripts), *sys.path])
-        patch.setattr(sys, "dont_write_bytecode", True)
+    with in_place((sys, "path", [str(scripts), *sys.path]), (sys, "dont_write_bytecode", True)):
         forget()
         sys.modules.update(made_up)
         try:
             yield
+            for name, module in made_up.items():
+                must_be_ours(f"sys.modules[{name!r}]", sys.modules.get(name), module)
         finally:
             forget()
             sys.modules.update(before)
