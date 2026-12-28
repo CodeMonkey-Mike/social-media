@@ -3,7 +3,7 @@
 _From: Mike, 2026-12-15 ("can you fix 200 of those type errors from that file?"; roadmap Track D, D1, as one of his
 add-on batches). `video-creation/longform-edited/graph/longform_graph.py` has the most old type errors in this repo:
 815 on master, about a tenth of the 7,792 left. This run clears 200 of them. Start it with
-`python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/kitchen/scripts/run_order.py
+`python C:/Users/mnede/Documents/Claude/monkeystack/plugins/kitchen/scripts/run_order.py
 .claude/kitchen/orders/d1-types-run-2.md`._
 
 ## What I want

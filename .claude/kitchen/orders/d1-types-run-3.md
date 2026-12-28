@@ -4,7 +4,7 @@ _From: Mike, 2026-12-16 ("target the file in the social media project that has t
 them"; roadmap Track D, D1, as one of his add-on batches). `video-creation/longform-edited/graph/longform_graph.py`
 still has the most old type errors in this repo: 578 on master, of the 7,555 left. The next is `short_graph.py`, with
 311. This run clears 300 of them. Order D1-2 (`d1-types-run-2.md`, read its "How it ended") cleared the first 237.
-Start it with `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/kitchen/scripts/run_order.py
+Start it with `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/kitchen/scripts/run_order.py
 .claude/kitchen/orders/d1-types-run-3.md`._
 
 ## What I want

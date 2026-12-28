@@ -3,7 +3,7 @@
 _From: Mike, 2026-12-15 ("do 500 on the social media repo"; roadmap Track D, D1). Strict types were switched on here on
 2026-12-12 for new code only: master's `.claude/basedpyright-baseline.json` holds 11,006 old errors in 387 files.
 This is the first run at them. Mike's plan is about 500 errors this time, with whole files picked at random. Start it
-with `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/kitchen/scripts/run_order.py
+with `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/kitchen/scripts/run_order.py
 .claude/kitchen/orders/d1-types-run-1.md`._
 
 ## What I want

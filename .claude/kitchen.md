@@ -1,6 +1,6 @@
 # social-media kitchen
 
-_The repo's rules for the kitchen plugin's chef, cook and taster (claude-toolkit `plugins/kitchen`, roadmap K12;
+_The repo's rules for the kitchen plugin's chef, cook and taster (monkeystack `plugins/kitchen`, roadmap K12;
 switched on here 2026-12-10 for the pilot). Each agent reads this file before it starts._
 
 ## The repo
@@ -14,14 +14,14 @@ switched on here 2026-12-10 for the pilot). Each agent reads this file before it
   libraries from (`pyrightconfig.json`), so basedpyright counts differently until it exists. Before counting type
   errors, the cook and the taster build it with `python scripts/check.py --list` (any run of `scripts/check.py`
   does it: `ensure_types_venv` makes the environment and puts pytest in it, the only library the checker may see).
-  Beyond that, the checks need only Python and the claude-toolkit repo, which a worktree under `.claude/worktrees/`
+  Beyond that, the checks need only Python and the monkeystack repo, which a worktree under `.claude/worktrees/`
   finds by walking up to the main checkout's parent folder (`scripts/sibling_repos.py`).
 
 ## The ledger
 
 - **Folder:** `.claude/kitchen` in the main checkout. The ledger files are git-ignored; the orders in
   `.claude/kitchen/orders/` are tracked.
-- **Command** (the chef's `LEDGER`): `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/kitchen/scripts/ledger.py`
+- **Command** (the chef's `LEDGER`): `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/kitchen/scripts/ledger.py`
   with the folder `.claude/kitchen`, run from the main checkout.
 
 ## The crew

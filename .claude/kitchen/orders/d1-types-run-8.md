@@ -4,9 +4,9 @@ _From: Mike, 2026-12-20, going to bed: "if the kitchens complete all tasks befor
 is ok to start a new order for all the remaining type fixes for the social media repo" (roadmap Track D, D1). It
 starts after order D1-7, which ended 2026-12-21 08:07Z with all 10 tickets merged (6,104 -> 3,061).
 The session ran `scripts/check-lane2-build.py` on master after D1-7's PR #83: 69 of 69 cases pass.
-Start it with `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/kitchen/scripts/run_order.py
+Start it with `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/kitchen/scripts/run_order.py
 .claude/kitchen/orders/d1-types-run-8.md`.
-**Kitchens at once:** claude-toolkit (order T16) and cryptorich-web (order W8) may be running too, each in its own
+**Kitchens at once:** monkeystack (order T16) and cryptorich-web (order W8) may be running too, each in its own
 repo. Nothing here touches them.
 Read order D1-7 (`d1-types-run-7.md`) first, its rules and its ledger's end: this order keeps D1-7's rules except
 where it says otherwise. D1-7's one exception (the S20 bug fix) does **not** carry over: here no bug is fixed._

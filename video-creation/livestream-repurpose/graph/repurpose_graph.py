@@ -15,7 +15,7 @@
 #   any node:      -> (failed) -> END                   <- HALT route
 #
 # generate drives the Python browser stack (gen_images.py + chat_pool.py +
-# chat_delete.py, the chatgpt-image plugin in claude-toolkit since 2026-12-09) under the shared
+# chat_delete.py, the chatgpt-image plugin in monkeystack since 2026-12-09) under the shared
 # `chatgpt` stage lock. verify_images is a SUBPROCESS stage (lane3_batch --stage
 # verify), a documented deviation from the in-node verify style: the image checks
 # (PIL dims, byte-dup) live in ONE place, lane3_batch.py, shared with hand runs; the

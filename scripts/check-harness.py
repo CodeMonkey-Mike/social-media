@@ -1,6 +1,6 @@
 """check-harness.py: run the shared harness check on this repo (Mike, 2026-12-09).
 
-The check itself is NOT here. It is the harness-check plugin in the claude-toolkit repo beside this one
+The check itself is NOT here. It is the harness-check plugin in the monkeystack repo beside this one
 (plugins/harness-check/scripts/harness_check.py), because every project uses the same one ("a skill lives in ONE
 place"). This file only finds it and points it at this repo.
 
@@ -29,8 +29,8 @@ from sibling_repos import toolkit_dir  # noqa: E402
 def main() -> int:
     script = toolkit_dir() / "plugins" / "harness-check" / "scripts" / "harness_check.py"
     if not script.is_file():
-        print(f"HARNESS-CHECK SKIPPED: {script} is not there. Clone the claude-toolkit repo beside this one, or set "
-              "CLAUDE_TOOLKIT_DIR (video-creation/SKILLS-SETUP.md).")
+        print(f"HARNESS-CHECK SKIPPED: {script} is not there. Clone the monkeystack repo beside this one, or set "
+              "MONKEYSTACK_DIR (video-creation/SKILLS-SETUP.md).")
         return 0
     return subprocess.run([sys.executable, str(script), "--root", str(REPO_ROOT), *sys.argv[1:]]).returncode
 

@@ -64,7 +64,7 @@ what-carries-over / what's-dialed-back is in `ai_channel_plan.md` § "Production
 These videos are pure MIKE-CLONE VO. Higgsfield has **no TTS API** — the Audio tab is UI-only, driven with
 Playwright over CDP. **The batch generator is already built — use it, do not hand-roll per-chunk clicking.**
 Canonical skill: `higgsfield-voice`, in the toolkit's `higgsfield` plugin; its scripts are in
-`C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/higgsfield/skills/higgsfield-voice/`
+`C:/Users/mnede/Documents/Claude/monkeystack/plugins/higgsfield/skills/higgsfield-voice/`
 (`<voice>` below). Steps:
 
 1. **Build `media/<video>/tts-chunks.json` STRICTLY from the final `SCRIPT.md`.** ⛔ **Never hand-author or

@@ -100,7 +100,7 @@ def run_chat_cleanup(dry_run: bool) -> None:
     """ChatGPT image chats are cleaned alongside files: a chat tied (by its `batch` property in
     chatgpt-image-chats.json, beside the chatgpt-profile) to a completed/archived batch is deleted in the ChatGPT
     UI, plus any rotation leftovers on the registry's `retired` list. The browser work lives in delete_chats.py
-    (the chatgpt-image plugin in claude-toolkit, since 2026-12-09); this
+    (the chatgpt-image plugin in monkeystack, since 2026-12-09); this
     engine only starts it. A LIVE run also RECONCILES the registry against the live account in the same
     browser session (DEAD / DRIFTED / ORPHAN / REVIEW classes, see the plugin's reconcile_chats.py; --fix = its
     safe repairs), so an unregistered automation chat shows up HERE, not in Mike's sidebar; --dry-run prints

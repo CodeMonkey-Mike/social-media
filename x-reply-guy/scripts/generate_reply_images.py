@@ -4,7 +4,7 @@ generate_reply_images.py: generate the images for queued image replies.
 
 Reads data/replies_to_post.json, finds the entries with an image_prompt but no image_path, builds a gen_batch
 items list (reference image = the style's exemplar from example-images/library.json), runs the ONE ChatGPT
-image engine (gen_batch.py --fresh, from the chatgpt-image plugin in claude-toolkit; never gpt_image_2 via
+image engine (gen_batch.py --fresh, from the chatgpt-image plugin in monkeystack; never gpt_image_2 via
 Higgsfield), then writes each
 generated file's absolute path back into the queue entry as image_path.
 
@@ -47,7 +47,7 @@ LIB = ROOT / "example-images" / "library.json"
 EXEMPLARS = ROOT / "example-images"
 OUTDIR = ROOT / "data" / "reply-images"
 sys.path.append(str(ROOT.parent / "scripts"))  # the repo's scripts/ (sibling_repos)
-from sibling_repos import chatgpt_image_dir  # noqa: E402  gen_batch.py: the chatgpt-image plugin (claude-toolkit)
+from sibling_repos import chatgpt_image_dir  # noqa: E402  gen_batch.py: the chatgpt-image plugin (monkeystack)
 PREFIX = "reply"
 
 # re.ASCII keeps \b and the case folding the way the JS regexes had them.

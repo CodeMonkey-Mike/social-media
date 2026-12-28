@@ -7,10 +7,10 @@ machine. This file is that install list.
 ## The shared toolkit (`/watch`, `excalidraw-diagram`, `chatgpt-image`, `higgsfield`, the agent launcher)
 
 Skills that several projects use are NOT in this repo. They live in the toolkit repo beside it,
-`C:\Users\mnede\Documents\Claude\claude-toolkit` (one small plugin per tool, each off by default).
+`C:\Users\mnede\Documents\Claude\monkeystack` (one small plugin per tool, each off by default).
 
 1. Clone it beside this repo, with that folder name.
-2. `claude plugin marketplace add "C:\Users\mnede\Documents\Claude\claude-toolkit"`
+2. `claude plugin marketplace add "C:\Users\mnede\Documents\Claude\monkeystack"`
 3. `claude plugin install <name>@mike-tools` for `watch`, `excalidraw-diagram`, `chatgpt-image`, `harness-check` and
    `higgsfield`
 4. `watch` is switched on for every project in `~/.claude/settings.json`
@@ -21,16 +21,16 @@ Skills that several projects use are NOT in this repo. They live in the toolkit 
    in `.claude/harness-check.json`).
 5. `/watch` needs `ffmpeg`, `yt-dlp` and a local `whisper`. The toolkit's `README.md` has the rest.
 6. **`chatgpt-image` is this repo's image path** (every livestream batch, every longform video, the reply-guy
-   images). The code finds it beside this repo (`scripts/sibling_repos.py`; `CLAUDE_TOOLKIT_DIR` names another
+   images). The code finds it beside this repo (`scripts/sibling_repos.py`; `MONKEYSTACK_DIR` names another
    place), and this repo's folders for it are in `.claude/chatgpt-image.json`. Once per machine: Python with
    `playwright`, Chrome, and the ChatGPT login,
-   `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/setup_chatgpt.py` (sign in, close the window). The
+   `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/setup_chatgpt.py` (sign in, close the window). The
    chat registry is created beside the profile on the first run
    (`%LOCALAPPDATA%\Google\Chrome\chatgpt-image-chats.json`); to move machines, copy it along with the profile.
 7. **The agent launcher.** Both graphs (longform and the livestream batch) start every headless agent through the
    toolkit's `headless-agent` code (`plugins/headless-agent/scripts/headless_agent.py`: the claude program, the 529
    retry, the Opus rerun when the Fable allowance is out). Nothing to install or switch on, but without the toolkit
-   beside this repo (or `CLAUDE_TOOLKIT_DIR`) the graphs stop at their start and say why.
+   beside this repo (or `MONKEYSTACK_DIR`) the graphs stop at their start and say why.
 
 ## The Remotion repo (renders every video)
 
@@ -68,7 +68,7 @@ voice skill drives a logged-in Chrome: both are per machine.
 ### Notes / gotchas
 - **No voice/TTS API.** Higgsfield has no API for the Audio/voice tab; the `higgsfield-voice` skill drives the web UI
   (Playwright over CDP). Its scripts are in the toolkit:
-  `C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/higgsfield/skills/higgsfield-voice/`.
+  `C:/Users/mnede/Documents/Claude/monkeystack/plugins/higgsfield/skills/higgsfield-voice/`.
 - **Credits cost real money.** Honor the project hard rules: **Seedance = 480p ONLY** (root `CLAUDE.md`, and the top
   of the `higgsfield-generate` skill); Remotion upscales 480p for free.
 - **Single source of truth.** The toolkit's copy is the ONLY copy: never a second one here or in `~/.claude/skills/`

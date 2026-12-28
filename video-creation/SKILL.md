@@ -668,7 +668,7 @@ NOT loose in the root — both retired 2026-06-25). It is self-contained, holdin
   Never re-encode the clip folder's spine itself; reference `staticFile('<slug>.mp4')`. (The GOP re-encode is
   mandatory: desilenced spines ship a 250-frame GOP with B-frames and Remotion's concurrent OffthreadVideo
   seeks then die with "No frame found at position N", 2026-08-05.)
-- **b-roll** — generate STRAIGHT into it: `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py --list <items> --prefix broll --batch <id>` (canonical Python, 2026-08-11; the `chatgpt-image` plugin since 2026-12-09); reference `staticFile('foo.png')`.
+- **b-roll** — generate STRAIGHT into it: `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/gen_batch.py --list <items> --prefix broll --batch <id>` (canonical Python, 2026-08-11; the `chatgpt-image` plugin since 2026-12-09); reference `staticFile('foo.png')`.
 - **shared sfx/logos** — COPIED in (NOT junctioned) by `python video-creation/livestream-repurpose/scripts/setup_render_assets.py <batch> --data <dataFile>`, which copies every `staticFile('X')` the comp references from `assets/X` → `render-assets/X`. Reference unchanged (`staticFile('sfx/Foo.wav')`, `staticFile('logo-kaspa.png')`).
 
 ⛔ **Never junction the shared library into `render-assets/`** — cleanup recycles the WHOLE `shorts/<batch>/` folder
@@ -684,7 +684,7 @@ video-creation/longform-edited/media/<project>/   (or vertical-ai-persona/<proje
   render-assets/  ← render-ready assets the comp loads (spine, music, deck/, img/, vid/)
 ```
 Render with the project's OWN public dir: `--public-dir "<project>/render-assets"`, `asset()` = `staticFile(f)`.
-Generate b-roll with `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py --fresh --outdir <project>/assets` (NOT `--batch`; canonical
+Generate b-roll with `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/gen_batch.py --fresh --outdir <project>/assets` (NOT `--batch`; canonical
 Python, JS frozen rollback). (Worked example: bittensor `BittensorCh1to6`.) The generator hard-refuses any b-roll
 write under `video-creation/assets/`.
 
@@ -758,7 +758,7 @@ For a full vertical livestream (not just a single clip segment):
 
 5. **Silence removal**: the desilencer (`video-creation/skills/desilencer/desilencer.md`) on each clip. Typical removal: 20–40% of duration
 
-6. **B-roll generation**: `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py --list <items> --prefix broll --batch <id>` (one Chrome session for all images)
+6. **B-roll generation**: `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/gen_batch.py --list <items> --prefix broll --batch <id>` (one Chrome session for all images)
 
 7. **Remotion**: overlay B-roll and captions on top of the silence-cut clips
 
@@ -865,7 +865,7 @@ In CSS: `bottom` values must be `≥ 240px`.
 ## Tools & Scripts
 
 ### Image generation — paths, profile, gotchas (corrected 2026-05-25)
-- **Scripts live in the `chatgpt-image` plugin of the toolkit repo, `C:\Users\mnede\Documents\Claude\claude-toolkit\plugins\chatgpt-image\scripts\`** (since 2026-12-09; `social-media\repurpose\` and `Claude\repurpose\` are stale): `gen_batch.py`, `gen_images.py`, `generate_asset.py`, `generate_image.py`. How they work: the plugin's `SKILL.md`. This repo's folders for them: `.claude/chatgpt-image.json`.
+- **Scripts live in the `chatgpt-image` plugin of the toolkit repo, `C:\Users\mnede\Documents\Claude\monkeystack\plugins\chatgpt-image\scripts\`** (since 2026-12-09; `social-media\repurpose\` and `Claude\repurpose\` are stale): `gen_batch.py`, `gen_images.py`, `generate_asset.py`, `generate_image.py`. How they work: the plugin's `SKILL.md`. This repo's folders for them: `.claude/chatgpt-image.json`.
 - **The generators are Python and use the Python Playwright package**, so they run from any folder: no `NODE_PATH`, no `node_modules`. The last JS generators (`video-creation\generate-broll-batch.js` and the two one-time copies of it, `gen-pvt-assets.js` and `gen-v34-assets.js`) were deleted 2026-12-05, and `repurpose\package.json` went with them.
 - **Use the `chatgpt-profile` Chrome profile, NOT `xbot-profile`.** `xbot-profile` is used for X posting and is usually already open → `launchPersistentContext` fails with "Target page/context/browser has been closed" (profile lock).
 - **B-roll chat URL** (route prompts here): `https://chatgpt.com/c/6a0deddf-1bac-83ea-8107-0e419a2c44ac`. ~25–30s per image.
@@ -873,14 +873,14 @@ In CSS: `bottom` values must be `≥ 240px`.
 
 ```powershell
 # one batch from an items list (skips files that already exist); run from the repo root:
-python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py --list <items.json> --prefix broll --batch <id>
+python C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/gen_batch.py --list <items.json> --prefix broll --batch <id>
 ```
-`generate_asset.py` does a single image: `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/generate_asset.py --output "..." --prompt "..." [--reference-image "..."] [--chat-url "..."]`.
+`generate_asset.py` does a single image: `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/generate_asset.py --output "..." --prompt "..." [--reference-image "..."] [--chat-url "..."]`.
 
 ### watch.py (the /watch skill)
 For a specific section of a long video:
 ```bash
-python "C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/watch/scripts/watch.py" "video.mp4" --start 41:15 --end 43:30 --no-whisper
+python "C:/Users/mnede/Documents/Claude/monkeystack/plugins/watch/scripts/watch.py" "video.mp4" --start 41:15 --end 43:30 --no-whisper
 ```
 Use `--no-whisper` because local Whisper is preferred over the API. Transcribe separately:
 ```powershell
@@ -1115,7 +1115,7 @@ CoinMarketCap charts add credibility. To generate one via ChatGPT when no real s
 
 ```powershell
 cd C:\Users\mnede\Documents\Claude\social-media
-python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/generate_asset.py --output="C:\...\assets\kas-chart.png" --prompt="Professional dark-mode cryptocurrency price chart for [COIN]. Pure black background. [COLOR] price line graph. 90 days of price data. Current price label in white. Clean CoinGecko/CoinMarketCap dark UI style. No logos. Landscape 16:9."
+python C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/generate_asset.py --output="C:\...\assets\kas-chart.png" --prompt="Professional dark-mode cryptocurrency price chart for [COIN]. Pure black background. [COLOR] price line graph. 90 days of price data. Current price label in white. Clean CoinGecko/CoinMarketCap dark UI style. No logos. Landscape 16:9."
 ```
 
 HTML panel structure:

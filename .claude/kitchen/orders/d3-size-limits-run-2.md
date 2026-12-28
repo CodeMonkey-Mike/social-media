@@ -2,7 +2,7 @@
 
 _From: Mike, 2026-12-27: "let's get cracking and just tackle them all" (roadmap Track D, D3). It takes over the four tickets
 D3-1 left (its T17, T18, T38, T39). Start it from the main checkout with
-`python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/kitchen/scripts/run_order.py
+`python C:/Users/mnede/Documents/Claude/monkeystack/plugins/kitchen/scripts/run_order.py
 .claude/kitchen/orders/d3-size-limits-run-2.md`._
 
 ## What I want
@@ -166,7 +166,7 @@ blast-radius rules close them to the kitchen, and Mike hasn't opened them.
 - **New code meets every limit and is strictly typed.** The type baseline is empty and stays empty. No `__all__`, ignore or
   switched-off rule to hide an error.
 - **The size list only shrinks,** and only by running
-  `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/code-limits/scripts/code_limits.py --shrink` from the worktree's root.
+  `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/code-limits/scripts/code_limits.py --shrink` from the worktree's root.
 - **What may change:** the scripts the pieces name, new modules, data files and tests beside them, their callers' imports,
   instructions that name moved code, and the size list through `--shrink`. No check file, `ruff.toml` included.
 - **Temp files** go in one folder per ticket, `/tmp/d3-2-<ticket>/`, and the agent that made it removes it at the end.

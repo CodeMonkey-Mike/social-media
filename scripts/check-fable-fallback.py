@@ -6,7 +6,7 @@ Opus." When the weekly Fable allowance is out, the claude CLI refuses a `model: 
 `--model opus` (the CLI flag beats the agent frontmatter; the definitions are never edited).
 
 Since 2026-12-09 the pattern and the respawn live in ONE place, the toolkit's launcher
-(claude-toolkit/plugins/headless-agent/scripts/headless_agent.py, `run_with_fallbacks`), which this repo's two graphs
+(monkeystack/plugins/headless-agent/scripts/headless_agent.py, `run_with_fallbacks`), which this repo's two graphs
 and linkedin-automation's find_jobs.py import. Before that each spawner kept its own copy.
 
 What this checks:

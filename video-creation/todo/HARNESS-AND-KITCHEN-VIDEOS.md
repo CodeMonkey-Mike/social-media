@@ -8,12 +8,12 @@ re-count before scripting (the commands are below each idea). Not started: no fo
 
 **What it is:** the harness is everything around the model that decides how well an agent works in a repo: the
 instructions it loads, the tools it may use, the checks that stop it, and the review after it. Over about a week we
-rebuilt it across four repos (social-media, claude-toolkit, coin-research, cryptorich-web).
+rebuilt it across four repos (social-media, monkeystack, coin-research, cryptorich-web).
 
 **What we built, in order:**
 - **Trimmed what loads every session** (2026-12-08/09): connectors off, skills listed in an empty folder from 40 to
   25, agent descriptions from 18,494 characters to 5,702. A normal session went from 59,257 tokens to 54,980.
-- **One shared toolkit** (claude-toolkit, public): 11 plugins, each off by default and switched on per repo.
+- **One shared toolkit** (monkeystack, public): 11 plugins, each off by default and switched on per repo.
 - **A second reviewer on every PR** (K22): `claude[bot]` reviews every pull request in all four repos, and the
   session fixes or answers each finding before it merges.
 - **Every file in its place** (file placement): a check at every commit; 23 orphan scripts deleted in social-media.
@@ -48,7 +48,7 @@ own copy of the repo. A **taster** checks each branch with fresh eyes before its
 | Repo | Orders | Kitchen PRs merged |
 |---|---|---|
 | social-media | 1 | 5 |
-| claude-toolkit | 5 | 8 |
+| monkeystack | 5 | 8 |
 | coin-research | 4 | 8 |
 | cryptorich-web | 4 | 7 |
 
@@ -69,7 +69,7 @@ own copy of the repo. A **taster** checks each branch with fresh eyes before its
 grades its own work, and Mike reads a summary instead of carrying screenshots.
 
 **Where the facts are:** each repo's `.claude/kitchen/orders/` (the orders) and `.claude/kitchen/ledger.md` (the last
-order's log, git-ignored); `claude-toolkit/plugins/kitchen/README.md` (the design and its track record);
+order's log, git-ignored); `monkeystack/plugins/kitchen/README.md` (the design and its track record);
 `workflow-enhancements/kitchen-rollout.md`. Kitchen PR count per repo:
 `gh pr list --repo CodeMonkey-Mike/<repo> --state merged --limit 300 --json headRefName --jq '[.[] | select(.headRefName | startswith("kitchen/"))] | length'`.
 
@@ -102,7 +102,7 @@ and login code, the check settings themselves. A hook in the toolkit (the `blast
 actions before they run, so a rule is enforced, not just written in a sentence.
 
 **Moments worth showing:**
-- It's on in claude-toolkit (Mike's 12 rules plus 6) and cryptorich-web (Mike's 16 plus 4). A replay of 1,346 real
+- It's on in monkeystack (Mike's 12 rules plus 6) and cryptorich-web (Mike's 16 plus 4). A replay of 1,346 real
   kitchen calls through the cryptorich-web rules found one wrong refusal.
 - The rules protect themselves: the rules file and the settings are blocked too, so no agent can loosen a rule or
   switch the guard off.
@@ -111,7 +111,7 @@ actions before they run, so a rule is enforced, not just written in a sentence.
 - Knowing when to stop: following a `cd` through a command failed its tasting twice, each time on a new way the shell
   changes folders. It had caused 6 false alarms in about 2,600 calls, so Mike dropped it.
 
-**Where the facts are:** `claude-toolkit/plugins/blast-radius/`, each repo's `.claude/blast-radius.json`,
+**Where the facts are:** `monkeystack/plugins/blast-radius/`, each repo's `.claude/blast-radius.json`,
 `workflow-enhancements/k3-blast-radius-plan.md`, roadmap K3.
 
 ## 5. The ontology
@@ -138,7 +138,7 @@ also pays off ideas 3 and 4: the feature map says how to get to things, the onto
 reasoner answers the blast-radius question ("what breaks if this changes?") the standard way.
 
 **Where the facts are:** roadmap K23 and K24, `workflow-enhancements/video-notes/15-nvidia-auto-ontology-syed-humair.md`
-and `17-ontology-explained-syed-humair.md`, `claude-toolkit/plugins/ontology/` once built.
+and `17-ontology-explained-syed-humair.md`, `monkeystack/plugins/ontology/` once built.
 
 ## 6. Tests that run themselves
 
@@ -187,7 +187,7 @@ ontology. So the value is the certified ontology; on a small repo the generated 
 and the tools add the rules word for word, the links and who certified what. That is a better lesson than "MCP made
 it smarter".
 
-**Where the facts are:** roadmap K24, the plan above, `claude-toolkit/plugins/ontology/` once built, and
+**Where the facts are:** roadmap K24, the plan above, `monkeystack/plugins/ontology/` once built, and
 `SHARED-TOOLKIT.md` for the earlier plugin-not-MCP decision.
 
 ## 8. Make it a check
@@ -211,9 +211,9 @@ running count of checks added, and lists anything corrected twice that is still 
 **The first real rule (not done yet):** the B1 guard in cryptorich-web, a test that the chatbot's `/api/chat`
 without a login fails before any AI call.
 
-**Where the facts are:** `claude-toolkit/plugins/make-it-a-check/` (README, the agent, `scripts/mistakes.py`), roadmap
+**Where the facts are:** `monkeystack/plugins/make-it-a-check/` (README, the agent, `scripts/mistakes.py`), roadmap
 K8, toolkit PRs #58 to #60, each repo's mistake log (the toolkit's is `.claude/agent-mistakes.md`).
-Re-count: `python claude-toolkit/plugins/make-it-a-check/scripts/mistakes.py --root <repo> count`.
+Re-count: `python monkeystack/plugins/make-it-a-check/scripts/mistakes.py --root <repo> count`.
 
 ## 9. Types find bugs
 

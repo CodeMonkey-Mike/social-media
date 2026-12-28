@@ -5,7 +5,7 @@ his add-on batches). On 2026-12-18 he ruled that the next batch he names must in
 D1-4's `__all__` lines had hidden (PR #56 put them back on the list): "No, I don't want to keep those errors... The
 next time I tell you to fix some errors, those need to be included." So this batch is those errors, fixed for real.
 Read order D1-4 (`d1-types-run-4.md`, its rules and "How it ended"); this order keeps its rules except where it says
-otherwise. Start it with `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/kitchen/scripts/run_order.py
+otherwise. Start it with `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/kitchen/scripts/run_order.py
 .claude/kitchen/orders/d1-types-run-5.md`.
 **Kitchens at once: one (Mike, 2026-12-18: "No other jobs for tonight").**_
 

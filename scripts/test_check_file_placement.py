@@ -1,6 +1,6 @@
 """Tests of social-media's own file-placement rules (.claude/file-placement.json) and of the wrapper that runs the check.
 
-The check itself and its tests are the file-placement plugin in the claude-toolkit repo since Phase H (2026-12-10):
+The check itself and its tests are the file-placement plugin in the monkeystack repo since Phase H (2026-12-10):
 python -m pytest -p no:cacheprovider plugins/file-placement/tests, from the toolkit's root (58 there).
 
 Run: python -m pytest -p no:cacheprovider scripts/test_check_file_placement.py
@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE))
 from sibling_repos import toolkit_dir  # noqa: E402
 
 CHECK = toolkit_dir() / "plugins" / "file-placement" / "scripts" / "check_file_placement.py"
-pytestmark = pytest.mark.skipif(not CHECK.is_file(), reason="the claude-toolkit repo is not beside this one")
+pytestmark = pytest.mark.skipif(not CHECK.is_file(), reason="the monkeystack repo is not beside this one")
 
 
 def load_check():

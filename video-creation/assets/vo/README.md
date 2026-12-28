@@ -35,7 +35,7 @@ Eleven v3), confirm the Voice Preset is **MIKE-CLONE**, then:
 
 ```bash
 # from the social-media root
-python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/higgsfield/skills/higgsfield-voice/_batch_generate.py \
+python C:/Users/mnede/Documents/Claude/monkeystack/plugins/higgsfield/skills/higgsfield-voice/_batch_generate.py \
   video-creation/assets/vo/tts-chunks.json video-creation/assets/vo video-creation/assets/vo/CTA-SCRIPT.md
 # then curl the URL from _manifest.json, and whisper-QA the take before it ships
 ```

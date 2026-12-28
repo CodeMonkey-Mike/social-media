@@ -3,7 +3,7 @@
 social-media runs some tools from a sibling repo, never from a copy kept here ("a skill lives in ONE place",
 video-creation/CLAUDE.md):
 
-    claude-toolkit   C:\\Users\\mnede\\Documents\\Claude\\claude-toolkit (or wherever CLAUDE_TOOLKIT_DIR says)
+    monkeystack   C:\\Users\\mnede\\Documents\\Claude\\monkeystack (or wherever MONKEYSTACK_DIR says)
                      the shared Claude Code plugins. The ChatGPT image tools are its chatgpt-image plugin:
                      plugins/chatgpt-image/scripts/ (gen_images.py, gen_batch.py, delete_chats.py, ...). Every
                      headless agent the graphs start goes through its headless-agent plugin:
@@ -48,7 +48,7 @@ def _beside(name: str, env: str) -> Path:
 
 
 class MissingToolkit(RuntimeError):
-    """The claude-toolkit repo (or one of its plugins) is not where this repo looks for it. A RuntimeError, so a
+    """The monkeystack repo (or one of its plugins) is not where this repo looks for it. A RuntimeError, so a
     graph node's `except Exception` fails that one step cleanly instead of the whole run."""
 
 
@@ -61,8 +61,8 @@ class SharedAssetsAsPublicDir(RuntimeError):
 
 
 def toolkit_dir() -> Path:
-    """The claude-toolkit repo."""
-    return _beside("claude-toolkit", "CLAUDE_TOOLKIT_DIR")
+    """The monkeystack repo."""
+    return _beside("monkeystack", "MONKEYSTACK_DIR")
 
 
 def chatgpt_image_dir() -> Path:
@@ -73,8 +73,8 @@ def chatgpt_image_dir() -> Path:
     toolkit is missing it raises MissingToolkit, so an image step fails at its start, never half way through."""
     d = toolkit_dir() / "plugins" / "chatgpt-image" / "scripts"
     if not d.is_dir():
-        raise MissingToolkit(f"the chatgpt-image tools are not at {d}. Clone the claude-toolkit repo beside "
-                             "social-media, or set CLAUDE_TOOLKIT_DIR (see video-creation/SKILLS-SETUP.md).")
+        raise MissingToolkit(f"the chatgpt-image tools are not at {d}. Clone the monkeystack repo beside "
+                             "social-media, or set MONKEYSTACK_DIR (see video-creation/SKILLS-SETUP.md).")
     os.environ.setdefault("CHATGPT_IMAGE_SETTINGS", str(CHATGPT_IMAGE_SETTINGS))
     return d
 
@@ -86,8 +86,8 @@ def headless_agent_dir() -> Path:
     does too. Raises MissingToolkit when the toolkit is missing, so a graph stops at its start with the reason."""
     d = toolkit_dir() / "plugins" / "headless-agent" / "scripts"
     if not (d / "headless_agent.py").is_file():
-        raise MissingToolkit(f"the headless-agent launcher is not at {d}. Clone the claude-toolkit repo beside "
-                             "social-media, or set CLAUDE_TOOLKIT_DIR (see video-creation/SKILLS-SETUP.md).")
+        raise MissingToolkit(f"the headless-agent launcher is not at {d}. Clone the monkeystack repo beside "
+                             "social-media, or set MONKEYSTACK_DIR (see video-creation/SKILLS-SETUP.md).")
     return d
 
 
