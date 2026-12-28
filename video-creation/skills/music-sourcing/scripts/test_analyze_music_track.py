@@ -210,10 +210,13 @@ def test_sections_of_null_fail_at_the_roles(music: Music) -> None:
     ("Song.wav", ["Song.wav", "a.WAV", "a.mp3", "a.b.mp3"], ["a.b.mp3", "a.WAV"]),
     ("Song.wav", ["Song.mp3", "a.mp3"], ["a.mp3"]),
     ("Songs", ["Song.wav", "Song.mp3", "Songs.wav"], ["Songs.wav"]),
+    ("Song.wav", ["Song.wav", "Song.b.wav", "Song.b.mp3"], ["Song.b.wav"]),
+    ("Song.b.wav", ["Song.b.wav", "Song.mp3"], ["Song.mp3"]),
     (None, ["Song.wav", "Song.mp3"], ["Song.wav"])])
 def test_the_same_take_twice(music: Music, primary: str | None, files: list[str], sections: list[str]) -> None:
     """An mp3 beside a wav of the same name is no section, and neither is a file with the primary file's name and another
-    extension. A primary file written without an extension loses its last letter for that: `Songs` keeps Song.wav out."""
+    extension. A name goes up to its last dot: Song.b is not Song. A primary file written without an extension loses its last
+    letter for that: `Songs` keeps Song.wav out."""
     sounds(music, *files)
     entry: dict[str, Any] = {"folder": FOLDER} if primary is None else track(primary_file=primary)
     lines = music.measure(entry)
