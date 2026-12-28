@@ -69,8 +69,8 @@ def write_the_projects(repo: FakeRepo) -> None:
 
 def test_every_tier_in_its_order(repo: FakeRepo) -> None:
     """The clip files left in a shorts folder of no batch come after every shorts folder of a batch, wherever that
-    folder is listed."""
-    repo.batches(livestream("done", "completed"), livestream("live", "active"),
+    folder is listed. The active batch is the registry's first row, and counts like any other."""
+    repo.batches(livestream("live", "active"), livestream("done", "completed"),
                  project("lecture", "active", f"{PRES}/deck-lecture/lecture"),
                  project("pres", "archived", f"{PRES}/standard/pres"),
                  project("edit-done", "completed", f"{EDITED}/edit-done"),
@@ -106,10 +106,11 @@ def test_every_tier_in_its_order(repo: FakeRepo) -> None:
 
 
 def test_the_folders_the_engine_prunes_and_those_it_never_enters(repo: FakeRepo) -> None:
-    """Each longform-presentation format is a root of its own, in the order the folders are listed."""
+    """Each longform-presentation format is a root of its own, in the order the folders are listed. A loose file beside them
+    is not listed."""
     for name in ("standard", "Deck-lecture", "vscode-coding"):
         repo.folder(f"{PRES}/{name}")
-    repo.write(f"{PRES}/notes.md")
+    repo.write(f"{PRES}/notes.md", days=900)
     plan = T.plan(repo.root)
     assert plan["name"] == "video-creation"
     assert plan["prune_roots"] == [repo.path(rel) for rel in (
@@ -117,6 +118,7 @@ def test_the_folders_the_engine_prunes_and_those_it_never_enters(repo: FakeRepo)
         f"{PRES}/vscode-coding", EDITED, PERSONA, YULI)]
     assert plan["prune_skip_dirs"] == [repo.path(f"video-creation/assets/{name}").lower()
                                        for name in ("sfx", "music", "fonts", "transitions")]
+    assert plan["recycle"] == plan["skipped"] == []
 
 
 def test_nothing_there_plans_nothing(repo: FakeRepo) -> None:

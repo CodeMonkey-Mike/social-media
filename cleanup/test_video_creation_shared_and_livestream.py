@@ -88,21 +88,25 @@ def test_a_logo_is_protected_before_any_other_rule(repo: FakeRepo) -> None:
 
 def test_a_project_asset_follows_its_batch(repo: FakeRepo) -> None:
     """The folder under assets/projects/ is the batch's name, both in any case. Only a completed or an archived batch lets go,
-    and any other keeps its files however old they are; of two rows with one name the last counts. A file directly in
-    projects/ is taken for a batch of that name."""
+    and any other keeps its files however old they are, one with no status or with one in another case too; of two rows with
+    one name the last counts. A file directly in projects/ is taken for a batch of that name."""
     repo.batches({"batch": "Live", "status": "active"}, {"batch": "done", "status": "completed"},
                  {"batch": "old", "status": "archived"}, {"batch": "waiting", "status": "paused"},
                  {"batch": 2049, "status": "completed"}, {"status": "completed"},
-                 {"batch": "twice", "status": "completed"}, {"batch": "twice", "status": "active"})
+                 {"batch": "twice", "status": "completed"}, {"batch": "twice", "status": "active"},
+                 {"batch": "no status"}, {"batch": "capital", "status": "Completed"})
     projects = f"{ASSETS}/Projects"
     repo.write_all(*(f"{projects}/{name}/deep/a.png" for name in ("2049", "DONE", "old")))
-    repo.write_all(*(f"{projects}/{name}/deep/a.png" for name in ("live", "None", "twice", "unknown", "waiting")),
-                   f"{projects}/readme.md", f"{ASSETS}/projects-old/done/a.png", days=900)
+    repo.write_all(*(f"{projects}/{name}/deep/a.png" for name in (
+        "capital", "live", "no status", "None", "twice", "unknown", "waiting")), f"{projects}/readme.md",
+                   f"{ASSETS}/projects-old/done/a.png", days=900)
     assert recycled(repo) == [(f"{projects}/2049/deep/a.png", "project asset — completed batch (2049)"),
                               (f"{projects}/DONE/deep/a.png", "project asset — completed batch (done)"),
                               (f"{projects}/old/deep/a.png", "project asset — archived batch (old)")]
     assert kept(repo) == [
+        (f"{projects}/capital/deep/a.png", 'project asset — batch "capital" not in registry'),
         (f"{projects}/live/deep/a.png", "project asset — active batch (live)"),
+        (f"{projects}/no status/deep/a.png", 'project asset — batch "no status" not in registry'),
         (f"{projects}/None/deep/a.png", 'project asset — batch "none" not in registry'),
         (f"{projects}/readme.md", 'project asset — batch "readme.md" not in registry'),
         (f"{projects}/twice/deep/a.png", "project asset — active batch (twice)"),
@@ -155,7 +159,9 @@ def test_only_an_active_batch_keeps_its_recording(repo: FakeRepo) -> None:
 
 
 def test_a_recording_no_batch_names_goes_by_its_own_age(repo: FakeRepo) -> None:
-    """A folder's age is the folder's, not that of what is in it."""
+    """A folder's age is the folder's, not that of what is in it. A finished batch whose title the name starts with doesn't
+    name it."""
+    repo.batches({"batch": "done", "status": "completed", "livestream_title": "new"})
     repo.write(f"{MEDIA}/old/raw.mkv", days=0)
     repo.write(f"{MEDIA}/new/raw.mkv", days=90)
     repo.write(f"{MEDIA}/old.png", days=30)
@@ -173,8 +179,10 @@ def test_a_recording_no_batch_names_goes_by_its_own_age(repo: FakeRepo) -> None:
 def test_a_transcript_follows_the_batch_that_points_at_it(repo: FakeRepo) -> None:
     """transcripts_dir names the folder or something in it, in either slash, in any case, with slashes after it. It comes
     before every title, also the title of an earlier row. The first batch that points at it counts. A folder an active
-    batch points at stays however old it is, and one that no batch names does too."""
-    repo.batches({"batch": "titled", "status": "active", "livestream_title": "Kaspa LOW BPS"},
+    batch points at stays however old it is, and one that no batch names does too. A batch that points at the folder around
+    them all points at none of them."""
+    repo.batches({"batch": "around", "status": "completed", "transcripts_dir": TRANSCRIPTS},
+                 {"batch": "titled", "status": "active", "livestream_title": "Kaspa LOW BPS"},
                  {"batch": "dir", "status": "completed", "transcripts_dir": f"{TRANSCRIPTS}/kaspa low bps//"},
                  {"batch": "back", "status": "archived", "transcripts_dir": f"{TRANSCRIPTS}\\ROBINHOOD"},
                  {"batch": "inside", "status": "completed", "transcripts_dir": f"{TRANSCRIPTS}/solana/v2"},

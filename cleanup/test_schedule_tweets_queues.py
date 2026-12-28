@@ -75,7 +75,7 @@ def test_each_queue_names_its_pictures_in_its_own_way(repo: FakeRepo, name: str,
 
 
 def test_only_the_word_posted_is_posted(repo: FakeRepo) -> None:
-    statuses: list[object] = ["posted", "Posted", "posted_unverified", "skipped", "failed", None, True, ["posted"]]
+    statuses: list[object] = ["posted", "Posted", "posting", "posted_unverified", "skipped", "failed", None, True, ["posted"]]
     rows: list[Item] = [{"status": status, "image_path": f"{IMAGES}/{n}.png"} for n, status in enumerate(statuses)]
     rows.append({"image_path": f"{IMAGES}/{len(rows)}.png"})
     repo.json(f"{DATA}/x-tweets.json", {"tweets": rows})
@@ -117,11 +117,14 @@ def test_how_a_queue_may_write_a_path(repo: FakeRepo, status: str, days: float) 
 
 @pytest.mark.parametrize(("name", "key"), [("shorts.json", "shorts"), ("longs.json", "longs")])
 def test_a_staged_video_is_posted_when_every_platform_is_done(repo: FakeRepo, name: str, key: str) -> None:
-    """A platform that failed is not done: the video and its thumbnail stay for the next try, however old they are."""
+    """A platform that failed, is still uploading or has an empty slot is not done: the video and its thumbnail stay for
+    the next try, however old they are."""
     done: list[object] = [{"x": {"status": status}} for status in ("posted", "posted_unverified", "skip", "skipped")]
     done.append({"x": {"status": "posted"}, "fb": {"status": "skip"}})
     not_done: list[object] = [
         {"x": {"status": "posted"}, "fb": {"status": "pending"}}, {"x": {"status": "posted"}, "fb": {"status": "failed"}},
+        {"x": {"status": "posted"}, "fb": {"status": "posting"}}, {"x": {"status": "posted"}, "fb": {}},
+        {"x": {"status": "posted"}, "fb": None},
         {"x": {"status": "failed"}}, {"x": {"status": "Posted"}}, {"x": {}},
         {"x": {"status": ["posted"]}}, {"x": {"status": None}}, {"x": {"status": "posted"}, "fb": "posted"}, {},
         ["posted"], "posted", None]
@@ -141,10 +144,12 @@ def test_a_staged_video_is_posted_when_every_platform_is_done(repo: FakeRepo, na
 
 def test_a_reply_picture_is_known_by_its_file_name(repo: FakeRepo) -> None:
     """The reply queues write whole Windows paths, so only the last part counts, in any case and at any depth; a number
-    counts as its text. A pending reply wins over a posted one, whatever its status says."""
+    counts as its text. A pending reply wins over a posted one, whatever its status says. A reply filed with no result, or
+    with one that isn't text, didn't go out."""
     pictures = f"{REPLIES}/reply-images"
     repo.write_all(*(f"{pictures}/{name}" for name in ("7", "both.png", "Pending.png")), days=90)
-    repo.write_all(*(f"{pictures}/{name}" for name in ("failed.png", "nobody.png", "sent.png", "set/deep.png", "unsure.png")))
+    repo.write_all(*(f"{pictures}/{name}" for name in (
+        "failed.png", "nobody.png", "sent.png", "set/deep.png", "unsaid.png", "unsure.png")))
     repo.json(f"{REPLIES}/replies_to_post.json", [
         {"image_path": "D:\\elsewhere\\PENDING.png", "status": "failed"}, {"image_path": "both.png"}, {"image_path": None},
         {"text": "no picture"}, "no object", {"image_path": "/"}, {"image_path": 7}])
@@ -152,12 +157,13 @@ def test_a_reply_picture_is_known_by_its_file_name(repo: FakeRepo) -> None:
         {"image_path": "C:\\x\\both.png", "result": "posted_image"}, {"image_path": "C:\\x\\SENT.png", "result": "posted_image"},
         {"image_path": "c:/x/unsure.png/", "result": "uncertain_image"}, {"image_path": "deep.png", "result": "posted_image"},
         {"image_path": "C:\\x\\failed.png", "result": "failed"}, {"image_path": "nobody.png", "result": ["posted_image"]},
-        {"image_path": None, "result": "posted_image"}, "no object"])
+        {"image_path": "unsaid.png"}, {"image_path": None, "result": "posted_image"}, "no object"])
     assert recycled(repo) == [(f"{pictures}/sent.png", REPLY_POSTED), (f"{pictures}/set/deep.png", REPLY_POSTED),
                               (f"{pictures}/unsure.png", REPLY_POSTED)]
     assert kept(repo) == [(f"{pictures}/7", REPLY_NEEDED), (f"{pictures}/both.png", REPLY_NEEDED),
                           (f"{pictures}/failed.png", REPLY_ORPHAN),
-                          (f"{pictures}/nobody.png", REPLY_ORPHAN), (f"{pictures}/Pending.png", REPLY_NEEDED)]
+                          (f"{pictures}/nobody.png", REPLY_ORPHAN), (f"{pictures}/Pending.png", REPLY_NEEDED),
+                          (f"{pictures}/unsaid.png", REPLY_ORPHAN)]
 
 
 # ── a queue file that is missing or broken ──────────────────────────────────────────────────────────────────────────

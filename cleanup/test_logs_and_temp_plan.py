@@ -24,6 +24,7 @@ POSTS_TMP, REPLY_TMP = "schedule-tweets/tmp", "x-reply-guy/tmp"
 TRACKED = "git tracks it"
 OLD_TEMP, NEW_TEMP = "temp file, older than 30 days", "temp file, newer than 30 days"
 OLD_LOG, NEW_LOG = "run log, older than 30 days, nothing in progress", "run log, newer than 30 days"
+AREAS: dict[str, object] = {"list": {"x-reply-guy": [], "schedule-tweets": [], "video-creation": []}}
 NO_GIT = "  WARNING: git could not list its tracked files, so logs-and-temp recycles nothing.\n"
 NO_NAMES = ("  WARNING: the batches and projects in progress could not be read (batches.json, or a folder that holds the "
             "projects), so no run log is recycled.\n")
@@ -58,8 +59,7 @@ def made_up_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, git: FakeGit) 
     """One batch and one project in progress, and three areas with a temp folder."""
     repo = FakeRepo(tmp_path, monkeypatch)
     repo.json(".claude/file-placement.json", {
-        "temp": {"folder": "tmp", "per_area": {"video-creation": "cache"}},
-        "areas": {"list": {"x-reply-guy": [], "schedule-tweets": [], "video-creation": []}}})
+        "temp": {"folder": "tmp", "per_area": {"video-creation": "cache"}}, "areas": AREAS})
     repo.batches({"batch": "live", "status": "active"}, {"batch": "done", "status": "completed"})
     repo.write("video-creation/longform-edited/media/open-proj/PROJECT-LOG.md")
     return repo
@@ -117,13 +117,13 @@ def test_what_comes_before_what(repo: FakeRepo, git: FakeGit) -> None:
 
 def test_an_old_log_of_anything_in_progress_stays(repo: FakeRepo) -> None:
     """Its name holds the batch's or the project's as a whole word: at either end, or between any two of - _ . @ and a
-    space, in any case. Any batch that isn't completed is in progress, a number counts as its text, and a sign in a name
-    is only that sign."""
+    space, in any case. Any batch that isn't completed is in progress, one with no status too, a number counts as its text,
+    and a sign in a name is only that sign."""
     repo.batches({"batch": "live", "status": "active"}, {"batch": 2049, "status": "archived"},
-                 {"batch": "kas+tao", "status": "paused"}, {"batch": "done", "status": "completed"})
+                 {"batch": "kas+tao", "status": "paused"}, {"batch": "done", "status": "completed"}, {"batch": "fresh"})
     owners = {"LIVE.log": "live", "a-live-b.log": "live", "a_live_b.log": "live", "a.live.b.log": "live",
               "a@live@b.log": "live", "a live b.log": "live", "a-2049.log.err": "2049", "a-kas+tao.log.exit": "kas+tao",
-              "a-open-proj.log.watcher": "open-proj"}
+              "a-open-proj.log.watcher": "open-proj", "a-live.log.prompt.md": "live", "a-fresh.log": "fresh"}
     repo.write_all(*(f"{LIVE}/{name}" for name in owners), f"{LIVE}/a-done.log", f"{LIVE}/alive.log", days=90)
     plan = T.plan(repo.root)
     assert repo.shown(plan["recycle"]) == [(f"{LIVE}/a-done.log", OLD_LOG), (f"{LIVE}/alive.log", OLD_LOG)]
@@ -141,12 +141,19 @@ def test_a_project_that_cannot_be_read_counts_as_in_progress(repo: FakeRepo, mon
     assert repo.shown(plan["skipped"]) == [(f"{LIVE}/a-shut.log", "run log of shut, still in progress")]
 
 
-def test_only_the_temp_folder_the_rules_name_is_swept(repo: FakeRepo) -> None:
-    """Not video-creation's cache/, nor a tmp/ in it; and no tmp/ of a folder that is no area, or deeper in one."""
-    for folder in ("video-creation/cache", "video-creation/tmp", "elsewhere/tmp", "schedule-tweets/data/tmp", "tmp"):
+@pytest.mark.parametrize(("rules", "swept"), [
+    ({"temp": {"folder": "tmp", "per_area": {"video-creation": "cache"}}}, [POSTS_TMP]), ({"temp": {"folder": ""}}, []),
+    ({}, [])])
+def test_only_the_temp_folder_the_rules_name_is_swept(repo: FakeRepo, rules: dict[str, object], swept: list[str]) -> None:
+    """Not video-creation's cache/, nor a tmp/ in it; and no tmp/ of a folder that is no area, or deeper in one. Rules
+    with an empty name, or with none, sweep nothing at all: not the areas themselves, and no tmp/ either."""
+    repo.json(".claude/file-placement.json", {**rules, "areas": AREAS})
+    for folder in ("video-creation/cache", "video-creation/tmp", "elsewhere/tmp", "schedule-tweets/data/tmp", "tmp",
+                   POSTS_TMP):
         repo.write(f"{folder}/a.png", days=90)
     plan = T.plan(repo.root)
-    assert (plan["recycle"], plan["skipped"], plan["prune_roots"]) == ([], [], [])
+    assert repo.shown(plan["recycle"]) == [(f"{folder}/a.png", OLD_TEMP) for folder in swept]
+    assert (plan["skipped"], plan["prune_roots"]) == ([], [repo.path(folder) for folder in swept])
 
 
 def test_only_a_log_file_directly_in_a_log_folder_is_listed(repo: FakeRepo) -> None:

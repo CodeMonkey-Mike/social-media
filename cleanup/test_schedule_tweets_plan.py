@@ -110,14 +110,16 @@ def test_the_reference_pictures_are_not_walked(repo: FakeRepo) -> None:
 def test_a_finished_batchs_folder_goes_whole(repo: FakeRepo, sub: str) -> None:
     """Completed or archived, whatever is in it and however new, a file that a pending row still names too. The folder's
     name is the batch's, in any case, with or without a date after it; a batch with the date in its own name comes first,
-    and of two rows with one name the last counts. Any other folder is judged file by file, however old the folder is."""
+    and of two rows with one name the last counts. Any other folder is judged file by file, however old the folder is:
+    also that of a batch with no status, or with one written in another case."""
     repo.batches({"batch": "Done", "status": "completed"}, {"batch": "old", "status": "archived"},
                  {"batch": "twin", "status": "completed"}, {"batch": "twin-2026-06-17", "status": "active"},
                  {"batch": 2049, "status": "completed"}, {"status": "completed"},
                  {"batch": "again", "status": "active"}, {"batch": "again", "status": "completed"},
-                 {"batch": "twice", "status": "completed"}, {"batch": "twice", "status": "active"})
+                 {"batch": "twice", "status": "completed"}, {"batch": "twice", "status": "active"},
+                 {"batch": "no-status"}, {"batch": "null", "status": None}, {"batch": "capital", "status": "Completed"})
     folder = f"{BASE}/{sub}"
-    stays = ["none", "old-2026-06-17-v2", "old-2026-6-17", "twice", "twin-2026-06-17"]
+    stays = ["capital", "no-status", "none", "null", "old-2026-06-17-v2", "old-2026-6-17", "twice", "twin-2026-06-17"]
     repo.write_all(*(f"{folder}/{name}/thumb.jpg" for name in (
         "2049", "again", "done", "DONE-2026-06-17", "old-2026-06-17", "twin", *stays)), f"{folder}/done/metadata.json", days=1)
     repo.json(f"{BASE}/data/shorts.json", {"shorts": [
@@ -137,7 +139,7 @@ def test_a_finished_batchs_folder_goes_whole(repo: FakeRepo, sub: str) -> None:
 def test_any_other_folder_is_judged_file_by_file(repo: FakeRepo, sub: str) -> None:
     """An active batch's, one of a batch with another status, and one of no batch: a file still needed or posted by its
     queue, an orphan by its age, and metadata.json always kept, at any depth, in any case and posted too. A file that one
-    row posted and another still has to post is needed."""
+    row posted and another still has to post is needed, and a posted file's name in another folder is another file."""
     names = ["live", "none", "waiting"]
     repo.batches({"batch": "live", "status": "active"}, {"batch": "waiting", "status": "paused"},
                  {"batch": "odd", "status": ["completed"]})
@@ -147,7 +149,7 @@ def test_any_other_folder_is_judged_file_by_file(repo: FakeRepo, sub: str) -> No
                        days=90)
         repo.write_all(f"{folder}/{name}/posted.mp4", f"{folder}/{name}/recent.jpg")
         repo.age(f"{folder}/{name}", 90)
-    repo.write(f"{folder}/odd/new.jpg")
+    repo.write_all(f"{folder}/odd/new.jpg", f"{folder}/odd/posted.mp4")
     repo.json(f"{BASE}/data/shorts.json", {"shorts": [
         {"platforms": {"x": {"status": status}}, "video_path": f"{folder}/{name}/{file}"} for name in names
         for status, file in (("posted", "needed.mp4"), ("pending", "needed.mp4"), ("posted", "needed.mp4"),
@@ -159,7 +161,7 @@ def test_any_other_folder_is_judged_file_by_file(repo: FakeRepo, sub: str) -> No
     live, none, waiting = ([(f"{folder}/{name}/deep/MetaData.json", f"{sub} staging manifest"),
                             (f"{folder}/{name}/needed.mp4", f"{sub} — still needed (pending post links it)"),
                             (f"{folder}/{name}/recent.jpg", new)] for name in names)
-    assert kept(repo) == [*live, *none, (f"{folder}/odd/new.jpg", new), *waiting]
+    assert kept(repo) == [*live, *none, (f"{folder}/odd/new.jpg", new), (f"{folder}/odd/posted.mp4", new), *waiting]
 
 
 @pytest.mark.parametrize("sub", ["longform", "shorts"])
@@ -187,7 +189,8 @@ def test_a_log_or_screenshot_at_the_top_goes_after_a_day(repo: FakeRepo) -> None
         repo.write(f"{BASE}/{name}", days=1)
         repo.write(f"{BASE}/new-{name}", days=1 - SECOND)
     repo.write_all(f"{BASE}/dashboard.html", f"{BASE}/e.log.txt", f"{BASE}/f.gif", f"{BASE}/g.log/inside.log",
-                   f"{BASE}/scripts/h.log", f"{BASE}/ipng", f"{BASE}/j.png.txt", f"{BASE}/k.jpg.json", days=90)
+                   f"{BASE}/scripts/h.log", f"{BASE}/ipng", f"{BASE}/catalog", f"{BASE}/j.png.txt", f"{BASE}/k.jpg.json",
+                   days=90)
     repo.age_all(f"{BASE}/g.log", f"{BASE}/scripts", days=90)
     repo.folder("elsewhere")
     repo.link(f"{BASE}/gone.log", "elsewhere")
