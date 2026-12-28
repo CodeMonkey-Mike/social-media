@@ -31,7 +31,7 @@ schedule-tweets/images/ig/
 schedule-tweets/images/yt/
 
 # The ChatGPT chat registry left this repo on 2026-12-09: it sits beside the chatgpt-profile now
-# (LOCALAPPDATA/Google/Chrome/chatgpt-image-chats.json; the chatgpt-image plugin in claude-toolkit).
+# (LOCALAPPDATA/Google/Chrome/chatgpt-image-chats.json; the chatgpt-image plugin in monkeystack).
 # A copy here would be stale, so it can never be committed again.
 /chatgpt-image-chats.json
 
@@ -94,7 +94,7 @@ video-creation/longform-edited/graph/data/*.log
 video-creation/longform-edited/graph/data/*.log.*
 video-creation/longform-edited/graph/data/*.pid
 
-# the kitchen ledger (claude-toolkit plugins/kitchen): working state, rewritten as the chef works; the orders are tracked
+# the kitchen ledger (monkeystack plugins/kitchen): working state, rewritten as the chef works; the orders are tracked
 .claude/kitchen/ledger*
 
 # the Python checks (roadmap K4, 2026-12-12): the bare environment the type checker reads (scripts/check.py makes

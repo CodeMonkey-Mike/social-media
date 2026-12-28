@@ -2,7 +2,7 @@
 
 _From: Mike, 2026-12-23, for the night: `build_captions.py`, then `batch_graph.py`, then `longform_graph.py` (roadmap
 Track D, D3). Mike, the same evening: split them by the code rules at the same time. Start it from the main checkout with
-`python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/kitchen/scripts/run_order.py
+`python C:/Users/mnede/Documents/Claude/monkeystack/plugins/kitchen/scripts/run_order.py
 .claude/kitchen/orders/d3-size-limits-run-1.md`._
 
 **Kitchens at once: three** (Mike, 2026-12-24, on going to bed: "i stopped a lot of resources. feel free to open many
@@ -164,7 +164,7 @@ then **starts real agents and real image generation in Mike's ChatGPT**.
 - **New code meets every limit and is strictly typed.** The type baseline is empty and stays empty. No `__all__`,
   ignore or switched-off rule to hide an error (Mike, 2026-12-18).
 - **The size list only shrinks,** and only by running
-  `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/code-limits/scripts/code_limits.py --shrink` from the
+  `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/code-limits/scripts/code_limits.py --shrink` from the
   worktree's root. The taster reads its diff: removals and lower numbers only.
 - **What may change:** the scripts the pieces name, new modules, data files and tests beside them, their callers' imports, the
   instructions named above, and the size list through `--shrink`. No check file.

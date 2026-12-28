@@ -31,7 +31,7 @@ lane 3 was needlessly serialized behind lane 2 and burned wall-clock.)
 |---|---|---|
 | Repurpose a whole livestream (the 3 lanes, end to end) | `playbooks/livestream-repurpose.md` | `playbooks/livestream-repurpose.md` |
 | Turn a transcript into tweet/thread/IG/YT drafts | `repurpose/SKILL.md` | `playbooks/repurpose.md` |
-| Generate images for posts (or any ChatGPT image: b-roll, one image to a path) | `repurpose/SKILL.md` (image section; the tools are the `chatgpt-image` plugin in the claude-toolkit repo, on here) | `playbooks/image-gen.md` |
+| Generate images for posts (or any ChatGPT image: b-roll, one image to a path) | `repurpose/SKILL.md` (image section; the tools are the `chatgpt-image` plugin in the monkeystack repo, on here) | `playbooks/image-gen.md` |
 | Post pending queued content to a platform | `schedule-tweets/skills/SKILL.md` | `playbooks/posting.md` |
 | Make/render a vertical short or AI-persona video (Mike's likeness) | `video-creation/SKILL.md` · `video-creation/vertical-ai-persona/SKILL.md` | `playbooks/video.md` |
 | Make a **Yuli y Ana** video (AI face + AI voice of two people who are NOT Mike; vertical OR longform) | `video-creation/yuli-y-ana/CLAUDE.md` (channel router: persona bible + which track each format inherits; longform runs the longform graph BY PATH, `--project video-creation/yuli-y-ana/media/<project>`) | `playbooks/video.md` |
@@ -202,7 +202,7 @@ The pipeline runs on an **advisor/executor split**, so any fresh checkout behave
   before doing the work inline — these agents exist so slices are NOT hand-rolled in the main loop.
 - **Fable allowance fallback is AUTOMATIC, for EVERY Fable agent (Mike, 2026-09-14; all spawners, 2026-10-10):** an
   agent that dies on the Fable-limit message is respawned ONCE with `--model opus` by the toolkit's one launcher
-  (`claude-toolkit/plugins/headless-agent`, `run_with_fallbacks`). Every headless spawner, new ones too, goes through
+  (`monkeystack/plugins/headless-agent`, `run_with_fallbacks`). Every headless spawner, new ones too, goes through
   it; **`python scripts/check-fable-fallback.py`** proves it (run it after touching a spawner). The main loop does the
   same for Agent-tool dispatches (`model: opus`) without asking. Never stall a run on the Fable quota. Re-drive a
   failed batch with a fresh `run.py batch --batch <b>` (nodes are redo-safe); `--resume` is for gates.

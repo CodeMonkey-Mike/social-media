@@ -80,7 +80,7 @@ ASSET_DIRS = ("img", "vid", "title-slides", "card-slides", "receipts", "clip-ins
               "slide-sources", "transitions")
 
 PROGRESS_RE = re.compile(r"^PROGRESS (\d+)%")
-# Headless agents start through the toolkit's ONE launcher (claude-toolkit/plugins/headless-agent, 2026-12-09): the
+# Headless agents start through the toolkit's ONE launcher (monkeystack/plugins/headless-agent, 2026-12-09): the
 # claude program, its environment and the retry rules ("API Error: 529 Overloaded" = wait a minute and run once more
 # on the same model; the weekly Fable allowance out = run once more with --model opus). This file, batch_graph.py and
 # linkedin-automation's find_jobs.py each kept a copy until then. The names stay importable from here (C.<name>).

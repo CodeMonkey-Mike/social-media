@@ -5,7 +5,7 @@ Track D, D1, one of his add-on batches). The two files with the most old type er
 in `.claude/basedpyright-baseline.json`: `video-creation/longform-edited/graph/longform_graph.py` (257) and
 `video-creation/longform-edited/graph/short_graph.py` (228). This run clears 400 of their 485. Order D1-3
 (`d1-types-run-3.md`, read its rules and "How it ended") cleared 321 in `longform_graph.py`; this order keeps its rules.
-Start it with `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/kitchen/scripts/run_order.py
+Start it with `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/kitchen/scripts/run_order.py
 .claude/kitchen/orders/d1-types-run-4.md`.
 **Kitchens at once: two (Mike, 2026-12-17).** The toolkit's order T15 runs at the same time in its own repo. In this
 repo, this order starts only after order S12 has finished (its `.claude/kitchen/ledger.md` says "order finished" after

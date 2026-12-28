@@ -13,7 +13,7 @@ to enable the `/video-creation` command — it points back to this root `SKILL.m
 real content into it; the root `SKILL.md` is the only source of truth.
 
 **A skill lives in ONE place, never two (reworded 2026-12-09).** A skill only this repo uses lives in this repo. A
-skill several projects use lives ONLY in the shared toolkit, `C:\Users\mnede\Documents\Claude\claude-toolkit` (a plugin
+skill several projects use lives ONLY in the shared toolkit, `C:\Users\mnede\Documents\Claude\monkeystack` (a plugin
 repo beside this one; `/watch`, `excalidraw-diagram`, `chatgpt-image` and the Higgsfield skills since 2026-12-09), and is switched on per project in
 `.claude/settings.json`. Never keep a second copy of a toolkit skill here, and never put one in `~/.claude/skills/`: a
 home-dir copy (`~/.claude/skills/create-short/`) once silently diverged and caused lost work; it was deleted on

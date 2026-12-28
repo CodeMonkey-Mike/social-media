@@ -64,8 +64,8 @@ MEDIA = LSR / "media"
 SHORTS = REPO_ROOT / "video-creation" / "shorts"
 BATCHES = REPO_ROOT / "batches.json"
 sys.path.append(str(REPO_ROOT / "scripts"))
-from sibling_repos import chatgpt_image_dir  # noqa: E402  gen_batch.py: the chatgpt-image plugin (claude-toolkit)
-from sibling_repos import headless_agent_dir  # noqa: E402  the ONE headless-agent launcher (claude-toolkit)
+from sibling_repos import chatgpt_image_dir  # noqa: E402  gen_batch.py: the chatgpt-image plugin (monkeystack)
+from sibling_repos import headless_agent_dir  # noqa: E402  the ONE headless-agent launcher (monkeystack)
 if str(headless_agent_dir()) not in sys.path:
     sys.path.insert(0, str(headless_agent_dir()))
 # claude program + environment + retry rules (529: once more after a minute; Fable allowance out: once more on Opus).

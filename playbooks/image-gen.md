@@ -1,18 +1,18 @@
 # Playbook: image generation
 
-**The tools** are the `chatgpt-image` plugin in the claude-toolkit repo (they lived in `repurpose/` until 2026-12-09;
+**The tools** are the `chatgpt-image` plugin in the monkeystack repo (they lived in `repurpose/` until 2026-12-09;
 the plugin is on in this repo). How they work, every flag, and the rules of the shared ChatGPT profile: the plugin's
-`SKILL.md`, `C:\Users\mnede\Documents\Claude\claude-toolkit\plugins\chatgpt-image\SKILL.md`. This repo's folders for
+`SKILL.md`, `C:\Users\mnede\Documents\Claude\monkeystack\plugins\chatgpt-image\SKILL.md`. This repo's folders for
 them: `.claude/chatgpt-image.json`. **This repo's image rules** (the style, one image per post, linking an image to
 its post): `repurpose/SKILL.md` (image section). **Chrome profile:** `chatgpt-profile`.
 Run from repo root, prefixing `cd C:\Users\mnede\Documents\Claude\social-media &&`.
 
 ## Scripts
-All Python, all on one capture stack, in `C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/`.
-- **Batch (the default, 2+ images):** `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_images.py --list <items.json> --prefix x-tweets|yt-posts|ig-single|ig-carousel` — resumable (skips existing files).
-- **Single image:** `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/generate_image.py --image-id <8hex> --slug <slug> --prompt "..."` — `--reference-image <path>` may be repeated.
-- **B-roll / one-off project batch:** `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/gen_batch.py --list <items.json> --prefix broll --batch <id>` (or `--outdir <project folder>`, `--fresh` for a brand-new chat).
-- **One image to any path:** `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/generate_asset.py --output <path.png> --prompt "..."`.
+All Python, all on one capture stack, in `C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/`.
+- **Batch (the default, 2+ images):** `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/gen_images.py --list <items.json> --prefix x-tweets|yt-posts|ig-single|ig-carousel` — resumable (skips existing files).
+- **Single image:** `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/generate_image.py --image-id <8hex> --slug <slug> --prompt "..."` — `--reference-image <path>` may be repeated.
+- **B-roll / one-off project batch:** `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/gen_batch.py --list <items.json> --prefix broll --batch <id>` (or `--outdir <project folder>`, `--fresh` for a brand-new chat).
+- **One image to any path:** `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/generate_asset.py --output <path.png> --prompt "..."`.
 - **Favorites lineup:** an item with an ARRAY `ref` (one logo per coin) through `gen_images.py`.
 
 ## Hard rules

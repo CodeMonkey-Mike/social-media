@@ -44,7 +44,7 @@
 #   REPURPOSE (Wave 6 — Lane 3 text/image exec, AFTER the drafting judgment lands
 #   in repurpose/output/<batch>-lane3-plan.json: topics, fact-checked copy, image
 #   prompts. Generates the images via the ported Python browser stack
-#   (gen_images.py + chat_pool/chat_delete, the chatgpt-image plugin in claude-toolkit),
+#   (gen_images.py + chat_pool/chat_delete, the chatgpt-image plugin in monkeystack),
 #   appends the queue entries, persona-lints, flips batches.json
 #   pipelines.repurpose=done. Mike reviews the pending entries on :8766):
 #   python video-creation/livestream-repurpose/graph/run.py repurpose --batch <batch>

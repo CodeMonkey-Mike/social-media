@@ -3,9 +3,9 @@
 _From: Mike, 2026-12-20 ("open up a kitchen for fixing 3,000 type errors in the social media folder"; roadmap Track D,
 D1). The baseline on master holds 6,104 errors in 214 files. This order clears 3,060 of them, in 118 files: every
 error in four whole areas, so each area ends with no baseline entry at all.
-Start it with `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/kitchen/scripts/run_order.py
+Start it with `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/kitchen/scripts/run_order.py
 .claude/kitchen/orders/d1-types-run-7.md`.
-**Kitchens at once: three (Mike, 2026-12-20).** claude-toolkit runs order T16 and cryptorich-web runs order W8 at the
+**Kitchens at once: three (Mike, 2026-12-20).** monkeystack runs order T16 and cryptorich-web runs order W8 at the
 same time, each in its own repo. Nothing here touches them.
 Read order D1-6 (`d1-types-run-6.md`) first, its rules and "How it ended": this order keeps its rules except where it
 says otherwise._

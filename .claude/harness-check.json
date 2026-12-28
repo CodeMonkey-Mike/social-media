@@ -1,5 +1,5 @@
 {
-  "_about": "Limits for the harness-check plugin (claude-toolkit/plugins/harness-check). Only the check reads this file. Set 2026-12-09.",
+  "_about": "Limits for the harness-check plugin (monkeystack/plugins/harness-check). Only the check reads this file. Set 2026-12-09.",
   "agent_description_max_chars": 200,
   "_claude_md": "40,000 characters is where Claude Code cuts a CLAUDE.md off when it loads part-way through a session; the root file is at 38,411. The line limit is off because four CLAUDE.md files here are over 200 lines today. Lower both when video-creation/todo/SLIM-CLAUDE-MD.md is done.",
   "claude_md_max_chars": 40000,

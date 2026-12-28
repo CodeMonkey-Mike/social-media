@@ -145,7 +145,7 @@ so the cleanup job knows that it should check for those"). After the file target
 
 ### ChatGPT image chats (runs with the `video-creation` target)
 
-After the file targets, cleanup spawns **`delete_chats.py`** from the `chatgpt-image` plugin (claude-toolkit;
+After the file targets, cleanup spawns **`delete_chats.py`** from the `chatgpt-image` plugin (monkeystack;
 it was in `repurpose/` until 2026-12-09; skipped under `--only`, which scopes a run to file
 paths). It deletes no-longer-needed ChatGPT image chats from the registry
 `chatgpt-image-chats.json` (beside the chatgpt-profile, `%LOCALAPPDATA%\Google\Chrome\`; it left this repo the same
@@ -162,14 +162,14 @@ as the file policies. `--dry-run` prints the deletion plan **plus the last recon
 (counts + up to 20 REVIEW rows, read from the registry) and never opens a browser; a **live run
 opens the shared `chatgpt-profile` Chrome briefly**, so don't run live cleanup while an image-gen
 batch is in flight (a locked profile fails loudly and the chats stay queued for the next run).
-One-off retirement of a batchless chat: `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/delete_chats.py --retire <purpose>`.
+One-off retirement of a batchless chat: `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/delete_chats.py --retire <purpose>`.
 
 **Reconcile rides with the live run (2026-09-17):** after the sweep, the same browser session runs
 `reconcile_chats.run_reconcile(fix=True)` over the WHOLE account and reports DEAD / DRIFTED /
 ORPHAN / **REVIEW** (an unregistered chat created inside a journaled automation run window —
-see the plugin's `SKILL.md`, `C:\Users\mnede\Documents\Claude\claude-toolkit\plugins\chatgpt-image\SKILL.md`). Safe repairs are applied (gate-titled orphans queued + swept, dead
+see the plugin's `SKILL.md`, `C:\Users\mnede\Documents\Claude\monkeystack\plugins\chatgpt-image\SKILL.md`). Safe repairs are applied (gate-titled orphans queued + swept, dead
 slots cleared, provenance-backed titles healed); **REVIEW items are never deleted** — they need
-Mike's per-URL approval via `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/chatgpt-image/scripts/delete_chats.py --approved-file <json>`. This is
+Mike's per-URL approval via `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/chatgpt-image/scripts/delete_chats.py --approved-file <json>`. This is
 how unregistered automation chats surface in cleanup output instead of in the ChatGPT sidebar
 (115 had accumulated unseen by 2026-09-17). Cleanup also runs the plugin's static
 `chatgpt-open-lint.py --root <this repo>`, which WARNs on any script that opens chatgpt.com / the profile

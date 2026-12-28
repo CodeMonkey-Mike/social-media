@@ -2,15 +2,15 @@
 
 _From: Mike, 2026-12-17, roadmap K3 ("continue on to K3 in social media"; S12 in this repo's track). The plan, with the
 list Mike agreed on 2026-12-12: `C:/Users/mnede/Documents/Claude/workflow-enhancements/k3-blast-radius-plan.md`
-("Mike's decisions" and "The list, proposed per repo"); read it first. The plugin is claude-toolkit's
+("Mike's decisions" and "The list, proposed per repo"); read it first. The plugin is monkeystack's
 `plugins/blast-radius` (its README says how to switch it on, how each rule kind is read, and what it doesn't catch).
 It is installed on this machine and disabled at user scope. Three repos have it on already: read
 `C:/Users/mnede/Documents/Claude/coin-research/.claude/blast-radius.json` (the newest, closest model),
-`C:/Users/mnede/Documents/Claude/claude-toolkit/.claude/blast-radius.json` and
+`C:/Users/mnede/Documents/Claude/monkeystack/.claude/blast-radius.json` and
 `C:/Users/mnede/Documents/Claude/cryptorich-web/.claude/blast-radius.json` for the file's shape and its `why` lines,
 and `C:/Users/mnede/Documents/Claude/coin-research/.claude/kitchen/orders/c6-blast-radius-on-here.md` for how the
 last one went, including what it found at its end. Run unattended:
-`python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/kitchen/scripts/run_order.py .claude/kitchen/orders/s12-blast-radius-on-here.md`.
+`python C:/Users/mnede/Documents/Claude/monkeystack/plugins/kitchen/scripts/run_order.py .claude/kitchen/orders/s12-blast-radius-on-here.md`.
 **Kitchens at once: one.** Nothing else is running; start right away._
 
 ## What I want
@@ -132,9 +132,9 @@ baseline). Live Haiku as `cook`: `git status` ran, a force push refused naming `
 refused naming `no-posting`. Found, not fixed:
 - `video-creation/livestream-repurpose/scripts/cut_topics.py` imports `register_batch`'s upsert and writes
   `batches.json` when run; outside the closed list, so no rule names it;
-- claude-toolkit's `plugins/watch/SKILL.md:86` runs `python3 "${CLAUDE_SKILL_DIR}/scripts/watch.py"`; if the variable
+- monkeystack's `plugins/watch/SKILL.md:86` runs `python3 "${CLAUDE_SKILL_DIR}/scripts/watch.py"`; if the variable
   reached the shell unexpanded, the hook skips a path with a variable in it, so `no-watch-downloads` wouldn't stop that
   spelling (no past kitchen call used it);
-- claude-toolkit's own `.claude/blast-radius.json` rule `no-higgsfield-voice` names only three of the voice scripts;
+- monkeystack's own `.claude/blast-radius.json` rule `no-higgsfield-voice` names only three of the voice scripts;
 - the blast-radius README says the hook runs from the installed copy and needs `claude plugin update` after a change,
-  but every mike-tools plugin runs from its claude-toolkit source folder.
+  but every mike-tools plugin runs from its monkeystack source folder.

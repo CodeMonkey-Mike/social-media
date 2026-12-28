@@ -6,6 +6,6 @@
 #    script that doesn't exist; warns about git-ignored logs and temp folders out of place.
 python scripts/check-file-placement.py --staged || exit 1
 # 2. Blocks a commit while an agent's description is over 200 characters or a CLAUDE.md is over its limit (both
-#    load into every session). The check is the harness-check plugin in the claude-toolkit repo beside this one;
+#    load into every session). The check is the harness-check plugin in the monkeystack repo beside this one;
 #    the limits are in .claude/harness-check.json. Skips with a message when the toolkit is not on the machine.
 exec python scripts/check-harness.py

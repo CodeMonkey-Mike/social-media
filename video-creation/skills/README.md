@@ -34,7 +34,7 @@ table or the track docs that reference them).
 | `overlay-alpha/` | `overlay-alpha.md` | — | Turn a glow-on-black PNG into a true transparent overlay (alpha = boosted luminance), in place. One tool since 2026-12-10; it replaced six one-off copies of the loop. |
 
 **Not here since 2026-12-09:** the Higgsfield skills (`higgsfield-generate`, `higgsfield-soul-id`,
-`higgsfield-voice`) are the claude-toolkit repo's `higgsfield` plugin, switched on for this repo, and
+`higgsfield-voice`) are the monkeystack repo's `higgsfield` plugin, switched on for this repo, and
 `remotion-building` (a pointer kept for one in-flight build in July) is deleted: its contract is
 `livestream-repurpose/skills/remotion-shorts-build/`. External tooling (CLIs, logins) is installed per machine:
 see `../SKILLS-SETUP.md`.

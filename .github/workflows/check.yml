@@ -30,8 +30,8 @@ jobs:
           fetch-depth: 2  # the commit and its parent: scripts/check-edited-types.py compares the two
       - uses: actions/checkout@v6
         with:
-          repository: CodeMonkey-Mike/claude-toolkit
-          path: claude-toolkit
+          repository: CodeMonkey-Mike/monkeystack
+          path: monkeystack
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

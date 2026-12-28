@@ -291,7 +291,7 @@ The base cut (`spine/<scope>.c.desilenced.mp4`) is the spoken spine. The edit la
 already in the repo to draw from — don't reinvent:
 
 - **B-roll:** ChatGPT image b-roll via the `image-gen` agent (`gen_batch.py` / `gen_images.py`, the
-  Python browser pipeline of the `chatgpt-image` plugin in claude-toolkit; the old `generate-broll-batch.js` flow was deleted 2026-11-27), Higgsfield
+  Python browser pipeline of the `chatgpt-image` plugin in monkeystack; the old `generate-broll-batch.js` flow was deleted 2026-11-27), Higgsfield
   (`higgsfield-generate` skill, Seedance video) for AI b-roll of Mike's likeness or concept shots.
   **Stock video b-roll:** `video-creation/skills/envato-broll/SKILL.md` (Envato Elements search +
   license + download, Playwright). Full-screen image b-roll: ChatGPT image gen (repurpose

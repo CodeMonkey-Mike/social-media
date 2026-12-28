@@ -74,7 +74,7 @@ thread: finish-kaspa-20261224 | checkpoints: graph_checkpoints.sqlite
 NEXT = """\
   dashboard: video-creation/shorts/kaspa/dashboard.html · progress at the ready-for-build gate
   next: remotion-builder (7) per clip — builder b-roll runs the canonical gen_batch.py (the chatgpt-image plugin in \
-claude-toolkit); then `run.py publish` THE MOMENT every builder reports 7-built PASS (staging IS Mike's review handoff — \
+monkeystack); then `run.py publish` THE MOMENT every builder reports 7-built PASS (staging IS Mike's review handoff — \
 he reviews from the queue; only POSTING is his gate).
 """
 GOOD_RUN = f"""\

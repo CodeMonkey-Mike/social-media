@@ -174,7 +174,7 @@ def report_finish(final: Mapping[str, Any]) -> int:
         print(f"    - {slug}: {d:.1f}s · {w} words")
     print(f"  dashboard: {s.get('dashboard')} · progress at the ready-for-build gate")
     print("  next: remotion-builder (7) per clip — builder b-roll runs the canonical "
-          "gen_batch.py (the chatgpt-image plugin in claude-toolkit); "
+          "gen_batch.py (the chatgpt-image plugin in monkeystack); "
           "then `run.py publish` THE MOMENT every builder reports 7-built PASS (staging "
           "IS Mike's review handoff — he reviews from the queue; only POSTING is his gate).")
     return 0

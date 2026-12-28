@@ -103,7 +103,7 @@
                          "schedule-tweets/docs/retrofit-suggestions.md"],
     "pointer_ignore": ["**/foo.*", "**/bar.*", "**/example.*", "whisper/transcribe.py"],
     "max_text_bytes": 2000000,
-    "sibling_repos": ["claude-toolkit", "remotion", "linkedin-automation"]
+    "sibling_repos": ["monkeystack", "remotion", "linkedin-automation"]
   },
 
   "fix_about": "This repo's own wording of the fixes the check prints (the plugin's are generic): fix = a rule's message, fix_footer = the note under the first four rules' findings.",

@@ -187,7 +187,7 @@ def stand_in(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Outside:
     whiteboard_samples.stand_in."""
     fake = Outside(board.stand_in(monkeypatch, tmp_path, NAME))
     (tmp_path / "toolkit" / "plugins" / "chatgpt-image" / "scripts").mkdir(parents=True)
-    monkeypatch.setenv("CLAUDE_TOOLKIT_DIR", str(tmp_path / "toolkit"))
+    monkeypatch.setenv("MONKEYSTACK_DIR", str(tmp_path / "toolkit"))
     monkeypatch.setenv("CHATGPT_IMAGE_SETTINGS", "made-up.json")   # set here, so that sibling_repos.py leaves nothing behind
     monkeypatch.setattr(C, "spawn_agents_parallel", fake.build)
     monkeypatch.setattr(C, "spawn_agent", fake.spawn_agent)

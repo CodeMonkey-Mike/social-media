@@ -14,7 +14,7 @@ Track D, D1, one of his add-on batches). The baseline holds 6,339 errors. This o
 223 in all (Mike asked about 200; the fourth file finishes the folder). Every file ends at 0, so its baseline entry
 goes away and the folder is fully typed. Read order D1-4 (`d1-types-run-4.md`) and D1-5 (`d1-types-run-5.md`),
 their rules and "How it ended"; this order keeps their rules except where it says otherwise.
-Start it with `python C:/Users/mnede/Documents/Claude/claude-toolkit/plugins/kitchen/scripts/run_order.py
+Start it with `python C:/Users/mnede/Documents/Claude/monkeystack/plugins/kitchen/scripts/run_order.py
 .claude/kitchen/orders/d1-types-run-6.md`.
 **Kitchens at once: one (Mike, 2026-12-19: "open up a kitchen").**_
 

@@ -1,6 +1,6 @@
 """check-file-placement.py: run the shared file-placement check on this repo (Mike, 2026-12-10, Phase H).
 
-The check itself is not here any more. It is the file-placement plugin in the claude-toolkit repo beside this one
+The check itself is not here any more. It is the file-placement plugin in the monkeystack repo beside this one
 (plugins/file-placement/scripts/check_file_placement.py), because every repo runs the same one ("a skill lives in ONE
 place"). This file only finds it and points it at this repo. This repo's rules, and its own wording of the fixes
 ("fix", "fix_footer"), are in .claude/file-placement.json.
@@ -30,8 +30,8 @@ from sibling_repos import toolkit_dir  # noqa: E402
 def main() -> int:
     script = toolkit_dir() / "plugins" / "file-placement" / "scripts" / "check_file_placement.py"
     if not script.is_file():
-        print(f"FILE-PLACEMENT SKIPPED: {script} is not there. Clone the claude-toolkit repo beside this one, or set "
-              "CLAUDE_TOOLKIT_DIR (video-creation/SKILLS-SETUP.md).")
+        print(f"FILE-PLACEMENT SKIPPED: {script} is not there. Clone the monkeystack repo beside this one, or set "
+              "MONKEYSTACK_DIR (video-creation/SKILLS-SETUP.md).")
         return 0
     return subprocess.run([sys.executable, str(script), "--root", str(REPO_ROOT), *sys.argv[1:]]).returncode
 
