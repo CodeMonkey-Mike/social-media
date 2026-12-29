@@ -31,7 +31,9 @@ doc drifts the moment context rolls off: the shorts lane's 0.95 incident, 2026-0
      sentence boundaries if a comp ever needs jump-cut anchors);
   3. runs the desilencer skill's swallowed-speech QA on the planned cuts and the A/V drift check on
      the rendered file;
-  4. --dry-run previews the cut list + QA without rendering (about a minute on a 10 min file).
+  4. brings the EDIT of a desilence-only video (media/desilence-only/, no later step) to YouTube's level, or fails
+     (video-creation/skills/loudness/loudness.md, 2026-12-28); any other EDIT keeps the recording's level;
+  5. --dry-run previews the cut list + QA without rendering (about a minute on a 10 min file).
 
 Usage (paths are arguments; run from anywhere):
   python video-creation/longform-presentation/skills/desilence/desilence_preset.py "media/<format>/<project>/<master>.mkv"
@@ -61,6 +63,7 @@ video side of a join rounds up to the next frame and the concat pads the audio w
 map's arithmetic.
 """
 import argparse, json, os, subprocess, sys, time
+from pathlib import Path
 from typing import Any
 
 MIN_SIL = 0.8        # s: a pause this long or longer is dead air -> cut
@@ -76,6 +79,8 @@ CANON_DIR = os.path.normpath(os.path.join(HERE, "..", "..", "..", "skills", "des
 sys.path.insert(0, CANON_DIR)
 import desilence as d  # noqa: E402  the ONE silence tool; nothing here re-implements it
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "script")))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "skills" / "loudness"))
+from youtube_level import level_or_stop  # noqa: E402
 
 
 def script_has_face(folder: str) -> str | None:
@@ -168,6 +173,19 @@ def widen_at_slides(cuts: list[tuple[float, float]], regs: list[list[Any]], chan
             rows.append((c, f"uncut pause {(sil[1]-sil[0])*1000:.0f} ms, left as is" if sil
                          else "during speech, left as is", 0.0))
     return out, sorted(rows)
+
+
+def is_the_deliverable(src: str) -> bool:
+    """A recording under media/desilence-only/ gets nothing after this pass: the EDIT is what Mike uploads."""
+    return "desilence-only" in Path(src).parts
+
+
+def finish(src: str, out: str) -> None:
+    """The EDIT that is uploaded as it is goes to YouTube's level. Every other EDIT still gets Enhance Speech, cards or
+    music, and the tool that makes its FINAL does it there, once."""
+    if is_the_deliverable(src):
+        level_or_stop(Path(out))
+    print("out =", out)
 
 
 def main() -> None:
@@ -316,7 +334,7 @@ def main() -> None:
         drift = abs(vd - ad) * 1000
         print(f"A/V  video {vd:.2f}s / audio {ad:.2f}s, drift {drift:.0f} ms -> "
               f"{'OK' if drift < 50 else 'CHECK (>50 ms)'}")
-    print("out =", out)
+    finish(src, out)
 
 
 if __name__ == "__main__":

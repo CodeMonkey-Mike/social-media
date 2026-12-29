@@ -16,6 +16,7 @@ balance of voice, music and sound effects is what it was. The picture is copied,
 | presentation: cards, scripted, vertical | `card_overlays.py` render | the same script |
 | presentation: with music | `drone_bed.py`, `music_bed.py` | the same scripts |
 | presentation: deck lecture | `stitch.py`, `splice.py` | the same scripts |
+| presentation: silence removal only (`media/desilence-only/`) | `desilence_preset.py` | the same script |
 | LinkedIn version | `linkedin_cut.py` | the same script |
 
 **The livestream pipeline is left out on purpose (Mike, 2026-12-28):** his Shorts play as loud as everyone's. Their
@@ -29,7 +30,7 @@ A splice into a leveled FINAL gives the raw recording's sound the FINAL's gain f
 
 ## By hand
 
-Anything made outside those (a desilence-only video, Yuli y Ana, an AI persona video, a one-off render):
+Anything made outside those (Yuli y Ana, an AI persona video, a one-off render):
 
 ```
 python video-creation/skills/loudness/youtube_level.py raise "<FINAL>.mp4"    # in place; a file already at the level is left alone
