@@ -1,0 +1,34 @@
+/* ============================================================================
+   accents/board-gold.css: the BOARD CAMERA world in GOLD (the `strange-bitcoin` video, 2026-12-29).
+   A per-video THIRD stylesheet, loaded after container-canonical.css (GRAPH-PROGRESS.json settings.container_accent
+   "board-gold", theme dark). It re-maps ONLY the page / card / text / accent tokens to the board's own look, read off the
+   finished video: a warm near-black wall (#0C0A08) with one brown pool of light (#3A3024), lit signs in gold (#FFC24A),
+   dark steel plates with a grey rim, the long trend line in blue (#6FB1FF). Made for the YouTube post of a board video, so
+   its slides sit beside the board's own pictures. Anatomy, type, sizes and every rule of the locked stylesheet stay.
+   Contrast, dark edge / brightest spot of the light: gold 12:1 / 8:1, white 20:1 / 13:1, body #CFC6B8 12:1 / 8:1, muted #ABA193 8:1 / 5:1,
+   blue 9:1 / 6:1, the numbers #FFD78A 14:1 / 9:1.
+   ============================================================================ */
+:root{
+  --bg-deep:#0C0A08; --bg-card:#1A1713; --bg-card-hover:#231F19;
+  --accent-gold:#FFC24A; --accent-cyan:#FFC24A; --accent-teal:#FFC24A;
+  --accent-purple:#6FB1FF;               /* the second colour: the trend line's blue */
+  --accent-green:#35D68A; --accent-red:#FF5C6E;   /* the board's BULL and BEAR signs */
+  --accent-text:#FFC24A;
+  --text-primary:#FFFFFF; --text-secondary:#CFC6B8; --text-muted:#ABA193;
+  --border:#4A4136;
+  --grid:#221E18; --axis:#7A7164; --wire:#FFC24A; --ink:#FFFFFF;
+}
+body{background:#0C0A08}
+/* the wall: one warm pool of light high in the frame, dark at the edges */
+.frame{--acc-rgb:255,194,74;
+  background:
+    radial-gradient(ellipse 74% 60% at 50% 34%, rgba(58,48,36,.95) 0%, rgba(58,48,36,.45) 48%, rgba(58,48,36,0) 80%),
+    #0C0A08}
+/* numbers in the lit-sign gold; a .mono inside a highlight or the eyebrow keeps its colour */
+.mono{color:#FFD78A}
+.hl .mono,.accent-word .mono,.g .mono,.go .mono,.ey .mono{color:inherit}
+/* cards: the board's dark steel plate */
+.card,.col,.panel,.ecard,.nd,.node,.box{background:rgba(26,23,19,.86);border-color:#4A4136;
+  box-shadow:0 0 0 1px rgba(255,194,74,.12),0 18px 40px rgba(0,0,0,.55)}
+.hl,.accent-word,em.hl{color:var(--accent-text);font-style:normal}
+.divider{background:linear-gradient(90deg,#FFC24A,#8A5E16)}

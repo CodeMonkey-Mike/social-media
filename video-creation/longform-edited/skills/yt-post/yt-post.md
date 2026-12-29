@@ -110,6 +110,12 @@ that video or the carousel was produced), in the channel's authority register.
   `clear_thumb_face.py`, passed as `--face thumbnail/yt-post-face-full.png`. The title in `yt-delivery.json` must be
   the title he PUBLISHED (oEmbed compares them), which can differ from the one proposed in the metadata.
 
+- **A BOARD CAMERA video (strange-bitcoin, 2026-12-29):** it has no cards or chart stills, so the image slides are frames of
+  the finished 16:9 at moments the camera rests, saved in `assets/board-stills/`. The colours are the accent sheet
+  `board-gold` (`GRAPH-PROGRESS.json` in the project folder: `settings.container_accent`), or a sheet in that board's own
+  colours. When the video's webcam is too soft for a full slide, `--face` is a frame of Mike's camera footage from another
+  video, as filmed, saved in this project's `thumbnail/stills/`.
+
 ## Files (per project, `media/<project>/yt-post/`)
 `video.json` (the checked link) · `YT-POST.json` (the spec) · `yt-post.html` (the rendered page) · `slides/NN.png` ·
 `YT-POST-QA.json` (the visual-qa verdict, stamped by file size) · `queue-row.json` (the row as queued).
