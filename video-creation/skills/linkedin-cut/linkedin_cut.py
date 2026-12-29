@@ -23,6 +23,9 @@ import numpy as np
 from linkedin_cut_types import Word
 from PIL import Image, ImageDraw, ImageFont
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "loudness"))
+from youtube_level import level_or_stop  # noqa: E402
+
 LIMIT = 600.0          # LinkedIn native video cap, seconds
 MARGIN = 2.0           # finished file stays this far under the cap
 CARD_SEC = 10.0        # Mike 2026-11-09: "in the last 10 seconds ... show a screen"
@@ -195,6 +198,7 @@ def main():
            "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(out)]
     subprocess.run(cmd, check=True)
+    level_or_stop(out)       # a FINAL delivered before 2026-12-28 is quiet
     od = duration(out)
     ok = od <= LIMIT - 0.5
     print(f"{out}\nduration {od:.2f} s ({int(od // 60)}:{od % 60:05.2f}), cut {cut:.2f} s + card {a.card_sec:.0f} s: "

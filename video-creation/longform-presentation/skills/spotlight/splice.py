@@ -18,11 +18,14 @@ Usage:
 """
 import argparse, json, math, os, subprocess, sys
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from spot_common import load_resolved, timeline, audio_format, FADE  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "skills" / "loudness"))
+from youtube_level import level_filter_to_match  # noqa: E402
+from spot_common import load_resolved, timeline, audio_format, encode_final, FADE  # noqa: E402
 from render_spotlight import run_render, nb_frames  # noqa: E402
 
 ENTRANCE = 0.65     # s: cross-fade 0.35 + scale-in 0.6 -> a scene is settled 0.65 s after its start
@@ -166,6 +169,8 @@ def main() -> None:
     sr, layout = audio_format(args.edit)
     pauses = [(p["t_paused"], p["dur"]) for p in new["timeline"]["pauses"]]
     n = len(windows)
+    # the previous FINAL was brought to YouTube's level, the EDIT was not: a window takes the FINAL's gain
+    to_final_level = level_filter_to_match(Path(args.edit), Path(args.prev_final))
     # video trims are by FRAME NUMBER (a window edge like 260.6667 s written as seconds lands on either side of the
     # frame at 260.66667 depending on rounding; v3 of history-of-crypto came out 2 frames long and 67 ms out of sync
     # from exactly that). Audio trims are sample-exact seconds at full precision.
@@ -176,7 +181,8 @@ def main() -> None:
         fc.append(f"[0:a]atrim=start={prev:.6f}:end={lo:.6f},asetpts=PTS-STARTPTS[a{i}a];")
         order.append(f"[v{i}a][a{i}a]")
         fc.append(f"[{i+1}:v]setpts=PTS-STARTPTS[v{i}w];")
-        fc.extend(window_audio(lo, hi, pauses, f"{n+1}:a", sr, layout, f"a{i}w"))
+        fc.extend(window_audio(lo, hi, pauses, f"{n+1}:a", sr, layout, f"a{i}raw"))
+        fc.append(f"[a{i}raw]{to_final_level}[a{i}w];")
         order.append(f"[v{i}w][a{i}w]")
         prev = hi
     fc.append(f"[0:v]trim=start_frame={fr(prev)},setpts=PTS-STARTPTS[vz];")
@@ -191,13 +197,7 @@ def main() -> None:
            "-c:v", "libx264", "-crf", str(args.crf), "-preset", "medium", "-pix_fmt", "yuv420p", "-r", str(fps),
            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", args.out]
     print("encoding ->", args.out, flush=True)
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    try:
-        os.remove(fc_path)
-    except OSError:
-        pass
-    if r.returncode != 0:
-        print("FFMPEG FAIL:\n", r.stderr[-2500:]); sys.exit(1)
+    encode_final(cmd, fc_path, args.out)
     vd, ad = stream_dur(args.out, "v"), stream_dur(args.out, "a")
     pd = stream_dur(args.prev_final, "v")
     print(f"DONE  video {vd:.3f}s / audio {ad:.3f}s (previous FINAL {pd:.3f}s, delta {vd-pd:+.3f}s)  "

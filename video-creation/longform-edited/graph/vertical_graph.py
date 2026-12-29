@@ -451,11 +451,11 @@ def v_mix(state: VerticalState) -> C.NodeUpdate:
         rc, res = C.run_streaming([sys.executable, "-u", str(G.MIX_MUSIC), str(proj), "--video", str(video), "--out", str(out)], state, node)
         if rc != 0 or not out.is_file():
             return C.fail_node(state, node, "mix_music.py failed on the vertical", res)
-    return {"steps": C.record_step(state, node, "ran", f"{out.name} mixed (same beds + SFX as the 16:9)")}
+    return G.leveled(state, node, out, f"{out.name} mixed (same beds + SFX as the 16:9)")
 
 
 def v_verify_final(state: VerticalState) -> C.NodeUpdate:
-    """Phase 5: duration/fps/audio parity with the 16:9 FINAL, portrait dimensions, and the MANDATORY face-centring
+    """Phase 5: duration/fps parity with the 16:9 FINAL, YouTube's loudness, portrait dimensions, and the MANDATORY face-centring
     check: one frame from EVERY face window of the rendered vertical, face detected and centred (35-65% of width)."""
     node = "v_verify_final"
     proj, scope = _proj(state), state.get("scope", "ALL")
@@ -477,9 +477,7 @@ def v_verify_final(state: VerticalState) -> C.NodeUpdate:
     if not G.has_audio_stream(mixed):
         probs.append("no audio")
     lv, pv = G.measure_lufs(mixed)
-    l169, _ = G.measure_lufs(final169)
-    if lv is not None and l169 is not None and abs(lv - l169) > 0.5:
-        probs.append(f"loudness {lv} vs 16:9 {l169} LUFS")
+    probs += G.sound_faults(lv, pv)   # not "the same as the 16:9": a 16:9 delivered before 2026-12-28 is quiet itself
     # face centring, every FACE window, on the RENDER (paused-spine times)
     meta, _ = G.paused_meta(proj, scope)
     # each pause's own `dur` (the sidecar's note): a clip insert or beat pause is not pause_s long (bullish-on-kaspa, 2026-11-05:
@@ -528,7 +526,7 @@ def v_verify_final(state: VerticalState) -> C.NodeUpdate:
             if bad:
                 probs.append("visual-qa on the face frames: " + "; ".join(f"{Path(a.get('path', '?')).name}: {', '.join(a.get('defects') or [])[:100]}" for a in bad[:4]))
     C.write_json_atomic(_vprev(proj) / "verify-final.json", {"vertical": str(mixed), "duration_s": d, "final_16x9_s": d169, "dims": dims,
-                                                            "lufs": lv, "lufs_16x9": l169, "peak": pv, "faces": face_report, "problems": probs})
+                                                            "lufs": lv, "peak": pv, "faces": face_report, "problems": probs})
     if probs:
         return C.fail_node(state, node, "vertical does not verify: " + "; ".join(probs))
     return {"steps": C.record_step(state, node, "ran", f"{mixed.name}: {d:.2f}s, 1080x1920, {lv} LUFS, faces "

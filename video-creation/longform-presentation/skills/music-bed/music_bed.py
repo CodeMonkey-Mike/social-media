@@ -27,6 +27,8 @@ from scipy.io import wavfile
 # Types: the checker's environment has no numpy or scipy, so an audio array is typed Any.
 
 VC = Path(__file__).resolve().parents[3]  # video-creation/
+sys.path.insert(0, str(VC / "skills" / "loudness"))
+from youtube_level import level_or_stop  # noqa: E402
 INTRO = VC / "assets/intro-outro/music/musical intro.mp3"
 LIBRARY = VC / "assets/music/library.json"
 SR = 48000
@@ -184,6 +186,7 @@ def main() -> None:
                                        "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", str(p)],
                                       capture_output=True, text=True).stdout.strip()
     fi, fo = frames(video), frames(out)
+    level_or_stop(out)
     print(f"{out}\nvideo frames {fo} (master {fi}) {'OK' if fi == fo else 'MISMATCH'}")
 
 

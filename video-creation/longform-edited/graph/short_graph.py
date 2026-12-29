@@ -1213,7 +1213,7 @@ def s_mix(state: ShortState) -> C.NodeUpdate:
         rc, res = C.run_streaming([sys.executable, "-u", str(MIX_SHORT), str(proj), "--video", str(video), "--work", str(_work(proj)), "--out", str(out)], state, node)
         if rc != 0 or not out.is_file():
             return C.fail_node(state, node, "mix_short.py failed", res)
-    return {"steps": C.record_step(state, node, "ran", f"{out.name}: VO spans crossfaded + shared CTA + bed")}
+    return G.leveled(state, node, out, f"{out.name}: VO spans crossfaded + shared CTA + bed")
 
 
 def _uncovered_16x9_covers(proj: Path, scope: str, min_frames: float = 1.5) -> list[tuple[float, float]]:
@@ -1315,8 +1315,7 @@ def s_verify_final(state: ShortState) -> C.NodeUpdate:
     except ImportError:
         pass
     lu, pk = G.measure_lufs(mixed)
-    if pk is not None and pk > -0.1:
-        probs.append(f"peak {pk} dBFS")
+    probs += G.sound_faults(lu, pk)
     r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", f"{max(0, d - OUTRO_S + 0.2):.2f}", "-t", f"{OUTRO_S - 0.4:.2f}", "-i", str(mixed), "-af",
                         "astats=metadata=1:reset=0,ametadata=print:key=lavfi.astats.Overall.RMS_level", "-f", "null", "-"], capture_output=True, text=True)
     rms = re.findall(r"RMS_level=(-?[\d.]+|-inf)", r.stderr)

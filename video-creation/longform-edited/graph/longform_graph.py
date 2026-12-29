@@ -68,6 +68,7 @@ from edit_plan import edit_plan as edit_plan  # noqa: E402  the edit plan's node
 from end_card_hold import end_hold_extra as end_hold_extra  # noqa: E402  (vertical_graph and short_graph reach it here too)
 from enhance_speech import (  # noqa: E402  the nodes of the enhanced sound, with the last gate of the spine
     enhance_handoff as enhance_handoff, gate_spine as gate_spine, enhance_remux as enhance_remux)
+from final_sound import leveled as leveled, measure_lufs as measure_lufs, sound_faults as sound_faults  # noqa: E402  (vertical, short too)
 from longform_state import LongformState as LongformState, project_dir as _proj, redo_requested as _redo  # noqa: E402
 from media_probe import count_frames, probe_duration as probe_duration  # noqa: E402
 from middle_frame import mid_frame as _mid_frame  # noqa: E402
@@ -388,7 +389,7 @@ def mix_audio(state: LongformState) -> C.NodeUpdate:
     peak = json.loads(side.read_text(encoding="utf-8")).get("peak_out_dbfs") if side.is_file() else None
     if peak is not None and peak > -0.1:
         return C.fail_node(state, node, f"mixed draft clips (peak {peak} dBFS); lower --sfx-db / bed seats and re-drive")
-    return {"steps": C.record_step(state, node, "ran", f"{out.name} ({d_out:.2f}s, peak {peak} dBFS) from MUSIC-PLAN + event-log SFX")}
+    return leveled(state, node, out, f"{out.name} ({d_out:.2f}s, peak {peak} dBFS before leveling) from MUSIC-PLAN + event-log SFX")
 
 
 def _mixed_or_plain(draft: Path):
@@ -436,19 +437,12 @@ def final_render(state: LongformState) -> C.NodeUpdate:
         if rc != 0 or not mixed.is_file():
             return C.fail_node(state, node, "mix_music.py failed on the final render", out)
     d = probe_duration(mixed) or 0.0
-    return {"steps": C.record_step(state, node, "ran", f"{final.name} (crf 18) + music/SFX -> {mixed.name} ({d:.2f}s)")}
-
-
-def measure_lufs(path: Path):
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True)
-    m = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
-    p = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", r.stderr)
-    return (float(m[-1]) if m else None), (float(p[-1]) if p else None)
+    return leveled(state, node, mixed, f"{final.name} (crf 18) + music/SFX -> {mixed.name} ({d:.2f}s)")
 
 
 def verify_final(state: LongformState) -> C.NodeUpdate:
     """Wave F node 2: pure code. The mixed final == the paused spine (duration +-0.3 s), fps 30, audio present,
-    loudness within 1 dB of the approved mixed draft (audio parity), peak under 0 dBFS, no WIP watermark marker
+    YouTube's loudness (skills/loudness), peak under 0 dBFS, no WIP watermark marker
     in the comp (comp-build §11). Persisted to _previews/verify-final.json."""
     node = "verify_final"
     proj, scope = _proj(state), state.get("scope", "ALL")
@@ -471,13 +465,7 @@ def verify_final(state: LongformState) -> C.NodeUpdate:
     if not has_audio_stream(mixed):
         probs.append("no audio stream")
     lf, pk = measure_lufs(mixed)
-    draft = _latest_draft(proj)
-    dm = _mixed_or_plain(draft) if draft else None
-    ld = measure_lufs(dm)[0] if dm and dm.is_file() else None
-    if lf is not None and ld is not None and abs(lf - ld) > 1.0:
-        probs.append(f"loudness {lf} LUFS vs approved draft {ld} LUFS")
-    if pk is not None and pk > -0.1:
-        probs.append(f"peak {pk} dBFS (clipping)")
+    probs += sound_faults(lf, pk)
     comp = REMOTION / "src" / f"{pascal(proj.name)}.tsx"
     # WIP as its own token only: a highlight-wipe constant (HL_WIPE, growth-scale-up 10-28) is not a watermark
     if comp.is_file() and re.search(r"(?<![A-Za-z])WIP(?![A-Za-z])|WATERMARK", comp.read_text(encoding="utf-8", errors="replace")):
@@ -490,7 +478,7 @@ def verify_final(state: LongformState) -> C.NodeUpdate:
             probs.append("b-roll freezes / skips frames in the render (check_broll_motion.py): re-render with render_comp.py's default "
                          "--ov-cache-mb (3072 since 2026-10-20; if 3072 froze it, pass --ov-cache-mb 4096), never the old 400 MB cap")
     C.write_json_atomic(proj / "_previews" / "verify-final.json", {"final": str(mixed), "duration_s": d, "spine_s": ds, "lufs": lf, "peak_dbfs": pk,
-                                                                   "draft_lufs": ld, "problems": probs})
+                                                                   "problems": probs})
     if probs:
         return C.fail_node(state, node, "final does not verify: " + "; ".join(probs))
     return {"steps": C.record_step(state, node, "ran", f"{mixed.name} verified ({d:.2f}s, {lf} LUFS, peak {pk} dBFS)")}

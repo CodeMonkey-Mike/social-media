@@ -12,10 +12,14 @@ sample-exact (atrim + concat, 8 ms fades at the inserted edges). cue_scenes.py p
   paused time of an EDIT time t  =  t + sum(dur of pauses with at <= t)
   a chapter card starts AT its pause (t_paused = at + earlier pauses), the chapter's first word follows the silence.
 """
-import json, os, subprocess
+import json, os, subprocess, sys
+from pathlib import Path
 from typing import Any
 
 from spotlight_types import Timeline
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "skills" / "loudness"))
+from youtube_level import level_or_stop  # noqa: E402
 
 FADE = 0.008   # s, the declick fade on an EDIT slice edge that meets an inserted silence (the desilencer's value)
 
@@ -92,3 +96,16 @@ def describe(tl: Timeline) -> str:
     s = (f"middle window EDIT {tl['head']:.3f} -> {tl['tail']:.3f} s"
          f" (+ {len(tl['pauses'])} chapter pauses = {tl['pause_total']:.2f} s) = {tl['middle_frames']} frames @ {tl['fps']}")
     return s
+
+
+def encode_final(cmd: list[str], fc_path: str, out: str) -> None:
+    """Run the encode of a FINAL (stitch.py, splice.py), drop its filter file, and bring the result to YouTube's level."""
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        os.remove(fc_path)
+    except OSError:
+        pass
+    if r.returncode != 0:
+        print("FFMPEG FAIL:\n", r.stderr[-2500:])
+        sys.exit(1)
+    level_or_stop(Path(out))
