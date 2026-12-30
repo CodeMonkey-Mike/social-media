@@ -12,7 +12,8 @@ def _same_clips(pauses: Sequence[Any], inserts: Sequence[ClipInsert]) -> bool:
 
 
 def _same_beats(pauses: Sequence[Any], beats: Sequence[BeatPause]) -> bool:
-    have = sorted((round(float(p["dur"]), 2), str(p["beat"])) for p in pauses if p.get("beat"))
+    """By the length that was asked for: `dur` is that length in whole frames (1.46 s is baked as 1.4667 s)."""
+    have = sorted((round(float(p.get("dur_exact") or p["dur"]), 2), str(p["beat"])) for p in pauses if p.get("beat"))
     return have == sorted((round(b.seconds, 2), b.label) for b in beats)
 
 

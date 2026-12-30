@@ -64,11 +64,13 @@ def main() -> None:
     spine, out = Path(a.spine), Path(a.out)
     if not spine.is_file():
         print(f"FATAL: {spine} missing", file=sys.stderr); sys.exit(2)
+    num, den = probe(spine, "stream=r_frame_rate", "v:0").splitlines()[0].split("/")
+    fps = float(num) / float(den)
     cards_meta = json.loads(Path(a.cards_json).read_text(encoding="utf-8"))
     pause_s = float(cards_meta.get("pause_s") or 1.5)
     # a card pause carries {"card": label}, a beat pause (a braam between sentences) {"beat": label}: both pass through
     pauses: list[dict[str, Any]] = [{"at": float(p["at"]), "planned": p.get("planned"), "dur": float(p.get("dur") or pause_s),
-               **{k: p[k] for k in ("card", "beat") if k in p}, "sits_in": p.get("sits_in")} for p in cards_meta.get("pauses") or []]
+               **{k: p[k] for k in ("card", "beat", "dur_exact") if k in p}, "sits_in": p.get("sits_in")} for p in cards_meta.get("pauses") or []]
     bad = []
     for item in a.insert:
         # "t:clip:label"; the clip path may carry a Windows drive colon (C:/...), so the label is the LAST field and the
@@ -84,7 +86,7 @@ def main() -> None:
         if not has_audio:
             bad.append(f"{label}: {clip.name} has NO audio stream; a spliced clip must carry its own voice"); continue
         dur = float(probe(clip, "format=duration") or 0)
-        at, where = snap(spine, t)
+        at, where = snap(spine, t, fps)
         if at is None:
             bad.append(f"{label} @{t}: {where}"); continue
         pauses.append({"at": at, "planned": t, "dur": round(dur, 3), "clip": str(clip.resolve()), "label": label, "sits_in": where})
@@ -98,12 +100,10 @@ def main() -> None:
         print("DRY-RUN pauses:", json.dumps([{k: v for k, v in p.items() if k in ("at", "dur", "card", "label")} for p in pauses]))
         return
     src_dur = float(probe(spine, "format=duration") or 0)
-    num, den = probe(spine, "stream=r_frame_rate", "v:0").splitlines()[0].split("/")
-    fps = float(num) / float(den)
     # FRAME-EXACT (2026-10-11): every pause is a whole number of frames, rounded UP so a clip's audio is never cut short
     import math
     for p in pauses:
-        p["dur_exact"] = p["dur"]
+        p.setdefault("dur_exact", p["dur"])
         p["frames"] = max(1, math.ceil(p["dur"] * fps - 1e-6))
         p["dur"] = round(p["frames"] / fps, 6)
 
