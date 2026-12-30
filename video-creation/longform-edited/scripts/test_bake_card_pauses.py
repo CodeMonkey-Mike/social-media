@@ -3,6 +3,7 @@
 Before 2026-12-29 a pause could sit between two frames: the picture of each piece was then up to a frame longer than its sound,
 and many pauses added up (robinhood: 29 pauses, 0.23 s)."""
 import json
+import shutil
 import subprocess
 import sys
 from array import array
@@ -15,6 +16,7 @@ import bake_card_pauses as B
 
 SCRIPT = Path(B.__file__)
 GAPS = [i + 0.713 for i in range(1, 13)]    # twelve silences of 0.2 s, none of them starting on a frame
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="makes a real film; GitHub's check machine has no ffmpeg")
 
 
 @pytest.fixture(scope="module")
@@ -36,6 +38,7 @@ def last_tone_start(film: Path) -> float:
     return quiet / 8000
 
 
+@needs_ffmpeg
 def test_twelve_pauses_do_not_move_the_voice(spine: Path, tmp_path: Path) -> None:
     out = tmp_path / "paused.mp4"
     cards = ",".join(f"{g + 0.1:.3f}@1.46:BRAAM-{i}" for i, g in enumerate(GAPS))
@@ -50,6 +53,7 @@ def test_twelve_pauses_do_not_move_the_voice(spine: Path, tmp_path: Path) -> Non
     assert last_tone_start(out) - last_tone_start(spine) == pytest.approx(added, abs=0.003)
 
 
+@needs_ffmpeg
 def test_a_hold_after_the_last_word_starts_on_a_frame_that_exists(tmp_path: Path) -> None:
     film = tmp_path / "end.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=black:s=64x36:r=30:d=4", "-f", "lavfi", "-i",
@@ -58,6 +62,7 @@ def test_a_hold_after_the_last_word_starts_on_a_frame_that_exists(tmp_path: Path
     assert at is not None and at <= 4 - 2 / 30 + 1e-6, where
 
 
+@needs_ffmpeg
 def test_the_clip_baker_keeps_the_frames_of_a_beat_pause(spine: Path, tmp_path: Path) -> None:
     """It reads the card baker's sidecar, whose 1.46 s is 1.466667 there: counted again from that number it was 45 frames, not 44."""
     clip, cards, out = tmp_path / "clip.mp4", tmp_path / "cards.json", tmp_path / "all.mp4"
