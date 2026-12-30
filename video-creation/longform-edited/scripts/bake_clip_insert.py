@@ -104,7 +104,7 @@ def main() -> None:
     import math
     for p in pauses:
         p.setdefault("dur_exact", p["dur"])
-        p["frames"] = max(1, math.ceil(p["dur"] * fps - 1e-6))
+        p["frames"] = max(1, math.ceil(float(p["dur_exact"]) * fps - 1e-6))
         p["dur"] = round(p["frames"] / fps, 6)
 
     src_v = float((probe(spine, "stream=duration", "v:0").splitlines() or ["0"])[0] or src_dur)

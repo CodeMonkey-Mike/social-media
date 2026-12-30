@@ -50,6 +50,18 @@ def test_twelve_pauses_do_not_move_the_voice(spine: Path, tmp_path: Path) -> Non
     assert last_tone_start(out) - last_tone_start(spine) == pytest.approx(added, abs=0.003)
 
 
+def test_the_clip_baker_keeps_the_frames_of_a_beat_pause(spine: Path, tmp_path: Path) -> None:
+    """It reads the card baker's sidecar, whose 1.46 s is 1.466667 there: counted again from that number it was 45 frames, not 44."""
+    clip, cards, out = tmp_path / "clip.mp4", tmp_path / "cards.json", tmp_path / "all.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(spine), "-t", "2", "-c", "copy", str(clip)], check=True)
+    cards.write_text(json.dumps({"pause_s": 1.5, "pauses": [{"at": 2.8, "planned": 2.8, "dur": 1.466667, "dur_exact": 1.46, "beat": "BRAAM-1"}]}), encoding="utf-8")
+    r = subprocess.run([sys.executable, str(SCRIPT.with_name("bake_clip_insert.py")), str(spine), "--cards-json", str(cards), "--insert", f"5.8:{clip}:CLIP-1",
+                        "--out", str(out)], capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stdout + r.stderr
+    beat = next(p for p in json.loads(out.with_suffix(".json").read_text(encoding="utf-8"))["pauses"] if p.get("beat"))
+    assert beat["frames"] == 44 and beat["dur_exact"] == 1.46
+
+
 def test_a_trough_too_short_for_a_frame_keeps_its_own_points() -> None:
     assert B.in_trough(1.001, 1.031, 30.0) == [1.001, 1.006, 1.011, 1.016, 1.021, 1.026, 1.031]
     assert B.in_trough(1.0, 1.1, 30.0) == [1.0, 1.033333, 1.066667, 1.1]
