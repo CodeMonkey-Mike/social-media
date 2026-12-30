@@ -6,7 +6,7 @@ bake_card_pauses.py — insert the title-card pauses into the FINAL spine (longf
 Each chapter with a title card gets a freeze + silence of --pause seconds inserted in the SILENCE TROUGH just
 before the chapter's first word (comp-build.md §5/§13a: "the pause goes in the silence BETWEEN the words",
 never mid-word; lint-pause-silence.py is the gate). The insert point is SNAPPED: the script RMS-scans
-[t-0.8, t+0.3] in 10 ms bins (the lint's own method, threshold -45 dB) and takes the center of the trough
+[t-0.8, t+0.3] in 10 ms bins (the lint's own method, threshold -45 dB) and takes the quietest FRAME TIME of the trough
 nearest the planned time; a boundary with no trough FAILS (exit 1) and prints what it measured.
 
 Usage: python bake_card_pauses.py <spine.mp4> --cards "40.22:CH2 NOT AN L2,137.58:CH3 WHERE IT STANDS"
@@ -21,6 +21,7 @@ BAKED <out> dur=X (+N*P) · PROGRESS 100%
 import argparse
 import io
 import json
+import math
 import re
 import subprocess
 import sys
@@ -44,8 +45,34 @@ def rms_bins(spine: Path, start: float, length: float) -> list[tuple[float, floa
     return [(start + i * 0.01, v) for i, v in enumerate(vals)]
 
 
-def snap(spine: Path, t: float) -> tuple[float | None, str]:
-    """Center of the silence trough nearest the planned time t (search [t-0.8, t+0.3])."""
+def in_trough(lo: float, hi: float, fps: float) -> list[float]:
+    """The frame times inside a trough. A pause between two frames makes the picture of every piece a part of a frame longer
+    than its sound: 29 such pauses moved the voice 0.23 s (robinhood 2026-12-29). A trough without a frame time gives its 5 ms steps."""
+    first, last = math.ceil(lo * fps - 1e-6), math.floor(hi * fps + 1e-6)
+    return [round(n / fps, 6) for n in range(first, last + 1)] or five_ms_steps(lo, hi)
+
+
+def five_ms_steps(lo: float, hi: float) -> list[float]:
+    return [round(lo + i * 0.005, 3) for i in range(int((hi - lo) / 0.005 + 1e-6) + 1)]
+
+
+def quietest_point(spine: Path, lo: float, hi: float, fps: float) -> tuple[float | None, str]:
+    """The best place for a pause INSIDE a trough, by the gate's own containment metric (its bins start at at-0.15, so a
+    30 ms trough only passes at the point whose 3-bin guard is entirely inside it)."""
+    # a pause holds the frame it starts on, so it starts at least two frames before the film ends (a hold after the last word)
+    end = min(hi, float(probe(spine, "format=duration") or hi) - 2 / fps)
+    if end < lo:
+        return None, f"trough {lo:.3f}-{hi:.3f} is past the film's last frame"
+    guard, at = min((containment(spine, x), x) for x in in_trough(lo, end, fps))
+    if guard > THRESH:   # no frame time is inside the quiet: a narrow trough keeps the exact point it always had
+        guard, at = min((containment(spine, x), x) for x in five_ms_steps(lo, end))
+    if guard > THRESH:
+        return None, f"trough {lo:.3f}-{hi:.3f} too narrow for the gate's 30 ms guard (best {guard:.1f} dB @{at})"
+    return at, f"trough {lo:.3f}-{hi:.3f}, gate guard {guard:.1f} dB"
+
+
+def snap(spine: Path, t: float, fps: float = 30.0) -> tuple[float | None, str]:
+    """The quietest frame time in the silence trough nearest the planned time t (search [t-0.8, t+0.3])."""
     bins = rms_bins(spine, max(0.0, t - 0.8), 1.1)
     runs, cur = [], None
     for bt, v in bins:
@@ -61,17 +88,7 @@ def snap(spine: Path, t: float) -> tuple[float | None, str]:
         deepest = min(bins, key=lambda b: b[1]) if bins else (t, 0.0)
         return None, f"no silence trough (<= {THRESH} dB, >= 30 ms) within [{t - 0.8:.2f}, {t + 0.3:.2f}]; deepest bin {deepest[1]:.1f} dB @{deepest[0]:.2f}"
     best = min(runs, key=lambda r: min(abs(t - r[0]), abs(t - r[1]), 0 if r[0] <= t <= r[1] else 9))
-    # refine INSIDE the trough with the gate's own containment metric (its bins start at at-0.15, so a
-    # 30 ms trough only passes at the point whose 3-bin guard is entirely inside it): pick the quietest
-    cands: list[tuple[float, float]] = []
-    x = best[0]
-    while x <= best[1] + 1e-9:
-        cands.append((containment(spine, round(x, 3)), round(x, 3)))
-        x += 0.005
-    guard, at = min(cands)
-    if guard > THRESH:
-        return None, f"trough {best[0]:.3f}-{best[1]:.3f} too narrow for the gate's 30 ms guard (best {guard:.1f} dB @{at})"
-    return at, f"trough {best[0]:.3f}-{best[1]:.3f}, gate guard {guard:.1f} dB"
+    return quietest_point(spine, best[0], best[1], fps)
 
 
 def containment(spine: Path, at: float) -> float:
@@ -85,6 +102,22 @@ def containment(spine: Path, at: float) -> float:
     mid = min(range(len(vals)), key=lambda i: abs(times[i] - (at - 0.005)))
     guard = vals[max(0, mid - 1):mid + 2]
     return max(guard) if guard else 0.0
+
+
+def pause_filter(cuts: list[tuple[float, float]], fps: float, sr: str, ch: str) -> str:
+    """One sync-safe filter_complex: the pieces of the film with a held frame + silence at each (time, seconds) of `cuts`, one concat.
+    The picture is cut half a frame early, so the frame AT a cut always belongs to the piece after it; the sound at the cut."""
+    half, parts, prev = 0.5 / fps, list[tuple[str, str]](), 0.0
+    for at, dur in cuts:
+        parts.append((f"[0:v]trim=start={max(0.0, prev - half):.6f}:end={at - half:.6f},setpts=PTS-STARTPTS",
+                      f"[0:a]atrim=start={prev:.6f}:end={at:.6f},asetpts=PTS-STARTPTS"))
+        parts.append((f"[0:v]trim=start={at - half:.6f}:end={at + 1.5 / fps:.6f},setpts=PTS-STARTPTS,loop=loop=-1:size=1:start=0,"
+                      f"setpts=N/({fps:g}*TB),trim=end_frame={round(dur * fps)},setpts=PTS-STARTPTS",
+                      f"anullsrc=r={sr}:cl={ch},atrim=duration={dur:.6f},asetpts=PTS-STARTPTS"))
+        prev = at
+    parts.append((f"[0:v]trim=start={max(0.0, prev - half):.6f},setpts=PTS-STARTPTS", f"[0:a]atrim=start={prev:.6f},asetpts=PTS-STARTPTS"))
+    pieces = ";".join(f"{v}[v{k}];{a}[a{k}]" for k, (v, a) in enumerate(parts))
+    return f"{pieces};{''.join(f'[v{k}][a{k}]' for k in range(len(parts)))}concat=n={len(parts)}:v=1:a=1[vo][ao]"
 
 
 def main() -> None:
@@ -119,42 +152,26 @@ def main() -> None:
     pauses, bad = [], []
     for t, label, bdur in cards:
         kind = {"beat": label} if bdur else {"card": label}
-        dur = bdur or a.pause
+        asked = bdur or a.pause
+        dur = round(math.ceil(asked * fps - 1e-6) / fps, 6)   # whole frames, as bake_clip_insert.py does
         if t.endswith("!"):
             at = round(float(t[:-1]), 3)
-            pauses.append({"at": at, "planned": at, "dur": dur, **kind,
+            pauses.append({"at": at, "planned": at, "dur": dur, "dur_exact": asked, **kind,
                            "sits_in": f"WAIVED exact cut (guard {containment(spine, at):.1f} dB; card_cut_waivers)"})
             print(f"PAUSE-WAIVED {label} at={at} (exact, no snap; guard {containment(spine, at):.1f} dB)")
             continue
         t = float(t)
-        at, where = snap(spine, t)
+        at, where = snap(spine, t, fps)
         if at is None:
             bad.append(f"{label} @{t}: {where}")
             continue
-        pauses.append({"at": at, "planned": t, "dur": dur, **kind, "sits_in": where})
+        pauses.append({"at": at, "planned": t, "dur": dur, "dur_exact": asked, **kind, "sits_in": where})
         print(f"PAUSE-SNAP {label} planned={t} at={at} dur={dur} {where}")
     if bad:
         for b in bad:
             print(f"FAIL  {b}")
         sys.exit(1)
-    # sync-safe filter_complex: segments + (freeze frame + silence) per pause, one concat
-    fparts, order, prev, k = [], [], 0.0, 0
-    for _, pz in enumerate(pauses):
-        at, P = pz["at"], pz["dur"]
-        fparts.append(f"[0:v]trim=start={prev:.3f}:end={at:.3f},setpts=PTS-STARTPTS[v{k}];"
-                      f"[0:a]atrim=start={prev:.3f}:end={at:.3f},asetpts=PTS-STARTPTS[a{k}]")
-        order += [f"[v{k}][a{k}]"]
-        k += 1
-        fparts.append(f"[0:v]trim=start={at:.3f}:end={at + 2 / fps:.3f},setpts=PTS-STARTPTS,loop=loop=-1:size=1:start=0,"
-                      f"trim=duration={P:.3f},setpts=PTS-STARTPTS[v{k}];"
-                      f"anullsrc=r={sr}:cl={ch},atrim=duration={P:.3f},asetpts=PTS-STARTPTS[a{k}]")
-        order += [f"[v{k}][a{k}]"]
-        k += 1
-        prev = at
-    fparts.append(f"[0:v]trim=start={prev:.3f},setpts=PTS-STARTPTS[v{k}];[0:a]atrim=start={prev:.3f},asetpts=PTS-STARTPTS[a{k}]")
-    order += [f"[v{k}][a{k}]"]
-    k += 1
-    fc = ";".join(fparts) + ";" + "".join(order) + f"concat=n={k}:v=1:a=1[vo][ao]"
+    fc = pause_filter([(p["at"], p["dur"]) for p in pauses], fps, sr, ch)
     out.parent.mkdir(parents=True, exist_ok=True)
     r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(spine), "-filter_complex", fc, "-map", "[vo]", "-map", "[ao]",
                         "-r", f"{fps:g}", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
