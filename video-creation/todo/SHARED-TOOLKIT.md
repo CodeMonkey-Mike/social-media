@@ -17,7 +17,8 @@ _The full record of what was done, phase by phase, is in
   "default off, opt in per project" rule of `workflow-enhancements/trim-the-harness.md`.
 - **In it:** `watch` (on in every project) and `excalidraw-diagram` (on in `system-design` and here). Each was a
   clone in `~/.claude/skills/` holding edits of Mike's that were never committed; those edits are commits in the
-  toolkit now, and the old folders went to the Recycle Bin.
+  toolkit now, and the old folders went to the Recycle Bin. (Since 2026-12-29 `excalidraw-diagram` is no longer in the
+  toolkit or on here: only `system-design` uses it, so it lives in that folder's `.claude/skills/`.)
 - **Checked:** Claude Code loads a plugin straight from the toolkit folder (no copy), so pipelines and Claude run the
   same file. A fresh session in the `Claude` folder lists 25 skills, down from 40.
 - **Phase 2, done the same day:** the ChatGPT image tools (the 13 Python files that were in `repurpose/`, and
