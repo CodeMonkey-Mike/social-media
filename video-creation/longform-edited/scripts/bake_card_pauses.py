@@ -75,9 +75,13 @@ def snap(spine: Path, t: float, fps: float = 30.0) -> tuple[float | None, str]:
     best = min(runs, key=lambda r: min(abs(t - r[0]), abs(t - r[1]), 0 if r[0] <= t <= r[1] else 9))
     # refine INSIDE the trough with the gate's own containment metric (its bins start at at-0.15, so a
     # 30 ms trough only passes at the point whose 3-bin guard is entirely inside it): pick the quietest
-    guard, at = min((containment(spine, x), x) for x in in_trough(best[0], best[1], fps))
+    # a pause holds the frame it starts on, so it starts at least two frames before the film ends (a hold after the last word)
+    hi = min(best[1], float(probe(spine, "format=duration") or best[1]) - 2 / fps)
+    if hi < best[0]:
+        return None, f"trough {best[0]:.3f}-{best[1]:.3f} is past the film's last frame"
+    guard, at = min((containment(spine, x), x) for x in in_trough(best[0], hi, fps))
     if guard > THRESH:   # no frame time is inside the quiet: a narrow trough keeps the exact point it always had
-        guard, at = min((containment(spine, x), x) for x in five_ms_steps(best[0], best[1]))
+        guard, at = min((containment(spine, x), x) for x in five_ms_steps(best[0], hi))
     if guard > THRESH:
         return None, f"trough {best[0]:.3f}-{best[1]:.3f} too narrow for the gate's 30 ms guard (best {guard:.1f} dB @{at})"
     return at, f"trough {best[0]:.3f}-{best[1]:.3f}, gate guard {guard:.1f} dB"

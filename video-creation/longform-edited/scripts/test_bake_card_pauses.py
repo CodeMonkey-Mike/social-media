@@ -50,6 +50,14 @@ def test_twelve_pauses_do_not_move_the_voice(spine: Path, tmp_path: Path) -> Non
     assert last_tone_start(out) - last_tone_start(spine) == pytest.approx(added, abs=0.003)
 
 
+def test_a_hold_after_the_last_word_starts_on_a_frame_that_exists(tmp_path: Path) -> None:
+    film = tmp_path / "end.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=black:s=64x36:r=30:d=4", "-f", "lavfi", "-i",
+                    "aevalsrc='if(gt(t,3.6),0,0.3*sin(2*PI*440*t))':s=48000:d=4", "-c:v", "libx264", "-c:a", "aac", "-shortest", str(film)], check=True)
+    at, where = B.snap(film, 3.95)
+    assert at is not None and at <= 4 - 2 / 30 + 1e-6, where
+
+
 def test_the_clip_baker_keeps_the_frames_of_a_beat_pause(spine: Path, tmp_path: Path) -> None:
     """It reads the card baker's sidecar, whose 1.46 s is 1.466667 there: counted again from that number it was 45 frames, not 44."""
     clip, cards, out = tmp_path / "clip.mp4", tmp_path / "cards.json", tmp_path / "all.mp4"
