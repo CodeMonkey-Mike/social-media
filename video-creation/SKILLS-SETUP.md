@@ -4,17 +4,17 @@ The shared skills under `video-creation/skills/` are committed to the repo, so t
 checkout. But they call **external tooling that is NOT in the repo** and must be installed once per
 machine. This file is that install list.
 
-## The shared toolkit (`/watch`, `excalidraw-diagram`, `chatgpt-image`, `higgsfield`, the agent launcher)
+## The shared toolkit (`/watch`, `chatgpt-image`, `higgsfield`, the agent launcher)
 
 Skills that several projects use are NOT in this repo. They live in the toolkit repo beside it,
 `C:\Users\mnede\Documents\Claude\monkeystack` (one small plugin per tool, each off by default).
 
 1. Clone it beside this repo, with that folder name.
 2. `claude plugin marketplace add "C:\Users\mnede\Documents\Claude\monkeystack"`
-3. `claude plugin install <name>@monkeystack` for `watch`, `excalidraw-diagram`, `chatgpt-image`, `harness-check` and
+3. `claude plugin install <name>@monkeystack` for `watch`, `chatgpt-image`, `harness-check` and
    `higgsfield`
 4. `watch` is switched on for every project in `~/.claude/settings.json`
-   (`"enabledPlugins": {"watch@monkeystack": true}`). `excalidraw-diagram`, `chatgpt-image`, `harness-check` and
+   (`"enabledPlugins": {"watch@monkeystack": true}`). `chatgpt-image`, `harness-check` and
    `higgsfield` are switched on for this repo by `.claude/settings.json`, which is committed.
    `harness-check` has no skill: it is a hook plus the check that `.githooks/pre-commit` runs through
    `scripts/check-harness.py` (agent descriptions of 200 characters at most, CLAUDE.md size; this repo's limits are
