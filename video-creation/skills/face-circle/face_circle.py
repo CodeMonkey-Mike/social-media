@@ -30,6 +30,9 @@ from cache_path import cache_path  # noqa: E402
 SIZE, FPS = 740, 30
 WARM_UP = 5                      # frames read and dropped before a clip: after a jump into the video the first one can be the next picture
 LEAD_S, TAIL_S = 0.3, 0.6        # room for the pop-in and for the way out
+# the recordings are BT.709; a clip without these tags is read as BT.601, and his teal wall came out blue (feature-map, 2027-01-01)
+COLOUR = ["-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,"
+          "setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709"]
 MAX_MISSING = 0.1                # more frames than this without a face = the wrong webcam rectangle, or he left
 Box = tuple[int, int, int, int]
 
@@ -88,7 +91,7 @@ def write_clip(frames: Iterator[Any], corners: Any, side: float, out: Path) -> N
     import cv2
     import numpy as np
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{SIZE}x{SIZE}", "-r", str(FPS), "-i", "-",
-           "-c:v", "libx264", "-crf", "12", "-preset", "medium", "-g", "15", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)]
+           *COLOUR, "-c:v", "libx264", "-crf", "12", "-preset", "medium", "-g", "15", "-movflags", "+faststart", str(out)]
     k = SIZE / side
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as p:
         assert p.stdin is not None
