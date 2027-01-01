@@ -13,6 +13,7 @@ thumbnail/
   thumbnail.md              this file
   thumb_kit.py              shared pieces: plates, person cut-out, headline, coin badges, rows layout, export
   blue.png                  Mike's blue style reference (a third-party thumbnail, never shipped as-is)
+  plates/ai-live-mike.png   Mike's cut-out for the AI Engineering Simplified streams
   plates/blue.png           that reference with its person + text removed: THE background (make_plate)
   <YYYY-MM-DD>-<slug>/      one folder per stream
     source.png              the starting image, if any (logos lifted from it)
@@ -208,6 +209,24 @@ Mike approved the result ("This one actually looks very good").
   Lower it until his arm runs off the bottom edge with no hard diagonal cut.
 - **Check the likeness before handing it over.** The model can age or roughen his skin. Tell Mike to judge whether it
   still looks like him.
+
+## The AI Engineering Simplified livestream look (Mike, 2027-01-01)
+
+That channel's streams have their own look, apart from its other playlists (blue with yellow blocks, navy for Python,
+black and green for LangGraph). Everything above is the crypto channel's. First stream: "100 PRs a week",
+`2027-01-01-100-prs-a-week/build.py`.
+
+- **What repeats every stream:** the orange background with print dots, one giant white leaning word BEHIND Mike
+  (Montserrat Italic 900), the rest of the hook in black under it, the "LIVESTREAM" tag top left.
+- **What changes:** only `WORD`, `SUB` and `WORD_WIDTH` at the top of `build.py`. Copy the file into the new stream's
+  folder (from git history if the first folder is gone: `git log --all -- "*100-prs-a-week/build.py"`).
+- **The word is 3 or 4 characters.** At `WORD_WIDTH` 1400 his head covers half the last one: fine for a 0 or an X, but
+  "RAG" read as "RAC". Use 1240 when the last letter needs its right side (G, S, R).
+- **Mike** is `plates/ai-live-mike.png`: his own pixels from the kitchen video's thumbnail (youtu.be/1QIBQBsBlIQ), hair
+  cleaned, the shoulder its old text block covered painted back, already in position. On the machine, not in git;
+  how it was made: `cut_mike.py`, then `mike()` and `clean_hair()` in `takes.py` (which also holds the looks he passed on).
+- **Why orange:** he turned down purple (GitHub's merge colour) because a series colour can't depend on one stream's
+  topic, and blue sits too close to the channel's other videos.
 
 ## Steps
 
