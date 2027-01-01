@@ -97,7 +97,8 @@ def check(job: Job) -> bool:
     """Print what is wrong with the plan, the flags first -> whether it can be built."""
     found = [*cover_check.line_findings(job.cues["lines"], job.plan, bool(job.cues.get("allow_missing"))),
              *cover_check.plan_findings(job.plan, job.dirs, job.size, job.fps, job.vertical),
-             *cover_check.face_findings(job.has_face_lines, job.cues.get("face_windows"))]
+             *cover_check.face_findings(job.has_face_lines, job.cues.get("face_windows")),
+             *cover_check.circle_findings(job.cues.get("face_circles", []))]
     for level in ("FLAG", "FAIL"):
         for f in found:
             if f.level == level:

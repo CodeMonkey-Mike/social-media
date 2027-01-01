@@ -38,6 +38,13 @@ def face_findings(has_face_lines: bool, face_windows: list[list[float]] | None) 
                               "was the take recorded without switching OBS to the full-camera scene?")
 
 
+def circle_findings(circles: list[dict[str, Any]]) -> Iterator[Finding]:
+    """His face in the circle (`[FACE CIRCLE]`) is drawn in the card's own clip by its builder: nothing here adds it."""
+    for c in circles:
+        yield Finding("FLAG", f"script line(s) {', '.join(map(str, c['lines']))}: his face is in the circle from {c['tIn']:.2f} to {c['tOut']:.2f} s, and "
+                              "cover_runs.py doesn't draw it: look for it in the clip (script.md, \"Face circles\")")
+
+
 # ── a run's frames ───────────────────────────────────────────────────────────────────────────────────────────────────
 def _run_findings(run: Run, prev_out: float, fps: int) -> Iterator[Finding]:
     if run["in"] < prev_out - 1e-6:

@@ -152,6 +152,13 @@ def test_face_lines_need_a_face_window(demo: Demo, cues: dict[str, Any], wrong: 
     assert said(demo) == (1 if wrong else 0, [*wrong, verdict])
 
 
+def test_a_face_circle_is_said_because_nothing_here_draws_it(demo: Demo) -> None:
+    demo.cues(lines=[line(5, 1.0, 4.0, tag="SCREENSHARE")], face_circles=[{"tIn": 1.0, "tOut": 4.0, "lines": [5, 6]}])
+    code, (flag, verdict) = said(demo)
+    assert flag.startswith("  FLAG  script line(s) 5, 6: his face is in the circle from 1.00 to 4.00 s, and cover_runs.py doesn't draw it")
+    assert (code, verdict) == (0, "COVER-RUNS PASS runs=0 cards=0 frames=0 faces=0")
+
+
 def test_a_face_window_without_a_face_line_is_fine(demo: Demo) -> None:
     demo.cues(lines=[line(5, 1.0, 4.0, tag="SCREENSHARE")], face_windows=[])
     assert said(demo) == (0, ["COVER-RUNS PASS runs=0 cards=0 frames=0 faces=0"])

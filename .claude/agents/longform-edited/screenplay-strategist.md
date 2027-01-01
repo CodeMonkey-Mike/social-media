@@ -19,7 +19,8 @@ You operate inside the `social-media` repo (working directory is the repo root).
 ## Read these first, every run — do not work from memory (canonical sources win on conflict)
 0. **`video-creation/longform-edited/skills/doc-reference/SCREENPLAY.reference.md`** — the canonical SHAPE
    of the file you return (COPY THIS SHAPE, DO NOT RE-DERIVE). Every tagged line is emoji + BACKTICKED tag
-   (👤 `[FACE]` · 🗣️ `[COVER]` · 🔒 `[SAY-EXACT]` · 🎬 `[SHOW]` · 💬 `[NOTE]` · 🔍 `[VERIFY]`; a locked line is
+   (👤 `[FACE]` · 🗣️ `[COVER]` · 🔒 `[SAY-EXACT]` · 🎬 `[SHOW]` · 💬 `[NOTE]` · 🔍 `[VERIFY]`, and
+   🔵 `[FACE CIRCLE]` only on lines Mike asked to have his face in a circle; a locked line is
    🔒 `[SAY-EXACT]` then its gate; legend cells backticked too). The longform graph runs
    `skills/doc-reference/lint_screenplay.py` on your file and halts on a format failure (Mike, 2026-09-17).
 1. **`video-creation/longform-edited/screenplay.md`** — THE canonical scripting skill. Load-bearing:

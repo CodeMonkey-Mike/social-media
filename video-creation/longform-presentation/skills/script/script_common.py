@@ -7,6 +7,8 @@ A SCRIPT.md is WRITTEN like a longform-edited screenplay (Mike 2026-11-16: "why 
 same tags, each with its emoji and in code ticks, under the same `## CH<n> - <TITLE>` headings.
   spoken:  `[SCREENSHARE]` the recording as filmed  |  `[COVER]` a card fills the whole frame
            `[FACE]` Mike on his full-camera OBS scene, his face centred (at most FACE_SCENES_MAX scenes; 2026-11-22)
+           `[FACE CIRCLE]` a cover with his webcam face in a circle over it (2027-01-01). It IS a cover everywhere: it is
+           read as a `COVER` line with `face_circle` True, so its `[SHOW]` line, its window and its run work the same way
   silent:  `[SHOW]` <card>[.<state>]: what is on screen for the `[COVER]` lines ABOVE it (back to the previous `[SHOW]`
            line, `[SCREENSHARE]` line or heading)  |  `[NOTE]` a note to Mike
            `[INSERT]` CLIP-<NAME>: third-party clips, each with its OWN voice, spliced in after the spoken line above it
@@ -40,6 +42,8 @@ SETTINGS = ("project", "channel", "silence", "enhance speech")
 EXTRAS = ("vertical", "short", "yt post")
 SHORT_DEFAULT_S = 30
 SPOKEN_TAGS = ("COVER", "SCREENSHARE", "FACE")
+# The one tag of two words (Mike 2027-01-01; script.md, "Face circles"): parse() reads it as a `COVER` line with `face_circle`.
+CIRCLE_TAG = "FACE CIRCLE"
 # a FACE SCENE = consecutive `[FACE]` lines (a `[NOTE]` between them does not split it). Mike 2026-11-22: "a few screenshare
 # scenes, and up to 2 face scenes" (script.md, "Face scenes"); raised to 3 on 2026-11-25 (longest-bear: "Raise the cap to 3").
 FACE_SCENES_MAX = 3
@@ -47,7 +51,7 @@ SILENT_TAGS = ("SHOW", "NOTE", "INSERT")
 # How each tag is WRITTEN: its emoji, then the tag in code ticks, exactly as a longform-edited screenplay writes it, so a
 # script previews like a screenplay. The emoji are the screenplay lint's own table (lint_screenplay.EMOJI); this copy
 # keeps the parser import-free and lint_script.py fails if the two ever differ.
-EMOJI = {"SCREENSHARE": "\U0001F5A5️", "COVER": "\U0001F5E3️", "FACE": "\U0001F464", "SHOW": "\U0001F3AC", "NOTE": "\U0001F4AC",
+EMOJI = {"SCREENSHARE": "\U0001F5A5️", "COVER": "\U0001F5E3️", "FACE": "\U0001F464", CIRCLE_TAG: "\U0001F535", "SHOW": "\U0001F3AC", "NOTE": "\U0001F4AC",
          "INSERT": "\U0001F39E️"}
 
 TAG_RE = re.compile(r"^\[([A-Za-z][A-Za-z-]*)(?:[ \t]+([^\]]*))?\][ \t]*(.*)$")
@@ -71,6 +75,20 @@ def spoken_text(rest: str) -> str:
     while prev != rest:                     # nested parentheses: peel from the inside out
         prev, rest = rest, PAREN.sub(" ", rest)
     return re.sub(r"\s+", " ", rest).strip()
+
+
+def read_tag(m: re.Match[str]) -> tuple[str, str, str]:
+    """(the tag, what else is in its brackets, the rest of the line). The tag of two words is one tag, not a tag and an argument."""
+    tag, arg, rest = m.group(1).upper(), (m.group(2) or "").strip().strip("`"), m.group(3)
+    return (CIRCLE_TAG, "", rest) if f"{tag} {arg.upper()}" == CIRCLE_TAG else (tag, arg, rest)
+
+
+def spoken_line(n: int, tag: str, rest: str, raw: str, section: str | None) -> ScriptLine:
+    """One spoken line. A `[FACE CIRCLE]` line is a cover in every way; only the circle over it is its own."""
+    line: ScriptLine = {"n": n, "tag": tag, "card": None, "state": None, "text": spoken_text(rest), "raw": raw, "section": section}
+    if tag == CIRCLE_TAG:
+        line.update(tag="COVER", face_circle=True)
+    return line
 
 
 def parse(text: str) -> Parsed:
@@ -122,7 +140,7 @@ def parse(text: str) -> Parsed:
         ticked = bool(TICKED_TAG.match(body))
         m = TAG_RE.match(TICKED_TAG.sub(r"\1", body))
         if m:
-            tag, arg, rest = m.group(1).upper(), (m.group(2) or "").strip().strip("`"), m.group(3)
+            tag, arg, rest = read_tag(m)
             if kind != "slide":
                 problems.append((n, f"a tagged line outside a `## CH<n>` section ({section or 'the header'}): {s[:60]}"))
                 continue
@@ -155,8 +173,8 @@ def parse(text: str) -> Parsed:
                 pending.clear()              # a broken `[SHOW]` is reported once, here, not again per line above it
                 shows.append(sh)
                 continue
-            entry: ScriptLine = {"n": n, "tag": tag, "card": None, "state": None, "text": spoken_text(rest), "raw": raw, "section": section}
-            if tag == "COVER":
+            entry = spoken_line(n, tag, rest, raw, section)
+            if entry["tag"] == "COVER":
                 if arg:
                     problems.append((n, "`[COVER]` takes no card name: the `[SHOW]` line under it names the card, the way a "
                                         f"screenplay is written: {s[:60]}"))

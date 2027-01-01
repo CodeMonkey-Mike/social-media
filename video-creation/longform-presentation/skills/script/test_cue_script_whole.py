@@ -264,7 +264,7 @@ def rich_cues(demo: Demo) -> dict[str, Any]:
             "inserts": [{"id": "CLIP-MONTAGE", "after_line": 33, "line": 34, "at": 39.5, "dur": 6.3,
                          "clips": [{"file": "one"}, {"file": "two"}]}],
             "lines": [dict(zip(ROW, r, strict=True)) for r in ROWS], "adlibs": ADLIBS, "number_mismatches": MISMATCHES,
-            "runs": RUNS, "flags": FLAGS, "face_windows": [[3.5, 12.6], [39.0, 39.5], [53.4, 55.5]],
+            "runs": RUNS, "face_circles": [], "flags": FLAGS, "face_windows": [[3.5, 12.6], [39.0, 39.5], [53.4, 55.5]],
             "face_check": [{"n": 19, "said_in": 4.0, "said_out": 8.3, "on_face_s": 4.3, "ok": True},
                            {"n": 38, "said_in": 53.0, "said_out": 56.1, "on_face_s": 2.1, "ok": False}],
             "allow_face_mismatch": False, "problems": PROBLEMS, "machine": MACHINE}
@@ -364,7 +364,7 @@ def test_the_bare_script(demo: Demo) -> None:
     expected = {"script": str(demo.script_path.resolve()), "words": str(demo.words_path.resolve()), "spine": None, "duration": 4.05,
                 "lead_s": 0.3, "allow_missing": False, "pins": {}, "project": "demo",
                 "extras": {"vertical": False, "short": 0, "yt_post": False}, "cards": {}, "inserts": [],
-                "lines": [dict(zip(ROW, row, strict=True))], "adlibs": [], "number_mismatches": [], "runs": [], "flags": [],
+                "lines": [dict(zip(ROW, row, strict=True))], "adlibs": [], "number_mismatches": [], "runs": [], "face_circles": [], "flags": [],
                 "face_windows": [], "face_check": [], "allow_face_mismatch": False, "problems": [], "machine": machine}
     assert demo.text("cues.json") == json.dumps(expected, indent=1, ensure_ascii=False) + "\n"
     assert demo.text("CUE-REPORT.md") == BARE_REPORT

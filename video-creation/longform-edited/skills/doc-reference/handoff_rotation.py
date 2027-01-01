@@ -26,7 +26,7 @@ PERSONA = ROOT / "persona" / "persona.json"
 WINDOW = 3   # a handoff may not repeat any of the last 3 videos' lines
 
 _SENT = re.compile(r"\bSo,?\s+(?:let(?:'|’)s|let us|let me|here(?:'|’)s)\b[^.?!]*[.?!]", re.I)
-_SPOKEN = re.compile(r"`\[(?:FACE|COVER|SAY-EXACT)\]`")
+_SPOKEN = re.compile(r"`\[(?:FACE CIRCLE|FACE|COVER|SAY-EXACT)\]`")
 
 
 def norm(s: str) -> str:

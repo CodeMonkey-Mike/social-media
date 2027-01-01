@@ -50,7 +50,8 @@ python <repo>/video-creation/skills/defumbler/scripts/chunk_map.py "<spine>.mp4"
 Read `<spine>._chunkmap.txt` (text per chunk) + `._chunkmap.json` (silence math).
 
 **2. Tag each chunk FACE or COVER** by matching its text to the screenplay's `[FACE]`/`[COVER]`
-lines. Consecutive COVER chunks group into one blackout span.
+lines. Consecutive COVER chunks group into one blackout span. A `[FACE CIRCLE]` line is COVER too: paint it black, and cut its
+circle clip from the spine as it was before this step (screenplay.md Convention 3).
 
 **3. Derive each blackout span's edges inside silence.** For a COVER run between FACE_A and FACE_B:
 `start = midpoint(silence after FACE_A's last chunk)`, `end = midpoint(silence before FACE_B's first

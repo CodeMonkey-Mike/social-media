@@ -100,6 +100,11 @@ in place of b-roll or a card. Read the contract and `video-creation/whiteboard/w
   graph holds the on-screen whiteboard seconds to it IN CODE: plan to the middle of the range and report it in
   `whiteboard_check` ("5 beats, 92.4 s on screen = 25.6% of ~361 s; target 22 to 28%").
 
+## Face circles (`[FACE CIRCLE]`; Mike, 2027-01-01; screenplay.md Convention 3)
+A 🔵 `[FACE CIRCLE]` beat is a COVER beat with Mike's face in a circle at the bottom right. Give it a normal full-frame cover whose
+bottom right quarter stays empty, and say in that row's `notes` that the circle sits there and for which seconds. It is never a FACE
+window.
+
 ## Screen-share face mode (Mike, 2026-11-04; longform-edited.md house rule #1b; only when the caller says FACE MODE = SCREEN SHARE)
 In this mode a FACE window is Mike SHARING HIS SCREEN (webcam bottom-right, CTA box top-right, as recorded) and the comp paints the
 DECK AREA (x 0 to 1464 of 1920) with content WE choose, cued to his words: a deck card, a system-design diagram, an animated chart, a

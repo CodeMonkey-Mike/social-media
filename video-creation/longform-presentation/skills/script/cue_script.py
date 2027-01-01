@@ -27,6 +27,8 @@ What it does (no judgment, no rewriting; the word JSON is never edited):
      the screen-share scene (OBS not switched, or switched late) is a FAIL, because the video would show the screen
      share where the script says his face. Re-record, retag the line, or re-run with --allow-face-mismatch when Mike
      accepts it. A face window that holds no `[FACE]` line is a FLAG (under a cover nobody sees it).
+  6. FACE CIRCLES (script.md, "Face circles"; 2027-01-01). A `[FACE CIRCLE]` line is a cover line, and `face_circles` says
+     when his face is in the circle over it: from its first word to its last one. Whoever draws the circle reads it there.
 
 Writes <out-dir>/cues.json (the machine record cover_runs.py reads) and <out-dir>/CUE-REPORT.md (for a human).
 FAIL (exit 1) only when a `[COVER]` line is MISSING (it has no window, so its card would never show; read the list,
@@ -43,7 +45,7 @@ number only left out or only added is listed under them in the report and is not
 
 The parts, one job each, beside this file: cue_refusals.py (why a script can't be cued yet) · transcript_words.py (what he
 said) · script_aligner.py and line_spans.py (step 1) · adlibs.py (2) · number_check.py (3) · line_windows.py, window_check.py,
-cue_lines.py (each line's record) and cue_runs.py (4) · face_check.py (5) · cue_report.py · cue_labels.py (how a time and a card
+cue_lines.py (each line's record) and cue_runs.py (4) · face_check.py (5) · face_circles.py (6) · cue_report.py · cue_labels.py (how a time and a card
 are written) · spine_length.py (what is asked of ffprobe). This file holds the order of the steps and the command line.
 
 Machine line: SCRIPT-CUE PASS|FAIL lines=N kept=N changed=N missing=N adlibs=N number_mismatches=N runs=N faces=N
@@ -64,6 +66,7 @@ import window_check
 from adlibs import find_adlibs
 from cue_labels import mmss
 from cue_lines import cue_rows, with_a_window
+from face_circles import find_circles
 from line_spans import line_spans
 from number_check import number_mismatches
 from presentation_script_types import CueRow, Cues, Mismatch, Parsed, ScriptLine, Word
@@ -160,7 +163,7 @@ def build(script_path: str | Path, words_path: str | Path, spine: str | Path | N
             "extras": SC.extras(parsed["settings"])[0],     # vertical / short / yt post, as named in the header (absent = off)
             "cards": {k: {"kind": v["kind"], "states": v["states"]} for k, v in parsed["cards"].items()},
             "inserts": clips,                               # the clips spliced into the spine (clip_insert.py): where and how long
-            "lines": rows, "adlibs": adlibs, "number_mismatches": mism, "runs": runs, "flags": flags,
+            "lines": rows, "adlibs": adlibs, "number_mismatches": mism, "runs": runs, "face_circles": find_circles(live), "flags": flags,
             "face_windows": face_windows, "face_check": checked, "allow_face_mismatch": bool(allow_face_mismatch),
             "problems": problems, "machine": machine}
     return cues, problems

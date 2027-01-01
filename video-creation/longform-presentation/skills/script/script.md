@@ -156,6 +156,7 @@ the Markdown preview), under the same `## CH<n> - <TITLE>` headings. A script on
 |---|---|
 | 🖥️ `[SCREENSHARE]` | Spoken. He says the line over the recording as filmed. Nothing is overlaid. |
 | 🗣️ `[COVER]` | Spoken. He says the line while a card fills the whole frame. The tag carries NO card name. |
+| 🔵 `[FACE CIRCLE]` | Spoken. A `[COVER]` line in every way, `[SHOW]` line included, with his webcam face in a circle at the bottom right while he says it ("Face circles"). |
 | 👤 `[FACE]` | Spoken. He says the line to the camera on his full-camera OBS scene; the video centres his face ("Face scenes"). At most 3 face scenes a video (raised from 2 on 2026-11-25; a scene = consecutive `[FACE]` lines), a sentence or two each. |
 | 🎬 `[SHOW]` | Not spoken. What is on screen for the `[COVER]` lines ABOVE it, back to the previous `[SHOW]` line, `[SCREENSHARE]` line or heading. It starts with the card, then a colon: `<card-id>: what it shows`, or `<card-id>.<state>: what is lit` (a cross-fade from the state before). |
 | 💬 `[NOTE]` | Not spoken. A note or a direction to Mike. |
@@ -169,7 +170,7 @@ the Markdown preview), under the same `## CH<n> - <TITLE>` headings. A script on
 - **The first `[SHOW]` line of a card says what the card is** (`the card THE SUPPLY, 3 rows`, `a system-design chart
   of ...`, `code from <file>, <function>`, `JSON, one line of ...`) and then what is lit; the later ones say only what
   changes. Mike reviews the script from these lines, without cross-reading the CARDS table.
-- **A `## PRODUCTION CONVENTIONS` table of the 5 tags opens the file**, under the settings table (the reference has
+- **A `## PRODUCTION CONVENTIONS` table of the tags the script uses opens the file**, under the settings table (the reference has
   it), as a screenplay's does.
 - What a `[SCREENSHARE]` scene should have on screen is a `[NOTE]` (a `[SHOW]` line with no `[COVER]` line above it
   fails).
@@ -181,7 +182,7 @@ the Markdown preview), under the same `## CH<n> - <TITLE>` headings. A script on
 
 Consecutive `[COVER]` lines under one `[SHOW]` line are one card window; a new card or state starts where its first
 line starts. Prose under any other `## ` heading (`## NOTES`, open questions, the do-not-air list) is a note, never
-spoken. What the lint enforces: every spoken line tagged, only these five tags, at most 3 face scenes (a face scene of
+spoken. What the lint enforces: every spoken line tagged, only the tags in this table, at most 3 face scenes (a face scene of
 more than about 25 words is a warning), every tag written with its emoji and in code ticks, every `[COVER]` line covered by a `[SHOW]` line, every `[SHOW]`
 card and state listed in the table and every listed card and state used, no two names that would be the same still
 file, no em dash, and Mike's spoken-word rules. The word rules are NOT copied into this track: the lint runs every line
@@ -259,6 +260,7 @@ he keeps his take, the chapter goes back to the words he said.
 - **Every `[SCREENSHARE]` line is recorded with its slide on screen.** That scene ships as filmed. (On pieverse the
   screen-share scenes were recorded over an empty deck area and painted in afterward; nothing here paints.)
 - During `[COVER]` lines the picture does not matter: it is hidden. He can read.
+- **A `[FACE CIRCLE]` line is said to the camera, on the same screen-share scene** (no OBS switch): his webcam is in the picture.
 - Read the lines as written, numbers above all. A reworded line still cues; a number said differently from the
   script is caught by the cue step but cannot be fixed without a re-record.
 - A spoken instruction ("cut that out", "go again") is followed and removed by the defumbler, as in every track.
@@ -298,6 +300,25 @@ video zooms and centres his face there exactly as longform-edited does, inside t
   its end) gets `fade_out` / `fade_in` false in `cards.json`, the way a clip insert does.
 - **Not done:** a punch-in or a transition into a face scene (it is a hard cut, the OBS switch itself), captions,
   a background swap.
+
+## Face circles (`[FACE CIRCLE]`; Mike, 2027-01-01: "It's for any videos: if we want a face circle scene, we have the tag")
+
+His webcam face in a circle over a cover that keeps playing: first on quantum, then over the board on strange-bitcoin. Until
+feature-map it was a `[NOTE]`, which no tool reads. The tag is the same in a longform-edited screenplay
+(`video-creation/longform-edited/screenplay.md`, Convention 3).
+
+- **Mike picks the lines.** Never add a circle he didn't ask for. It is not a `[FACE]` scene and doesn't count toward their 3.
+- **It is a cover line.** It sits above a `[SHOW]` line like any other, and it never ends a cover run: the card or the board
+  underneath carries on through it.
+- **The look:** `rl-face-circle` in `video-creation/assets/effects/library.json` (440 px across, 56 px from the right and bottom
+  edges, a thin white ring, a 0.4 s pop). Behind him is his webcam as filmed, unless he asks for the robot lab.
+- **The bottom right corner stays empty** under it: the `[SHOW]` line says so, and the card's builder is told.
+- **When:** `cue_script.py` writes `face_circles` into `cues.json` (section 5d of the report): from the line's first word to its
+  last one, lines back to back as one circle. The pop-in sits in the pause before the first word.
+- **Who draws it:** the builder of the clip underneath, in its Remotion scene (a board, a whiteboard beat), from those times and the
+  final spine's webcam. `cover_runs.py` does NOT draw it: it prints a FLAG per circle, so look for each one in the FINAL. Over
+  a still card or an animated chart nothing draws it yet, so the lint warns.
+- **The vertical cut** needs the circle drawn again in the vertical clip, where its builder leaves room.
 
 ## Clip montage (`[INSERT]`; Mike, 2026-11-25, longest-bear)
 
@@ -395,7 +416,7 @@ doc is `../clip-insert/clip-insert.md` (the rules, the capture, the splice). In 
 | `lint_script.py` | the format gate: `python lint_script.py "<SCRIPT.md>" [--research "<RESEARCH.md>"]` -> `SCRIPT-LINT PASS\|FAIL lines=N covers=N screenshares=N faces=N cards=N fails=N warns=N` |
 | `spoken_text.py` | only the words Mike says, numbered with the script's line numbers, and the word count per chapter: `python spoken_text.py "<SCRIPT.md>" [--from CH<n>] [--out <file>]` -> `SPOKEN-TEXT lines=N words=N chapters=N`. The cold reader's input and the runtime note's source |
 | `cold-read.md` | the cold read: the procedure and the brief for the fresh agent that reads the script as a first-time listener ("Written for the ear") |
-| `cue_script.py` | the cue step: `python cue_script.py "<SCRIPT.md>" --words "<words.json>" [--spine "<spine.mp4>"] [--out-dir <overlays>] [--allow-missing] [--allow-face-mismatch] [--pin LINE=SECONDS]` -> `SCRIPT-CUE PASS\|FAIL lines=N kept=N changed=N missing=N adlibs=N number_mismatches=N runs=N faces=N`. Its parts, one job each: `cue_refusals.py` (why a script can't be cued yet), `transcript_words.py` (what he said), `script_aligner.py` (script words to transcript words), `line_spans.py` (where a line's words begin and end), `adlibs.py`, `line_windows.py` + `window_check.py` (each line's window, and what is wrong with them), `cue_lines.py` (a line's record and status), `number_check.py`, `cue_runs.py`, `face_check.py`, `cue_report.py`, `cue_labels.py` (how a time and a card are written), `spine_length.py` (ffprobe) |
+| `cue_script.py` | the cue step: `python cue_script.py "<SCRIPT.md>" --words "<words.json>" [--spine "<spine.mp4>"] [--out-dir <overlays>] [--allow-missing] [--allow-face-mismatch] [--pin LINE=SECONDS]` -> `SCRIPT-CUE PASS\|FAIL lines=N kept=N changed=N missing=N adlibs=N number_mismatches=N runs=N faces=N`. Its parts, one job each: `cue_refusals.py` (why a script can't be cued yet), `transcript_words.py` (what he said), `script_aligner.py` (script words to transcript words), `line_spans.py` (where a line's words begin and end), `adlibs.py`, `line_windows.py` + `window_check.py` (each line's window, and what is wrong with them), `cue_lines.py` (a line's record and status), `number_check.py`, `cue_runs.py`, `face_check.py`, `face_circles.py` (when his face is in the circle), `cue_report.py`, `cue_labels.py` (how a time and a card are written), `spine_length.py` (ffprobe) |
 | `../clip-insert/clip_insert.py` | the clip montage ("Clip montage"): `python clip_insert.py bake "<SCRIPT.md>" --spine "<final spine>" --words "<its words.json>"` -> `<spine>+clips.mp4`, `<stem>+clips.medium-words.json`, `overlays/inserts.json`; machine line `CLIP-INSERT PASS\|FAIL` |
 | `../music-bed/drone_bed.py` | the drone bed under the finished video: `python drone_bed.py "<video without music>" --out "<FINAL>" [--track tissue-healing-285-hz] [--under 17]` -> `DRONE-BED PASS\|FAIL` |
 | `../card-overlays/cover_runs.py` | the cover runs, the render and the QA (documented in `../card-overlays/card-overlays.md`, "Cover runs"); `--vertical` = the vertical cut from the same cues |

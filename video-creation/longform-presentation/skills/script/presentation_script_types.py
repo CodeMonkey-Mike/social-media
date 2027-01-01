@@ -31,6 +31,7 @@ class ScriptLine(TypedDict):
     text: str
     raw: str
     section: str | None
+    face_circle: NotRequired[bool]          # True on a `[FACE CIRCLE]` line, absent on every other (its tag is COVER)
 
 
 class Show(TypedDict):
@@ -126,6 +127,14 @@ class CueRun(TypedDict):
     segments: list[CueSegment]
 
 
+class FaceCircle(TypedDict):
+    """One stretch with his webcam face in a circle over the cover: `[FACE CIRCLE]` lines back to back (cues.json
+    "face_circles")."""
+    tIn: float
+    tOut: float
+    lines: list[int]
+
+
 class FaceCheck(TypedDict):
     """Whether one `[FACE]` line was said on the full-camera scene (cues.json "face_check")."""
     n: int
@@ -158,6 +167,7 @@ class Cues(TypedDict):
     adlibs: list[Adlib]
     number_mismatches: list[Mismatch]
     runs: list[CueRun]
+    face_circles: list[FaceCircle]
     flags: list[str]
     face_windows: list[list[float]]
     face_check: list[FaceCheck]

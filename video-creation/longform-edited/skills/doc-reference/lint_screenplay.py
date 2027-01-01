@@ -12,7 +12,7 @@ gets bypassed; this lint runs in the `screenplay` node on every video and FAILS 
 What it enforces (canonical: video-creation/longform-edited/screenplay.md, Convention 5 + the
 no-cold-open rule; the format owner wins on conflict):
   1. TAG FORM: every tagged line starts with its emoji and a BACKTICKED tag:
-       👤 `[FACE]` · 🗣️ `[COVER]` · 🔒 `[SAY-EXACT]` · 🎬 `[SHOW]` · 💬 `[NOTE]` · 🔍 `[VERIFY]`
+       👤 `[FACE]` · 🔵 `[FACE CIRCLE]` · 🗣️ `[COVER]` · 🔒 `[SAY-EXACT]` · 🎬 `[SHOW]` · 💬 `[NOTE]` · 🔍 `[VERIFY]`
      (`[FACE] HOLD` is the sanctioned Convention-3 variant.) A bare `[TAG]` on a tagged line, or a
      tag without its backticks, is a FAIL.
   2. LOCKED LINES carry their gate written out: 🔒 `[SAY-EXACT]` then `[FACE]` / `[COVER]`
@@ -104,18 +104,19 @@ from pathlib import Path
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-EMOJI = {"FACE": "👤", "SCREENSHARE": "🖥️", "COVER": "🗣️", "SAY-EXACT": "🔒", "SHOW": "🎬", "NOTE": "💬", "VERIFY": "🔍", "INSERT": "🎞️"}
-EMO = r"(?:👤|🖥️|🖥|🗣️|🗣|🔒|🎬|💬|🔍|🎞️|🎞)"
-TAGNAME = r"(?:FACE|SCREENSHARE|COVER|SAY-EXACT|SHOW|NOTE|VERIFY|INSERT)"
+EMOJI = {"FACE": "👤", "FACE CIRCLE": "🔵", "SCREENSHARE": "🖥️", "COVER": "🗣️", "SAY-EXACT": "🔒", "SHOW": "🎬", "NOTE": "💬", "VERIFY": "🔍", "INSERT": "🎞️"}
+EMO = r"(?:👤|🔵|🖥️|🖥|🗣️|🗣|🔒|🎬|💬|🔍|🎞️|🎞)"
+TAGNAME = r"(?:FACE CIRCLE|FACE|SCREENSHARE|COVER|SAY-EXACT|SHOW|NOTE|VERIFY|INSERT)"
 HOLD = r"(?: HOLD)?"
 # A canonical line HEAD: emoji + backticked tag, then any further backticked tags, each with or
 # without its own emoji (the exemplars write a locked line as 🔒 `[SAY-EXACT]` `[FACE]`).
 TAGGED_LINE = re.compile(r"^\s*" + EMO + r"\s*`\[" + TAGNAME + r"\]" + HOLD + r"`(?:\s*" + EMO + r"?\s*`\[" + TAGNAME + r"\]" + HOLD + r"`)*")
-STARTS_WITH_TAGISH = re.compile(r"^\s*(?:" + EMO + r"\s*)?`?\[(?:FACE|SCREENSHARE|COVER|SAY-EXACT|SHOW|NOTE|VERIFY|INSERT)")
+STARTS_WITH_TAGISH = re.compile(r"^\s*(?:" + EMO + r"\s*)?`?\[" + TAGNAME)
 BARE_TAG = re.compile(r"(?<!`)\[(" + TAGNAME + r")\](?! HOLD`)(?!`)")
 UNIT_RE = re.compile(EMO + r"?\s*`\[" + TAGNAME + r"\]" + HOLD + r"`")
-SPOKEN = {"FACE", "SCREENSHARE", "COVER", "SAY-EXACT"}
+SPOKEN = {"FACE", "FACE CIRCLE", "SCREENSHARE", "COVER", "SAY-EXACT"}
 VISIBLE = {"FACE", "SCREENSHARE"}   # the beats where Mike is on screen (both count toward --face-max)
+# A `[FACE CIRCLE]` beat (Mike 2027-01-01) is a cover with his face in a circle over it, so it is not one of them.
 # A year written as words: "twenty fifteen", "nineteen ninety-nine", "twenty twenty-six". A quantity
 # never has this shape ("twenty-eight million" is hyphenated, "twenty four seven" has a ones word).
 SPELLED_YEAR = re.compile(r"\b(?:nineteen|twenty)\s+(?:oh\s+\w+|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|"
@@ -281,7 +282,7 @@ def fix_text(text: str, fix_diction: bool = True) -> str:
         if STARTS_WITH_TAGISH.match(line):
             fixed = _backtick_outside_code(line)
             # a line that starts with a backticked tag but no emoji: add the emoji
-            fixed = re.sub(r"^(\s*)`\[(FACE|SCREENSHARE|COVER|SAY-EXACT|SHOW|NOTE|VERIFY|INSERT)\]( HOLD)?`",
+            fixed = re.sub(r"^(\s*)`\[(" + TAGNAME + r")\]( HOLD)?`",
                            lambda m: f"{m.group(1)}{EMOJI[m.group(2)]} `[{m.group(2)}]{m.group(3) or ''}`", fixed)
             # locked lines: 🔒 `[SAY-EXACT]` FIRST, then the gate (exemplar order)
             head = TAGGED_LINE.match(fixed)
@@ -376,8 +377,8 @@ def lint(text: str, face_max: int | None = None, voice_clone: bool = False, reco
                         warns.append(msg + (" [already recorded: raw/ holds a master, so the take is what gets built]" if recorded else ""))
                     else:
                         fails.append(msg)
-            if "SAY-EXACT" in tags and not (set(tags) & {"FACE", "SCREENSHARE", "COVER"}):
-                fails.append(f"line {i + 1}: a locked `[SAY-EXACT]` line must carry its gate (`[FACE]`, `[SCREENSHARE]` or `[COVER]`) written out")
+            if "SAY-EXACT" in tags and not (set(tags) & (SPOKEN - {"SAY-EXACT"})):
+                fails.append(f"line {i + 1}: a locked `[SAY-EXACT]` line must carry its gate (`[FACE]`, `[FACE CIRCLE]`, `[SCREENSHARE]` or `[COVER]`) written out")
             elif "SAY-EXACT" in tags and tags[0] != "SAY-EXACT":
                 warns.append(f"line {i + 1}: gate before `[SAY-EXACT]` (exemplar order is 🔒 `[SAY-EXACT]` first; --fix reorders)")
         elif STARTS_WITH_TAGISH.match(l) or (in_ch and BARE_TAG.search(l)):

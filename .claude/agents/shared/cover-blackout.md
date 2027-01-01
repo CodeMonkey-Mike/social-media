@@ -39,7 +39,8 @@ mandatory frame-QA (below) catch any error before you call it done.
 1. `python <repo>/video-creation/skills/defumbler/scripts/chunk_map.py "<spine>.mp4"` (reuse if it already
    exists) → read `._chunkmap.txt` + `._chunkmap.json`.
 2. Tag each chunk FACE or COVER by matching its text to the SCREENPLAY's `[FACE]`/`[COVER]` lines.
-   Consecutive COVER chunks group into one blackout span.
+   Consecutive COVER chunks group into one blackout span. A `[FACE CIRCLE]` line is COVER: paint it black too (its circle is
+   cut from the spine before the blackout).
 3. Derive each span's edges inside silence: for a COVER run between FACE_A and FACE_B,
    `start = midpoint(sil_after FACE_A's last chunk)`, `end = midpoint(sil_before FACE_B's first chunk)`.
    A COVER run at the head/tail starts at 0 / ends at duration.
