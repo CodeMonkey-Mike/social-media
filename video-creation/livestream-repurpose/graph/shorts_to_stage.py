@@ -10,14 +10,23 @@ from refusal import refuse, require_file
 from shorts_types import PublishExpected
 
 
+def without_its_number(slug: str, n: object, number: Pattern[str]) -> str:
+    """"04-etf" of clip 4 is "etf". A number that isn't the clip's own is part of the name, a year for one:
+    "2026-bear-market" keeps it (batch 2027-pumps). A clip with no number of its own loses whatever is in front."""
+    found = number.match(slug)
+    if found is None or (n is not None and int(found[1]) != n):
+        return slug
+    return slug[found.end():]
+
+
 def shorts_to_stage(ready: list[dict[str, Any]], *, renders: str, id_start: str, described: Container[str],
                     number: Pattern[str]) -> list[PublishExpected]:
     """Or a refusal for the first clip that can't be staged. `ready`: their rows in progress.json. `renders`: the batch's
     folder with them. `id_start`: <prefix>-<date>. `described`: the slugs publish-meta.json has the judgment fields of.
-    `number`: what a slug may have in front."""
+    `number`: what a slug may have in front, the number in its group 1."""
     expected: list[PublishExpected] = []
     for c in ready:          # ready clips only: a held-back clip is not staged or verified
-        slug = number.sub("", c["slug"])
+        slug = without_its_number(c["slug"], c.get("n"), number)
         render = os.path.join(renders, f"{c.get('n')}-{slug}.mp4")
         require_file(render, f"render missing for clip {c.get('n')} ({slug}): {render}")
         if slug not in described:

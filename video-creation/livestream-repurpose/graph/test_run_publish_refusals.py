@@ -245,20 +245,20 @@ def test_the_meta_the_prefix_and_the_number_are_the_scripts_own(repo: FakeSegmen
     """What the subcommand takes from publish-shorts.py, loaded anew for each run, and what it asks it with."""
     repo.put_file(repo.repo / "scripts" / "publish-shorts.py", '''\
 import re
-NUM_PREFIX = re.compile("^h")
+NUM_PREFIX = re.compile("^(0?4)-e")
 print(f"<{__name__} loaded>")
 def load_meta(path):
     print(f"<meta of {path!r}>")
-    return ["alving", "04-etf"]
+    return ["halving", "tf"]
 def derive_prefix(batch):
     return f"<{batch}>"
 ''')
-    for render in ("1-alving.mp4", "4-04-etf.mp4"):
+    for render in ("1-halving.mp4", "4-tf.mp4"):
         repo.put_file(repo.renders / render, "no real video")
     put(repo, "progress.json", PROGRESS)
     call = repo.call("publish", "--batch", "kaspa")
     kind = type(repo.root).__name__
     assert call.said == (f"<publish_shorts loaded>\n{ASKED}<meta of {kind}('{repo.root.as_posix()}/repo/video-creation/shorts/"
                          "kaspa/publish-meta.json')>\n" + GOOD_RUN.replace(ASKED, ""))
-    assert [clip["id"] for clip in one_state(repo)["expected"]] == ["<kaspa>-20261224-alving", "<kaspa>-20261224-04-etf"]
+    assert [clip["id"] for clip in one_state(repo)["expected"]] == ["<kaspa>-20261224-halving", "<kaspa>-20261224-tf"]
     assert repo.call("publish", "--stub", "ok").said.startswith("<publish_shorts loaded>\n<publish graph built>\n")
