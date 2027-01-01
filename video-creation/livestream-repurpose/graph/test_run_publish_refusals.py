@@ -260,5 +260,5 @@ def derive_prefix(batch):
     kind = type(repo.root).__name__
     assert call.said == (f"<publish_shorts loaded>\n{ASKED}<meta of {kind}('{repo.root.as_posix()}/repo/video-creation/shorts/"
                          "kaspa/publish-meta.json')>\n" + GOOD_RUN.replace(ASKED, ""))
-    assert [clip["id"] for clip in one_state(repo)["expected"]] == ["<kaspa>-20261224-alving", "<kaspa>-20261224-04-etf"]
+    assert [clip["id"] for clip in one_state(repo)["expected"]] == ["<kaspa>-20261224-halving", "<kaspa>-20261224-tf"]
     assert repo.call("publish", "--stub", "ok").said.startswith("<publish_shorts loaded>\n<publish graph built>\n")
