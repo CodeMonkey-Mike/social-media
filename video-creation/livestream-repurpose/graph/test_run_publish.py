@@ -387,6 +387,18 @@ def test_a_ready_clip_without_a_number(repo: FakeSegments) -> None:
                                             "staged_name": "None-halving.mp4"}]
 
 
+def test_a_year_in_front_of_a_slug_is_part_of_its_name(repo: FakeSegments) -> None:
+    """Only the clip's own number goes: 2026-bear-market-scoreboard was looked for as bear-market-scoreboard (2027-pumps)."""
+    slug = "2026-bear-market"
+    repo.put_file(repo.shorts / "progress.json", {"clips": [{**ETF, "slug": slug}]})
+    repo.put_file(repo.shorts / "publish-meta.json", {"clips": [{"slug": slug, **WORDS}]})
+    (repo.renders / "4-etf.mp4").rename(repo.renders / f"4-{slug}.mp4")
+    repo.call("publish", "--batch", "kaspa")
+    state = one_state(repo)
+    assert [(e["slug"], e["staged_name"]) for e in state["expected"]] == [(slug, f"4-{slug}.mp4")]
+    assert state["only_slugs"] == slug
+
+
 def test_a_batch_that_is_partly_staged_goes_on_under_the_same_date(repo: FakeSegments) -> None:
     """Every ready clip is handed on again: publish-shorts.py skips what is in the queue."""
     staged = repo.repo / "schedule-tweets" / "shorts"
