@@ -107,3 +107,17 @@ def test_the_first_picture_is_the_spines_picture_of_that_second(tmp_path: Path, 
     levels = [n * 2 * 255 / 219 for n in range(start - 1, start + 9)]
     assert len(shown) == 10
     assert np.abs(np.array(shown) - levels).max() < 1.1
+
+
+@needs_ffmpeg
+def test_the_clip_keeps_his_colours(tmp_path: Path):
+    """A teal wall stays teal: the clip says it is BT.709, as the recordings are, and a player that trusts it gets the colour back."""
+    teal = np.full((64, 64, 3), (10, 130, 150), np.uint8)
+    clip = tmp_path / "clip.mp4"
+    face_circle.write_clip(iter([teal] * 3), np.zeros((3, 2)), 64, clip)
+    tags = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=color_range,color_space,color_transfer,color_primaries",
+                           "-of", "csv=p=0", str(clip)], capture_output=True, text=True, check=True).stdout.strip()
+    assert tags == "tv,bt709,bt709,bt709"
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(clip), "-vf", "scale=in_color_matrix=bt709", "-frames:v", "1", "-f", "rawvideo",
+                          "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    assert np.abs(np.frombuffer(raw, np.uint8).reshape(-1, 3).mean(axis=0) - (10, 130, 150)).max() < 4
