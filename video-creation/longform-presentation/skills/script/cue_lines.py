@@ -38,6 +38,8 @@ def cue_rows(lines: list[ScriptLine], hits: list[AlignHit | None], spans: dict[i
     rows: list[CueRow] = []
     for i, e in enumerate(lines):
         row: CueRow = {"n": e["n"], "tag": e["tag"], "card": e["card"], "state": e["state"], "text": e["text"]}
+        if e.get("face_circle"):
+            row["face_circle"] = True
         if i in windows:
             said = heard.said(*spans[i]) if i in spans else said_inside(windows[i], heard.words)
             row.update(in_its_window(windows[i], said, *status_of(hits[i], str(e["n"]) in pins)))

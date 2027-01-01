@@ -41,6 +41,7 @@ The chapter map above is the spine; CH1 carries the hook and the opening, nothin
 |---|---|
 | 👤 `[FACE]` | spoken, Mike full-screen to camera. SPARSE: one sentence as punctuation (tight pairs allowed) |
 | 🗣️ `[COVER]` | spoken, VO over container / diagram / receipt / b-roll. The DEFAULT |
+| 🔵 `[FACE CIRCLE]` | spoken, a cover with Mike's face in a circle at the bottom right. Only on the lines he picked; drop this row when there are none |
 | 🔒 `[SAY-EXACT]` | spoken verbatim, the locked words. A locked line carries its gate written out: 🔒 `[SAY-EXACT]` 👤 `[FACE]` or 🔒 `[SAY-EXACT]` 🗣️ `[COVER]` |
 | 🎬 `[SHOW]` | on-screen direction (chart, container, receipt, b-roll cue). Not spoken |
 | 💬 `[NOTE]` | a note / recommendation to Mike, NOT in the video |

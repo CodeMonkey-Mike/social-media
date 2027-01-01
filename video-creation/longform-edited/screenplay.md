@@ -152,6 +152,13 @@ The spine is a **gated face** (longform-edited house rule #6): face is NOT on sc
   screen; keep `[FACE]` for the personal, direct-to-camera lines. Mike switches OBS scenes between the two while
   recording. (In face mode `screenshare` every `[FACE]` beat is a screen share instead: longform-edited.md #1b.)
 
+- **🔵 `[FACE CIRCLE]` (Mike, 2027-01-01: "It's for any videos: if we want a face circle scene, we have the tag"; first done on
+  `quantum`):** a `[COVER]` line with his face in a circle at the bottom right while the cover keeps playing. Only on the
+  lines Mike picks, and he says them to the camera. It is a cover everywhere else: it doesn't count toward `--face-max`, it is no
+  FACE window in AS-RECORDED.md, and cover-blackout paints it black. So the circle's clip is cut from the spine BEFORE the blackout,
+  on the final spine's timing. The full-frame cover under it keeps its bottom right quarter empty. The look (size, place, ring, pop):
+  `rl-face-circle` in `video-creation/assets/effects/library.json`.
+
 ## Convention 4 — Explainer visuals = SYSTEM-DESIGN containers, one per talking point
 
 For any mechanics/explainer chapter, build a **system-design diagram per bullet** (topology / flow /
@@ -203,6 +210,7 @@ editors; markdown gets the same contrast from leading tags + emoji + VS Code cal
 | 👤 `[FACE]` | spoken, Mike's face on screen (gated, sparse, ONE sentence — Convention 3) |
 | 🖥️ `[SCREENSHARE]` | spoken, Mike screen sharing, webcam bottom-right, deck area painted per its `BODY:` line (face mode `mixed` only, Convention 3) |
 | 🗣️ `[COVER]` | spoken, voice over visuals (face off, the default) |
+| 🔵 `[FACE CIRCLE]` | spoken, a cover with Mike's face in a circle at the bottom right (only where he asks, Convention 3) |
 | 🔒 `[SAY-EXACT]` | spoken, the exact locked words (the `>` verbatim case, Convention 1) |
 | 🎬 `[SHOW]` | on-screen direction: b-roll, container, image, receipt, transition, lower-third |
 | 💬 `[NOTE]` | a note / recommendation to Mike, NOT in the video |

@@ -15,6 +15,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import lint_screenplay
+
 GRADER = Path(__file__).resolve().parent / "lint_screenplay.py"
 SPOKEN = "Kaspa blocks land fast."
 
@@ -99,3 +101,19 @@ def test_behind_the_scenes_and_in_the_back_of_pass(tmp_path: Path):
     out = p.stdout + p.stderr
     assert p.returncode == 0, out
     assert "SCREENPLAY-LINT PASS" in out
+
+
+def test_face_circle_is_a_spoken_tag_and_no_face_beat():
+    text = screenplay(True).replace("🗣️ `[COVER]`", "🔵 `[FACE CIRCLE]`")
+    assert "🔵 `[FACE CIRCLE]`" in text
+    fails, _, faces, _ = lint_screenplay.lint(text, face_max=0)
+    assert (fails, faces) == ([], 0)
+
+
+def test_fix_writes_a_bare_face_circle_tag_out():
+    assert lint_screenplay.fix_text("[FACE CIRCLE] The chef plans the work.\n") == "🔵 `[FACE CIRCLE]` The chef plans the work.\n"
+
+
+def test_a_locked_line_can_be_a_face_circle():
+    text = screenplay(True).replace("🗣️ `[COVER]`", "🔒 `[SAY-EXACT]` 🔵 `[FACE CIRCLE]`")
+    assert lint_screenplay.lint(text)[0] == []

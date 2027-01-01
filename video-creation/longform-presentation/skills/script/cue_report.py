@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from cue_labels import card_label, mmss
-from presentation_script_types import Adlib, CueRow, CueRun, Cues, FaceCheck, Mismatch
+from presentation_script_types import Adlib, CueRow, CueRun, Cues, FaceCheck, FaceCircle, Mismatch
 
 
 def extras_line(ex: dict[str, bool | int]) -> str:
@@ -17,7 +17,9 @@ def extras_line(ex: dict[str, bool | int]) -> str:
 
 def scene_label(r: CueRow) -> str:
     """The line's tag, and the card a `[COVER]` line is under."""
-    return r["tag"] if r["tag"] != "COVER" else f"COVER {card_label(r['card'], r['state'])}"
+    if r["tag"] != "COVER":
+        return r["tag"]
+    return f"{'FACE CIRCLE' if r.get('face_circle') else 'COVER'} {card_label(r['card'], r['state'])}"
 
 
 def head(script: str, words: str, machine: str) -> list[str]:
@@ -103,6 +105,13 @@ def clips_section(clips: list[dict[str, Any]]) -> list[str]:
               f"after script line {ins['after_line']}; no cover plays over them" for ins in clips]]
 
 
+def circles_section(circles: list[FaceCircle]) -> list[str]:
+    if not circles:
+        return []
+    return ["", "## 5d. Face circles (his webcam face over the cover; drawn with the cover, never by `cover_runs.py`)", "",
+            *[f"- {mmss(c['tIn'])} to {mmss(c['tOut'])} ({c['tOut'] - c['tIn']:.2f} s), script line(s) {', '.join(map(str, c['lines']))}" for c in circles]]
+
+
 def run_row(run: CueRun) -> str:
     order = " > ".join(f"{card_label(s['card'], s['state'])} ({s['tOut'] - s['tIn']:.1f} s)" for s in run["segments"])
     return f"| {run['id']} | {mmss(run['tIn'])} | {mmss(run['tOut'])} | {run['tOut'] - run['tIn']:.1f} s | {order} |"
@@ -135,6 +144,7 @@ def report(cues: Cues) -> str:
              *flags_section(cues["flags"], cues["problems"]),
              *faces_section(cues["face_windows"], cues["face_check"]),
              *clips_section(cues["inserts"]),
+             *circles_section(cues["face_circles"]),
              *runs_section(cues["runs"]),
              *lines_section(cues["lines"])]
     return "\n".join(lines).replace(chr(0x2014), ", ") + "\n"

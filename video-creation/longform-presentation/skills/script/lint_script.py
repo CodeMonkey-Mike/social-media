@@ -36,6 +36,7 @@ WARN:
   - the spoken line before an `[INSERT]` that does not end its sentence
   - a `[COVER]` line of 3 words or fewer (its card would flash by; merge it into its neighbour)
   - no `[SCREENSHARE]` line at all (allowed: the whole video is covered)
+  - a `[FACE CIRCLE]` line over a card that isn't a `whiteboard` clip (only a clip's builder draws the circle today)
   - a FACE scene over about 25 words (a face scene is a sentence or two to the camera, the punctuation of the video)
 
 Machine line: SCRIPT-LINT PASS|FAIL lines=N covers=N screenshares=N faces=N cards=N fails=N warns=N
@@ -48,7 +49,7 @@ import sys
 from pathlib import Path
 from typing import cast
 
-from presentation_script_types import LintScreenplay, ScriptLine
+from presentation_script_types import Card, LintScreenplay, ScriptLine
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -102,6 +103,19 @@ def numbers_in(text: str) -> list[str]:
     return out
 
 
+def long_face_scenes(scenes: list[list[int]], spoken: list[ScriptLine]) -> list[str]:
+    words = {e["n"]: len(e["text"].split()) for e in spoken}
+    return [f"line {sc[0]}: a FACE scene of {total} words; a face scene is a sentence or two to the camera"
+            for sc in scenes if (total := sum(words[n] for n in sc)) > 25]
+
+
+def undrawn_circles(spoken: list[ScriptLine], cards: dict[str, Card]) -> list[str]:
+    """The `[FACE CIRCLE]` lines over a card that no builder draws the circle on."""
+    return [f"line {e['n']}: a `[{SC.CIRCLE_TAG}]` line over {e['card']}, a {cards[e['card']]['kind']}: only a `whiteboard` clip's builder "
+            "draws the circle today, so nothing would put his face on this card (script.md, 'Face circles')"
+            for e in spoken if e.get("face_circle") and e["card"] in cards and cards[e["card"]]["kind"] != "whiteboard"]
+
+
 def lint(text: str, research_text: str | None = None, recorded: bool = False) -> tuple[list[str], list[str], int, int, int, int, int]:
     """recorded: a master sits in `raw/` next to the script, so a line written for the eye only WARNs (the take is built)."""
     fails, warns = [], []
@@ -152,11 +166,11 @@ def lint(text: str, research_text: str | None = None, recorded: bool = False) ->
         n, tag = e["n"], e["tag"]
         if tag is None:
             fails.append(f"line {n}: a spoken line with no tag; start it with {SC.EMOJI['SCREENSHARE']} `[SCREENSHARE]`, "
-                         f"{SC.EMOJI['COVER']} `[COVER]` or {SC.EMOJI['FACE']} `[FACE]`, or make it a {SC.EMOJI['NOTE']} `[NOTE]`: "
+                         f"{SC.EMOJI['COVER']} `[COVER]`, {SC.EMOJI[SC.CIRCLE_TAG]} `[{SC.CIRCLE_TAG}]` or {SC.EMOJI['FACE']} `[FACE]`, or make it a {SC.EMOJI['NOTE']} `[NOTE]`: "
                          f"{e['raw'].strip()[:70]}")
             continue
         if tag not in SC.SPOKEN_TAGS:
-            fails.append(f"line {n}: unknown tag `[{tag}]`; a SCRIPT.md has six: `[SCREENSHARE]`, `[COVER]` and `[FACE]` "
+            fails.append(f"line {n}: unknown tag `[{tag}]`; a SCRIPT.md has seven: `[SCREENSHARE]`, `[COVER]`, `[FACE CIRCLE]` and `[FACE]` "
                          "(spoken), `[SHOW]`, `[NOTE]` and `[INSERT]` (not spoken)")
             continue
         if not e["text"]:
@@ -226,11 +240,7 @@ def lint(text: str, research_text: str | None = None, recorded: bool = False) ->
     if len(scenes) > SC.FACE_SCENES_MAX:
         fails.append(f"{len(scenes)} FACE scenes (script lines {', '.join(str(s[0]) for s in scenes)}); at most "
                      f"{SC.FACE_SCENES_MAX} (Mike 2026-11-22, raised to 3 on 2026-11-25). Make the others `[SCREENSHARE]` or `[COVER]` lines")
-    by_n = {e["n"]: e for e in spoken}
-    for sc in scenes:
-        words = sum(len(by_n[n]["text"].split()) for n in sc)
-        if words > 25:
-            warns.append(f"line {sc[0]}: a FACE scene of {words} words; a face scene is a sentence or two to the camera")
+    warns += long_face_scenes(scenes, spoken) + undrawn_circles(spoken, cards)
     if spoken and not shares:
         warns.append("no `[SCREENSHARE]` line: the whole video is covered (allowed; the recording is then never seen)")
     if research_text is not None:

@@ -60,6 +60,9 @@ whole job is motion that follows his words, with nothing on screen early and not
 - **How much to build:** the TEST stretch (10 to 15 s, the seconds are named) or the whole passage. For the test you still
   write the WHOLE passage's camera plan in words and lay out the whole wall, but you build only the objects and the keys of
   that stretch, and your review runs over that stretch. You are sent on to finish the passage when Mike has approved it.
+- The **face circles** in the window, if any (`[FACE CIRCLE]` lines; a scripted presentation lists them in `cues.json`
+  `face_circles`): you draw each one over the board, to the numbers of `rl-face-circle` in `video-creation/assets/effects/library.json`,
+  and nothing that has to be read sits in the bottom right corner while it's up. The caller names the webcam picture to use.
 - The **word timings** of the final spine (the Whisper words JSON) and the spine file itself.
 - The **look** this passage is in (a video may have several, one per chapter): its approved parts (the HTML and CSS of the
   approved stills or pages, and their pictures), its LOOK SHEET (`<project>/_previews/board/look-<id>.md`: the wall, the
