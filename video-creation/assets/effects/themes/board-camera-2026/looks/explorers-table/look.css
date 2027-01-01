@@ -1,6 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&family=IM+Fell+English&display=block');
 /* Look B, "The explorer's table". Shared by the 3 pages. Light comes from the upper right in every picture. */
-@font-face { font-family: 'Cinzel'; src: url('fonts/cinzel-latin.woff2') format('woff2'); font-weight: 400 900; }
-@font-face { font-family: 'IM Fell English'; src: url('fonts/im-fell-english-latin.woff2') format('woff2'); font-weight: 400; }
 
 :root {
   --wall: #0F0906;        /* dark walnut, almost plain */
