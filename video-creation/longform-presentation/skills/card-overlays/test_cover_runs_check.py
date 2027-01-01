@@ -7,6 +7,7 @@ Run: python -m pytest -q -p no:cacheprovider video-creation/longform-presentatio
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -152,7 +153,27 @@ def test_face_lines_need_a_face_window(demo: Demo, cues: dict[str, Any], wrong: 
     assert said(demo) == (1 if wrong else 0, [*wrong, verdict])
 
 
+def circle_clip(demo: Demo, t_in: float, t_out: float) -> None:
+    """What face_circle.py leaves behind for one circle."""
+    folder = demo.root / "assets" / "face-circles"
+    folder.mkdir(parents=True)
+    (folder / "face-circle-1.mp4").write_text("a clip", encoding="utf-8")
+    (folder / "face-circles.json").write_text(json.dumps({"circles": [{"file": "face-circle-1.mp4", "tIn": t_in, "tOut": t_out}]}), encoding="utf-8")
+
+
+@pytest.mark.parametrize("cut_at", [None, (1.0, 3.0)])
+def test_a_face_circle_without_the_clip_that_follows_him_fails(demo: Demo, cut_at: tuple[float, float] | None) -> None:
+    """Never cut, or cut before the spine or the cues changed."""
+    if cut_at:
+        circle_clip(demo, *cut_at)
+    demo.cues(lines=[line(5, 1.0, 4.0, tag="SCREENSHARE")], face_circles=[{"tIn": 1.0, "tOut": 4.0, "lines": [5]}])
+    code, printed = said(demo)
+    assert printed[1].startswith("  FAIL  script line(s) 5: no clip that follows his face from 1.00 to 4.00 s")
+    assert (code, printed[-1]) == (1, "COVER-RUNS FAIL runs=0 cards=0 frames=0 faces=0")
+
+
 def test_a_face_circle_is_said_because_nothing_here_draws_it(demo: Demo) -> None:
+    circle_clip(demo, 1.0, 4.0)
     demo.cues(lines=[line(5, 1.0, 4.0, tag="SCREENSHARE")], face_circles=[{"tIn": 1.0, "tOut": 4.0, "lines": [5, 6]}])
     code, (flag, verdict) = said(demo)
     assert flag.startswith("  FLAG  script line(s) 5, 6: his face is in the circle from 1.00 to 4.00 s, and cover_runs.py doesn't draw it")

@@ -156,8 +156,9 @@ The spine is a **gated face** (longform-edited house rule #6): face is NOT on sc
   `quantum`):** a `[COVER]` line with his face in a circle at the bottom right while the cover keeps playing. Only on the
   lines Mike picks, and he says them to the camera. It is a cover everywhere else: it doesn't count toward `--face-max`, it is no
   FACE window in AS-RECORDED.md, and cover-blackout paints it black. So the circle's clip is cut from the spine BEFORE the blackout,
-  on the final spine's timing. The full-frame cover under it keeps its bottom right quarter empty. The look (size, place, ring, pop):
-  `rl-face-circle` in `video-creation/assets/effects/library.json`.
+  on the final spine's timing, and it FOLLOWS his face (the standard since 2027-01-01), never a fixed crop:
+  `video-creation/skills/face-circle/face-circle.md`. The full-frame cover under it keeps its bottom right
+  quarter empty. The look (size, place, ring, pop): `rl-face-circle` in `video-creation/assets/effects/library.json`.
 
 ## Convention 4 — Explainer visuals = SYSTEM-DESIGN containers, one per talking point
 

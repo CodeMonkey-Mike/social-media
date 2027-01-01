@@ -30,7 +30,9 @@ You operate inside the `social-media` repo (working directory is the repo root).
    re-draw cued to a reference's timing).
 5. The video's inputs the caller names: the **beat brief** (what the beat explains, the scene idea, the pen, the canvas),
    the **spine word timings** (Whisper words JSON) and the beat's `in` / `out` on the spine, and the **fact source**
-   (`DATA.md` or `RESEARCH.md`): every number, name and date on screen comes from it, never invented.
+   (`DATA.md` or `RESEARCH.md`): every number, name and date on screen comes from it, never invented. A `[FACE CIRCLE]` in the
+   beat plays the clip that FOLLOWS his face, from `<project>/assets/face-circles/` (`video-creation/skills/face-circle/face-circle.md`),
+   never a fixed crop of the webcam.
 
 ## What you deliver (the beat, end to end, except the final render)
 1. **The storyboard**: a `CUES` table in seconds, LOCAL to the beat (0 = the beat's `in` on the spine). Every event
