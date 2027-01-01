@@ -101,6 +101,12 @@ station, a card), not a finished screen, and the review page says so in its firs
 look. They are not screens: the camera decides what is in frame." A still he approves fixes colours, type, shapes and
 textures. It fixes no framing.
 
+**Looks on record (Mike, 2027-01-01):** four looks are ready to pick from, each with its drawing code: city at night,
+explorer's table, blueprint, subway map. Pictures: the top of the Board camera page (link above); files:
+`video-creation/assets/effects/themes/board-camera-2026/looks/<id>/`. When he names one, copy its folder into the video's
+`_previews/board/looks/` and write the look sheet from its `look.md`. When he has no look in mind, draw a few on the same 3
+pictures and let him pick, as these were; a set he likes joins the record (`effects-library.md`, "LOOKS").
+
 **Every chapter may have its own theme.** The style is the camera and the objects; the theme is only the paint. A video
 can carry several board looks, one per chapter or passage, and each gets its own parts, its own approval and its own look
 kit. What Mike gives is usually a sentence (blue, with some silver because the thing is metal). Turn it into these.

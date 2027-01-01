@@ -55,6 +55,13 @@ they are just effects, regardless of sound or not."_
 - **Sounds stay in the SFX catalog** (`assets/sfx/<set>/library.json`, every file a row, `sfx_catalog.py check`). A device
   names its sounds by catalog id; the edit plan's `[WHOOSH]` / `[ACCENT]` rows name the same id. The 2023 set is
   `assets/sfx/kinetic-text/`, the 2022 set `assets/sfx/halloween-2022/`, each row carrying `device`.
+- **A theme may keep LOOKS on record** (Mike, 2027-01-01, on four looks drawn for one board: "put them on record in the gallery of
+  the board camera effect in our assets, just so we can reference them in case I want to do that look in the future"). A device
+  is a move; a look is the paint: the wall, the materials, the colours, the character. `looks: [{id, label, folder, what,
+  pick_it_for, watch_out, used_in, pictures: [{file, shows}]}]` on the theme row, drawn first on the browse page. The folder is
+  `themes/<theme>/looks/<id>/`: `look.md`, each picture's `.html` source with its CSS and JS (tracked), and the `.png` pictures
+  (git-ignored; lost = open the `.html` at 1920x1080 and shoot it). Code: `scripts/effects_looks.py`; `check` fails on a missing
+  file. First set, on `board-camera-2026`: `city-at-night`, `explorers-table`, `blueprint`, `subway-map`.
 - **Motion engines are shared Remotion code** in `C:/Users/mnede/Documents/Claude/remotion/src/effects/<theme>/` (one component per device,
   parametric, imported by the comp; `lint_comp_imports.py` whitelists `./effects/*`). A device row names its `engine`
   file once one exists; until then the comp-builder builds the device in the project's own file to the row's numbers

@@ -1,0 +1,79 @@
+/* Look A, "A city at night". The one stylesheet of the 3 pictures: wall, plates, signs, the paper map.
+   The buildings, the route and the robot are SVG, drawn by city.js. */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Overpass:wght@700;800;900&display=block');
+
+:root {
+  --wall: #070b16;          /* the wall: near-black blue */
+  --enamel: #1c3d70;        /* street plates at rest */
+  --cream: #fff1d0;         /* letters on a plate, lit windows */
+  --gold: #ffb52e;          /* the hero: the trade assister and the route to it */
+  --gold-hot: #fff3cf;
+  --agent: #79c8ff;         /* the agent, always */
+  --good: #35e08a;          /* pass */
+  --bad: #ff4b4b;           /* sent back */
+  --paper: #efe2c2;         /* the file */
+  --ink: #141d38;
+  --sign: 'Overpass', 'Arial Black', sans-serif;             /* plates and signs */
+  --print: 'Barlow Condensed', 'Arial Narrow', sans-serif;   /* what is printed on the paper */
+}
+
+html, body { margin: 0; background: var(--wall); }
+.stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--wall); }
+.stage > svg, .lit, .lit > svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; overflow: visible; }
+.lit { filter: url(#a-bloom); overflow: hidden; }
+.stage > .lit > svg { overflow: hidden; }   /* nothing outside the frame may glow into it */
+.grain { position: absolute; inset: 0; opacity: .5; mix-blend-mode: soft-light; pointer-events: none; }
+
+/* ---------- PLACE: a street plate on its posts, lit from above by its own lamp ---------- */
+.plate { position: absolute; transform: translateX(-50%); white-space: nowrap; font: 800 40px/1 var(--sign); letter-spacing: .05em; }
+.plate b { position: relative; display: block; font-weight: inherit; padding: .42em .62em .26em .66em; border-radius: .2em; color: var(--cream);
+  background:
+    radial-gradient(120% 130% at 50% -30%, rgba(255, 226, 158, .62), rgba(255, 214, 130, .16) 52%, rgba(255, 214, 130, 0) 74%),
+    linear-gradient(180deg, #2a5391 0%, #1c3d70 45%, #122a52 100%);
+  box-shadow: inset 0 0 0 2px #0a1730, inset 0 0 0 4.5px rgba(255, 241, 208, .82), inset 0 -10px 16px 2px rgba(4, 10, 26, .45),
+    0 2px 0 #3e68a6, 0 5px 0 #0a1530, 0 20px 30px rgba(0, 2, 10, .75);
+  text-shadow: 0 2px 2px rgba(4, 10, 26, .75), 0 0 14px rgba(255, 226, 158, .35); }
+.plate b::after { content: ''; position: absolute; inset: .13em; border-radius: .14em;   /* four bolts */
+  background:
+    radial-gradient(circle at .2em .2em, #dbe6f6 0 .045em, #4b6690 .05em .085em, transparent .09em),
+    radial-gradient(circle at calc(100% - .2em) .2em, #dbe6f6 0 .045em, #4b6690 .05em .085em, transparent .09em),
+    radial-gradient(circle at .2em calc(100% - .2em), #b9c8de 0 .045em, #3b547c .05em .085em, transparent .09em),
+    radial-gradient(circle at calc(100% - .2em) calc(100% - .2em), #b9c8de 0 .045em, #3b547c .05em .085em, transparent .09em); }
+.plate .lamp { position: absolute; left: 50%; top: -15px; width: 58%; height: 6px; margin-left: -29%; border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #7f95b8, #2c3d5c); box-shadow: 0 3px 2px 0 var(--gold-hot), 0 7px 16px 3px rgba(255, 214, 130, .75); }
+.plate .lamp::before, .plate .lamp::after { content: ''; position: absolute; top: 3px; width: 4px; height: 15px; background: #33466a; }
+.plate .lamp::before { left: 12%; } .plate .lamp::after { right: 12%; }
+.plate .post { position: absolute; top: 100%; width: 8px; margin-left: -4px;
+  background: linear-gradient(90deg, #6f86ad, #33456a 45%, #16213a); box-shadow: 2px 0 6px rgba(0, 2, 10, .6); }
+.plate .post::after { content: ''; position: absolute; left: -5px; bottom: -3px; width: 18px; height: 6px; border-radius: 50%; background: #2c3c5c; box-shadow: 0 3px 8px 2px rgba(0, 2, 10, .8); }
+
+/* the one hot plate: the same plate, lit from inside */
+.plate--hot b { color: #1a1204; text-shadow: 0 1px 0 rgba(255, 246, 214, .6);
+  background: radial-gradient(90% 150% at 50% 40%, #fff0bd 0%, #ffd069 38%, #ffb52e 72%, #ee9716 100%);
+  box-shadow: inset 0 0 0 2px #7c4a06, inset 0 0 0 5px rgba(60, 34, 2, .62), 0 2px 0 #ffdf98, 0 6px 0 #7c4a06,
+    0 0 26px rgba(255, 190, 70, .75), 0 0 90px rgba(255, 176, 40, .5), 0 22px 34px rgba(0, 2, 10, .7); }
+.plate--hot b::after { filter: sepia(1) saturate(2.4) brightness(.72); }
+/* a name for a robot: the same plate, edged in the agent's colour, no lamp */
+.plate--agent b { box-shadow: inset 0 0 0 2px #0a1730, inset 0 0 0 5px var(--agent), inset 0 -10px 16px 2px rgba(4, 10, 26, .45),
+    0 2px 0 #3e68a6, 0 5px 0 #0a1530, 0 20px 30px rgba(0, 2, 10, .75);
+  background: linear-gradient(180deg, #24497f 0%, #1a3867 45%, #112648 100%); }
+
+/* ---------- MARK: a light box on a post ---------- */
+.sign { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; white-space: nowrap; padding: 20px 30px 16px 24px;
+  border-radius: 20px; font: 900 58px/.98 var(--sign); letter-spacing: .03em; }
+.sign svg { display: block; flex: none; margin-top: -4px; }
+.sign span { display: block; padding-top: .1em; }
+.sign--good { color: #03170c; background: radial-gradient(100% 140% at 50% 30%, #c9ffe2 0%, #5df0a6 40%, #2fd983 78%, #1fb96b 100%);
+  box-shadow: inset 0 0 0 3px #07351d, inset 0 0 0 7px rgba(3, 30, 16, .55), 0 2px 0 #a9ffd2, 0 7px 0 #0b5430, 0 0 26px rgba(70, 240, 155, .6), 0 0 90px rgba(53, 224, 138, .42), 0 26px 36px rgba(0, 2, 10, .7); }
+.sign--bad { color: #fff6f2; background: radial-gradient(100% 140% at 50% 30%, #ff9a8c 0%, #ff5a54 38%, #ee3238 76%, #c31f2b 100%);
+  text-shadow: 0 2px 3px rgba(90, 4, 10, .6);
+  box-shadow: inset 0 0 0 3px #4d070c, inset 0 0 0 7px rgba(255, 238, 232, .88), 0 2px 0 #ffb6ab, 0 7px 0 #741018, 0 0 30px rgba(255, 86, 80, .7), 0 0 110px rgba(255, 75, 75, .5), 0 26px 36px rgba(0, 2, 10, .7); }
+
+/* ---------- OBJECT: the file, a folded paper city map. Real folds: each panel is turned in 3D ---------- */
+.sheet { position: absolute; transform-style: preserve-3d; }
+.panel { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 50%; backface-visibility: visible; background: var(--paper); }
+.slice { position: absolute; top: 0; }
+.slice > svg { position: absolute; left: 0; top: 0; display: block; }
+.title { position: absolute; font: 800 128px/1 var(--print); letter-spacing: .035em; color: var(--ink); white-space: nowrap; }
+.q { position: absolute; font: 700 58px/.98 var(--print); letter-spacing: .012em; color: var(--ink); white-space: nowrap; }
+.shade { position: absolute; inset: 0; pointer-events: none; }

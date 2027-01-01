@@ -444,7 +444,98 @@
      }
     ]
    },
-   "charts_2026": "the 5 bc-chart-* devices (`group`: Charts) are the chart style Mike wants kept from video to video (2026-12-28). The rules and the numbers: board-camera.md, 'Charts on a board'."
+   "charts_2026": "the 5 bc-chart-* devices (`group`: Charts) are the chart style Mike wants kept from video to video (2026-12-28). The rules and the numbers: board-camera.md, 'Charts on a board'.",
+   "looks": [
+    {
+     "id": "city-at-night",
+     "label": "City at night",
+     "folder": "themes/board-camera-2026/looks/city-at-night",
+     "what": "A dark city seen from above. Places are districts with lit windows, the route is a gold line down the streets, and the worker is a small robot with a flashlight.",
+     "pick_it_for": "a big system you walk through, or finding your way in the dark",
+     "watch_out": "The heaviest to animate: thousands of shapes, so turn the city into still pictures first. The robot is small in a wide shot.",
+     "pictures": [
+      {
+       "file": "1-the-map.png",
+       "shows": "The whole map"
+      },
+      {
+       "file": "2-the-file.png",
+       "shows": "One file, up close"
+      },
+      {
+       "file": "3-the-check.png",
+       "shows": "Two workers on the same route"
+      }
+     ]
+    },
+    {
+     "id": "explorers-table",
+     "label": "Explorer's table",
+     "folder": "themes/board-camera-2026/looks/explorers-table",
+     "what": "An inked map on a dark table under a warm lamp. Places are islands, the route is a thread between brass pins, and the worker is a brass wind-up robot.",
+     "pick_it_for": "a quest, a discovery, a history, anything that should feel old and hand-made",
+     "watch_out": "Nearly all brown and gold, so little stands out. The thread and the 'bad' marks are both red: give the thread another colour. Save the paper, gold and wax as pictures first.",
+     "pictures": [
+      {
+       "file": "1-the-map.png",
+       "shows": "The whole map"
+      },
+      {
+       "file": "2-the-file.png",
+       "shows": "One file, up close"
+      },
+      {
+       "file": "3-the-check.png",
+       "shows": "Two workers on the same route"
+      }
+     ]
+    },
+    {
+     "id": "blueprint",
+     "label": "Blueprint",
+     "folder": "themes/board-camera-2026/looks/blueprint",
+     "what": "An architect's floor plan taped to the wall. Places are rooms, the route is a glowing orange line through the doors, and the room that matters rises off the paper.",
+     "pick_it_for": "how something is built or planned, and what is missing from it (a room with no door)",
+     "watch_out": "Give the taster a white hat (orange competes with the red loop). Keep a room the same height in every shot. Fade the thin furniture lines on a big pull back, or they can shimmer.",
+     "pictures": [
+      {
+       "file": "1-the-map.png",
+       "shows": "The whole map"
+      },
+      {
+       "file": "2-the-file.png",
+       "shows": "One file, up close"
+      },
+      {
+       "file": "3-the-check.png",
+       "shows": "Two workers on the same route"
+      }
+     ]
+    },
+    {
+     "id": "subway-map",
+     "label": "Subway map",
+     "folder": "themes/board-camera-2026/looks/subway-map",
+     "what": "A lit-up map on a dark tiled wall. Places are stations, the route is a glowing yellow glass tube, and the worker rides a little train.",
+     "pick_it_for": "many things connected to each other, with one route through them",
+     "watch_out": "Few clamps, or it looks like plumbing. The glow is slow to draw live: save the light on the wall as pictures. Never copy a real city's map, signs or logo.",
+     "used_in": "feature-map (AI Engineering Simplified, 2027-01-01), Mike's pick of the four",
+     "pictures": [
+      {
+       "file": "1-the-map.png",
+       "shows": "The whole map"
+      },
+      {
+       "file": "2-the-file.png",
+       "shows": "One file, up close"
+      },
+      {
+       "file": "3-the-check.png",
+       "shows": "Two workers on the same route"
+      }
+     ]
+    }
+   ]
   },
   "electricity-2026": {
    "name": "Electricity (Mike's CodeMonkey 046 'best used car to buy', then chapter 6 of the quantum video, 2026-12-23): lightning on the big moments, a slow shake under every document, one droning bed",

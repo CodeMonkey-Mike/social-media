@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Look B, 2: the file</title>
+<link rel="stylesheet" href="look.css"><script src="parts.js"></script></head>
+<body><div class="frame" id="f"></div>
+<script>
+/* Every position below is where the thing sits in the 1920 x 1080 picture. Bottom right 560 x 560 stays bare table. */
+Promise.all([document.fonts.load('900 40px Cinzel'), document.fonts.load('40px "IM Fell English"')]).then(() => {
+  const L = LB;
+  /* the edge of the map, under the robot */
+  const MW = 900, MH = 1500, map = L.plane(MW, MH, [[-420, -60], [418, -74], [486, 1160], [-560, 1180]]), u = map.un, a = map.at;
+  const land = (p, seed, o = {}) => ({ d: L.coast(map.pts(p), seed), ...o });
+  const lands = [land([[-200, 700], [-60, 640], [60, 668], [150, 640], [236, 690], [330, 700], [388, 770], [376, 850], [420, 930], [372, 1000], [270, 1060], [100, 1120], [-200, 1120]], 8, { wash: '#BFB07E', w: 5.4 }), land([[-160, 120], [-40, 70], [70, 96], [160, 80], [226, 150], [214, 236], [130, 290], [20, 276], [-100, 310]], 15, { wash: '#A9B08A', w: 5 })];
+  const ink = a(66, 236, L.range([[-40, -20, 110, 92], [44, 0, 104, 78]], 9)) + a(160, 250, L.wood([[-6, 0, 44], [26, 10, 42]], 3)) + a(334, 236, L.ship(1.06)) + a(70, 760, L.range([[-60, 0, 120, 94], [20, -14, 130, 110]], 27)) + L.waves([[...u(40, 440), 2], [...u(330, 340), 2]].map(q => [L.n1(q[0]), L.n1(q[1]), q[2]]));
+  const mp = L.paper(MW, MH, L.torn(MW, MH, 19, [[1, .2, 40, 20], [1, .7, 30, 16]]), { seed: 2, folds: [[], [520, 1080]] });
+  /* the card */
+  const CW = 900, CH = 1000, card = L.plane(CW, CH, [[512, 52], [1318, 40], [1350, 1024], [478, 1034]]);
+  const cp = L.paper(CW, CH, L.torn(CW, CH, 4, [[2, .24, 26, 14], [1, .82, 22, 12], [0, .12, 16, 10]], 10), { seed: 3, folds: [[], [585]], tint: ['#FFF6DE', '#FAEBC8', '#EFD9AC'], lift: .9, edge: .7, skin: 'card', hair: .35 });
+
+  document.getElementById('f').innerHTML = `${L.defs()}${L.wall()}
+  <div class="plane" style="${map.css}"><svg width="${MW}" height="${MH}">${mp.shadow}${mp.sheet}</svg>
+    <svg class="multiply" width="${MW}" height="${MH}"><g clip-path="url(#${mp.id})"><rect width="${MW}" height="${MH}" fill="#fff"/><g filter="url(#b-pen)">${L.shores(lands, 'e')}${ink}</g></g></svg><svg width="${MW}" height="${MH}">${mp.wear}</svg></div>
+  <div class="plane" style="${card.css}"><svg width="${CW}" height="${CH}">${cp.shadow}${cp.sheet}
+      <!-- the light of its eyes on the line it reads: under the ink, so the ink stays dark -->
+      <g class="screen" filter="url(#b-s14)"><path d="M14 452L210 416V476L14 468Z" fill="#CBE7FF" opacity=".30"/><rect x="182" y="410" width="664" height="68" rx="34" fill="#D3EBFF" opacity=".62"/></g></svg>
+    <svg class="multiply" width="${CW}" height="${CH}"><g filter="url(#b-quill)">${L.fileInk(CW)}</g></svg><svg width="${CW}" height="${CH}">${cp.wear}</svg></div>
+  <div class="lamp" style="--lx:960px;--ly:330px;--lr:1220px"></div><div class="glow" style="--lx:960px;--ly:300px;--lr:900px"></div>
+  <svg class="full" viewBox="0 0 1920 1080">
+    ${L.dividers({ x: 1588, y: 128, rot: 24, s: .96 })}
+    ${L.plate({ x: 915, y: 138, text: 'TRADE ASSISTER', size: 53, hot: true })}
+    ${L.seal({ x: 1262, y: 942, r: 74, wax: 'amber', rot: 10, seed: 8 })}
+    ${L.stand(268, 908, 1.2, { pose: 'read', head: 8 })}
+  </svg>
+  <div class="lamp weak" style="--lx:960px;--ly:360px;--lr:1500px"></div><div class="vig"></div>`;
+  document.body.dataset.ready = '1';
+});
+</script></body></html>

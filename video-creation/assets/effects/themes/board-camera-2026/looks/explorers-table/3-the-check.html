@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Look B, 3: the check</title>
+<link rel="stylesheet" href="look.css"><script src="parts.js"></script></head>
+<body><div class="frame" id="f"></div>
+<script>
+/* Every position below is where the thing sits in the 1920 x 1080 picture. */
+Promise.all([document.fonts.load('900 40px Cinzel'), document.fonts.load('40px "IM Fell English"')]).then(() => {
+  const L = LB, W = 2400, H = 1500, map = L.plane(W, H, [[-170, 92], [2080, 74], [2340, 1200], [-430, 1214]]), u = map.un, a = map.at;
+  const land = (p, seed, o = {}) => ({ d: L.coast(map.pts(p), seed), ...o });
+  const main = land([[-240, 560], [-120, 470], [20, 430], [120, 360], [260, 330], [380, 268], [520, 252], [660, 214], [820, 222], [960, 190], [1110, 220], [1240, 226], [1330, 290], [1420, 330], [1440, 430], [1500, 520], [1478, 640], [1500, 740], [1440, 850], [1330, 900], [1260, 990], [1120, 1010], [980, 1060], [820, 1040], [600, 1090], [380, 1060], [160, 1100], [-240, 1090]], 6, { wash: '#BFB07E', w: 5.4 });
+  const trade = land([[1540, 716], [1566, 640], [1560, 580], [1650, 552], [1690, 500], [1790, 520], [1880, 486], [2060, 520], [2120, 760], [2060, 960], [1900, 1000], [1760, 972], [1660, 990], [1590, 920], [1606, 830], [1556, 770]], 12, { wash: '#FFFFFF', w: 6.4 });
+  const isle = land([[1560, 260], [1610, 190], [1720, 170], [1840, 190], [1890, 260], [1830, 340], [1700, 360], [1600, 330]], 29, { wash: '#C4B594', w: 4 });
+  const ink = [a(1720, 306, L.range([[-50, -14, 88, 70], [30, 0, 96, 76]], 5) + L.wood([[92, 2, 38], [-98, 4, 36]], 3)), a(250, 452, L.range([[-70, 10, 110, 84], [14, -20, 130, 108], [96, 16, 104, 78]], 27)), a(80, 560, L.wood([[-40, 0, 46], [-4, 14, 48], [34, -4, 44]], 51)), 
+    a(326, 818, `<g transform="scale(1.08)">${L.wallInk(-60, 60, 32) + L.tower(-46, 29, 62, 'cren') + L.tower(46, 29, 62, 'cren') + L.arch(0, 42, 47)}</g>`), a(1078, 838, `<g transform="scale(.78)">` + L.tower(0, 26, 66, 'cone', true) + L.wallInk(-80, 80, 28) + L.tower(-80, 26, 46) + L.tower(80, 26, 46) + L.arch(0, 26, 25) + '</g>'),
+    a(600, 992, L.wood([[-90, 0, 46], [-50, 18, 48], [-8, 2, 46], [1230 - 1190, 20, 48]], 81)), a(1240, 940, L.wood([[-30, 6, 44], [8, 18, 46]], 91)), a(1796, 602, `<g transform="scale(1.16)">` + `<g transform="translate(12 -18)">${L.tower(0, 36, 84, 'cone', true)}</g>` + L.wallInk(-60, 90, 30) + L.tower(-60, 28, 52, 'cren') + L.arch(18, 32, 30) + '</g>')].join('');
+  const mp = L.paper(W, H, L.torn(W, H, 23, [[0, .33, 40, 20], [0, .8, 28, 14]]), { seed: 4, folds: [[620, 1240, 1860], [760]] });
+
+  /* the red loop: an ellipse on the paper between the two robots, and its two arrowheads */
+  const C = { x: 932, y: 512, rx: 402, ry: 244 }, on = (t, k = 1) => [C.x + Math.cos(t) * C.rx * k, C.y + Math.sin(t) * C.ry * k];
+  const ring = [...Array(90)].map((_, i) => on(i / 90 * 6.2832)), head = (t, dir) => { const p = on(t), q = on(t + .12 * dir), l = Math.hypot(q[0] - p[0], q[1] - p[1]), d = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; return [[p[0] + d[0] * 46, p[1] + d[1] * 46], [p[0] - d[1] * 36 - d[0] * 14, p[1] + d[0] * 36 - d[1] * 14], [p[0] + d[1] * 36 - d[0] * 14, p[1] - d[0] * 36 - d[1] * 14]]; };
+  const loop = L.loop(map.pts(ring), [map.pts(head(4.05, -1)), map.pts(head(.92, -1))], 20);
+
+  /* the file, lying between them */
+  const CW = 300, CH = 420, card = L.plane(CW, CH, [[792, 376], [1070, 370], [1088, 706], [776, 712]]);
+  const cp = L.paper(CW, CH, L.torn(CW, CH, 4, [[2, .3, 12, 9]], 5), { seed: 5, folds: [[], [254]], tint: ['#FFF6DE', '#FAEBC8', '#EFD9AC'], lift: .6, edge: .12, skin: 'card', hair: .2 });
+  const P = { login: { x: 268, y: 846, h: 66, r: 18 }, members: { x: 932, y: 866, h: 66, r: 18 }, trade: { x: 1588, y: 826, h: 72, r: 20 } };
+
+  document.getElementById('f').innerHTML = `${L.defs()}${L.wall()}
+  <div class="plane" style="${map.css}"><svg width="${W}" height="${H}">${mp.shadow}${mp.sheet}<g clip-path="url(#${mp.id})"><path d="${trade.d}" fill="#F0AE34" filter="url(#b-leaf)"/>${a(1730, 720, '<ellipse class="screen" rx="420" ry="360" fill="url(#b-warm)" opacity=".95"/>')}</g></svg>
+    <svg class="multiply" width="${W}" height="${H}"><g clip-path="url(#${mp.id})"><rect width="${W}" height="${H}" fill="#fff"/><g filter="url(#b-pen)">${L.shores([main, trade, isle], 'c')}${ink}</g></g></svg>
+    <svg class="multiply" width="${W}" height="${H}">${loop}</svg><svg width="${W}" height="${H}">${mp.wear}</svg></div>
+  <div class="plane" style="${card.css}"><svg width="${CW}" height="${CH}">${cp.shadow}${cp.sheet}</svg><svg class="multiply" width="${CW}" height="${CH}"><g filter="url(#b-quill)">${L.fileInk(CW, { big: false, top: 112, step: 76 })}</g></svg><svg width="${CW}" height="${CH}">${cp.wear}</svg></div>
+  <div class="lamp" style="--lx:1040px;--ly:450px;--lr:1560px"></div><div class="glow" style="--lx:1010px;--ly:400px;--lr:1000px"></div>
+  <svg class="full" viewBox="0 0 1920 1080">
+    ${L.plate({ x: 931, y: 412, lines: ['TRADE', 'ASSISTER'], size: 31, hot: true })}${L.seal({ x: 1042, y: 674, r: 38, wax: 'amber', rot: 10, seed: 8 })}
+    ${L.thread([L.tie(P.login), L.tie(P.members)], 8.5)}${L.thread([L.tie(P.members), L.tie(P.trade)], 8.5)}
+    ${L.pin({ ...P.login, tied: true })}${L.pin({ ...P.members, tied: true })}${L.pin({ ...P.trade, tied: true })}
+    ${L.stand(530, 800, .95, { pose: 'pass', hat: true, name: 'COOK' })}${L.stand(1334, 800, .95, { face: -1, pose: 'lens', name: 'TASTER' })}
+    ${L.ticket({ x: 924, y: 262 })}
+    ${L.seal({ x: 142, y: 786, r: 90, text: 'PASS' })}${L.stamp({ x: 1746, y: 718, rows: ['SENT', 'BACK'], size: 60, rot: -7 })}
+    ${L.plate({ x: 244, y: 934, text: 'TEST LOGIN', size: 37, rot: -.6 })}${L.plate({ x: 932, y: 938, text: 'MEMBERS', size: 37 })}${L.plate({ x: 1656, y: 914, text: 'TRADE ASSISTER', size: 38, hot: true })}
+  </svg>
+  <div class="lamp weak" style="--lx:1010px;--ly:460px;--lr:1600px"></div><div class="vig"></div>`;
+  document.body.dataset.ready = '1';
+});
+</script></body></html>

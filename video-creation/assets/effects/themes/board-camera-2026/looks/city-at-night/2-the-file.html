@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Look A, picture 2: the file</title>
+<link rel="stylesheet" href="city.css"><script src="city.js"></script></head>
+<body><div class="stage" id="stage"></div>
+<script>
+const K = CITY, { PAL } = K;
+/* the city far below us, out of focus and very dark */
+const V = new K.View(3.1, 700, 560); let below = '', glow = ''; const all = [], R = K.rng(21);
+for (let i = -3; i <= 4; i++) for (let j = -4; j <= 4; j++) { const b = { u0: i * 150 - 59, v0: j * 100 - 35, u1: i * 150 + 59, v1: j * 100 + 35 }, c = V.p(i * 150, j * 100); if (c[0] < -300 || c[0] > 2200 || c[1] < -250 || c[1] > 1350) continue;
+  below += K.poly([V.p(b.u0, b.v1), V.p(b.u0, b.v0), V.p(b.u1, b.v0), V.p(b.u1, b.v1)], '#0e1729'); all.push(...K.fill(V, b, { P: { ...PAL.quiet, lit: ['#ffd18a', '#c98d4a', '#6b5a4a'] }, h: [8, 34], seed: 300 + i * 13 + j * 71, p: .07 })); if (R() < .8) glow += K.pool(V, b.u0 + R() * 110, b.v0 - 12, 11, 'warm', .75); }
+below += K.order(all, V).map(b => K.building(V, b)).join('');
+
+/* the roof the robot stands on. Its walls fill the corner where the webcam circle goes: nothing to read there */
+const T = new K.View(7.6, 1664, 486), tower = { u0: -31, v0: -25, u1: 31, v1: 25, z0: -140, h: 140, P: { ...PAL.named, lit: ['#e9b566', '#a87440', '#5d4c48'] }, win: 'grid', cw: 5.2, fh: 5, p: .07, seed: 12 };
+const mk = (u0, v0, u1, v1, h, o = {}) => ({ u0, v0, u1, v1, z0: 0, h, P: PAL.named, plain: 1, seed: 3, ...o });
+const roofShadow = (b, o) => `<path d="${K.footShadow(T, b, .6)}" fill="#01030a" opacity="${o}" filter="url(#a-b5)"/>`;
+const hut = mk(13, 6, 27, 19, 10), vent = mk(20, -18, 27, -12, 4), vent2 = mk(11, -18, 17, -12, 4);
+tower.kids = [roofShadow(hut, .6), roofShadow(vent, .5), roofShadow(vent2, .5), K.tank(T, 4, 18, 0, 4, 8, PAL.named), hut, vent, vent2];
+
+/* the robot, its light, and where that light lands */
+const H = 440, foot = T.p(-10, -1), k = H / 560, aim = 17, ln = K.lens(aim), LX = foot[0] - (ln[0] - 200) * k, LY = foot[1] + (ln[1] - 548) * k;
+K.def(`<linearGradient id="air" gradientUnits="userSpaceOnUse" x1="${LX}" y1="${LY}" x2="640" y2="540"><stop offset="0" stop-color="#fff3d2" stop-opacity=".95"/><stop offset=".17" stop-color="#ffe2a6" stop-opacity=".42"/><stop offset=".3" stop-color="#ffdf9e" stop-opacity=".2"/><stop offset=".46" stop-color="#ffdf9e" stop-opacity=".05"/><stop offset=".7" stop-color="#ffdf9e" stop-opacity="0"/></linearGradient>
+  <radialGradient id="spot" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(742 500) rotate(-3) scale(900 620)"><stop offset="0" stop-color="#b99f6c" stop-opacity=".62"/><stop offset=".55" stop-color="#8b7a5b" stop-opacity=".46"/><stop offset=".8" stop-color="#4b4b55" stop-opacity=".22"/><stop offset="1" stop-color="#1a2440" stop-opacity="0"/></radialGradient>
+  <radialGradient id="edge" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(980 500) scale(1240 800)"><stop offset=".5" stop-color="#070b16" stop-opacity="0"/><stop offset="1" stop-color="#070b16" stop-opacity=".92"/></radialGradient>`);
+
+/* the sheet */
+const W = 1268, HH = 848;
+const drawn = (x, y, len, s) => { const r = K.rng(s), a = () => K.f((r() - .5) * 5); return `M${x} ${y}C${x + len * .3} ${y + +a()} ${x + len * .66} ${y + +a()} ${x + len} ${y + +a()}`; };
+const LEN = [[236, 196, 224, 128], [214, 238, 176, 206], [228, 182, 236, 150], [202, 232, 190, 112]];
+const full = `<svg width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}"><defs>
+  <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".2" stop-color="#fff" stop-opacity=".13"/><stop offset=".62" stop-color="#fff" stop-opacity=".13"/><stop offset=".73" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="fm"><rect width="${W}" height="${HH}" fill="url(#fade)"/></mask>
+  <filter id="fibre" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="5" seed="6"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .33  0 0 0 0 .16  .9 0 0 0 -.36"/></filter></defs>
+  <rect width="${W}" height="${HH}" fill="#f1e5c6"/><g mask="url(#fm)">${K.streetPlan(W, HH, { seed: 9, top: -40, rot: -5, route: [[.62, 11], [3, 11], [3, 10], [6, 10], [6, 11], [10, 11]], dots: [[6, 10]], goal: [9, 11, 2], lw: 11, river: 'M-140 560C60 600 190 700 214 850S300 1080 380 1160' })}</g>
+  <rect width="${W}" height="${HH}" filter="url(#fibre)" opacity=".5"/><rect x="14" y="14" width="${W - 28}" height="${HH - 28}" fill="none" stroke="#1b2746" stroke-width="4"/><rect x="23" y="23" width="${W - 46}" height="${HH - 46}" fill="none" stroke="#1b2746" stroke-width="1.5"/></svg>
+  <div class="title" style="left:50px;top:52px">TRADE ASSISTER</div>
+  <svg width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}"><path d="M50 198H${W - 50}" stroke="#1b2746" stroke-width="6"/><path d="M50 207H${W - 50}" stroke="#1b2746" stroke-width="1.6"/>
+    <g transform="translate(1146 110)"><circle r="56" fill="#f1e5c6" stroke="#1b2746" stroke-width="3.5"/><circle r="45" fill="none" stroke="#1b2746" stroke-width="1.5"/><path d="M0 -72L13 0L0 72L-13 0Z" fill="#1b2746"/><path d="M0 -72L13 0H-13Z" fill="#f17c10" stroke="#1b2746" stroke-width="2.5"/><path d="M-52 0L0 -9L52 0L0 9Z" fill="#f1e5c6" stroke="#1b2746" stroke-width="2.5"/><circle r="6" fill="#f1e5c6" stroke="#1b2746" stroke-width="2.5"/></g></svg>`;
+const ICON = K.ICON;
+const ASK = ["WHAT'S IN<br>THIS AREA?", 'HOW DO YOU<br>GET TO IT?', 'HOW DO YOU<br>USE IT?', 'WHAT CAN<br>GO WRONG?'];
+const each = i => { const x = i === 0 ? 50 : 30; return `<svg style="position:absolute;left:${x - 2}px;top:222px" width="72" height="72" viewBox="0 0 70 72">${ICON[i]}</svg><div class="q" style="left:${x}px;top:302px">${ASK[i]}</div>
+  <svg style="position:absolute;left:0;top:0" width="317" height="${HH}"><path d="${LEN[i].map((l, n) => drawn(x + 4, 468 + n * 32, i === 0 ? l - 14 : l, i * 10 + n)).join('')}" fill="none" stroke="#141d38" stroke-opacity=".78" stroke-width="8.5" stroke-linecap="round"/></svg>`; };
+const lift = 'radial-gradient(ellipse 860px 560px at 730px 400px, rgba(255,253,244,.72) 0%, rgba(255,250,232,.56) 40%, rgba(255,246,218,.5) 62%, rgba(255,240,200,.1) 76%, rgba(255,240,200,0) 84%)',
+  fall = 'radial-gradient(ellipse 860px 560px at 730px 400px, rgba(40,30,40,0) 0%, rgba(40,30,40,0) 58%, rgba(34,28,46,.26) 74%, rgba(14,16,40,.62) 92%, rgba(8,11,28,.8) 100%)';
+
+document.getElementById('stage').innerHTML = `
+<div class="lit"><svg viewBox="0 0 1920 1080"><defs>${K.baseDefs()}</defs><rect width="1920" height="1080" fill="#070b16"/><g filter="url(#a-b5)" opacity=".5">${below}<g style="mix-blend-mode:screen">${glow}</g></g><rect width="1920" height="1080" fill="#070b16" opacity=".42"/></svg></div>
+<svg viewBox="0 0 1920 1080"><defs id="late"></defs><rect width="1920" height="1080" fill="url(#spot)" style="mix-blend-mode:screen"/><rect width="1920" height="1080" fill="url(#edge)"/></svg>
+<div style="position:absolute;left:66px;top:112px;width:1240px;height:${HH}px;perspective:2500px;perspective-origin:60% 40%;filter:drop-shadow(-30px 38px 20px rgba(0,1,8,.82)) drop-shadow(-4px 6px 4px rgba(0,1,8,.6))">${K.sheet({ w: W, h: HH, a: 15, from: 'right', full, each, lift, fall, style: 'transform:rotateX(5deg) rotateY(2deg) rotateZ(-1.4deg);transform-origin:50% 50%' })}</div>
+<svg viewBox="0 0 1920 1080" id="roof">${K.building(T, tower)}<ellipse cx="${foot[0] - 50}" cy="${foot[1] + 6}" rx="230" ry="150" fill="url(#a-warm)" opacity=".2" style="mix-blend-mode:screen"/>
+  <path d="M${LX} ${LY - 20}L640 60L560 980L${LX} ${LY + 20}Z" fill="url(#air)" filter="url(#a-b8)" style="mix-blend-mode:screen"/>
+  ${K.robotShadow(foot[0], foot[1], H, .95)}${K.stand(foot[0], foot[1], H, K.robot('r', { aim, read: true, look: [9, 13] }), true)}</svg>
+${K.grain(5, .5)}`;
+document.getElementById('late').innerHTML = K.defs();
+</script></body></html>

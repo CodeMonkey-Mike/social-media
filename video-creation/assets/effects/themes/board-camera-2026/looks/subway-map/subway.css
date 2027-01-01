@@ -1,0 +1,107 @@
+/* subway.css: look D, THE SUBWAY MAP. One stylesheet for the 3 pages. Scoped under .sm; every SVG id starts with sm-.
+   Materials: GLASS (the tubes, the lamps) and ENAMEL (rings, signs, the file, the robot), held by steel screws and clamps. */
+@import url('https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@700;800&family=Doto:ROND,wght@100,900&display=block');
+
+.sm{
+  /* One colour per role. Hero route #FFC61A, agent #63CFFF, good #35E884, bad #FF3F38. Glass needs a dark edge and a bright core,
+     so each role's shades are set where it is drawn: .hero .red .signal.good .signal.bad below, the robot's in the page's <defs>. */
+  --ink:#12181D; --letter:#F4F1E6;
+  --name:'Saira Condensed',sans-serif; --lamp:'Doto',monospace;
+  position:relative; width:1920px; height:1080px; overflow:hidden; background:#06090C; color:var(--letter); font-family:var(--name);
+}
+.sm *{box-sizing:border-box; margin:0; padding:0}
+.sm svg{position:absolute; left:0; top:0; overflow:visible}
+.sm svg.defs{width:0; height:0}
+.map{position:absolute; left:0; top:0; width:1920px; height:1080px}
+
+/* ---------- fixed to the screen, above everything ---------- */
+.vig{position:absolute; inset:0; background:radial-gradient(ellipse 76% 82% at 50% 50%,rgba(0,0,0,0) 66%,rgba(2,4,6,.5) 100%)}
+.grain{opacity:.055}
+
+/* ---------- a glass tube: one path, drawn in layers. --w is its thickness in px ---------- */
+.hero  {--spill:255,156,26; --bloom:255,206,74;  --edge:#6E3F00; --glass:#FFAE00; --fill:#FFD143; --core:#FFFBE8}
+.red   {--spill:255,42,34; --bloom:255,74,62;   --edge:#560505; --glass:#E01C18; --fill:#FF5346; --core:#FFEDE6}
+.cobalt{--spill:52,96,255;   --edge:#070D26; --glass:#132260; --fill:#223EA2; --core:#8FA8FF}
+.violet{--spill:132,74,255;  --edge:#130A2A; --glass:#2D185F; --fill:#4A2A98; --core:#BC9CFF}
+.smoke {--spill:150,178,200; --edge:#10161B; --glass:#2C363F; --fill:#48545F; --core:#B4C5D2}
+.tube use{fill:none; stroke-linecap:round; stroke-linejoin:round}
+.tube .wide  {stroke:rgba(var(--spill),.20); stroke-width:calc(var(--w)*6.5px); filter:blur(calc(var(--w)*2px))}
+.tube .near  {stroke:rgba(var(--spill),.46); stroke-width:calc(var(--w)*1.9px); filter:blur(calc(var(--w)*.62px))}
+.tube .mirror{stroke:rgba(var(--spill),.30); stroke-width:calc(var(--w)*.42px); filter:blur(calc(var(--w)*.3px)); transform:translateY(calc(var(--w)*1.3px))}
+.tube .shade {stroke:#000; stroke-opacity:.62; stroke-width:calc(var(--w)*1.05px); filter:blur(calc(var(--w)*.26px)); transform:translate(0,calc(var(--w)*.46px))}
+.tube .edge  {stroke:var(--edge); stroke-width:calc(var(--w)*1px)}
+.tube .glass {stroke:var(--glass); stroke-width:calc(var(--w)*.87px); filter:blur(calc(var(--w)*.02px))}
+.tube .fill  {stroke:var(--fill); stroke-width:calc(var(--w)*.58px); filter:blur(calc(var(--w)*.085px))}
+.tube .core  {stroke:var(--core); stroke-width:calc(var(--w)*.30px); filter:blur(calc(var(--w)*.07px))}
+.tube .rim   {stroke:var(--fill); stroke-opacity:.85; stroke-width:calc(var(--w)*.045px); transform:translate(calc(var(--w)*.1px),calc(var(--w)*.385px))}
+.tube .spec  {stroke:#fff; stroke-opacity:.95; stroke-width:calc(var(--w)*.07px); transform:translate(calc(var(--w)*-.1px),calc(var(--w)*-.315px));
+              stroke-dasharray:calc(var(--w)*8px) calc(var(--w)*.9px) calc(var(--w)*2.2px) calc(var(--w)*2.6px)}
+.tube .bloom {stroke:rgba(var(--bloom),.30); stroke-width:calc(var(--w)*1.5px); filter:blur(calc(var(--w)*.46px))}
+/* a soft second highlight under the sharp one: the roundness of the glass */
+.tube .sheen {stroke:#fff; stroke-opacity:.34; stroke-width:calc(var(--w)*.17px); filter:blur(calc(var(--w)*.04px)); transform:translate(calc(var(--w)*-.09px),calc(var(--w)*-.27px))}
+/* a lit line that is not the subject of the shot */
+.calm{--glass:#E39A00; --fill:#F2BC34; --core:#FFF0C4}
+.calm .wide{stroke:rgba(var(--spill),.11)} .calm .near{stroke:rgba(var(--spill),.30)} .calm .bloom{stroke:rgba(var(--bloom),.14)}
+/* a quiet line: the same glass, switched down to its filament */
+.quiet .wide{display:none}
+.quiet .near{stroke:rgba(var(--spill),.15); stroke-width:calc(var(--w)*2.4px)}
+.quiet .mirror{stroke-opacity:.35}
+.quiet .core{stroke-opacity:.42; stroke-width:calc(var(--w)*.12px); filter:blur(calc(var(--w)*.03px))}
+.quiet .fill{stroke-opacity:.9}
+.quiet .rim{stroke-opacity:.6}
+.quiet .sheen{stroke-opacity:.13}
+.quiet .spec{stroke-opacity:.42; stroke-width:calc(var(--w)*.06px)}
+.quiet .bloom{display:none}
+
+/* ---------- an enamel sign: steel frame, dark enamel, white letters, screws. Sized by font-size ---------- */
+.sign{position:absolute; transform:translate(-50%,0); padding:.085em; border-radius:.2em; white-space:nowrap; font:800 60px/1 var(--name); letter-spacing:.035em;
+  background:linear-gradient(177deg,#EEF3F6 0,#A3AFB9 24%,#4C5762 50%,#2D363E 62%,#8E9AA5 100%);
+  box-shadow:0 .055em 0 #04070A, 0 .1em 0 rgba(120,135,150,.22), 0 .34em .42em rgba(0,0,0,.72)}
+.sign b{display:block; position:relative; overflow:hidden; font-weight:800; padding:.2em .66em .17em; border-radius:.13em; color:var(--letter);
+  background:linear-gradient(177deg,#2B3843 0,#17202A 30%,#0B1116 68%,#141C23 100%);
+  box-shadow:inset 0 0 0 .03em #04070A, inset 0 .075em .05em rgba(255,255,255,.17), inset 0 -.14em .2em rgba(0,0,0,.5);
+  text-shadow:0 .035em 0 rgba(0,0,0,.65)}
+.sign b::after{content:""; position:absolute; inset:0; background:linear-gradient(113deg,rgba(255,255,255,.17) 0,rgba(255,255,255,.07) 26%,rgba(255,255,255,0) 26.4%,rgba(255,255,255,0) 78%,rgba(255,255,255,.05) 78.4%,rgba(255,255,255,.02) 100%)}
+.screw{position:absolute; width:.19em; height:.19em; border-radius:50%; background:radial-gradient(circle at 34% 28%,#FFFFFF 0,#B7C2CC 34%,#5C6872 70%,#2A333B 100%); box-shadow:0 .02em .03em rgba(0,0,0,.85),0 0 0 .012em rgba(0,0,0,.6)}
+.screw::before{content:""; position:absolute; left:14%; right:14%; top:42%; height:16%; background:#1A2229; transform:rotate(var(--t,35deg)); box-shadow:0 1px 0 rgba(255,255,255,.45)}
+.sign .screw{top:50%; margin-top:-.095em}
+.sign .l{left:.25em; --t:28deg} .sign .r{right:.25em; --t:-52deg}
+.sign.dim{filter:brightness(.78) saturate(.8)}
+.sign.onroute{background:linear-gradient(177deg,#FFF1C4 0,#D0AE62 22%,#5B5038 50%,#2F2F2B 62%,#B5954C 100%)}
+.sign.hot{background:linear-gradient(177deg,#FFF6D6 0,#FFD35A 24%,#96690F 52%,#4A3509 64%,#FFC93C 100%);
+  box-shadow:0 .055em 0 #1A1204, 0 .34em .42em rgba(0,0,0,.6), 0 0 .9em rgba(255,178,40,.55)}
+.sign.hot b{color:#FFF2C2; text-shadow:0 0 .1em rgba(255,214,96,.9),0 0 .42em rgba(255,176,36,.85); background:linear-gradient(177deg,#4A3812 0,#241B0A 34%,#120E07 70%,#2A200C 100%)}
+
+/* ---------- the file: a cream enamel information panel, 880 x 900, screwed to the wall ---------- */
+.file{position:absolute; width:880px; height:900px; border-radius:30px; transform-origin:0 0; color:var(--ink);
+  background:linear-gradient(172deg,#FBF8EC 0,#EFEBDD 30%,#DAD5C4 74%,#C4BEAB 100%);
+  box-shadow:inset 0 5px 3px rgba(255,255,255,.95), inset 5px 0 4px rgba(255,255,255,.45), inset -5px -8px 9px rgba(70,62,40,.42), 0 0 0 2px rgba(20,22,22,.8),
+    0 9px 0 #22282D, 0 12px 0 #0A0E11, 0 40px 46px rgba(0,0,0,.78), 0 10px 120px rgba(255,236,190,.16)}
+.file.night{background:linear-gradient(172deg,#DAD7CC 0,#C0BCB0 42%,#9C988D 100%)}
+.file::before{content:""; position:absolute; inset:11px; border:3px solid rgba(18,24,29,.5); border-radius:21px}
+.file header{position:absolute; left:22px; right:22px; top:22px; height:148px; border-radius:16px; overflow:hidden;
+  background:linear-gradient(177deg,#2B3843 0,#17202A 30%,#0B1116 70%,#141C23 100%); box-shadow:inset 0 5px 3px rgba(255,255,255,.2),inset 0 -8px 12px rgba(0,0,0,.5),0 0 0 3px #0A0F13,0 2px 0 4px rgba(255,255,255,.5)}
+.file h2{position:absolute; left:158px; top:0; font:800 104px/148px var(--name); letter-spacing:.022em; color:var(--letter); white-space:nowrap; text-shadow:0 3px 0 rgba(0,0,0,.6)}
+.file h3{position:absolute; left:158px; font:800 64px/64px var(--name); letter-spacing:.02em; white-space:nowrap; color:var(--ink)}
+.file .ln{position:absolute; left:160px; height:13px; border-radius:7px; background:#8B8575; box-shadow:inset 0 2px 1px rgba(50,44,30,.5),0 1px 0 rgba(255,255,255,.65)}
+.file .gloss{position:absolute; inset:0; border-radius:30px; background:linear-gradient(116deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.14) 21%,rgba(255,255,255,0) 21.2%,rgba(255,255,255,0) 70%,rgba(255,255,255,.17) 70.2%,rgba(255,255,255,.07) 79%,rgba(255,255,255,0) 79.2%)}
+.file .screw{width:26px; height:26px}
+
+/* the file inside the red loop: the loop's light on its edges */
+.file.inloop::after{content:""; position:absolute; inset:0; border-radius:30px; box-shadow:inset 20px 0 26px -12px rgba(255,52,42,.6),inset -20px 0 26px -12px rgba(255,52,42,.6),inset 0 16px 22px -12px rgba(255,52,42,.45)}
+
+/* ---------- a signal: a cast housing with a glass lamp under a hood, and its word in lit dots ---------- */
+.signal{position:absolute; display:flex; align-items:center; gap:20px; height:128px; padding:0 24px 0 22px; border-radius:40px;
+  background:linear-gradient(176deg,#46525D 0,#262F37 16%,#151B20 60%,#0C1013 100%);
+  box-shadow:inset 0 3px 2px rgba(255,255,255,.28),inset 0 -6px 8px rgba(0,0,0,.6),0 0 0 2px #05080A,0 8px 0 #06090B,0 26px 30px rgba(0,0,0,.72)}
+.signal.good{--c:53,232,132; --hi:#E4FFEF; --mid:#3BEE8A; --low:#04532A}
+.signal.bad {--c:255,58,50;  --hi:#FFE9E2; --mid:#FF463C; --low:#6A0707}
+.signal .lamp{position:relative; width:100px; height:100px; flex:none; border-radius:50%;
+  background:repeating-radial-gradient(circle,rgba(0,0,0,0) 0 7px,rgba(0,0,0,.10) 7px 8.5px),radial-gradient(circle at 50% 52%,#fff 0,#fff 9%,var(--hi) 22%,var(--mid) 50%,var(--low) 96%);
+  box-shadow:0 0 0 6px #0A0E11,0 0 0 9px #6F7C88,0 0 0 11px #0A0E11,0 0 30px 9px rgba(var(--c),.7)}
+.signal .lamp::before{content:""; position:absolute; left:-15px; right:-15px; top:-17px; height:66px; border-radius:64px 64px 10px 10px/62px 62px 8px 8px;
+  border:13px solid #10161B; border-bottom:0; border-top-width:15px; border-top-color:#1C242B; box-shadow:inset 0 3px 0 rgba(var(--c),.55),0 -2px 0 rgba(255,255,255,.26)}
+.signal .lamp::after{content:""; position:absolute; left:24px; top:24px; width:26px; height:14px; border-radius:50%; background:#fff; opacity:.85; transform:rotate(-34deg); filter:blur(1px)}
+.signal .word{white-space:nowrap; font:900 64px/66px var(--lamp); font-variation-settings:'ROND' 100; letter-spacing:-.02em; word-spacing:-.34em; padding:12px 16px 8px 20px; border-radius:16px; color:var(--mid); -webkit-text-stroke:1.3px var(--mid);
+  background:radial-gradient(circle,rgba(255,255,255,.055) 0 1.6px,rgba(0,0,0,0) 2px) 0 0/5.6px 5.6px,#040708; box-shadow:inset 0 4px 8px #000,0 0 0 2px #2A343D,0 2px 0 2px rgba(255,255,255,.14);
+  text-shadow:0 0 10px rgba(var(--c),.9),0 0 30px rgba(var(--c),.55)}
