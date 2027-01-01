@@ -312,12 +312,17 @@ feature-map it was a `[NOTE]`, which no tool reads. The tag is the same in a lon
   underneath carries on through it.
 - **The look:** `rl-face-circle` in `video-creation/assets/effects/library.json` (440 px across, 56 px from the right and bottom
   edges, a thin white ring, a 0.4 s pop). Behind him is his webcam as filmed, unless he asks for the robot lab.
+- **The circle follows his face** (Mike, 2027-01-01: "going forward on a normal basis, just to follow my face like in Quantum"):
+  never a fixed crop of the webcam. After `cue_script.py`, on the final spine, run
+  `python video-creation/skills/face-circle/face_circle.py "<final spine>.mp4" --cues "<project>/overlays/cues.json" --cam x,y,w,h`:
+  one clip a circle in `assets/face-circles/`. `cover_runs.py` fails while a circle has no such clip at its times.
+  How it works: `video-creation/skills/face-circle/face-circle.md`.
 - **The bottom right corner stays empty** under it: the `[SHOW]` line says so, and the card's builder is told.
 - **When:** `cue_script.py` writes `face_circles` into `cues.json` (section 5d of the report): from the line's first word to its
   last one, lines back to back as one circle. The pop-in sits in the pause before the first word.
-- **Who draws it:** the builder of the clip underneath, in its Remotion scene (a board, a whiteboard beat), from those times and the
-  final spine's webcam. `cover_runs.py` does NOT draw it: it prints a FLAG per circle, so look for each one in the FINAL. Over
-  a still card or an animated chart nothing draws it yet, so the lint warns.
+- **Who draws it:** the builder of the clip underneath, in its Remotion scene (a board, a whiteboard beat), from
+  `assets/face-circles/face-circles.json` and its clips. `cover_runs.py` does NOT draw it: it prints a FLAG per circle,
+  so look for each one in the FINAL. Over a still card or an animated chart nothing draws it yet, so the lint warns.
 - **The vertical cut** needs the circle drawn again in the vertical clip, where its builder leaves room.
 
 ## Clip montage (`[INSERT]`; Mike, 2026-11-25, longest-bear)

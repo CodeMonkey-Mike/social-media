@@ -1,6 +1,7 @@
 """cover_check.py: what is wrong with the plan of the cover runs, before anything is built. A part of cover_runs.py.
 
 Each check yields its findings: a FAIL stops the build, a FLAG is only said."""
+import json
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -38,9 +39,21 @@ def face_findings(has_face_lines: bool, face_windows: list[list[float]] | None) 
                               "was the take recorded without switching OBS to the full-camera scene?")
 
 
-def circle_findings(circles: list[dict[str, Any]]) -> Iterator[Finding]:
-    """His face in the circle (`[FACE CIRCLE]`) is drawn in the card's own clip by its builder: nothing here adds it."""
+def _following_clips(proj: Path) -> list[dict[str, Any]]:
+    """The circle clips face_circle.py cut for this video, those whose file is there."""
+    made = proj / "assets" / "face-circles" / "face-circles.json"
+    rows = json.loads(made.read_text(encoding="utf-8"))["circles"] if made.is_file() else []
+    return [r for r in rows if (made.parent / r["file"]).is_file()]
+
+
+def circle_findings(circles: list[dict[str, Any]], proj: Path) -> Iterator[Finding]:
+    """His face in the circle (`[FACE CIRCLE]`) is drawn in the card's own clip by its builder: nothing here adds it. What the
+    builder draws is the clip that follows his face, so that one has to be there, cut at these times (Mike, 2027-01-01)."""
+    clips = _following_clips(proj) if circles else []
     for c in circles:
+        if not any(abs(r["tIn"] - c["tIn"]) < 0.05 and abs(r["tOut"] - c["tOut"]) < 0.05 for r in clips):
+            yield Finding("FAIL", f"script line(s) {', '.join(map(str, c['lines']))}: no clip that follows his face from {c['tIn']:.2f} to {c['tOut']:.2f} s "
+                                  "in assets/face-circles: run skills/face-circle/face_circle.py, then draw the circle with it")
         yield Finding("FLAG", f"script line(s) {', '.join(map(str, c['lines']))}: his face is in the circle from {c['tIn']:.2f} to {c['tOut']:.2f} s, and "
                               "cover_runs.py doesn't draw it: look for it in the clip (script.md, \"Face circles\")")
 
