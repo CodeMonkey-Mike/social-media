@@ -1,0 +1,42 @@
+/* Look B, "The explorer's table". Shared by the 3 pages. Light comes from the upper right in every picture. */
+@font-face { font-family: 'Cinzel'; src: url('fonts/cinzel-latin.woff2') format('woff2'); font-weight: 400 900; }
+@font-face { font-family: 'IM Fell English'; src: url('fonts/im-fell-english-latin.woff2') format('woff2'); font-weight: 400; }
+
+:root {
+  --wall: #0F0906;        /* dark walnut, almost plain */
+  --parchment: #D8BE8B;   /* the map and the file */
+  --ink: #2A1809;         /* everything drawn on paper */
+  --hero: #F7B93C;        /* gold leaf: the trade assister, and nothing else */
+  --agent: #C08A34;       /* polished brass, with pale blue glass eyes */
+  --agent-eye: #BFE6FF;
+  --route: #F0512B;       /* the thread: a warm vermilion */
+  --good: #45A652;        /* green wax */
+  --bad: #B3121F;         /* crimson ink (the loop is #C5121F, because it is multiplied into the paper) */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--wall); }
+.frame { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--wall); }
+.frame > svg, .frame > div { position: absolute; left: 0; top: 0; }
+.full { width: 1920px; height: 1080px; }
+
+/* anything lying on the table: the page sets its size and a matrix3d that puts its 4 corners on the picture */
+.plane { transform-origin: 0 0; }
+.plane > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.multiply { mix-blend-mode: multiply; }
+.screen { mix-blend-mode: screen; }
+
+/* the lamp: one warm pool, and the dark it leaves. --lx --ly = its middle, --lr = its reach */
+.lamp { width: 1920px; height: 1080px; mix-blend-mode: multiply;
+  background: radial-gradient(circle var(--lr, 1250px) at var(--lx, 1300px) var(--ly, 420px),
+    #FFF5DC 0, #FFEAC2 14%, #F2D3A0 30%, #D9B27B 46%, #B38A56 62%, #86633A 78%, #513719 100%); }
+.glow { width: 1920px; height: 1080px; mix-blend-mode: screen;
+  background: radial-gradient(circle calc(var(--lr, 1250px) * .62) at var(--lx, 1300px) var(--ly, 420px),
+    rgba(255, 178, 74, .13) 0, rgba(255, 160, 60, .06) 42%, rgba(255, 150, 50, 0) 100%); }
+.vig { width: 1920px; height: 1080px; background: radial-gradient(ellipse 74% 78% at 52% 48%, rgba(0,0,0,0) 62%, rgba(5,2,0,.5) 100%); }
+
+/* type: Cinzel for every name and mark, IM Fell English for the inked headings */
+.name { font-family: 'Cinzel', serif; font-weight: 900; }
+.inked { font-family: 'IM Fell English', serif; fill: var(--ink); stroke: var(--ink); stroke-width: 1.9px; paint-order: stroke; }
+/* the same lamp on the things that stand on the map: it dims them with distance, but never so far that a name goes dark */
+.lamp.weak { background: radial-gradient(circle var(--lr, 1500px) at var(--lx, 1300px) var(--ly, 420px), #FFFFFF 0, #FFF8EA 26%, #ECD8B4 52%, #C9AA7A 78%, #A58255 100%); }

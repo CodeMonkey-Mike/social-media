@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Look A, picture 3: the check</title>
+<link rel="stylesheet" href="city.css"><script src="city.js"></script></head>
+<body><div class="stage" id="stage"></div>
+<script>
+/* the plaza of picture 1, close up: the same streets, the same route round it */
+const K = CITY, { PAL, C } = K, V = new K.View(7, 952, 552), R = K.rng(31);
+const U = 110, W = 70, HU = 42, HV = 22;                                   // one block every 110 x 70, half a block 42 x 22
+const blk = (i, j) => ({ u0: i * U - HU, v0: j * W - HV, u1: i * U + HU, v1: j * W + HV });
+let ground = '', marks = '', back = []; const far = [];
+for (let i = -2; i <= 2; i++) for (let j = -2; j <= 3; j++) { const b = blk(i, j), q = [V.p(b.u0, b.v1), V.p(b.u0, b.v0), V.p(b.u1, b.v0), V.p(b.u1, b.v1)], mid = !i && !j;
+  ground += K.poly(q.map(p => [p[0], p[1] + 7]), '#03060e') + K.poly(q, mid ? '#16223e' : '#111b31', `stroke="${mid ? '#6f8fc4' : '#3b5179'}" stroke-opacity=".6" stroke-width="2.6" stroke-linejoin="round"`);
+  if (j >= 1 || i >= 1 && j >= 0) { const hot = i === 1 && j === 0; back.push(...K.fill(V, b, { P: hot ? { ...PAL.hot, lit: ['#e8b45e', '#b87c36', '#6e4a30'], edgeA: .5 } : { ...PAL.named, roof: '#22325a', L: '#1b294a', R: '#101a34', edgeA: .3, lit: ['#c99550', '#8a6238', '#4b4550'] }, h: hot ? [34, 66] : [22, 52], seed: 60 + i * 7 + j * 31, p: hot ? .5 : .12, min: 24, shop: hot ? .7 : .2 })); } }
+back.forEach(b => { b.spillR = .5; b.spillL = .4; }); const sh = back.map(b => K.footShadow(V, b)).join(''); back.forEach(b => K.dress(V, b));
+/* paving, lanes, crossings */
+for (let k = -36; k <= 36; k += 9) { const a = V.p(k, -HV), b = V.p(k, HV); marks += `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`; } for (let k = -18; k <= 18; k += 9) { const a = V.p(-HU, k), b = V.p(HU, k); marks += `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`; }
+let zebra = ''; const cross = (u, v, along) => { for (let k = -4; k <= 4; k++) zebra += along === 'u' ? K.quad([V.p(u - 3, v + k * 2.7 - .75), V.p(u + 3, v + k * 2.7 - .75), V.p(u + 3, v + k * 2.7 + .75), V.p(u - 3, v + k * 2.7 + .75)]) : K.quad([V.p(u + k * 2.7 - .75, v - 3), V.p(u + k * 2.7 + .75, v - 3), V.p(u + k * 2.7 + .75, v + 3), V.p(u + k * 2.7 - .75, v + 3)]); };
+for (const [a, b] of [[-55, 35], [55, 35], [-55, -35], [55, -35]]) { cross(a + 17.5, b, 'u'); cross(a - 17.5, b, 'u'); cross(a, b + 17.5, 'v'); cross(a, b - 17.5, 'v'); }
+
+/* the route in gold, outside. The loop in red, inside. Past the stop that failed, the route is not lit yet */
+const PASS = [-97, 40], FAIL = [101, -40];
+const gold = K.roundPath(V, [[-240, 40], [-60, 40], [-60, -40], FAIL], 15), unlit = K.roundPath(V, [FAIL, [240, -40]], 1);
+const ring = [[49, 29], [49, -29], [-49, -29], [-49, 29]]; ring.closed = true; const loop = K.roundPath(V, ring, 15);
+const chev = (u, v, du, dv, o = 1) => { const n = [-dv, du], P = (a, b) => V.p(u + du * a + n[0] * b, v + dv * a + n[1] * b); return `<path d="${K.quad([P(4.4, 0), P(-1, 4), P(-3.6, 4), P(1.2, 0), P(-3.6, -4), P(-1, -4)])}" fill="#ffe2da" opacity="${o}"/>`; };
+/* the ticket on the loop, on its way back from the taster to the cook, with the light it drags behind it */
+const TU = -8, tk = V.p(TU, -29), tail = K.roundPath(V, [[46, -29], [TU, -29]], 1), te = V.p(40, -29);
+K.def(`<linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="${te[0]}" y1="${te[1]}" x2="${tk[0]}" y2="${tk[1]}"><stop offset="0" stop-color="#ffb0a4" stop-opacity="0"/><stop offset="1" stop-color="#fff4ee"/></linearGradient>`);
+const ticket = `<g transform="translate(${tk[0]} ${tk[1] - 8}) rotate(-7)"><ellipse cx="6" cy="8" rx="92" ry="20" fill="#01030a" opacity=".75" filter="url(#a-b5)"/><ellipse cx="0" cy="-44" rx="170" ry="120" fill="url(#a-bad)" opacity=".55" style="mix-blend-mode:screen"/>
+  <path d="M-78 -96H78Q84 -96 84 -90V-62A12 12 0 0 0 84 -38V-8Q84 -2 78 -2H-78Q-84 -2 -84 -8V-38A12 12 0 0 0 -84 -62V-90Q-84 -96 -78 -96Z" fill="#7a5f34" transform="translate(3 5)"/><path d="M-78 -96H78Q84 -96 84 -90V-62A12 12 0 0 0 84 -38V-8Q84 -2 78 -2H-78Q-84 -2 -84 -8V-38A12 12 0 0 0 -84 -62V-90Q-84 -96 -78 -96Z" fill="#f6ead0"/><path d="M-30 -90V-8" stroke="#1b2746" stroke-opacity=".55" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>
+  <path d="M-46 -32V-58C-46 -74 -66 -74 -66 -58V-48" fill="none" stroke="#e5343b" stroke-width="8" stroke-linecap="round"/><path d="M-78 -50H-54L-66 -33Z" fill="#e5343b"/><path d="M-12 -74H64M-12 -50H48M-12 -26H60" stroke="#1b2746" stroke-width="9" stroke-linecap="round"/><path d="M-78 -96H78Q84 -96 84 -90V-84H-84V-90Q-84 -96 -78 -96Z" fill="#fffdf4" opacity=".8"/></g>`;
+
+/* cook, taster, the file between them */
+const H = 408, k = H / 560, A = V.p(-54, 34), B = V.p(54, -34), aim = -8, ln = K.lens(aim), LX = A[0] + (ln[0] - 200) * k, LY = A[1] + (ln[1] - 548) * k;
+const SW = 440, SH = 300, SX = 742, SY = 276;
+K.def(`<linearGradient id="air" gradientUnits="userSpaceOnUse" x1="${LX}" y1="${LY}" x2="1010" y2="430"><stop offset="0" stop-color="#fff3d2" stop-opacity=".95"/><stop offset=".38" stop-color="#ffe2a6" stop-opacity=".46"/><stop offset=".46" stop-color="#ffdf9e" stop-opacity=".1"/><stop offset=".7" stop-color="#ffdf9e" stop-opacity="0"/></linearGradient>`);
+const full = `<svg width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}"><defs><linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset=".7" stop-color="#fff"/></linearGradient><mask id="fm"><rect width="${SW}" height="${SH}" fill="url(#fd)"/></mask></defs><rect width="${SW}" height="${SH}" fill="#f1e5c6"/>
+  <g mask="url(#fm)">${K.streetPlan(SW, SH, { seed: 9, cw: 44, ch: 31, st: 8, top: -6, rot: -5, route: [[.7, 9], [3, 9], [3, 8], [6, 8], [6, 9], [8.4, 9]], dots: [[6, 8]], goal: [7, 9, 2], lw: 6 })}</g><rect x="7" y="7" width="${SW - 14}" height="${SH - 14}" fill="none" stroke="#1b2746" stroke-width="2.6"/><path d="M20 80H${SW - 20}" stroke="#1b2746" stroke-width="3.4"/></svg><div class="title" style="left:21px;top:20px;font-size:61px;letter-spacing:.03em">TRADE ASSISTER</div>`;
+const each = i => `<svg style="position:absolute;left:0;top:0" width="111" height="${SH}"><g transform="translate(${i ? 12 : 20} 90) scale(.5)">${K.ICON[i]}</g><path d="M${i ? 15 : 23} 139h${[62, 70, 66, 64][i]}M${i ? 15 : 23} 153h${[70, 58, 46, 72][i]}" stroke="#141d38" stroke-width="8.5" stroke-linecap="round"/><path d="M${i ? 14 : 22} 173h${[66, 76, 70, 60][i]}M${i ? 14 : 22} 185h${[54, 62, 78, 72][i]}M${i ? 14 : 22} 197h${[62, 46, 56, 44][i]}" stroke="#141d38" stroke-opacity=".6" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+const lift = 'radial-gradient(ellipse 330px 260px at 190px 150px, rgba(255,253,244,.7) 0%, rgba(255,248,226,.5) 56%, rgba(255,240,200,0) 84%)', fall = 'radial-gradient(ellipse 330px 260px at 190px 150px, rgba(40,30,40,0) 0%, rgba(40,30,40,0) 58%, rgba(34,28,46,.24) 78%, rgba(14,16,40,.56) 100%)';
+
+const p1 = V.p(...PASS), p2 = V.p(...FAIL), s1 = V.p(-92, 51), s2 = V.p(110, -27), pole = (x, y0, y1, c) => `<path d="M${x - 5} ${y0}H${x + 5}V${y1}H${x - 5}Z" fill="url(#pole)"/><ellipse cx="${x}" cy="${y1}" rx="17" ry="8" fill="#2c3c5c"/><ellipse cx="${x}" cy="${y1 + 4}" rx="60" ry="26" fill="url(#a-black)" opacity=".7"/><ellipse cx="${x}" cy="${y1 - 3}" rx="14" ry="6" fill="#4b6290"/><path d="M${x - 5} ${y0}H${x + 5}V${y0 + 40}H${x - 5}Z" fill="${c}" opacity=".5"/>`;
+K.def('<linearGradient id="pole"><stop offset="0" stop-color="#8ba3cd"/><stop offset=".45" stop-color="#3c517a"/><stop offset="1" stop-color="#141e35"/></linearGradient>');
+const reflect = (x, y, c, o) => `<ellipse cx="${x}" cy="${y}" rx="150" ry="74" fill="url(#a-${c})" opacity="${o}"/><ellipse cx="${x}" cy="${y + 70}" rx="64" ry="150" fill="url(#a-${c})" opacity="${o * .6}"/>`;
+const trees = [[-142, 14, 6], [-128, 16, 5.4], [-148, -6, 6.4], [30, -88, 6], [14, -90, 5.4], [46, -90, 5.6]].map(([u, v, r]) => K.tree(V, u, v, r)).join('');
+
+document.getElementById('stage').innerHTML = `
+<div class="lit"><svg viewBox="0 0 1920 1080"><defs>${K.baseDefs()}${K.defs()}
+  <radialGradient id="air0" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(960 560) scale(1150 740)"><stop offset="0" stop-color="#1b2f58" stop-opacity=".85"/><stop offset=".6" stop-color="#0e1a33" stop-opacity=".5"/><stop offset="1" stop-color="#070b16" stop-opacity="0"/></radialGradient>
+  <linearGradient id="inG"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".09" stop-color="#fff"/></linearGradient><mask id="inM" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><rect width="1920" height="1080" fill="url(#inG)"/></mask>
+  <radialGradient id="fog" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(960 560) scale(1130 720)"><stop offset=".44" stop-color="#070b16" stop-opacity="0"/><stop offset=".72" stop-color="#070b16" stop-opacity=".62"/><stop offset=".95" stop-color="#070b16" stop-opacity=".97"/></radialGradient></defs>
+  <rect width="1920" height="1080" fill="#070b16"/><rect width="1920" height="1080" fill="url(#air0)"/>${ground}
+  <path d="${marks}" stroke="#7f9fd6" stroke-opacity=".13" stroke-width="1.6"/><path d="${zebra}" fill="#8ba3cd" opacity=".2"/>
+  ${[26, 20].map((r, n) => V.disc(0, 0, r * .62, `fill="${['#1b2a4b', '#21335a'][n]}" stroke="#7f9fd6" stroke-opacity=".4" stroke-width="2"`)).join('')}
+  <path d="${sh}" fill="#01030a" opacity=".55" filter="url(#a-b5)"/>
+  <g filter="url(#a-b2)">${K.order(back, V).map(b => K.building(V, b)).join('')}</g>
+  ${trees}<rect width="1920" height="420" fill="#070b16" opacity=".34"/><rect width="1920" height="1080" fill="url(#fog)"/>
+  <g style="mix-blend-mode:screen">${reflect(p1[0], p1[1], 'good', .62)}${reflect(p2[0], p2[1], 'bad', .62)}${K.pool(V, TU, -29, 30, 'bad', .5)}${K.pool(V, 0, 0, 40, 'warm', .3)}</g>
+  <path d="${unlit}" fill="none" stroke="#02040b" stroke-width="26" opacity=".5"/><path d="${unlit}" fill="none" stroke="#6b5228" stroke-width="12" stroke-dasharray="2 24" stroke-linecap="round"/>
+  <g mask="url(#inM)">${K.wire(gold, C.gold, 1.5)}</g>${K.wire(loop, C.bad, 1.45, '#ffd9d0', 1.25)}<path d="${tail}" fill="none" stroke="url(#tail)" stroke-width="15" stroke-linecap="round"/>
+  ${chev(-29, -29, -1, 0)}${chev(-49, 4, 0, 1)}${chev(-28, 29, 1, 0, .9)}${chev(49, 7.5, 0, -1)}
+  ${K.stop(V, ...PASS, 7.4, 'good', 1.2)}${K.stop(V, ...FAIL, 7.4, 'bad', 1.2)}</svg></div>
+<svg viewBox="0 0 1920 1080">${pole(s1[0], s1[1] - 110, s1[1], '#35e08a')}${pole(s2[0], s2[1] - 90, s2[1], '#ff4b4b')}
+  <path d="M${SX + 60} ${SY + SH + 44}L${SX + SW - 30} ${SY + SH + 44}L${SX + SW + 120} ${SY + SH + 92}L${SX + 150} ${SY + SH + 92}Z" fill="#01030a" opacity=".6" filter="url(#a-b12)"/>
+  ${[SX + 52, SX + SW - 66].map(x => `<ellipse cx="${x}" cy="${SY + SH + 74}" rx="40" ry="15" fill="url(#a-black)"/><ellipse cx="${x}" cy="${SY + SH + 70}" rx="17" ry="7.5" fill="#4b6290"/><path d="M${x - 6} ${SY + SH - 12}h12v80h-12z" fill="url(#pole)"/>`).join('')}
+  ${K.robotShadow(A[0], A[1], H, .95)}${K.stand(A[0], A[1], H, K.robot('ck', { hat: true, aim }))}${K.robotShadow(B[0], B[1], H, .95)}${K.stand(B[0], B[1], H, K.robot('ts', { apron: true, hold: 'board', torch: false, pencil: true, look: [5, 4] }), true)}</svg>
+<div style="position:absolute;left:${SX}px;top:${SY}px;width:${SW * .966}px;height:${SH}px;perspective:1300px;perspective-origin:50% 40%;filter:drop-shadow(16px 18px 12px rgba(0,1,8,.8))">${K.sheet({ w: SW, h: SH, a: 15, from: 'left', full, each, lift, fall, style: 'transform:rotateX(4deg) rotateZ(-1deg)' })}</div>
+<svg viewBox="0 0 1920 1080"><path d="M${LX} ${LY - 15}L1000 248L1000 600L${LX} ${LY + 15}Z" fill="url(#air)" filter="url(#a-b5)" style="mix-blend-mode:screen"/><g transform="rotate(-1 ${SX + 212} ${SY + SH + 3})"><path d="M${SX - 6} ${SY + SH - 3}h436q5 0 5 5v5q0 5 -5 5h-436q-5 0 -5 -5v-5q0 -5 5 -5z" fill="#3c517a" stroke="#04091a" stroke-opacity=".7" stroke-width="2"/><path d="M${SX - 4} ${SY + SH}h432" stroke="#b9cdf0" stroke-width="2.4" stroke-linecap="round"/></g>${ticket}</svg>
+${K.sign(s1[0], s1[1] - 198, 'good', 'PASS', K.GLYPH.pass)}${K.sign(s2[0], s2[1] - 236, 'bad', 'SENT<br>BACK', K.GLYPH.back)}
+${K.plate(A[0] - 84, A[1] + 104, 'COOK', { size: 46, cls: 'plate--agent', lamp: false, post: 40, posts: [50] })}${K.plate(B[0] + 42, B[1] + 104, 'TASTER', { size: 46, cls: 'plate--agent', lamp: false, post: 40, posts: [18, 82] })}
+${K.grain(6, .5)}`;
+</script></body></html>

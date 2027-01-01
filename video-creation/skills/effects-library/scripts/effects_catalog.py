@@ -12,6 +12,7 @@
   - every music id a theme names (`music.tracks[].id`, `music.options[].id`) exists in the music catalog
     (assets/music/library.json), so the browse dashboard can play it and a music plan can name it; an option's `like`
     is one of the theme's own beds, and a `file` a row names is a file of that track in the catalog;
+  - every look a theme keeps (`looks[]`) has its look.md, its pictures and each picture's .html source (effects_looks.py);
   - a device that names an `engine` has that file under the Remotion repo's src/effects/ (a device without one is reported as
     "no engine yet", which is allowed: the comp-builder builds it to the row's numbers); a row marked
     `house_rule_conflict` is DOCUMENTATION ONLY (it records what a source did against a house rule) and must name no engine.
@@ -36,7 +37,9 @@ LIB = EFFECTS / "library.json"
 SFX_INDEX = VC / "assets" / "sfx" / "library.json"
 MUSIC_INDEX = VC / "assets" / "music" / "library.json"
 sys.path.append(str(REPO / "scripts"))
+sys.path.insert(0, str(HERE))
 from sibling_repos import remotion_dir  # noqa: E402
+from effects_looks import look_fails, looks_line  # noqa: E402
 ENGINES = remotion_dir() / "src" / "effects"   # the Remotion repo, beside this one since 2026-12-09
 
 
@@ -127,6 +130,13 @@ def option_fails(themes: dict[str, Any], catalog: dict[str, dict[str, Any]]) -> 
     return out
 
 
+def print_kept(theme: dict[str, Any]) -> None:
+    """The report's lines for what a theme keeps beside its devices: its music, then its looks (nothing when it has none)."""
+    print_music(theme)
+    if looks_line(theme):
+        print(looks_line(theme))
+
+
 def print_music(theme: dict[str, Any]) -> None:
     """The report's music line for a theme (nothing when it names none)."""
     ids = music_named(theme)
@@ -151,7 +161,7 @@ def check(lib: dict[str, Any]) -> int:
             p = EFFECTS / rel.split(" (")[0].strip()
             if not p.exists():
                 fails.append(f"theme {tid} {role}: missing on disk {p.relative_to(REPO).as_posix()}")
-    fails += music_fails(themes, music_known()) + option_fails(themes, music_catalog())
+    fails += music_fails(themes, music_known()) + option_fails(themes, music_catalog()) + look_fails(themes, EFFECTS)
     for did, row in devices.items():
         if did not in owner:
             fails.append(f"device {did} belongs to no theme")
@@ -193,7 +203,7 @@ def report(lib: dict[str, Any], theme: str | None, grep: str | None) -> None:
             continue
         print(f"== THEME {tid}: {t.get('name', '')}")
         print(f"   rule: {t.get('rule', '')}")
-        print_music(t)
+        print_kept(t)
         for did in t.get("devices", []):
             row = devices.get(did, {})
             blob = json.dumps(row, ensure_ascii=False)

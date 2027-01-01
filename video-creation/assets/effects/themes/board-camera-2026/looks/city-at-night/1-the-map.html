@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Look A, picture 1: the map</title>
+<link rel="stylesheet" href="city.css"><script src="city.js"></script></head>
+<body><div class="stage" id="stage"></div>
+<script>
+const K = CITY, V = new K.View(3.4, 940, 584), R = K.rng(11), { PAL } = K;
+/* the street grid: a block every 150 x 100, streets 32 and 30 wide */
+const U = 150, W = 100, SU = 32, SV = 30;
+const block = (i, j) => ({ u0: i * U - (U - SU) / 2, v0: j * W - (W - SV) / 2, u1: i * U + (U - SU) / 2, v1: j * W + (W - SV) / 2, i, j });
+const L = [-U / 2, W / 2], B = [-U / 2, -W / 2], END = [U * .95, -W / 2], START = [-U * 1.5, W / 2];
+const ROUTE = [START, L, B, END];                       // test login, members, the corner, the trade assister
+const AT = -12;                                         // where the robot is on the last street (u)
+
+/* districts: what each block is */
+const quiet = (i, j) => ({ P: PAL.quiet, h: [10, 40], seed: 900 + i * 17 + j * 131, p: .035 });
+const D = {
+  '1,0': { P: PAL.hot, kind: 'hot' }, '0,1': { P: PAL.named, kind: 'watch' }, '-1,0': { P: PAL.named, kind: 'courses' }, '0,-1': { P: PAL.named, kind: 'chat' }, '0,0': { kind: 'plaza' },
+};
+let ground = '', shadows = '', light = '', list = [];
+const dist = (u, v) => Math.min(...RS.map(p => Math.hypot(p[0] - u, p[1] - v)));
+const RS = K.samples(ROUTE, 4);
+const add = (...b) => list.push(...b);
+const box = (u0, v0, u1, v1, h, o = {}) => ({ u0, v0, u1, v1, h, seed: (R() * 1e9) | 0, ...o });
+
+for (let i = -3; i <= 3; i++) for (let j = -4; j <= 4; j++) {
+  const b = block(i, j), c = V.p(i * U, j * W), d = D[i + ',' + j];
+  if (c[0] < -260 || c[0] > 2180 || c[1] < -240 || c[1] > 1360) continue;
+  const named = d && d.P, far = Math.hypot((c[0] - 946) / 1000, (c[1] - 540) / 640);
+  const slab = named ? (d.kind === 'hot' ? '#1d2238' : '#16223c') : d ? '#131e35' : K.mix('#101a2f', K.C.wall, Math.min(.7, far * .5));
+  const q = [V.p(b.u0, b.v1), V.p(b.u0, b.v0), V.p(b.u1, b.v0), V.p(b.u1, b.v1)];
+  ground += K.poly(q.map(p => [p[0], p[1] + 3]), '#03060e') + K.poly(q, slab, `stroke="${named ? '#50698f' : '#2b3d5e'}" stroke-opacity="${named || d ? .6 : .32}" stroke-width="1.6" stroke-linejoin="round"`);
+  if (d && d.kind === 'plaza') continue;
+  const o = d ? null : quiet(i, j);
+  if (o) { o.P = { ...PAL.quiet, roof: K.mix(PAL.quiet.roof, K.C.wall, far * .42), L: K.mix(PAL.quiet.L, K.C.wall, far * .4), R: K.mix(PAL.quiet.R, K.C.wall, far * .4) }; add(...K.fill(V, b, o)); }
+}
+
+/* TRADE ASSISTER: the towers. One of them carries a rising row of candles in its windows */
+{ const b = block(1, 0), P = PAL.hot, g = { P, shop: .9 };
+  const hero = box(b.u0 + 44, b.v0 + 24, b.u0 + 78, b.v0 + 56, 44, { ...g, win: 'grid', cw: 3.4, fh: 3.7, p: .72, noDress: 1 });
+  const s2 = { ...hero, u0: hero.u0 + 4, v0: hero.v0 + 4, u1: hero.u1 - 4, v1: hero.v1 - 4, z0: 44, h: 44, win: 'tall', cw: 2.9, seed: 5, p: .78 };
+  const s3 = { ...s2, u0: s2.u0 + 4, v0: s2.v0 + 4, u1: s2.u1 - 4, v1: s2.v1 - 4, z0: 88, h: 24, seed: 6, p: .9 };
+  const s4 = { ...s3, u0: s3.u0 + 4, v0: s3.v0 + 4, u1: s3.u1 - 4, v1: s3.v1 - 4, z0: 112, h: 8, seed: 8, p: .98, win: 'wide' };
+  hero.kids = [s2]; s2.kids = [s3]; s3.kids = [s4];
+  const top = V.p((s4.u0 + s4.u1) / 2, (s4.v0 + s4.v1) / 2, 120), tip = V.p((s4.u0 + s4.u1) / 2, (s4.v0 + s4.v1) / 2, 146);
+  s4.kids = [`<path d="M${top[0] - 3.4} ${top[1]}L${tip[0]} ${tip[1]}L${top[0] + 3.4} ${top[1]}Z" fill="#ffe3a4"/><circle cx="${tip[0]}" cy="${tip[1]}" r="26" fill="url(#a-gold)"/><circle cx="${tip[0]}" cy="${tip[1]}" r="3.4" fill="#fffaf0"/>`];
+  /* the candle tower: a wide wall to the street, dark but for the candles */
+  const ct = box(b.u0 + 82, b.v0 + 6, b.u0 + 114, b.v0 + 30, 66, { ...g, noDress: 1, win: 'grid', cw: 3.2, fh: 3.6, p: .5, skip: (c, n, r, m, side) => side === 'R' && r > 1 });
+  const at = (a, z) => V.p(ct.u0 + a, ct.v0, z), q = (a0, a1, z0, z1) => K.quad([at(a0, z0), at(a1, z0), at(a1, z1), at(a0, z1)]);
+  let candles = ''; [[3, 14, 24, 11, 29], [8.6, 20, 33, 15, 37], [14.2, 27, 34, 23, 42], [19.8, 31, 47, 27, 50], [25.4, 42, 58, 37, 61]].forEach(([a, lo, hi, w0, w1]) => { candles += q(a, a + 4, lo, hi) + q(a + 1.6, a + 2.4, w0, w1); });
+  ct.kids = [`<path d="${q(1, 31, 9, 64)}" fill="#120f22" opacity=".8"/><path d="${candles}" fill="#ffcf66"/>`];
+  add(hero, ct,
+    box(b.u0 + 4, b.v0 + 34, b.u0 + 40, b.v0 + 64, 50, { ...g, win: 'ribbon', p: .6 }), box(b.u0 + 4, b.v0 + 5, b.u0 + 22, b.v0 + 30, 26, { ...g, win: 'grid', p: .7 }), box(b.u0 + 25, b.v0 + 5, b.u0 + 41, b.v0 + 21, 17, { ...g, win: 'wide', p: .8 }),
+    box(b.u0 + 46, b.v0 + 5, b.u0 + 78, b.v0 + 19, 13, { ...g, win: 'wide', p: .85 }), box(b.u0 + 82, b.v0 + 36, b.u0 + 114, b.v0 + 64, 74, { ...g, win: 'tall', p: .55 })); }
+
+/* WATCHLIST: a lookout tower over ordinary blocks */
+let look; { const b = block(0, 1); look = [b.u0 + 60, b.v0 + 34]; add(...K.fill(V, b, { P: PAL.named, h: [16, 46], seed: 61, p: .36, shop: .7, keep: l => !(l.u0 < look[0] + 12 && l.u1 > look[0] - 12 && l.v0 < look[1] + 12 && l.v1 > look[1] - 12) })); }
+/* COURSES: a campus. A domed hall, low wings, trees */
+let hall; { const b = block(-1, 0), g = { P: PAL.named, shop: .5 }; hall = [b.u0 + 60, b.v0 + 42];
+  add(box(b.u0 + 38, b.v0 + 30, b.u0 + 82, b.v0 + 54, 13, { ...g, noDress: 1, win: 'tall', cw: 4.4, fh: 8, p: .85, dome: 1 }), box(b.u0 + 4, b.v0 + 6, b.u0 + 26, b.v0 + 64, 17, { ...g, win: 'grid', p: .42 }), box(b.u0 + 94, b.v0 + 6, b.u0 + 114, b.v0 + 60, 15, { ...g, win: 'grid', p: .4 }), box(b.u0 + 36, b.v0 + 5, b.u0 + 60, b.v0 + 17, 11, { ...g, win: 'wide', p: .5 }), box(b.u0 + 64, b.v0 + 5, b.u0 + 86, b.v0 + 17, 9, { ...g, win: 'wide', p: .5 })); }
+/* CHATBOT: a speech bubble in neon on the highest roof */
+let bubble; { const b = block(0, -1); add(...K.fill(V, b, { P: PAL.named, h: [14, 40], seed: 77, p: .34, shop: .7, keep: l => !(l.u0 < b.u0 + 74 && l.u1 > b.u0 + 38 && l.v0 < b.v0 + 36) })); bubble = box(b.u0 + 40, b.v0 + 5, b.u0 + 74, b.v0 + 33, 27, { P: PAL.named, win: 'ribbon', p: .42, shop: .8, noDress: 1, bub: 1 }); add(bubble); }
+
+K.clear(V, list, K.samples(ROUTE, 3).flatMap(p => [p, [p[0] - 3, p[1] - 3], [p[0] + 3, p[1] + 3]]));
+{ const see = []; for (let u = AT + 4; u < END[0] + 14; u += 4) for (const d of [-10, -5, 5]) see.push([u, -W / 2 + d]); K.clear(V, list, see, 4); }
+list.forEach(b => { b.spillL = b.spillR = 0; if (!b.P) return;
+  const near = (test) => { let m = 99; for (const p of RS) if (test(p)) m = Math.min(m, Math.hypot(p[0] - Math.max(b.u0, Math.min(b.u1, p[0])), p[1] - Math.max(b.v0, Math.min(b.v1, p[1])))); return Math.max(0, 1 - m / 42); };
+  b.spillL = near(p => p[0] < b.u0) * .95; b.spillR = near(p => p[1] < b.v0) * .95;
+  if (b.shop) { b.spillL = Math.max(b.spillL, .28); b.spillR = Math.max(b.spillR, .3); }
+  if (b.P === PAL.hot || b.shop === .9) { b.spillL = Math.max(b.spillL, .7); b.spillR = Math.max(b.spillR, .9); }
+});
+shadows = `<g opacity=".62" filter="url(#a-b2)"><path d="${list.map(b => K.footShadow(V, b)).join('')}" fill="#01030a"/></g>`;
+list.forEach(b => K.dress(V, b));
+
+/* street life: trees on the plaza and the campus, lamps along the lit streets, parked cars */
+const item = (u, v, r, svg) => ({ u0: u - r, v0: v - r, u1: u + r, v1: v + r, svg });
+const P0 = block(0, 0);
+for (let k = 0; k < 11; k++) { const u = P0.u0 + 7 + k * 10.4; list.push(item(u, P0.v1 - 6, 3, K.tree(V, u, P0.v1 - 6, 3.6 + R() * .8))); if (k > 0 && (k < 4 || k > 6)) list.push(item(u, P0.v0 + 6, 3, K.tree(V, u, P0.v0 + 6, 3.2 + R() * .8, 1))); }
+for (let k = 1; k < 6; k++) { const v = P0.v0 + 4 + k * 10.6; list.push(item(P0.u1 - 6, v, 3, K.tree(V, P0.u1 - 6, v, 3.6))); if (k !== 3) list.push(item(P0.u0 + 6, v, 3, K.tree(V, P0.u0 + 6, v, 3.2, 1))); }
+{ const b = block(-1, 0); [[30, 24], [30, 36], [30, 50], [90, 24], [90, 38], [48, 23], [72, 23], [60, 61], [44, 61], [76, 61]].forEach(([a, c]) => list.push(item(b.u0 + a, b.v0 + c, 2, K.tree(V, b.u0 + a, b.v0 + c, 2.6 + R() * .7)))); }
+const lamps = []; const lampAt = (u, v, warm, o = .34) => { light += K.pool(V, u, v, 15, warm ? 'warm' : 'moon', o); list.push(item(u, v, .6, K.lamp(V, u, v, warm))); };
+for (let u = START[0] + 14; u < L[0] - 14; u += 27) { lampAt(u, W / 2 + 12.5, 1); }
+for (let v = L[1] - 22; v > B[1] + 14; v -= 27) lampAt(L[0] + 13, v, 1);
+for (let u = B[0] + 30; u < END[0] + 40; u += 30) lampAt(u, B[1] + 12.5, 1);
+for (const [u, v] of [[-22, 62], [18, 62], [-22, 138], [18, 138], [62, 74], [62, 104], [-58, -138], [-20, -138], [20, -138], [-210, -38], [-176, -38], [-130, -38]]) lampAt(u, v, 1, .3);
+for (let k = 0; k < 46; k++) { const i = Math.floor(R() * 5) - 2, j = Math.floor(R() * 5) - 2, along = R() < .6 ? 'u' : 'v', bl = block(i, j), u = along === 'u' ? bl.u0 + R() * 110 : bl.u0 - 3.4, v = along === 'u' ? bl.v0 - 3.4 : bl.v0 + R() * 62; if (dist(u, v) > 13 || R() < .25) list.push(K.car(u, v, along, k + 3)); }
+
+/* street markings: lane dashes on the unlit streets, crossings where the route turns */
+let marks = ''; const dash = (a, b) => { const p = V.p(...a), q = V.p(...b); marks += `M${K.f(p[0])} ${K.f(p[1])}L${K.f(q[0])} ${K.f(q[1])}`; };
+for (let j = -3; j <= 3; j++) for (let u = -430; u < 430; u += 11) if (dist(u + 2, j * W + W / 2) > 6) { const m = ((u + U * 4.5) % U); if (m > 14 && m < U - 14) dash([u, j * W + W / 2], [u + 5, j * W + W / 2]); }
+for (let i = -3; i <= 2; i++) for (let v = -330; v < 330; v += 11) { const m = ((v + W * 4.5) % W); if (m > 14 && m < W - 14 && dist(i * U + U / 2, v + 2) > 6) dash([i * U + U / 2, v], [i * U + U / 2, v + 5]); }
+let zebra = ''; const cross = (u, v, along) => { for (let k = -4; k <= 4; k++) zebra += along === 'u' ? K.quad([V.p(u - 2.8, v + k * 2.9 - .8), V.p(u + 2.8, v + k * 2.9 - .8), V.p(u + 2.8, v + k * 2.9 + .8), V.p(u - 2.8, v + k * 2.9 + .8)]) : K.quad([V.p(u + k * 2.9 - .8, v - 2.8), V.p(u + k * 2.9 + .8, v - 2.8), V.p(u + k * 2.9 + .8, v + 2.8), V.p(u + k * 2.9 - .8, v + 2.8)]); };
+for (const [i, j] of [[-1, 0], [-1, -1], [0, -1], [0, 0], [-2, 0]]) { const u = i * U + U / 2, v = j * W + W / 2; cross(u - 20, v, 'u'); cross(u + 20, v, 'u'); cross(u, v + 19, 'v'); cross(u, v - 19, 'v'); }
+
+/* the plaza: paving rings round a plinth, where the file will stand in picture 3 */
+const walk = (a, b, c, d) => K.poly([V.p(a, b), V.p(a, d), V.p(c, d), V.p(c, b)], '#1b2a49', 'stroke="#4a6695" stroke-opacity=".3" stroke-width="1.2"');
+const plaza = walk(-58, -4, 58, 4) + walk(-4, -34, 4, 34) + [26, 20, 14].map((r, k) => V.disc(0, 0, r, `fill="${['#16233d', '#1a2947', '#1f3052'][k]}" stroke="#4a6695" stroke-opacity=".4" stroke-width="1.4"`)).join('') + V.disc(0, 0, 7.5, 'fill="#101a2f"') + V.disc(0, 0, 7.5, 'fill="#2b4068" stroke="#8fb0e2" stroke-opacity=".6" stroke-width="1.4"', 2.2);
+
+/* light on the ground: a warm pool under every named district, the hot one much stronger */
+const [hx, hy] = V.p(U, 0);
+const pools = K.pool(V, U, -6, 138, 'gold', .5) + K.pool(V, U, -40, 70, 'gold', .5) + K.pool(V, 0, W, 86, 'warm', .2) + K.pool(V, -U, 0, 84, 'warm', .2) + K.pool(V, 0, -W, 84, 'warm', .2);
+
+/* the robot and its beam */
+const H = 158, foot = V.p(AT, -W / 2), k = H / 560, aim = -14, ln = K.lens(aim), LX = foot[0] + (ln[0] - 200) * k, LY = foot[1] + (ln[1] - 548) * k;
+const far = 112, half = 27, cone = [V.p(AT + 7, -W / 2), V.p(AT + far * .8, -W / 2 + half), V.p(AT + far, -W / 2 + half * .6), V.p(AT + far * 1.05, -W / 2), V.p(AT + far, -W / 2 - half * .6), V.p(AT + far * .8, -W / 2 - half)];
+const ap = V.p(AT + 4, -W / 2);
+K.def(`<radialGradient id="beamG" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${far * V.s}" gradientTransform="translate(${ap[0]} ${ap[1]}) scale(1 ${K.SE})"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".1" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset=".76" stop-color="#fff" stop-opacity=".46"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <mask id="beamM" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><g filter="url(#a-b5)"><path d="${K.quad(cone)}" fill="url(#beamG)"/></g></mask>
+  <filter id="asphalt" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .93  0 0 0 0 .76  1.7 0 0 0 -.62"/></filter>`);
+const edge = V.p(AT + far * .86, -W / 2 + half), edge2 = V.p(AT + far * .86, -W / 2 - half);
+K.def(`<linearGradient id="airG" gradientUnits="userSpaceOnUse" x1="${LX}" y1="${LY}" x2="${(edge[0] + edge2[0]) / 2}" y2="${(edge[1] + edge2[1]) / 2}"><stop offset="0" stop-color="#fff4d6" stop-opacity="1"/><stop offset=".4" stop-color="#ffe7b0" stop-opacity=".46"/><stop offset="1" stop-color="#ffe0a0" stop-opacity="0"/></linearGradient>`);
+const beamGround = `<g mask="url(#beamM)" style="mix-blend-mode:screen"><rect width="1920" height="1080" fill="#e8cd94"/><rect width="1920" height="1080" filter="url(#asphalt)" opacity=".6"/><path d="${zebra}" fill="#fff6dd"/></g>`;
+const beamAir = `<path d="M${LX} ${LY - 6}L${edge[0]} ${edge[1]}L${edge2[0]} ${edge2[1]}L${LX} ${LY + 6}Z" fill="url(#airG)" filter="url(#a-b3)" style="mix-blend-mode:screen"/>`;
+
+/* landmarks that are drawn by hand */
+const lookout = () => { const [x, y] = V.p(...look), t = y - 196, g = 'url(#lo)';
+  K.def('<linearGradient id="lo"><stop offset="0" stop-color="#5d7db0"/><stop offset=".4" stop-color="#2b3d60"/><stop offset="1" stop-color="#101a30"/></linearGradient><linearGradient id="lo2"><stop offset="0" stop-color="#7f9fd0"/><stop offset=".45" stop-color="#34496f"/><stop offset="1" stop-color="#15203a"/></linearGradient>');
+  return `<ellipse cx="${x}" cy="${y}" rx="30" ry="22" fill="#1c2946" stroke="#7b9bcc" stroke-opacity=".5"/><path d="M${x - 22} ${y + 4}C${x - 9} ${y - 50} ${x - 7} ${y - 100} ${x - 7} ${t + 24}H${x + 7}C${x + 7} ${y - 100} ${x + 9} ${y - 50} ${x + 22} ${y + 4}C${x + 10} ${y + 12} ${x - 10} ${y + 12} ${x - 22} ${y + 4}Z" fill="${g}"/><path d="M${x} ${y + 8}V${t + 34}" stroke="#04091a" stroke-opacity=".5" stroke-width="2"/>
+   <path d="M${x - 10} ${t + 42}L${x - 42} ${t + 14}A42 17 0 0 0 ${x + 42} ${t + 14}L${x + 10} ${t + 42}Q${x} ${t + 47} ${x - 10} ${t + 42}Z" fill="url(#lo)" stroke="#8fb0e2" stroke-opacity=".35" stroke-width="1.2"/><path d="M${x - 42} ${t + 2}V${t + 13}A42 17 0 0 0 ${x + 42} ${t + 13}V${t + 2}Z" fill="#ffd98f"/><path d="${[-30, -18, -6, 6, 18, 30].map(a => `M${x + a} ${t + 4 + 17 * Math.sqrt(1 - a * a / 1800)}v11`).join('')}" stroke="#4a3416" stroke-width="2.4"/>
+   <ellipse cx="${x}" cy="${t + 2}" rx="44" ry="18" fill="url(#lo2)"/><ellipse cx="${x}" cy="${t - 2}" rx="27" ry="10" fill="#223353"/><path d="M${x - 15} ${t - 4}C${x - 13} ${t - 20} ${x + 13} ${t - 20} ${x + 15} ${t - 4}Z" fill="url(#lo2)"/><path d="M${x} ${t - 16}V${t - 46}" stroke="#8fb0e2" stroke-width="2.6"/><circle cx="${x}" cy="${t - 47}" r="3" fill="#ffe7b0"/>`; };
+list.push(item(look[0], look[1], 7, lookout()));
+const dome = () => { const z = 13, c = V.p(hall[0], hall[1], z), r = 9.5 * V.s, ry = r * K.SE, h = 5 * V.s * K.CE;
+  K.def('<linearGradient id="dm"><stop offset="0" stop-color="#b7d0f5"/><stop offset=".35" stop-color="#4d6a9b"/><stop offset="1" stop-color="#16223c"/></linearGradient>');
+  return `<path d="M${c[0] - r} ${c[1]}V${c[1] - h}H${c[0] + r}V${c[1]}A${r} ${ry} 0 0 1 ${c[0] - r} ${c[1]}Z" fill="#22355a"/><path d="${[-.82, -.5, -.17, .17, .5, .82].map(a => `M${c[0] + a * r} ${c[1] - h + ry * Math.sqrt(1 - a * a) + 1}v${h - 3}`).join('')}" stroke="#ffd68a" stroke-width="4"/>
+   <path d="M${c[0] - r} ${c[1] - h}C${c[0] - r} ${c[1] - h - r * 1.25} ${c[0] + r} ${c[1] - h - r * 1.25} ${c[0] + r} ${c[1] - h}A${r} ${ry} 0 0 1 ${c[0] - r} ${c[1] - h}Z" fill="url(#dm)"/><path d="M${c[0]} ${c[1] - h + ry}C${c[0] - 2} ${c[1] - h} ${c[0] - 1} ${c[1] - h - 20} ${c[0]} ${c[1] - h - r * .9}M${c[0] - r * .55} ${c[1] - h + ry * .8}C${c[0] - r * .6} ${c[1] - h - 8} ${c[0] - r * .3} ${c[1] - h - 24} ${c[0]} ${c[1] - h - r * .9}M${c[0] + r * .55} ${c[1] - h + ry * .8}C${c[0] + r * .6} ${c[1] - h - 8} ${c[0] + r * .3} ${c[1] - h - 24} ${c[0]} ${c[1] - h - r * .9}" fill="none" stroke="#dbe8ff" stroke-opacity=".3" stroke-width="1.4"/>
+   <rect x="${c[0] - 5}" y="${c[1] - h - r - 8}" width="10" height="11" rx="2" fill="#ffe2a0"/><path d="M${c[0] - 7} ${c[1] - h - r - 8}L${c[0]} ${c[1] - h - r - 19}L${c[0] + 7} ${c[1] - h - r - 8}Z" fill="#8fb0e2"/>`; };
+list.find(b => b.dome).kids = [dome()];
+{ const b = bubble, o = V.p(b.u0 + 3, b.v0 + 6, b.h), m = `matrix(${V.ux} ${V.uy} 0 ${-V.zy} ${o[0]} ${o[1]})`;
+  b.kids = [`<g transform="${m}"><path d="M4 0V-8M24 0V-8" stroke="#3c5077" stroke-width="1"/><path d="M3 -33H25Q29 -33 29 -29V-14Q29 -10 25 -10H14L7 -3V-10H3Q-1 -10 -1 -14V-29Q-1 -33 3 -33Z" fill="#101a31" opacity=".92"/><path d="M3 -33H25Q29 -33 29 -29V-14Q29 -10 25 -10H14L7 -3V-10H3Q-1 -10 -1 -14V-29Q-1 -33 3 -33Z" fill="none" stroke="#ffe0a0" stroke-width="1.7" stroke-linejoin="round"/><g fill="#fff0c8"><ellipse cx="7" cy="-21.5" rx="2" ry="2.9"/><ellipse cx="14" cy="-21.5" rx="2" ry="2.9"/><ellipse cx="21" cy="-21.5" rx="2" ry="2.9"/></g></g>`]; }
+
+const city = K.order(list, V).map(b => b.svg || K.building(V, b)).join('');
+const route = K.wire(K.roundPath(V, ROUTE, 15), K.C.gold, 1), s1 = V.p(...START), s2 = V.p(...L), s3 = V.p(...END);
+const stops = K.stop(V, ...START, 6.4, 'gold', .8) + K.stop(V, ...L, 6.4, 'gold', .8) + K.stop(V, ...END, 9, 'gold', 1.5);
+
+document.getElementById('stage').innerHTML = `
+<div class="lit"><svg viewBox="0 0 1920 1080"><defs>${K.baseDefs()}${K.defs()}
+  <radialGradient id="air" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(960 560) scale(1180 760)"><stop offset="0" stop-color="#16274a" stop-opacity=".85"/><stop offset=".6" stop-color="#0e1a33" stop-opacity=".5"/><stop offset="1" stop-color="#070b16" stop-opacity="0"/></radialGradient>
+  <mask id="fogM" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080"><rect width="1920" height="1080" fill="#fff"/><path d="${K.roundPath(V, ROUTE, 15)}" fill="none" stroke="#000" stroke-width="120" stroke-linecap="round" opacity=".9" filter="url(#a-b30)"/></mask>
+  <radialGradient id="fog" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(975 540) scale(1130 740)"><stop offset=".5" stop-color="#070b16" stop-opacity="0"/><stop offset=".74" stop-color="#070b16" stop-opacity=".5"/><stop offset=".94" stop-color="#070b16" stop-opacity=".95"/><stop offset="1" stop-color="#070b16"/></radialGradient></defs>
+  <rect width="1920" height="1080" fill="#070b16"/><rect width="1920" height="1080" fill="url(#air)"/>
+  ${ground}<path d="${marks}" stroke="#4b6187" stroke-opacity=".45" stroke-width="1.5" fill="none"/><path d="${zebra}" fill="#7f95ba" opacity=".22"/>
+  ${plaza}<g style="mix-blend-mode:screen">${pools}${light}</g>${shadows}
+  ${beamGround}${route}${stops}${city}
+  <g style="mix-blend-mode:screen"><ellipse cx="${hx}" cy="${hy - 90}" rx="430" ry="330" fill="url(#a-gold)" opacity=".2"/></g>
+  <rect width="1920" height="1080" fill="url(#fog)" mask="url(#fogM)"/></svg></div>
+<svg viewBox="0 0 1920 1080">${K.robotShadow(foot[0], foot[1], H, .9)}${beamAir}${K.stand(foot[0], foot[1], H, K.robot('r', { walk: true, hold: 'map', aim }))}</svg>
+${K.plate(s1[0] - 14, s1[1] - 154, 'TEST LOGIN', { size: 40, post: 62, posts: [24] })}
+${K.plate(s2[0] - 128, s2[1] - 98, 'MEMBERS', { size: 40, post: 40 })}
+${K.plate(940, 304, 'WATCHLIST', { size: 46, post: 44, posts: [14, 86] })}
+${K.plate(498, 894, 'COURSES', { size: 46, post: 44, posts: [14, 86] })}
+${K.plate(1232, 870, 'CHATBOT', { size: 46, post: 44, posts: [14, 86] })}
+${K.plate(s3[0] + 140, s3[1] + 70, 'TRADE ASSISTER', { size: 58, cls: 'plate--hot', lamp: false, post: 44, posts: [10, 90] })}
+${K.grain(4, .5)}`;
+</script></body></html>

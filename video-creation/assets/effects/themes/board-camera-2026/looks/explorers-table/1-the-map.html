@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Look B, 1: the map</title>
+<link rel="stylesheet" href="look.css"><script src="parts.js"></script></head>
+<body><div class="frame" id="f"></div>
+<script>
+/* Every position below is where the thing sits in the 1920 x 1080 picture. */
+Promise.all([document.fonts.load('900 40px Cinzel'), document.fonts.load('40px "IM Fell English"')]).then(() => {
+  const L = LB, W = 2000, H = 1480, map = L.plane(W, H, [[232, 78], [1706, 60], [1874, 1022], [56, 1008]]);
+  const land = (p, seed, o = {}) => ({ d: L.coast(map.pts(p), seed), ...o });
+
+  /* ---- the areas */
+  const main = land([[232, 850], [262, 806], [322, 768], [352, 738], [420, 716], [436, 668], [498, 640], [548, 626], [612, 596], [656, 556], [724, 552], [790, 530], [836, 510], [880, 494], [950, 508], [1012, 500], [1052, 530], [1118, 550], [1148, 596], [1124, 646], [1062, 690], [1018, 692], [968, 728], [956, 768], [922, 792], [880, 806], [850, 856], [800, 856], [752, 900], [700, 884], [640, 918], [580, 906], [520, 938], [460, 918], [400, 936], [346, 908], [290, 916], [272, 880]], 3, { wash: '#BFB07E' });
+  const trade = land([[1192, 536], [1208, 486], [1230, 458], [1276, 446], [1318, 404], [1372, 404], [1432, 384], [1482, 410], [1548, 414], [1572, 452], [1622, 474], [1600, 518], [1612, 566], [1562, 588], [1528, 626], [1470, 622], [1410, 650], [1350, 628], [1292, 640], [1262, 606], [1212, 600], [1224, 562]], 12, { wash: '#FFFFFF', w: 5.4 });
+  const watch = land([[278, 436], [306, 404], [300, 366], [344, 330], [392, 346], [418, 300], [476, 312], [496, 334], [548, 298], [590, 320], [580, 350], [640, 362], [652, 404], [600, 414], [596, 452], [548, 476], [500, 452], [450, 490], [396, 462], [352, 484], [322, 462]], 21, { wash: '#A9B08A' });
+  const chat = land([[672, 312], [704, 288], [694, 250], [734, 218], [786, 232], [812, 200], [846, 212], [860, 244], [892, 206], [946, 204], [966, 240], [1010, 256], [984, 284], [1004, 320], [950, 318], [934, 358], [870, 340], [814, 366], [770, 338], [722, 358], [716, 326]], 33, { wash: '#C7A98A' });
+  const course = land([[1104, 862], [1150, 838], [1146, 786], [1200, 760], [1240, 778], [1266, 734], [1330, 748], [1372, 728], [1404, 760], [1450, 758], [1470, 796], [1526, 786], [1548, 826], [1510, 850], [1540, 892], [1488, 896], [1470, 934], [1416, 922], [1360, 952], [1300, 926], [1238, 946], [1202, 912], [1144, 922], [1146, 882]], 41, { wash: '#B6B58C' });
+  const far = [[[470, 184], [516, 146], [600, 138], [664, 164], [644, 206], [560, 218], [494, 208]], [[1128, 212], [1172, 166], [1264, 152], [1338, 184], [1312, 238], [1220, 250], [1154, 240]], [[1500, 252], [1534, 190], [1618, 178], [1684, 220], [1676, 284], [1600, 308], [1534, 298]], [[1672, 700], [1700, 646], [1762, 634], [1806, 684], [1800, 756], [1744, 794], [1690, 766]], [[142, 618], [176, 562], [240, 548], [296, 590], [284, 648], [220, 674], [160, 660]]].map((p, i) => land(p, 60 + i * 9, { wash: '#C4B594', w: 3.4 }));
+  const lands = [main, trade, watch, chat, course, ...far], a = map.at, u = map.un;
+
+  /* ---- what is drawn on them */
+  const ink = [
+    /* far away: bare hills and woods, no names */
+    a(560, 196, L.range([[-44, 0, 44, 34], [0, -6, 56, 46], [46, 2, 42, 30]], 5)), a(1228, 226, L.range([[-40, -4, 52, 42], [8, -10, 60, 50]], 9) + L.wood([[52, 4, 24], [70, -6, 22], [-76, 2, 22]], 3)),
+    a(1600, 274, L.wood([[-50, -10, 24], [-30, 2, 27], [-8, -12, 25], [14, 4, 28], [36, -8, 25]], 7) + `<g transform="translate(24 -38)">${L.hill(70, 24)}</g>`), a(1742, 744, L.range([[-14, -26, 54, 44], [20, 0, 50, 40]], 15)), a(216, 634, L.range([[-20, -14, 56, 46], [22, 0, 44, 32]], 25) + L.wood([[-40, 8, 24]], 2)),
+    /* watchlist */
+    a(540, 398, L.range([[-20, -10, 62, 52], [26, 0, 66, 50]], 31)), a(430, 446, L.lookout(1.02)), a(350, 436, L.wood([[-16, -6, 28], [8, 6, 30], [26, -10, 27]], 11)), a(548, 440, L.wood([[-34, 6, 27], [-10, 12, 28], [20, 4, 26]], 19)),
+    /* chatbot */
+    a(770, 316, L.beacon(.82)), a(902, 322, L.beacon(.98)), a(836, 336, L.wood([[-22, 2, 25], [0, 8, 28], [22, 0, 24]], 23)), a(966, 306, L.wood([[-6, 0, 24]], 29)),
+    /* courses */
+    a(1306, 880, L.temple(150, 112)), a(1446, 838, L.range([[-26, -12, 64, 48], [24, 0, 60, 42]], 47)), a(1204, 858, L.wood([[-24, -6, 30], [0, 8, 33], [20, -12, 29]], 37)), a(1430, 892, L.wood([[-22, 2, 30], [6, 8, 32], [34, -2, 29]], 43)),
+    /* test login: a gate at the landing */
+    a(352, 808, L.wallInk(-66, 66, 30) + L.tower(-44, 27, 58, 'cren') + L.tower(44, 27, 58, 'cren') + L.arch(0, 40, 44)), a(268, 868, `<path d="M-6 4L-56 22M2 14L-46 32M-16 8v12M-30 13v12M-44 18v12" ${L.st(2.5)}/>`),
+    /* members: a walled town */
+    a(620, 668, L.range([[-58, 10, 64, 46], [-4, -14, 84, 66], [58, -34, 74, 54]], 55)), a(912, 566, L.range([[-36, -8, 62, 46], [14, -14, 74, 56], [66, 2, 56, 40]], 71)),
+    a(778, 640, `<g transform="translate(-26 -14)">${L.house(0, 40, 24)}</g><g transform="translate(26 -18)">${L.house(0, 42, 26)}</g>` + L.tower(0, 26, 70, 'cone', true) + L.wallInk(-82, 82, 26) + L.tower(-82, 25, 44) + L.tower(82, 25, 44) + L.arch(0, 26, 24)),
+    a(600, 812, L.wood([[-34, -2, 31], [-8, 20, 34], [22, 2, 32], [52, 22, 33], [78, -4, 30]], 81)), a(762, 838, `<g transform="scale(.86)"><g transform="translate(-34 -8)">${L.house(0, 40, 24)}</g><g transform="translate(36 -4)">${L.house(0, 38, 22)}</g><g transform="translate(4 10)">${L.house(0, 42, 25)}</g></g>`), a(352, 266, L.serpent(.64)), a(540, 738, L.hill(76, 28)), a(486, 768, L.hill(64, 24)),
+    /* trade assister: the walled port */
+    a(1560, 496, L.range([[-20, -10, 62, 50]], 101)), a(1262, 536, L.wood([[-22, 0, 28], [-2, -22, 27]], 97)), a(1576, 566, L.wood([[-4, -6, 28], [14, 6, 27]], 99)),
+    a(1420, 562, `<g transform="scale(1.16)"><g transform="translate(-74 -22)">${L.house(0, 48, 30)}</g><g transform="translate(66 -24)">${L.house(0, 50, 32)}</g><g transform="translate(-34 -34)">${L.house(0, 42, 30)}</g>` + `<g transform="translate(20 -20)">${L.tower(0, 42, 104, 'cone', true)}</g><g transform="translate(-44 -18)">${L.tower(0, 27, 84, 'cone', true)}</g>` + L.wallInk(-118, 118, 34) + L.tower(-118, 31, 62, 'cren') + L.tower(118, 31, 62, 'cren') + L.tower(-60, 27, 50, 'cren') + L.tower(60, 27, 50, 'cren') + L.arch(0, 36, 34) + '</g>'),
+    /* the sea */
+    a(1034, 838, L.ship(.92)), a(1120, 420, L.ship(.6, -1)), a(1690, 560, L.ship(.66, -1)), a(1702, 896, L.rose(84)),
+    L.waves([[u(1100, 740), 1.4], [u(1560, 700), 1.3], [u(1010, 930), 1.5], [u(660, 430), 1.2], [u(760, 440), 1.2], [u(1080, 300), 1.1], [u(1420, 260), 1.1], [u(330, 250), 1.1], [u(250, 480), 1.3], [u(180, 760), 1.4], [u(1590, 790), 1.4], [u(420, 560), 1.3]].map(([q, k]) => [L.n1(q[0]), L.n1(q[1]), k])),
+  ].join('');
+  const r0 = u(1702, 896), r1 = u(330, 190);
+  const paper = L.paper(W, H, L.torn(W, H, 7, [[0, .71, 34, 16], [1, .36, 30, 15], [2, .3, 46, 18], [3, .57, 32, 15], [2, .83, 24, 12]]), { seed: 1, folds: [[500, 1000, 1500], [740]] });
+
+  /* ---- what stands on the map */
+  const P = { login: { x: 446, y: 826 }, members: { x: 786, y: 664 }, trade: { x: 1262, y: 590, r: 18, h: 66 } };
+
+  document.getElementById('f').innerHTML = `${L.defs()}${L.wall()}
+  <div class="plane" style="${map.css}">
+    <svg width="${W}" height="${H}">${paper.shadow}${paper.sheet}<g clip-path="url(#${paper.id})"><path d="${trade.d}" fill="#F0AE34" filter="url(#b-leaf)"/>${a(1408, 520, '<ellipse class="screen" rx="390" ry="262" fill="url(#b-warm)" opacity=".55"/>')}</g></svg>
+    <svg class="multiply" width="${W}" height="${H}" style="isolation:isolate"><g clip-path="url(#${paper.id})"><rect width="${W}" height="${H}" fill="#fff"/><clipPath id="b-inner"><rect x="64" y="64" width="${W - 128}" height="${H - 128}"/></clipPath><g filter="url(#b-pen)"><g clip-path="url(#b-inner)">${L.rhumbs(r0[0], r0[1], 32, 2600)}${L.rhumbs(r1[0], r1[1], 16, 2600)}${L.shores(lands, 'm')}${ink}</g>${L.neatline(W, H)}</g></g></svg>
+    <svg width="${W}" height="${H}">${paper.wear}</svg>
+  </div>
+  <div class="lamp" style="--lx:1360px;--ly:500px;--lr:1400px"></div><div class="glow" style="--lx:1410px;--ly:500px;--lr:1000px"></div>
+  <svg class="full" viewBox="0 0 1920 1080">
+    ${L.plate({ x: 452, y: 512, text: 'WATCHLIST', size: 34, rot: -1 })}${L.plate({ x: 842, y: 392, text: 'CHATBOT', size: 33, rot: .8 })}${L.plate({ x: 1322, y: 940, text: 'COURSES', size: 37, rot: -.6 })}
+    ${L.thread([L.tie(P.login), L.tie(P.members)], 7.6)}${L.thread([L.tie(P.members), L.tie(P.trade)], 7.6)}
+    ${L.pin({ ...P.members, tied: true })}${L.pin({ ...P.login, tied: true })}${L.pin({ ...P.trade, tied: true })}
+    ${L.stand(1046, 628, .5)}
+    ${L.plate({ x: 786, y: 716, text: 'MEMBERS', size: 35 })}${L.plate({ x: 402, y: 884, text: 'TEST LOGIN', size: 36, rot: -.8 })}
+    ${L.plate({ x: 1410, y: 656, text: 'TRADE ASSISTER', size: 48, hot: true })}
+  </svg>
+  <div class="lamp weak" style="--lx:1400px;--ly:500px;--lr:1500px"></div><div class="vig"></div>`;
+  document.body.dataset.ready = '1';
+});
+</script></body></html>

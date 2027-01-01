@@ -16,6 +16,7 @@ A theme that names music (`music.tracks`, ids of the music catalog assets/music/
 its page, "Music for this look": each bed as an audio player on the catalog's own file (no copy), started where the video used it,
 with what the bed did there. First theme with music: board-camera-2026 (Mike, 2026-12-20). `music.options` are beds the source
 video did NOT use, picked from the catalog as close to one of its beds (`like`): they get their own card, "Other beds that fit".
+A theme that keeps `looks` (effects_looks.py) shows them first, as pictures (2027-01-01).
 A device may carry a `group` ("Charts"): it is listed under that heading, after the ungrouped devices (2026-12-28).
 The pages embed only their own folder's clips (plus the shared _demo renders by relative path), so no page loads the whole library.
 Every mp4 is gitignored (video-creation/.gitignore *.mp4); the gallery.html pages are tracked, like the transitions browser.
@@ -36,6 +37,8 @@ if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from effects_looks import look_cards, looks_badge  # noqa: E402
 REPO = HERE.parents[3]
 VC = REPO / "video-creation"
 EFFECTS = VC / "assets" / "effects"
@@ -70,6 +73,7 @@ header p{margin:8px 0 0;color:var(--muted);max-width:1100px;font-size:14px}
 .badge.src{background:#1b2a3a;color:#7cc4ff}
 .badge.snd{background:#2a2335;color:#d3b7ff}
 .badge.mus{background:#143033;color:#7fe0e8}
+.badge.look{background:#33280f;color:#ffcf5a}
 .dev{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .dev h2{margin:0;font-size:19px}
 .dev h2 .v{color:var(--accent);font-weight:600}
@@ -81,6 +85,7 @@ header p{margin:8px 0 0;color:var(--muted);max-width:1100px;font-size:14px}
 .player .cap{font-size:12px;color:var(--muted);margin-top:4px}
 .player .cap b{color:var(--text);font-weight:600}
 .player audio{display:block;width:100%}
+.player img{display:block;width:100%;aspect-ratio:16/9;border-radius:8px}
 .player .why{font-size:12px;color:var(--muted);margin-top:2px}
 .group{margin:14px 0 -6px;font-size:22px;border-bottom:1px solid var(--line);padding-bottom:8px}
 .empty{color:var(--muted);font-size:13px;font-style:italic;margin-top:10px}
@@ -359,7 +364,7 @@ def build(force: bool, only_theme: str | None):
             root_cards.append((label, tid, tslug, t, n_eng))
             continue
         stats = {"cuts": 0}
-        cards = theme_cards(t, tslug, devices, srcs, force, stats)
+        cards = look_cards(t) + theme_cards(t, tslug, devices, srcs, force, stats)
         cards += music_cards(t, catalog)
         src_list = " · ".join(f"<b>{esc(k)}</b> = {esc(Path(s['video']).name)} ({esc(s.get('short'))}, {s.get('duration_sec', '?')} s)" for k, s in srcs.items())
         intro = (f"<p>{esc(t.get('rule', ''))}</p><p>Players: <b>demo</b> = the engine's reference render from _demo/ (approved by Mike), "
@@ -377,7 +382,7 @@ def build(force: bool, only_theme: str | None):
         root.append(f'<div class="card folder"><a href="{tslug}/gallery.html"><div class="thumb">▸ {esc(label)}</div>'
                     f'<div class="meta"><div class="label">{esc(label)}</div><div class="sub">{esc(tid)} · {esc(t.get("name", ""))}</div>'
                     f'<div class="badges"><span class="badge">{n_dev} device(s)</span><span class="badge engine">{n_eng} engine(s)</span>'
-                    f'<span class="badge src">{len(srcs)} source video(s)</span>{music_badge(t)}</div></div></a></div>')
+                    f'<span class="badge src">{len(srcs)} source video(s)</span>{looks_badge(t)}{music_badge(t)}</div></div></a></div>')
     intro = ("<p>Every EFFECT is a device: one motion + the sound that fires with it + its graphics, grouped into THEMES (one look each). "
              "Click a theme, press play: the engine demo and the source-video excerpt both play with their sound. Catalog of record: "
              "<code>video-creation/assets/effects/library.json</code>; skill: <code>video-creation/skills/effects-library/effects-library.md</code>.</p>")
