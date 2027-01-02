@@ -222,13 +222,22 @@ def layout_graph(lay: Layout, src: str = '0:v') -> str:
     return ';'.join(g)
 
 
+# The picture is written in BT.709 and labelled so, like the recording. Left alone, ffmpeg mixes the cards in RGB and writes
+# them back in BT.601 with no label: players and YouTube read HD as BT.709, and the greens came out 5 levels darker (2027-01-01).
+BT709_TAGS = 'setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv'
+TO_BT709 = f'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,{BT709_TAGS}'
+
+
 def render(spec: dict[str, Any], fps: int) -> None:
     _ = spec['region']
     args = ['ffmpeg', '-v', 'error', '-stats', '-y', '-i', str(spec['spine'])]
     graph, last, n_in = [], '0:v', 1
+    if ffprobe(spec['spine'], 'stream=color_space')[:1] in ([], ['unknown']):
+        graph.append(f'[0:v]{BT709_TAGS}[spine]')       # no label on it: an HD recording is BT.709
+        last = 'spine'
     fr = spec.get('face_reframe') or {}
     if fr.get('windows'):
-        graph.append('[0:v]split=2[fr_main][fr_src]')
+        graph.append(f'[{last}]split=2[fr_main][fr_src]')
         last = 'fr_main'
     if spec.get('layout'):
         graph.append(layout_graph(spec['layout'], last))
@@ -266,11 +275,12 @@ def render(spec: dict[str, Any], fps: int) -> None:
         Rc = card_region(spec, c)
         graph.append(f"[{last}][c{k}]overlay=x={Rc['x']}:y={Rc['y']}:eof_action=pass:format=auto[v{k}]")
         last = f'v{k}'
-    graph.append(f'[{last}]format=yuv420p[vout]')
+    graph.append(f'[{last}]{TO_BT709}[vout]')
     # passthrough keeps the spine's own frame timestamps (desilence joins leave small gaps): a forced -r 30
     # duplicated 19 frames on near-vs-tao and put the picture one frame behind the copied audio
     args += ['-filter_complex', ';'.join(graph), '-map', '[vout]', '-map', '0:a',
              '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-fps_mode', 'passthrough', '-c:a', 'copy',
+             '-enc_time_base', 'filter',          # the spine's own clock: a 1/30 s one moved pictures by up to 14 ms
              '-movflags', '+faststart', str(spec['out'])]
     print('render ->', spec['out'], flush=True)
     rc = subprocess.run(args).returncode
