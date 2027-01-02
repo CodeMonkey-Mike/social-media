@@ -5,9 +5,9 @@
 # 1:1 port on playwright.sync_api: same bitchutebot-profile Chrome, same selectors,
 # same mandatory-thumbnail rule (a missing thumbnail turns Proceed into a permanent
 # silent no-op — grab a frame off the video), same .webp refusal, same letters-only
-# search-terms filter, same three click strategies + 30s retry loop, same
-# upload_code URL capture, same title-keyed longs.json write-back.
-# Documented divergences ONLY: machine lines (POST OK/FAIL) + 60s post-run hold.
+# search-terms filter, same upload_code URL capture, same title-keyed longs.json
+# write-back. Since 2027-01-02 the end of the run (wait for the video, Proceed, proof
+# that it is live) is lib/bitchute_submit.py.
 import io
 import os
 import random
@@ -17,7 +17,9 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from longform_queue import pick_next_longform, record_longform_post, strip_music_credits  # noqa: E402
+from bitchute_submit import final_status, is_live, press_proceed, wait_for_video  # noqa: E402
+from longform_queue import (  # noqa: E402
+    pick_next_longform, record_longform_failure, record_longform_post, strip_music_credits)
 
 if isinstance(sys.stdout, io.TextIOWrapper):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -66,7 +68,7 @@ def grab_thumbnail(page: Any) -> bool:
         return True
     except Exception as e:
         print(f"  WARNING: Grab Thumbnail failed ({str(e).splitlines()[0]})")
-        print("  Proceed will no-op without a thumbnail — expect the 15-min retry loop to time out.")
+        print("  BitChute will refuse Proceed without a thumbnail.")
         return False
 
 
@@ -96,7 +98,7 @@ def main() -> None:
     if thumb_path and thumb_path.suffix.lower() in REJECTED_THUMBNAIL_EXTS:
         print(f'Thumbnail "{thumb_path.name}" is .webp — BitChute silently rejects .webp thumbnails.',
               file=sys.stderr)
-        print("Convert it to PNG or JPG and re-run (a .webp causes a no-op Proceed -> 15-min retry loop).",
+        print("Convert it to PNG or JPG and re-run (BitChute would refuse Proceed).",
               file=sys.stderr)
         sys.exit(1)
 
@@ -221,28 +223,8 @@ def main() -> None:
                 grab_thumbnail(upload_page)
             action_pause(upload_page, "after thumbnail")
 
-            print("Waiting for upload to finish (Proceed enabled)...", flush=True)
-            proceed_btn = upload_page.get_by_role("button", name="Proceed").first
-            proceed_btn.wait_for(state="visible", timeout=30000)
-            for _ in range(1800):  # up to 15 min
-                disabled = proceed_btn.get_attribute("disabled")
-                aria_disabled = proceed_btn.get_attribute("aria-disabled")
-                if disabled is None and aria_disabled != "true":
-                    break
-                upload_page.wait_for_timeout(500)
-            print("  Proceed button enabled ✓")
-
-            try:
-                err_msg = upload_page.locator("text=/Error during upload/i").first
-                if err_msg.is_visible():
-                    print("  Upload error detected — clicking retry...")
-                    retry_btn = upload_page.locator(
-                        '[title*="retry" i], [aria-label*="retry" i]').first
-                    retry_btn.click()
-                    upload_page.wait_for_timeout(5000)
-                    proceed_btn.wait_for(state="visible", timeout=900000)
-            except Exception:
-                pass
+            print("Waiting for the video to finish uploading...", flush=True)
+            wait_for_video(upload_page)
 
             # "Publish right away" (usually checked by default)
             try:
@@ -260,82 +242,9 @@ def main() -> None:
             url_before = upload_page.url
             print(f"  URL before Proceed: {url_before}")
 
-            submit_sel = 'button.btn.btn-primary[type="submit"]'
-            url_after = url_before
-
-            # Strategy 1: Playwright .click() — real mouse event, same as the shorts script
-            print("  Trying Playwright .click()...", flush=True)
-            try:
-                btn = upload_page.locator(submit_sel).first
-                btn.wait_for(state="visible", timeout=5000)
-                btn.click(timeout=10000)
-                print("  Playwright .click() ✓")
-            except Exception as e:
-                print(f"  Playwright .click() failed: {str(e).splitlines()[0]}")
-            upload_page.wait_for_timeout(3000)
-            url_after = upload_page.url
-            print(f"  URL after Playwright click: {'(changed)' if url_after != url_before else '(unchanged)'}")
-
-            # Strategy 2: force click
-            if url_after == url_before:
-                print("  Trying Playwright .click(force=True)...", flush=True)
-                try:
-                    upload_page.locator(submit_sel).first.click(force=True, timeout=5000)
-                    print("  Force-click ✓")
-                except Exception as e:
-                    print(f"  Force-click failed: {str(e).splitlines()[0]}")
-                upload_page.wait_for_timeout(3000)
-                url_after = upload_page.url
-                print(f"  URL after force-click: {'(changed)' if url_after != url_before else '(unchanged)'}")
-
-            # Strategy 3: mouse.click at coords
-            if url_after == url_before:
-                print("  Trying mouse.click() at button coords...", flush=True)
-                try:
-                    box = upload_page.locator(submit_sel).first.bounding_box()
-                    if box:
-                        upload_page.mouse.click(box["x"] + box["width"] / 2,
-                                                box["y"] + box["height"] / 2)
-                        print(f"  mouse.click() at ({box['x'] + box['width']/2}, "
-                              f"{box['y'] + box['height']/2}) ✓")
-                    else:
-                        print("  No bounding box — cannot mouse-click")
-                except Exception as e:
-                    print(f"  mouse.click() failed: {str(e).splitlines()[0]}")
-                upload_page.wait_for_timeout(3000)
-                url_after = upload_page.url
-                print(f"  URL after mouse.click(): {'(changed)' if url_after != url_before else '(unchanged)'}")
-
-            if url_after == url_before:
-                print("  WARNING: URL did not change on first attempt — entering retry-click loop.")
-                print("  (Proceed is enabled but BitChute ignores clicks until the file upload finishes.)")
-                print("  Will re-click every 30s until URL changes or 15-min timeout.", flush=True)
-
-            import time as _time
-            retry_start = _time.monotonic()
-            retry_max_s = 15 * 60
-            while url_after == url_before and _time.monotonic() - retry_start < retry_max_s:
-                upload_page.wait_for_timeout(30000)
-                try:
-                    upload_page.locator(submit_sel).first.click(timeout=5000)
-                    print(f"  [retry] Proceed re-clicked at +{round(_time.monotonic() - retry_start)}s",
-                          flush=True)
-                except Exception as e:
-                    print(f"  [retry] Click failed: {str(e).splitlines()[0]}")
-                upload_page.wait_for_timeout(2000)
-                url_after = upload_page.url
-                if url_after != url_before:
-                    print(f"  [retry] URL CHANGED -> {url_after}")
-                    break
-
-            print("Waiting for /content redirect (up to 15 min for large files)...", flush=True)
-            try:
-                upload_page.wait_for_url("**/content**", timeout=15 * 60 * 1000)
-                print("  Redirected to /content ✓")
-            except Exception:
-                print("  Warning: no /content redirect — submission may still have gone through")
-            print("Waiting 30s for any final page transition...", flush=True)
-            upload_page.wait_for_timeout(30000)
+            accepted = press_proceed(upload_page)
+            if not accepted:
+                print("  WARNING: BitChute never moved on to /content after Proceed")
 
             # The upload_code in the upload-page URL IS the final video ID (verified
             # 2/2 on 2026-08-07) — deterministic, beats scraping /content.
@@ -359,10 +268,17 @@ def main() -> None:
                 except Exception as e:
                     print(f"  URL capture failed: {str(e).splitlines()[0]}")
 
+            live = bool(video_url) and is_live(upload_page, video_url, title)
+            status = final_status(accepted, live)
+            if status == "failed":
+                reason = "Not published: BitChute never accepted Proceed and the video is not public"
+                record_longform_failure("bitchute", metadata.get("title"), reason)
+                raise RuntimeError(reason)
             if video_url:
                 print(f"\nPosted: {video_url}")
-                record_longform_post("bitchute", metadata.get("title"), video_url)
-                print(f"POST OK platform=bitchute url={video_url}", flush=True)
+                record_longform_post("bitchute", metadata.get("title"), video_url, status)
+                print(f"POST OK platform=bitchute url={video_url}"
+                      + ("" if live else " status=posted_unverified"), flush=True)
             else:
                 print("\nPosted (processing) — video URL not captured.")
                 print("WARNING: longs.json still says pending. Run scripts/_list_bitchute_content.py "

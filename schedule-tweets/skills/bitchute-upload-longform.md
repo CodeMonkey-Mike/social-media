@@ -77,13 +77,24 @@ Longform timings are lighter than vertical-video scripts because the upload itse
 5. Uploads video. Attaches custom thumbnail if present; otherwise falls back to BitChute's auto "Grab Thumbnail".
 6. Types title, description, search terms.
 7. Closes any quasar drawer overlay (`.q-drawer__backdrop`) that might intercept clicks — script presses Escape, then clicks the backdrop directly as a fallback.
-8. Submits and captures the resulting URL from the Studio dashboard.
+8. Waits until the video's own upload box says "Upload complete", then presses Proceed.
+9. Checks the public video page and records the result in `longs.json`.
 
-## Post-publish verification
+## Post-publish verification (since 2027-01-02, `scripts/lib/bitchute_submit.py`)
 
-URL written from the Studio dashboard — **NOT the specific video URL** (it writes `https://www.bitchute.com/content`).
+The `upload_code` in the upload page's URL is the video's id, so the URL is `https://www.bitchute.com/video/<CODE>/`. The
+code exists before anything is published, so a URL is never proof. What the row gets:
 
-**Derive the real video URL from the upload_code** — don't just leave the dashboard URL or scrape the channel by hand. The upload page URL the script lands on contains `?upload_code=<CODE>&...` (logged as `Upload page: https://up###.bitchute.com/videos/upload/?upload_code=<CODE>...`). The public video lives at `https://www.bitchute.com/video/<CODE>/` — exactly how `post_bitchute_short.py` already builds it. Confirmed 2026-06-14 (banks-own-chain: upload_code `mrkhxqj2SopE` → `https://www.bitchute.com/video/mrkhxqj2SopE/`, og:title matched). Verify with `curl ... | grep og:title` and write THAT to `longs.json`, not `/content`. (TODO worth doing: port the short script's upload_code→URL derivation into `upload_longform_bitchute.py` so this is automatic.)
+| Status | When |
+|---|---|
+| `posted` | the public page's `og:title` is this video's title |
+| `posted_unverified` | BitChute accepted Proceed, but the page wasn't up within about 5 minutes: check the channel, never re-run |
+| `failed` | BitChute never accepted Proceed and the page isn't public. Check the channel (`_list_bitchute_content.py`), then set the row back to `pending` |
+
+**Why the wait:** Proceed is enabled while the video is still uploading. Pressed too early, BitChute opens an "ERROR! missing
+video - try upload again" pop-up that stays over the page and blocks every later click. The 1.9 GB robinhood documentary
+failed that way on 2027-01-01 and was still recorded as posted. The script now waits for the upload, and closes the pop-up
+if it opens anyway.
 
 ## Custom thumbnail vs. Grab Thumbnail
 
