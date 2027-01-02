@@ -27,9 +27,13 @@ def as_hd(path: Path, x: int) -> list[int]:
                    "-f", "rawvideo", "-"))[:3]
 
 
+def no_levelling(_out: Path) -> None:
+    """The loudness step is not what is tested here, and the demo is silent."""
+
+
 @pytest.mark.parametrize("labelled", [True, False])
 def test_colours_and_times_stay_the_recordings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, labelled: bool) -> None:
-    monkeypatch.setattr(card_overlays, "level_or_stop", lambda _out: None)
+    monkeypatch.setattr(card_overlays, "level_or_stop", no_levelling)
     spine, clip, out = tmp_path / "spine.mp4", tmp_path / "card.mp4", tmp_path / "out.mp4"
     tags = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"] if labelled else []
     label = f",{card_overlays.BT709_TAGS}" if labelled else ",setparams=colorspace=unknown:color_primaries=unknown:color_trc=unknown"

@@ -228,13 +228,17 @@ BT709_TAGS = 'setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:r
 TO_BT709 = f'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,{BT709_TAGS}'
 
 
+def labelled(spine: Path) -> tuple[list[str], str]:
+    """The first step of the graph and the name of its picture. A recording with no colour label is HD, so BT.709."""
+    if ffprobe(spine, 'stream=color_space')[:1] in ([], ['unknown']):
+        return [f'[0:v]{BT709_TAGS}[spine]'], 'spine'
+    return [], '0:v'
+
+
 def render(spec: dict[str, Any], fps: int) -> None:
     _ = spec['region']
     args = ['ffmpeg', '-v', 'error', '-stats', '-y', '-i', str(spec['spine'])]
-    graph, last, n_in = [], '0:v', 1
-    if ffprobe(spec['spine'], 'stream=color_space')[:1] in ([], ['unknown']):
-        graph.append(f'[0:v]{BT709_TAGS}[spine]')       # no label on it: an HD recording is BT.709
-        last = 'spine'
+    (graph, last), n_in = labelled(spec['spine']), 1
     fr = spec.get('face_reframe') or {}
     if fr.get('windows'):
         graph.append(f'[{last}]split=2[fr_main][fr_src]')
