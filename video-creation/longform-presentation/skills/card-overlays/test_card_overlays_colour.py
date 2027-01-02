@@ -1,6 +1,7 @@
 """The finished video has the recording's colours and its timing: a saturated recording goes through the real render."""
 from __future__ import annotations
 
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -8,6 +9,7 @@ import pytest
 
 import card_overlays
 
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="makes a real video; GitHub's check machine has no ffmpeg")
 COLOUR = "0x1E8C96"            # the teal of his wall: BT.601 and BT.709 are far apart on it
 
 
@@ -31,6 +33,7 @@ def no_levelling(_out: Path) -> None:
     """The loudness step is not what is tested here, and the demo is silent."""
 
 
+@needs_ffmpeg
 @pytest.mark.parametrize("labelled", [True, False])
 def test_colours_and_times_stay_the_recordings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, labelled: bool) -> None:
     monkeypatch.setattr(card_overlays, "level_or_stop", no_levelling)
