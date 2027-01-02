@@ -105,3 +105,14 @@ def record_longform_post(platform: str, title: str | None, url: str | None, stat
         return False
     print(f"longs.json updated ✓ ({platform} -> {status})")
     return True
+
+
+def record_longform_failure(platform: str, title: str | None, error: str) -> bool:
+    """Mark a row failed, with the reason, so that no later run uploads it again before somebody has looked."""
+    data = json.loads(LONGS_JSON.read_text(encoding="utf-8"))
+    row = next((l for l in data.get("longs") or [] if l.get("title") == title), None)
+    if not row or not (row.get("platforms") or {}).get(platform):
+        return False
+    row["platforms"][platform].update(status="failed", error=error)
+    LONGS_JSON.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return True
